@@ -60,6 +60,57 @@ abstract final class StudioDesignSystem {
             borderSide: BorderSide(color: colors.error, width: 1.5),
           ),
         ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(48, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            textStyle: base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(48, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            textStyle: base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+            side: BorderSide(color: outline),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            textStyle: base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+        chipTheme: base.chipTheme.copyWith(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          side: BorderSide(color: outline),
+          labelStyle: base.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        ),
+        dialogTheme: base.dialogTheme.copyWith(
+          backgroundColor: colors.surfaceContainerLow,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        ),
+        bottomSheetTheme: base.bottomSheetTheme.copyWith(
+          backgroundColor: colors.surface,
+          surfaceTintColor: Colors.transparent,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+        ),
+        popupMenuTheme: base.popupMenuTheme.copyWith(
+          color: colors.surfaceContainerLow,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+        progressIndicatorTheme: base.progressIndicatorTheme.copyWith(
+          color: colors.primary,
+          linearTrackColor: outline,
+          circularTrackColor: outline,
+        ),
         dividerTheme: base.dividerTheme.copyWith(
           color: outline,
           thickness: 1,

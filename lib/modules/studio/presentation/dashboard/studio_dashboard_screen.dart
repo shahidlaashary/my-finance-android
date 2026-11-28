@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../studio_design_system.dart';
 import 'package:my_finance/modules/studio/application/services/studio_dashboard_service.dart';
 import 'package:my_finance/modules/studio/presentation/media_library/studio_media_library_screen.dart';
 import 'package:my_finance/modules/studio/presentation/studio_catalogue_rights_screen.dart';
@@ -79,7 +80,7 @@ class _StudioDashboardScreenState extends State<StudioDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return FutureBuilder<StudioDashboardSummary>(
+    return StudioDesignSystem.wrap(context, child: FutureBuilder<StudioDashboardSummary>(
       future: _summary,
       builder: (context, snapshot) {
         final summary = snapshot.data;
@@ -154,7 +155,7 @@ class _StudioDashboardScreenState extends State<StudioDashboardScreen> {
           ],
         );
       },
-    );
+    )));
   }
 }
 

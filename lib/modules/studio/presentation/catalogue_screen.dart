@@ -992,7 +992,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         await _service.replaceTrackCredits(existing['id'].toString(),
           data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
       } else {
-        await _service.createTrack(title: name, releaseId: data['releaseId'] as String,
+        await _service.createTrack(title: name, releaseId: data['releaseId'] as String?,
           isrc: isrc.isEmpty ? null : isrc, notes: notes,
           credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
       }

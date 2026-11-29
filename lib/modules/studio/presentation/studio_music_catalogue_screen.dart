@@ -22,6 +22,10 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   final _service = StudioCatalogueService();
   late final TabController _tabs;
   bool _loading = true;
+  bool _searchOpen = false;
+  String _searchQuery = '';
+  String _sortMode = 'Default';
+  final _searchController = TextEditingController();
   String? _error;
   List<Map<String, Object?>> _releases = [];
   List<Map<String, Object?>> _tracks = [];
@@ -45,6 +49,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   void dispose() {
     _tabs.removeListener(_onTabChanged);
     _tabs.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -357,6 +362,69 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
+
+  List<Map<String, Object?>> _visibleRows(List<Map<String, Object?>> rows, String tab) {
+    final query = _searchQuery.trim().toLowerCase();
+    final filtered = rows.where((row) {
+      if (query.isEmpty) return true;
+      final fields = switch (tab) {
+        'Artists' => [row['display_name'], row['legal_name']],
+        'Labels' => [row['name']],
+        'Partners' => [row['name'], row['website'], row['contact']],
+        'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
+        'Royalties' => [row['payee_name'], row['asset_type'], row['asset_id'], row['currency_code'], row['status'], row['reference']],
+        _ => [row['title'], row['isrc'], row['release_titles']],
+      };
+      return fields.any((value) => value?.toString().toLowerCase().contains(query) ?? false);
+    }).toList();
+    if (_sortMode != 'Default') {
+      filtered.sort((a, b) {
+        final key = tab == 'Artists' ? 'display_name' : (tab == 'Royalties' ? 'payee_name' : (tab == 'Tracks' || tab == 'Releases' ? 'title' : 'name'));
+        final cmp = (a[key]?.toString() ?? '').toLowerCase().compareTo((b[key]?.toString() ?? '').toLowerCase());
+        return _sortMode == 'Z–A' ? -cmp : cmp;
+      });
+    }
+    return filtered;
+  }
+
+  void _toggleSearch() {
+    setState(() {
+      _searchOpen = !_searchOpen;
+      if (!_searchOpen) {
+        _searchQuery = '';
+        _searchController.clear();
+      }
+    });
+  }
+
+  void _showSortOptions() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(title: Text('Sort Catalogue'), subtitle: Text('Current tab')),
+            for (final option in ['Default', 'A–Z', 'Z–A'])
+              RadioListTile<String>(
+                value: option,
+                groupValue: _sortMode,
+                title: Text(option),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _sortMode = value);
+                    Navigator.pop(ctx);
+                  }
+                },
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _empty(
     String title,
     String description,
@@ -643,7 +711,17 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   Widget build(BuildContext context) {
     final canAdd = !_loading && _error == null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Catalogue')),
+      appBar: AppBar(
+        title: _searchOpen ? TextField(
+          controller: _searchController, autofocus: true,
+          decoration: const InputDecoration(hintText: 'Search Catalogue', border: InputBorder.none),
+          onChanged: (value) => setState(() => _searchQuery = value),
+        ) : const Text('Catalogue'),
+        actions: [
+          IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
+          IconButton(tooltip: 'Sort', onPressed: _showSortOptions, icon: const Icon(Icons.sort)),
+        ],
+      ),
       bottomNavigationBar: StudioCatalogueNavigation(
         items: const [
           StudioCatalogueNavItem(label: 'Artists', icon: Icons.person_outline),
@@ -672,7 +750,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               : TabBarView(
                   controller: _tabs,
                   children: [
-                    _catalogueList(_artists, (artist) => _recordCard(
+                    _catalogueList(_visibleRows(_artists, 'Artists'), (artist) => _recordCard(
                       row: artist, kind: 'Artist',
                       leading: const CircleAvatar(child: Icon(Icons.person_outline)),
                       title: artist['display_name'].toString(),
@@ -680,14 +758,14 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       onTap: () => _editNamedRecord('Artist', artist),
                     ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline,
                       addLabel: 'Add Artist', onAdd: () => _openCatalogueEmptyEntry('Artist')),
-                    _catalogueList(_labels, (row) => _recordCard(
+                    _catalogueList(_visibleRows(_labels, 'Labels'), (row) => _recordCard(
                       row: row, kind: 'Label',
                       leading: const CircleAvatar(child: Icon(Icons.label_outline)),
                       title: row['name'].toString(), subtitle: 'Record label',
                       onTap: () => _editNamedRecord('Label', row),
                     ), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline,
                       addLabel: 'Add Label', onAdd: () => _openCatalogueEmptyEntry('Label')),
-                    _catalogueList([..._companies, ..._distributors], (row) {
+                    _catalogueList(_visibleRows([..._companies, ..._distributors], 'Partners'), (row) {
                       final isDistributor = _distributors.any((item) => item['id'] == row['id']);
                       final kind = isDistributor ? 'Distributor' : 'Company';
                       return _recordCard(row: row, kind: kind,
@@ -696,7 +774,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                         onTap: () => _editNamedRecord(kind, row));
                     }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined,
                       addLabel: 'Add Partner', onAdd: () => _openCatalogueEmptyEntry('Partner')),
-                    _catalogueList(_releases, (release) => _recordCard(
+                    _catalogueList(_visibleRows(_releases, 'Releases'), (release) => _recordCard(
                       row: release, kind: 'Release',
                       leading: CircleAvatar(child: Text(release['release_number'].toString())),
                       title: release['title'].toString(),
@@ -704,7 +782,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       onTap: () => _showRelease(release),
                     ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined,
                       addLabel: 'Add Release', onAdd: () => _openCatalogueEmptyEntry('Release')),
-                    _catalogueList(_royalties, (royalty) => _recordCard(
+                    _catalogueList(_visibleRows(_royalties, 'Royalties'), (royalty) => _recordCard(
                       row: royalty, kind: 'Royalty',
                       leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
                       title: royalty['payee_name'].toString(),
@@ -712,7 +790,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       onTap: () => _editRoyalty(royalty),
                     ), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined,
                       addLabel: 'Add Royalty', onAdd: () => _openCatalogueEmptyEntry('Royalty')),
-                    _catalogueList(_tracks, (track) => _recordCard(
+                    _catalogueList(_visibleRows(_tracks, 'Tracks'), (track) => _recordCard(
                       row: track, kind: 'Track',
                       leading: CircleAvatar(child: Text(track['track_number'].toString())),
                       title: track['title'].toString(),

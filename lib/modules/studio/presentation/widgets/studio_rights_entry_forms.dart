@@ -186,7 +186,7 @@ class _StudioRightsEntryFormsState extends State<StudioRightsEntryForms> {
     setState(() => _saving = true);
     try {
       await widget.onSave(_values());
-      if (!mounted) return;
+      if (!mounted || widget.isEditing) return;
       for (final c in [_name,_contact,_notes,_assetId,_share,_start,_end,_licensor,
         _licensee,_usage,_claimant,_respondent,_title,_description]) { c.clear(); }
       _assetType.text = 'track'; _territory.text = 'Worldwide';

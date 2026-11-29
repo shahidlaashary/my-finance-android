@@ -59,47 +59,47 @@ class ReportsService {
   Future<ReportSummary> load() async {
     final db = await _databaseProvider();
     final counts = await Future.wait([
-      _count(db, 'studio_media_files'),
-      _count(db, 'studio_fingerprints'),
-      _count(db, 'studio_tracks'),
-      _count(db, 'studio_artists'),
-      _count(db, 'studio_releases'),
-      _count(db, 'studio_rights_holders'),
-      _count(db, 'studio_ownership_records'),
-      _count(db, 'studio_licenses'),
-      _count(db, 'studio_comparison_history'),
-      _count(db, 'studio_rights_claims'),
-      _count(db, 'studio_claim_evidence'),
+      _count(db, 'media_files'),
+      _count(db, 'fingerprints'),
+      _count(db, 'tracks'),
+      _count(db, 'artists'),
+      _count(db, 'releases'),
+      _count(db, 'rights_holders'),
+      _count(db, 'ownership_records'),
+      _count(db, 'licenses'),
+      _count(db, 'comparison_history'),
+      _count(db, 'rights_claims'),
+      _count(db, 'claim_evidence'),
     ]);
 
     final audio = await _countWhere(
       db,
-      'studio_media_files',
+      'media_files',
       "media_type = 'audio'",
     );
     final video = await _countWhere(
       db,
-      'studio_media_files',
+      'media_files',
       "media_type = 'video'",
     );
     final pending = await _countWhere(
       db,
-      'studio_processing_jobs',
+      'processing_jobs',
       "status IN ('pending', 'queued', 'running')",
     );
     final failed = await _countWhere(
       db,
-      'studio_processing_jobs',
+      'processing_jobs',
       "status = 'failed'",
     );
     final openClaims = await _countWhere(
       db,
-      'studio_rights_claims',
+      'rights_claims',
       "status IN ('submitted', 'under_review')",
     );
     final resolvedClaims = await _countWhere(
       db,
-      'studio_rights_claims',
+      'rights_claims',
       "status IN ('resolved', 'rejected', 'withdrawn')",
     );
 
@@ -108,9 +108,9 @@ class ReportsService {
              c.matched_landmarks, c.offset_ms, c.result_json, c.created_at,
              l.original_name AS left_name, r.original_name AS right_name,
              l.media_type AS left_media_type, r.media_type AS right_media_type
-      FROM studio_comparison_history c
-      INNER JOIN studio_media_files l ON l.id = c.left_media_id
-      INNER JOIN studio_media_files r ON r.id = c.right_media_id
+      FROM comparison_history c
+      INNER JOIN media_files l ON l.id = c.left_media_id
+      INNER JOIN media_files r ON r.id = c.right_media_id
       ORDER BY c.created_at DESC
       LIMIT 20
     ''');
@@ -118,8 +118,8 @@ class ReportsService {
       SELECT e.id, e.evidence_type, e.title, e.description, e.file_path,
              e.checksum_sha256, e.created_at, c.id AS claim_id,
              c.title AS claim_title, c.claimant_name, c.status AS claim_status
-      FROM studio_claim_evidence e
-      INNER JOIN studio_rights_claims c ON c.id = e.claim_id
+      FROM claim_evidence e
+      INNER JOIN rights_claims c ON c.id = e.claim_id
       ORDER BY e.created_at DESC
       LIMIT 20
     ''');
@@ -158,9 +158,9 @@ class ReportsService {
              c.matched_landmarks, c.offset_ms, c.result_json, c.created_at,
              l.original_name AS left_name, r.original_name AS right_name,
              l.media_type AS left_media_type, r.media_type AS right_media_type
-      FROM studio_comparison_history c
-      INNER JOIN studio_media_files l ON l.id = c.left_media_id
-      INNER JOIN studio_media_files r ON r.id = c.right_media_id
+      FROM comparison_history c
+      INNER JOIN media_files l ON l.id = c.left_media_id
+      INNER JOIN media_files r ON r.id = c.right_media_id
       ORDER BY c.created_at ASC
     ''');
   }
@@ -171,25 +171,25 @@ class ReportsService {
       SELECT e.id, e.evidence_type, e.title, e.description, e.file_path,
              e.checksum_sha256, e.created_at, c.id AS claim_id,
              c.title AS claim_title, c.claimant_name, c.status AS claim_status
-      FROM studio_claim_evidence e
-      INNER JOIN studio_rights_claims c ON c.id = e.claim_id
+      FROM claim_evidence e
+      INNER JOIN rights_claims c ON c.id = e.claim_id
       ORDER BY e.created_at ASC
     ''');
   }
 
   Future<int> _count(Database db, String table) async {
     const allowed = {
-      'studio_media_files',
-      'studio_fingerprints',
-      'studio_tracks',
-      'studio_artists',
-      'studio_releases',
-      'studio_rights_holders',
-      'studio_ownership_records',
-      'studio_licenses',
-      'studio_comparison_history',
-      'studio_rights_claims',
-      'studio_claim_evidence',
+      'media_files',
+      'fingerprints',
+      'tracks',
+      'artists',
+      'releases',
+      'rights_holders',
+      'ownership_records',
+      'licenses',
+      'comparison_history',
+      'rights_claims',
+      'claim_evidence',
     };
     if (!allowed.contains(table)) {
       throw ArgumentError('Unsupported report table');
@@ -204,9 +204,9 @@ class ReportsService {
     String where,
   ) async {
     const allowed = {
-      'studio_media_files',
-      'studio_processing_jobs',
-      'studio_rights_claims',
+      'media_files',
+      'processing_jobs',
+      'rights_claims',
     };
     if (!allowed.contains(table)) {
       throw ArgumentError('Unsupported report table');

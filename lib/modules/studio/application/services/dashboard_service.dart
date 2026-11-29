@@ -21,14 +21,14 @@ class DashboardService {
     final db = await DatabaseManager.instance.initialize();
 
     final mediaFiles = await db.rawQuery(
-      'SELECT COUNT(*) AS total FROM media_files',
+      'SELECT COUNT(*) AS total FROM media_file',
     );
     final pendingJobs = await db.rawQuery(
-      "SELECT COUNT(*) AS total FROM processing_jobs "
+      "SELECT COUNT(*) AS total FROM processing_job "
       "WHERE status IN ('pending', 'queued', 'running')",
     );
     final failedJobs = await db.rawQuery(
-      "SELECT COUNT(*) AS total FROM processing_jobs "
+      "SELECT COUNT(*) AS total FROM processing_job "
       "WHERE status = 'failed'",
     );
 

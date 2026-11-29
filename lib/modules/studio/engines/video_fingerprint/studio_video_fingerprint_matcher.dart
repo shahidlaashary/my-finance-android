@@ -130,11 +130,13 @@ class StudioVideoFingerprintMatcher {
   }
 
   int _distance(int a, int b) {
-    var value = a ^ b;
+    // Hashes are unsigned 64-bit dHash values stored in Dart's signed int.
+    // A negative XOR value has leading one bits, so repeatedly clearing the
+    // lowest set bit is not guaranteed to reach zero. Count exactly 64 bits.
+    final value = a ^ b;
     var count = 0;
-    while (value != 0) {
-      value &= value - 1;
-      count++;
+    for (var bit = 0; bit < 64; bit++) {
+      if (((value >> bit) & 1) != 0) count++;
     }
     return count;
   }

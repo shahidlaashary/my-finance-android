@@ -117,6 +117,23 @@ void main() {
     expect(result.offsetMs, 5000);
   });
 
+  test('handles perceptual hashes with the high bit set', () {
+    const highBitMatcher = StudioVideoFingerprintMatcher(
+      maxHammingDistance: 1,
+    );
+    final result = highBitMatcher.compare(
+      query: [
+        StudioVideoFrameSignature(timeMs: 0, hash: 1 << 63),
+      ],
+      reference: [
+        StudioVideoFrameSignature(timeMs: 0, hash: 0),
+      ],
+    );
+
+    expect(result.isMatch, isTrue);
+    expect(result.matches, 1);
+  });
+
   test('rejects a very short static shot repeated across both clips', () {
     final query = [
       for (var i = 0; i < 3; i++)

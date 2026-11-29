@@ -16,7 +16,7 @@ class MediaMetadataService {
       {String source = 'id3'}) async {
     final db = await _db;
     await db.insert(
-      'studio_media_metadata',
+      'media_metadata',
       {
         'media_file_id': mediaFileId,
         'title': metadata.title,
@@ -34,7 +34,7 @@ class MediaMetadataService {
 
   Future<Map<String, Object?>?> getForMedia(String mediaFileId) async {
     final rows = await (await _db).query(
-      'studio_media_metadata',
+      'media_metadata',
       where: 'media_file_id = ?',
       whereArgs: [mediaFileId],
       limit: 1,

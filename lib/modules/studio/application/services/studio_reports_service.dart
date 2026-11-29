@@ -148,6 +148,35 @@ class StudioReportsService {
     );
   }
 
+
+  /// Full-history rows are loaded only for explicit PDF export. The on-screen
+  /// dashboard remains intentionally limited to the latest 20 entries.
+  Future<List<Map<String, Object?>>> loadAllComparisons() async {
+    final db = await _databaseProvider();
+    return db.rawQuery('''
+      SELECT c.id, c.algorithm_key, c.algorithm_version, c.match_score,
+             c.matched_landmarks, c.offset_ms, c.result_json, c.created_at,
+             l.original_name AS left_name, r.original_name AS right_name,
+             l.media_type AS left_media_type, r.media_type AS right_media_type
+      FROM studio_comparison_history c
+      INNER JOIN studio_media_files l ON l.id = c.left_media_id
+      INNER JOIN studio_media_files r ON r.id = c.right_media_id
+      ORDER BY c.created_at ASC
+    ''');
+  }
+
+  Future<List<Map<String, Object?>>> loadAllEvidence() async {
+    final db = await _databaseProvider();
+    return db.rawQuery('''
+      SELECT e.id, e.evidence_type, e.title, e.description, e.file_path,
+             e.checksum_sha256, e.created_at, c.id AS claim_id,
+             c.title AS claim_title, c.claimant_name, c.status AS claim_status
+      FROM studio_claim_evidence e
+      INNER JOIN studio_rights_claims c ON c.id = e.claim_id
+      ORDER BY e.created_at ASC
+    ''');
+  }
+
   Future<int> _count(Database db, String table) async {
     const allowed = {
       'studio_media_files',

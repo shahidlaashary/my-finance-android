@@ -32,6 +32,9 @@ class _StudioReportsScreenState extends State<StudioReportsScreen> {
     if (_exporting) return;
     setState(() => _exporting = true);
     try {
+      final reportsService = StudioReportsService();
+      final allComparisons = await reportsService.loadAllComparisons();
+      final allEvidence = await reportsService.loadAllEvidence();
       final document = pw.Document();
       final generated = report.generatedAt.toLocal().toString().split('.').first;
       final sections = <List<String>>[
@@ -78,9 +81,9 @@ class _StudioReportsScreenState extends State<StudioReportsScreen> {
                 ...sections.map((row) => _pdfRow(row)),
               ],
             ),
-            if (report.recentComparisons.isNotEmpty) ...[
+            if (allComparisons.isNotEmpty) ...[
               pw.SizedBox(height: 18),
-              pw.Text('RECENT CONTENT ID COMPARISONS',
+              pw.Text('CONTENT ID COMPARISONS — FULL HISTORY',
                   style: pw.TextStyle(
                       fontSize: 11, fontWeight: pw.FontWeight.bold)),
               pw.SizedBox(height: 6),
@@ -90,7 +93,7 @@ class _StudioReportsScreenState extends State<StudioReportsScreen> {
                 children: [
                   _pdfRow(['QUERY', 'REFERENCE', 'CONFIDENCE', 'OFFSET'],
                       header: true),
-                  ...report.recentComparisons.map((item) {
+                  ...allComparisons.map((item) {
                     final score = (item['match_score'] as num?)?.toDouble();
                     return _pdfRow([
                       item['left_name']?.toString() ?? 'Unknown',
@@ -102,9 +105,9 @@ class _StudioReportsScreenState extends State<StudioReportsScreen> {
                 ],
               ),
             ],
-            if (report.recentEvidence.isNotEmpty) ...[
+            if (allEvidence.isNotEmpty) ...[
               pw.SizedBox(height: 18),
-              pw.Text('RECENT RIGHTS CLAIM EVIDENCE',
+              pw.Text('RIGHTS CLAIM EVIDENCE — FULL HISTORY',
                   style: pw.TextStyle(
                       fontSize: 11, fontWeight: pw.FontWeight.bold)),
               pw.SizedBox(height: 6),
@@ -114,7 +117,7 @@ class _StudioReportsScreenState extends State<StudioReportsScreen> {
                 children: [
                   _pdfRow(['EVIDENCE', 'CLAIM', 'TYPE', 'STATUS'],
                       header: true),
-                  ...report.recentEvidence.map((item) => _pdfRow([
+                  ...allEvidence.map((item) => _pdfRow([
                         item['title']?.toString() ?? 'Untitled',
                         item['claim_title']?.toString() ?? 'Unknown claim',
                         item['evidence_type']?.toString() ?? 'Unknown',
@@ -378,7 +381,7 @@ class _StudioReportsScreenState extends State<StudioReportsScreen> {
                   data.recentComparisons.map((item) {
                     final score = (item['match_score'] as num?)?.toDouble();
                     final scoreText = score == null ? 'Score unavailable' :
-                        '${score.toStringAsFixed(1)}% confidence';
+                        '${(score * 100).toStringAsFixed(1)}% confidence';
                     final offset = item['offset_ms'] as int?;
                     return _detailTile(
                       context,

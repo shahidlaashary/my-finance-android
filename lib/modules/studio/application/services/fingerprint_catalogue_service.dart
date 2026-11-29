@@ -31,7 +31,7 @@ class FingerprintCatalogueService {
     if (supplied != null) return supplied;
 
     final database = await DatabaseManager.instance.initialize();
-    return SqliteStudioFingerprintRepository(database);
+    return SqliteFingerprintRepository(database);
   }
 
   Future<void> register(Fingerprint fingerprint) async {

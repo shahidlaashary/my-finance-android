@@ -137,7 +137,7 @@ class ProcessingQueueService {
             ? AudioMatchService.algorithmVersion
             : VisualMatchService.algorithmVersion;
         final catalogue = FingerprintCatalogueService(
-          repository: SqliteStudioFingerprintRepository(db),
+          repository: SqliteFingerprintRepository(db),
         );
         final existing = await catalogue.getForMedia(
           mediaFileId: id,

@@ -20,7 +20,7 @@ class MediaLibraryService {
     if (supplied != null) return supplied;
 
     final database = await DatabaseManager.instance.initialize();
-    return SqliteStudioMediaRepository(database);
+    return SqliteMediaRepository(database);
   }
 
   Future<void> register(MediaFile mediaFile) async {

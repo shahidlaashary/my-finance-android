@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// Shared visual language for all Studio destinations.
 /// The dashboard provides this inherited theme to every screen it opens,
 /// keeping presentation consistent without changing feature logic.
-abstract final class StudioDesignSystem {
+abstract final class DesignSystem {
   static Widget wrap(BuildContext context, {required Widget child}) {
     final base = Theme.of(context);
     final colors = base.colorScheme;

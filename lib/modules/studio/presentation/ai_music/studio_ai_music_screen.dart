@@ -249,7 +249,7 @@ class _StudioAiMusicScreenState extends State<StudioAiMusicScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return StudioDesignSystem.wrap(
+    return DesignSystem.wrap(
       context,
       child: Scaffold(
         appBar: AppBar(

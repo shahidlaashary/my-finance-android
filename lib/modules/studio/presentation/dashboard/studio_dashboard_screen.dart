@@ -30,11 +30,11 @@ class _StudioDashboardScreenState extends State<StudioDashboardScreen> {
   void initState() { super.initState(); _summary = StudioDashboardService.instance.loadSummary(); }
   void _openSection(_StudioSection section) {
     if (section.title == 'Media Library') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioMediaLibraryScreen())); return; }
-    if (section.title == 'Reports') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioReportsScreen())); return; }
-    if (section.title == 'Management') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioManagementScreen())); return; }
-    if (section.title == 'Recording') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioRecordingScreen())); return; }
+    if (section.title == 'Reports') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReportsScreen())); return; }
+    if (section.title == 'Management') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ManagementScreen())); return; }
+    if (section.title == 'Recording') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecordingScreen())); return; }
     if (section.title == 'AI Music') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioAiMusicScreen())); return; }
-    if (section.title == 'Content ID') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioContentIdScreen())); return; }
+    if (section.title == 'Content ID') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentIdScreen())); return; }
     if (section.title == 'Catalogue') {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CatalogueScreen())); return;
     }
@@ -46,7 +46,7 @@ class _StudioDashboardScreenState extends State<StudioDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return StudioDesignSystem.wrap(context, child: FutureBuilder<StudioDashboardSummary>(
+    return DesignSystem.wrap(context, child: FutureBuilder<StudioDashboardSummary>(
       future: _summary,
       builder: (context, snapshot) {
         final summary = snapshot.data;

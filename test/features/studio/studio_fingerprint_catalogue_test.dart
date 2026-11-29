@@ -101,6 +101,7 @@ void main() {
       fingerprints.readVerifiedArtifact(missing, storageManager: storage),
       throwsA(isA<FileSystemException>()),
     );
+    await fingerprints.remove(missing.id);
 
     final outside = _fingerprint(
       id: 'fp-outside',

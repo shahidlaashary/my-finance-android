@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-typedef StudioCatalogueEntryFormSave = Future<void> Function(Map<String, Object?> values);
+typedef CatalogueFormSave = Future<void> Function(Map<String, Object?> values);
 
 class CatalogueForms extends StatefulWidget {
   const CatalogueForms({
@@ -25,7 +25,7 @@ class CatalogueForms extends StatefulWidget {
   final List<Map<String, Object?>> companies;
   final List<Map<String, Object?>> distributors;
   final List<Map<String, Object?>> releases;
-  final StudioCatalogueEntryFormSave onSave;
+  final CatalogueFormSave onSave;
   final Map<String, Object?> initialValues;
   final bool isEditing;
 
@@ -332,7 +332,7 @@ class ArtistForm extends CatalogueForms {
   const ArtistForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioCatalogueEntryFormSave onSave})
+    required CatalogueFormSave onSave})
       : super(key:key,kind:'Artist',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }
@@ -340,7 +340,7 @@ class LabelForm extends CatalogueForms {
   const LabelForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioCatalogueEntryFormSave onSave})
+    required CatalogueFormSave onSave})
       : super(key:key,kind:'Label',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }
@@ -348,7 +348,7 @@ class PartnerForm extends CatalogueForms {
   const PartnerForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioCatalogueEntryFormSave onSave})
+    required CatalogueFormSave onSave})
       : super(key:key,kind:'Partner',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }
@@ -356,7 +356,7 @@ class ReleaseForm extends CatalogueForms {
   const ReleaseForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioCatalogueEntryFormSave onSave})
+    required CatalogueFormSave onSave})
       : super(key:key,kind:'Release',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }
@@ -364,7 +364,7 @@ class RoyaltyForm extends CatalogueForms {
   const RoyaltyForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioCatalogueEntryFormSave onSave})
+    required CatalogueFormSave onSave})
       : super(key:key,kind:'Royalty',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }
@@ -372,7 +372,7 @@ class TrackForm extends CatalogueForms {
   const TrackForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioCatalogueEntryFormSave onSave})
+    required CatalogueFormSave onSave})
       : super(key:key,kind:'Track',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }

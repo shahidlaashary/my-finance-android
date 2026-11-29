@@ -25,7 +25,7 @@ Future<void> showRightsPlusSheet({
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (sheetContext) => _RightsPlusActionSheet(
+    builder: (sheetContext) => _RightsPlusSheet(
       title: title,
       actions: actions,
       initialIndex: initialIndex,
@@ -33,8 +33,8 @@ Future<void> showRightsPlusSheet({
   );
 }
 
-class _RightsPlusActionSheet extends StatefulWidget {
-  const _RightsPlusActionSheet({
+class _RightsPlusSheet extends StatefulWidget {
+  const _RightsPlusSheet({
     required this.title,
     required this.actions,
     required this.initialIndex,
@@ -45,10 +45,10 @@ class _RightsPlusActionSheet extends StatefulWidget {
   final int initialIndex;
 
   @override
-  State<_RightsPlusActionSheet> createState() => _RightsPlusActionSheetState();
+  State<_RightsPlusSheet> createState() => _RightsPlusSheetState();
 }
 
-class _RightsPlusActionSheetState extends State<_RightsPlusActionSheet> {
+class _RightsPlusSheetState extends State<_RightsPlusSheet> {
   late int _selectedIndex;
 
   @override

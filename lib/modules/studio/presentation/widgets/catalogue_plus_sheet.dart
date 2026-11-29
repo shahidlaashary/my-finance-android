@@ -25,7 +25,7 @@ Future<void> showCataloguePlusSheet({
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (sheetContext) => _CataloguePlusActionSheet(
+    builder: (sheetContext) => _CataloguePlusSheet(
       title: title,
       actions: actions,
       initialIndex: initialIndex,
@@ -33,8 +33,8 @@ Future<void> showCataloguePlusSheet({
   );
 }
 
-class _CataloguePlusActionSheet extends StatefulWidget {
-  const _CataloguePlusActionSheet({
+class _CataloguePlusSheet extends StatefulWidget {
+  const _CataloguePlusSheet({
     required this.title,
     required this.actions,
     required this.initialIndex,
@@ -45,10 +45,10 @@ class _CataloguePlusActionSheet extends StatefulWidget {
   final int initialIndex;
 
   @override
-  State<_CataloguePlusActionSheet> createState() => _CataloguePlusActionSheetState();
+  State<_CataloguePlusSheet> createState() => _CataloguePlusSheetState();
 }
 
-class _CataloguePlusActionSheetState extends State<_CataloguePlusActionSheet> {
+class _CataloguePlusSheetState extends State<_CataloguePlusSheet> {
   late int _selectedIndex;
 
   @override

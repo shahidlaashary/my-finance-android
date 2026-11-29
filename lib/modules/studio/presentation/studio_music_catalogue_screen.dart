@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'widgets/studio_finance_style_navigation.dart';
+import 'widgets/studio_catalogue_plus_sheet.dart';
 import 'widgets/studio_plus_entry_forms.dart';
 
 import '../application/services/studio_catalogue_rights_service.dart';
@@ -557,11 +558,11 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       'Partner': Icons.business_outlined, 'Release': Icons.album_outlined,
       'Royalty': Icons.payments_outlined, 'Track': Icons.music_note_outlined,
     };
-    await showStudioPlusSheet(
+    await showStudioCataloguePlusSheet(
       context: context,
       title: 'Add to Catalogue',
       initialIndex: initialIndex,
-      actions: actions.entries.map((entry) => StudioPlusAction(
+      actions: actions.entries.map((entry) => StudioCataloguePlusAction(
         label: entry.key,
         title: 'Add ${entry.key}',
         icon: entry.value,

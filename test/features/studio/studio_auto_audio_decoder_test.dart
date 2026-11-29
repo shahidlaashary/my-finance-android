@@ -23,6 +23,20 @@ void main() {
     );
   });
 
+
+  test('rejects files larger than the bounded-memory decoding limit', () async {
+    final file = File('${directory.path}/oversized.wav');
+    final handle = await file.open(mode: FileMode.write);
+    await handle.setPosition(StudioAutoAudioDecoder.maxEncodedFileBytes);
+    await handle.writeByte(0);
+    await handle.close();
+
+    await expectLater(
+      const StudioAutoAudioDecoder().decode(file.path),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('normalizes WAV input to mono 11025 Hz fingerprint PCM', () async {
     final file = File('${directory.path}/source.wav');
     await file.writeAsBytes(_wav(sampleRate: 44100, channels: 2, durationSeconds: 1));

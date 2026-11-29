@@ -4,6 +4,7 @@ import '../application/services/studio_audio_match_service.dart';
 import '../application/services/studio_processing_queue_service.dart';
 import '../domain/entities/studio_media_file.dart';
 import '../engines/audio_fingerprint/studio_audio_fingerprint_matcher.dart';
+import '../engines/audio_fingerprint/studio_auto_audio_decoder.dart';
 
 class StudioAudioMatchScreen extends StatefulWidget {
   const StudioAudioMatchScreen({super.key, required this.section});
@@ -29,10 +30,20 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
   StudioAudioFingerprintMatch? _result;
 
   bool get _isCompareMode => widget.section == 'Compare';
+
+  String? _audioMatchUnavailableReason(StudioMediaFile file) {
+    final extension = (file.fileExtension ?? '').toLowerCase();
+    if (!StudioAutoAudioDecoder.supportedExtensions.contains(extension)) {
+      return 'Unsupported format • MP3, OGG or WAV required';
+    }
+    if (file.fileSizeBytes > StudioAutoAudioDecoder.maxEncodedFileBytes) {
+      return 'Over 200 MB • current processing limit';
+    }
+    return null;
+  }
+
   bool _supportsAudioMatch(StudioMediaFile file) =>
-      const {'mp3', 'ogg', 'wav'}.contains(
-        (file.fileExtension ?? '').toLowerCase(),
-      );
+      _audioMatchUnavailableReason(file) == null;
 
   List<StudioMediaFile> get _supportedAudioFiles =>
       _files.where(_supportsAudioMatch).toList(growable: false);
@@ -280,11 +291,11 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
             'Audio library',
             '${_files.length} managed audio ${_files.length == 1 ? 'file' : 'files'}',
           ),
-          if (_files.isEmpty)
+          if (_supportedAudioFiles.isEmpty)
             _emptyCard(
               icon: Icons.library_music_outlined,
-              title: 'Your audio library is empty',
-              message: 'Import MP3, OGG or WAV files from Media Library to start identifying audio. Other imported audio formats remain in your library but cannot be fingerprinted yet.',
+              title: _files.isEmpty ? 'Your audio library is empty' : 'No supported audio files yet',
+              message: 'Audio Match currently supports MP3, OGG and WAV files up to 200 MB. Other formats and larger files stay in your library but cannot be fingerprinted yet.',
             ),
           ..._files.map(_audioFileTile),
           if (_processing || _scanProgress != null)
@@ -350,13 +361,11 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
         title: Text(file.originalName,
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text(_supportsAudioMatch(file)
-            ? (file.fileExtension ?? 'Audio').toUpperCase()
-            : '${(file.fileExtension ?? 'Audio').toUpperCase()} • Unsupported (MP3/OGG/WAV only)'),
+        subtitle: Text(_audioMatchUnavailableReason(file) ??
+            (file.fileExtension ?? 'Audio').toUpperCase()),
         trailing: IconButton.filledTonal(
-          tooltip: _supportsAudioMatch(file)
-              ? 'Identify in library'
-              : 'Unsupported audio format',
+          tooltip: _audioMatchUnavailableReason(file) ??
+              'Identify in library',
           onPressed: _processing || !_supportsAudioMatch(file)
               ? null
               : () => _identify(file),
@@ -412,7 +421,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
             message: 'Import at least two supported MP3, OGG or WAV files in Media Library before comparing.',
           ),
         DropdownButtonFormField<String>(
-          value: _files.any((file) => file.id == _first) ? _first : null,
+          value: _supportedAudioFiles.any((file) => file.id == _first) ? _first : null,
           items: choices,
           decoration: const InputDecoration(
             labelText: 'First audio file',
@@ -423,7 +432,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
-          value: _files.any((file) => file.id == _second) ? _second : null,
+          value: _supportedAudioFiles.any((file) => file.id == _second) ? _second : null,
           items: choices,
           decoration: const InputDecoration(
             labelText: 'Second audio file',

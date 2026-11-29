@@ -6,12 +6,15 @@ import 'package:my_finance/modules/studio/domain/entities/studio_media_file.dart
 import 'package:my_finance/modules/studio/infrastructure/database/studio_database_schema.dart';
 import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_studio_fingerprint_repository.dart';
 import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_studio_media_repository.dart';
+import 'package:my_finance/modules/studio/infrastructure/storage/studio_storage_manager.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   late Database database;
   late StudioMediaLibraryService mediaLibrary;
   late StudioFingerprintCatalogueService fingerprints;
+  late Directory temporaryRoot;
+  late StudioStorageManager storage;
 
   setUpAll(() {
     sqfliteFfiInit();
@@ -19,6 +22,8 @@ void main() {
 
   setUp(() async {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    temporaryRoot = await Directory.systemTemp.createTemp('studio-fingerprint-catalogue-');
+    storage = StudioStorageManager(rootDirectory: temporaryRoot);
     // Match StudioDatabaseManager.onConfigure so SQLite enforces ON DELETE CASCADE.
     await database.execute('PRAGMA foreign_keys = ON');
     await StudioDatabaseSchema.create(database, StudioDatabaseSchema.version);
@@ -34,6 +39,7 @@ void main() {
 
   tearDown(() async {
     await database.close();
+    await temporaryRoot.delete(recursive: true);
   });
 
   test('registers and retrieves a fingerprint artifact', () async {
@@ -45,6 +51,90 @@ void main() {
     expect(stored!.mediaFileId, 'media-audio-1');
     expect(stored.algorithmKey, 'studio.audio.chromaprint-like');
     expect(stored.frameCount, 420);
+  });
+
+
+  test('reads fingerprint artifact only when managed path and checksum are valid', () async {
+    final directory = await storage.directoryFor('fingerprints');
+    final file = File('${directory.path}/valid.bin');
+    final bytes = [1, 2, 3, 4, 5];
+    await file.writeAsBytes(bytes);
+    final fingerprint = _fingerprint(
+      dataFilePath: file.path,
+      checksum: sha256.convert(bytes).toString(),
+    );
+    await fingerprints.register(fingerprint);
+
+    expect(
+      await fingerprints.readVerifiedArtifact(fingerprint, storageManager: storage),
+      bytes,
+    );
+  });
+
+  test('rejects a fingerprint artifact whose bytes no longer match checksum', () async {
+    final directory = await storage.directoryFor('fingerprints');
+    final file = File('${directory.path}/corrupt.bin');
+    await file.writeAsBytes([1, 2, 3]);
+    final fingerprint = _fingerprint(
+      id: 'fp-corrupt',
+      dataFilePath: file.path,
+      checksum: sha256.convert([9, 9, 9]).toString(),
+    );
+    await fingerprints.register(fingerprint);
+
+    await expectLater(
+      fingerprints.readVerifiedArtifact(fingerprint, storageManager: storage),
+      throwsA(isA<StateError>()),
+    );
+  });
+
+  test('rejects missing artifacts and artifacts outside Studio storage', () async {
+    final missing = _fingerprint(
+      id: 'fp-missing',
+      dataFilePath: '${temporaryRoot.path}/studio/fingerprints/missing.bin',
+    );
+    await fingerprints.register(missing);
+    await expectLater(
+      fingerprints.readVerifiedArtifact(missing, storageManager: storage),
+      throwsA(isA<FileSystemException>()),
+    );
+
+    final outside = _fingerprint(
+      id: 'fp-outside',
+      dataFilePath: '${temporaryRoot.path}/outside.bin',
+    );
+    await fingerprints.register(outside);
+    await expectLater(
+      fingerprints.readVerifiedArtifact(outside, storageManager: storage),
+      throwsA(isA<StateError>()),
+    );
+  });
+
+  test('discards invalid fingerprint metadata and removes only managed artifact', () async {
+    final directory = await storage.directoryFor('fingerprints');
+    final managed = File('${directory.path}/discard.bin');
+    await managed.writeAsBytes([1, 2, 3]);
+    final fingerprint = _fingerprint(
+      id: 'fp-discard',
+      dataFilePath: managed.path,
+      checksum: sha256.convert([3, 2, 1]).toString(),
+    );
+    await fingerprints.register(fingerprint);
+    await fingerprints.discardInvalidArtifact(fingerprint, storageManager: storage);
+
+    expect(await fingerprints.getById(fingerprint.id), isNull);
+    expect(await managed.exists(), isFalse);
+
+    final outsideFile = File('${temporaryRoot.path}/keep.bin');
+    await outsideFile.writeAsBytes([4, 5, 6]);
+    final outside = _fingerprint(
+      id: 'fp-outside-discard',
+      dataFilePath: outsideFile.path,
+    );
+    await fingerprints.register(outside);
+    await fingerprints.discardInvalidArtifact(outside, storageManager: storage);
+
+    expect(await outsideFile.exists(), isTrue);
   });
 
   test('prevents duplicate algorithm versions for one media file', () async {
@@ -134,6 +224,8 @@ StudioMediaFile _media() {
 StudioFingerprint _fingerprint({
   String id = 'fp-audio-1',
   StudioMediaType mediaType = StudioMediaType.audio,
+  String? dataFilePath,
+  String? checksum,
 }) {
   final now = DateTime.utc(2026, 11, 28);
   return StudioFingerprint(
@@ -143,8 +235,8 @@ StudioFingerprint _fingerprint({
     algorithmKey: 'studio.audio.chromaprint-like',
     algorithmVersion: '1.0.0',
     fingerprintFormat: 'binary-v1',
-    dataFilePath: '/studio/fingerprints/$id.bin',
-    checksumSha256: 'fingerprint-checksum',
+    dataFilePath: dataFilePath ?? '/studio/fingerprints/$id.bin',
+    checksumSha256: checksum ?? 'fingerprint-checksum',
     sampleRate: mediaType == StudioMediaType.audio ? 11025 : null,
     channels: mediaType == StudioMediaType.audio ? 1 : null,
     durationMs: 30000,

@@ -320,6 +320,55 @@ class StudioCatalogueService {
         ORDER BY r.release_number DESC
       ''');
 
+  Future<List<Map<String,Object?>>> releasesForArtist(String artistId) async =>
+      (await _db).rawQuery('''
+        SELECT DISTINCT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM studio_releases r
+        JOIN studio_release_artists ra ON ra.release_id = r.id
+        LEFT JOIN studio_labels l ON l.id = r.label_id
+        LEFT JOIN studio_companies c ON c.id = r.company_id
+        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+        WHERE ra.artist_id = ? ORDER BY r.release_number DESC
+      ''', [artistId]);
+
+  Future<List<Map<String,Object?>>> releasesForLabel(String labelId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM studio_releases r
+        LEFT JOIN studio_labels l ON l.id = r.label_id
+        LEFT JOIN studio_companies c ON c.id = r.company_id
+        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+        WHERE r.label_id = ? ORDER BY r.release_number DESC
+      ''', [labelId]);
+
+  Future<List<Map<String,Object?>>> releasesForCompany(String companyId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM studio_releases r
+        LEFT JOIN studio_labels l ON l.id = r.label_id
+        LEFT JOIN studio_companies c ON c.id = r.company_id
+        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+        WHERE r.company_id = ? ORDER BY r.release_number DESC
+      ''', [companyId]);
+
+  Future<List<Map<String,Object?>>> releasesForDistributor(String distributorId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM studio_releases r
+        LEFT JOIN studio_labels l ON l.id = r.label_id
+        LEFT JOIN studio_companies c ON c.id = r.company_id
+        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+        WHERE r.distributor_id = ? ORDER BY r.release_number DESC
+      ''', [distributorId]);
+
   Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
       (await _db).rawQuery('''
         SELECT t.*, rt.disc_number, rt.track_number AS release_track_number

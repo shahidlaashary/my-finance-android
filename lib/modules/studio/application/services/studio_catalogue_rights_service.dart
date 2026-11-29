@@ -392,6 +392,83 @@ class StudioCatalogueRightsService {
   Future<void> addHolder({required String name,required String type,String? contact,String? notes}) async {
     final now=_now(); await (await _db).insert('studio_rights_holders',{'id':_id('holder'),'name':name.trim(),'holder_type':type,'contact':contact,'notes':notes,'created_at':now,'updated_at':now});
   }
+  Future<void> updateHolder({required String id, required String name, required String type, String? contact, String? notes}) async {
+    if (name.trim().isEmpty) throw ArgumentError('Rights holder name is required.');
+    final db = await _db;
+    final changed = await db.update('studio_rights_holders', {
+      'name': name.trim(), 'holder_type': type.trim(),
+      'contact': contact?.trim().isEmpty == true ? null : contact?.trim(),
+      'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
+      'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+    if (changed == 0) throw ArgumentError('Rights holder was not found.');
+  }
+
+  Future<void> deleteHolder(String id) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      final linked = await txn.query('studio_ownership_records', columns: ['id'], where: 'holder_id = ?', whereArgs: [id], limit: 1);
+      if (linked.isNotEmpty) throw StateError('This rights holder has ownership records. Reassign or delete those records first.');
+      final count = await txn.delete('studio_rights_holders', where: 'id = ?', whereArgs: [id]);
+      if (count == 0) throw ArgumentError('Rights holder was not found.');
+    });
+  }
+
+  Future<void> updateOwnership({
+    required String id, required String holderId, required String assetType,
+    required String assetId, required double share, required String territory,
+    String? startDate, String? endDate, String? notes,
+  }) async {
+    if (!share.isFinite || share <= 0 || share > 100) throw ArgumentError('Share must be greater than 0 and at most 100.');
+    if (assetType.trim().isEmpty || assetId.trim().isEmpty || territory.trim().isEmpty) throw ArgumentError('Asset type, asset ID and territory are required.');
+    final start = _ownershipDate(startDate, 'start date');
+    final end = _ownershipDate(endDate, 'end date');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Ownership end date cannot be before its start date.');
+    final db = await _db;
+    await db.transaction((txn) async {
+      final target = await txn.query('studio_ownership_records', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
+      if (target.isEmpty) throw ArgumentError('Ownership record was not found.');
+      final holder = await txn.query('studio_rights_holders', columns: ['id'], where: 'id = ?', whereArgs: [holderId], limit: 1);
+      if (holder.isEmpty) throw ArgumentError('Rights holder was not found.');
+      final existing = await txn.query('studio_ownership_records', where: 'asset_type = ? AND asset_id = ? AND id != ?', whereArgs: [assetType.trim(), assetId.trim(), id]);
+      final overlaps = <Map<String,Object?>>[];
+      final boundaries = <DateTime>{};
+      if (start != null) boundaries.add(start);
+      if (end != null) boundaries.add(end);
+      for (final row in existing) {
+        final rowStart = _ownershipDate(row['start_date'] as String?, 'start date');
+        final rowEnd = _ownershipDate(row['end_date'] as String?, 'end date');
+        if (!_territoriesOverlap(territory, row['territory']?.toString() ?? 'Worldwide') || !_dateRangesOverlap(start, end, rowStart, rowEnd)) continue;
+        overlaps.add(row);
+        if (rowStart != null) boundaries.add(rowStart);
+        if (rowEnd != null) boundaries.add(rowEnd);
+      }
+      if (boundaries.isEmpty) boundaries.add(DateTime.utc(2000));
+      for (final point in boundaries) {
+        if ((start != null && point.isBefore(start)) || (end != null && point.isAfter(end))) continue;
+        var total = share;
+        for (final row in overlaps) {
+          final rowStart = _ownershipDate(row['start_date'] as String?, 'start date');
+          final rowEnd = _ownershipDate(row['end_date'] as String?, 'end date');
+          if ((rowStart == null || !point.isBefore(rowStart)) && (rowEnd == null || !point.isAfter(rowEnd))) total += (row['share_percent'] as num).toDouble();
+        }
+        if (total > 100.000001) throw StateError('Ownership shares would exceed 100% for this asset, territory and date range.');
+      }
+      await txn.update('studio_ownership_records', {
+        'holder_id': holderId, 'asset_type': assetType.trim(), 'asset_id': assetId.trim(),
+        'share_percent': share, 'territory': territory.trim(),
+        'start_date': startDate?.trim().isEmpty == true ? null : startDate?.trim(),
+        'end_date': endDate?.trim().isEmpty == true ? null : endDate?.trim(),
+        'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
+      }, where: 'id = ?', whereArgs: [id]);
+    });
+  }
+
+  Future<void> deleteOwnership(String id) async {
+    final count = await (await _db).delete('studio_ownership_records', where: 'id = ?', whereArgs: [id]);
+    if (count == 0) throw ArgumentError('Ownership record was not found.');
+  }
+
   Future<List<Map<String,Object?>>> ownerships() async => (await _db).rawQuery('SELECT o.*, h.name holder_name FROM studio_ownership_records o JOIN studio_rights_holders h ON h.id=o.holder_id ORDER BY o.created_at DESC');
   DateTime? _ownershipDate(String? value, String field) {
     if (value == null || value.trim().isEmpty) return null;
@@ -565,6 +642,50 @@ class StudioCatalogueRightsService {
       });
     });
   }
+  Future<void> updateLicense({
+    required String id, required String assetType, required String assetId,
+    required String licensor, required String licensee, required String usage,
+    required String territory, String? startDate, String? endDate,
+    bool exclusive = false, String? notes, String status = 'active',
+  }) async {
+    if ([assetType, assetId, licensor, licensee, usage, territory].any((v) => v.trim().isEmpty)) throw ArgumentError('Complete all required license fields.');
+    if (!{'active','expired','terminated'}.contains(status)) throw ArgumentError('Invalid license status.');
+    final start = _ownershipDate(startDate, 'license start date');
+    final end = _ownershipDate(endDate, 'license end date');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('License end date cannot be before its start date.');
+    final db = await _db;
+    await db.transaction((txn) async {
+      final target = await txn.query('studio_licenses', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
+      if (target.isEmpty) throw ArgumentError('License was not found.');
+      if (exclusive && status == 'active') {
+        final rows = await txn.query('studio_licenses',
+          where: "asset_type = ? AND asset_id = ? AND usage_type = ? AND exclusive = 1 AND status = 'active' AND id != ?",
+          whereArgs: [assetType.trim(), assetId.trim(), usage.trim(), id]);
+        for (final row in rows) {
+          if (!_territoriesOverlap(territory, row['territory']?.toString() ?? '')) continue;
+          final rowStart = _ownershipDate(row['start_date'] as String?, 'license start date');
+          final rowEnd = _ownershipDate(row['end_date'] as String?, 'license end date');
+          if (_dateRangesOverlap(start, end, rowStart, rowEnd)) throw StateError('An active exclusive license already overlaps this asset, usage, territory and date range.');
+        }
+      }
+      await txn.update('studio_licenses', {
+        'asset_type': assetType.trim(), 'asset_id': assetId.trim(),
+        'licensor': licensor.trim(), 'licensee': licensee.trim(),
+        'usage_type': usage.trim(), 'territory': territory.trim(),
+        'start_date': startDate?.trim().isEmpty == true ? null : startDate?.trim(),
+        'end_date': endDate?.trim().isEmpty == true ? null : endDate?.trim(),
+        'exclusive': exclusive ? 1 : 0, 'status': status,
+        'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
+        'updated_at': _now(),
+      }, where: 'id = ?', whereArgs: [id]);
+    });
+  }
+
+  Future<void> deleteLicense(String id) async {
+    final count = await (await _db).delete('studio_licenses', where: 'id = ?', whereArgs: [id]);
+    if (count == 0) throw ArgumentError('License was not found.');
+  }
+
   Future<void> saveComparison({required String leftId,required String rightId,required double score,required int matches,required int offsetMs,required String algorithm,required String version,Map<String,Object?>? result}) async {
     await (await _db).insert('studio_comparison_history',{'id':_id('cmp'),'left_media_id':leftId,'right_media_id':rightId,'match_score':score,'matched_landmarks':matches,'offset_ms':offsetMs,'algorithm_key':algorithm,'algorithm_version':version,'result_json':result==null?null:jsonEncode(result),'created_at':_now()});
   }

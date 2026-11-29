@@ -134,10 +134,10 @@ class _StudioCataloguePlusFormState extends State<StudioCataloguePlusForm> {
           ], (v) => setState(() => _partnerType = v ?? 'company')),
           _field(_name, 'Name', required: true),
           if (_partnerType == 'distributor') ...[
-            _field(_website, 'Website', keyboard: TextInputType.url),
-            _field(_contact, 'Contact details'),
+            _field(_website, 'Website', required: true, keyboard: TextInputType.url),
+            _field(_contact, 'Contact details', required: true),
           ],
-          _field(_notes, 'Notes', lines: 3),
+          _field(_notes, 'Notes', required: true, lines: 3),
         ];
       case 'Release':
         return [
@@ -210,7 +210,7 @@ class _StudioCataloguePlusFormState extends State<StudioCataloguePlusForm> {
             DropdownMenuItem(value: 'disputed', child: Text('Disputed')),
           ], (v) => setState(() => _status = v ?? 'pending')),
           _field(_paidAt, 'Paid date (required when status is Paid)', required: _status == 'paid'),
-          _field(_reference, 'Payment reference'), _field(_notes, 'Notes', lines: 3),
+          _field(_reference, 'Payment reference', required: true), _field(_notes, 'Notes', required: true, lines: 3),
         ];
       default:
         return const [];

@@ -110,6 +110,39 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
   }
 
   Future<void> _manageRightsRecord(int tab, Map<String,Object?> record, String action) async {
+    if (tab == 3) {
+      if (action == 'edit') {
+        if (record['status'] != 'draft') {
+          _showMessage('Only draft claims can be edited; submitted claims keep their audit history.');
+          return;
+        }
+        await _openRightsForm(forceTab: 3, editRecord: record);
+        return;
+      }
+      if (action == 'delete') {
+        final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+          title: const Text('Delete draft claim?'),
+          content: Text('Delete "${record['title']}" and its evidence records? This cannot be undone.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+          ],
+        ));
+        if (confirmed != true) return;
+        try {
+          final paths = await _service.deleteClaim(record['id'].toString());
+          var cleanupFailed = false;
+          for (final path in paths) {
+            try { await _storage.deleteManagedFile(path); } catch (_) { cleanupFailed = true; }
+          }
+          await _loadRecords();
+          _showMessage(cleanupFailed
+              ? 'Claim deleted, but one or more evidence attachments could not be cleaned up.'
+              : 'Claim and its evidence deleted.');
+        } catch (error) { _showMessage('Could not delete claim: $error'); }
+      }
+      return;
+    }
     if (action == 'edit') {
       await _openRightsForm(forceTab:tab, editRecord:record);
       return;
@@ -324,11 +357,21 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
               trailing: PopupMenuButton<String>(
                 enabled: !closed,
                 onSelected: (value) {
-                  if (value == 'evidence') _addEvidence(claim);
+                  if (value == 'edit' || value == 'delete') {
+                    _manageRightsRecord(3, claim, value);
+                  } else if (value == 'evidence') _addEvidence(claim);
                   else if (value == 'counterclaim') _addClaim(parentClaimId: claim['id'].toString());
                   else _changeClaimStatus(claim, value);
                 },
                 itemBuilder: (_) => [
+                  if (status == 'draft') ...[
+                    const PopupMenuItem(value: 'edit', child: ListTile(
+                      dense: true, leading: Icon(Icons.edit_outlined), title: Text('Edit')),
+                    ),
+                    const PopupMenuItem(value: 'delete', child: ListTile(
+                      dense: true, leading: Icon(Icons.delete_outline), title: Text('Delete')),
+                    ),
+                  ],
                   const PopupMenuItem(value: 'evidence', child: Text('Add evidence')),
                   const PopupMenuItem(value: 'counterclaim', child: Text('Create counterclaim')),
                   if (status == 'draft') const PopupMenuItem(value: 'submitted', child: Text('Submit claim')),
@@ -358,11 +401,35 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
   }
 
   Widget _list(List<Map<String,Object?>> rows,String Function(Map<String,Object?>) title,String Function(Map<String,Object?>) subtitle,{required int tab}){
-    return RefreshIndicator(onRefresh:_loadRecords,child:rows.isEmpty?ListView(children:const [SizedBox(height:180),Center(child:Text('No records yet. Tap + to add.'))]):ListView.builder(itemCount:rows.length,itemBuilder:(ctx,i)=>ListTile(
-      title:Text(title(rows[i])),subtitle:Text(subtitle(rows[i])),
-      trailing:PopupMenuButton<String>(tooltip:'Manage record',onSelected:(value)=>_manageRightsRecord(tab,rows[i],value),
-        itemBuilder:(_)=>const [PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Delete'))]),
-    )));
+    return RefreshIndicator(onRefresh:_loadRecords,child:rows.isEmpty?ListView(children:const [SizedBox(height:180),Center(child:Text('No records yet. Tap + to add.'))]):ListView.separated(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      itemCount: rows.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 6),
+      itemBuilder:(ctx,i) {
+        final record = rows[i];
+        final icon = tab == 0 ? Icons.person_outline
+            : tab == 1 ? Icons.pie_chart_outline : Icons.description_outlined;
+        return Card(
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            leading: CircleAvatar(child: Icon(icon)),
+            title: Text(title(record), style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(subtitle(record), maxLines: 2, overflow: TextOverflow.ellipsis),
+            trailing: PopupMenuButton<String>(
+              tooltip: 'Record actions',
+              onSelected: (value) => _manageRightsRecord(tab, record, value),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'edit', child: ListTile(
+                  dense: true, leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
+                PopupMenuItem(value: 'delete', child: ListTile(
+                  dense: true, leading: Icon(Icons.delete_outline), title: Text('Delete'))),
+              ],
+            ),
+          ),
+        );
+      },
+    ));
   }
   Future<void> _saveRightsEntryForm(
     String kind, Map<String, Object?> data, {
@@ -421,12 +488,30 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
           endDate: end.isEmpty ? null : end, exclusive: exclusive, notes: notes, status: status);
       }
     } else {
-      await _service.createClaim(claimType: data['claimType'] as String,
-        assetType: data['assetType'] as String, assetId: data['assetId'] as String,
-        claimantName: data['claimant'] as String,
-        respondentName: (data['respondent'] as String).trim().isEmpty ? null : data['respondent'] as String,
-        title: data['title'] as String, description: data['description'] as String,
-        priority: data['priority'] as String, parentClaimId: parentClaimId);
+      final claimValues = {
+        'claimType': data['claimType'] as String,
+        'assetType': data['assetType'] as String, 'assetId': data['assetId'] as String,
+        'claimantName': data['claimant'] as String,
+        'respondentName': (data['respondent'] as String).trim().isEmpty ? null : data['respondent'] as String,
+        'title': data['title'] as String, 'description': data['description'] as String,
+        'priority': data['priority'] as String,
+      };
+      if (editRecord != null) {
+        await _service.updateClaim(claimId: editRecord['id'].toString(),
+          claimType: claimValues['claimType'] as String,
+          assetType: claimValues['assetType'] as String, assetId: claimValues['assetId'] as String,
+          claimantName: claimValues['claimantName'] as String,
+          respondentName: claimValues['respondentName'] as String?,
+          title: claimValues['title'] as String, description: claimValues['description'] as String,
+          priority: claimValues['priority'] as String);
+      } else {
+        await _service.createClaim(claimType: claimValues['claimType'] as String,
+          assetType: claimValues['assetType'] as String, assetId: claimValues['assetId'] as String,
+          claimantName: claimValues['claimantName'] as String,
+          respondentName: claimValues['respondentName'] as String?,
+          title: claimValues['title'] as String, description: claimValues['description'] as String,
+          priority: claimValues['priority'] as String, parentClaimId: parentClaimId);
+      }
     }
     await _loadRecords();
     _showMessage(kind == 'Claim'

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'widgets/studio_finance_style_navigation.dart';
+import 'widgets/studio_plus_entry_forms.dart';
 
 import '../application/services/studio_catalogue_rights_service.dart';
 
@@ -641,18 +642,89 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   // Keep the bottom navigation in A-Z order and map it directly to those pages.
   static const _catalogueTabIndexes = [0, 1, 2, 3, 4, 5];
 
+  Future<void> _saveCataloguePlusForm(String kind, Map<String, Object?> data) async {
+    final name = data['name'] as String? ?? '';
+    final rawNotes = (data['notes'] as String? ?? '').trim();
+    final notes = rawNotes.isEmpty ? null : rawNotes;
+    if (kind == 'Artist') {
+      await _service.addArtist(name, legalName: (data['legal'] as String).isEmpty ? null : data['legal'] as String, notes: notes);
+    } else if (kind == 'Label') {
+      await _service.addLabel(name, notes: notes);
+    } else if (kind == 'Partner') {
+      if (data['partnerType'] == 'distributor') {
+        final website = (data['website'] as String).isEmpty ? null : data['website'] as String;
+        final contact = (data['contact'] as String).isEmpty ? null : data['contact'] as String;
+        await _service.addDistributor(name, website: website, contact: contact, notes: notes);
+      } else {
+        await _service.addCompany(name, notes: notes);
+      }
+    } else if (kind == 'Release') {
+      String? artworkPath;
+      final selectedArtwork = data['artworkPath'] as String?;
+      if (selectedArtwork != null) {
+        final directory = await getApplicationDocumentsDirectory();
+        final artworkDirectory = Directory(p.join(directory.path, 'studio', 'release_artwork'));
+        await artworkDirectory.create(recursive: true);
+        final extension = p.extension(selectedArtwork).toLowerCase();
+        final target = p.join(artworkDirectory.path, 'release_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}');
+        artworkPath = (await File(selectedArtwork).copy(target)).path;
+      }
+      final date = data['date'] as String;
+      final upc = data['upc'] as String;
+      await _service.createRelease(
+        title: name, releaseType: data['releaseType'] as String,
+        releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
+        labelId: data['labelId'] as String?, companyId: data['companyId'] as String?,
+        distributorId: data['distributorId'] as String?, notes: notes,
+        credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{},
+        artworkPath: artworkPath,
+      );
+    } else if (kind == 'Track') {
+      final isrc = data['isrc'] as String;
+      await _service.createTrack(
+        title: name, releaseId: data['releaseId'] as String,
+        isrc: isrc.isEmpty ? null : isrc, notes: notes,
+        credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{},
+      );
+    } else if (kind == 'Royalty') {
+      final start = data['periodStart'] as String;
+      final end = data['periodEnd'] as String;
+      final paidAt = data['paidAt'] as String;
+      final reference = data['reference'] as String;
+      await _service.addRoyalty(
+        assetType: data['assetType'] as String, assetId: data['assetId'] as String,
+        payeeName: data['payee'] as String,
+        grossAmount: double.parse(data['gross'] as String),
+        deductions: double.parse(data['deductions'] as String),
+        currencyCode: data['currency'] as String,
+        periodStart: start.isEmpty ? null : start, periodEnd: end.isEmpty ? null : end,
+        status: data['status'] as String, paidAt: paidAt.isEmpty ? null : paidAt,
+        reference: reference.isEmpty ? null : reference, notes: notes,
+      );
+    }
+    await _load();
+    if (mounted) _message('$kind added successfully.');
+  }
+
   Future<void> _openPlusSheet() async {
+    final actions = <String, IconData>{
+      'Artist': Icons.person_outline, 'Label': Icons.label_outline,
+      'Partner': Icons.business_outlined, 'Release': Icons.album_outlined,
+      'Royalty': Icons.payments_outlined, 'Track': Icons.music_note_outlined,
+    };
     await showStudioPlusSheet(
       context: context,
       title: 'Add to Catalogue',
-      actions: [
-        StudioPlusAction(label: 'Artist', icon: Icons.person_outline, onTap: () => _openCatalogueForm('Artist')),
-        StudioPlusAction(label: 'Label', icon: Icons.label_outline, onTap: () => _openCatalogueForm('Label')),
-        StudioPlusAction(label: 'Partner', icon: Icons.business_outlined, onTap: _openPartnerForm),
-        StudioPlusAction(label: 'Release', icon: Icons.album_outlined, onTap: () => _openCatalogueForm('Release')),
-        StudioPlusAction(label: 'Royalty', icon: Icons.payments_outlined, onTap: _openRoyaltyForm),
-        StudioPlusAction(label: 'Track', icon: Icons.music_note_outlined, onTap: () => _openCatalogueForm('Track')),
-      ],
+      actions: actions.entries.map((entry) => StudioPlusAction(
+        label: entry.key,
+        icon: entry.value,
+        formBuilder: (_) => StudioCataloguePlusForm(
+          kind: entry.key, artists: _artists, labels: _labels,
+          companies: _companies, distributors: _distributors,
+          releases: _releases,
+          onSave: (values) => _saveCataloguePlusForm(entry.key, values),
+        ),
+      )).toList(),
     );
   }
 

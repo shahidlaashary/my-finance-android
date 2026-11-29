@@ -124,6 +124,7 @@ class StudioDatabaseSchema {
         distributor_id TEXT,
         upc TEXT UNIQUE,
         upc_source TEXT,
+        artwork_path TEXT,
         notes TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,

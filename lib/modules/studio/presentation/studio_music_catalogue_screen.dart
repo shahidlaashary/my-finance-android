@@ -167,7 +167,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
               child: Column(children: [
                 Padding(padding: const EdgeInsets.fromLTRB(20, 8, 12, 12), child: Row(children: [
-                  Expanded(child: Text('\${editing ? 'Edit' : 'Add'} $kind',
+                  Expanded(child: Text('${editing ? 'Edit' : 'Add'} $kind',
                     style: Theme.of(sheet).textTheme.titleLarge)),
                   IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
                 ])),
@@ -364,7 +364,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         await artworkDirectory.create(recursive: true);
         final extension = p.extension(selectedArtwork).toLowerCase();
         final target = p.join(artworkDirectory.path,
-          'release_\${DateTime.now().microsecondsSinceEpoch}\${extension.isEmpty ? '.jpg' : extension}');
+          'release_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}');
         artworkPath = (await File(selectedArtwork).copy(target)).path;
       }
       final date = data['date'] as String;
@@ -410,7 +410,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         reference: reference.isEmpty ? null : reference, notes: notes);
     }
     await _loadRecords();
-    if (mounted) _showMessage('$kind \${editing ? 'updated' : 'added'} successfully.');
+    if (mounted) _showMessage('$kind ${editing ? 'updated' : 'added'} successfully.');
   }
 
   Future<void> _openPlusSheet({int initialIndex = 0}) async {

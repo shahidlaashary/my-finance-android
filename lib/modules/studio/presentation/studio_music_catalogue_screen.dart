@@ -317,6 +317,42 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
+  Future<void> _showTrack(Map<String, Object?> track) async {
+    final credits = await _service.creditsForTrack(track['id'].toString());
+    if (!mounted) return;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(track['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text('Internal Track No. ${track['track_number']}'),
+              Text('Official ISRC: ${track['isrc'] ?? 'Not assigned'}'),
+              const SizedBox(height: 14),
+              Text('Track credits', style: Theme.of(sheetContext).textTheme.titleMedium),
+              if (credits.isEmpty) const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('No track-level credits have been assigned.'),
+              ),
+              ...credits.map((credit) => ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: Text(credit['display_name'].toString()),
+                subtitle: Text(credit['credit_role'].toString()),
+              )),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _empty(String title, String description, IconData icon) => ListView(
     physics: const AlwaysScrollableScrollPhysics(),
     children: [
@@ -403,6 +439,8 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       leading: CircleAvatar(child: Text(track['track_number'].toString())),
                       title: Text(track['title'].toString()),
                       subtitle: Text('ISRC: ${track['isrc'] ?? 'Not assigned'}'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _showTrack(track),
                     ), 'No tracks yet', 'Tracks are created inside a release.', Icons.music_note_outlined),
                     _catalogueList(_artists, (artist) => ListTile(
                       leading: const CircleAvatar(child: Icon(Icons.person_outline)),

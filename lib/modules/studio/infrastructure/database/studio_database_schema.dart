@@ -387,6 +387,30 @@ class StudioDatabaseSchema {
       )
     ''');
     await db.execute('''
+      CREATE TABLE studio_royalty_records (
+        id TEXT PRIMARY KEY,
+        asset_type TEXT NOT NULL,
+        asset_id TEXT NOT NULL,
+        payee_name TEXT NOT NULL,
+        period_start TEXT,
+        period_end TEXT,
+        gross_amount REAL NOT NULL CHECK(gross_amount >= 0),
+        deductions REAL NOT NULL DEFAULT 0 CHECK(deductions >= 0),
+        net_amount REAL NOT NULL CHECK(net_amount >= 0),
+        currency_code TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending'
+          CHECK(status IN ('pending','approved','paid','disputed')),
+        paid_at TEXT,
+        reference TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('CREATE INDEX idx_studio_royalties_asset ON studio_royalty_records(asset_type, asset_id)');
+    await db.execute('CREATE INDEX idx_studio_royalties_status ON studio_royalty_records(status, period_end DESC)');
+
+    await db.execute('''
       CREATE TABLE studio_comparison_history (
         id TEXT PRIMARY KEY, left_media_id TEXT NOT NULL, right_media_id TEXT NOT NULL,
         algorithm_key TEXT, algorithm_version TEXT, match_score REAL NOT NULL,

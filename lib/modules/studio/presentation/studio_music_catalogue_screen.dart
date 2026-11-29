@@ -122,10 +122,6 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   }
 
   Future<Map<String, List<String>>?> _chooseCredits() async {
-    if (_artists.isEmpty) {
-      _message('Add artist records first, then assign release and track credits.');
-      return null;
-    }
     final selected = <String, Set<String>>{
       'primary': {}, 'featured': {}, 'lyricist': {}, 'composer': {},
     };

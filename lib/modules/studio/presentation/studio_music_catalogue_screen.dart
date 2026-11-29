@@ -435,36 +435,91 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
+  Widget _navItem(int index, IconData icon, String label) {
+    final selected = _tabs.index == index;
+    final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _tabs.animateTo(index)),
+        child: SizedBox(height: 64, child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color),
+            const SizedBox(height: 4),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11, color: color, fontWeight: selected ? FontWeight.w600 : FontWeight.normal)),
+          ],
+        )),
+      ),
+    );
+  }
+
+  Future<void> _openAddSheet() async {
+    final options = <String>[
+      if (_tabs.index == 0) 'Add track',
+      if (_tabs.index == 1) 'Add artist',
+      if (_tabs.index == 2) 'Add release',
+      if (_tabs.index == 3) 'Add label',
+      if (_tabs.index == 4) 'Add company or distributor',
+      'Quick add: Artist',
+      'Quick add: Release',
+      'Quick add: Track',
+      'Quick add: Label',
+      'Quick add: Company',
+      'Quick add: Distributor',
+    ];
+    final selected = await showModalBottomSheet<String>(
+      context: context, showDragHandle: true, isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(child: ListView(
+        shrinkWrap: true, padding: const EdgeInsets.only(bottom: 16),
+        children: [
+          Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: Text('Add to Catalogue', style: Theme.of(sheetContext).textTheme.titleLarge)),
+          ...options.toSet().map((option) => ListTile(
+            leading: Icon(option.toLowerCase().contains('track') ? Icons.music_note_outlined :
+              option.toLowerCase().contains('artist') ? Icons.person_outline :
+              option.toLowerCase().contains('release') ? Icons.album_outlined :
+              option.toLowerCase().contains('label') ? Icons.label_outline : Icons.business_outlined),
+            title: Text(option),
+            onTap: () => Navigator.pop(sheetContext, option),
+          )),
+        ],
+      )),
+    );
+    if (selected == null) return;
+    switch (selected) {
+      case 'Add track': case 'Quick add: Track': await _addTrack(); break;
+      case 'Add artist': case 'Quick add: Artist': await _addNamedRecord('Artist'); break;
+      case 'Add release': case 'Quick add: Release': await _addRelease(); break;
+      case 'Add label': case 'Quick add: Label': await _addNamedRecord('Label'); break;
+      case 'Add company': case 'Quick add: Company': await _addNamedRecord('Company'); break;
+      case 'Add distributor': case 'Quick add: Distributor': await _addNamedRecord('Distributor'); break;
+      case 'Add company or distributor': await _showPartnerActions(); break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final canAdd = !_loading && _error == null;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Catalogue'),
-        bottom: TabBar(
-          controller: _tabs,
-          isScrollable: true,
-          tabs: const [
-            Tab(text: 'Tracks'),
-            Tab(text: 'Artists'),
-            Tab(text: 'Releases'),
-            Tab(text: 'Labels'),
-            Tab(text: 'Partners'),
-          ],
-        ),
-      ),
+      appBar: AppBar(title: const Text('Catalogue')),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: canAdd ? FloatingActionButton(
-        onPressed: () {
-          switch (_tabs.index) {
-            case 0: _addTrack(); break;
-            case 1: _addNamedRecord('Artist'); break;
-            case 2: _addRelease(); break;
-            case 3: _addNamedRecord('Label'); break;
-            case 4: _showPartnerActions(); break;
-          }
-        },
+        onPressed: _openAddSheet, tooltip: 'Add to Catalogue',
         child: const Icon(Icons.add),
       ) : null,
+      bottomNavigationBar: BottomAppBar(
+        shape: const CircularNotchedRectangle(),
+        notchMargin: 8,
+        child: SizedBox(height: 64, child: Row(children: [
+          _navItem(0, Icons.music_note_outlined, 'Tracks'),
+          _navItem(1, Icons.person_outline, 'Artists'),
+          const Spacer(),
+          _navItem(2, Icons.album_outlined, 'Releases'),
+          _navItem(3, Icons.label_outline, 'Labels'),
+          _navItem(4, Icons.business_outlined, 'Partners'),
+        ])),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null

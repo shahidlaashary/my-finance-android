@@ -11,14 +11,14 @@ class RightsManagementService {
   String _id(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
 
-  Future<List<Map<String,Object?>>> holders() async => (await _db).query('studio_rights_holders',orderBy:'name COLLATE NOCASE');
+  Future<List<Map<String,Object?>>> holders() async => (await _db).query('rights_holders',orderBy:'name COLLATE NOCASE');
   Future<void> createHolder({required String name,required String type,String? contact,String? notes}) async {
-    final now=_now(); await (await _db).insert('studio_rights_holders',{'id':_id('holder'),'name':name.trim(),'holder_type':type,'contact':contact,'notes':notes,'created_at':now,'updated_at':now});
+    final now=_now(); await (await _db).insert('rights_holders',{'id':_id('holder'),'name':name.trim(),'holder_type':type,'contact':contact,'notes':notes,'created_at':now,'updated_at':now});
   }
   Future<void> updateHolder({required String id, required String name, required String type, String? contact, String? notes}) async {
     if (name.trim().isEmpty) throw ArgumentError('Rights holder name is required.');
     final db = await _db;
-    final changed = await db.update('studio_rights_holders', {
+    final changed = await db.update('rights_holders', {
       'name': name.trim(), 'holder_type': type.trim(),
       'contact': contact?.trim().isEmpty == true ? null : contact?.trim(),
       'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
@@ -30,9 +30,9 @@ class RightsManagementService {
   Future<void> deleteHolder(String id) async {
     final db = await _db;
     await db.transaction((txn) async {
-      final linked = await txn.query('studio_ownership_records', columns: ['id'], where: 'holder_id = ?', whereArgs: [id], limit: 1);
+      final linked = await txn.query('ownership_records', columns: ['id'], where: 'holder_id = ?', whereArgs: [id], limit: 1);
       if (linked.isNotEmpty) throw StateError('This rights holder has ownership records. Reassign or delete those records first.');
-      final count = await txn.delete('studio_rights_holders', where: 'id = ?', whereArgs: [id]);
+      final count = await txn.delete('rights_holders', where: 'id = ?', whereArgs: [id]);
       if (count == 0) throw ArgumentError('Rights holder was not found.');
     });
   }
@@ -49,11 +49,11 @@ class RightsManagementService {
     if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Ownership end date cannot be before its start date.');
     final db = await _db;
     await db.transaction((txn) async {
-      final target = await txn.query('studio_ownership_records', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
+      final target = await txn.query('ownership_records', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
       if (target.isEmpty) throw ArgumentError('Ownership record was not found.');
-      final holder = await txn.query('studio_rights_holders', columns: ['id'], where: 'id = ?', whereArgs: [holderId], limit: 1);
+      final holder = await txn.query('rights_holders', columns: ['id'], where: 'id = ?', whereArgs: [holderId], limit: 1);
       if (holder.isEmpty) throw ArgumentError('Rights holder was not found.');
-      final existing = await txn.query('studio_ownership_records', where: 'asset_type = ? AND asset_id = ? AND id != ?', whereArgs: [assetType.trim(), assetId.trim(), id]);
+      final existing = await txn.query('ownership_records', where: 'asset_type = ? AND asset_id = ? AND id != ?', whereArgs: [assetType.trim(), assetId.trim(), id]);
       final overlaps = <Map<String,Object?>>[];
       final boundaries = <DateTime>{};
       if (start != null) boundaries.add(start);
@@ -77,7 +77,7 @@ class RightsManagementService {
         }
         if (total > 100.000001) throw StateError('Ownership shares would exceed 100% for this asset, territory and date range.');
       }
-      await txn.update('studio_ownership_records', {
+      await txn.update('ownership_records', {
         'holder_id': holderId, 'asset_type': assetType.trim(), 'asset_id': assetId.trim(),
         'share_percent': share, 'territory': territory.trim(),
         'start_date': startDate?.trim().isEmpty == true ? null : startDate?.trim(),
@@ -88,11 +88,11 @@ class RightsManagementService {
   }
 
   Future<void> deleteOwnership(String id) async {
-    final count = await (await _db).delete('studio_ownership_records', where: 'id = ?', whereArgs: [id]);
+    final count = await (await _db).delete('ownership_records', where: 'id = ?', whereArgs: [id]);
     if (count == 0) throw ArgumentError('Ownership record was not found.');
   }
 
-  Future<List<Map<String,Object?>>> ownerships() async => (await _db).rawQuery('SELECT o.*, h.name holder_name FROM studio_ownership_records o JOIN studio_rights_holders h ON h.id=o.holder_id ORDER BY o.created_at DESC');
+  Future<List<Map<String,Object?>>> ownerships() async => (await _db).rawQuery('SELECT o.*, h.name holder_name FROM ownership_records o JOIN rights_holders h ON h.id=o.holder_id ORDER BY o.created_at DESC');
   DateTime? _ownershipDate(String? value, String field) {
     if (value == null || value.trim().isEmpty) return null;
     final parsed = DateTime.tryParse(value.trim());
@@ -137,11 +137,11 @@ class RightsManagementService {
 
     final db = await _db;
     await db.transaction((txn) async {
-      final holder = await txn.query('studio_rights_holders',
+      final holder = await txn.query('rights_holders',
           columns: ['id'], where: 'id = ?', whereArgs: [holderId], limit: 1);
       if (holder.isEmpty) throw ArgumentError('Rights holder was not found.');
 
-      final existing = await txn.query('studio_ownership_records',
+      final existing = await txn.query('ownership_records',
           where: 'asset_type = ? AND asset_id = ?',
           whereArgs: [assetType.trim(), assetId.trim()]);
       final overlapping = <Map<String, Object?>>[];
@@ -186,7 +186,7 @@ class RightsManagementService {
         }
       }
 
-      await txn.insert('studio_ownership_records', {
+      await txn.insert('ownership_records', {
         'id': _id('own'),
         'holder_id': holderId,
         'asset_type': assetType.trim(),
@@ -201,7 +201,7 @@ class RightsManagementService {
     });
   }
   Future<List<Map<String,Object?>>> licenses() async =>
-      (await _db).query('studio_licenses', orderBy: 'created_at DESC');
+      (await _db).query('licenses', orderBy: 'created_at DESC');
 
   Future<void> createLicense({
     required String assetType,
@@ -233,7 +233,7 @@ class RightsManagementService {
     final db = await _db;
     await db.transaction((txn) async {
       if (exclusive && status == 'active') {
-        final existing = await txn.query('studio_licenses',
+        final existing = await txn.query('licenses',
             where: "asset_type = ? AND asset_id = ? AND usage_type = ? AND exclusive = 1 AND status = 'active'",
             whereArgs: [assetType.trim(), assetId.trim(), usage.trim()]);
         for (final license in existing) {
@@ -251,7 +251,7 @@ class RightsManagementService {
         }
       }
       final now = _now();
-      await txn.insert('studio_licenses', {
+      await txn.insert('licenses', {
         'id': _id('lic'),
         'asset_type': assetType.trim(),
         'asset_id': assetId.trim(),
@@ -282,10 +282,10 @@ class RightsManagementService {
     if (start != null && end != null && end.isBefore(start)) throw ArgumentError('License end date cannot be before its start date.');
     final db = await _db;
     await db.transaction((txn) async {
-      final target = await txn.query('studio_licenses', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
+      final target = await txn.query('licenses', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
       if (target.isEmpty) throw ArgumentError('License was not found.');
       if (exclusive && status == 'active') {
-        final rows = await txn.query('studio_licenses',
+        final rows = await txn.query('licenses',
           where: "asset_type = ? AND asset_id = ? AND usage_type = ? AND exclusive = 1 AND status = 'active' AND id != ?",
           whereArgs: [assetType.trim(), assetId.trim(), usage.trim(), id]);
         for (final row in rows) {
@@ -295,7 +295,7 @@ class RightsManagementService {
           if (_dateRangesOverlap(start, end, rowStart, rowEnd)) throw StateError('An active exclusive license already overlaps this asset, usage, territory and date range.');
         }
       }
-      await txn.update('studio_licenses', {
+      await txn.update('licenses', {
         'asset_type': assetType.trim(), 'asset_id': assetId.trim(),
         'licensor': licensor.trim(), 'licensee': licensee.trim(),
         'usage_type': usage.trim(), 'territory': territory.trim(),
@@ -309,7 +309,7 @@ class RightsManagementService {
   }
 
   Future<void> deleteLicense(String id) async {
-    final count = await (await _db).delete('studio_licenses', where: 'id = ?', whereArgs: [id]);
+    final count = await (await _db).delete('licenses', where: 'id = ?', whereArgs: [id]);
     if (count == 0) throw ArgumentError('License was not found.');
   }
 
@@ -317,8 +317,8 @@ class RightsManagementService {
     final db = await _db;
     return db.rawQuery('''
       SELECT c.*, COUNT(e.id) AS evidence_count
-      FROM studio_rights_claims c
-      LEFT JOIN studio_claim_evidence e ON e.claim_id = c.id
+      FROM rights_claims c
+      LEFT JOIN claim_evidence e ON e.claim_id = c.id
       WHERE (? IS NULL OR c.status = ?)
       GROUP BY c.id
       ORDER BY c.updated_at DESC
@@ -327,7 +327,7 @@ class RightsManagementService {
 
   Future<Map<String,Object?>?> claim(String id) async {
     final rows = await (await _db).query(
-      'studio_rights_claims', where: 'id = ?', whereArgs: [id], limit: 1,
+      'rights_claims', where: 'id = ?', whereArgs: [id], limit: 1,
     );
     return rows.isEmpty ? null : rows.first;
   }
@@ -359,7 +359,7 @@ class RightsManagementService {
     final id = _id('claim');
     await db.transaction((txn) async {
       if (parentClaimId != null) {
-        final parent = await txn.query('studio_rights_claims',
+        final parent = await txn.query('rights_claims',
             columns: ['id', 'asset_type', 'asset_id', 'status'],
             where: 'id = ?', whereArgs: [parentClaimId], limit: 1);
         if (parent.isEmpty) throw ArgumentError('Original claim was not found.');
@@ -372,7 +372,7 @@ class RightsManagementService {
           throw ArgumentError('A counterclaim must refer to the same asset as its original claim.');
         }
       }
-      await txn.insert('studio_rights_claims', {
+      await txn.insert('rights_claims', {
         'id': id, 'claim_type': claimType, 'asset_type': assetType.trim(),
         'asset_id': assetId.trim(), 'claimant_name': claimantName.trim(),
         'respondent_name': respondentName?.trim(), 'title': title.trim(),
@@ -380,7 +380,7 @@ class RightsManagementService {
         'parent_claim_id': parentClaimId, 'status': 'draft',
         'created_at': now, 'updated_at': now,
       });
-      await txn.insert('studio_claim_events', {
+      await txn.insert('claim_events', {
         'claim_id': id, 'event_type': parentClaimId == null ? 'created' : 'counterclaim_created',
         'to_status': 'draft', 'note': 'Claim created as draft.', 'created_at': now,
       });
@@ -409,7 +409,7 @@ class RightsManagementService {
       throw ArgumentError('Complete all required claim fields.');
     }
     final db = await _db;
-    final changed = await db.update('studio_rights_claims', {
+    final changed = await db.update('rights_claims', {
       'claim_type': type, 'asset_type': assetType.trim(), 'asset_id': assetId.trim(),
       'claimant_name': claimantName.trim(),
       'respondent_name': respondentName?.trim().isEmpty == true ? null : respondentName?.trim(),
@@ -417,7 +417,7 @@ class RightsManagementService {
       'updated_at': _now(),
     }, where: "id = ? AND status = 'draft'", whereArgs: [claimId]);
     if (changed == 0) {
-      final existing = await db.query('studio_rights_claims', columns: ['status'],
+      final existing = await db.query('rights_claims', columns: ['status'],
         where: 'id = ?', whereArgs: [claimId], limit: 1);
       if (existing.isEmpty) throw ArgumentError('Claim was not found.');
       throw StateError('Only draft claims can be edited. Submitted or closed claims retain their audit history.');
@@ -427,17 +427,17 @@ class RightsManagementService {
   Future<List<String>> deleteClaim(String claimId) async {
     final db = await _db;
     return db.transaction((txn) async {
-      final rows = await txn.query('studio_rights_claims', columns: ['status'],
+      final rows = await txn.query('rights_claims', columns: ['status'],
         where: 'id = ?', whereArgs: [claimId], limit: 1);
       if (rows.isEmpty) throw ArgumentError('Claim was not found.');
       if (rows.first['status'] != 'draft') {
         throw StateError('Only draft claims can be deleted. Submitted or closed claims retain their audit history.');
       }
-      final evidence = await txn.query('studio_claim_evidence', columns: ['file_path'],
+      final evidence = await txn.query('claim_evidence', columns: ['file_path'],
         where: 'claim_id = ?', whereArgs: [claimId]);
       final paths = evidence.map((row) => row['file_path']).whereType<String>()
           .where((path) => path.isNotEmpty).toList();
-      await txn.delete('studio_rights_claims', where: 'id = ?', whereArgs: [claimId]);
+      await txn.delete('rights_claims', where: 'id = ?', whereArgs: [claimId]);
       return paths;
     });
   }
@@ -466,41 +466,41 @@ class RightsManagementService {
     final db = await _db;
     final now = _now();
     await db.transaction((txn) async {
-      final rows = await txn.query('studio_rights_claims',
+      final rows = await txn.query('rights_claims',
           columns: ['status'], where: 'id = ?', whereArgs: [claimId], limit: 1);
       if (rows.isEmpty) throw ArgumentError('Claim not found.');
       if (rows.first['status'] == 'resolved' || rows.first['status'] == 'rejected' ||
           rows.first['status'] == 'withdrawn') {
         throw StateError('Evidence cannot be added to a closed claim.');
       }
-      await txn.insert('studio_claim_evidence', {
+      await txn.insert('claim_evidence', {
         'id': _id('evidence'), 'claim_id': claimId,
         'evidence_type': evidenceType.trim(), 'title': title.trim(),
         'description': description?.trim(), 'file_path': filePath,
         'checksum_sha256': checksumSha256, 'created_at': now,
       });
-      await txn.insert('studio_claim_events', {
+      await txn.insert('claim_events', {
         'claim_id': claimId, 'event_type': 'evidence_added',
         'note': 'Evidence added: ${title.trim()}', 'created_at': now,
       });
-      await txn.update('studio_rights_claims', {'updated_at': now},
+      await txn.update('rights_claims', {'updated_at': now},
           where: 'id = ?', whereArgs: [claimId]);
     });
   }
 
   Future<List<Map<String,Object?>>> claimEvidence(String claimId) async =>
-      (await _db).query('studio_claim_evidence',
+      (await _db).query('claim_evidence',
           where: 'claim_id = ?', whereArgs: [claimId], orderBy: 'created_at DESC');
 
   Future<List<Map<String,Object?>>> claimEvents(String claimId) async =>
-      (await _db).query('studio_claim_events',
+      (await _db).query('claim_events',
           where: 'claim_id = ?', whereArgs: [claimId], orderBy: 'created_at DESC');
 
   Future<void> removeClaimEvidence(String evidenceId) async {
     final db = await _db;
     await db.transaction((txn) async {
       final rows = await txn.query(
-        'studio_claim_evidence',
+        'claim_evidence',
         columns: ['claim_id'],
         where: 'id = ?',
         whereArgs: [evidenceId],
@@ -508,15 +508,15 @@ class RightsManagementService {
       );
       if (rows.isEmpty) throw ArgumentError('Evidence record not found.');
       final claimId = rows.first['claim_id'].toString();
-      await txn.delete('studio_claim_evidence',
+      await txn.delete('claim_evidence',
           where: 'id = ?', whereArgs: [evidenceId]);
-      await txn.insert('studio_claim_events', {
+      await txn.insert('claim_events', {
         'claim_id': claimId,
         'event_type': 'evidence_removed',
         'note': 'Evidence attachment/record removed.',
         'created_at': _now(),
       });
-      await txn.update('studio_rights_claims', {'updated_at': _now()},
+      await txn.update('rights_claims', {'updated_at': _now()},
           where: 'id = ?', whereArgs: [claimId]);
     });
   }
@@ -538,7 +538,7 @@ class RightsManagementService {
     final db = await _db;
     final now = _now();
     await db.transaction((txn) async {
-      final rows = await txn.query('studio_rights_claims',
+      final rows = await txn.query('rights_claims',
           where: 'id = ?', whereArgs: [claimId], limit: 1);
       if (rows.isEmpty) throw ArgumentError('Claim not found.');
       final previous = rows.first['status'] as String;
@@ -549,14 +549,14 @@ class RightsManagementService {
           (resolution == null || resolution.trim().isEmpty)) {
         throw ArgumentError('A decision note is required when resolving or rejecting a claim.');
       }
-      await txn.update('studio_rights_claims', {
+      await txn.update('rights_claims', {
         'status': status, 'updated_at': now,
         if (status == 'submitted') 'submitted_at': now,
         if (dueAt != null) 'due_at': dueAt.toUtc().toIso8601String(),
         if (status == 'resolved' || status == 'rejected') 'resolved_at': now,
         if (resolution != null) 'resolution': resolution.trim(),
       }, where: 'id = ?', whereArgs: [claimId]);
-      await txn.insert('studio_claim_events', {
+      await txn.insert('claim_events', {
         'claim_id': claimId, 'event_type': 'status_changed',
         'from_status': previous, 'to_status': status,
         'note': note?.trim() ?? resolution?.trim(), 'created_at': now,

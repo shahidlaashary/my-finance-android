@@ -285,11 +285,11 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
             icon: Icons.graphic_eq_rounded,
             title: 'Audio identification',
             description:
-                'Generate a fingerprint and search for similar audio in your local Studio library.',
+                'Identify audio from imported tracks or audio embedded in videos, then search the local Studio library.',
           ),
           _sectionTitle(
             'Audio library',
-            '${_files.length} managed audio ${_files.length == 1 ? 'file' : 'files'}',
+            '${_files.length} managed audio sources',
           ),
           if (_supportedAudioFiles.isEmpty)
             _emptyCard(

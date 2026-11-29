@@ -387,6 +387,49 @@ class StudioCatalogueService {
     });
   }
 
+  Future<void> updateRoyalty({
+    required String id,
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (id.trim().isEmpty || asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Record ID, asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    await (await _db).update('studio_royalty_records', {
+      'asset_type': asset, 'asset_id': assetKey, 'payee_name': payee,
+      'period_start': start?.toIso8601String().split('T').first,
+      'period_end': end?.toIso8601String().split('T').first,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<void> deleteCatalogueRecord(String kind, String id) async {
     final table = switch (kind) {
       'Artist' => 'studio_artists',

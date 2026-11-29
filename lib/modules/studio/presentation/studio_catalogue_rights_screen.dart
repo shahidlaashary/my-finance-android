@@ -6,9 +6,9 @@ import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import '../application/services/studio_catalogue_rights_service.dart';
 import '../infrastructure/storage/studio_storage_manager.dart';
-import 'widgets/studio_finance_style_navigation.dart';
+import 'widgets/studio_rights_navigation.dart';
 import 'widgets/studio_rights_plus_sheet.dart';
-import 'widgets/studio_plus_entry_forms.dart';
+import 'widgets/studio_rights_plus_forms.dart';
 
 class StudioCatalogueRightsScreen extends StatefulWidget {
   const StudioCatalogueRightsScreen({super.key, required this.section});
@@ -582,12 +582,12 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
   Widget build(BuildContext context){
     return Scaffold(
       appBar:AppBar(title:Text(widget.section)),
-      bottomNavigationBar: StudioFinanceStyleNavigation(
+      bottomNavigationBar: StudioRightsNavigation(
         items: const [
-          StudioNavItem(label: 'Holders', icon: Icons.people_outline),
-          StudioNavItem(label: 'Ownership', icon: Icons.pie_chart_outline),
-          StudioNavItem(label: 'Licenses', icon: Icons.description_outlined),
-          StudioNavItem(label: 'Claims', icon: Icons.gavel_outlined),
+          StudioRightsNavItem(label: 'Holders', icon: Icons.people_outline),
+          StudioRightsNavItem(label: 'Ownership', icon: Icons.pie_chart_outline),
+          StudioRightsNavItem(label: 'Licenses', icon: Icons.description_outlined),
+          StudioRightsNavItem(label: 'Claims', icon: Icons.gavel_outlined),
         ],
         selectedIndex: _tabs.index,
         onSelected: (index) => _tabs.animateTo(index),

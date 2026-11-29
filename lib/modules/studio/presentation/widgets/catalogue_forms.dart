@@ -76,18 +76,18 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _notes.text = v['notes']?.toString() ?? '';
     _website.text = v['website']?.toString() ?? '';
     _contact.text = v['contact']?.toString() ?? '';
-    _date.text = v['date']?.toString() ?? '';
+    _date.text = v['date'] == null ? '' : (_parseDateValue(v['date'].toString()) == null ? '' : _displayDate(_parseDateValue(v['date'].toString())!));
     _upc.text = v['upc']?.toString() ?? '';
     _isrc.text = v['isrc']?.toString() ?? '';
     _assetType.text = v['assetType']?.toString() ?? 'track';
     _assetId.text = v['assetId']?.toString() ?? '';
     _payee.text = v['payee']?.toString() ?? '';
-    _periodStart.text = v['periodStart']?.toString() ?? '';
-    _periodEnd.text = v['periodEnd']?.toString() ?? '';
+    _periodStart.text = v['periodStart'] == null ? '' : (_parseDateValue(v['periodStart'].toString()) == null ? '' : _displayDate(_parseDateValue(v['periodStart'].toString())!));
+    _periodEnd.text = v['periodEnd'] == null ? '' : (_parseDateValue(v['periodEnd'].toString()) == null ? '' : _displayDate(_parseDateValue(v['periodEnd'].toString())!));
     _gross.text = v['gross']?.toString() ?? '';
     _deductions.text = v['deductions']?.toString() ?? '0';
     _currency.text = v['currency']?.toString() ?? 'USD';
-    _paidAt.text = v['paidAt']?.toString() ?? '';
+    _paidAt.text = v['paidAt'] == null ? '' : (_parseDateValue(v['paidAt'].toString()) == null ? '' : _displayDate(_parseDateValue(v['paidAt'].toString())!));
     _reference.text = v['reference']?.toString() ?? '';
     _releaseType = v['releaseType']?.toString() ?? 'single';
     _partnerType = v['partnerType']?.toString() ?? 'company';
@@ -116,6 +116,66 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       _currency,_paidAt,_reference]) { c.dispose(); }
     super.dispose();
   }
+
+  DateTime? _parseDateValue(String value) {
+    final text = value.trim();
+    if (text.isEmpty) return null;
+    return DateTime.tryParse(text) ??
+        (() {
+          final parts = text.split('/');
+          if (parts.length != 3) return null;
+          final month = int.tryParse(parts[0]);
+          final day = int.tryParse(parts[1]);
+          final year = int.tryParse(parts[2]);
+          if (month == null || day == null || year == null) return null;
+          return DateTime.tryParse('${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}');
+        })();
+  }
+
+  String _displayDate(DateTime date) =>
+      '${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year.toString().padLeft(4, '0')}';
+
+  String _storedDate(String value) {
+    final date = _parseDateValue(value);
+    if (date == null) return '';
+    return '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _pickDate(TextEditingController controller) async {
+    final now = DateTime.now();
+    final initial = _parseDateValue(controller.text) ?? now;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) {
+      setState(() => controller.text = _displayDate(picked));
+    }
+  }
+
+  Widget _dateField(TextEditingController controller, String label,
+      {bool required = false}) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: controller,
+      readOnly: true,
+      onTap: () => _pickDate(controller),
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: 'MM/DD/YYYY',
+        border: const OutlineInputBorder(),
+        suffixIcon: IconButton(
+          tooltip: 'Choose date',
+          onPressed: () => _pickDate(controller),
+          icon: const Icon(Icons.calendar_today_outlined),
+        ),
+      ),
+      validator: (value) =>
+          required && (value == null || value.trim().isEmpty) ? 'Required' : null,
+    ),
+  );
 
   Widget _field(TextEditingController c, String label, {bool required = false,
     int lines = 1, TextInputType? keyboard}) => Padding(
@@ -210,7 +270,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             DropdownMenuItem(value: 'compilation', child: Text('Compilation')),
             DropdownMenuItem(value: 'other', child: Text('Other')),
           ], (v) => setState(() => _releaseType = v ?? 'single')),
-          _field(_date, 'Release date (YYYY-MM-DD)'),
+          _dateField(_date, 'Release date'),
           _field(_upc, 'UPC / EAN', keyboard: TextInputType.number),
           _dropdown<String?>('Label (optional)', _labelId, [
             const DropdownMenuItem<String?>(value: null, child: Text('No label')),
@@ -246,8 +306,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_assetType, 'Asset type (track / release / composition)', required: true),
           _field(_assetId, 'Catalogue asset ID', required: true),
           _field(_payee, 'Payee / rights holder', required: true),
-          _field(_periodStart, 'Period start (YYYY-MM-DD)'),
-          _field(_periodEnd, 'Period end (YYYY-MM-DD)'),
+          _dateField(_periodStart, 'Period start'),
+          _dateField(_periodEnd, 'Period end'),
           _field(_gross, 'Gross amount', required: true,
             keyboard: const TextInputType.numberWithOptions(decimal: true)),
           _field(_deductions, 'Deductions', required: true,
@@ -259,7 +319,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             DropdownMenuItem(value: 'paid', child: Text('Paid')),
             DropdownMenuItem(value: 'disputed', child: Text('Disputed')),
           ], (v) => setState(() => _status = v ?? 'pending')),
-          _field(_paidAt, 'Paid date (required when status is Paid)', required: _status == 'paid'),
+          _dateField(_paidAt, 'Paid date (required when status is Paid)', required: _status == 'paid'),
           _field(_reference, 'Payment reference', required: true), _field(_notes, 'Notes', required: true, lines: 3),
         ];
       default:
@@ -271,16 +331,16 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'name': _name.text.trim(), 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
     'website': _website.text.trim(), 'contact': _contact.text.trim(),
     'partnerType': _partnerType, 'releaseType': _releaseType,
-    'date': _date.text.trim(), 'upc': _upc.text.trim(), 'labelId': _labelId,
+    'date': _storedDate(_date.text), 'upc': _upc.text.trim(), 'labelId': _labelId,
     'companyId': _companyId, 'distributorId': _distributorId, 'artworkPath': _artworkPath,
     'clearArtwork': _clearArtwork,
     'credits': _credits.map((k,v) => MapEntry(k, v.toList())),
     'releaseId': _releaseId, 'isrc': _isrc.text.trim(),
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
-    'payee': _payee.text.trim(), 'periodStart': _periodStart.text.trim(),
-    'periodEnd': _periodEnd.text.trim(), 'gross': _gross.text.trim(),
+    'payee': _payee.text.trim(), 'periodStart': _storedDate(_periodStart.text),
+    'periodEnd': _storedDate(_periodEnd.text), 'gross': _gross.text.trim(),
     'deductions': _deductions.text.trim(), 'currency': _currency.text.trim(),
-    'status': _status, 'paidAt': _paidAt.text.trim(),
+    'status': _status, 'paidAt': _storedDate(_paidAt.text),
     'reference': _reference.text.trim(),
   };
 
@@ -290,12 +350,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a release.')));
       return;
     }
-    if (widget.kind == 'Release' && _date.text.trim().isNotEmpty &&
-        DateTime.tryParse(_date.text.trim()) == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Use YYYY-MM-DD for release date.')));
-      return;
-    }
-    if (widget.kind == 'Royalty') {
+        if (widget.kind == 'Royalty') {
       if (double.tryParse(_gross.text.trim()) == null || double.tryParse(_deductions.text.trim()) == null) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid royalty amounts.')));
         return;

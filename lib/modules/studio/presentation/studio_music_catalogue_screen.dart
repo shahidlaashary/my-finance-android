@@ -6,7 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'widgets/studio_catalogue_navigation.dart';
 import 'widgets/studio_catalogue_plus_sheet.dart';
 import 'widgets/studio_catalogue_entry_forms.dart';
-import 'widgets/studio_catalogue_royalty_report_sheet.dart';
+import 'widgets/catalogue_royalty_report.dart';
 
 import '../application/services/studio_catalogue_service.dart';
 
@@ -486,7 +486,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => StudioCatalogueRoyaltyReportSheet(records: _royalties),
+      builder: (_) => CatalogueRoyaltyReport(records: _royalties),
     );
   }
 

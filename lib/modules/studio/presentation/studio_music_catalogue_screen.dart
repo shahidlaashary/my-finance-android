@@ -650,9 +650,6 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         StudioPlusAction(label: 'Label', icon: Icons.label_outline, onTap: () => _openCatalogueForm('Label')),
         StudioPlusAction(label: 'Partner', icon: Icons.business_outlined, onTap: _openPartnerForm),
         StudioPlusAction(label: 'Royalty', icon: Icons.payments_outlined, onTap: _openRoyaltyForm),
-        StudioPlusAction(label: 'View Royalties', icon: Icons.receipt_long_outlined, onTap: () {
-          if (mounted) _tabs.animateTo(4);
-        }),
       ],
     );
   }

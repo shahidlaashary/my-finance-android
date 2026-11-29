@@ -437,11 +437,11 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       builder: (sheet) => StatefulBuilder(builder: (context, refresh) {
         final keyboard = MediaQuery.viewInsetsOf(context).bottom;
         final height = MediaQuery.sizeOf(context).height;
-        Widget field(TextEditingController controller,String label,{TextInputType? input}) =>
+        Widget field(TextEditingController controller,String label,{TextInputType? input,bool required=true}) =>
           Padding(padding: const EdgeInsets.only(bottom:12),child:TextFormField(
             controller:controller,keyboardType:input,
             decoration:InputDecoration(labelText:label,border:const OutlineInputBorder()),
-            validator:(v)=>v==null||v.trim().isEmpty?'Required':null,
+            validator:(v)=>required&&(v==null||v.trim().isEmpty)?'Required':null,
           ));
         return AnimatedPadding(duration:const Duration(milliseconds:180),padding:EdgeInsets.only(bottom:keyboard),
           child:ConstrainedBox(constraints:BoxConstraints(maxHeight:keyboard>0?(height-keyboard).clamp(220.0,height).toDouble():height*.88),
@@ -455,7 +455,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                 Expanded(child:Form(key:key,child:ListView(padding:const EdgeInsets.all(20),children:[
                   field(assetType,'Asset type (track / release / composition)'),
                   field(assetId,'Catalogue asset ID'),field(payee,'Payee / rights holder'),
-                  field(start,'Period start (YYYY-MM-DD)'),field(end,'Period end (YYYY-MM-DD)'),
+                  field(start,'Period start (YYYY-MM-DD)',required:false),field(end,'Period end (YYYY-MM-DD)',required:false),
                   field(gross,'Gross amount',input:const TextInputType.numberWithOptions(decimal:true)),
                   field(deductions,'Deductions',input:const TextInputType.numberWithOptions(decimal:true)),
                   field(currency,'Currency code (e.g. USD)'),
@@ -468,7 +468,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       DropdownMenuItem(value:'disputed',child:Text('Disputed')),
                     ],onChanged:(v)=>refresh(()=>status=v??'pending')),
                   const SizedBox(height:12),
-                  field(paidAt,'Paid date (required when status is Paid)'),
+                  field(paidAt,'Paid date (required when status is Paid)',required:status=='paid'),
                   field(reference,'Payment reference'),field(notes,'Notes'),
                 ]))),
                 const Divider(height:1),
@@ -744,16 +744,4 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
-  Future<void> _showPartnerActions() async {
-    final choice = await showModalBottomSheet<String>(
-      context: context, showDragHandle: true, useSafeArea: true,
-      builder: (sheet) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(leading: const Icon(Icons.business_outlined), title: const Text('Company'),
-          subtitle: const Text('Add or edit a music company'), onTap: () => Navigator.pop(sheet,'Company')),
-        ListTile(leading: const Icon(Icons.local_shipping_outlined), title: const Text('Distributor'),
-          subtitle: const Text('Add or edit a distributor'), onTap: () => Navigator.pop(sheet,'Distributor')),
-      ])),
-    );
-    if (choice != null) await _openCatalogueForm(choice);
-  }
 }

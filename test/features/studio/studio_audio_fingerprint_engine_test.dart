@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/studio_fingerprint_catalogue_service.dart';
 import 'package:my_finance/modules/studio/application/services/studio_media_library_service.dart';
+import 'package:my_finance/modules/studio/application/services/studio_processing_cancelled_exception.dart';
 import 'package:my_finance/modules/studio/domain/entities/studio_fingerprint.dart';
 import 'package:my_finance/modules/studio/domain/entities/studio_media_file.dart';
 import 'package:my_finance/modules/studio/engines/audio_fingerprint/studio_audio_fingerprint_contracts.dart';
@@ -77,6 +78,30 @@ void main() {
     expect(algorithm.generateCount, 1);
   });
 
+  test('does not register a fingerprint when cancellation arrives during decoding', () async {
+    var cancelled = false;
+    decoder.onDecode = () => cancelled = true;
+
+    await expectLater(
+      engine.generateForMedia(
+        'audio-source',
+        shouldCancel: () async => cancelled,
+      ),
+      throwsA(isA<StudioProcessingCancelledException>()),
+    );
+
+    expect(decoder.decodeCount, 1);
+    expect(algorithm.generateCount, 1);
+    expect(
+      await catalogue.getForMedia(
+        mediaFileId: 'audio-source',
+        algorithmKey: algorithm.algorithmKey,
+        algorithmVersion: algorithm.algorithmVersion,
+      ),
+      isNull,
+    );
+  });
+
   test('rejects video media before decoding', () async {
     final video = File('${temporaryRoot.path}/clip.mp4');
     await video.writeAsBytes([5, 6, 7]);
@@ -111,10 +136,12 @@ StudioMediaFile _media(
 
 class _FakeDecoder implements StudioAudioDecoder {
   int decodeCount = 0;
+  void Function()? onDecode;
 
   @override
   Future<StudioDecodedAudio> decode(String managedMediaPath) async {
     decodeCount++;
+    onDecode?.call();
     return StudioDecodedAudio(
       samples: Float32List(8000),
       sampleRate: 8000,

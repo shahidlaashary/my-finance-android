@@ -86,7 +86,7 @@ class _StudioDashboardScreenState extends State<StudioDashboardScreen> {
             const SizedBox(height: 11),
             GridView.builder(
               shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: _sections.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, mainAxisExtent: 132),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, mainAxisExtent: 116),
               itemBuilder: (context, index) => _StudioSectionCard(section: _sections[index], onTap: () => _openSection(_sections[index])),
             ),
           ],
@@ -124,12 +124,12 @@ class _StudioSectionCard extends StatelessWidget {
     final theme = Theme.of(context); final colors = theme.colorScheme; final accent = section.accent(colors);
     return Material(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(15),
       child: InkWell(borderRadius: BorderRadius.circular(18), onTap: onTap,
-        child: Container(padding: const EdgeInsets.fromLTRB(11, 10, 10, 10),
+        child: Container(padding: const EdgeInsets.fromLTRB(11, 8, 10, 8),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: accent.withValues(alpha: .25)),
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [accent.withValues(alpha: .105), colors.surfaceContainerLow])),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Container(width: 34, height: 34, decoration: BoxDecoration(color: accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: Icon(section.icon, size: 19, color: accent)),
+              Container(width: 32, height: 32, decoration: BoxDecoration(color: accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: Icon(section.icon, size: 19, color: accent)),
               const Spacer(),
               Icon(Icons.arrow_outward_rounded, size: 17, color: colors.onSurfaceVariant.withValues(alpha: .75)),
             ]),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'widgets/studio_finance_style_navigation.dart';
 
 import '../application/services/studio_catalogue_rights_service.dart';
 
@@ -636,34 +637,24 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
-  Widget _navItem(int index, IconData icon, String label) {
-    final selected = _tabs.index == index;
-    final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant;
-    return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _tabs.animateTo(index)),
-        child: SizedBox(height: 64, child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color),
-            const SizedBox(height: 4),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: color, fontWeight: selected ? FontWeight.w600 : FontWeight.normal)),
-          ],
-        )),
-      ),
-    );
-  }
+  static const _catalogueTabIndexes = [5, 0, 3, 1, 2];
 
-  Future<void> _openAddSheet() async {
-    switch (_tabs.index) {
-      case 0: await _openCatalogueForm('Artist'); break;
-      case 1: await _openCatalogueForm('Label'); break;
-      case 2: await _openPartnerForm(); break;
-      case 3: await _openCatalogueForm('Release'); break;
-      case 4: await _openRoyaltyForm(); break;
-      case 5: await _openCatalogueForm('Track'); break;
-    }
+  Future<void> _openPlusSheet() async {
+    await showStudioPlusSheet(
+      context: context,
+      title: 'Add to Catalogue',
+      actions: [
+        StudioPlusAction(label: 'Track', icon: Icons.music_note_outlined, onTap: () => _openCatalogueForm('Track')),
+        StudioPlusAction(label: 'Artist', icon: Icons.person_outline, onTap: () => _openCatalogueForm('Artist')),
+        StudioPlusAction(label: 'Release', icon: Icons.album_outlined, onTap: () => _openCatalogueForm('Release')),
+        StudioPlusAction(label: 'Label', icon: Icons.label_outline, onTap: () => _openCatalogueForm('Label')),
+        StudioPlusAction(label: 'Partner', icon: Icons.business_outlined, onTap: _openPartnerForm),
+        StudioPlusAction(label: 'Royalty', icon: Icons.payments_outlined, onTap: _openRoyaltyForm),
+        StudioPlusAction(label: 'View Royalties', icon: Icons.receipt_long_outlined, onTap: () {
+          if (mounted) _tabs.animateTo(4);
+        }),
+      ],
+    );
   }
 
   @override
@@ -671,23 +662,17 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     final canAdd = !_loading && _error == null;
     return Scaffold(
       appBar: AppBar(title: const Text('Catalogue')),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: canAdd ? FloatingActionButton(
-        onPressed: _openAddSheet, tooltip: 'Add to Catalogue',
-        child: const Icon(Icons.add),
-      ) : null,
-      bottomNavigationBar: BottomAppBar(
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 6,
-        child: SizedBox(height: 64, child: Row(children: [
-          _navItem(0, Icons.person_outline, 'Artists'),
-          _navItem(1, Icons.label_outline, 'Labels'),
-          _navItem(2, Icons.business_outlined, 'Partners'),
-          const SizedBox(width: 56),
-          _navItem(3, Icons.album_outlined, 'Releases'),
-          _navItem(4, Icons.payments_outlined, 'Royalties'),
-          _navItem(5, Icons.music_note_outlined, 'Tracks'),
-        ])),
+      bottomNavigationBar: StudioFinanceStyleNavigation(
+        items: const [
+          StudioNavItem(label: 'Tracks', icon: Icons.music_note_outlined),
+          StudioNavItem(label: 'Artists', icon: Icons.person_outline),
+          StudioNavItem(label: 'Releases', icon: Icons.album_outlined),
+          StudioNavItem(label: 'Labels', icon: Icons.label_outline),
+          StudioNavItem(label: 'Partners', icon: Icons.business_outlined),
+        ],
+        selectedIndex: _catalogueTabIndexes.indexOf(_tabs.index).clamp(0, 4),
+        onSelected: (index) => _tabs.animateTo(_catalogueTabIndexes[index]),
+        onPlus: canAdd ? _openPlusSheet : () {},
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

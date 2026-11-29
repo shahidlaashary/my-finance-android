@@ -24,7 +24,7 @@ void main() {
       ('media-a', 'Query audio', '/studio/query.wav'),
       ('media-b', 'Reference audio', '/studio/reference.wav'),
     ]) {
-      await database.insert('studio_media_files', {
+      await database.insert('media_files', {
         'id': item.$1,
         'media_type': 'audio',
         'original_name': item.$2,
@@ -35,7 +35,7 @@ void main() {
       });
     }
 
-    await database.insert('studio_comparison_history', {
+    await database.insert('comparison_history', {
       'id': 'comparison-1',
       'left_media_id': 'media-a',
       'right_media_id': 'media-b',
@@ -48,7 +48,7 @@ void main() {
       'created_at': now,
     });
 
-    await database.insert('studio_rights_claims', {
+    await database.insert('rights_claims', {
       'id': 'claim-1',
       'claim_type': 'copyright',
       'asset_type': 'audio',
@@ -62,7 +62,7 @@ void main() {
       'updated_at': now,
     });
 
-    await database.insert('studio_claim_evidence', {
+    await database.insert('claim_evidence', {
       'id': 'evidence-1',
       'claim_id': 'claim-1',
       'evidence_type': 'document',
@@ -91,7 +91,7 @@ void main() {
       ('media-export-a', 'Export query', '/studio/export-a.wav'),
       ('media-export-b', 'Export reference', '/studio/export-b.wav'),
     ]) {
-      await database.insert('studio_media_files', {
+      await database.insert('media_files', {
         'id': item.$1,
         'media_type': 'audio',
         'original_name': item.$2,
@@ -101,7 +101,7 @@ void main() {
         'updated_at': now,
       });
     }
-    await database.insert('studio_rights_claims', {
+    await database.insert('rights_claims', {
       'id': 'claim-export',
       'claim_type': 'copyright',
       'asset_type': 'audio',
@@ -115,7 +115,7 @@ void main() {
       'updated_at': now,
     });
     for (var i = 0; i < 21; i++) {
-      await database.insert('studio_comparison_history', {
+      await database.insert('comparison_history', {
         'id': 'comparison-export-$i',
         'left_media_id': 'media-export-a',
         'right_media_id': 'media-export-b',
@@ -127,7 +127,7 @@ void main() {
         'result_json': '{}',
         'created_at': DateTime.utc(2026, 1, 1, 0, 0, i).toIso8601String(),
       });
-      await database.insert('studio_claim_evidence', {
+      await database.insert('claim_evidence', {
         'id': 'evidence-export-$i',
         'claim_id': 'claim-export',
         'evidence_type': 'document',

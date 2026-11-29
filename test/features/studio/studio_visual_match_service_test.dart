@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/application/services/studio_catalogue_rights_service.dart';
+import 'package:my_finance/modules/studio/application/services/studio_comparison_history_service.dart';
 import 'package:my_finance/modules/studio/application/services/studio_media_library_service.dart';
 import 'package:my_finance/modules/studio/application/services/studio_visual_match_service.dart';
 import 'package:my_finance/modules/studio/domain/entities/studio_media_file.dart';
@@ -20,7 +20,7 @@ void main() {
       mediaLibrary: StudioMediaLibraryService(
         repository: SqliteStudioMediaRepository(database),
       ),
-      catalogueRights: StudioCatalogueRightsService(
+      comparisonHistory: StudioComparisonHistoryService(
         databaseProvider: () async => database,
       ),
     );

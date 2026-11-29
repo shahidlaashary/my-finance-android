@@ -591,11 +591,15 @@ class StudioCatalogueRightsService {
     String? endDate,
     bool exclusive = false,
     String? notes,
+    String status = 'active',
   }) async {
     if (assetType.trim().isEmpty || assetId.trim().isEmpty ||
         licensor.trim().isEmpty || licensee.trim().isEmpty ||
         usage.trim().isEmpty || territory.trim().isEmpty) {
       throw ArgumentError('Complete all required license fields.');
+    }
+    if (!{'active', 'expired', 'terminated'}.contains(status)) {
+      throw ArgumentError('Invalid license status.');
     }
     final start = _ownershipDate(startDate, 'license start date');
     final end = _ownershipDate(endDate, 'license end date');
@@ -635,7 +639,7 @@ class StudioCatalogueRightsService {
         'start_date': startDate,
         'end_date': endDate,
         'exclusive': exclusive ? 1 : 0,
-        'status': 'active',
+        'status': status,
         'notes': notes,
         'created_at': now,
         'updated_at': now,

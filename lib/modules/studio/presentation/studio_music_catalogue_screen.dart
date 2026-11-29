@@ -406,11 +406,11 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       builder: (sheet) => StatefulBuilder(builder: (context, refresh) {
         final keyboard = MediaQuery.viewInsetsOf(context).bottom;
         final height = MediaQuery.sizeOf(context).height;
-        Widget field(TextEditingController controller,String label,{TextInputType? input,bool required=true}) =>
+        Widget field(TextEditingController controller,String label,{TextInputType? input,bool isRequired=true}) =>
           Padding(padding: const EdgeInsets.only(bottom:12),child:TextFormField(
             controller:controller,keyboardType:input,
             decoration:InputDecoration(labelText:label,border:const OutlineInputBorder()),
-            validator:(v)=>required&&(v==null||v.trim().isEmpty)?'Required':null,
+            validator:(v)=>isRequired&&(v==null||v.trim().isEmpty)?'Required':null,
           ));
         return AnimatedPadding(duration:const Duration(milliseconds:180),padding:EdgeInsets.only(bottom:keyboard),
           child:ConstrainedBox(constraints:BoxConstraints(maxHeight:keyboard>0?(height-keyboard).clamp(220.0,height).toDouble():height*.88),
@@ -424,7 +424,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                 Expanded(child:Form(key:key,child:ListView(padding:const EdgeInsets.all(20),children:[
                   field(assetType,'Asset type (track / release / composition)'),
                   field(assetId,'Catalogue asset ID'),field(payee,'Payee / rights holder'),
-                  field(start,'Period start (YYYY-MM-DD)',required:false),field(end,'Period end (YYYY-MM-DD)',required:false),
+                  field(start,'Period start (YYYY-MM-DD)',isRequired:false),field(end,'Period end (YYYY-MM-DD)',required:false),
                   field(gross,'Gross amount',input:const TextInputType.numberWithOptions(decimal:true)),
                   field(deductions,'Deductions',input:const TextInputType.numberWithOptions(decimal:true)),
                   field(currency,'Currency code (e.g. USD)'),

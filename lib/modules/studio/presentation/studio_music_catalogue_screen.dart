@@ -270,7 +270,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                   child: FilledButton.icon(
                     onPressed: () {
                       if (!key.currentState!.validate()) return;
-                      if (kind == 'Track' && (releaseId == null || releaseId!.isEmpty)) { _message('Select a release.'); return; }
+                      if (!editing && kind == 'Track' && (releaseId == null || releaseId!.isEmpty)) { _message('Select a release.'); return; }
                       if (kind == 'Release' && date.text.trim().isNotEmpty && DateTime.tryParse(date.text.trim()) == null) { _message('Use YYYY-MM-DD for release date.'); return; }
                       Navigator.pop(sheet, <String,Object?>{
                         'title':title.text.trim(),'legal':legal.text.trim(),'type':type,'date':date.text.trim(),

@@ -53,7 +53,14 @@ class StudioVideoFingerprintEngine {
     if(source.mediaType!=StudioMediaType.video)throw ArgumentError('Video fingerprint requires a video asset.');
     if(!await File(source.storagePath).exists())throw FileSystemException('Managed video is missing.',source.storagePath);
     final prior=await _catalogue.getForMedia(mediaFileId:source.id,algorithmKey:key,algorithmVersion:version);
-    if(prior!=null)return prior;
+    if (prior != null) {
+      try {
+        await _catalogue.readVerifiedArtifact(prior, storageManager: _storage);
+        return prior;
+      } catch (_) {
+        await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
+      }
+    }
     var duration=source.durationMs??0;
     if(duration<=0){final controller=VideoPlayerController.file(File(source.storagePath));try{await controller.initialize();duration=controller.value.duration.inMilliseconds;}catch(_){duration=0;}finally{try{await controller.dispose();}catch(_){}}}
     final timestamps = sampleTimestamps(
@@ -123,7 +130,7 @@ class StudioVideoFingerprintEngine {
   Future<StudioVideoFingerprintMatch> compare(String queryId,String referenceId) async{
     final q=await _catalogue.getForMedia(mediaFileId:queryId,algorithmKey:key,algorithmVersion:version)??await generate(queryId);
     final r=await _catalogue.getForMedia(mediaFileId:referenceId,algorithmKey:key,algorithmVersion:version)??await generate(referenceId);
-    final qbytes=await File(q.dataFilePath).readAsBytes(),rbytes=await File(r.dataFilePath).readAsBytes();
+    final qbytes=await _catalogue.readVerifiedArtifact(q, storageManager: _storage),rbytes=await _catalogue.readVerifiedArtifact(r, storageManager: _storage);
     final qrec=_records(qbytes),rrec=_records(rbytes);
     return const StudioVideoFingerprintMatcher().compare(
       query: qrec.map((frame) => StudioVideoFrameSignature(

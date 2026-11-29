@@ -97,7 +97,20 @@ class StudioAudioFingerprintEngine {
       algorithmKey: _algorithm.algorithmKey,
       algorithmVersion: _algorithm.algorithmVersion,
     );
-    if (existing != null) return existing;
+    if (existing != null) {
+      try {
+        await _fingerprintCatalogue.readVerifiedArtifact(
+          existing,
+          storageManager: _storageManager,
+        );
+        return existing;
+      } catch (_) {
+        await _fingerprintCatalogue.discardInvalidArtifact(
+          existing,
+          storageManager: _storageManager,
+        );
+      }
+    }
 
     final computation =
         _decoder.runtimeType == StudioAutoAudioDecoder &&

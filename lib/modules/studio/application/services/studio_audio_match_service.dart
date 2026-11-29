@@ -1,4 +1,3 @@
-import 'dart:io';
 import '../../domain/entities/studio_fingerprint.dart';
 import '../../domain/entities/studio_media_file.dart';
 import '../../engines/audio_fingerprint/studio_audio_fingerprint_engine.dart';
@@ -122,7 +121,7 @@ class StudioAudioMatchService {
     if(a.sampleRate!=StudioAutoAudioDecoder.fingerprintSampleRate||b.sampleRate!=StudioAutoAudioDecoder.fingerprintSampleRate) {
       throw StateError('Fingerprint audio profile is not normalized. Regenerate it with the current algorithm.');
     }
-    final bytesA=await File(a.dataFilePath).readAsBytes(),bytesB=await File(b.dataFilePath).readAsBytes();
+    final bytesA=await fingerprints.readVerifiedArtifact(a, storageManager: storage),bytesB=await fingerprints.readVerifiedArtifact(b, storageManager: storage);
     final result=StudioAudioFingerprintMatcher(sampleRate:StudioAutoAudioDecoder.fingerprintSampleRate).compare(query:bytesA,reference:bytesB);
     await catalogueRights.saveComparison(leftId:firstId,rightId:secondId,score:result.confidence,matches:result.matchedLandmarks,offsetMs:result.offsetMs,algorithm:a.algorithmKey,version:a.algorithmVersion,result:{'queryCoverage':result.queryCoverage,'referenceCoverage':result.referenceCoverage,'queryLandmarks':result.queryLandmarks,'referenceLandmarks':result.referenceLandmarks,'matchedQueryTimestampsMs':result.matchedQueryTimestampsMs,'matchedReferenceTimestampsMs':result.matchedReferenceTimestampsMs});
     return result;

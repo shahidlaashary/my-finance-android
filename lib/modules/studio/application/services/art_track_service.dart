@@ -255,7 +255,7 @@ class ArtTrackService {
       final media = MediaFile(
         id: mediaId,
         mediaType: MediaType.video,
-        originalName: '${_safeName(title)}_Art_Track.mp4',
+        originalName: '${_safeName(title)}_${targetType == 'release' ? 'Full_Release_Art_Track' : 'Art_Track'}.mp4',
         storagePath: output.path,
         mimeType: 'video/mp4',
         fileExtension: 'mp4',

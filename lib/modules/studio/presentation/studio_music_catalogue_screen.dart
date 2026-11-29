@@ -437,7 +437,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       DropdownMenuItem(value:'disputed',child:Text('Disputed')),
                     ],onChanged:(v)=>refresh(()=>status=v??'pending')),
                   const SizedBox(height:12),
-                  field(paidAt,'Paid date (required when status is Paid)',required:status=='paid'),
+                  field(paidAt,'Paid date (required when status is Paid)',isRequired:status=='paid'),
                   field(reference,'Payment reference'),field(notes,'Notes'),
                 ]))),
                 const Divider(height:1),

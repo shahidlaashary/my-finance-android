@@ -12,6 +12,10 @@ import 'widgets/catalogue_forms.dart';
 import 'widgets/royalty_report.dart';
 
 import '../application/services/catalogue_service.dart';
+import '../application/services/art_track_service.dart';
+import '../application/services/media_library_service.dart';
+import '../domain/entities/media_file.dart';
+import 'package:video_player/video_player.dart';
 
 /// The new Studio music catalogue. Independent from Content ID and Media Library.
 class CatalogueScreen extends StatefulWidget {
@@ -24,6 +28,8 @@ class CatalogueScreen extends StatefulWidget {
 class _CatalogueScreenState extends State<CatalogueScreen>
     with SingleTickerProviderStateMixin {
   final _service = CatalogueService();
+  final _mediaLibrary = MediaLibraryService();
+  final _artTracks = ArtTrackService();
   late final TabController _tabs;
   bool _loading = true;
   bool _overviewSearchOpen = false;
@@ -39,6 +45,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   String? _error;
   List<Map<String, Object?>> _releases = [];
   List<Map<String, Object?>> _tracks = [];
+  List<Map<String, Object?>> _audioFiles = [];
+  final Set<String> _artTrackBusy = {};
   List<Map<String, Object?>> _artists = [];
   List<Map<String, Object?>> _labels = [];
   List<Map<String, Object?>> _companies = [];
@@ -93,10 +101,12 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         _service.royalties(),
         _service.recentCatalogueActivity(),
       ]);
+      final audioFiles = await _mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
       if (!mounted) return;
       setState(() {
         _releases = values[0];
         _tracks = values[1];
+        _audioFiles = audioFiles.map((file) => file.toMap()).toList();
         _artists = values[2];
         _labels = values[3];
         _companies = values[4];
@@ -182,7 +192,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       'date': existing?['release_date'], 'upc': existing?['upc'],
       'labelId': existing?['label_id'], 'companyId': existing?['company_id'],
       'distributorId': existing?['distributor_id'], 'artworkPath': existing?['artwork_path'],
-      'releaseId': existing?['release_id'], 'isrc': existing?['isrc'],
+      'releaseId': existing?['release_id'], 'mediaFileId': existing?['media_file_id'],
+      'isrc': existing?['isrc'],
       'credits': <String, List<String>>{},
       'assetType': existing?['asset_type'], 'assetId': existing?['asset_id'],
       'payee': existing?['payee_name'], 'periodStart': existing?['period_start'],
@@ -225,7 +236,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                 const Divider(height: 1),
                 Expanded(child: CatalogueForms(
                   kind: formKind, artists: _artists, labels: _labels, companies: _companies,
-                  distributors: _distributors, releases: _releases,
+                  distributors: _distributors, releases: _releases, audioFiles: _audioFiles,
                   initialValues: initialValues, isEditing: editing,
                   onSave: (values) async {
                     await _saveEntry(kind, values, existing: existing);
@@ -288,6 +299,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                       companies: _companies,
                       distributors: _distributors,
                       releases: _releases,
+                      audioFiles: _audioFiles,
                       onSave: (values) async {
                         await _saveEntry(kind, values);
                         if (mounted && sheet.mounted) Navigator.pop(sheet);
@@ -988,12 +1000,15 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       final isrc = data['isrc'] as String;
       if (editing) {
         await _service.updateTrack(id: existing['id'].toString(), title: name,
-          isrc: isrc.isEmpty ? null : isrc, durationMs: existing['duration_ms'] as int?, notes: notes);
+          isrc: isrc.isEmpty ? null : isrc, durationMs: existing['duration_ms'] as int?, notes: notes,
+          mediaFileId: data['mediaFileId'] as String?, artworkPath: data['artworkPath'] as String?,
+          clearArtwork: data['clearArtwork'] as bool? ?? false);
         await _service.replaceTrackCredits(existing['id'].toString(),
           data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
       } else {
         await _service.createTrack(title: name, releaseId: data['releaseId'] as String?,
           isrc: isrc.isEmpty ? null : isrc, notes: notes,
+          mediaFileId: data['mediaFileId'] as String?, artworkPath: data['artworkPath'] as String?,
           credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
       }
     } else if (kind == 'Royalty') {

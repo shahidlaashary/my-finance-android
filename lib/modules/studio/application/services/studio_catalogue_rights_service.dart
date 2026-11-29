@@ -25,9 +25,6 @@ class StudioCatalogueRightsService {
       ''');
   Future<List<Map<String,Object?>>> artists() async =>
       (await _db).query('studio_artists', orderBy: 'display_name COLLATE NOCASE');
-  Future<List<Map<String,Object?>>> releases() async =>
-      (await _db).query('studio_releases', orderBy: 'release_number DESC');
-
   Future<int> _nextCatalogNumber(Transaction txn, String entityType) async {
     final rows = await txn.query(
       'studio_id_sequences',

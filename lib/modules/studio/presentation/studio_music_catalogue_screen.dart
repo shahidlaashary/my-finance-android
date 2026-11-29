@@ -37,7 +37,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     super.initState();
     _tabs = TabController(length: 6, vsync: this);
     _tabs.addListener(_onTabChanged);
-    _load();
+    _loadRecords();
   }
 
   void _onTabChanged() { if (mounted) setState(() {}); }
@@ -49,7 +49,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _loadRecords() async {
     setState(() { _loading = true; _error = null; });
     try {
       final values = await Future.wait([
@@ -78,7 +78,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     }
   }
 
-  void _message(String value) {
+  void _showMessage(String value) {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
   }
 
@@ -177,7 +177,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
           try {
             final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 92);
             if (picked != null) refresh(() { pendingArtworkPath = picked.path; artworkPath = picked.path; removeArtwork = false; });
-          } catch (error) { _message('Artwork could not be selected: $error'); }
+          } catch (error) { _showMessage('Artwork could not be selected: $error'); }
         }
         Widget dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> onChanged) =>
           Padding(padding: const EdgeInsets.only(bottom: 14), child: DropdownButtonFormField<T>(
@@ -274,8 +274,8 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                   child: FilledButton.icon(
                     onPressed: () {
                       if (!key.currentState!.validate()) return;
-                      if (!editing && kind == 'Track' && (releaseId == null || releaseId!.isEmpty)) { _message('Select a release.'); return; }
-                      if (kind == 'Release' && date.text.trim().isNotEmpty && DateTime.tryParse(date.text.trim()) == null) { _message('Use YYYY-MM-DD for release date.'); return; }
+                      if (!editing && kind == 'Track' && (releaseId == null || releaseId!.isEmpty)) { _showMessage('Select a release.'); return; }
+                      if (kind == 'Release' && date.text.trim().isNotEmpty && DateTime.tryParse(date.text.trim()) == null) { _showMessage('Use YYYY-MM-DD for release date.'); return; }
                       Navigator.pop(sheet, <String,Object?>{
                         'title':title.text.trim(),'legal':legal.text.trim(),'type':type,'date':date.text.trim(),
                         'upc':upc.text.trim(),'isrc':isrc.text.trim(),'releaseId':releaseId,'labelId':labelId,
@@ -349,9 +349,9 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         if (editing) await _service.updateDistributor(existing['id'].toString(),name,website:web,contact:who,notes:note);
         else await _service.addDistributor(name,website:web,contact:who,notes:note);
       }
-      await _load();
-      if (mounted) _message(kind + (editing ? ' updated successfully.' : ' added successfully.'));
-    } catch (error) { _message(kind + ' could not be saved: ' + error.toString()); }
+      await _loadRecords();
+      if (mounted) _showMessage(kind + (editing ? ' updated successfully.' : ' added successfully.'));
+    } catch (error) { _showMessage(kind + ' could not be saved: ' + error.toString()); }
   }
 
   Future<void> _editRelease(Map<String,Object?> row) => _openCatalogueForm('Release',existing:row);
@@ -548,8 +548,8 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         reference: reference.isEmpty ? null : reference, notes: notes,
       );
     }
-    await _load();
-    if (mounted) _message('$kind added successfully.');
+    await _loadRecords();
+    if (mounted) _showMessage('$kind added successfully.');
   }
 
   Future<void> _openPlusSheet({int initialIndex = 0}) async {

@@ -211,7 +211,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         return AnimatedPadding(
           duration: const Duration(milliseconds: 180), padding: EdgeInsets.only(bottom: keyboard),
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: keyboard > 0 ? (height-keyboard).clamp(220.0,height) : height*.88),
+            constraints: BoxConstraints(maxHeight: keyboard > 0 ? (height-keyboard).clamp(220.0,height).toDouble() : height*.88),
             child: Container(
               decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),

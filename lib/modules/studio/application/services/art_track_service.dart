@@ -315,9 +315,13 @@ class ArtTrackService {
     final bl = "${c['b']}+62*(0.5+0.5*sin(2*PI*(Y/H*1.35+sin(X/W*2.6+T*0.09+$phase))))";
     final fontBold = '/system/fonts/Roboto-Bold.ttf';
     final fontRegular = '/system/fonts/Roboto-Regular.ttf';
-    final titleDraw = _drawText(title, fontBold, 78, 0, 0);
-    final artistDraw = _drawText(artist, fontRegular, 46, 0, 145);
-    final detailDraw = _drawText(details, fontRegular, 30, 0, 270);
+    final titleLines = title.split('\n').length;
+    final artistLines = artist.split('\n').length;
+    final artistOffset = titleLines * 82 + 24;
+    final detailOffset = artistOffset + artistLines * 52 + 32;
+    final titleDraw = _drawText(title, fontBold, 68, 0, 0);
+    final artistDraw = _drawText(artist, fontRegular, 44, 0, artistOffset);
+    final detailDraw = _drawText(details, fontRegular, 28, 0, detailOffset);
     return '[$artworkInput:v]scale=1920:1080:force_original_aspect_ratio=increase,'
         'crop=1920:1080,boxblur=42:18,eq=saturation=1.65:brightness=-0.30[blur];'
         'nullsrc=s=1920x1080:r=30,geq=r=\'$r\':g=\'$g\':b=\'$bl\'[waves];'

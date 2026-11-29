@@ -347,8 +347,12 @@ class ArtTrackService {
       .replaceAll('[', '\\[')
       .replaceAll(']', '\\]');
 
-  String _quote(String value) => "'${value.replaceAll("'", "'\\''")}'";\n\n  String _quoteDouble(String value) => '\"${value.replaceAll('\\"', '\\\\"')}\"';
+  String _quote(String value) => "'${value.replaceAll("'", "'\\''")}'";
 
+  String _quoteDouble(String value) {
+    final escaped = value.replaceAll('"', r'\"');
+    return '"' + escaped + '"';
+  }
   String _wrap(String value, int maxChars) {
     final words = value.trim().split(RegExp(r'\s+'));
     final lines = <String>[];

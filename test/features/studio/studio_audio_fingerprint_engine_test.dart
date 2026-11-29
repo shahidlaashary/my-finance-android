@@ -102,16 +102,16 @@ void main() {
     );
   });
 
-  test('rejects video media before decoding', () async {
+  test('accepts video media as an embedded-audio fingerprint source', () async {
     final video = File('${temporaryRoot.path}/clip.mp4');
     await video.writeAsBytes([5, 6, 7]);
     await mediaLibrary.register(_media(video.path, type: StudioMediaType.video, id: 'video-source'));
 
-    await expectLater(
-      engine.generateForMedia('video-source'),
-      throwsArgumentError,
-    );
-    expect(decoder.decodeCount, 0);
+    final fingerprint = await engine.generateForMedia('video-source');
+
+    expect(fingerprint.mediaType, StudioMediaType.audio);
+    expect(decoder.decodeCount, 1);
+    expect(algorithm.generateCount, 1);
   });
 
 }

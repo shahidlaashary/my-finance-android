@@ -28,6 +28,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   bool _loading = true;
   bool _searchOpen = false;
   String _searchQuery = '';
+  String _searchFilter = 'All';
   final _searchController = TextEditingController();
   String? _error;
   List<Map<String, Object?>> _releases = [];
@@ -1020,6 +1021,13 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     return results;
   }
 
+  List<Map<String, Object?>> _filteredOverviewSearchResults() {
+    final results = _overviewSearchResults();
+    if (_searchFilter == 'All') return results;
+    final kind = _searchFilter == 'Partners' ? 'Partner' : _searchFilter.substring(0, _searchFilter.length - 1);
+    return results.where((result) => result['kind'] == kind).toList();
+  }
+
   Widget _overviewPage() {
     final royaltyTotals = <String, double>{};
     final royaltyCounts = <String, int>{};
@@ -1071,19 +1079,38 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           const SizedBox(height: 4),
           Text('A snapshot of your complete music catalogue.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ],
+        if (_searchOpen) ...[
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: ['All', 'Artists', 'Labels', 'Partners', 'Releases', 'Tracks'].map((filter) =>
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(filter),
+                    selected: _searchFilter == filter,
+                    onSelected: (_) => setState(() => _searchFilter = filter),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ).toList(),
+            ),
+          ),
+        ],
         if (_searchOpen && _searchQuery.trim().isNotEmpty) ...[
           const SizedBox(height: 12),
           Text('Search results', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
           for (final kind in ['Artist', 'Label', 'Partner', 'Release', 'Track'])
-            if (_overviewSearchResults().where((r) => r['kind'] == kind).isNotEmpty) ...[
+            if (_filteredOverviewSearchResults().where((r) => r['kind'] == kind).isNotEmpty) ...[
               Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [
                 Expanded(child: Text(kind == 'Partner' ? 'Partners' : '${kind}s',
                   style: Theme.of(context).textTheme.titleSmall)),
-                Text(_overviewSearchResults().where((r) => r['kind'] == kind).length.toString(),
+                Text(_filteredOverviewSearchResults().where((r) => r['kind'] == kind).length.toString(),
                   style: Theme.of(context).textTheme.labelLarge),
               ])),
-              ..._overviewSearchResults().where((r) => r['kind'] == kind).map((result) {
+              ..._filteredOverviewSearchResults().where((r) => r['kind'] == kind).map((result) {
             final row = result['row'] as Map<String, Object?>;
             final kind = result['kind'] as String;
             return ListTile(
@@ -1112,7 +1139,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
             );
           }),
           ],
-          if (_overviewSearchResults().isEmpty)
+          if (_filteredOverviewSearchResults().isEmpty)
             const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: Center(child: Text('No matching records'))),
         ],
         const SizedBox(height: 10),

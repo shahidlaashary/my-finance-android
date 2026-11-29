@@ -19,7 +19,7 @@ class MediaLibraryScreen extends StatefulWidget {
       _StudioMediaLibraryScreenState();
 }
 
-enum _MediaFilter { all, audio, video }
+enum _MediaFilter { all, audio, video, artTracks }
 
 class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
   final _searchController = TextEditingController();
@@ -73,7 +73,12 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
       final type = switch (_filter) {
         _MediaFilter.all => null,
         _MediaFilter.audio => MediaType.audio,
-        _MediaFilter.video => MediaType.video,
+        _MediaFilter.video || _MediaFilter.artTracks => MediaType.video,
+      };
+      final status = switch (_filter) {
+        _MediaFilter.all => null,
+        _MediaFilter.artTracks => MediaImportStatus.generated,
+        _MediaFilter.audio || _MediaFilter.video => MediaImportStatus.imported,
       };
       // Load every matching media item in stable pages. The former
       // 200-item cap hid older files from Media Library and Content ID entry.
@@ -83,6 +88,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
       while (true) {
         final page = await _library.browse(
           mediaType: type,
+          importStatus: status,
           search: _searchController.text,
           limit: pageSize,
           offset: offset,
@@ -335,7 +341,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search audio and video',
+                hintText: 'Search media and Art Tracks',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
@@ -368,6 +374,12 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                   label: const Text('Video'),
                   selected: _filter == _MediaFilter.video,
                   onSelected: (_) => _changeFilter(_MediaFilter.video),
+                ),
+                const SizedBox(width: 8),
+                ChoiceChip(
+                  label: const Text('Art Tracks'),
+                  selected: _filter == _MediaFilter.artTracks,
+                  onSelected: (_) => _changeFilter(_MediaFilter.artTracks),
                 ),
               ],
             ),

@@ -88,6 +88,22 @@ void main() {
     expect(videos.map((item) => item.id), ['video-new', 'video-old']);
   });
 
+  test('loads more than 500 videos across pages without truncation', () async {
+    final library = service.mediaLibrary;
+    for (var i = 0; i < 501; i++) {
+      await library.register(media(
+        id: 'video-${i.toString().padLeft(3, '0')}',
+        name: 'clip-$i.mp4',
+        type: StudioMediaType.video,
+      ));
+    }
+
+    final videos = await service.videos();
+
+    expect(videos, hasLength(501));
+    expect(videos.map((item) => item.id).toSet(), hasLength(501));
+  });
+
   test('rejects scan IDs not present in the library', () async {
     expect(service.scanMatches('missing-video'), throwsArgumentError);
   });

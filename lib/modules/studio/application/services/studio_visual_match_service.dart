@@ -48,10 +48,25 @@ class StudioVisualMatchService {
         catalogue: catalogue,
       );
 
-  Future<List<StudioMediaFile>> videos() => mediaLibrary.browse(
+  static const int scanPageSize = 100;
+
+  /// Reads all videos in bounded pages rather than silently truncating the
+  /// visual scan at the repository's former 500-item ceiling.
+  Future<List<StudioMediaFile>> videos() async {
+    final files = <StudioMediaFile>[];
+    var offset = 0;
+    while (true) {
+      final page = await mediaLibrary.browse(
         mediaType: StudioMediaType.video,
-        limit: 500,
+        limit: scanPageSize,
+        offset: offset,
       );
+      files.addAll(page);
+      if (page.length < scanPageSize) break;
+      offset += page.length;
+    }
+    return files;
+  }
 
   Future<StudioFingerprint> fingerprint(String id) => _engine.generate(id);
 

@@ -50,8 +50,26 @@ class StudioAudioMatchService {
     mediaLibrary:mediaLibrary,
     fingerprintCatalogue:fingerprints,
   );
-  static const int maxFilesPerScan = 100;
-  Future<List<StudioMediaFile>> audioFiles()=>mediaLibrary.browse(mediaType:StudioMediaType.audio,limit:maxFilesPerScan);
+  static const int scanPageSize = 100;
+
+  /// Reads the complete audio catalogue in bounded pages. A single-page cap
+  /// silently omitted older files from library-wide matching once the library
+  /// grew beyond 100 items.
+  Future<List<StudioMediaFile>> audioFiles() async {
+    final files = <StudioMediaFile>[];
+    var offset = 0;
+    while (true) {
+      final page = await mediaLibrary.browse(
+        mediaType: StudioMediaType.audio,
+        limit: scanPageSize,
+        offset: offset,
+      );
+      files.addAll(page);
+      if (page.length < scanPageSize) break;
+      offset += page.length;
+    }
+    return files;
+  }
   Future<StudioFingerprint?> fingerprintFor(String mediaId)=>fingerprints.getForMedia(mediaFileId:mediaId,algorithmKey:algorithmKey,algorithmVersion:algorithmVersion);
   Future<List<Map<String,Object?>>> comparisonHistory() async =>
       (await catalogueRights.comparisonHistory())

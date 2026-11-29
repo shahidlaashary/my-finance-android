@@ -34,7 +34,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
   String? _audioMatchUnavailableReason(StudioMediaFile file) {
     final extension = (file.fileExtension ?? '').toLowerCase();
     if (!StudioAutoAudioDecoder.supportedExtensions.contains(extension)) {
-      return 'Unsupported format • MP3, OGG or WAV required';
+      return 'Unsupported format • MP3, OGG, WAV, M4A, AAC or FLAC required';
     }
     if (file.fileSizeBytes > StudioAutoAudioDecoder.maxEncodedFileBytes) {
       return 'Over 200 MB • current processing limit';
@@ -295,7 +295,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
             _emptyCard(
               icon: Icons.library_music_outlined,
               title: _files.isEmpty ? 'Your audio library is empty' : 'No supported audio files yet',
-              message: 'Audio Match currently supports MP3, OGG and WAV files up to 200 MB. Other formats and larger files stay in your library but cannot be fingerprinted yet.',
+              message: 'Audio Match currently supports MP3, OGG, WAV, M4A, AAC and FLAC files up to 200 MB. M4A, AAC and FLAC use Android's native media decoder. Other formats and larger files stay in your library but cannot be fingerprinted yet.',
             ),
           ..._files.map(_audioFileTile),
           if (_processing || _scanProgress != null)
@@ -418,7 +418,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
           _emptyCard(
             icon: Icons.library_add_outlined,
             title: 'More audio files needed',
-            message: 'Import at least two supported MP3, OGG or WAV files in Media Library before comparing.',
+            message: 'Import at least two supported MP3, OGG, WAV, M4A, AAC or FLAC files in Media Library before comparing.',
           ),
         DropdownButtonFormField<String>(
           value: _supportedAudioFiles.any((file) => file.id == _first) ? _first : null,

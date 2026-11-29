@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/services.dart';
 import 'package:audio_decode/audio_decode.dart' as audio;
 import 'studio_audio_fingerprint_contracts.dart';
 
@@ -13,7 +15,8 @@ class StudioAutoAudioDecoder implements StudioAudioDecoder {
   // audio_decode currently decodes a complete input buffer. Keep the
   // temporary 200 MB ceiling until bounded-memory streaming is implemented.
   static const int maxEncodedFileBytes = 200 * 1024 * 1024;
-  static const Set<String> supportedExtensions = {'mp3', 'ogg', 'wav'};
+  static const Set<String> supportedExtensions = {'mp3', 'ogg', 'wav', 'm4a', 'aac', 'flac'};
+  static const MethodChannel _nativeCodec = MethodChannel('my_finance/studio_audio');
 
   @override
   Future<StudioDecodedAudio> decode(String managedMediaPath) async {
@@ -24,7 +27,7 @@ class StudioAutoAudioDecoder implements StudioAudioDecoder {
     final extension = managedMediaPath.split('.').last.toLowerCase();
     if (!supportedExtensions.contains(extension)) {
       throw FormatException(
-        'Unsupported audio format: .$extension. Audio Match supports MP3, OGG and WAV.',
+        'Unsupported audio format: .$extension. Audio Match supports MP3, OGG, WAV, M4A, AAC and FLAC.',
       );
     }
     final length = await file.length();
@@ -33,6 +36,10 @@ class StudioAutoAudioDecoder implements StudioAudioDecoder {
       throw const FormatException(
         'Audio file exceeds the current 200 MB decoding limit. Import a smaller or segmented copy.',
       );
+    }
+
+    if (const {'m4a', 'aac', 'flac'}.contains(extension)) {
+      return _decodeWithAndroidCodec(managedMediaPath);
     }
 
     final bytes = await file.readAsBytes();
@@ -57,6 +64,53 @@ class StudioAutoAudioDecoder implements StudioAudioDecoder {
 
     return StudioDecodedAudio(
       samples: samples,
+      sampleRate: fingerprintSampleRate,
+      channels: 1,
+    );
+  }
+
+  Future<StudioDecodedAudio> _decodeWithAndroidCodec(String path) async {
+    final decoded = await _nativeCodec.invokeMapMethod<String, Object?>(
+      'decodeAudioFile',
+      {'path': path},
+    );
+    if (decoded == null) {
+      throw const FormatException('Android audio decoder returned no data.');
+    }
+    final pcm = decoded['pcm16'];
+    final sourceRate = decoded['sampleRate'];
+    final channels = decoded['channels'];
+    if (pcm is! Uint8List || sourceRate is! int || channels is! int ||
+        sourceRate <= 0 || (channels != 1 && channels != 2) ||
+        pcm.isEmpty || pcm.lengthInBytes % (channels * 2) != 0) {
+      throw const FormatException('Android audio decoder returned invalid PCM data.');
+    }
+
+    final bytes = ByteData.sublistView(pcm);
+    final sourceFrames = pcm.lengthInBytes ~/ (channels * 2);
+    final mono = Float32List(sourceFrames);
+    for (var frame = 0; frame < sourceFrames; frame++) {
+      var sum = 0.0;
+      for (var channel = 0; channel < channels; channel++) {
+        sum += bytes.getInt16((frame * channels + channel) * 2, Endian.little) / 32768.0;
+      }
+      mono[frame] = sum / channels;
+    }
+
+    final targetFrames = (sourceFrames * fingerprintSampleRate / sourceRate).round();
+    if (targetFrames <= 0) {
+      throw const FormatException('Audio decoding produced no PCM samples.');
+    }
+    final normalized = Float32List(targetFrames);
+    for (var frame = 0; frame < targetFrames; frame++) {
+      final position = frame * sourceRate / fingerprintSampleRate;
+      final left = position.floor().clamp(0, sourceFrames - 1);
+      final right = (left + 1).clamp(0, sourceFrames - 1);
+      final fraction = position - left;
+      normalized[frame] = mono[left] * (1 - fraction) + mono[right] * fraction;
+    }
+    return StudioDecodedAudio(
+      samples: normalized,
       sampleRate: fingerprintSampleRate,
       channels: 1,
     );

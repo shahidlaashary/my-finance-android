@@ -3,6 +3,11 @@ package com.example.my_finance
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import java.io.ByteArrayOutputStream
+import java.nio.ByteOrder
 import android.os.Bundle
 import android.os.StatFs
 import android.telephony.TelephonyManager
@@ -56,6 +61,119 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/studio_audio")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "decodeAudioFile") {
+                    result.notImplemented()
+                } else {
+                    val path = call.argument<String>("path")
+                    if (path.isNullOrBlank()) {
+                        result.error("INVALID_PATH", "An audio file path is required.", null)
+                    } else {
+                        try {
+                            result.success(decodeAudioFile(path))
+                        } catch (error: Exception) {
+                            result.error("AUDIO_DECODE_FAILED", error.message ?: "Audio decoding failed.", null)
+                        }
+                    }
+                }
+            }
+    }
+
+    /**
+     * Uses Android's installed MediaCodec decoders (AAC in M4A/ADTS and FLAC
+     * where the device exposes a decoder). Encoded input is read incrementally
+     * by MediaExtractor; only decoded PCM is returned to Flutter.
+     */
+    private fun decodeAudioFile(path: String): Map<String, Any> {
+        val extractor = MediaExtractor()
+        var codec: MediaCodec? = null
+        try {
+            extractor.setDataSource(path)
+            var audioTrack = -1
+            var audioFormat: MediaFormat? = null
+            for (index in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(index)
+                val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
+                if (mime.startsWith("audio/")) {
+                    audioTrack = index
+                    audioFormat = format
+                    break
+                }
+            }
+            if (audioTrack < 0 || audioFormat == null) {
+                throw IllegalArgumentException("No decodable audio track was found.")
+            }
+            extractor.selectTrack(audioTrack)
+            val mime = audioFormat.getString(MediaFormat.KEY_MIME)
+                ?: throw IllegalArgumentException("Audio codec is unavailable.")
+            codec = MediaCodec.createDecoderByType(mime)
+            codec.configure(audioFormat, null, null, 0)
+            codec.start()
+
+            val output = ByteArrayOutputStream()
+            val info = MediaCodec.BufferInfo()
+            var inputFinished = false
+            var outputFinished = false
+            var sampleRate = audioFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            var channels = audioFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+            while (!outputFinished) {
+                if (!inputFinished) {
+                    val inputIndex = codec.dequeueInputBuffer(10000)
+                    if (inputIndex >= 0) {
+                        val inputBuffer = codec.getInputBuffer(inputIndex)
+                            ?: throw IllegalStateException("Audio decoder input buffer is unavailable.")
+                        val size = extractor.readSampleData(inputBuffer, 0)
+                        if (size < 0) {
+                            codec.queueInputBuffer(inputIndex, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            inputFinished = true
+                        } else {
+                            codec.queueInputBuffer(inputIndex, 0, size, extractor.sampleTime, 0)
+                            extractor.advance()
+                        }
+                    }
+                }
+
+                when (val outputIndex = codec.dequeueOutputBuffer(info, 10000)) {
+                    MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
+                        val decodedFormat = codec.outputFormat
+                        sampleRate = decodedFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                        channels = decodedFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                        val encoding = if (decodedFormat.containsKey(MediaFormat.KEY_PCM_ENCODING))
+                            decodedFormat.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                        else android.media.AudioFormat.ENCODING_PCM_16BIT
+                        if (encoding != android.media.AudioFormat.ENCODING_PCM_16BIT) {
+                            throw IllegalArgumentException("Device decoder returned an unsupported PCM format.")
+                        }
+                    }
+                    MediaCodec.INFO_TRY_AGAIN_LATER -> Unit
+                    else -> if (outputIndex >= 0) {
+                        val buffer = codec.getOutputBuffer(outputIndex)
+                        if (buffer != null && info.size > 0) {
+                            val chunk = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+                            chunk.position(info.offset)
+                            chunk.limit(info.offset + info.size)
+                            val bytes = ByteArray(chunk.remaining())
+                            chunk.get(bytes)
+                            output.write(bytes)
+                        }
+                        codec.releaseOutputBuffer(outputIndex, false)
+                        if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                            outputFinished = true
+                        }
+                    }
+                }
+            }
+            val pcm = output.toByteArray()
+            if (pcm.isEmpty() || sampleRate <= 0 || channels <= 0) {
+                throw IllegalArgumentException("Audio track contains no decoded PCM samples.")
+            }
+            return mapOf("pcm16" to pcm, "sampleRate" to sampleRate, "channels" to channels)
+        } finally {
+            try { codec?.stop() } catch (_: Exception) {}
+            codec?.release()
+            extractor.release()
         }
     }
 

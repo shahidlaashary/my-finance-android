@@ -89,6 +89,13 @@ void main() {
     );
   });
 
+  test('advertises native Android M4A, AAC and FLAC codec support', () {
+    expect(
+      StudioAutoAudioDecoder.supportedExtensions,
+      containsAll(['m4a', 'aac', 'flac']),
+    );
+  });
+
   test('rejects unsupported audio extensions before decoding', () async {
     final file = File('${directory.path}/unsupported.flac');
     await file.writeAsBytes([0, 1, 2, 3]);

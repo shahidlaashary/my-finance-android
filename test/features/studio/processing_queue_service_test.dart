@@ -25,7 +25,7 @@ void main() {
 
   Future<void> addJob(String id, String status, {String type = 'audio_fingerprint'}) async {
     final now = DateTime.utc(2026, 11, 28).toIso8601String();
-    await database.insert('studio_processing_jobs', {
+    await database.insert('processing_jobs', {
       'id': id,
       'job_type': type,
       'target_type': 'media',
@@ -40,7 +40,7 @@ void main() {
 
   Future<Map<String, Object?>> job(String id) async {
     final rows = await database.query(
-      'studio_processing_jobs',
+      'processing_jobs',
       where: 'id = ?',
       whereArgs: [id],
       limit: 1,
@@ -65,7 +65,7 @@ void main() {
 
     expect((await job('queued-1'))['status'], 'cancelled');
     final events = await database.query(
-      'studio_activity_logs',
+      'activity_logs',
       where: 'entity_id = ?',
       whereArgs: ['queued-1'],
     );
@@ -101,7 +101,7 @@ void main() {
     expect(saved['attempts'], 1);
     expect(saved['error_message'], contains('No worker is registered'));
     final events = await database.query(
-      'studio_activity_logs',
+      'activity_logs',
       where: 'entity_id = ?',
       whereArgs: ['failed-1'],
     );
@@ -125,7 +125,7 @@ void main() {
     }
     expect((await job('already-done'))['status'], 'completed');
     final events = await database.query(
-      'studio_activity_logs',
+      'activity_logs',
       where: 'event_type = ?',
       whereArgs: ['processing_job_recovered'],
     );
@@ -150,7 +150,7 @@ void main() {
 
   test('excludes pending audio and video imports from batch totals', () async {
     final now = DateTime.utc(2026, 11, 28).toIso8601String();
-    await database.insert('studio_media_files', {
+    await database.insert('media_files', {
       'id': 'pending-audio',
       'media_type': 'audio',
       'original_name': 'pending.wav',
@@ -164,7 +164,7 @@ void main() {
       'created_at': now,
       'updated_at': now,
     });
-    await database.insert('studio_media_files', {
+    await database.insert('media_files', {
       'id': 'pending-video',
       'media_type': 'video',
       'original_name': 'pending.mp4',
@@ -196,7 +196,7 @@ void main() {
       storageManager: storage,
     );
     for (final id in ['media-1', 'media-2']) {
-      await database.insert('studio_media_files', {
+      await database.insert('media_files', {
         'id': id,
         'media_type': 'audio',
         'original_name': '$id.wav',
@@ -216,7 +216,7 @@ void main() {
       );
       final bytes = [1, 2, 3, 4, 5];
       await artifact.writeAsBytes(bytes);
-      await database.insert('studio_fingerprints', {
+      await database.insert('fingerprints', {
         'id': 'fp-$id',
         'media_file_id': id,
         'media_type': 'audio',
@@ -260,7 +260,7 @@ void main() {
     final temp = await Directory.systemTemp.createTemp('studio-queue-corrupt-');
     final storage = StorageManager(rootDirectory: temp);
     queue = ProcessingQueueService(database: database, storageManager: storage);
-    await database.insert('studio_media_files', {
+    await database.insert('media_files', {
       'id': 'media-corrupt',
       'media_type': 'audio',
       'original_name': 'corrupt.wav',
@@ -279,7 +279,7 @@ void main() {
       extension: 'bin',
     );
     await artifact.writeAsBytes([1, 2, 3]);
-    await database.insert('studio_fingerprints', {
+    await database.insert('fingerprints', {
       'id': 'fp-corrupt',
       'media_file_id': 'media-corrupt',
       'media_type': 'audio',
@@ -301,7 +301,7 @@ void main() {
 
     expect(result.alreadyFingerprinted, 0);
     expect(result.failed, 1); // Rebuild was attempted; source media is unavailable.
-    expect(await database.query('studio_fingerprints', where: 'id = ?', whereArgs: ['fp-corrupt']), isEmpty);
+    expect(await database.query('fingerprints', where: 'id = ?', whereArgs: ['fp-corrupt']), isEmpty);
     expect(await artifact.exists(), isFalse);
     await temp.delete(recursive: true);
   });
@@ -311,7 +311,7 @@ void main() {
     final temp = await Directory.systemTemp.createTemp('studio-queue-missing-');
     final storage = StorageManager(rootDirectory: temp);
     queue = ProcessingQueueService(database: database, storageManager: storage);
-    await database.insert('studio_media_files', {
+    await database.insert('media_files', {
       'id': 'media-missing',
       'media_type': 'audio',
       'original_name': 'missing.wav',
@@ -329,7 +329,7 @@ void main() {
       fingerprintId: 'fp-missing',
       extension: 'bin',
     );
-    await database.insert('studio_fingerprints', {
+    await database.insert('fingerprints', {
       'id': 'fp-missing',
       'media_file_id': 'media-missing',
       'media_type': 'audio',
@@ -351,7 +351,7 @@ void main() {
 
     expect(result.alreadyFingerprinted, 0);
     expect(result.failed, 1);
-    expect(await database.query('studio_fingerprints', where: 'id = ?', whereArgs: ['fp-missing']), isEmpty);
+    expect(await database.query('fingerprints', where: 'id = ?', whereArgs: ['fp-missing']), isEmpty);
     await temp.delete(recursive: true);
   });
 

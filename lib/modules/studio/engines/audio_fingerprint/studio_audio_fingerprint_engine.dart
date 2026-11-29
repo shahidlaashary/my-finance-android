@@ -104,7 +104,17 @@ class StudioAudioFingerprintEngine {
           storageManager: _storageManager,
         );
         return existing;
-      } catch (_) {
+      } on FileSystemException {
+        await _fingerprintCatalogue.discardInvalidArtifact(
+          existing,
+          storageManager: _storageManager,
+        );
+      } on StateError {
+        await _fingerprintCatalogue.discardInvalidArtifact(
+          existing,
+          storageManager: _storageManager,
+        );
+      } on ArgumentError {
         await _fingerprintCatalogue.discardInvalidArtifact(
           existing,
           storageManager: _storageManager,

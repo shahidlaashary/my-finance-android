@@ -126,7 +126,7 @@ void main() {
     final mediaFile = await storage.allocateMediaFile(
       id: 'media-1', extension: 'wav', isVideo: false,
     );
-    await mediaFile.writeAsBytes([1]);
+    await mediaFile.writeAsBytes([1, 2, 3]);
     await mediaLibrary.register(_media(id: 'media-1', path: mediaFile.path));
     final artifact = await storage.allocateFingerprintFile(
       fingerprintId: 'fp-1', extension: 'bin',
@@ -153,7 +153,7 @@ void main() {
     final mediaFile = await storage.allocateMediaFile(
       id: 'media-1', extension: 'wav', isVideo: false,
     );
-    await mediaFile.writeAsBytes([1]);
+    await mediaFile.writeAsBytes([1, 2, 3]);
     await mediaLibrary.register(_media(id: 'media-1', path: mediaFile.path));
     final outside = File('${sandbox.parent.path}/studio-health-outside.bin');
     await outside.writeAsBytes([2]);

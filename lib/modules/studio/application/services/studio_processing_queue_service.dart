@@ -87,18 +87,28 @@ class StudioProcessingQueueService {
     bool Function()? shouldCancel,
   }) async {
     final db = await _db;
-    final media = await db.query(
-      'studio_media_files',
-      columns: ['id', 'media_type'],
-      orderBy: 'created_at ASC',
+    const pageSize = 500;
+    final countRows = await db.rawQuery(
+      'SELECT COUNT(*) AS total FROM studio_media_files',
     );
+    final total = (countRows.first['total'] as num).toInt();
+    var offset = 0;
     var completed = 0;
     var succeeded = 0;
     var failed = 0;
     var alreadyFingerprinted = 0;
     var cancelled = false;
-    onProgress?.call(0, media.length);
-    for (final item in media) {
+    onProgress?.call(0, total);
+    while (offset < total) {
+      final media = await db.query(
+        'studio_media_files',
+        columns: ['id', 'media_type'],
+        orderBy: 'created_at ASC, id ASC',
+        limit: pageSize,
+        offset: offset,
+      );
+      if (media.isEmpty) break;
+      for (final item in media) {
       if (shouldCancel?.call() ?? false) {
         cancelled = true;
         break;
@@ -133,10 +143,17 @@ class StudioProcessingQueueService {
               storageManager: _storageManager,
             );
             artifactIsValid = true;
-          } catch (_) {
-            // A stale, missing, corrupt or unmanaged artifact must not be
-            // treated as processed. Remove its metadata and safely discard
-            // its managed file before scheduling a fresh fingerprint.
+          } on FileSystemException {
+            await catalogue.discardInvalidArtifact(
+              existing,
+              storageManager: _storageManager,
+            );
+          } on StateError {
+            await catalogue.discardInvalidArtifact(
+              existing,
+              storageManager: _storageManager,
+            );
+          } on ArgumentError {
             await catalogue.discardInvalidArtifact(
               existing,
               storageManager: _storageManager,
@@ -153,11 +170,14 @@ class StudioProcessingQueueService {
         failed++;
       } finally {
         completed++;
-        onProgress?.call(completed, media.length);
+        onProgress?.call(completed, total);
       }
+      }
+      offset += media.length;
+      if (cancelled) break;
     }
     return StudioLibraryBatchResult(
-      total: media.length,
+      total: total,
       succeeded: succeeded,
       failed: failed,
       alreadyFingerprinted: alreadyFingerprinted,

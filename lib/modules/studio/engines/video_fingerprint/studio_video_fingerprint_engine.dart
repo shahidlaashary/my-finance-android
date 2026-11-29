@@ -57,7 +57,11 @@ class StudioVideoFingerprintEngine {
       try {
         await _catalogue.readVerifiedArtifact(prior, storageManager: _storage);
         return prior;
-      } catch (_) {
+      } on FileSystemException {
+        await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
+      } on StateError {
+        await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
+      } on ArgumentError {
         await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
       }
     }

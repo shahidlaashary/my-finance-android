@@ -59,6 +59,7 @@ class _StudioContentIdScreenState extends State<StudioContentIdScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Content ID'),
@@ -86,13 +87,13 @@ class _StudioContentIdScreenState extends State<StudioContentIdScreen> {
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
           children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 13, 16, 14),
+              padding: const EdgeInsets.fromLTRB(17, 15, 17, 16),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(20),
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF152F44), Color(0xFF28777C)],
+                  colors: [colors.primary, colors.tertiary],
                 ),
               ),
               child: Column(

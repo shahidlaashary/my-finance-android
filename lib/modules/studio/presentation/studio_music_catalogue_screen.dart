@@ -103,18 +103,19 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         title: Text(title),
         content: SizedBox(
           width: 360,
-          child: rows.isEmpty
-              ? const Text('No records available yet. Add one from the catalogue tabs.')
-              : ListView(
-                  shrinkWrap: true,
-                  children: [
-                    ListTile(title: const Text('None'), onTap: () => Navigator.pop(dialogContext, '')),
-                    ...rows.map((row) => ListTile(
-                      title: Text(row[nameKey]?.toString() ?? ''),
-                      onTap: () => Navigator.pop(dialogContext, row[idKey].toString()),
-                    )),
-                  ],
-                ),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(title: const Text('None'), onTap: () => Navigator.pop(dialogContext, '')),
+              if (rows.isEmpty)
+                const ListTile(title: Text('No records added yet.'))
+              else
+                ...rows.map((row) => ListTile(
+                  title: Text(row[nameKey]?.toString() ?? ''),
+                  onTap: () => Navigator.pop(dialogContext, row[idKey].toString()),
+                )),
+            ],
+          ),
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel'))],
       ),
@@ -305,7 +306,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               )),
               const SizedBox(height: 8),
               FilledButton.icon(
-                onPressed: () { Navigator.pop(sheetContext); _tabs.animateTo(1); _addTrack(); },
+                onPressed: () { Navigator.pop(sheetContext); _tabs.animateTo(0); _addTrack(); },
                 icon: const Icon(Icons.add),
                 label: const Text('Add track'),
               ),

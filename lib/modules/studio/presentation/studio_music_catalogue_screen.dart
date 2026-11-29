@@ -44,7 +44,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     _loadRecords();
   }
 
-  void _onTabChanged() { if (mounted) setState(() {}); }
+  void _onTabChanged() { if (mounted) setState(() { _filterMode = 'All'; }); }
 
   @override
   void dispose() {
@@ -360,6 +360,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                 leading: Text('${track['disc_number']}.${track['release_track_number']}'),
                 title: Text(track['title'].toString()),
                 subtitle: Text('Track No. ${track['track_number']} • ISRC: ${track['isrc'] ?? 'Not assigned'}'),
+                onTap: () { Navigator.pop(sheetContext); _showTrack(track); },
               )),
               const SizedBox(height: 8),
               FilledButton.icon(
@@ -375,7 +376,12 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   }
 
   Future<void> _showTrack(Map<String, Object?> track) async {
-    final credits = await _service.creditsForTrack(track['id'].toString());
+    final results = await Future.wait([
+      _service.creditsForTrack(track['id'].toString()),
+      _service.releasesForTrack(track['id'].toString()),
+    ]);
+    final credits = results[0];
+    final linkedReleases = results[1];
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
@@ -393,6 +399,16 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               Text('Internal Track No. ${track['track_number']}'),
               Text('Release: ${track['release_titles'] ?? 'Not assigned'}'),
               Text('Official ISRC: ${track['isrc'] ?? 'Not assigned'}'),
+              const SizedBox(height: 12),
+              Text('Linked release', style: Theme.of(sheetContext).textTheme.titleMedium),
+              if (linkedReleases.isEmpty) const ListTile(title: Text('No release linked')),
+              ...linkedReleases.map((release) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(child: Text(release['release_number'].toString())),
+                title: Text(release['title'].toString()),
+                subtitle: Text('${release['release_type']} • ${release['label_name'] ?? 'No label'}'),
+                onTap: () { Navigator.pop(sheetContext); _showRelease(release); },
+              )),
               const SizedBox(height: 14),
               Text('Track credits', style: Theme.of(sheetContext).textTheme.titleMedium),
               if (credits.isEmpty) const Padding(
@@ -541,6 +557,20 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     ),
   );
 
+  Widget _noSearchMatches() => Center(
+    child: Padding(padding: const EdgeInsets.all(28), child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.search_off, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        const SizedBox(height: 12),
+        Text('No matching records', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 6),
+        Text('Try a different search or filter.', textAlign: TextAlign.center,
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      ],
+    )),
+  );
+
   Widget _catalogueList(
     List<Map<String, Object?>> rows,
     Widget Function(Map<String, Object?>) itemBuilder,
@@ -551,6 +581,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     required VoidCallback onAdd,
   }) {
     if (rows.isEmpty) {
+      if (_searchQuery.trim().isNotEmpty || _filterMode != 'All') return _noSearchMatches();
       return _empty(emptyTitle, emptyText, icon, addLabel: addLabel, onAdd: onAdd);
     }
     return RefreshIndicator(

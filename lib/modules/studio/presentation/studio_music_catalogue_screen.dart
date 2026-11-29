@@ -149,6 +149,12 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       'labelId': existing?['label_id'], 'companyId': existing?['company_id'],
       'distributorId': existing?['distributor_id'], 'artworkPath': existing?['artwork_path'],
       'releaseId': existing?['release_id'], 'isrc': existing?['isrc'],
+      'assetType': existing?['asset_type'], 'assetId': existing?['asset_id'],
+      'payee': existing?['payee_name'], 'periodStart': existing?['period_start'],
+      'periodEnd': existing?['period_end'], 'gross': existing?['gross_amount']?.toString(),
+      'deductions': existing?['deductions']?.toString() ?? '0',
+      'currency': existing?['currency_code'], 'status': existing?['status'] ?? 'pending',
+      'paidAt': existing?['paid_at'], 'reference': existing?['reference'],
     };
     await showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
@@ -318,6 +324,74 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
+  Future<void> _editRoyalty(Map<String, Object?> row) =>
+      _openCatalogueForm('Royalty', existing: row);
+
+  Future<void> _deleteCatalogueRecord(String kind, Map<String, Object?> row) async {
+    final name = (row['display_name'] ?? row['title'] ?? row['name'] ?? row['payee_name'] ?? kind).toString();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Delete $kind?'),
+        content: Text('Delete "$name"? This action cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await _service.deleteCatalogueRecord(kind, row['id'].toString());
+      await _loadRecords();
+      if (mounted) _showMessage('$kind deleted successfully.');
+    } catch (error) {
+      if (mounted) _showMessage('Could not delete $kind. It may be linked to other catalogue records. $error');
+    }
+  }
+
+  Widget _recordCard({
+    required Map<String, Object?> row, required String kind,
+    required Widget leading, required String title, String? subtitle,
+    required VoidCallback onTap,
+  }) => Card(
+    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+    clipBehavior: Clip.antiAlias,
+    child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+      leading: leading,
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: subtitle == null || subtitle.isEmpty ? null : Text(subtitle,
+        maxLines: 2, overflow: TextOverflow.ellipsis),
+      onTap: onTap,
+      trailing: PopupMenuButton<String>(
+        tooltip: 'Record actions',
+        onSelected: (action) {
+          if (action == 'edit') {
+            switch (kind) {
+              case 'Artist': _editNamedRecord('Artist', row); break;
+              case 'Label': _editNamedRecord('Label', row); break;
+              case 'Company': _editNamedRecord('Company', row); break;
+              case 'Distributor': _editNamedRecord('Distributor', row); break;
+              case 'Release': _editRelease(row); break;
+              case 'Track': _editTrack(row); break;
+              case 'Royalty': _editRoyalty(row); break;
+            }
+          } else if (action == 'delete') {
+            _deleteCatalogueRecord(kind, row);
+          }
+        },
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: 'edit', child: ListTile(
+            dense: true, leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
+          PopupMenuItem(value: 'delete', child: ListTile(
+            dense: true, leading: Icon(Icons.delete_outline), title: Text('Delete'))),
+        ],
+      ),
+    ),
+  );
+
   // TabBarView order: Artists, Labels, Partners, Releases, Royalties, Tracks.
   // Keep the bottom navigation in A-Z order and map it directly to those pages.
   static const _catalogueTabIndexes = [0, 1, 2, 3, 4, 5];
@@ -400,13 +474,31 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       final end = data['periodEnd'] as String;
       final paidAt = data['paidAt'] as String;
       final reference = data['reference'] as String;
-      await _service.createRoyalty(
-        assetType: data['assetType'] as String, assetId: data['assetId'] as String,
-        payeeName: data['payee'] as String, grossAmount: double.parse(data['gross'] as String),
-        deductions: double.parse(data['deductions'] as String), currencyCode: data['currency'] as String,
-        periodStart: start.isEmpty ? null : start, periodEnd: end.isEmpty ? null : end,
-        status: data['status'] as String, paidAt: paidAt.isEmpty ? null : paidAt,
-        reference: reference.isEmpty ? null : reference, notes: notes);
+      final royaltyValues = {
+        'assetType': data['assetType'] as String, 'assetId': data['assetId'] as String,
+        'payeeName': data['payee'] as String, 'grossAmount': double.parse(data['gross'] as String),
+        'deductions': double.parse(data['deductions'] as String), 'currencyCode': data['currency'] as String,
+        'periodStart': start.isEmpty ? null : start, 'periodEnd': end.isEmpty ? null : end,
+        'status': data['status'] as String, 'paidAt': paidAt.isEmpty ? null : paidAt,
+        'reference': reference.isEmpty ? null : reference, 'notes': notes,
+      };
+      if (editing) {
+        await _service.updateRoyalty(id: existing['id'].toString(),
+          assetType: royaltyValues['assetType'] as String, assetId: royaltyValues['assetId'] as String,
+          payeeName: royaltyValues['payeeName'] as String, grossAmount: royaltyValues['grossAmount'] as double,
+          deductions: royaltyValues['deductions'] as double, currencyCode: royaltyValues['currencyCode'] as String,
+          periodStart: royaltyValues['periodStart'] as String?, periodEnd: royaltyValues['periodEnd'] as String?,
+          status: royaltyValues['status'] as String, paidAt: royaltyValues['paidAt'] as String?,
+          reference: royaltyValues['reference'] as String?, notes: royaltyValues['notes'] as String?);
+      } else {
+        await _service.createRoyalty(
+          assetType: royaltyValues['assetType'] as String, assetId: royaltyValues['assetId'] as String,
+          payeeName: royaltyValues['payeeName'] as String, grossAmount: royaltyValues['grossAmount'] as double,
+          deductions: royaltyValues['deductions'] as double, currencyCode: royaltyValues['currencyCode'] as String,
+          periodStart: royaltyValues['periodStart'] as String?, periodEnd: royaltyValues['periodEnd'] as String?,
+          status: royaltyValues['status'] as String, paidAt: royaltyValues['paidAt'] as String?,
+          reference: royaltyValues['reference'] as String?, notes: royaltyValues['notes'] as String?);
+      }
     }
     await _loadRecords();
     if (mounted) _showMessage('$kind ${editing ? 'updated' : 'added'} successfully.');
@@ -483,44 +575,46 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               : TabBarView(
                   controller: _tabs,
                   children: [
-                    _catalogueList(_artists, (artist) => ListTile(
+                    _catalogueList(_artists, (artist) => _recordCard(
+                      row: artist, kind: 'Artist',
                       leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-                      title: Text(artist['display_name'].toString()),
-                      subtitle: Text(artist['legal_name']?.toString() ?? ''),
-                      trailing: const Icon(Icons.edit_outlined),
+                      title: artist['display_name'].toString(),
+                      subtitle: (artist['legal_name']?.toString() ?? '').isEmpty ? 'Artist' : 'Legal name: ${artist['legal_name']}',
                       onTap: () => _editNamedRecord('Artist', artist),
                     ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline),
-                    _catalogueList(_labels, (row) => ListTile(
-                      title: Text(row['name'].toString()), leading: const Icon(Icons.label_outline),
-                      trailing: const Icon(Icons.edit_outlined), onTap: () => _editNamedRecord('Label', row),
+                    _catalogueList(_labels, (row) => _recordCard(
+                      row: row, kind: 'Label',
+                      leading: const CircleAvatar(child: Icon(Icons.label_outline)),
+                      title: row['name'].toString(), subtitle: 'Record label',
+                      onTap: () => _editNamedRecord('Label', row),
                     ), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline),
                     _catalogueList([..._companies, ..._distributors], (row) {
                       final isDistributor = _distributors.any((item) => item['id'] == row['id']);
-                      return ListTile(
-                        leading: Icon(isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined),
-                        title: Text(row['name'].toString()),
-                        subtitle: Text(isDistributor ? 'Distributor' : 'Company'),
-                        trailing: const Icon(Icons.edit_outlined),
-                        onTap: () => _editNamedRecord(isDistributor ? 'Distributor' : 'Company', row),
-                      );
+                      final kind = isDistributor ? 'Distributor' : 'Company';
+                      return _recordCard(row: row, kind: kind,
+                        leading: CircleAvatar(child: Icon(isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined)),
+                        title: row['name'].toString(), subtitle: kind,
+                        onTap: () => _editNamedRecord(kind, row));
                     }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined),
-                    _catalogueList(_releases, (release) => ListTile(
+                    _catalogueList(_releases, (release) => _recordCard(
+                      row: release, kind: 'Release',
                       leading: CircleAvatar(child: Text(release['release_number'].toString())),
-                      title: Text(release['title'].toString()),
-                      subtitle: Text(release['release_type'].toString() + ' • ' + release['track_count'].toString() + ' tracks • UPC: ' + (release['upc']?.toString() ?? 'Not assigned')),
-                      trailing: const Icon(Icons.chevron_right),
+                      title: release['title'].toString(),
+                      subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
                       onTap: () => _showRelease(release),
                     ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined),
-                    _catalogueList(_royalties, (royalty) => ListTile(
+                    _catalogueList(_royalties, (royalty) => _recordCard(
+                      row: royalty, kind: 'Royalty',
                       leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
-                      title: Text(royalty['payee_name'].toString()),
-                      subtitle: Text(royalty['asset_type'].toString() + ' • ' + royalty['asset_id'].toString() + ' • ' + royalty['currency_code'].toString() + ' ' + royalty['net_amount'].toString() + ' • ' + royalty['status'].toString()),
+                      title: royalty['payee_name'].toString(),
+                      subtitle: '${royalty['asset_type']} • ${royalty['asset_id']} • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['status']}',
+                      onTap: () => _editRoyalty(royalty),
                     ), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined),
-                    _catalogueList(_tracks, (track) => ListTile(
+                    _catalogueList(_tracks, (track) => _recordCard(
+                      row: track, kind: 'Track',
                       leading: CircleAvatar(child: Text(track['track_number'].toString())),
-                      title: Text(track['title'].toString()),
-                      subtitle: Text((track['release_titles']?.toString() ?? 'No release') + ' • ISRC: ' + (track['isrc']?.toString() ?? 'Not assigned')),
-                      trailing: const Icon(Icons.chevron_right),
+                      title: track['title'].toString(),
+                      subtitle: '${track['release_titles']?.toString() ?? 'No release'} • ISRC: ${track['isrc']?.toString() ?? 'Not assigned'}',
                       onTap: () => _showTrack(track),
                     ), 'No tracks yet', 'Tracks are created inside a release.', Icons.music_note_outlined)                  ],
                 ),

@@ -71,11 +71,16 @@ class MainActivity : FlutterFragmentActivity() {
                     if (path.isNullOrBlank()) {
                         result.error("INVALID_PATH", "An audio file path is required.", null)
                     } else {
-                        try {
-                            result.success(decodeAudioFile(path))
-                        } catch (error: Exception) {
-                            result.error("AUDIO_DECODE_FAILED", error.message ?: "Audio decoding failed.", null)
-                        }
+                        Thread {
+                            try {
+                                val decoded = decodeAudioFile(path)
+                                runOnUiThread { result.success(decoded) }
+                            } catch (error: Exception) {
+                                runOnUiThread {
+                                    result.error("AUDIO_DECODE_FAILED", error.message ?: "Audio decoding failed.", null)
+                                }
+                            }
+                        }.start()
                     }
                 }
             }

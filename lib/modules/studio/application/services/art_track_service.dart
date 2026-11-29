@@ -67,7 +67,7 @@ class ArtTrackService {
       throw StateError('Track Art Track ke liye square artwork select karein.');
     }
     final audio = await _mediaLibrary.getById(audioId);
-    if (audio == null || audio.mediaType != MediaType.audio) {
+    if (audio == null || audio.mediaType != MediaType.audio || !await File(audio.storagePath).exists()) {
       throw StateError('Linked audio file Media Library mein available nahi.');
     }
     final artists = await _artistNames(
@@ -119,7 +119,7 @@ class ArtTrackService {
       final media = mediaId == null || mediaId.isEmpty
           ? null
           : await _mediaLibrary.getById(mediaId);
-      if (media == null || media.mediaType != MediaType.audio) {
+      if (media == null || media.mediaType != MediaType.audio || !await File(media.storagePath).exists()) {
         missing.add(track['title']?.toString() ?? 'Unknown track');
       } else {
         audioPaths.add(media.storagePath);

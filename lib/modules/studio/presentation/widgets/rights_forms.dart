@@ -51,8 +51,8 @@ class _RightsFormsState extends State<RightsForms> {
     _assetId.text = values['assetId']?.toString() ?? '';
     _share.text = values['share']?.toString() ?? '';
     _territory.text = values['territory']?.toString() ?? 'Worldwide';
-    _start.text = values['startDate']?.toString() ?? '';
-    _end.text = values['endDate']?.toString() ?? '';
+    _start.text = values['startDate'] == null ? '' : (_parseDateValue(values['startDate'].toString()) == null ? '' : _displayDate(_parseDateValue(values['startDate'].toString())!));
+    _end.text = values['endDate'] == null ? '' : (_parseDateValue(values['endDate'].toString()) == null ? '' : _displayDate(_parseDateValue(values['endDate'].toString())!));
     _licensor.text = values['licensor']?.toString() ?? '';
     _licensee.text = values['licensee']?.toString() ?? '';
     _usage.text = values['usage']?.toString() ?? '';
@@ -75,6 +75,66 @@ class _RightsFormsState extends State<RightsForms> {
       _start,_end,_licensor,_licensee,_usage,_claimant,_respondent,_title,_description]) { c.dispose(); }
     super.dispose();
   }
+
+  DateTime? _parseDateValue(String value) {
+    final text = value.trim();
+    if (text.isEmpty) return null;
+    return DateTime.tryParse(text) ??
+        (() {
+          final parts = text.split('/');
+          if (parts.length != 3) return null;
+          final month = int.tryParse(parts[0]);
+          final day = int.tryParse(parts[1]);
+          final year = int.tryParse(parts[2]);
+          if (month == null || day == null || year == null) return null;
+          return DateTime.tryParse('${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}');
+        })();
+  }
+
+  String _displayDate(DateTime date) =>
+      '${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year.toString().padLeft(4, '0')}';
+
+  String _storedDate(String value) {
+    final date = _parseDateValue(value);
+    if (date == null) return '';
+    return '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _pickDate(TextEditingController controller) async {
+    final now = DateTime.now();
+    final initial = _parseDateValue(controller.text) ?? now;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) {
+      setState(() => controller.text = _displayDate(picked));
+    }
+  }
+
+  Widget _dateField(TextEditingController controller, String label,
+      {bool required = false}) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: controller,
+      readOnly: true,
+      onTap: () => _pickDate(controller),
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: 'MM/DD/YYYY',
+        border: const OutlineInputBorder(),
+        suffixIcon: IconButton(
+          tooltip: 'Choose date',
+          onPressed: () => _pickDate(controller),
+          icon: const Icon(Icons.calendar_today_outlined),
+        ),
+      ),
+      validator: (value) =>
+          required && (value == null || value.trim().isEmpty) ? 'Required' : null,
+    ),
+  );
 
   Widget _field(TextEditingController c, String label, {bool required = true, int lines = 1, TextInputType? keyboard}) =>
     Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
@@ -112,8 +172,8 @@ class _RightsFormsState extends State<RightsForms> {
           _field(_assetId, 'Catalogue asset ID'),
           _field(_share, 'Ownership share (%)', keyboard: const TextInputType.numberWithOptions(decimal: true)),
           _field(_territory, 'Territory'),
-          _field(_start, 'Start date (YYYY-MM-DD)', required: false),
-          _field(_end, 'End date (YYYY-MM-DD)', required: false),
+          _dateField(_start, 'Start date'),
+          _dateField(_end, 'End date'),
           _field(_notes, 'Notes', required: false, lines: 3),
         ];
       case 'License':
@@ -165,7 +225,7 @@ class _RightsFormsState extends State<RightsForms> {
     'holderType': _holderType, 'holderId': _holderId,
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
     'share': _share.text.trim(), 'territory': _territory.text.trim(),
-    'startDate': _start.text.trim(), 'endDate': _end.text.trim(),
+    'startDate': _storedDate(_start.text), 'endDate': _storedDate(_end.text),
     'licensor': _licensor.text.trim(), 'licensee': _licensee.text.trim(),
     'usage': _usage.text.trim(), 'exclusive': _exclusive, 'licenseStatus': _licenseStatus,
     'claimType': _claimType, 'claimant': _claimant.text.trim(),

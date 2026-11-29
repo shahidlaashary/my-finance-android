@@ -50,39 +50,168 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
     final value=result?.trim();c.dispose();return value==null||value.isEmpty?null:value;
   }
   void _toast(String message){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));}
-  Future<void> _addHolder()async{final v=await _ask('Add rights holder','Name');if(v==null)return;final type=await _ask('Holder type','Individual or business',initial:'individual')??'individual';try{await _service.addHolder(name:v,type:type);await _reload();}catch(e){_toast('Save failed: $e');}}
-  Future<Map<String,Object?>?> _selectHolder()=>showDialog<Map<String,Object?>>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Select holder'),content:SizedBox(width:320,child:ListView(shrinkWrap:true,children:_holders.map((h)=>ListTile(title:Text(h['name'].toString()),subtitle:Text(h['holder_type'].toString()),onTap:()=>Navigator.pop(ctx,h))).toList())),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel'))]));
-  Future<void> _addOwnership()async{
-    if(_holders.isEmpty){_toast('Add a rights holder first.');return;}final h=await _selectHolder();if(h==null)return;
-    final type=await _ask('Ownership','Asset type (track/release/composition)');if(type==null)return;final id=await _ask('Ownership','Asset ID');if(id==null)return;final shareText=await _ask('Ownership','Share percentage');if(shareText==null)return;final share=double.tryParse(shareText);if(share==null||share<=0||share>100){_toast('Share must be greater than 0 and up to 100%.');return;}final territory=await _ask('Ownership','Territory',initial:'Worldwide')??'Worldwide';
-    try{await _service.addOwnership(holderId:h['id'].toString(),assetType:type,assetId:id,share:share,territory:territory);await _reload();}catch(e){_toast('Save failed: $e');}
-  }
-  Future<void> _addClaim({String? parentClaimId}) async {
-    final type = await _ask('New rights claim', 'Type: ownership / copyright / license / content_match / other', initial: 'copyright');
-    if (type == null) return;
-    final assetType = await _ask('Claim asset', 'Asset type (track/release/video/composition)');
-    if (assetType == null) return;
-    final assetId = await _ask('Claim asset', 'Asset ID');
-    if (assetId == null) return;
-    final claimant = await _ask('Claimant', 'Claimant name');
-    if (claimant == null) return;
-    final respondent = await _ask('Respondent', 'Respondent name (optional)');
-    final title = await _ask('Claim details', 'Short title');
-    if (title == null) return;
-    final description = await _ask('Claim details', 'Describe the claim and basis');
-    if (description == null) return;
-    final priority = await _ask('Priority', 'low / normal / high / urgent', initial: 'normal') ?? 'normal';
+  Future<void> _openRightsForm({String? parentClaimId}) async {
+    final name = TextEditingController();
+    final contact = TextEditingController();
+    final notes = TextEditingController();
+    final assetType = TextEditingController(text: 'track');
+    final assetId = TextEditingController();
+    final share = TextEditingController();
+    final territory = TextEditingController(text: 'Worldwide');
+    final startDate = TextEditingController();
+    final endDate = TextEditingController();
+    final licensor = TextEditingController();
+    final licensee = TextEditingController();
+    final usage = TextEditingController();
+    final claimant = TextEditingController();
+    final respondent = TextEditingController();
+    final title = TextEditingController();
+    final description = TextEditingController();
+    final key = GlobalKey<FormState>();
+    var holderType = 'individual';
+    var holderId = _holders.isEmpty ? null : _holders.first['id'].toString();
+    var claimType = 'copyright';
+    var priority = 'normal';
+    var exclusive = false;
+    final tab = _tabs.index;
+    final formTitle = ['Add Rights Holder','Add Ownership','Add License','New Rights Claim'][tab];
+    final values = await showModalBottomSheet<bool>(
+      context: context, isScrollControlled: true, useSafeArea: true,
+      showDragHandle: true, backgroundColor: Colors.transparent,
+      builder: (sheet) => StatefulBuilder(builder: (context, refresh) {
+        final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+        final height = MediaQuery.sizeOf(context).height;
+        Widget field(TextEditingController controller,String label,{int lines=1,TextInputType? input,bool required=true}) =>
+          Padding(padding:const EdgeInsets.only(bottom:12),child:TextFormField(
+            controller:controller,maxLines:lines,keyboardType:input,
+            textCapitalization:TextCapitalization.sentences,
+            decoration:InputDecoration(labelText:label,border:const OutlineInputBorder()),
+            validator:(v)=>required&&(v==null||v.trim().isEmpty)?'Required':null,
+          ));
+        Widget dropdown<T>(String label,T? value,List<DropdownMenuItem<T>> items,ValueChanged<T?> changed) =>
+          Padding(padding:const EdgeInsets.only(bottom:12),child:DropdownButtonFormField<T>(
+            initialValue:value,isExpanded:true,
+            decoration:InputDecoration(labelText:label,border:const OutlineInputBorder()),
+            items:items,onChanged:changed,
+          ));
+        List<Widget> fields;
+        switch(tab) {
+          case 0:
+            fields=[
+              field(name,'Rights holder name'),
+              dropdown<String>('Holder type',holderType,const [
+                DropdownMenuItem(value:'individual',child:Text('Individual')),
+                DropdownMenuItem(value:'business',child:Text('Business')),
+              ],(v)=>refresh(()=>holderType=v??'individual')),
+              field(contact,'Contact details',required:false),
+              field(notes,'Notes',lines:3,required:false),
+            ];
+            break;
+          case 1:
+            fields=[
+              if(_holders.isEmpty) const Padding(padding:EdgeInsets.only(bottom:12),child:Text('Add a rights holder first.')),
+              dropdown<String>('Rights holder',holderId,
+                _holders.map((h)=>DropdownMenuItem<String>(value:h['id'].toString(),child:Text(h['name'].toString()))).toList(),
+                (v)=>refresh(()=>holderId=v)),
+              field(assetType,'Asset type (track / release / composition)'),
+              field(assetId,'Catalogue asset ID'),
+              field(share,'Ownership share (%)',input:const TextInputType.numberWithOptions(decimal:true)),
+              field(territory,'Territory'),
+              field(startDate,'Start date (YYYY-MM-DD)',required:false),
+              field(endDate,'End date (YYYY-MM-DD)',required:false),
+              field(notes,'Notes',lines:3,required:false),
+            ];
+            break;
+          case 2:
+            fields=[
+              field(assetType,'Asset type (track / release / composition)'),
+              field(assetId,'Catalogue asset ID'),
+              field(licensor,'Licensor'),
+              field(licensee,'Licensee'),
+              field(usage,'Usage type'),
+              field(territory,'Territory'),
+              field(startDate,'Start date (YYYY-MM-DD)',required:false),
+              field(endDate,'End date (YYYY-MM-DD)',required:false),
+              SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Exclusive license'),
+                value:exclusive,onChanged:(v)=>refresh(()=>exclusive=v)),
+              field(notes,'Notes',lines:3,required:false),
+            ];
+            break;
+          default:
+            fields=[
+              dropdown<String>('Claim type',claimType,const [
+                DropdownMenuItem(value:'ownership',child:Text('Ownership')),
+                DropdownMenuItem(value:'copyright',child:Text('Copyright')),
+                DropdownMenuItem(value:'license',child:Text('License')),
+                DropdownMenuItem(value:'content_match',child:Text('Content match')),
+                DropdownMenuItem(value:'other',child:Text('Other')),
+              ],(v)=>refresh(()=>claimType=v??'copyright')),
+              field(assetType,'Asset type (track / release / video / composition)'),
+              field(assetId,'Catalogue asset ID'),
+              field(claimant,'Claimant name'),
+              field(respondent,'Respondent name',required:false),
+              field(title,'Claim title'),
+              field(description,'Claim description and basis',lines:4),
+              dropdown<String>('Priority',priority,const [
+                DropdownMenuItem(value:'low',child:Text('Low')),
+                DropdownMenuItem(value:'normal',child:Text('Normal')),
+                DropdownMenuItem(value:'high',child:Text('High')),
+                DropdownMenuItem(value:'urgent',child:Text('Urgent')),
+              ],(v)=>refresh(()=>priority=v??'normal')),
+            ];
+        }
+        return AnimatedPadding(duration:const Duration(milliseconds:180),padding:EdgeInsets.only(bottom:keyboard),
+          child:ConstrainedBox(
+            constraints:BoxConstraints(maxHeight:keyboard>0?(height-keyboard).clamp(220.0,height).toDouble():height*.9),
+            child:Container(
+              decoration:BoxDecoration(color:Theme.of(context).colorScheme.surface,
+                borderRadius:const BorderRadius.vertical(top:Radius.circular(24))),
+              child:Column(children:[
+                Padding(padding:const EdgeInsets.fromLTRB(20,8,12,12),child:Row(children:[
+                  Expanded(child:Text(parentClaimId==null?formTitle:'File Counterclaim',
+                    style:Theme.of(context).textTheme.titleLarge)),
+                  IconButton(onPressed:()=>Navigator.pop(sheet,false),icon:const Icon(Icons.close)),
+                ])),
+                const Divider(height:1),
+                Expanded(child:Form(key:key,child:ListView(padding:const EdgeInsets.all(20),children:fields))),
+                const Divider(height:1),
+                Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:SizedBox(width:double.infinity,
+                  child:FilledButton.icon(onPressed:(){
+                    if(!key.currentState!.validate())return;
+                    if(tab==1&&holderId==null){_toast('Add a rights holder first.');return;}
+                    Navigator.pop(sheet,true);
+                  },icon:const Icon(Icons.save_outlined),label:const Text('Save record')))),
+              ]),
+            ),
+          ),
+        );
+      }),
+    );
+    for(final controller in [name,contact,notes,assetType,assetId,share,territory,startDate,endDate,licensor,licensee,usage,claimant,respondent,title,description]){controller.dispose();}
+    if(values!=true)return;
     try {
-      await _service.createClaim(
-        claimType: type.toLowerCase(), assetType: assetType, assetId: assetId,
-        claimantName: claimant, respondentName: respondent, title: title,
-        description: description, priority: priority.toLowerCase(),
-        parentClaimId: parentClaimId,
-      );
+      if(tab==0) {
+        await _service.addHolder(name:name.text.trim(),type:holderType,contact:contact.text.trim().isEmpty?null:contact.text.trim(),notes:notes.text.trim().isEmpty?null:notes.text.trim());
+      } else if(tab==1) {
+        if(holderId==null)throw ArgumentError('Select a rights holder.');
+        final percent=double.tryParse(share.text.trim());
+        if(percent==null)throw ArgumentError('Enter a valid ownership percentage.');
+        await _service.addOwnership(holderId:holderId,assetType:assetType.text,assetId:assetId.text,share:percent,territory:territory.text,
+          startDate:startDate.text.trim().isEmpty?null:startDate.text.trim(),endDate:endDate.text.trim().isEmpty?null:endDate.text.trim(),notes:notes.text.trim().isEmpty?null:notes.text.trim());
+      } else if(tab==2) {
+        await _service.addLicense(assetType:assetType.text,assetId:assetId.text,licensor:licensor.text,licensee:licensee.text,usage:usage.text,territory:territory.text,
+          startDate:startDate.text.trim().isEmpty?null:startDate.text.trim(),endDate:endDate.text.trim().isEmpty?null:endDate.text.trim(),exclusive:exclusive,notes:notes.text.trim().isEmpty?null:notes.text.trim());
+      } else {
+        await _service.createClaim(claimType:claimType,assetType:assetType.text,assetId:assetId.text,
+          claimantName:claimant.text,respondentName:respondent.text.trim().isEmpty?null:respondent.text.trim(),
+          title:title.text,description:description.text,priority:priority,parentClaimId:parentClaimId);
+      }
       await _reload();
-      _toast(parentClaimId == null ? 'Claim saved as draft.' : 'Counterclaim saved as draft.');
-    } catch (e) { _toast('Claim save failed: $e'); }
+      _toast(tab==3?(parentClaimId==null?'Claim saved as draft.':'Counterclaim saved as draft.'):'Record added successfully.');
+    } catch(error) { _toast('Save failed: $error'); }
   }
+
+  Future<void> _addClaim({String? parentClaimId}) => _openRightsForm(parentClaimId:parentClaimId);
 
   Future<void> _addEvidence(Map<String,Object?> claim) async {
     final evidenceType = await _ask('Add evidence', 'Evidence type (contract/registration/document/link/fingerprint/other)');

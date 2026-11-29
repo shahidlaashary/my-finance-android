@@ -432,7 +432,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
         if (_result != null) _audioComparisonResult(),
         if (_history.isNotEmpty) ...[
           _sectionTitle('Recent comparisons', 'Latest saved local comparisons'),
-          ..._history.take(20).map(_historyTile),
+          ..._history.map(_historyTile),
         ],
       ],
     );

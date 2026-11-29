@@ -42,7 +42,7 @@ class _StudioContentIdScreenState extends State<StudioContentIdScreen> {
           DateTime.fromMillisecondsSinceEpoch(0);
       return second.compareTo(first);
     });
-    return rows.take(30).toList();
+    return rows;
   }
 
   Future<void> _refreshHistory() async {

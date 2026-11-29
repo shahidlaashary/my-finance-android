@@ -95,7 +95,7 @@ class _StudioReportsScreenState extends State<StudioReportsScreen> {
                     return _pdfRow([
                       item['left_name']?.toString() ?? 'Unknown',
                       item['right_name']?.toString() ?? 'Unknown',
-                      score == null ? 'N/A' : '${score.toStringAsFixed(1)}%',
+                      score == null ? 'N/A' : '${(score * 100).toStringAsFixed(1)}%',
                       item['offset_ms']?.toString() ?? 'N/A',
                     ]);
                   }),

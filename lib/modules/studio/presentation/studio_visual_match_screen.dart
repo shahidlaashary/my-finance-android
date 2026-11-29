@@ -103,7 +103,7 @@ class _StudioVisualMatchScreenState extends State<StudioVisualMatchScreen>{
     if(_scanCandidates.isNotEmpty)Padding(padding:const EdgeInsets.only(top:18),child:Text('Library matches (${_scanCandidates.length})',style:Theme.of(context).textTheme.titleMedium)),
     ..._scanCandidates.map((c)=>Card(child:ListTile(leading:const Icon(Icons.movie_filter_outlined),title:Text(c.media.originalName),subtitle:Text('${_pct(c.match.confidence)} confidence • ${c.match.matches} matching frames • offset ${c.match.offsetMs} ms'),))),
     if(_history.isNotEmpty)Padding(padding:const EdgeInsets.only(top:18),child:Text('Recent video comparisons',style:Theme.of(context).textTheme.titleMedium)),
-    ..._history.take(20).map((h)=>ListTile(dense:true,title:Text(h['left_name'].toString()+' vs '+h['right_name'].toString()),subtitle:Text('Score: '+((h['match_score'] as num).toDouble()*100).toStringAsFixed(1)+'% • '+h['matched_landmarks'].toString()+' frames'),leading:const Icon(Icons.history))),
+    ..._history.map((h)=>ListTile(dense:true,title:Text(h['left_name'].toString()+' vs '+h['right_name'].toString()),subtitle:Text('Score: '+((h['match_score'] as num).toDouble()*100).toStringAsFixed(1)+'% • '+h['matched_landmarks'].toString()+' frames'),leading:const Icon(Icons.history))),
     if(_result!=null)Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text(_result!.isMatch?'Potential visual match':'No strong visual match',style:Theme.of(context).textTheme.titleMedium),
       Text('Confidence: ${_pct(_result!.confidence)}'),

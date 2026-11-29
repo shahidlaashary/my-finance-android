@@ -252,11 +252,12 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                     field(notes, 'Notes', lines: 3),
                   ],
                   if (kind == 'Track') ...[
-                    dropdown<String?>('Release', releaseId,
-                      _releases.map((r)=>DropdownMenuItem<String?>(value:r['id'].toString(),child:Text(r['title'].toString()))).toList(),
-                      (v)=>refresh(()=>releaseId=v)),
+                    if (!editing)
+                      dropdown<String?>('Release', releaseId,
+                        _releases.map((r)=>DropdownMenuItem<String?>(value:r['id'].toString(),child:Text(r['title'].toString()))).toList(),
+                        (v)=>refresh(()=>releaseId=v)),
                     field(isrc, 'ISRC (optional)'), field(notes, 'Notes', lines: 3),
-                    if (_releases.isEmpty) const Text('Create a release before adding a track.'),
+                    if (!editing && _releases.isEmpty) const Text('Create a release before adding a track.'),
                   ],
                   if (kind == 'Label' || kind == 'Company') field(notes, 'Notes', lines: 3),
                   if (kind == 'Distributor') ...[

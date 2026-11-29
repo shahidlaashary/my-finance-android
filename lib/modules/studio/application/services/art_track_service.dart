@@ -345,7 +345,8 @@ class ArtTrackService {
       .replaceAll(',', '\\,')
       .replaceAll('%', '\\%')
       .replaceAll('[', '\\[')
-      .replaceAll(']', '\\]');
+      .replaceAll(']', '\\]')
+      .replaceAll('\n', r'\\n');
 
   String _quote(String value) => "'${value.replaceAll("'", "'\\''")}'";
 
@@ -353,6 +354,7 @@ class ArtTrackService {
     final escaped = value.replaceAll('"', r'\"');
     return '"' + escaped + '"';
   }
+
   String _wrap(String value, int maxChars) {
     final words = value.trim().split(RegExp(r'\s+'));
     final lines = <String>[];

@@ -16,5 +16,5 @@ class ComparisonHistoryService {
     await (await _db).insert('comparison_history',{'id':_id('cmp'),'left_media_id':leftId,'right_media_id':rightId,'match_score':score,'matched_landmarks':matches,'offset_ms':offsetMs,'algorithm_key':algorithm,'algorithm_version':version,'result_json':result==null?null:jsonEncode(result),'created_at':_now()});
   }
 
-  Future<List<Map<String,Object?>>> comparisonHistory() async => (await _db).rawQuery('SELECT c.*, l.original_name left_name, r.original_name right_name FROM comparison_history c JOIN media_files l ON l.id=c.left_media_id JOIN media_files r ON r.id=c.right_media_id ORDER BY c.created_at DESC');
+  Future<List<Map<String,Object?>>> comparisonHistory() async => (await _db).rawQuery('SELECT c.*, l.original_name left_name, r.original_name right_name FROM comparison_history c JOIN media_file l ON l.id=c.left_media_id JOIN media_file r ON r.id=c.right_media_id ORDER BY c.created_at DESC');
 }

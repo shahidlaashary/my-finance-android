@@ -522,7 +522,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               )),
               const SizedBox(height: 8),
               FilledButton.icon(
-                onPressed: () { Navigator.pop(sheetContext); _tabs.animateTo(0); _addTrack(); },
+                onPressed: () { Navigator.pop(sheetContext); _tabs.animateTo(0); _openCatalogueForm('Track'); },
                 icon: const Icon(Icons.add),
                 label: const Text('Add track'),
               ),

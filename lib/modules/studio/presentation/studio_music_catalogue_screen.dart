@@ -473,7 +473,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   Widget _catalogueList(List<Map<String, Object?>> rows, Widget Function(Map<String, Object?>) itemBuilder, String emptyTitle, String emptyText, IconData icon) {
     if (rows.isEmpty) return _empty(emptyTitle, emptyText, icon);
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: _loadRecords,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -614,7 +614,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                     const Text('Catalogue could not be loaded'),
                     const SizedBox(height: 8),
                     Text(_error!, textAlign: TextAlign.center),
-                    TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Retry')),
+                    TextButton.icon(onPressed: _loadRecords, icon: const Icon(Icons.refresh), label: const Text('Retry')),
                   ]),
                 ))
               : TabBarView(

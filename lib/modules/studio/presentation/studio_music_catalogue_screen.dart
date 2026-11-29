@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'widgets/studio_catalogue_navigation.dart';
 import 'widgets/studio_catalogue_plus_sheet.dart';
 import 'widgets/studio_catalogue_entry_forms.dart';
+import 'widgets/studio_catalogue_royalty_report_sheet.dart';
 
 import '../application/services/studio_catalogue_service.dart';
 
@@ -479,6 +480,16 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       ])));
   }
 
+  void _openRoyaltyReports() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => StudioCatalogueRoyaltyReportSheet(records: _royalties),
+    );
+  }
+
   void _toggleSearch() {
     setState(() {
       _searchOpen = !_searchOpen;
@@ -828,6 +839,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
           IconButton(tooltip: 'Filter', onPressed: _showFilters, icon: const Icon(Icons.filter_list)),
           IconButton(tooltip: 'Sort', onPressed: _showSortOptions, icon: const Icon(Icons.sort)),
           IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
+          IconButton(tooltip: 'Royalty reports & analytics', onPressed: _openRoyaltyReports, icon: const Icon(Icons.insights_outlined)),
         ],
       ),
       bottomNavigationBar: StudioCatalogueNavigation(

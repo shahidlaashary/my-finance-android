@@ -507,7 +507,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         _filterMode = 'All';
       }
     });
-    if (opening) _showFilters();
+    if (opening && _tabs.index != 0) _showFilters();
   }
 
   Widget _empty(
@@ -808,6 +808,25 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   }
 
 
+  List<Map<String, Object?>> _overviewSearchResults() {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return [];
+    final results = <Map<String, Object?>>[];
+    void addRows(List<Map<String, Object?>> rows, String kind, String Function(Map<String, Object?>) name, List<String?> Function(Map<String, Object?>) fields) {
+      for (final row in rows) {
+        if (fields(row).any((value) => value?.toLowerCase().contains(query) ?? false)) {
+          results.add({'kind': kind, 'name': name(row), 'row': row});
+        }
+      }
+    }
+    addRows(_artists, 'Artist', (r) => r['display_name']?.toString() ?? '', (r) => [r['display_name']?.toString(), r['legal_name']?.toString()]);
+    addRows(_labels, 'Label', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString()]);
+    addRows([..._companies, ..._distributors], 'Partner', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact']?.toString()]);
+    addRows(_releases, 'Release', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(), r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString()]);
+    addRows(_tracks, 'Track', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['isrc']?.toString(), r['release_titles']?.toString()]);
+    return results;
+  }
+
   Widget _overviewPage() {
     final royaltyTotals = <String, double>{};
     final royaltyCounts = <String, int>{};
@@ -838,6 +857,41 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         Text('Catalogue Overview', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 4),
         Text('A snapshot of your complete music catalogue.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        if (_searchOpen && _searchQuery.trim().isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text('Search results', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 6),
+          ..._overviewSearchResults().map((result) {
+            final row = result['row'] as Map<String, Object?>;
+            final kind = result['kind'] as String;
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(switch (kind) {
+                'Artist' => Icons.person_outline,
+                'Label' => Icons.label_outline,
+                'Partner' => Icons.business_outlined,
+                'Release' => Icons.album_outlined,
+                _ => Icons.music_note_outlined,
+              }),
+              title: Text(result['name'] as String),
+              subtitle: Text(kind),
+              onTap: () {
+                switch (kind) {
+                  case 'Artist': _showArtist(row); break;
+                  case 'Label': _showLabel(row); break;
+                  case 'Partner':
+                    final isDistributor = _distributors.any((item) => item['id'] == row['id']);
+                    _showPartner(row, isDistributor ? 'Distributor' : 'Company');
+                    break;
+                  case 'Release': _showRelease(row); break;
+                  case 'Track': _showTrack(row); break;
+                }
+              },
+            );
+          }),
+          if (_overviewSearchResults().isEmpty)
+            const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: Center(child: Text('No matching records'))),
+        ],
         const SizedBox(height: 10),
         GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), childAspectRatio: 2.3, crossAxisSpacing: 8, mainAxisSpacing: 2, children: [
           stat('Artists', _artists.length, Icons.person_outline),

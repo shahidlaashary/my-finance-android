@@ -86,7 +86,7 @@ void main() {
     final saved = await database.query('media_metadata', where: 'media_file_id = ?', whereArgs: [imported.id]);
     expect(saved, hasLength(1));
     expect(saved.single['title'], 'Test Track');
-    expect(saved.single['artist'], 'Test Artist');
+    expect(saved.single['artists'], 'Test Artist');
   });
 
   test('keeps imported media when optional MP3 metadata storage fails', () async {

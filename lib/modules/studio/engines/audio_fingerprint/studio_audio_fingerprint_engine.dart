@@ -122,9 +122,16 @@ class StudioAudioFingerprintEngine {
       }
     }
 
+    final extension = media.storagePath.split('.').last.toLowerCase();
+    // Flutter platform channels are not registered in a plain Isolate.run
+    // worker. Android MediaCodec-backed formats must therefore decode on the
+    // platform-connected isolate; the bundled pure-Dart codecs remain isolated.
+    final requiresPlatformCodec =
+        const {'m4a', 'aac', 'flac'}.contains(extension);
     final computation =
         _decoder.runtimeType == StudioAutoAudioDecoder &&
-                _algorithm.runtimeType == StudioSpectralLandmarkFingerprint
+                _algorithm.runtimeType == StudioSpectralLandmarkFingerprint &&
+                !requiresPlatformCodec
             ? await Isolate.run(
                 () => _decodeAndFingerprintInBackground(media.storagePath),
               )

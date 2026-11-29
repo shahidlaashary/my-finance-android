@@ -62,8 +62,8 @@ class _StudioRightsPlusActionSheetState extends State<_StudioRightsPlusActionShe
     final screenHeight = MediaQuery.sizeOf(context).height;
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
     final maxHeight = keyboardHeight > 0
-        ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight).toDouble() * .95
-        : screenHeight * .88;
+        ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight).toDouble() * .77
+        : screenHeight * .70;
     final selected = widget.actions[_selectedIndex];
 
     return AnimatedPadding(

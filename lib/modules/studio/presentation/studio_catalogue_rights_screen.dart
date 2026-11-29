@@ -507,7 +507,7 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
         itemBuilder:(_)=>const [PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Delete'))]),
     )));
   }
-  Future<void> _saveRightsPlusForm(String kind, Map<String, Object?> data) async {
+  Future<void> _saveRightsEntryForm(String kind, Map<String, Object?> data) async {
     final notesText = (data['notes'] as String? ?? '').trim();
     final notes = notesText.isEmpty ? null : notesText;
     final start = (data['startDate'] as String? ?? '').trim();
@@ -566,12 +566,12 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
         title: 'Add ${action.$1}',
         icon: action.$2,
         formBuilder: (_) {
-          final save = (Map<String, Object?> values) => _saveRightsPlusForm(action.$1, values);
+          final save = (Map<String, Object?> values) => _saveRightsEntryForm(action.$1, values);
           return switch (action.$1) {
-            'Holder' => StudioRightsHolderPlusForm(holders: _holders, onSave: save),
-            'Ownership' => StudioRightsOwnershipPlusForm(holders: _holders, onSave: save),
-            'License' => StudioRightsLicensePlusForm(holders: _holders, onSave: save),
-            _ => StudioRightsClaimPlusForm(holders: _holders, onSave: save),
+            'Holder' => StudioRightsHolderEntryForm(holders: _holders, onSave: save),
+            'Ownership' => StudioRightsOwnershipEntryForm(holders: _holders, onSave: save),
+            'License' => StudioRightsLicenseEntryForm(holders: _holders, onSave: save),
+            _ => StudioRightsClaimEntryForm(holders: _holders, onSave: save),
           };
         },
       )).toList(),

@@ -360,7 +360,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
                           style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                         const SizedBox(height: 20),
                         FilledButton.icon(
-                          onPressed: () => _openPlusSheet(initialIndex: 3),
+                          onPressed: () => _openRightsEmptyEntry('Claim'),
                           icon: const Icon(Icons.add),
                           label: const Text('Add Claim'),
                         ),
@@ -478,7 +478,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
                           style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                         const SizedBox(height: 20),
                         FilledButton.icon(
-                          onPressed: () => _openPlusSheet(initialIndex: tab),
+                          onPressed: () => _openRightsEmptyEntry(['Holder', 'Ownership', 'License'][tab]),
                           icon: const Icon(Icons.add),
                           label: Text('Add ${labels[tab]}'),
                         ),
@@ -608,6 +608,65 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
     _showMessage(kind == 'Claim'
         ? (parentClaimId == null ? 'Claim saved as draft.' : 'Counterclaim saved as draft.')
         : editRecord == null ? '$kind record added successfully.' : '$kind record updated successfully.');
+  }
+
+  Future<void> _openRightsEmptyEntry(String kind) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheet) {
+        final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
+        final height = MediaQuery.sizeOf(sheet).height;
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: keyboard > 0
+                  ? (height - keyboard).clamp(220.0, height).toDouble()
+                  : height * .9,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Theme.of(sheet).colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 12, 12),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text('Add $kind',
+                          style: Theme.of(sheet).textTheme.titleLarge)),
+                        IconButton(
+                          onPressed: () => Navigator.pop(sheet),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: StudioRightsEntryForms(
+                      kind: kind,
+                      holders: _holders,
+                      onSave: (values) async {
+                        await _saveRightsEntryForm(kind, values);
+                        if (mounted && sheet.mounted) Navigator.pop(sheet);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _openPlusSheet({int initialIndex = 0}) async {

@@ -338,6 +338,52 @@ class StudioCatalogueRightsService {
         WHERE ta.track_id = ? ORDER BY ta.credit_role, ta.position
       ''',[trackId]);
 
+  Future<List<Map<String,Object?>>> royalties() async =>
+      (await _db).query('studio_royalty_records', orderBy: 'period_end DESC, created_at DESC');
+
+  Future<void> addRoyalty({
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    final now = _now();
+    await (await _db).insert('studio_royalty_records', {
+      'id': _id('royalty'), 'asset_type': asset, 'asset_id': assetKey,
+      'payee_name': payee, 'period_start': periodStart, 'period_end': periodEnd,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(),
+      'created_at': now, 'updated_at': now,
+    });
+  }
+
   Future<List<Map<String,Object?>>> holders() async => (await _db).query('studio_rights_holders',orderBy:'name COLLATE NOCASE');
   Future<void> addHolder({required String name,required String type,String? contact,String? notes}) async {
     final now=_now(); await (await _db).insert('studio_rights_holders',{'id':_id('holder'),'name':name.trim(),'holder_type':type,'contact':contact,'notes':notes,'created_at':now,'updated_at':now});

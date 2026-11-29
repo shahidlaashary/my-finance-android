@@ -564,11 +564,15 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
         label: action.$1,
         title: 'Add ${action.$1}',
         icon: action.$2,
-        formBuilder: (_) => StudioRightsPlusForm(
-          kind: action.$1,
-          holders: _holders,
-          onSave: (values) => _saveRightsPlusForm(action.$1, values),
-        ),
+        formBuilder: (_) {
+          final save = (Map<String, Object?> values) => _saveRightsPlusForm(action.$1, values);
+          return switch (action.$1) {
+            'Holder' => StudioRightsHolderPlusForm(holders: _holders, onSave: save),
+            'Ownership' => StudioRightsOwnershipPlusForm(holders: _holders, onSave: save),
+            'License' => StudioRightsLicensePlusForm(holders: _holders, onSave: save),
+            _ => StudioRightsClaimPlusForm(holders: _holders, onSave: save),
+          };
+        },
       )).toList(),
     );
   }

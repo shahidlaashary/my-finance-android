@@ -147,6 +147,6 @@ class _RoyaltyReportState extends State<RoyaltyReport>{
         if(payeeEntries.isEmpty)const Text('No payee data.')
         else ...payeeEntries.map((e){final name=e.key.split(' • ').first;final cur=e.key.split(' • ').last;return Card(child:ListTile(onTap:(){setState(() { payee=name; currency=cur; selectedMonth=null; });},title:Text(e.key),subtitle:Text('${e.value['count']} records • Gross ${fmt(e.value['gross'] as double)} • Deductions ${fmt(e.value['ded'] as double)}'),trailing:Row(mainAxisSize:MainAxisSize.min,children:[Text('${fmt(e.value['net'] as double)} Net'),const SizedBox(width:4),const Icon(Icons.chevron_right,size:18)])));}),
       ])),
-    ]))));
+    ])));
   }
 }

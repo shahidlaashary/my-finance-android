@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../domain/entities/studio_fingerprint.dart';
 import '../../domain/entities/studio_media_file.dart';
 import '../../infrastructure/storage/studio_storage_manager.dart';
 import 'studio_fingerprint_catalogue_service.dart';
@@ -64,7 +65,7 @@ class StudioStorageHealthService {
     // Keep media-only callers independent from the fingerprint database.
     // The Studio Management screen explicitly injects the catalogue when it
     // needs the extended fingerprint artifact audit.
-    final fingerprints = <dynamic>[];
+    final fingerprints = <StudioFingerprint>[];
     final catalogue = _fingerprintCatalogue;
     if (catalogue != null) {
       var fingerprintOffset = 0;

@@ -90,7 +90,7 @@ class _StudioContentIdScreenState extends State<StudioContentIdScreen> {
               padding: const EdgeInsets.fromLTRB(17, 15, 17, 16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [colors.primary, colors.tertiary],

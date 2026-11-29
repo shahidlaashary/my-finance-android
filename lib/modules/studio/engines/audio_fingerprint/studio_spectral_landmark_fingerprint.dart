@@ -40,8 +40,9 @@ class StudioSpectralLandmarkFingerprint
   Future<StudioAudioFingerprintOutput> generate(
     StudioDecodedAudio audio,
   ) async {
-    final mono = _toMono(audio);
-    if (mono.length < fftSize) {
+    // Read interleaved PCM directly into the FFT window. Avoid allocating a
+    // second full-length mono buffer for stereo/multichannel recordings.
+    if (audio.frameCount < fftSize) {
       throw ArgumentError('Audio is shorter than one fingerprint analysis frame.');
     }
 
@@ -82,9 +83,18 @@ class StudioSpectralLandmarkFingerprint
       activeSegmentLength = 0;
     }
 
-    for (var start = 0; start + fftSize <= mono.length; start += hopSize) {
+    for (var start = 0; start + fftSize <= audio.frameCount; start += hopSize) {
       for (var i = 0; i < fftSize; i++) {
-        real[i] = mono[start + i] * window[i];
+        final frameOffset = (start + i) * audio.channels;
+        var sample = audio.samples[frameOffset];
+        if (audio.channels > 1) {
+          var sum = 0.0;
+          for (var channel = 0; channel < audio.channels; channel++) {
+            sum += audio.samples[frameOffset + channel];
+          }
+          sample = sum / audio.channels;
+        }
+        real[i] = sample * window[i];
         imaginary[i] = 0;
       }
       _fft(real, imaginary);
@@ -140,19 +150,6 @@ class StudioSpectralLandmarkFingerprint
       frameCount: frameIndex,
       segments: segments,
     );
-  }
-
-  List<double> _toMono(StudioDecodedAudio audio) {
-    if (audio.channels == 1) return audio.samples;
-    final mono = List<double>.filled(audio.frameCount, 0);
-    for (var frame = 0; frame < audio.frameCount; frame++) {
-      var sum = 0.0;
-      for (var channel = 0; channel < audio.channels; channel++) {
-        sum += audio.samples[frame * audio.channels + channel];
-      }
-      mono[frame] = sum / audio.channels;
-    }
-    return mono;
   }
 
   void _fft(List<double> real, List<double> imaginary) {

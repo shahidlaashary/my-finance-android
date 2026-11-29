@@ -220,7 +220,7 @@ class ArtTrackService {
       '-y',
       ...inputArgs,
       '-filter_complex',
-      _quote(audioPaths.length == 1 ? filter : '$audioFilter;$filter'),
+      _quoteDouble(audioPaths.length == 1 ? filter : '$audioFilter;$filter'),
       '-map "[v]"',
       audioMap,
       '-c:v h264_mediacodec',
@@ -347,7 +347,7 @@ class ArtTrackService {
       .replaceAll('[', '\\[')
       .replaceAll(']', '\\]');
 
-  String _quote(String value) => "'${value.replaceAll("'", "'\\''")}'";
+  String _quote(String value) => "'${value.replaceAll("'", "'\\''")}'";\n\n  String _quoteDouble(String value) => '\"${value.replaceAll('\\"', '\\\\"')}\"';
 
   String _wrap(String value, int maxChars) {
     final words = value.trim().split(RegExp(r'\s+'));

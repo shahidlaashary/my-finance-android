@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-typedef StudioPlusFormSave = Future<void> Function(Map<String, Object?> values);
+typedef StudioCatalogueEntryFormSave = Future<void> Function(Map<String, Object?> values);
 
-class StudioCataloguePlusForm extends StatefulWidget {
-  const StudioCataloguePlusForm({
+class StudioCatalogueEntryForm extends StatefulWidget {
+  const StudioCatalogueEntryForm({
     super.key,
     required this.kind,
     required this.artists,
@@ -23,13 +23,13 @@ class StudioCataloguePlusForm extends StatefulWidget {
   final List<Map<String, Object?>> companies;
   final List<Map<String, Object?>> distributors;
   final List<Map<String, Object?>> releases;
-  final StudioPlusFormSave onSave;
+  final StudioCatalogueEntryFormSave onSave;
 
   @override
-  State<StudioCataloguePlusForm> createState() => _StudioCataloguePlusFormState();
+  State<StudioCatalogueEntryForm> createState() => _StudioCatalogueEntryFormState();
 }
 
-class _StudioCataloguePlusFormState extends State<StudioCataloguePlusForm> {
+class _StudioCatalogueEntryFormState extends State<StudioCatalogueEntryForm> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _legal = TextEditingController();
@@ -287,51 +287,51 @@ class _StudioCataloguePlusFormState extends State<StudioCataloguePlusForm> {
 }
 
 
-class StudioArtistPlusForm extends StudioCataloguePlusForm {
-  const StudioArtistPlusForm({Key? key, required List<Map<String,Object?>> artists,
+class StudioArtistEntryForm extends StudioCatalogueEntryForm {
+  const StudioArtistEntryForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioPlusFormSave onSave})
+    required StudioCatalogueEntryFormSave onSave})
       : super(key:key,kind:'Artist',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }
-class StudioLabelPlusForm extends StudioCataloguePlusForm {
-  const StudioLabelPlusForm({Key? key, required List<Map<String,Object?>> artists,
+class StudioLabelEntryForm extends StudioCatalogueEntryForm {
+  const StudioLabelEntryForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioPlusFormSave onSave})
+    required StudioCatalogueEntryFormSave onSave})
       : super(key:key,kind:'Label',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }
-class StudioPartnerPlusForm extends StudioCataloguePlusForm {
-  const StudioPartnerPlusForm({Key? key, required List<Map<String,Object?>> artists,
+class StudioPartnerEntryForm extends StudioCatalogueEntryForm {
+  const StudioPartnerEntryForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioPlusFormSave onSave})
+    required StudioCatalogueEntryFormSave onSave})
       : super(key:key,kind:'Partner',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }
-class StudioReleasePlusForm extends StudioCataloguePlusForm {
-  const StudioReleasePlusForm({Key? key, required List<Map<String,Object?>> artists,
+class StudioReleaseEntryForm extends StudioCatalogueEntryForm {
+  const StudioReleaseEntryForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioPlusFormSave onSave})
+    required StudioCatalogueEntryFormSave onSave})
       : super(key:key,kind:'Release',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }
-class StudioRoyaltyPlusForm extends StudioCataloguePlusForm {
-  const StudioRoyaltyPlusForm({Key? key, required List<Map<String,Object?>> artists,
+class StudioRoyaltyEntryForm extends StudioCatalogueEntryForm {
+  const StudioRoyaltyEntryForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioPlusFormSave onSave})
+    required StudioCatalogueEntryFormSave onSave})
       : super(key:key,kind:'Royalty',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }
-class StudioTrackPlusForm extends StudioCataloguePlusForm {
-  const StudioTrackPlusForm({Key? key, required List<Map<String,Object?>> artists,
+class StudioTrackEntryForm extends StudioCatalogueEntryForm {
+  const StudioTrackEntryForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required StudioPlusFormSave onSave})
+    required StudioCatalogueEntryFormSave onSave})
       : super(key:key,kind:'Track',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,onSave:onSave);
 }

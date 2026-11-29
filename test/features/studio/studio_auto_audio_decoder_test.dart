@@ -97,7 +97,7 @@ void main() {
   });
 
   test('rejects unsupported audio extensions before decoding', () async {
-    final file = File('${directory.path}/unsupported.flac');
+    final file = File('${directory.path}/unsupported.xyz');
     await file.writeAsBytes([0, 1, 2, 3]);
     await expectLater(
       const StudioAutoAudioDecoder().decode(file.path),

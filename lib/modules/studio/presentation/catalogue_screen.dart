@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
@@ -34,6 +37,10 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   List<Map<String, Object?>> _companies = [];
   List<Map<String, Object?>> _distributors = [];
   List<Map<String, Object?>> _royalties = [];
+  List<Map<String, Object?>> _recentActivity = [];
+  bool _selectionMode = false;
+  final Map<String, Set<String>> _selectedRecords = {};
+  int get _selectedCount => _selectedRecords.values.fold(0, (sum, ids) => sum + ids.length);
 
   @override
   void initState() {
@@ -64,6 +71,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         _service.companies(),
         _service.distributors(),
         _service.royalties(),
+        _service.recentCatalogueActivity(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -74,6 +82,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         _companies = values[4];
         _distributors = values[5];
         _royalties = values[6];
+        _recentActivity = values[7];
         _loading = false;
       });
     } catch (error) {
@@ -291,8 +300,33 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   Future<void> _showArtist(Map<String,Object?> artist) async {
     final releases = await _service.releasesForArtist(artist['id'].toString());
     if (!mounted) return;
-    _showLinkedReleases(artist['display_name'].toString(), releases,
-      () { _editNamedRecord('Artist', artist); });
+    final trackTotal = releases.fold<int>(0, (sum, row) => sum + ((row['track_count'] as num?)?.toInt() ?? 0));
+    if (!mounted) return;
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, showDragHandle: true,
+      builder: (sheet) => SafeArea(child: SizedBox(
+        height: MediaQuery.sizeOf(sheet).height * .76,
+        child: Column(children: [
+          ListTile(
+            title: Text(artist['display_name'].toString(), style: Theme.of(sheet).textTheme.titleLarge),
+            subtitle: Text('${releases.length} releases • $trackTotal tracks'),
+            trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () { Navigator.pop(sheet); _editNamedRecord('Artist', artist); }),
+          ),
+          const Divider(height: 1),
+          Expanded(child: releases.isEmpty
+            ? const Center(child: Text('No discography yet'))
+            : ListView.builder(itemCount: releases.length, itemBuilder: (_, i) {
+                final release = releases[i];
+                return ListTile(
+                  leading: CircleAvatar(child: Text(release['release_number'].toString())),
+                  title: Text(release['title'].toString()),
+                  subtitle: Text('${release['release_type']} • ${release['track_count']} tracks • ${release['release_date'] ?? 'Date not set'}'),
+                  onTap: () { Navigator.pop(sheet); _showRelease(release); },
+                );
+              })),
+        ]),
+      )),
+    );
   }
 
   Future<void> _showLabel(Map<String,Object?> label) async {
@@ -615,6 +649,137 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     }
   }
 
+  void _toggleRecordSelection(String kind, Map<String, Object?> row) {
+    final id = row['id'].toString();
+    setState(() {
+      final ids = _selectedRecords.putIfAbsent(kind, () => <String>{});
+      if (!ids.add(id)) ids.remove(id);
+      if (ids.isEmpty) _selectedRecords.remove(kind);
+    });
+  }
+
+  String _csvCell(Object? value) {
+    final text = value?.toString() ?? '';
+    return '"${text.replaceAll('"', '""')}"';
+  }
+
+  Future<void> _exportCatalogueCsv() async {
+    try {
+      final rows = <List<String>>[
+        ['type','name','legal_name','notes','release_type','release_date','upc','isrc','label','company','distributor','release_title'],
+      ];
+      void add(String type, List<Map<String,Object?>> items, String nameKey) {
+        for (final item in items) {
+          rows.add([type, item[nameKey]?.toString() ?? '', item['legal_name']?.toString() ?? '',
+            item['notes']?.toString() ?? '', item['release_type']?.toString() ?? '',
+            item['release_date']?.toString() ?? '', item['upc']?.toString() ?? '',
+            item['isrc']?.toString() ?? '', item['label_name']?.toString() ?? '',
+            item['company_name']?.toString() ?? '', item['distributor_name']?.toString() ?? '',
+            item['release_titles']?.toString() ?? ''].map(_csvCell).toList());
+        }
+      }
+      add('Artist', _artists, 'display_name');
+      add('Label', _labels, 'name');
+      add('Company', _companies, 'name');
+      add('Distributor', _distributors, 'name');
+      add('Release', _releases, 'title');
+      add('Track', _tracks, 'title');
+      final csv = rows.map((row) => row.join(',')).join('\r\n');
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: 'Export Catalogue CSV', fileName: 'studio_catalogue.csv',
+        type: FileType.custom, allowedExtensions: ['csv'],
+      );
+      if (path == null) return;
+      await File(path).writeAsString(csv, flush: true);
+      _showMessage('Catalogue exported as Excel-compatible CSV.');
+    } catch (error) { _showMessage('CSV export failed: $error'); }
+  }
+
+  List<List<String>> _parseCsv(String source) {
+    final rows = <List<String>>[];
+    var row = <String>[], cell = StringBuffer(), quoted = false;
+    for (var i = 0; i < source.length; i++) {
+      final char = source[i];
+      if (char == '"') {
+        if (quoted && i + 1 < source.length && source[i + 1] == '"') { cell.write('"'); i++; }
+        else { quoted = !quoted; }
+      } else if (char == ',' && !quoted) {
+        row.add(cell.toString()); cell = StringBuffer();
+      } else if ((char == '\n' || char == '\r') && !quoted) {
+        if (char == '\r' && i + 1 < source.length && source[i + 1] == '\n') i++;
+        row.add(cell.toString()); cell = StringBuffer();
+        if (row.any((value) => value.isNotEmpty)) rows.add(row);
+        row = <String>[];
+      } else { cell.write(char); }
+    }
+    if (cell.isNotEmpty || row.isNotEmpty) { row.add(cell.toString()); rows.add(row); }
+    return rows;
+  }
+
+  Future<void> _importCatalogueCsv() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom, allowedExtensions: ['csv'], withData: true,
+      );
+      if (picked == null || picked.files.isEmpty) return;
+      final bytes = picked.files.single.bytes;
+      final path = picked.files.single.path;
+      final content = bytes != null ? utf8.decode(bytes) : (path == null ? '' : await File(path).readAsString());
+      final rows = _parseCsv(content);
+      if (rows.length < 2) { _showMessage('CSV has no catalogue rows.'); return; }
+      final headers = rows.first.map((v) => v.trim().toLowerCase()).toList();
+      String value(List<String> row, String key) {
+        final index = headers.indexOf(key);
+        return index < 0 || index >= row.length ? '' : row[index].trim();
+      }
+      var imported = 0, skipped = 0;
+      for (final row in rows.skip(1)) {
+        try {
+          final type = value(row, 'type').toLowerCase();
+          final name = value(row, 'name');
+          if (name.isEmpty) { skipped++; continue; }
+          switch (type) {
+            case 'artist':
+              if (!_artists.any((a) => a['display_name'].toString().toLowerCase() == name.toLowerCase()))
+                await _service.createArtist(name, legalName: value(row, 'legal_name').isEmpty ? null : value(row, 'legal_name'), notes: value(row, 'notes'));
+              break;
+            case 'label':
+              if (!_labels.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase()))
+                await _service.createLabel(name, notes: value(row, 'notes'));
+              break;
+            case 'company':
+              if (!_companies.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase()))
+                await _service.createCompany(name, notes: value(row, 'notes'));
+              break;
+            case 'distributor':
+              if (!_distributors.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase()))
+                await _service.createDistributor(name, notes: value(row, 'notes'));
+              break;
+            case 'release':
+              if (!_releases.any((a) => (a['upc'] ?? '').toString().isNotEmpty && a['upc'].toString() == value(row, 'upc') || a['title'].toString().toLowerCase() == name.toLowerCase())) skipped++;
+              else await _service.createRelease(title: name,
+                releaseType: value(row, 'release_type').isEmpty ? 'single' : value(row, 'release_type'),
+                releaseDate: value(row, 'release_date').isEmpty ? null : value(row, 'release_date'),
+                upc: value(row, 'upc').isEmpty ? null : value(row, 'upc'),
+                notes: value(row, 'notes'));
+              break;
+            case 'track':
+              final releaseTitle = value(row, 'release_title').split(',').first.trim();
+              final release = _releases.where((r) => r['title'].toString().toLowerCase() == releaseTitle.toLowerCase()).firstOrNull;
+              if (release == null || _tracks.any((t) => value(row, 'isrc').isNotEmpty && t['isrc'] == value(row, 'isrc'))) { skipped++; continue; }
+              await _service.createTrack(title: name, releaseId: release['id'].toString(),
+                isrc: value(row, 'isrc').isEmpty ? null : value(row, 'isrc'), notes: value(row, 'notes'));
+              break;
+            default: skipped++; continue;
+          }
+          imported++;
+        } catch (_) { skipped++; }
+      }
+      await _loadRecords();
+      _showMessage('CSV import complete: $imported added, $skipped skipped. Import releases before tracks.');
+    } catch (error) { _showMessage('CSV import failed: $error'); }
+  }
+
   Widget _recordCard({
     required Map<String, Object?> row, required String kind,
     required Widget leading, required String title, String? subtitle,
@@ -629,8 +794,19 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: subtitle == null || subtitle.isEmpty ? null : Text(subtitle,
         maxLines: 2, overflow: TextOverflow.ellipsis),
-      onTap: onTap,
-      trailing: PopupMenuButton<String>(
+      onTap: _selectionMode
+          ? () => _toggleRecordSelection(kind, row)
+          : onTap,
+      onLongPress: () {
+        if (!_selectionMode) setState(() { _selectionMode = true; _selectedRecords.clear(); });
+        _toggleRecordSelection(kind, row);
+      },
+      trailing: _selectionMode
+          ? Checkbox(
+              value: _selectedRecords[kind]?.contains(row['id'].toString()) ?? false,
+              onChanged: (_) => _toggleRecordSelection(kind, row),
+            )
+          : PopupMenuButton<String>(
         tooltip: 'Record actions',
         onSelected: (action) {
           if (action == 'edit') {
@@ -861,7 +1037,15 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           const SizedBox(height: 12),
           Text('Search results', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
-          ..._overviewSearchResults().map((result) {
+          for (final kind in ['Artist', 'Label', 'Partner', 'Release', 'Track'])
+            if (_overviewSearchResults().where((r) => r['kind'] == kind).isNotEmpty) ...[
+              Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [
+                Expanded(child: Text(kind == 'Partner' ? 'Partners' : '${kind}s',
+                  style: Theme.of(context).textTheme.titleSmall)),
+                Text(_overviewSearchResults().where((r) => r['kind'] == kind).length.toString(),
+                  style: Theme.of(context).textTheme.labelLarge),
+              ])),
+              ..._overviewSearchResults().where((r) => r['kind'] == kind).map((result) {
             final row = result['row'] as Map<String, Object?>;
             final kind = result['kind'] as String;
             return ListTile(
@@ -889,6 +1073,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
               },
             );
           }),
+          ],
           if (_overviewSearchResults().isEmpty)
             const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: Center(child: Text('No matching records'))),
         ],
@@ -896,13 +1081,36 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), childAspectRatio: 2.3, crossAxisSpacing: 8, mainAxisSpacing: 2, children: [
           stat('Artists', _artists.length, Icons.person_outline),
           stat('Labels', _labels.length, Icons.label_outline),
-          stat('Companies', _companies.length, Icons.business_outlined),
-          stat('Distributors', _distributors.length, Icons.local_shipping_outlined),
+          stat('Partners', _companies.length + _distributors.length, Icons.business_outlined),
           stat('Releases', _releases.length, Icons.album_outlined),
           stat('Tracks', _tracks.length, Icons.music_note_outlined),
           stat('Royalty records', _royalties.length, Icons.payments_outlined),
         ]),
         const SizedBox(height: 12),
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Recent catalogue activity', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 6),
+          if (_recentActivity.isEmpty) const Text('New and updated records will appear here.')
+          else ..._recentActivity.take(8).map((item) => ListTile(
+            dense: true, contentPadding: EdgeInsets.zero,
+            leading: Icon(switch (item['kind']) {
+              'Artist' => Icons.person_outline, 'Label' => Icons.label_outline,
+              'Release' => Icons.album_outlined, 'Track' => Icons.music_note_outlined,
+              _ => Icons.business_outlined,
+            }),
+            title: Text(item['title']?.toString() ?? ''),
+            subtitle: Text('${item['kind']} • Updated ${item['updated_at'] ?? item['created_at']}'),
+          )),
+        ]))),
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Metadata completeness', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Text('Releases missing UPC: ${_releases.where((r) => (r['upc']?.toString() ?? '').isEmpty).length}'),
+          Text('Releases missing artwork: ${_releases.where((r) => (r['artwork_path']?.toString() ?? '').isEmpty).length}'),
+          Text('Tracks missing ISRC: ${_tracks.where((t) => (t['isrc']?.toString() ?? '').isEmpty).length}'),
+          Text('Releases without tracks: ${_releases.where((r) => ((r['track_count'] as num?)?.toInt() ?? 0) == 0).length}'),
+        ]))),
+        const SizedBox(height: 8),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Royalty net totals', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
@@ -939,9 +1147,47 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           onChanged: (value) => setState(() => _searchQuery = value),
         ) : const Text('Catalogue'),
         actions: [
-          if (_tabs.index != 0) ...[
-            IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
-          ],
+          IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
+          IconButton(tooltip: _selectionMode ? 'Exit selection' : 'Select records',
+            onPressed: () => setState(() { _selectionMode = !_selectionMode; _selectedRecords.clear(); }),
+            icon: Icon(_selectionMode ? Icons.close : Icons.checklist)),
+          if (_selectionMode && _selectedCount > 0)
+            PopupMenuButton<String>(
+              tooltip: 'Bulk actions',
+              onSelected: (action) async {
+                final entries = _selectedRecords.entries.where((e) => e.value.isNotEmpty).toList();
+                if (action == 'delete') {
+                  final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+                    title: const Text('Delete selected records?'),
+                    content: Text('Permanently delete $_selectedCount selected records? Linked catalogue associations will also be removed.'),
+                    actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete'))],
+                  ));
+                  if (confirmed == true) {
+                    await _service.bulkDeleteCatalogueRecords({for (final e in entries) e.key: e.value.toList()});
+                    setState(() { _selectedRecords.clear(); _selectionMode = false; });
+                    await _loadRecords();
+                    _showMessage('Selected catalogue records deleted.');
+                  }
+                } else if (action == 'notes') {
+                  if (entries.length != 1) { _showMessage('Bulk edit notes works on one record category at a time.'); return; }
+                  final notes = await _ask('Bulk edit notes', 'Set notes for all selected records', optional: true);
+                  if (notes != null) {
+                    await _service.bulkUpdateNotes(entries.first.key, entries.first.value.toList(), notes);
+                    setState(() { _selectedRecords.clear(); _selectionMode = false; });
+                    await _loadRecords();
+                    _showMessage('Selected records updated.');
+                  }
+                }
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'notes', child: Text('Bulk edit notes')),
+                PopupMenuItem(value: 'delete', child: Text('Bulk delete')),
+              ],
+              icon: const Icon(Icons.more_vert),
+            ),
+          IconButton(tooltip: 'Export catalogue CSV', onPressed: _exportCatalogueCsv, icon: const Icon(Icons.file_download_outlined)),
+          IconButton(tooltip: 'Import catalogue CSV', onPressed: _importCatalogueCsv, icon: const Icon(Icons.file_upload_outlined)),
           IconButton(tooltip: 'Royalty reports & analytics', onPressed: _openReports, icon: const Icon(Icons.insights_outlined)),
         ],
       ),

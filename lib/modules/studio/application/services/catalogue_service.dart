@@ -507,6 +507,80 @@ class CatalogueService {
     await (await _db).delete(table, where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<void> bulkDeleteCatalogueRecords(Map<String, List<String>> selections) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      for (final entry in selections.entries) {
+        final ids = entry.value.toSet().where((id) => id.trim().isNotEmpty).toList();
+        if (ids.isEmpty) continue;
+        final marks = List.filled(ids.length, '?').join(',');
+        switch (entry.key) {
+          case 'Artist':
+            await txn.delete('studio_release_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('studio_track_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('studio_artists', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Release':
+            await txn.delete('studio_release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
+            await txn.delete('studio_release_artists', where: 'release_id IN ($marks)', whereArgs: ids);
+            await txn.delete('studio_releases', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Track':
+            await txn.delete('studio_release_tracks', where: 'track_id IN ($marks)', whereArgs: ids);
+            await txn.delete('studio_track_artists', where: 'track_id IN ($marks)', whereArgs: ids);
+            await txn.delete('studio_tracks', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Label':
+            await txn.update('studio_releases', {'label_id': null}, where: 'label_id IN ($marks)', whereArgs: ids);
+            await txn.delete('studio_labels', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Company':
+            await txn.update('studio_releases', {'company_id': null}, where: 'company_id IN ($marks)', whereArgs: ids);
+            await txn.delete('studio_companies', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Distributor':
+            await txn.update('studio_releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
+            await txn.delete('studio_distributors', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Royalty':
+            await txn.delete('studio_royalty_records', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          default:
+            throw ArgumentError('Unsupported catalogue record type: ${entry.key}');
+        }
+      }
+    });
+  }
+
+  Future<void> bulkUpdateNotes(String kind, List<String> ids, String notes) async {
+    if (ids.isEmpty) return;
+    final table = switch (kind) {
+      'Artist' => 'studio_artists',
+      'Label' => 'studio_labels',
+      'Company' => 'studio_companies',
+      'Distributor' => 'studio_distributors',
+      'Release' => 'studio_releases',
+      'Track' => 'studio_tracks',
+      _ => throw ArgumentError('Bulk notes update is not supported for $kind.'),
+    };
+    final cleanIds = ids.toSet().toList();
+    final marks = List.filled(cleanIds.length, '?').join(',');
+    await (await _db).update(table, {'notes': notes.trim().isEmpty ? null : notes.trim(), 'updated_at': _now()},
+      where: 'id IN ($marks)', whereArgs: cleanIds);
+  }
+
+  Future<List<Map<String, Object?>>> recentCatalogueActivity({int limit = 12}) async =>
+      (await _db).rawQuery('''
+        SELECT * FROM (
+          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM studio_artists
+          UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM studio_labels
+          UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM studio_companies
+          UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM studio_distributors
+          UNION ALL SELECT 'Release', id, title, created_at, updated_at FROM studio_releases
+          UNION ALL SELECT 'Track', id, title, created_at, updated_at FROM studio_tracks
+        ) ORDER BY COALESCE(updated_at, created_at) DESC LIMIT ?
+      ''', [limit]);
+
   DateTime? _ownershipDate(String? value, String field) {
     if (value == null || value.trim().isEmpty) return null;
     final parsed = DateTime.tryParse(value.trim());

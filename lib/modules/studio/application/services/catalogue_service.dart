@@ -336,7 +336,7 @@ class CatalogueService {
     await (await _db).update('tracks', {
       'title':name,'isrc':code == null || code.isEmpty ? null : code,
       'duration_ms':durationMs,
-      if (mediaFileId != null) 'media_file_id': selectedMediaId == null || selectedMediaId.isEmpty ? null : selectedMediaId,
+      'media_file_id': selectedMediaId == null || selectedMediaId.isEmpty ? null : selectedMediaId,
       if (artworkPath != null || clearArtwork) 'artwork_path': clearArtwork ? null : artworkPath,
       'notes':notes?.trim(),'updated_at':_now(),
     },where:'id = ?',whereArgs:[id]);

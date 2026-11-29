@@ -637,19 +637,21 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
-  static const _catalogueTabIndexes = [5, 0, 3, 1, 2];
+  // TabBarView order: Artists, Labels, Partners, Releases, Royalties, Tracks.
+  // Keep the bottom navigation in A-Z order and map it directly to those pages.
+  static const _catalogueTabIndexes = [0, 1, 2, 3, 4, 5];
 
   Future<void> _openPlusSheet() async {
     await showStudioPlusSheet(
       context: context,
       title: 'Add to Catalogue',
       actions: [
-        StudioPlusAction(label: 'Track', icon: Icons.music_note_outlined, onTap: () => _openCatalogueForm('Track')),
         StudioPlusAction(label: 'Artist', icon: Icons.person_outline, onTap: () => _openCatalogueForm('Artist')),
-        StudioPlusAction(label: 'Release', icon: Icons.album_outlined, onTap: () => _openCatalogueForm('Release')),
         StudioPlusAction(label: 'Label', icon: Icons.label_outline, onTap: () => _openCatalogueForm('Label')),
         StudioPlusAction(label: 'Partner', icon: Icons.business_outlined, onTap: _openPartnerForm),
+        StudioPlusAction(label: 'Release', icon: Icons.album_outlined, onTap: () => _openCatalogueForm('Release')),
         StudioPlusAction(label: 'Royalty', icon: Icons.payments_outlined, onTap: _openRoyaltyForm),
+        StudioPlusAction(label: 'Track', icon: Icons.music_note_outlined, onTap: () => _openCatalogueForm('Track')),
       ],
     );
   }
@@ -661,11 +663,12 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       appBar: AppBar(title: const Text('Catalogue')),
       bottomNavigationBar: StudioFinanceStyleNavigation(
         items: const [
-          StudioNavItem(label: 'Tracks', icon: Icons.music_note_outlined),
           StudioNavItem(label: 'Artists', icon: Icons.person_outline),
-          StudioNavItem(label: 'Releases', icon: Icons.album_outlined),
           StudioNavItem(label: 'Labels', icon: Icons.label_outline),
           StudioNavItem(label: 'Partners', icon: Icons.business_outlined),
+          StudioNavItem(label: 'Releases', icon: Icons.album_outlined),
+          StudioNavItem(label: 'Royalties', icon: Icons.payments_outlined),
+          StudioNavItem(label: 'Tracks', icon: Icons.music_note_outlined),
         ],
         selectedIndex: _catalogueTabIndexes.indexOf(_tabs.index),
         onSelected: (index) => _tabs.animateTo(_catalogueTabIndexes[index]),

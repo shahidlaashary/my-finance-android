@@ -20,9 +20,9 @@ class MediaMetadataService {
       {
         'media_file_id': mediaFileId,
         'title': metadata.title,
-        'artist': metadata.artist,
+        'artists': metadata.artist,
         'album': metadata.album,
-        'track': metadata.track,
+        'tracks': metadata.track,
         'year': metadata.year,
         'genre': metadata.genre,
         'metadata_source': source,

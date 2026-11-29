@@ -413,7 +413,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'trackTitles': _releaseTrackTitles.map((controller) => controller.text.trim()).where((title) => title.isNotEmpty).toList(),
     'credits': _credits.map((k,v) => MapEntry(k, v.toList())),
     'releaseId': _releaseId, 'mediaFileId': _mediaFileId,
-    'artworkPath': _artworkPath, 'clearArtwork': _clearArtwork,
     'isrc': _isrc.text.trim(),
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
     'payee': _payee.text.trim(), 'periodStart': _storedDate(_periodStart.text),

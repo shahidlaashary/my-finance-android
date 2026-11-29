@@ -140,6 +140,7 @@ class StudioCatalogueRightsService {
     String? companyId,
     String? distributorId,
     String? notes,
+    String? artworkPath,
     Map<String, List<String>> credits = const {},
   }) async {
     final name = title.trim();
@@ -175,6 +176,7 @@ class StudioCatalogueRightsService {
         'company_id': companyId,
         'distributor_id': distributorId,
         'notes': notes,
+        'artwork_path': artworkPath,
         'created_at': now,
         'updated_at': now,
       });
@@ -272,7 +274,7 @@ class StudioCatalogueRightsService {
   Future<void> updateRelease({
     required String id, required String title, required String releaseType,
     String? releaseDate, String? upc, String? labelId, String? companyId,
-    String? distributorId, String? notes,
+    String? distributorId, String? notes, String? artworkPath, bool clearArtwork = false,
   }) async {
     final name = title.trim();
     final type = releaseType.trim().toLowerCase();
@@ -286,7 +288,9 @@ class StudioCatalogueRightsService {
       'upc':code == null || code.isEmpty ? null : code,
       'upc_source':code == null || code.isEmpty ? null : 'existing',
       'label_id':labelId,'company_id':companyId,'distributor_id':distributorId,
-      'notes':notes?.trim(),'updated_at':_now(),
+      'notes':notes?.trim(),
+      if (artworkPath != null || clearArtwork) 'artwork_path': clearArtwork ? null : artworkPath,
+      'updated_at':_now(),
     },where:'id = ?',whereArgs:[id]);
   }
 

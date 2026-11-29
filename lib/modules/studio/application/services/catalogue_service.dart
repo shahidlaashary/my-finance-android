@@ -201,6 +201,8 @@ class CatalogueService {
     String? releaseId,
     String? isrc,
     String? isrcSource,
+    String? mediaFileId,
+    String? artworkPath,
     String? notes,
     Map<String, List<String>> credits = const {},
     int discNumber = 1,
@@ -232,6 +234,17 @@ class CatalogueService {
         );
         if (release.isEmpty) throw ArgumentError('Selected release was not found.');
       }
+      final selectedMediaId = mediaFileId?.trim();
+      if (selectedMediaId != null && selectedMediaId.isNotEmpty) {
+        final media = await txn.query(
+          'media_files',
+          columns: ['id'],
+          where: "id = ? AND media_type = 'audio'",
+          whereArgs: [selectedMediaId],
+          limit: 1,
+        );
+        if (media.isEmpty) throw ArgumentError('Selected audio file was not found in Media Library.');
+      }
       final now = _now();
       final id = _id('tracks');
       final number = await _nextCatalogNumber(txn, 'tracks');
@@ -241,6 +254,8 @@ class CatalogueService {
         'title': name,
         'isrc': code == null || code.isEmpty ? null : code,
         'isrc_source': code == null || code.isEmpty ? null : (isrcSource ?? 'existing'),
+        'media_file_id': selectedMediaId == null || selectedMediaId.isEmpty ? null : selectedMediaId,
+        'artwork_path': artworkPath,
         'notes': notes,
         'created_at': now,
         'updated_at': now,
@@ -301,16 +316,29 @@ class CatalogueService {
 
   Future<void> updateTrack({
     required String id, required String title, String? isrc,
-    int? durationMs, String? notes,
+    int? durationMs, String? notes, String? mediaFileId,
+    String? artworkPath, bool clearArtwork = false,
   }) async {
     final name = title.trim();
     final code = isrc?.trim().toUpperCase();
     if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Track ID and title are required.');
     if (durationMs != null && durationMs < 0) throw ArgumentError('Duration cannot be negative.');
     if (code != null && code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) throw ArgumentError('ISRC must use the standard 12-character format.');
+    final selectedMediaId = mediaFileId?.trim();
+    if (selectedMediaId != null && selectedMediaId.isNotEmpty) {
+      final media = await (await _db).query(
+        'media_files', columns: ['id'],
+        where: "id = ? AND media_type = 'audio'",
+        whereArgs: [selectedMediaId], limit: 1,
+      );
+      if (media.isEmpty) throw ArgumentError('Selected audio file was not found in Media Library.');
+    }
     await (await _db).update('tracks', {
       'title':name,'isrc':code == null || code.isEmpty ? null : code,
-      'duration_ms':durationMs,'notes':notes?.trim(),'updated_at':_now(),
+      'duration_ms':durationMs,
+      if (mediaFileId != null) 'media_file_id': selectedMediaId == null || selectedMediaId.isEmpty ? null : selectedMediaId,
+      if (artworkPath != null || clearArtwork) 'artwork_path': clearArtwork ? null : artworkPath,
+      'notes':notes?.trim(),'updated_at':_now(),
     },where:'id = ?',whereArgs:[id]);
   }
 

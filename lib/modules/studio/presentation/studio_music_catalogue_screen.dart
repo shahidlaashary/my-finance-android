@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../application/services/studio_catalogue_rights_service.dart';
 
-/// Music release and track catalogue. Kept separate from the Studio Media Library.
+/// The new Studio music catalogue. Independent from Content ID and Media Library.
 class StudioMusicCatalogueScreen extends StatefulWidget {
   const StudioMusicCatalogueScreen({super.key});
 
@@ -393,9 +393,9 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
           controller: _tabs,
           isScrollable: true,
           tabs: const [
-            Tab(text: 'Releases'),
             Tab(text: 'Tracks'),
             Tab(text: 'Artists'),
+            Tab(text: 'Releases'),
             Tab(text: 'Labels'),
             Tab(text: 'Partners'),
           ],
@@ -404,9 +404,9 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       floatingActionButton: canAdd ? FloatingActionButton(
         onPressed: () {
           switch (_tabs.index) {
-            case 0: _addRelease(); break;
-            case 1: _addTrack(); break;
-            case 2: _addNamedRecord('Artist'); break;
+            case 0: _addTrack(); break;
+            case 1: _addNamedRecord('Artist'); break;
+            case 2: _addRelease(); break;
             case 3: _addNamedRecord('Label'); break;
             case 4: _showPartnerActions(); break;
           }
@@ -428,13 +428,6 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               : TabBarView(
                   controller: _tabs,
                   children: [
-                    _catalogueList(_releases, (release) => ListTile(
-                      leading: CircleAvatar(child: Text(release['release_number'].toString())),
-                      title: Text(release['title'].toString()),
-                      subtitle: Text('${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc'] ?? 'Not assigned'}'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _showRelease(release),
-                    ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined),
                     _catalogueList(_tracks, (track) => ListTile(
                       leading: CircleAvatar(child: Text(track['track_number'].toString())),
                       title: Text(track['title'].toString()),
@@ -447,6 +440,13 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       title: Text(artist['display_name'].toString()),
                       subtitle: Text(artist['legal_name']?.toString() ?? ''),
                     ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline),
+                    _catalogueList(_releases, (release) => ListTile(
+                      leading: CircleAvatar(child: Text(release['release_number'].toString())),
+                      title: Text(release['title'].toString()),
+                      subtitle: Text('${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc'] ?? 'Not assigned'}'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _showRelease(release),
+                    ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined),
                     _catalogueList(_labels, (row) => ListTile(title: Text(row['name'].toString()), leading: const Icon(Icons.label_outline)), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline),
                     _catalogueList([..._companies, ..._distributors], (row) {
                       final isDistributor = _distributors.any((item) => item['id'] == row['id']);

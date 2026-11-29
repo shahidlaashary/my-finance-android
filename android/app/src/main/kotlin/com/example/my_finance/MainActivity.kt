@@ -118,6 +118,7 @@ class MainActivity : FlutterFragmentActivity() {
             codec.start()
 
             val output = ByteArrayOutputStream()
+            val maxDecodedPcmBytes = 256 * 1024 * 1024
             val info = MediaCodec.BufferInfo()
             var inputFinished = false
             var outputFinished = false
@@ -160,6 +161,9 @@ class MainActivity : FlutterFragmentActivity() {
                             chunk.position(info.offset)
                             chunk.limit(info.offset + info.size)
                             val bytes = ByteArray(chunk.remaining())
+                            if (output.size().toLong() + bytes.size > maxDecodedPcmBytes) {
+                                throw IllegalArgumentException("Decoded audio exceeds the 256 MB processing limit.")
+                            }
                             chunk.get(bytes)
                             output.write(bytes)
                         }

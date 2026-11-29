@@ -424,7 +424,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                 Expanded(child:Form(key:key,child:ListView(padding:const EdgeInsets.all(20),children:[
                   field(assetType,'Asset type (track / release / composition)'),
                   field(assetId,'Catalogue asset ID'),field(payee,'Payee / rights holder'),
-                  field(start,'Period start (YYYY-MM-DD)',isRequired:false),field(end,'Period end (YYYY-MM-DD)',required:false),
+                  field(start,'Period start (YYYY-MM-DD)',isRequired:false),field(end,'Period end (YYYY-MM-DD)',isRequired:false),
                   field(gross,'Gross amount',input:const TextInputType.numberWithOptions(decimal:true)),
                   field(deductions,'Deductions',input:const TextInputType.numberWithOptions(decimal:true)),
                   field(currency,'Currency code (e.g. USD)'),

@@ -165,16 +165,16 @@ class _StudioCatalogueEntryFormsState extends State<StudioCatalogueEntryForms> {
         return [_field(_name, 'Label name', required: true), _field(_notes, 'Notes', lines: 3)];
       case 'Partner':
         return [
-          _dropdown<String>('Partner type', _partnerType, const [
+          if (!widget.isEditing) _dropdown<String>('Partner type', _partnerType, const [
             DropdownMenuItem(value: 'company', child: Text('Company')),
             DropdownMenuItem(value: 'distributor', child: Text('Distributor')),
           ], (v) => setState(() => _partnerType = v ?? 'company')),
           _field(_name, 'Name', required: true),
           if (_partnerType == 'distributor') ...[
-            _field(_website, 'Website', required: true, keyboard: TextInputType.url),
-            _field(_contact, 'Contact details', required: true),
+            _field(_website, 'Website', required: !widget.isEditing, keyboard: TextInputType.url),
+            _field(_contact, 'Contact details', required: !widget.isEditing),
           ],
-          _field(_notes, 'Notes', required: true, lines: 3),
+          _field(_notes, 'Notes', required: !widget.isEditing, lines: 3),
         ];
       case 'Release':
         return [
@@ -183,7 +183,9 @@ class _StudioCatalogueEntryFormsState extends State<StudioCatalogueEntryForms> {
             style: TextStyle(fontWeight: FontWeight.w600))),
           if (_artworkPath != null)
             ClipRRect(borderRadius: BorderRadius.circular(12),
-              child: Image.file(File(_artworkPath!), height: 170, fit: BoxFit.contain)),
+              child: Image.file(File(_artworkPath!), height: 170, fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const SizedBox(height: 80,
+                  child: Center(child: Text('Artwork preview unavailable'))))),
           Row(children: [
             Expanded(child: OutlinedButton.icon(onPressed: _pickArtwork,
               icon: const Icon(Icons.photo_library_outlined),

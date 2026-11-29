@@ -82,7 +82,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
           duration: const Duration(milliseconds: 180), padding: EdgeInsets.only(bottom: keyboard),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: keyboard > 0
-                ? (height - keyboard).clamp(220.0, height).toDouble() : height * .9),
+                ? (height - keyboard).clamp(220.0, height).toDouble() : height * .7),
             child: Container(
               decoration: BoxDecoration(color: Theme.of(sheet).colorScheme.surface,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
@@ -627,7 +627,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
             constraints: BoxConstraints(
               maxHeight: keyboard > 0
                   ? (height - keyboard).clamp(220.0, height).toDouble()
-                  : height * .9,
+                  : height * .7,
             ),
             child: Container(
               decoration: BoxDecoration(

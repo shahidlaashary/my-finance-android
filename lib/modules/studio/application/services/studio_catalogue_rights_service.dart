@@ -338,7 +338,7 @@ class StudioCatalogueRightsService {
         WHERE ta.track_id = ? ORDER BY ta.credit_role, ta.position
       ''',[trackId]);
 
-  >>> holders() async => (await _db).query('studio_rights_holders',orderBy:'name COLLATE NOCASE');
+  Future<List<Map<String,Object?>>> holders() async => (await _db).query('studio_rights_holders',orderBy:'name COLLATE NOCASE');
   Future<void> addHolder({required String name,required String type,String? contact,String? notes}) async {
     final now=_now(); await (await _db).insert('studio_rights_holders',{'id':_id('holder'),'name':name.trim(),'holder_type':type,'contact':contact,'notes':notes,'created_at':now,'updated_at':now});
   }

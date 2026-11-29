@@ -172,145 +172,179 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
-  Future<void> _addRelease() async {
-    final title = await _ask('New release', 'Release title');
-    if (title == null || title.trim().isEmpty) return;
-    final type = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => SimpleDialog(
-        title: const Text('Release type'),
-        children: ['Single', 'EP', 'Album', 'Compilation', 'Other']
-            .map((value) => SimpleDialogOption(
-              onPressed: () => Navigator.pop(dialogContext, value.toLowerCase()),
-              child: Text(value),
-            )).toList(),
-      ),
+  Future<void> _openCatalogueForm(String kind, {Map<String,Object?>? existing}) async {
+    final editing = existing != null;
+    final title = TextEditingController(text: existing?[kind == 'Artist' ? 'display_name' : 'title']?.toString() ?? existing?['name']?.toString() ?? '');
+    final legal = TextEditingController(text: existing?['legal_name']?.toString() ?? '');
+    final date = TextEditingController(text: existing?['release_date']?.toString() ?? '');
+    final upc = TextEditingController(text: existing?['upc']?.toString() ?? '');
+    final isrc = TextEditingController(text: existing?['isrc']?.toString() ?? '');
+    final website = TextEditingController(text: existing?['website']?.toString() ?? '');
+    final contact = TextEditingController(text: existing?['contact']?.toString() ?? '');
+    final notes = TextEditingController(text: existing?['notes']?.toString() ?? '');
+    final key = GlobalKey<FormState>();
+    var type = existing?['release_type']?.toString() ?? 'single';
+    String? releaseId;
+    String? labelId = existing?['label_id']?.toString();
+    String? companyId = existing?['company_id']?.toString();
+    String? distributorId = existing?['distributor_id']?.toString();
+
+    final data = await showModalBottomSheet<Map<String,Object?>>(
+      context: context, isScrollControlled: true, useSafeArea: true,
+      showDragHandle: true, backgroundColor: Colors.transparent,
+      builder: (sheet) => StatefulBuilder(builder: (context, refresh) {
+        final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+        final height = MediaQuery.sizeOf(context).height;
+        Widget field(TextEditingController controller, String label, {int lines = 1, TextInputType? input, String? Function(String?)? validate}) =>
+          Padding(padding: const EdgeInsets.only(bottom: 14), child: TextFormField(
+            controller: controller, maxLines: lines, keyboardType: input,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+            validator: validate,
+          ));
+        Widget dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> onChanged) =>
+          Padding(padding: const EdgeInsets.only(bottom: 14), child: DropdownButtonFormField<T>(
+            initialValue: value, isExpanded: true,
+            decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+            items: items, onChanged: onChanged,
+          ));
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 180), padding: EdgeInsets.only(bottom: keyboard),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: keyboard > 0 ? (height-keyboard).clamp(220.0,height) : height*.88),
+            child: Container(
+              decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+              child: Column(children: [
+                Padding(padding: const EdgeInsets.fromLTRB(20,8,12,12), child: Row(children: [
+                  Expanded(child: Text((editing ? 'Edit ' : 'Add ') + kind, style: Theme.of(context).textTheme.titleLarge)),
+                  IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
+                ])),
+                const Divider(height: 1),
+                Expanded(child: Form(key: key, child: ListView(padding: const EdgeInsets.all(20), children: [
+                  field(title, kind == 'Track' ? 'Track title' : kind == 'Release' ? 'Release title' : '$kind name',
+                    validate: (v) => v == null || v.trim().isEmpty ? 'Required' : null),
+                  if (kind == 'Artist') ...[
+                    field(legal, 'Legal name (optional)'), field(notes, 'Notes', lines: 3),
+                  ],
+                  if (kind == 'Release') ...[
+                    dropdown<String>('Release type', type, const [
+                      DropdownMenuItem(value:'single',child:Text('Single')),
+                      DropdownMenuItem(value:'ep',child:Text('EP')),
+                      DropdownMenuItem(value:'album',child:Text('Album')),
+                      DropdownMenuItem(value:'compilation',child:Text('Compilation')),
+                      DropdownMenuItem(value:'other',child:Text('Other')),
+                    ], (v)=>refresh(()=>type=v ?? 'single')),
+                    field(date, 'Release date (YYYY-MM-DD)'),
+                    field(upc, 'UPC / EAN', input: TextInputType.number),
+                    dropdown<String?>('Label (optional)', labelId, [
+                      const DropdownMenuItem<String?>(value:null,child:Text('No label')),
+                      ..._labels.map((r)=>DropdownMenuItem<String?>(value:r['id'].toString(),child:Text(r['name'].toString()))),
+                    ], (v)=>refresh(()=>labelId=v)),
+                    dropdown<String?>('Company (optional)', companyId, [
+                      const DropdownMenuItem<String?>(value:null,child:Text('No company')),
+                      ..._companies.map((r)=>DropdownMenuItem<String?>(value:r['id'].toString(),child:Text(r['name'].toString()))),
+                    ], (v)=>refresh(()=>companyId=v)),
+                    dropdown<String?>('Distributor (optional)', distributorId, [
+                      const DropdownMenuItem<String?>(value:null,child:Text('No distributor')),
+                      ..._distributors.map((r)=>DropdownMenuItem<String?>(value:r['id'].toString(),child:Text(r['name'].toString()))),
+                    ], (v)=>refresh(()=>distributorId=v)),
+                    field(notes, 'Notes', lines: 3),
+                  ],
+                  if (kind == 'Track') ...[
+                    dropdown<String?>('Release', releaseId,
+                      _releases.map((r)=>DropdownMenuItem<String?>(value:r['id'].toString(),child:Text(r['title'].toString()))).toList(),
+                      (v)=>refresh(()=>releaseId=v)),
+                    field(isrc, 'ISRC (optional)'), field(notes, 'Notes', lines: 3),
+                    if (_releases.isEmpty) const Text('Create a release before adding a track.'),
+                  ],
+                  if (kind == 'Label' || kind == 'Company') field(notes, 'Notes', lines: 3),
+                  if (kind == 'Distributor') ...[
+                    field(website, 'Website', input: TextInputType.url),
+                    field(contact, 'Contact details'), field(notes, 'Notes', lines: 3),
+                  ],
+                ]))),
+                const Divider(height: 1),
+                Padding(padding: const EdgeInsets.fromLTRB(20,12,20,16), child: SizedBox(width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      if (!key.currentState!.validate()) return;
+                      if (kind == 'Track' && (releaseId == null || releaseId!.isEmpty)) { _message('Select a release.'); return; }
+                      if (kind == 'Release' && date.text.trim().isNotEmpty && DateTime.tryParse(date.text.trim()) == null) { _message('Use YYYY-MM-DD for release date.'); return; }
+                      Navigator.pop(sheet, <String,Object?>{
+                        'title':title.text.trim(),'legal':legal.text.trim(),'type':type,'date':date.text.trim(),
+                        'upc':upc.text.trim(),'isrc':isrc.text.trim(),'releaseId':releaseId,'labelId':labelId,
+                        'companyId':companyId,'distributorId':distributorId,'website':website.text.trim(),
+                        'contact':contact.text.trim(),'notes':notes.text.trim(),
+                      });
+                    },
+                    icon: Icon(editing ? Icons.save_outlined : Icons.add),
+                    label: Text(editing ? 'Save changes' : 'Save $kind'),
+                  ))),
+              ]),
+            ),
+          ),
+        );
+      }),
     );
-    if (type == null) return;
-    final releaseDate = await _ask('Release date', 'YYYY-MM-DD', optional: true);
-    if (releaseDate == null) return;
-    final upc = await _ask('Release UPC/EAN', 'Existing official UPC/EAN', optional: true);
-    if (upc == null) return;
-    final labelId = await _chooseOne('Select label', _labels, 'id', 'name');
-    if (labelId == null) return;
-    final companyId = await _chooseOne('Select company', _companies, 'id', 'name');
-    if (companyId == null) return;
-    final distributorId = await _chooseOne('Select distributor', _distributors, 'id', 'name');
-    if (distributorId == null) return;
-    final credits = await _chooseCredits();
-    if (credits == null) return;
+    for (final controller in [title,legal,date,upc,isrc,website,contact,notes]) { controller.dispose(); }
+    if (data == null) return;
     try {
-      await _service.createRelease(
-        title: title,
-        releaseType: type,
-        releaseDate: releaseDate.trim().isEmpty ? null : releaseDate.trim(),
-        upc: upc.trim().isEmpty ? null : upc.trim(),
-        labelId: labelId.isEmpty ? null : labelId,
-        companyId: companyId.isEmpty ? null : companyId,
-        distributorId: distributorId.isEmpty ? null : distributorId,
-        credits: credits,
-      );
-      await _load();
-      _message('Release added to Studio Catalogue.');
-    } catch (error) {
-      _message('Release could not be saved: $error');
-    }
-  }
-
-  Future<void> _addTrack() async {
-    if (_releases.isEmpty) {
-      _message('Create a release first.');
-      return;
-    }
-    final releaseId = await _chooseOne('Add track to release', _releases, 'id', 'title');
-    if (releaseId == null || releaseId.isEmpty) return;
-    final title = await _ask('New track', 'Track title');
-    if (title == null || title.trim().isEmpty) return;
-    final isrc = await _ask('Track ISRC', 'Existing official ISRC', optional: true);
-    if (isrc == null) return;
-    final credits = await _chooseCredits();
-    if (credits == null) return;
-    try {
-      await _service.createTrack(
-        title: title,
-        releaseId: releaseId,
-        isrc: isrc.trim().isEmpty ? null : isrc.trim(),
-        credits: credits,
-      );
-      await _load();
-      _message('Track added to release.');
-    } catch (error) {
-      _message('Track could not be saved: $error');
-    }
-  }
-
-  Future<void> _addNamedRecord(String kind) async {
-    final name = await _ask('Add $kind', '$kind name');
-    if (name == null || name.trim().isEmpty) return;
-    try {
-      if (kind == 'Artist') {
-        await _service.addArtist(name);
+      final name = data['title']! as String;
+      final noteText = data['notes']! as String;
+      final note = noteText.isEmpty ? null : noteText;
+      Map<String,List<String>> credits = {};
+      if (!editing && (kind == 'Release' || kind == 'Track')) {
+        final selectedCredits = await _chooseCredits();
+        if (selectedCredits == null) return;
+        credits = selectedCredits;
+      }
+      if (kind == 'Release') {
+        if (editing) {
+          await _service.updateRelease(id:existing['id'].toString(),title:name,releaseType:data['type'] as String,
+            releaseDate:(data['date'] as String).isEmpty ? null : data['date'] as String,
+            upc:(data['upc'] as String).isEmpty ? null : data['upc'] as String,
+            labelId:data['labelId'] as String?,companyId:data['companyId'] as String?,
+            distributorId:data['distributorId'] as String?,notes:note);
+        } else {
+          await _service.createRelease(title:name,releaseType:data['type'] as String,
+            releaseDate:(data['date'] as String).isEmpty ? null : data['date'] as String,
+            upc:(data['upc'] as String).isEmpty ? null : data['upc'] as String,
+            labelId:data['labelId'] as String?,companyId:data['companyId'] as String?,
+            distributorId:data['distributorId'] as String?,notes:note,credits:credits);
+        }
+      } else if (kind == 'Track') {
+        if (editing) {
+          await _service.updateTrack(id:existing['id'].toString(),title:name,
+            isrc:(data['isrc'] as String).isEmpty ? null : data['isrc'] as String,
+            durationMs:existing['duration_ms'] as int?,notes:note);
+        } else {
+          await _service.createTrack(title:name,releaseId:data['releaseId'] as String,
+            isrc:(data['isrc'] as String).isEmpty ? null : data['isrc'] as String,notes:note,credits:credits);
+        }
+      } else if (kind == 'Artist') {
+        if (editing) await _service.updateArtist(existing['id'].toString(),name,legalName:(data['legal'] as String).isEmpty ? null : data['legal'] as String,notes:note);
+        else await _service.addArtist(name,legalName:(data['legal'] as String).isEmpty ? null : data['legal'] as String,notes:note);
       } else if (kind == 'Label') {
-        await _service.addLabel(name);
+        if (editing) await _service.updateLabel(existing['id'].toString(),name,notes:note);
+        else await _service.addLabel(name,notes:note);
       } else if (kind == 'Company') {
-        await _service.addCompany(name);
+        if (editing) await _service.updateCompany(existing['id'].toString(),name,notes:note);
+        else await _service.addCompany(name,notes:note);
       } else {
-        await _service.addDistributor(name);
+        final web = (data['website'] as String).isEmpty ? null : data['website'] as String;
+        final who = (data['contact'] as String).isEmpty ? null : data['contact'] as String;
+        if (editing) await _service.updateDistributor(existing['id'].toString(),name,website:web,contact:who,notes:note);
+        else await _service.addDistributor(name,website:web,contact:who,notes:note);
       }
       await _load();
-    } catch (error) {
-      _message('$kind could not be saved: $error');
-    }
+      if (mounted) _message(kind + (editing ? ' updated successfully.' : ' added successfully.'));
+    } catch (error) { _message(kind + ' could not be saved: ' + error.toString()); }
   }
 
-  Future<void> _editRelease(Map<String, Object?> release) async {
-    final title = await _ask('Edit release', 'Release title', initial: release['title']?.toString() ?? '');
-    if (title == null || title.trim().isEmpty) return;
-    final date = await _ask('Release date', 'YYYY-MM-DD', initial: release['release_date']?.toString() ?? '', optional: true);
-    if (date == null) return;
-    final upc = await _ask('UPC/EAN', 'Official UPC/EAN', initial: release['upc']?.toString() ?? '', optional: true);
-    if (upc == null) return;
-    try {
-      await _service.updateRelease(
-        id: release['id'].toString(), title: title, releaseType: release['release_type'].toString(),
-        releaseDate: date.trim().isEmpty ? null : date.trim(), upc: upc.trim().isEmpty ? null : upc.trim(),
-        labelId: release['label_id']?.toString(), companyId: release['company_id']?.toString(),
-        distributorId: release['distributor_id']?.toString(), notes: release['notes']?.toString(),
-      );
-      if (mounted) { Navigator.of(context).maybePop(); await _load(); _message('Release updated.'); }
-    } catch (error) { _message('Release update failed: $error'); }
-  }
-
-  Future<void> _editTrack(Map<String, Object?> track) async {
-    final title = await _ask('Edit track', 'Track title', initial: track['title']?.toString() ?? '');
-    if (title == null || title.trim().isEmpty) return;
-    final isrc = await _ask('Track ISRC', 'Official ISRC', initial: track['isrc']?.toString() ?? '', optional: true);
-    if (isrc == null) return;
-    try {
-      await _service.updateTrack(id: track['id'].toString(), title: title, isrc: isrc.trim().isEmpty ? null : isrc.trim(),
-        durationMs: track['duration_ms'] as int?, notes: track['notes']?.toString());
-      if (mounted) { Navigator.of(context).maybePop(); await _load(); _message('Track updated.'); }
-    } catch (error) { _message('Track update failed: $error'); }
-  }
-
-  Future<void> _editNamedRecord(String kind, Map<String, Object?> row) async {
-    final nameKey = kind == 'Artist' ? 'display_name' : 'name';
-    final name = await _ask('Edit $kind', '$kind name', initial: row[nameKey]?.toString() ?? '');
-    if (name == null || name.trim().isEmpty) return;
-    try {
-      if (kind == 'Artist') {
-        await _service.updateArtist(row['id'].toString(), name, legalName: row['legal_name']?.toString(), notes: row['notes']?.toString());
-      } else if (kind == 'Label') {
-        await _service.updateLabel(row['id'].toString(), name, notes: row['notes']?.toString());
-      } else if (kind == 'Company') {
-        await _service.updateCompany(row['id'].toString(), name, notes: row['notes']?.toString());
-      } else {
-        await _service.updateDistributor(row['id'].toString(), name, website: row['website']?.toString(), contact: row['contact']?.toString(), notes: row['notes']?.toString());
-      }
-      await _load();
-      _message('$kind updated.');
-    } catch (error) { _message('$kind update failed: $error'); }
-  }
+  Future<void> _editRelease(Map<String,Object?> row) => _openCatalogueForm('Release',existing:row);
+  Future<void> _editTrack(Map<String,Object?> row) => _openCatalogueForm('Track',existing:row);
+  Future<void> _editNamedRecord(String kind,Map<String,Object?> row) => _openCatalogueForm(kind,existing:row);
 
   Future<void> _showRelease(Map<String, Object?> release) async {
     final id = release['id'].toString();
@@ -455,46 +489,12 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   }
 
   Future<void> _openAddSheet() async {
-    final options = <String>[
-      if (_tabs.index == 0) 'Add track',
-      if (_tabs.index == 1) 'Add artist',
-      if (_tabs.index == 2) 'Add release',
-      if (_tabs.index == 3) 'Add label',
-      if (_tabs.index == 4) 'Add company or distributor',
-      'Quick add: Artist',
-      'Quick add: Release',
-      'Quick add: Track',
-      'Quick add: Label',
-      'Quick add: Company',
-      'Quick add: Distributor',
-    ];
-    final selected = await showModalBottomSheet<String>(
-      context: context, showDragHandle: true, isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(child: ListView(
-        shrinkWrap: true, padding: const EdgeInsets.only(bottom: 16),
-        children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: Text('Add to Catalogue', style: Theme.of(sheetContext).textTheme.titleLarge)),
-          ...options.toSet().map((option) => ListTile(
-            leading: Icon(option.toLowerCase().contains('track') ? Icons.music_note_outlined :
-              option.toLowerCase().contains('artist') ? Icons.person_outline :
-              option.toLowerCase().contains('release') ? Icons.album_outlined :
-              option.toLowerCase().contains('label') ? Icons.label_outline : Icons.business_outlined),
-            title: Text(option),
-            onTap: () => Navigator.pop(sheetContext, option),
-          )),
-        ],
-      )),
-    );
-    if (selected == null) return;
-    switch (selected) {
-      case 'Add track': case 'Quick add: Track': await _addTrack(); break;
-      case 'Add artist': case 'Quick add: Artist': await _addNamedRecord('Artist'); break;
-      case 'Add release': case 'Quick add: Release': await _addRelease(); break;
-      case 'Add label': case 'Quick add: Label': await _addNamedRecord('Label'); break;
-      case 'Add company': case 'Quick add: Company': await _addNamedRecord('Company'); break;
-      case 'Add distributor': case 'Quick add: Distributor': await _addNamedRecord('Distributor'); break;
-      case 'Add company or distributor': await _showPartnerActions(); break;
+    switch (_tabs.index) {
+      case 0: await _openCatalogueForm('Track'); break;
+      case 1: await _openCatalogueForm('Artist'); break;
+      case 2: await _openCatalogueForm('Release'); break;
+      case 3: await _openCatalogueForm('Label'); break;
+      case 4: await _showPartnerActions(); break;
     }
   }
 
@@ -574,16 +574,14 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
 
   Future<void> _showPartnerActions() async {
     final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(leading: const Icon(Icons.business_outlined), title: const Text('Add company'), onTap: () => Navigator.pop(context, 'Company')),
-          ListTile(leading: const Icon(Icons.local_shipping_outlined), title: const Text('Add distributor'), onTap: () => Navigator.pop(context, 'Distributor')),
-        ],
-      )),
+      context: context, showDragHandle: true, useSafeArea: true,
+      builder: (sheet) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(leading: const Icon(Icons.business_outlined), title: const Text('Company'),
+          subtitle: const Text('Add or edit a music company'), onTap: () => Navigator.pop(sheet,'Company')),
+        ListTile(leading: const Icon(Icons.local_shipping_outlined), title: const Text('Distributor'),
+          subtitle: const Text('Add or edit a distributor'), onTap: () => Navigator.pop(sheet,'Distributor')),
+      ])),
     );
-    if (choice != null) await _addNamedRecord(choice);
+    if (choice != null) await _openCatalogueForm(choice);
   }
 }

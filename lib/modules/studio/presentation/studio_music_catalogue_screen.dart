@@ -40,7 +40,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 6, vsync: this);
+    _tabs = TabController(length: 7, vsync: this);
     _tabs.addListener(_onTabChanged);
     _loadRecords();
   }
@@ -365,7 +365,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               )),
               const SizedBox(height: 8),
               FilledButton.icon(
-                onPressed: () { Navigator.pop(sheetContext); _tabs.animateTo(0); _openPlusSheet(initialIndex: 5); },
+                onPressed: () { Navigator.pop(sheetContext); _tabs.animateTo(1); _openPlusSheet(initialIndex: 5); },
                 icon: const Icon(Icons.add),
                 label: const Text('Add track'),
               ),
@@ -677,7 +677,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
 
   // TabBarView order: Artists, Labels, Partners, Releases, Royalties, Tracks.
   // Keep the bottom navigation in A-Z order and map it directly to those pages.
-  static const _catalogueTabIndexes = [0, 1, 2, 3, 4, 5];
+  static const _catalogueTabIndexes = [0, 1, 2, 3, 4, 5, 6];
 
   Future<void> _saveCatalogueEntryForm(
     String kind, Map<String, Object?> data, {Map<String, Object?>? existing}
@@ -825,6 +825,73 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
+
+  Widget _overviewPage() {
+    final royaltyTotals = <String, double>{};
+    final royaltyCounts = <String, int>{};
+    for (final row in _royalties) {
+      final currency = row['currency_code']?.toString().toUpperCase() ?? '???';
+      royaltyTotals[currency] = (royaltyTotals[currency] ?? 0) + ((row['net_amount'] as num?)?.toDouble() ?? 0);
+      final status = row['status']?.toString().toLowerCase() ?? 'unknown';
+      royaltyCounts[status] = (royaltyCounts[status] ?? 0) + 1;
+    }
+    final releaseTypes = <String, int>{};
+    for (final row in _releases) {
+      final type = row['release_type']?.toString() ?? 'Other';
+      releaseTypes[type] = (releaseTypes[type] ?? 0) + 1;
+    }
+    Widget stat(String title, int value, IconData icon) => Card(
+      child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [
+        Icon(icon, color: Theme.of(context).colorScheme.primary, size: 23),
+        const SizedBox(width: 8),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text(value.toString(), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+        ])),
+      ])),
+    );
+    return RefreshIndicator(
+      onRefresh: _loadRecords,
+      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(12, 12, 12, 24), children: [
+        Text('Catalogue Overview', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 4),
+        Text('A snapshot of your complete music catalogue.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 10),
+        GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), childAspectRatio: 2.3, crossAxisSpacing: 8, mainAxisSpacing: 2, children: [
+          stat('Artists', _artists.length, Icons.person_outline),
+          stat('Labels', _labels.length, Icons.label_outline),
+          stat('Companies', _companies.length, Icons.business_outlined),
+          stat('Distributors', _distributors.length, Icons.local_shipping_outlined),
+          stat('Releases', _releases.length, Icons.album_outlined),
+          stat('Tracks', _tracks.length, Icons.music_note_outlined),
+          stat('Royalty records', _royalties.length, Icons.payments_outlined),
+        ]),
+        const SizedBox(height: 12),
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Royalty net totals', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (royaltyTotals.isEmpty) const Text('No royalty records yet.')
+          else ...royaltyTotals.entries.map((e) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Row(children: [Expanded(child: Text(e.key)), Text(e.value.toStringAsFixed(2), style: const TextStyle(fontWeight: FontWeight.w600))]))),
+        ]))),
+        const SizedBox(height: 8),
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Royalty status', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (royaltyCounts.isEmpty) const Text('No royalty status data yet.')
+          else Wrap(spacing: 8, runSpacing: 8, children: royaltyCounts.entries.map((e) => Chip(label: Text('${e.key[0].toUpperCase()}${e.key.substring(1)}: ${e.value}'))).toList()),
+        ]))),
+        if (releaseTypes.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Release types', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            ...releaseTypes.entries.map((e) => Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [Expanded(child: Text(e.key[0].toUpperCase() + e.key.substring(1))), Text(e.value.toString(), style: const TextStyle(fontWeight: FontWeight.w600))]))),
+          ]))),
+        ],
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final canAdd = !_loading && _error == null;
@@ -836,14 +903,17 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
           onChanged: (value) => setState(() => _searchQuery = value),
         ) : const Text('Catalogue'),
         actions: [
-          IconButton(tooltip: 'Filter', onPressed: _showFilters, icon: const Icon(Icons.filter_list)),
-          IconButton(tooltip: 'Sort', onPressed: _showSortOptions, icon: const Icon(Icons.sort)),
-          IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
+          if (_tabs.index != 0) ...[
+            IconButton(tooltip: 'Filter', onPressed: _showFilters, icon: const Icon(Icons.filter_list)),
+            IconButton(tooltip: 'Sort', onPressed: _showSortOptions, icon: const Icon(Icons.sort)),
+            IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
+          ],
           IconButton(tooltip: 'Royalty reports & analytics', onPressed: _openRoyaltyReports, icon: const Icon(Icons.insights_outlined)),
         ],
       ),
       bottomNavigationBar: StudioCatalogueNavigation(
         items: const [
+          StudioCatalogueNavItem(label: 'Overview', icon: Icons.dashboard_outlined),
           StudioCatalogueNavItem(label: 'Artists', icon: Icons.person_outline),
           StudioCatalogueNavItem(label: 'Labels', icon: Icons.label_outline),
           StudioCatalogueNavItem(label: 'Partners', icon: Icons.business_outlined),
@@ -870,6 +940,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               : TabBarView(
                   controller: _tabs,
                   children: [
+                    _overviewPage(),
                     _catalogueList(_visibleRows(_artists, 'Artists'), (artist) => _recordCard(
                       row: artist, kind: 'Artist',
                       leading: const CircleAvatar(child: Icon(Icons.person_outline)),

@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:sqflite/sqflite.dart';
 import '../../infrastructure/database/studio_database_manager.dart';
 
-/// Application service for Studio Catalogue and Rights persistent records.
-class StudioCatalogueRightsService {
-  StudioCatalogueRightsService({Future<Database> Function()? databaseProvider})
+/// Application service for Studio music catalogue records.
+class StudioCatalogueService {
+  StudioCatalogueService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??
             StudioDatabaseManager.instance.initialize;
 
@@ -386,6 +386,13 @@ class StudioCatalogueRightsService {
       'reference': reference?.trim(), 'notes': notes?.trim(),
       'created_at': now, 'updated_at': now,
     });
+  }
+
+  DateTime? _ownershipDate(String? value, String field) {
+    if (value == null || value.trim().isEmpty) return null;
+    final parsed = DateTime.tryParse(value.trim());
+    if (parsed == null) throw ArgumentError('Invalid ownership $field.');
+    return DateTime.utc(parsed.year, parsed.month, parsed.day);
   }
 
 }

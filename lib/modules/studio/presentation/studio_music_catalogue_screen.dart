@@ -263,6 +263,55 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     }
   }
 
+  Future<void> _editRelease(Map<String, Object?> release) async {
+    final title = await _ask('Edit release', 'Release title', initial: release['title']?.toString() ?? '');
+    if (title == null || title.trim().isEmpty) return;
+    final date = await _ask('Release date', 'YYYY-MM-DD', initial: release['release_date']?.toString() ?? '', optional: true);
+    if (date == null) return;
+    final upc = await _ask('UPC/EAN', 'Official UPC/EAN', initial: release['upc']?.toString() ?? '', optional: true);
+    if (upc == null) return;
+    try {
+      await _service.updateRelease(
+        id: release['id'].toString(), title: title, releaseType: release['release_type'].toString(),
+        releaseDate: date.trim().isEmpty ? null : date.trim(), upc: upc.trim().isEmpty ? null : upc.trim(),
+        labelId: release['label_id']?.toString(), companyId: release['company_id']?.toString(),
+        distributorId: release['distributor_id']?.toString(), notes: release['notes']?.toString(),
+      );
+      if (mounted) { Navigator.of(context).maybePop(); await _load(); _message('Release updated.'); }
+    } catch (error) { _message('Release update failed: $error'); }
+  }
+
+  Future<void> _editTrack(Map<String, Object?> track) async {
+    final title = await _ask('Edit track', 'Track title', initial: track['title']?.toString() ?? '');
+    if (title == null || title.trim().isEmpty) return;
+    final isrc = await _ask('Track ISRC', 'Official ISRC', initial: track['isrc']?.toString() ?? '', optional: true);
+    if (isrc == null) return;
+    try {
+      await _service.updateTrack(id: track['id'].toString(), title: title, isrc: isrc.trim().isEmpty ? null : isrc.trim(),
+        durationMs: track['duration_ms'] as int?, notes: track['notes']?.toString());
+      if (mounted) { Navigator.of(context).maybePop(); await _load(); _message('Track updated.'); }
+    } catch (error) { _message('Track update failed: $error'); }
+  }
+
+  Future<void> _editNamedRecord(String kind, Map<String, Object?> row) async {
+    final nameKey = kind == 'Artist' ? 'display_name' : 'name';
+    final name = await _ask('Edit $kind', '$kind name', initial: row[nameKey]?.toString() ?? '');
+    if (name == null || name.trim().isEmpty) return;
+    try {
+      if (kind == 'Artist') {
+        await _service.updateArtist(row['id'].toString(), name, legalName: row['legal_name']?.toString(), notes: row['notes']?.toString());
+      } else if (kind == 'Label') {
+        await _service.updateLabel(row['id'].toString(), name, notes: row['notes']?.toString());
+      } else if (kind == 'Company') {
+        await _service.updateCompany(row['id'].toString(), name, notes: row['notes']?.toString());
+      } else {
+        await _service.updateDistributor(row['id'].toString(), name, website: row['website']?.toString(), contact: row['contact']?.toString(), notes: row['notes']?.toString());
+      }
+      await _load();
+      _message('$kind updated.');
+    } catch (error) { _message('$kind update failed: $error'); }
+  }
+
   Future<void> _showRelease(Map<String, Object?> release) async {
     final id = release['id'].toString();
     final results = await Future.wait([
@@ -281,6 +330,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
               Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
+              Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => _editRelease(release), icon: const Icon(Icons.edit_outlined), label: const Text('Edit release'))),
               const SizedBox(height: 6),
               Text('${release['release_type']} • Release No. ${release['release_number']}'),
               if ((release['upc']?.toString() ?? '').isNotEmpty) Text('UPC/EAN: ${release['upc']}'),
@@ -331,6 +381,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(track['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
+              Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => _editTrack(track), icon: const Icon(Icons.edit_outlined), label: const Text('Edit track'))),
               const SizedBox(height: 8),
               Text('Internal Track No. ${track['track_number']}'),
               Text('Release: ${track['release_titles'] ?? 'Not assigned'}'),
@@ -440,6 +491,8 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       leading: const CircleAvatar(child: Icon(Icons.person_outline)),
                       title: Text(artist['display_name'].toString()),
                       subtitle: Text(artist['legal_name']?.toString() ?? ''),
+                      trailing: const Icon(Icons.edit_outlined),
+                      onTap: () => _editNamedRecord('Artist', artist),
                     ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline),
                     _catalogueList(_releases, (release) => ListTile(
                       leading: CircleAvatar(child: Text(release['release_number'].toString())),
@@ -448,13 +501,15 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _showRelease(release),
                     ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined),
-                    _catalogueList(_labels, (row) => ListTile(title: Text(row['name'].toString()), leading: const Icon(Icons.label_outline)), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline),
+                    _catalogueList(_labels, (row) => ListTile(title: Text(row['name'].toString()), leading: const Icon(Icons.label_outline), trailing: const Icon(Icons.edit_outlined), onTap: () => _editNamedRecord('Label', row)), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline),
                     _catalogueList([..._companies, ..._distributors], (row) {
                       final isDistributor = _distributors.any((item) => item['id'] == row['id']);
                       return ListTile(
                         leading: Icon(isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined),
                         title: Text(row['name'].toString()),
                         subtitle: Text(isDistributor ? 'Distributor' : 'Company'),
+                        trailing: const Icon(Icons.edit_outlined),
+                        onTap: () => _editNamedRecord(isDistributor ? 'Distributor' : 'Company', row),
                       );
                     }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined),
                   ],

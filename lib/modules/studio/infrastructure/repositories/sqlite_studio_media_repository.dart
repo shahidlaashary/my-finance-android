@@ -30,6 +30,17 @@ class SqliteStudioMediaRepository implements StudioMediaRepository {
   }
 
   @override
+  Future<int> count({StudioMediaType? mediaType}) async {
+    final rows = await _database.rawQuery(
+      mediaType == null
+          ? 'SELECT COUNT(*) AS total FROM studio_media_files'
+          : 'SELECT COUNT(*) AS total FROM studio_media_files WHERE media_type = ?',
+      mediaType == null ? null : [mediaType.name],
+    );
+    return (rows.first['total'] as num).toInt();
+  }
+
+  @override
   Future<List<StudioMediaFile>> getAll({
     StudioMediaType? mediaType,
     String? search,

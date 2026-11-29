@@ -5,6 +5,8 @@ abstract interface class StudioMediaRepository {
 
   Future<StudioMediaFile?> getById(String id);
 
+  Future<int> count({StudioMediaType? mediaType});
+
   Future<List<StudioMediaFile>> getAll({
     StudioMediaType? mediaType,
     String? search,

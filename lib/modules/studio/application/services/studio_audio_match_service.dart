@@ -85,27 +85,40 @@ class StudioAudioMatchService {
     // same source repeatedly; identify only when the current version is absent.
     final existing = await fingerprintFor(mediaId);
     if (existing == null) await identify(mediaId);
-    final files=await audioFiles();
     final candidates=<StudioAudioCandidate>[];
     var skipped=0;
     var compared=0;
-    final scanFiles = files.where((file) => file.id != mediaId).toList();
+    final total = (await mediaLibrary.count(mediaType: StudioMediaType.audio) - 1)
+        .clamp(0, 0x7fffffff);
     var completed = 0;
-    onProgress?.call(0, scanFiles.length);
-    for(final file in scanFiles){
-      try{
-        final result=await compare(mediaId,file.id);
-        compared++;
-        if (result.isMatch) {
-          candidates.add(StudioAudioCandidate(media:file,match:result));
+    var offset = 0;
+    onProgress?.call(0, total);
+    // Keep only one database page in memory while scanning large catalogues.
+    while (true) {
+      final page = await mediaLibrary.browse(
+        mediaType: StudioMediaType.audio,
+        limit: scanPageSize,
+        offset: offset,
+      );
+      if (page.isEmpty) break;
+      for (final file in page) {
+        if (file.id == mediaId) continue;
+        try {
+          final result=await compare(mediaId,file.id);
+          compared++;
+          if (result.isMatch) {
+            candidates.add(StudioAudioCandidate(media:file,match:result));
+          }
+        } catch (_) {
+          // Keep scanning other items, but surface skipped files in the result.
+          skipped++;
+        } finally {
+          completed++;
+          onProgress?.call(completed, total);
         }
-      } catch (_) {
-        // Keep scanning other items, but surface skipped files in the result.
-        skipped++;
-      } finally {
-        completed++;
-        onProgress?.call(completed, scanFiles.length);
       }
+      if (page.length < scanPageSize) break;
+      offset += page.length;
     }
     candidates.sort((a,b)=>b.match.confidence.compareTo(a.match.confidence));
     return StudioAudioScanResult(matches:candidates,comparedCount:compared,skippedCount:skipped);

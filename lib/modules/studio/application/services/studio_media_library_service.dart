@@ -40,6 +40,9 @@ class StudioMediaLibraryService {
     return (await _readyRepository).getById(id);
   }
 
+  Future<int> count({StudioMediaType? mediaType}) async =>
+      (await _readyRepository).count(mediaType: mediaType);
+
   Future<List<StudioMediaFile>> browse({
     StudioMediaType? mediaType,
     String? search,

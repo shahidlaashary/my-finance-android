@@ -14,8 +14,8 @@ void main() {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await StudioDatabaseSchema.create(database, StudioDatabaseSchema.version);
     rights = StudioCatalogueRightsService(databaseProvider: () async => database);
-    await rights.addHolder(name: 'Rights Holder A', type: 'person');
-    await rights.addHolder(name: 'Rights Holder B', type: 'person');
+    await rights.createHolder(name: 'Rights Holder A', type: 'person');
+    await rights.createHolder(name: 'Rights Holder B', type: 'person');
   });
 
   tearDown(() async => database.close());
@@ -23,22 +23,22 @@ void main() {
   Future<List<Map<String, Object?>>> holders() => rights.holders();
 
   test('updates Catalogue artists, labels and partners', () async {
-    await rights.addArtist('Artist Old');
+    await rights.createArtist('Artist Old');
     final artist = (await rights.artists()).single;
     await rights.updateArtist(artist['id']! as String, 'Artist New', legalName: 'Legal Name', notes: 'Updated note');
     expect((await rights.artists()).single['display_name'], 'Artist New');
 
-    await rights.addLabel('Label Old');
+    await rights.createLabel('Label Old');
     final label = (await rights.labels()).single;
     await rights.updateLabel(label['id']! as String, 'Label New', notes: 'Label note');
     expect((await rights.labels()).single['name'], 'Label New');
 
-    await rights.addCompany('Company Old');
+    await rights.createCompany('Company Old');
     final company = (await rights.companies()).single;
     await rights.updateCompany(company['id']! as String, 'Company New', notes: 'Company note');
     expect((await rights.companies()).single['name'], 'Company New');
 
-    await rights.addDistributor('Distributor Old');
+    await rights.createDistributor('Distributor Old');
     final distributor = (await rights.distributors()).single;
     await rights.updateDistributor(distributor['id']! as String, 'Distributor New', website: 'https://example.com', contact: 'Contact', notes: 'Distributor note');
     expect((await rights.distributors()).single['name'], 'Distributor New');
@@ -64,7 +64,7 @@ void main() {
   });
 
   test('creates royalty records with calculated net amounts', () async {
-    await rights.addRoyalty(
+    await rights.createRoyalty(
       assetType: 'track',
       assetId: 'track-royalty-1',
       payeeName: 'Artist One',
@@ -85,7 +85,7 @@ void main() {
 
   test('rejects invalid royalty deductions and paid records without paid date', () async {
     await expectLater(
-      rights.addRoyalty(
+      rights.createRoyalty(
         assetType: 'track',
         assetId: 'track-1',
         payeeName: 'Artist One',
@@ -96,7 +96,7 @@ void main() {
       throwsArgumentError,
     );
     await expectLater(
-      rights.addRoyalty(
+      rights.createRoyalty(
         assetType: 'track',
         assetId: 'track-1',
         payeeName: 'Artist One',
@@ -110,7 +110,7 @@ void main() {
 
   test('rejects overlapping ownership shares above 100 percent', () async {
     final ids = await holders();
-    await rights.addOwnership(
+    await rights.createOwnership(
       holderId: ids[0]['id']! as String,
       assetType: 'track',
       assetId: 'track-1',
@@ -119,7 +119,7 @@ void main() {
     );
 
     await expectLater(
-      rights.addOwnership(
+      rights.createOwnership(
         holderId: ids[1]['id']! as String,
         assetType: 'track',
         assetId: 'track-1',
@@ -133,7 +133,7 @@ void main() {
 
   test('allows shares in non-overlapping territories and date periods', () async {
     final ids = await holders();
-    await rights.addOwnership(
+    await rights.createOwnership(
       holderId: ids[0]['id']! as String,
       assetType: 'track',
       assetId: 'track-2',
@@ -142,7 +142,7 @@ void main() {
       startDate: '2024-01-01',
       endDate: '2024-06-30',
     );
-    await rights.addOwnership(
+    await rights.createOwnership(
       holderId: ids[1]['id']! as String,
       assetType: 'track',
       assetId: 'track-2',
@@ -151,7 +151,7 @@ void main() {
       startDate: '2024-07-01',
       endDate: '2024-12-31',
     );
-    await rights.addOwnership(
+    await rights.createOwnership(
       holderId: ids[1]['id']! as String,
       assetType: 'track',
       assetId: 'track-2',
@@ -164,7 +164,7 @@ void main() {
   });
 
   test('rejects overlapping active exclusive licenses', () async {
-    await rights.addLicense(
+    await rights.createLicense(
       assetType: 'track',
       assetId: 'track-license-1',
       licensor: 'Owner A',
@@ -177,7 +177,7 @@ void main() {
     );
 
     await expectLater(
-      rights.addLicense(
+      rights.createLicense(
         assetType: 'track',
         assetId: 'track-license-1',
         licensor: 'Owner A',
@@ -194,7 +194,7 @@ void main() {
   });
 
   test('allows non-overlapping exclusive license periods', () async {
-    await rights.addLicense(
+    await rights.createLicense(
       assetType: 'track',
       assetId: 'track-license-2',
       licensor: 'Owner A',
@@ -205,7 +205,7 @@ void main() {
       endDate: '2025-06-30',
       exclusive: true,
     );
-    await rights.addLicense(
+    await rights.createLicense(
       assetType: 'track',
       assetId: 'track-license-2',
       licensor: 'Owner A',
@@ -221,7 +221,7 @@ void main() {
 
   test('rejects invalid license date ranges', () async {
     await expectLater(
-      rights.addLicense(
+      rights.createLicense(
         assetType: 'track',
         assetId: 'track-license-3',
         licensor: 'Owner A',
@@ -239,7 +239,7 @@ void main() {
   test('rejects invalid ownership date ranges', () async {
     final ids = await holders();
     await expectLater(
-      rights.addOwnership(
+      rights.createOwnership(
         holderId: ids[0]['id']! as String,
         assetType: 'track',
         assetId: 'track-3',
@@ -300,7 +300,7 @@ void main() {
       description: 'Description',
     );
     await expectLater(
-      rights.addClaimEvidence(
+      rights.createClaimEvidence(
         claimId: claimId,
         evidenceType: 'document',
         title: 'Bad checksum',
@@ -310,7 +310,7 @@ void main() {
       throwsArgumentError,
     );
     await expectLater(
-      rights.addClaimEvidence(
+      rights.createClaimEvidence(
         claimId: claimId,
         evidenceType: 'document',
         title: 'Checksum without file',
@@ -330,7 +330,7 @@ void main() {
       title: 'Evidence removal claim',
       description: 'Description',
     );
-    await rights.addClaimEvidence(
+    await rights.createClaimEvidence(
       claimId: claimId,
       evidenceType: 'document',
       title: 'Signed agreement',
@@ -394,35 +394,35 @@ void main() {
     expect(updated['holder_type'], 'business');
     expect(updated['contact'], 'legal@example.com');
     await rights.deleteHolder(rows.last['id']! as String);
-    await rights.addOwnership(holderId: holderId, assetType: 'track', assetId: 'holder-protection', share: 100, territory: 'Worldwide');
+    await rights.createOwnership(holderId: holderId, assetType: 'track', assetId: 'holder-protection', share: 100, territory: 'Worldwide');
     await expectLater(rights.deleteHolder(holderId), throwsA(isA<StateError>()));
     expect((await rights.holders()).any((row) => row['id'] == holderId), isTrue);
   });
 
   test('updates and deletes ownership while rechecking share limits', () async {
     final ids = await holders();
-    await rights.addOwnership(holderId: ids[0]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 60, territory: 'Worldwide');
+    await rights.createOwnership(holderId: ids[0]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 60, territory: 'Worldwide');
     final record = (await rights.ownerships()).single;
     await rights.updateOwnership(id: record['id']! as String, holderId: ids[0]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 75, territory: 'United States', notes: 'Revised');
     final updated = (await rights.ownerships()).single;
     expect(updated['share_percent'], 75);
     expect(updated['territory'], 'United States');
     expect(updated['notes'], 'Revised');
-    await rights.addOwnership(holderId: ids[1]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 20, territory: 'United States');
+    await rights.createOwnership(holderId: ids[1]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 20, territory: 'United States');
     await expectLater(rights.updateOwnership(id: record['id']! as String, holderId: ids[0]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 85, territory: 'United States'), throwsA(isA<StateError>()));
     await rights.deleteOwnership(record['id']! as String);
     expect(await rights.ownerships(), hasLength(1));
   });
 
   test('updates and deletes licenses with exclusive overlap validation', () async {
-    await rights.addLicense(assetType: 'track', assetId: 'license-update', licensor: 'Owner A', licensee: 'Platform A', usage: 'streaming', territory: 'Worldwide', exclusive: true);
+    await rights.createLicense(assetType: 'track', assetId: 'license-update', licensor: 'Owner A', licensee: 'Platform A', usage: 'streaming', territory: 'Worldwide', exclusive: true);
     final record = (await rights.licenses()).single;
     await rights.updateLicense(id: record['id']! as String, assetType: 'track', assetId: 'license-update', licensor: 'Owner B', licensee: 'Platform B', usage: 'streaming', territory: 'Worldwide', exclusive: true, status: 'active', notes: 'Updated terms');
     var updated = (await rights.licenses()).single;
     expect(updated['licensor'], 'Owner B');
     expect(updated['licensee'], 'Platform B');
     expect(updated['notes'], 'Updated terms');
-    await rights.addLicense(assetType: 'track', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: false);
+    await rights.createLicense(assetType: 'track', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: false);
     final second = (await rights.licenses()).firstWhere((row) => row['licensee'] == 'Platform C');
     await expectLater(rights.updateLicense(id: second['id']! as String, assetType: 'track', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: true), throwsA(isA<StateError>()));
     await rights.updateLicense(id: record['id']! as String, assetType: 'track', assetId: 'license-update', licensor: 'Owner B', licensee: 'Platform B', usage: 'streaming', territory: 'Worldwide', exclusive: false, status: 'terminated');

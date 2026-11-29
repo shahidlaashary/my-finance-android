@@ -436,10 +436,6 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
     ));
   }
 
-  Future<void> _addLicense()async{
-    final type=await _ask('License','Asset type');if(type==null)return;final id=await _ask('License','Asset ID');if(id==null)return;final licensor=await _ask('License','Licensor');if(licensor==null)return;final licensee=await _ask('License','Licensee');if(licensee==null)return;final usage=await _ask('License','Usage type');if(usage==null)return;final territory=await _ask('License','Territory',initial:'Worldwide')??'Worldwide';
-    try{await _service.addLicense(assetType:type,assetId:id,licensor:licensor,licensee:licensee,usage:usage,territory:territory);await _reload();}catch(e){_toast('Save failed: $e');}
-  }
   Widget _list(List<Map<String,Object?>> rows,String Function(Map<String,Object?>) title,String Function(Map<String,Object?>) subtitle){
     return RefreshIndicator(onRefresh:_reload,child:rows.isEmpty?ListView(children:const [SizedBox(height:180),Center(child:Text('No records yet. Tap + to add.'))]):ListView.builder(itemCount:rows.length,itemBuilder:(ctx,i)=>ListTile(title:Text(title(rows[i])),subtitle:Text(subtitle(rows[i])))));
   }

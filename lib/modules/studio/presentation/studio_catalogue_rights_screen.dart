@@ -199,7 +199,7 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
         if(holderId==null)throw ArgumentError('Select a rights holder.');
         final percent=double.tryParse(share.text.trim());
         if(percent==null)throw ArgumentError('Enter a valid ownership percentage.');
-        await _service.addOwnership(holderId:holderId,assetType:assetType.text,assetId:assetId.text,share:percent,territory:territory.text,
+        await _service.addOwnership(holderId:holderId!,assetType:assetType.text,assetId:assetId.text,share:percent,territory:territory.text,
           startDate:startDate.text.trim().isEmpty?null:startDate.text.trim(),endDate:endDate.text.trim().isEmpty?null:endDate.text.trim(),notes:notes.text.trim().isEmpty?null:notes.text.trim());
       } else if(tab==2) {
         await _service.addLicense(assetType:assetType.text,assetId:assetId.text,licensor:licensor.text,licensee:licensee.text,usage:usage.text,territory:territory.text,

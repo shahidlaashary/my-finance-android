@@ -7,16 +7,16 @@ import '../domain/entities/studio_media_file.dart';
 import '../infrastructure/storage/studio_storage_manager.dart';
 
 /// Browse generated Content ID references and manage their catalogue status.
-class StudioReferenceLibraryScreen extends StatefulWidget {
-  const StudioReferenceLibraryScreen({super.key});
+class ReferenceLibraryScreen extends StatefulWidget {
+  const ReferenceLibraryScreen({super.key});
 
   @override
-  State<StudioReferenceLibraryScreen> createState() =>
-      _StudioReferenceLibraryScreenState();
+  State<ReferenceLibraryScreen> createState() =>
+      _ReferenceLibraryScreenState();
 }
 
-class _StudioReferenceLibraryScreenState
-    extends State<StudioReferenceLibraryScreen> {
+class _ReferenceLibraryScreenState
+    extends State<ReferenceLibraryScreen> {
   final _catalogue = StudioFingerprintCatalogueService();
   final _mediaLibrary = StudioMediaLibraryService();
   final _storage = StudioStorageManager();

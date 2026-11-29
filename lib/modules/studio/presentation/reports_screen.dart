@@ -5,14 +5,14 @@ import 'package:printing/printing.dart';
 
 import '../application/services/studio_reports_service.dart';
 
-class StudioReportsScreen extends StatefulWidget {
-  const StudioReportsScreen({super.key});
+class ReportsScreen extends StatefulWidget {
+  const ReportsScreen({super.key});
 
   @override
-  State<StudioReportsScreen> createState() => _StudioReportsScreenState();
+  State<ReportsScreen> createState() => _ReportsScreenState();
 }
 
-class _StudioReportsScreenState extends State<StudioReportsScreen> {
+class _ReportsScreenState extends State<ReportsScreen> {
   late Future<StudioReportSummary> _future;
   bool _exporting = false;
 

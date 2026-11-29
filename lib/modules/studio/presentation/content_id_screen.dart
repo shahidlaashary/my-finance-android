@@ -3,20 +3,20 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/studio/application/services/studio_audio_match_service.dart';
 import 'package:my_finance/modules/studio/application/services/studio_visual_match_service.dart';
-import 'package:my_finance/modules/studio/presentation/studio_audio_match_screen.dart';
-import 'package:my_finance/modules/studio/presentation/studio_visual_match_screen.dart';
-import 'package:my_finance/modules/studio/presentation/studio_reference_library_screen.dart';
+import 'package:my_finance/modules/studio/presentation/audio_match_screen.dart';
+import 'package:my_finance/modules/studio/presentation/visual_match_screen.dart';
+import 'package:my_finance/modules/studio/presentation/reference_library_screen.dart';
 
 /// Unified Content ID hub: audio and visual matching tools live under one entry.
-class StudioContentIdScreen extends StatefulWidget {
-  const StudioContentIdScreen({super.key, this.initialSection});
+class ContentIdScreen extends StatefulWidget {
+  const ContentIdScreen({super.key, this.initialSection});
   final String? initialSection;
 
   @override
-  State<StudioContentIdScreen> createState() => _StudioContentIdScreenState();
+  State<ContentIdScreen> createState() => _ContentIdScreenState();
 }
 
-class _StudioContentIdScreenState extends State<StudioContentIdScreen> {
+class _ContentIdScreenState extends State<ContentIdScreen> {
   late Future<List<Map<String, Object?>>> _historyFuture;
   String _historyFilter = 'All';
 
@@ -54,7 +54,7 @@ class _StudioContentIdScreenState extends State<StudioContentIdScreen> {
   void _open(BuildContext context, String option) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
       option == 'Visual Match' ? const StudioVisualMatchScreen() :
-      StudioAudioMatchScreen(section: option == 'Compare' ? 'Compare' : 'Audio Match')));
+      AudioMatchScreen(section: option == 'Compare' ? 'Compare' : 'Audio Match')));
   }
 
   @override

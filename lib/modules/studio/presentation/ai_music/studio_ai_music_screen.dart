@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
 import '../../application/services/studio_ai_music_service.dart';
-import '../studio_design_system.dart';
+import '../design_system.dart';
 import '../../domain/entities/studio_ai_music_project.dart';
 import '../../domain/entities/studio_ai_voice_profile.dart';
 import '../../infrastructure/storage/studio_storage_manager.dart';

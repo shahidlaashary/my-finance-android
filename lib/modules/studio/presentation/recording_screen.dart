@@ -9,14 +9,14 @@ import '../application/services/studio_media_library_service.dart';
 import '../domain/entities/studio_media_file.dart';
 import '../infrastructure/storage/studio_storage_manager.dart';
 
-class StudioRecordingScreen extends StatefulWidget {
-  const StudioRecordingScreen({super.key});
+class RecordingScreen extends StatefulWidget {
+  const RecordingScreen({super.key});
 
   @override
-  State<StudioRecordingScreen> createState() => _StudioRecordingScreenState();
+  State<RecordingScreen> createState() => _RecordingScreenState();
 }
 
-class _StudioRecordingScreenState extends State<StudioRecordingScreen> {
+class _RecordingScreenState extends State<RecordingScreen> {
   final AudioRecorder _recorder = AudioRecorder();
   final StudioStorageManager _storage = StudioStorageManager();
   final StudioMediaLibraryService _library = StudioMediaLibraryService();

@@ -6,16 +6,16 @@ import '../domain/entities/studio_media_file.dart';
 import '../engines/audio_fingerprint/studio_audio_fingerprint_matcher.dart';
 import '../engines/audio_fingerprint/studio_auto_audio_decoder.dart';
 
-class StudioAudioMatchScreen extends StatefulWidget {
-  const StudioAudioMatchScreen({super.key, required this.section});
+class AudioMatchScreen extends StatefulWidget {
+  const AudioMatchScreen({super.key, required this.section});
 
   final String section;
 
   @override
-  State<StudioAudioMatchScreen> createState() => _StudioAudioMatchScreenState();
+  State<AudioMatchScreen> createState() => _AudioMatchScreenState();
 }
 
-class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
+class _AudioMatchScreenState extends State<AudioMatchScreen> {
   final _service = StudioAudioMatchService();
   List<StudioMediaFile> _files = [];
   List<StudioAudioCandidate> _candidates = [];

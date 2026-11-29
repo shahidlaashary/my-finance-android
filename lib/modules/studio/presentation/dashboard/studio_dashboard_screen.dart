@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import '../studio_design_system.dart';
+import '../design_system.dart';
 import 'package:my_finance/modules/studio/application/services/studio_dashboard_service.dart';
 import 'package:my_finance/modules/studio/presentation/media_library/studio_media_library_screen.dart';
 import 'package:my_finance/modules/studio/presentation/rights_screen.dart';
 import 'package:my_finance/modules/studio/presentation/catalogue_screen.dart';
-import 'package:my_finance/modules/studio/presentation/studio_reports_screen.dart';
-import 'package:my_finance/modules/studio/presentation/studio_management_screen.dart';
-import 'package:my_finance/modules/studio/presentation/studio_recording_screen.dart';
+import 'package:my_finance/modules/studio/presentation/reports_screen.dart';
+import 'package:my_finance/modules/studio/presentation/management_screen.dart';
+import 'package:my_finance/modules/studio/presentation/recording_screen.dart';
 import 'package:my_finance/modules/studio/presentation/ai_music/studio_ai_music_screen.dart';
-import 'package:my_finance/modules/studio/presentation/studio_content_id_screen.dart';
+import 'package:my_finance/modules/studio/presentation/content_id_screen.dart';
 class StudioDashboardScreen extends StatefulWidget {
   const StudioDashboardScreen({super.key});
   @override

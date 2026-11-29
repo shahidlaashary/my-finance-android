@@ -7,14 +7,14 @@ import '../application/services/studio_storage_health_service.dart';
 import '../application/services/studio_media_library_service.dart';
 import '../infrastructure/storage/studio_storage_manager.dart';
 
-class StudioManagementScreen extends StatefulWidget {
-  const StudioManagementScreen({super.key});
+class ManagementScreen extends StatefulWidget {
+  const ManagementScreen({super.key});
 
   @override
-  State<StudioManagementScreen> createState() => _StudioManagementScreenState();
+  State<ManagementScreen> createState() => _ManagementScreenState();
 }
 
-class _StudioManagementScreenState extends State<StudioManagementScreen>
+class _ManagementScreenState extends State<ManagementScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
   late Future<_Diagnostics> _diagnostics;

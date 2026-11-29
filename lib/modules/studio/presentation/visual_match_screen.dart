@@ -4,11 +4,11 @@ import '../application/services/studio_processing_queue_service.dart';
 import '../domain/entities/studio_media_file.dart';
 import '../domain/entities/studio_video_fingerprint_match.dart';
 
-class StudioVisualMatchScreen extends StatefulWidget{
-  const StudioVisualMatchScreen({super.key});
-  @override State<StudioVisualMatchScreen> createState()=>_StudioVisualMatchScreenState();
+class VisualMatchScreen extends StatefulWidget{
+  const VisualMatchScreen({super.key});
+  @override State<VisualMatchScreen> createState()=>_VisualMatchScreenState();
 }
-class _StudioVisualMatchScreenState extends State<StudioVisualMatchScreen>{
+class _VisualMatchScreenState extends State<VisualMatchScreen>{
   final _service=StudioVisualMatchService();
   List<StudioMediaFile> _videos=[];
   List<Map<String,Object?>> _history=[];

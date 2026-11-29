@@ -387,6 +387,21 @@ class StudioCatalogueService {
     });
   }
 
+  Future<void> deleteCatalogueRecord(String kind, String id) async {
+    final table = switch (kind) {
+      'Artist' => 'studio_artists',
+      'Label' => 'studio_labels',
+      'Company' => 'studio_companies',
+      'Distributor' => 'studio_distributors',
+      'Release' => 'studio_releases',
+      'Track' => 'studio_tracks',
+      'Royalty' => 'studio_royalty_records',
+      _ => throw ArgumentError('Unsupported catalogue record type.'),
+    };
+    if (id.trim().isEmpty) throw ArgumentError('Record ID is required.');
+    await (await _db).delete(table, where: 'id = ?', whereArgs: [id]);
+  }
+
   DateTime? _ownershipDate(String? value, String field) {
     if (value == null || value.trim().isEmpty) return null;
     final parsed = DateTime.tryParse(value.trim());

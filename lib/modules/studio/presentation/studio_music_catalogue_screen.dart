@@ -22,11 +22,12 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   List<Map<String, Object?>> _labels = [];
   List<Map<String, Object?>> _companies = [];
   List<Map<String, Object?>> _distributors = [];
+  List<Map<String, Object?>> _royalties = [];
 
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 5, vsync: this);
+    _tabs = TabController(length: 6, vsync: this);
     _load();
   }
 
@@ -46,6 +47,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         _service.labels(),
         _service.companies(),
         _service.distributors(),
+        _service.royalties(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -55,6 +57,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         _labels = values[3];
         _companies = values[4];
         _distributors = values[5];
+        _royalties = values[6];
         _loading = false;
       });
     } catch (error) {
@@ -343,6 +346,94 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     } catch (error) { _message(kind + ' could not be saved: ' + error.toString()); }
   }
 
+  Future<void> _openRoyaltyForm() async {
+    final assetType = TextEditingController(text: 'track');
+    final assetId = TextEditingController();
+    final payee = TextEditingController();
+    final start = TextEditingController();
+    final end = TextEditingController();
+    final gross = TextEditingController();
+    final deductions = TextEditingController(text: '0');
+    final currency = TextEditingController(text: 'USD');
+    final paidAt = TextEditingController();
+    final reference = TextEditingController();
+    final notes = TextEditingController();
+    final key = GlobalKey<FormState>();
+    var status = 'pending';
+    final values = await showModalBottomSheet<Map<String,String>>(
+      context: context, isScrollControlled: true, useSafeArea: true,
+      showDragHandle: true, backgroundColor: Colors.transparent,
+      builder: (sheet) => StatefulBuilder(builder: (context, refresh) {
+        final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+        final height = MediaQuery.sizeOf(context).height;
+        Widget field(TextEditingController controller,String label,{TextInputType? input}) =>
+          Padding(padding: const EdgeInsets.only(bottom:12),child:TextFormField(
+            controller:controller,keyboardType:input,
+            decoration:InputDecoration(labelText:label,border:const OutlineInputBorder()),
+            validator:(v)=>v==null||v.trim().isEmpty?'Required':null,
+          ));
+        return AnimatedPadding(duration:const Duration(milliseconds:180),padding:EdgeInsets.only(bottom:keyboard),
+          child:ConstrainedBox(constraints:BoxConstraints(maxHeight:keyboard>0?(height-keyboard).clamp(220.0,height).toDouble():height*.88),
+            child:Container(decoration:BoxDecoration(color:Theme.of(context).colorScheme.surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(24))),
+              child:Column(children:[
+                Padding(padding:const EdgeInsets.fromLTRB(20,8,12,12),child:Row(children:[
+                  Expanded(child:Text('Add Royalty',style:Theme.of(context).textTheme.titleLarge)),
+                  IconButton(onPressed:()=>Navigator.pop(sheet),icon:const Icon(Icons.close)),
+                ])),
+                const Divider(height:1),
+                Expanded(child:Form(key:key,child:ListView(padding:const EdgeInsets.all(20),children:[
+                  field(assetType,'Asset type (track / release / composition)'),
+                  field(assetId,'Catalogue asset ID'),field(payee,'Payee / rights holder'),
+                  field(start,'Period start (YYYY-MM-DD)'),field(end,'Period end (YYYY-MM-DD)'),
+                  field(gross,'Gross amount',input:const TextInputType.numberWithOptions(decimal:true)),
+                  field(deductions,'Deductions',input:const TextInputType.numberWithOptions(decimal:true)),
+                  field(currency,'Currency code (e.g. USD)'),
+                  DropdownButtonFormField<String>(initialValue:status,
+                    decoration:const InputDecoration(labelText:'Status',border:OutlineInputBorder()),
+                    items:const [
+                      DropdownMenuItem(value:'pending',child:Text('Pending')),
+                      DropdownMenuItem(value:'approved',child:Text('Approved')),
+                      DropdownMenuItem(value:'paid',child:Text('Paid')),
+                      DropdownMenuItem(value:'disputed',child:Text('Disputed')),
+                    ],onChanged:(v)=>refresh(()=>status=v??'pending')),
+                  const SizedBox(height:12),
+                  field(paidAt,'Paid date (required when status is Paid)'),
+                  field(reference,'Payment reference'),field(notes,'Notes'),
+                ]))),
+                const Divider(height:1),
+                Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:SizedBox(width:double.infinity,
+                  child:FilledButton.icon(onPressed:(){
+                    if(!key.currentState!.validate())return;
+                    Navigator.pop(sheet,<String,String>{
+                      'assetType':assetType.text.trim(),'assetId':assetId.text.trim(),'payee':payee.text.trim(),
+                      'start':start.text.trim(),'end':end.text.trim(),'gross':gross.text.trim(),
+                      'deductions':deductions.text.trim(),'currency':currency.text.trim(),'status':status,
+                      'paidAt':paidAt.text.trim(),'reference':reference.text.trim(),'notes':notes.text.trim(),
+                    });
+                  },icon:const Icon(Icons.add),label:const Text('Save Royalty')))),
+              ]),
+            ),
+          ),
+        );
+      }),
+    );
+    for(final controller in [assetType,assetId,payee,start,end,gross,deductions,currency,paidAt,reference,notes]){controller.dispose();}
+    if(values==null)return;
+    try{
+      await _service.addRoyalty(
+        assetType:values['assetType']!,assetId:values['assetId']!,payeeName:values['payee']!,
+        grossAmount:double.parse(values['gross']!),deductions:double.parse(values['deductions']!),
+        currencyCode:values['currency']!,periodStart:values['start']!.isEmpty?null:values['start'],
+        periodEnd:values['end']!.isEmpty?null:values['end'],status:values['status']!,
+        paidAt:values['paidAt']!.isEmpty?null:values['paidAt'],
+        reference:values['reference']!.isEmpty?null:values['reference'],
+        notes:values['notes']!.isEmpty?null:values['notes'],
+      );
+      await _load();
+      if(mounted)_message('Royalty record added.');
+    }catch(error){_message('Royalty could not be saved: $error');}
+  }
+
   Future<void> _editRelease(Map<String,Object?> row) => _openCatalogueForm('Release',existing:row);
   Future<void> _editTrack(Map<String,Object?> row) => _openCatalogueForm('Track',existing:row);
   Future<void> _editNamedRecord(String kind,Map<String,Object?> row) => _openCatalogueForm(kind,existing:row);
@@ -491,11 +582,12 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
 
   Future<void> _openAddSheet() async {
     switch (_tabs.index) {
-      case 0: await _openCatalogueForm('Track'); break;
-      case 1: await _openCatalogueForm('Artist'); break;
-      case 2: await _openCatalogueForm('Release'); break;
-      case 3: await _openCatalogueForm('Label'); break;
-      case 4: await _showPartnerActions(); break;
+      case 0: await _openCatalogueForm('Artist'); break;
+      case 1: await _openCatalogueForm('Label'); break;
+      case 2: await _showPartnerActions(); break;
+      case 3: await _openCatalogueForm('Release'); break;
+      case 4: await _openRoyaltyForm(); break;
+      case 5: await _openCatalogueForm('Track'); break;
     }
   }
 
@@ -511,14 +603,15 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       ) : null,
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
-        notchMargin: 8,
+        notchMargin: 6,
         child: SizedBox(height: 64, child: Row(children: [
-          _navItem(0, Icons.music_note_outlined, 'Tracks'),
-          _navItem(1, Icons.person_outline, 'Artists'),
-          const Spacer(),
-          _navItem(2, Icons.album_outlined, 'Releases'),
-          _navItem(3, Icons.label_outline, 'Labels'),
-          _navItem(4, Icons.business_outlined, 'Partners'),
+          _navItem(0, Icons.person_outline, 'Artists'),
+          _navItem(1, Icons.label_outline, 'Labels'),
+          _navItem(2, Icons.business_outlined, 'Partners'),
+          const SizedBox(width: 56),
+          _navItem(3, Icons.album_outlined, 'Releases'),
+          _navItem(4, Icons.payments_outlined, 'Royalties'),
+          _navItem(5, Icons.music_note_outlined, 'Tracks'),
         ])),
       ),
       body: _loading
@@ -536,13 +629,6 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               : TabBarView(
                   controller: _tabs,
                   children: [
-                    _catalogueList(_tracks, (track) => ListTile(
-                      leading: CircleAvatar(child: Text(track['track_number'].toString())),
-                      title: Text(track['title'].toString()),
-                      subtitle: Text('${track['release_titles'] ?? 'No release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _showTrack(track),
-                    ), 'No tracks yet', 'Tracks are created inside a release.', Icons.music_note_outlined),
                     _catalogueList(_artists, (artist) => ListTile(
                       leading: const CircleAvatar(child: Icon(Icons.person_outline)),
                       title: Text(artist['display_name'].toString()),
@@ -550,14 +636,10 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       trailing: const Icon(Icons.edit_outlined),
                       onTap: () => _editNamedRecord('Artist', artist),
                     ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline),
-                    _catalogueList(_releases, (release) => ListTile(
-                      leading: CircleAvatar(child: Text(release['release_number'].toString())),
-                      title: Text(release['title'].toString()),
-                      subtitle: Text('${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc'] ?? 'Not assigned'}'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _showRelease(release),
-                    ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined),
-                    _catalogueList(_labels, (row) => ListTile(title: Text(row['name'].toString()), leading: const Icon(Icons.label_outline), trailing: const Icon(Icons.edit_outlined), onTap: () => _editNamedRecord('Label', row)), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline),
+                    _catalogueList(_labels, (row) => ListTile(
+                      title: Text(row['name'].toString()), leading: const Icon(Icons.label_outline),
+                      trailing: const Icon(Icons.edit_outlined), onTap: () => _editNamedRecord('Label', row),
+                    ), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline),
                     _catalogueList([..._companies, ..._distributors], (row) {
                       final isDistributor = _distributors.any((item) => item['id'] == row['id']);
                       return ListTile(
@@ -568,7 +650,25 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                         onTap: () => _editNamedRecord(isDistributor ? 'Distributor' : 'Company', row),
                       );
                     }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined),
-                  ],
+                    _catalogueList(_releases, (release) => ListTile(
+                      leading: CircleAvatar(child: Text(release['release_number'].toString())),
+                      title: Text(release['title'].toString()),
+                      subtitle: Text(release['release_type'].toString() + ' • ' + release['track_count'].toString() + ' tracks • UPC: ' + (release['upc']?.toString() ?? 'Not assigned')),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _showRelease(release),
+                    ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined),
+                    _catalogueList(_royalties, (royalty) => ListTile(
+                      leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
+                      title: Text(royalty['payee_name'].toString()),
+                      subtitle: Text(royalty['asset_type'].toString() + ' • ' + royalty['asset_id'].toString() + ' • ' + royalty['currency_code'].toString() + ' ' + royalty['net_amount'].toString() + ' • ' + royalty['status'].toString()),
+                    ), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined),
+                    _catalogueList(_tracks, (track) => ListTile(
+                      leading: CircleAvatar(child: Text(track['track_number'].toString())),
+                      title: Text(track['title'].toString()),
+                      subtitle: Text((track['release_titles']?.toString() ?? 'No release') + ' • ISRC: ' + (track['isrc']?.toString() ?? 'Not assigned')),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _showTrack(track),
+                    ), 'No tracks yet', 'Tracks are created inside a release.', Icons.music_note_outlined)                  ],
                 ),
     );
   }

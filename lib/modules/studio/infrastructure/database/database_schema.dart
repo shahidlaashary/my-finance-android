@@ -143,12 +143,32 @@ class DatabaseSchema {
         isrc_source TEXT,
         duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
         media_file_id TEXT,
+        artwork_path TEXT,
         notes TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         FOREIGN KEY (media_file_id) REFERENCES media_files(id)
           ON DELETE SET NULL
       )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE art_tracks (
+        id TEXT PRIMARY KEY,
+        target_type TEXT NOT NULL CHECK (target_type IN ('track', 'release')),
+        target_id TEXT NOT NULL,
+        media_file_id TEXT NOT NULL UNIQUE,
+        palette_json TEXT NOT NULL,
+        animation_seed TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE (target_type, target_id),
+        FOREIGN KEY (media_file_id) REFERENCES media_files(id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE INDEX idx_art_tracks_target ON art_tracks(target_type, target_id)
     ''');
 
     await db.execute('''

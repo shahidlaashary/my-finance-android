@@ -294,7 +294,13 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
-  Widget _empty(String title, String description, IconData icon) => ListView(
+  Widget _empty(
+    String title,
+    String description,
+    IconData icon, {
+    required String addLabel,
+    required VoidCallback onAdd,
+  }) => ListView(
     physics: const AlwaysScrollableScrollPhysics(),
     children: [
       const SizedBox(height: 78),
@@ -307,11 +313,29 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         child: Text(description, textAlign: TextAlign.center,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ),
+      const SizedBox(height: 20),
+      Center(
+        child: FilledButton.icon(
+          onPressed: onAdd,
+          icon: const Icon(Icons.add),
+          label: Text(addLabel),
+        ),
+      ),
     ],
   );
 
-  Widget _catalogueList(List<Map<String, Object?>> rows, Widget Function(Map<String, Object?>) itemBuilder, String emptyTitle, String emptyText, IconData icon) {
-    if (rows.isEmpty) return _empty(emptyTitle, emptyText, icon);
+  Widget _catalogueList(
+    List<Map<String, Object?>> rows,
+    Widget Function(Map<String, Object?>) itemBuilder,
+    String emptyTitle,
+    String emptyText,
+    IconData icon, {
+    required String addLabel,
+    required VoidCallback onAdd,
+  }) {
+    if (rows.isEmpty) {
+      return _empty(emptyTitle, emptyText, icon, addLabel: addLabel, onAdd: onAdd);
+    }
     return RefreshIndicator(
       onRefresh: _loadRecords,
       child: ListView.separated(
@@ -581,13 +605,15 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       title: artist['display_name'].toString(),
                       subtitle: (artist['legal_name']?.toString() ?? '').isEmpty ? 'Artist' : 'Legal name: ${artist['legal_name']}',
                       onTap: () => _editNamedRecord('Artist', artist),
-                    ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline),
+                    ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline,
+                      addLabel: 'Add Artist', onAdd: () => _openPlusSheet(initialIndex: 0)),
                     _catalogueList(_labels, (row) => _recordCard(
                       row: row, kind: 'Label',
                       leading: const CircleAvatar(child: Icon(Icons.label_outline)),
                       title: row['name'].toString(), subtitle: 'Record label',
                       onTap: () => _editNamedRecord('Label', row),
-                    ), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline),
+                    ), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline,
+                      addLabel: 'Add Label', onAdd: () => _openPlusSheet(initialIndex: 1)),
                     _catalogueList([..._companies, ..._distributors], (row) {
                       final isDistributor = _distributors.any((item) => item['id'] == row['id']);
                       final kind = isDistributor ? 'Distributor' : 'Company';
@@ -595,28 +621,32 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                         leading: CircleAvatar(child: Icon(isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined)),
                         title: row['name'].toString(), subtitle: kind,
                         onTap: () => _editNamedRecord(kind, row));
-                    }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined),
+                    }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined,
+                      addLabel: 'Add Partner', onAdd: () => _openPlusSheet(initialIndex: 2)),
                     _catalogueList(_releases, (release) => _recordCard(
                       row: release, kind: 'Release',
                       leading: CircleAvatar(child: Text(release['release_number'].toString())),
                       title: release['title'].toString(),
                       subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
                       onTap: () => _showRelease(release),
-                    ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined),
+                    ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined,
+                      addLabel: 'Add Release', onAdd: () => _openPlusSheet(initialIndex: 3)),
                     _catalogueList(_royalties, (royalty) => _recordCard(
                       row: royalty, kind: 'Royalty',
                       leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
                       title: royalty['payee_name'].toString(),
                       subtitle: '${royalty['asset_type']} • ${royalty['asset_id']} • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['status']}',
                       onTap: () => _editRoyalty(royalty),
-                    ), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined),
+                    ), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined,
+                      addLabel: 'Add Royalty', onAdd: () => _openPlusSheet(initialIndex: 4)),
                     _catalogueList(_tracks, (track) => _recordCard(
                       row: track, kind: 'Track',
                       leading: CircleAvatar(child: Text(track['track_number'].toString())),
                       title: track['title'].toString(),
                       subtitle: '${track['release_titles']?.toString() ?? 'No release'} • ISRC: ${track['isrc']?.toString() ?? 'Not assigned'}',
                       onTap: () => _showTrack(track),
-                    ), 'No tracks yet', 'Tracks are created inside a release.', Icons.music_note_outlined)                  ],
+                    ), 'No tracks yet', 'Tracks can be added and linked to a release.', Icons.music_note_outlined,
+                      addLabel: 'Add Track', onAdd: () => _openPlusSheet(initialIndex: 5))                  ],
                 ),
     );
   }

@@ -45,12 +45,14 @@ class MediaLibraryService {
 
   Future<List<MediaFile>> browse({
     MediaType? mediaType,
+    MediaImportStatus? importStatus,
     String? search,
     int limit = 50,
     int offset = 0,
   }) async {
     return (await _readyRepository).getAll(
       mediaType: mediaType,
+      importStatus: importStatus,
       search: search,
       limit: limit,
       offset: offset,

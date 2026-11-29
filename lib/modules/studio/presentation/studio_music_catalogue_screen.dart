@@ -190,6 +190,8 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       ),
     );
     if (type == null) return;
+    final releaseDate = await _ask('Release date', 'YYYY-MM-DD', optional: true);
+    if (releaseDate == null) return;
     final upc = await _ask('Release UPC/EAN', 'Existing official UPC/EAN', optional: true);
     if (upc == null) return;
     final labelId = await _chooseOne('Select label', _labels, 'id', 'name');
@@ -204,6 +206,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       await _service.createRelease(
         title: title,
         releaseType: type,
+        releaseDate: releaseDate.trim().isEmpty ? null : releaseDate.trim(),
         upc: upc.trim().isEmpty ? null : upc.trim(),
         labelId: labelId.isEmpty ? null : labelId,
         companyId: companyId.isEmpty ? null : companyId,
@@ -333,6 +336,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               Text(track['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
               const SizedBox(height: 8),
               Text('Internal Track No. ${track['track_number']}'),
+              Text('Release: ${track['release_titles'] ?? 'Not assigned'}'),
               Text('Official ISRC: ${track['isrc'] ?? 'Not assigned'}'),
               const SizedBox(height: 14),
               Text('Track credits', style: Theme.of(sheetContext).textTheme.titleMedium),
@@ -431,7 +435,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                     _catalogueList(_tracks, (track) => ListTile(
                       leading: CircleAvatar(child: Text(track['track_number'].toString())),
                       title: Text(track['title'].toString()),
-                      subtitle: Text('ISRC: ${track['isrc'] ?? 'Not assigned'}'),
+                      subtitle: Text('${track['release_titles'] ?? 'No release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _showTrack(track),
                     ), 'No tracks yet', 'Tracks are created inside a release.', Icons.music_note_outlined),

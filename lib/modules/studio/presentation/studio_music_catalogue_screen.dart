@@ -195,6 +195,9 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     String? labelId = existing?['label_id']?.toString();
     String? companyId = existing?['company_id']?.toString();
     String? distributorId = existing?['distributor_id']?.toString();
+    final selectedCredits = <String, Set<String>>{
+      'primary': {}, 'featured': {}, 'lyricist': {}, 'composer': {},
+    };
 
     final data = await showModalBottomSheet<Map<String,Object?>>(
       context: context, isScrollControlled: true, useSafeArea: true,
@@ -266,6 +269,26 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                     field(isrc, 'ISRC (optional)'), field(notes, 'Notes', lines: 3),
                     if (!editing && _releases.isEmpty) const Text('Create a release before adding a track.'),
                   ],
+                  if (!editing && (kind == 'Release' || kind == 'Track')) ...[
+                    const Padding(padding:EdgeInsets.only(bottom:8),child:Text('Artist credits',style:TextStyle(fontWeight:FontWeight.w600))),
+                    ...selectedCredits.keys.map((role)=>ExpansionTile(
+                      tilePadding:EdgeInsets.zero,
+                      title:Text(role[0].toUpperCase()+role.substring(1)),
+                      subtitle:Text(selectedCredits[role]!.length.toString()+' selected'),
+                      children:_artists.map((artist){
+                        final id=artist['id'].toString();
+                        return CheckboxListTile(
+                          dense:true,contentPadding:EdgeInsets.zero,
+                          title:Text(artist['display_name'].toString()),
+                          value:selectedCredits[role]!.contains(id),
+                          onChanged:(checked)=>refresh((){
+                            if(checked==true){selectedCredits[role]!.add(id);}
+                            else{selectedCredits[role]!.remove(id);}
+                          }),
+                        );
+                      }).toList(),
+                    )),
+                  ],
                   if (kind == 'Label' || kind == 'Company') field(notes, 'Notes', lines: 3),
                   if (kind == 'Distributor') ...[
                     field(website, 'Website', input: TextInputType.url),
@@ -284,6 +307,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                         'upc':upc.text.trim(),'isrc':isrc.text.trim(),'releaseId':releaseId,'labelId':labelId,
                         'companyId':companyId,'distributorId':distributorId,'website':website.text.trim(),
                         'contact':contact.text.trim(),'notes':notes.text.trim(),
+                        'credits': selectedCredits.map((role,ids)=>MapEntry(role,ids.toList())),
                       });
                     },
                     icon: Icon(editing ? Icons.save_outlined : Icons.add),
@@ -301,12 +325,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       final name = data['title']! as String;
       final noteText = data['notes']! as String;
       final note = noteText.isEmpty ? null : noteText;
-      Map<String,List<String>> credits = {};
-      if (!editing && (kind == 'Release' || kind == 'Track')) {
-        final selectedCredits = await _chooseCredits();
-        if (selectedCredits == null) return;
-        credits = selectedCredits;
-      }
+      final credits = data['credits'] as Map<String,List<String>>? ?? <String,List<String>>{};
       if (kind == 'Release') {
         if (editing) {
           await _service.updateRelease(id:existing['id'].toString(),title:name,releaseType:data['type'] as String,

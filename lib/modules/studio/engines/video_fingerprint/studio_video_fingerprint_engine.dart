@@ -128,8 +128,8 @@ class StudioVideoFingerprintEngine {
     return hash;
   }
   Future<StudioVideoFingerprintMatch> compare(String queryId,String referenceId) async{
-    final q=await _catalogue.getForMedia(mediaFileId:queryId,algorithmKey:key,algorithmVersion:version)??await generate(queryId);
-    final r=await _catalogue.getForMedia(mediaFileId:referenceId,algorithmKey:key,algorithmVersion:version)??await generate(referenceId);
+    final q=await generate(queryId);
+    final r=await generate(referenceId);
     final qbytes=await _catalogue.readVerifiedArtifact(q, storageManager: _storage),rbytes=await _catalogue.readVerifiedArtifact(r, storageManager: _storage);
     final qrec=_records(qbytes),rrec=_records(rbytes);
     return const StudioVideoFingerprintMatcher().compare(

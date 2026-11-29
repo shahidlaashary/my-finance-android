@@ -115,8 +115,8 @@ class StudioAudioMatchService {
       (await scanMatches(mediaId)).matches;
 
   Future<StudioAudioFingerprintMatch> compare(String firstId,String secondId)async{
-    final a=await fingerprintFor(firstId)??await identify(firstId);
-    final b=await fingerprintFor(secondId)??await identify(secondId);
+    final a=await identify(firstId);
+    final b=await identify(secondId);
     if(a.algorithmKey!=b.algorithmKey||a.algorithmVersion!=b.algorithmVersion)throw StateError('Fingerprints use incompatible algorithms.');
     if(a.sampleRate!=StudioAutoAudioDecoder.fingerprintSampleRate||b.sampleRate!=StudioAutoAudioDecoder.fingerprintSampleRate) {
       throw StateError('Fingerprint audio profile is not normalized. Regenerate it with the current algorithm.');

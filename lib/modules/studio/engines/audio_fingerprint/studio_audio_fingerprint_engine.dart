@@ -67,11 +67,11 @@ class StudioAudioFingerprintEngine {
   }) async {
     await _throwIfCancelled(shouldCancel);
     final decoded = await _decoder.decode(path);
-    await _throwIfCancelled(shouldCancel);
     final output = _algorithm is StudioSpectralLandmarkFingerprint
         ? await (_algorithm as StudioSpectralLandmarkFingerprint)
             .generateCancellable(decoded, shouldCancel: shouldCancel)
         : await _algorithm.generate(decoded);
+    await _throwIfCancelled(shouldCancel);
     return (
       durationMs: decoded.durationMs,
       sampleRate: decoded.sampleRate,

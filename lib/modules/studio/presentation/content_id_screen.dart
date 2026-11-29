@@ -53,7 +53,7 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
 
   void _open(BuildContext context, String option) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
-      option == 'Visual Match' ? const StudioVisualMatchScreen() :
+      option == 'Visual Match' ? const VisualMatchScreen() :
       AudioMatchScreen(section: option == 'Compare' ? 'Compare' : 'Audio Match')));
   }
 
@@ -68,7 +68,7 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
             tooltip: 'Reference Library',
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => const StudioReferenceLibraryScreen(),
+                builder: (_) => const ReferenceLibraryScreen(),
               ),
             ),
             icon: const Icon(Icons.inventory_2_outlined),

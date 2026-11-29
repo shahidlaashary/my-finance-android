@@ -83,7 +83,7 @@ void main() {
       metadataService: MediaMetadataService(database: database),
     );
     final imported = await taggedImporter.importFile(sourcePath: source.path, mediaType: MediaType.audio);
-    final saved = await database.query('studio_media_metadata', where: 'media_file_id = ?', whereArgs: [imported.id]);
+    final saved = await database.query('media_metadata', where: 'media_file_id = ?', whereArgs: [imported.id]);
     expect(saved, hasLength(1));
     expect(saved.single['title'], 'Test Track');
     expect(saved.single['artist'], 'Test Artist');

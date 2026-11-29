@@ -29,13 +29,18 @@ class _StudioManagementScreenState extends State<StudioManagementScreen>
     super.initState();
     _tabs = TabController(length: 2, vsync: this);
     _diagnostics = _loadDiagnostics();
-    _jobs = _queue.jobs();
+    _jobs = _recoverAndLoadJobs();
   }
 
   @override
   void dispose() {
     _tabs.dispose();
     super.dispose();
+  }
+
+  Future<List<Map<String, Object?>>> _recoverAndLoadJobs() async {
+    await _queue.recoverInterruptedJobs();
+    return _queue.jobs();
   }
 
   Future<_Diagnostics> _loadDiagnostics() async {

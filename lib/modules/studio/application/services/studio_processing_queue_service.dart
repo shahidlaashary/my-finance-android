@@ -188,6 +188,57 @@ class StudioProcessingQueueService {
     );
   }
 
+  /// Resumes persisted work after the app process has been restarted.
+  /// Running jobs are returned to the queue because their in-memory worker
+  /// cannot survive process death; queued and pending jobs are also drained.
+  Future<int> recoverInterruptedJobs() async {
+    final db = await _db;
+    final now = DateTime.now().toUtc().toIso8601String();
+    final ids = await db.transaction((txn) async {
+      final rows = await txn.query(
+        'studio_processing_jobs',
+        columns: ['id', 'status'],
+        where: "status IN ('running', 'pending', 'queued')",
+        orderBy: 'created_at ASC, id ASC',
+      );
+      final recovered = <String>[];
+      for (final row in rows) {
+        final id = row['id']?.toString();
+        if (id == null || id.isEmpty) continue;
+        final status = row['status']?.toString();
+        if (status != 'queued') {
+          await txn.update(
+            'studio_processing_jobs',
+            {
+              'status': 'queued',
+              'progress': 0,
+              'started_at': null,
+              'completed_at': null,
+              'error_message': 'Recovered after app restart; resuming this job.',
+              'updated_at': now,
+            },
+            where: 'id = ? AND status IN (\'running\', \'pending\')',
+            whereArgs: [id],
+          );
+          await txn.insert('studio_activity_logs', {
+            'event_type': 'processing_job_recovered',
+            'entity_type': 'processing_job',
+            'entity_id': id,
+            'description': 'Interrupted processing job recovered after app restart.',
+            'created_at': now,
+          });
+        }
+        recovered.add(id);
+      }
+      return recovered;
+    });
+
+    for (final id in ids) {
+      await _execute(id);
+    }
+    return ids.length;
+  }
+
   Future<void> _execute(String id) async {
     final db = await _db;
     Map<String, Object?>? job;

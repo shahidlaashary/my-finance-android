@@ -109,6 +109,30 @@ void main() {
     expect(events.single['event_type'], 'processing_job_requeued');
   });
 
+  test('recovers interrupted jobs and resumes queued work after restart', () async {
+    await addJob('interrupted-running', 'running', type: 'unregistered_worker');
+    await addJob('waiting-queued', 'queued', type: 'unregistered_worker');
+    await addJob('already-done', 'completed', type: 'unregistered_worker');
+
+    final recovered = await queue.recoverInterruptedJobs();
+
+    expect(recovered, 2);
+    for (final id in ['interrupted-running', 'waiting-queued']) {
+      final saved = await job(id);
+      expect(saved['status'], 'failed');
+      expect(saved['attempts'], 1);
+      expect(saved['error_message'], contains('No worker is registered'));
+    }
+    expect((await job('already-done'))['status'], 'completed');
+    final events = await database.query(
+      'studio_activity_logs',
+      where: 'event_type = ?',
+      whereArgs: ['processing_job_recovered'],
+    );
+    expect(events, hasLength(1));
+    expect(events.single['entity_id'], 'interrupted-running');
+  });
+
   test('returns a clean result for an empty library batch', () async {
     final progress = <(int, int)>[];
     final result = await queue.runLibraryBatch(

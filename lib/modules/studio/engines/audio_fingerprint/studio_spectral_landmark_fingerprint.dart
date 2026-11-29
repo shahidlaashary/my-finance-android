@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 
 import 'studio_audio_fingerprint_contracts.dart';
+import '../../application/services/studio_processing_cancelled_exception.dart';
 
 /// Deterministic spectral-peak fingerprint generator.
 ///
@@ -39,7 +40,13 @@ class StudioSpectralLandmarkFingerprint
   @override
   Future<StudioAudioFingerprintOutput> generate(
     StudioDecodedAudio audio,
-  ) async {
+  ) => generateCancellable(audio);
+
+  /// Preserves the v1 output while checking cancellation between FFT frames.
+  Future<StudioAudioFingerprintOutput> generateCancellable(
+    StudioDecodedAudio audio, {
+    Future<bool> Function()? shouldCancel,
+  }) async {
     // Read interleaved PCM directly into the FFT window. Avoid allocating a
     // second full-length mono buffer for stereo/multichannel recordings.
     if (audio.frameCount < fftSize) {
@@ -84,6 +91,9 @@ class StudioSpectralLandmarkFingerprint
     }
 
     for (var start = 0; start + fftSize <= audio.frameCount; start += hopSize) {
+      if (shouldCancel != null && frameIndex % 32 == 0 && await shouldCancel()) {
+        throw const StudioProcessingCancelledException();
+      }
       for (var i = 0; i < fftSize; i++) {
         final frameOffset = (start + i) * audio.channels;
         var sample = audio.samples[frameOffset];

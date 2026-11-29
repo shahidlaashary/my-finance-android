@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/engines/audio_fingerprint/studio_audio_fingerprint_contracts.dart';
 import 'package:my_finance/modules/studio/engines/audio_fingerprint/studio_spectral_landmark_fingerprint.dart';
+import 'package:my_finance/modules/studio/application/services/studio_processing_cancelled_exception.dart';
 
 void main() {
   const algorithm = StudioSpectralLandmarkFingerprint();
@@ -44,6 +45,23 @@ void main() {
         expect(segment.startMs, greaterThanOrEqualTo(first.segments[i - 1].startMs));
       }
     }
+  });
+
+  test('cancels fingerprint generation cooperatively between FFT frames', () async {
+    final audio = StudioDecodedAudio(
+      samples: Float32List(11025 * 3),
+      sampleRate: 11025,
+      channels: 1,
+    );
+    var checks = 0;
+    await expectLater(
+      algorithm.generateCancellable(audio, shouldCancel: () async {
+        checks++;
+        return true;
+      }),
+      throwsA(isA<StudioProcessingCancelledException>()),
+    );
+    expect(checks, 1);
   });
 
   test('does not emit landmarks for silent audio', () async {

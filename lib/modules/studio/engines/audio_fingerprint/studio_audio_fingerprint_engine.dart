@@ -61,9 +61,17 @@ class StudioAudioFingerprintEngine {
   }
 
   Future<({int durationMs, int sampleRate, int channels, StudioAudioFingerprintOutput output})>
-      _decodeAndFingerprintLocally(String path) async {
+      _decodeAndFingerprintLocally(
+    String path, {
+    Future<bool> Function()? shouldCancel,
+  }) async {
+    await _throwIfCancelled(shouldCancel);
     final decoded = await _decoder.decode(path);
-    final output = await _algorithm.generate(decoded);
+    await _throwIfCancelled(shouldCancel);
+    final output = _algorithm is StudioSpectralLandmarkFingerprint
+        ? await (_algorithm as StudioSpectralLandmarkFingerprint)
+            .generateCancellable(decoded, shouldCancel: shouldCancel)
+        : await _algorithm.generate(decoded);
     return (
       durationMs: decoded.durationMs,
       sampleRate: decoded.sampleRate,
@@ -131,11 +139,14 @@ class StudioAudioFingerprintEngine {
     final computation =
         _decoder.runtimeType == StudioAutoAudioDecoder &&
                 _algorithm.runtimeType == StudioSpectralLandmarkFingerprint &&
-                !requiresPlatformCodec
+                !requiresPlatformCodec && shouldCancel == null
             ? await Isolate.run(
                 () => _decodeAndFingerprintInBackground(media.storagePath),
               )
-            : await _decodeAndFingerprintLocally(media.storagePath);
+            : await _decodeAndFingerprintLocally(
+                media.storagePath,
+                shouldCancel: shouldCancel,
+              );
     await _throwIfCancelled(shouldCancel);
     final output = computation.output;
     _validateOutput(output, computation.durationMs);

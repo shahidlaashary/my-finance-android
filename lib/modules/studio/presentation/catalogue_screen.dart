@@ -26,7 +26,11 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   final _service = CatalogueService();
   late final TabController _tabs;
   bool _loading = true;
-  bool _searchOpen = false;
+  bool _overviewSearchOpen = false;
+  final Set<String> _openTabSearches = {};
+  bool get _searchOpen => _activeTabName == 'Overview'
+      ? _overviewSearchOpen
+      : _openTabSearches.contains(_activeTabName);
   String _searchQuery = '';
   String _searchFilter = 'All';
   final Map<String, String> _tabSearchQueries = {};
@@ -528,23 +532,27 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   }
 
   void _toggleSearch() {
+    final tab = _activeTabName;
     final opening = !_searchOpen;
     setState(() {
-      _searchOpen = opening;
-      if (!opening) {
-        if (_activeTabName == 'Overview') {
+      if (tab == 'Overview') {
+        _overviewSearchOpen = opening;
+        if (!opening) {
           _searchQuery = '';
           _searchFilter = 'All';
-        } else {
-          _tabSearchQueries.remove(_activeTabName);
-          _tabFilterModes.remove(_activeTabName);
         }
-        _searchController.clear();
       } else {
-        _searchController.text = _activeTabName == 'Overview'
-            ? _searchQuery
-            : (_tabSearchQueries[_activeTabName] ?? '');
+        if (opening) {
+          _openTabSearches.add(tab);
+        } else {
+          _openTabSearches.remove(tab);
+          _tabSearchQueries.remove(tab);
+          _tabFilterModes.remove(tab);
+        }
       }
+      _searchController.text = opening
+          ? (tab == 'Overview' ? _searchQuery : (_tabSearchQueries[tab] ?? ''))
+          : '';
     });
   }
 
@@ -668,7 +676,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     required String addLabel,
     required VoidCallback onAdd,
   }) {
-    final controls = _searchOpen ? _tabSearchControls(tabName) : null;
+    final controls = _openTabSearches.contains(tabName) ? _tabSearchControls(tabName) : null;
     if (rows.isEmpty) {
       final empty = ((_tabSearchQueries[tabName] ?? '').trim().isNotEmpty || _filterModeFor(tabName) != 'All')
           ? _noSearchMatches()

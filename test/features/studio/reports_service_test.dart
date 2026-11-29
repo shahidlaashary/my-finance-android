@@ -24,7 +24,7 @@ void main() {
       ('media-a', 'Query audio', '/studio/query.wav'),
       ('media-b', 'Reference audio', '/studio/reference.wav'),
     ]) {
-      await database.insert('media_files', {
+      await database.insert('media_file', {
         'id': item.$1,
         'media_type': 'audio',
         'original_name': item.$2,
@@ -48,7 +48,7 @@ void main() {
       'created_at': now,
     });
 
-    await database.insert('rights_claims', {
+    await database.insert('rights_claim', {
       'id': 'claim-1',
       'claim_type': 'copyright',
       'asset_type': 'audio',
@@ -91,7 +91,7 @@ void main() {
       ('media-export-a', 'Export query', '/studio/export-a.wav'),
       ('media-export-b', 'Export reference', '/studio/export-b.wav'),
     ]) {
-      await database.insert('media_files', {
+      await database.insert('media_file', {
         'id': item.$1,
         'media_type': 'audio',
         'original_name': item.$2,
@@ -101,7 +101,7 @@ void main() {
         'updated_at': now,
       });
     }
-    await database.insert('rights_claims', {
+    await database.insert('rights_claim', {
       'id': 'claim-export',
       'claim_type': 'copyright',
       'asset_type': 'audio',

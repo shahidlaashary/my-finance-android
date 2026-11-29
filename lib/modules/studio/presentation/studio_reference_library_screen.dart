@@ -360,7 +360,7 @@ class _StudioReferenceLibraryScreenState
                   ),
                 ),
               )
-            else if (visible.isEmpty)
+            else if (visible.isEmpty) ...[
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(22),
@@ -400,7 +400,8 @@ class _StudioReferenceLibraryScreenState
                         : const Icon(Icons.expand_more_rounded),
                     label: Text(_loadingMore ? 'Loading…' : 'Load more references'),
                   ),
-                )
+                ),
+            ]
             else ...[
               Text(
                 'Showing ${visible.length} loaded references',

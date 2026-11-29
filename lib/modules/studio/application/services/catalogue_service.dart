@@ -198,7 +198,7 @@ class CatalogueService {
 
   Future<void> createTrack({
     required String title,
-    required String releaseId,
+    String? releaseId,
     String? isrc,
     String? isrcSource,
     String? notes,
@@ -207,8 +207,8 @@ class CatalogueService {
     int? releaseTrackNumber,
   }) async {
     final name = title.trim();
-    if (name.isEmpty || releaseId.trim().isEmpty) {
-      throw ArgumentError('Track title and release are required.');
+    if (name.isEmpty) {
+      throw ArgumentError('Track title is required.');
     }
     if (discNumber < 1 || (releaseTrackNumber != null && releaseTrackNumber < 1)) {
       throw ArgumentError('Disc and track numbers must be positive.');
@@ -221,14 +221,17 @@ class CatalogueService {
 
     final db = await _db;
     await db.transaction((txn) async {
-      final release = await txn.query(
-        'releases',
-        columns: ['id'],
-        where: 'id = ?',
-        whereArgs: [releaseId],
-        limit: 1,
-      );
-      if (release.isEmpty) throw ArgumentError('Selected release was not found.');
+      final selectedReleaseId = releaseId?.trim();
+      if (selectedReleaseId != null && selectedReleaseId.isNotEmpty) {
+        final release = await txn.query(
+          'releases',
+          columns: ['id'],
+          where: 'id = ?',
+          whereArgs: [selectedReleaseId],
+          limit: 1,
+        );
+        if (release.isEmpty) throw ArgumentError('Selected release was not found.');
+      }
       final now = _now();
       final id = _id('tracks');
       final number = await _nextCatalogNumber(txn, 'tracks');
@@ -242,19 +245,21 @@ class CatalogueService {
         'created_at': now,
         'updated_at': now,
       });
-      final current = await txn.rawQuery(
-        'SELECT COALESCE(MAX(track_number), 0) + 1 AS next_no '
-        'FROM release_tracks WHERE release_id = ? AND disc_number = ?',
-        [releaseId, discNumber],
-      );
-      final position = releaseTrackNumber ?? (current.first['next_no'] as num).toInt();
-      await txn.insert('release_tracks', {
-        'release_id': releaseId,
-        'track_id': id,
-        'disc_number': discNumber,
-        'track_number': position,
-        'created_at': now,
-      });
+      if (selectedReleaseId != null && selectedReleaseId.isNotEmpty) {
+        final current = await txn.rawQuery(
+          'SELECT COALESCE(MAX(track_number), 0) + 1 AS next_no '
+          'FROM release_tracks WHERE release_id = ? AND disc_number = ?',
+          [selectedReleaseId, discNumber],
+        );
+        final position = releaseTrackNumber ?? (current.first['next_no'] as num).toInt();
+        await txn.insert('release_tracks', {
+          'release_id': selectedReleaseId,
+          'track_id': id,
+          'disc_number': discNumber,
+          'track_number': position,
+          'created_at': now,
+        });
+      }
       for (final entry in credits.entries) {
         final role = entry.key.trim().toLowerCase();
         if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;

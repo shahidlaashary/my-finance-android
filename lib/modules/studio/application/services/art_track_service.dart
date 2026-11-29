@@ -309,6 +309,9 @@ class ArtTrackService {
     final b = palette[1];
     final c = palette[2];
     final phase = int.parse(seed.substring(0, 4), radix: 16) / 65535;
+    final redHex = (a['r'] as int).toRadixString(16).padLeft(2, '0');
+    final greenHex = (a['g'] as int).toRadixString(16).padLeft(2, '0');
+    final blueHex = (a['b'] as int).toRadixString(16).padLeft(2, '0');
     final r = "${a['r']}+54*(0.5+0.5*sin(2*PI*(Y/H*1.15+sin(X/W*2.2+T*0.13+$phase))))";
     final g = "${b['g']}+48*(0.5+0.5*sin(2*PI*(Y/H*0.82+sin(X/W*1.8-T*0.11+$phase))))";
     final bl = "${c['b']}+62*(0.5+0.5*sin(2*PI*(Y/H*1.35+sin(X/W*2.6+T*0.09+$phase))))";
@@ -329,7 +332,7 @@ class ArtTrackService {
         "drawbox=x='960+850*sin(t*0.13+$phase)':y='540+460*cos(t*0.09+$phase)':w=5:h=5:color=white@0.42:t=fill,"
         "drawbox=x='960+780*sin(t*0.08+$phase+1.7)':y='540+420*cos(t*0.12+$phase+1.7)':w=3:h=3:color=white@0.30:t=fill,"
         "drawbox=x='960+700*sin(t*0.17+$phase+3.1)':y='540+390*cos(t*0.07+$phase+3.1)':w=4:h=4:color=white@0.24:t=fill,"
-        "drawbox=x='960+820*sin(t*0.05+$phase+4.2)':y='540+440*cos(t*0.10+$phase+4.2)':w=180:h=3:color=0x${a['r'].toRadixString(16).padLeft(2, '0')}${a['g'].toRadixString(16).padLeft(2, '0')}${a['b'].toRadixString(16).padLeft(2, '0')}@0.32:t=fill[ambient];"
+        "drawbox=x='960+820*sin(t*0.05+$phase+4.2)':y='540+440*cos(t*0.10+$phase+4.2)':w=180:h=3:color=0x$redHex$greenHex$blueHex@0.32:t=fill[ambient];"
         '[ambient]drawbox=x=850:y=0:w=1070:h=1080:color=black@0.36:t=fill[panel];'
         '[$artworkInput:v]scale=720:720:force_original_aspect_ratio=decrease[cover];'
         '[panel][cover]overlay=x=70:y=(H-h)/2[composed];'

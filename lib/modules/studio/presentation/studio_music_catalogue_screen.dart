@@ -336,18 +336,18 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         }
       } else if (kind == 'Artist') {
         if (editing) await _service.updateArtist(existing['id'].toString(),name,legalName:(data['legal'] as String).isEmpty ? null : data['legal'] as String,notes:note);
-        else await _service.addArtist(name,legalName:(data['legal'] as String).isEmpty ? null : data['legal'] as String,notes:note);
+        else await _service.createArtist(name,legalName:(data['legal'] as String).isEmpty ? null : data['legal'] as String,notes:note);
       } else if (kind == 'Label') {
         if (editing) await _service.updateLabel(existing['id'].toString(),name,notes:note);
-        else await _service.addLabel(name,notes:note);
+        else await _service.createLabel(name,notes:note);
       } else if (kind == 'Company') {
         if (editing) await _service.updateCompany(existing['id'].toString(),name,notes:note);
-        else await _service.addCompany(name,notes:note);
+        else await _service.createCompany(name,notes:note);
       } else {
         final web = (data['website'] as String).isEmpty ? null : data['website'] as String;
         final who = (data['contact'] as String).isEmpty ? null : data['contact'] as String;
         if (editing) await _service.updateDistributor(existing['id'].toString(),name,website:web,contact:who,notes:note);
-        else await _service.addDistributor(name,website:web,contact:who,notes:note);
+        else await _service.createDistributor(name,website:web,contact:who,notes:note);
       }
       await _loadRecords();
       if (mounted) _showMessage(kind + (editing ? ' updated successfully.' : ' added successfully.'));
@@ -493,16 +493,16 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     final rawNotes = (data['notes'] as String? ?? '').trim();
     final notes = rawNotes.isEmpty ? null : rawNotes;
     if (kind == 'Artist') {
-      await _service.addArtist(name, legalName: (data['legal'] as String).isEmpty ? null : data['legal'] as String, notes: notes);
+      await _service.createArtist(name, legalName: (data['legal'] as String).isEmpty ? null : data['legal'] as String, notes: notes);
     } else if (kind == 'Label') {
-      await _service.addLabel(name, notes: notes);
+      await _service.createLabel(name, notes: notes);
     } else if (kind == 'Partner') {
       if (data['partnerType'] == 'distributor') {
         final website = (data['website'] as String).isEmpty ? null : data['website'] as String;
         final contact = (data['contact'] as String).isEmpty ? null : data['contact'] as String;
-        await _service.addDistributor(name, website: website, contact: contact, notes: notes);
+        await _service.createDistributor(name, website: website, contact: contact, notes: notes);
       } else {
-        await _service.addCompany(name, notes: notes);
+        await _service.createCompany(name, notes: notes);
       }
     } else if (kind == 'Release') {
       String? artworkPath;
@@ -537,7 +537,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       final end = data['periodEnd'] as String;
       final paidAt = data['paidAt'] as String;
       final reference = data['reference'] as String;
-      await _service.addRoyalty(
+      await _service.createRoyalty(
         assetType: data['assetType'] as String, assetId: data['assetId'] as String,
         payeeName: data['payee'] as String,
         grossAmount: double.parse(data['gross'] as String),

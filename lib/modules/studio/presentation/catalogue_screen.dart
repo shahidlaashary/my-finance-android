@@ -870,6 +870,86 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     } catch (error) { _showMessage('CSV import failed: $error'); }
   }
 
+  Widget _artTrackAction(String targetType, Map<String, Object?> row) {
+    final id = row['id'].toString();
+    final key = '$targetType:$id';
+    final isRelease = targetType == 'release';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: FutureBuilder<MediaFile?>(
+          future: _artTracks.existingMedia(targetType: targetType, targetId: id),
+          builder: (context, snapshot) {
+            final existing = snapshot.data;
+            final busy = _artTrackBusy.contains(key);
+            return OutlinedButton.icon(
+              onPressed: busy || snapshot.connectionState == ConnectionState.waiting
+                  ? null
+                  : () => _createOrViewArtTrack(targetType, row, existing),
+              icon: busy
+                  ? const SizedBox(width: 17, height: 17,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : Icon(existing == null ? Icons.auto_awesome_outlined : Icons.play_circle_outline),
+              label: Text(busy
+                  ? 'Generating Art Track…'
+                  : existing == null
+                      ? (isRelease ? 'Create Full Release Art Track' : 'Create Art Track')
+                      : (isRelease ? 'View Full Release Art Track' : 'View Art Track')),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _createOrViewArtTrack(
+    String targetType,
+    Map<String, Object?> row,
+    MediaFile? existing,
+  ) async {
+    final id = row['id'].toString();
+    final key = '$targetType:$id';
+    if (existing != null) {
+      await _viewArtTrack(existing);
+      return;
+    }
+    setState(() => _artTrackBusy.add(key));
+    try {
+      final generated = targetType == 'release'
+          ? await _artTracks.createReleaseArt(releaseId: id)
+          : await _artTracks.createTrackArt(trackId: id);
+      if (!mounted) return;
+      _showMessage('Art Track successfully generated and saved to Media Library.');
+      await _loadRecords();
+      if (mounted) await _viewArtTrack(generated);
+    } catch (error) {
+      _showMessage('Art Track could not be generated: $error');
+    } finally {
+      if (mounted) setState(() => _artTrackBusy.remove(key));
+    }
+  }
+
+  Future<void> _viewArtTrack(MediaFile media) async {
+    final controller = VideoPlayerController.file(File(media.storagePath));
+    try {
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => _ArtTrackPlaybackScreen(
+          title: media.originalName,
+          controller: controller,
+        ),
+      ));
+    } catch (error) {
+      await controller.dispose();
+      if (mounted) _showMessage('Could not open Art Track video: $error');
+    }
+  }
+
   Widget _recordCard({
     required Map<String, Object?> row, required String kind,
     required Widget leading, required String title, String? subtitle,
@@ -1410,12 +1490,18 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                         onTap: () => _showPartner(row, kind));
                     }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined,
                       tabName: 'Partners', addLabel: 'Add Partner', onAdd: () => _openEmptyEntry('Partner')),
-                    _catalogueList(_visibleRows(_releases, 'Releases'), (release) => _recordCard(
-                      row: release, kind: 'Release',
-                      leading: CircleAvatar(child: Text(release['release_number'].toString())),
-                      title: release['title'].toString(),
-                      subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
-                      onTap: () => _showRelease(release),
+                    _catalogueList(_visibleRows(_releases, 'Releases'), (release) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _recordCard(
+                          row: release, kind: 'Release',
+                          leading: CircleAvatar(child: Text(release['release_number'].toString())),
+                          title: release['title'].toString(),
+                          subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
+                          onTap: () => _showRelease(release),
+                        ),
+                        _artTrackAction('release', release),
+                      ],
                     ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined,
                       tabName: 'Releases', addLabel: 'Add Release', onAdd: () => _openEmptyEntry('Release')),
                     _catalogueList(_visibleRows(_royalties, 'Royalties'), (royalty) => _recordCard(
@@ -1426,16 +1512,73 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                       onTap: () => _editRoyalty(royalty),
                     ), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined,
                       tabName: 'Royalties', addLabel: 'Add Royalty', onAdd: () => _openEmptyEntry('Royalty')),
-                    _catalogueList(_visibleRows(_tracks, 'Tracks'), (track) => _recordCard(
-                      row: track, kind: 'Track',
-                      leading: CircleAvatar(child: Text(track['track_number'].toString())),
-                      title: track['title'].toString(),
-                      subtitle: '${track['release_titles']?.toString() ?? 'No release'} • ISRC: ${track['isrc']?.toString() ?? 'Not assigned'}',
-                      onTap: () => _showTrack(track),
+                    _catalogueList(_visibleRows(_tracks, 'Tracks'), (track) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _recordCard(
+                          row: track, kind: 'Track',
+                          leading: CircleAvatar(child: Text(track['track_number'].toString())),
+                          title: track['title'].toString(),
+                          subtitle: '${track['release_titles']?.toString() ?? 'No release'} • ISRC: ${track['isrc']?.toString() ?? 'Not assigned'}',
+                          onTap: () => _showTrack(track),
+                        ),
+                        _artTrackAction('track', track),
+                      ],
                     ), 'No tracks yet', 'Tracks can be added and linked to a release.', Icons.music_note_outlined,
                       tabName: 'Tracks', addLabel: 'Add Track', onAdd: () => _openEmptyEntry('Track'))                  ],
                 ),
     );
   }
 
+}
+
+class _ArtTrackPlaybackScreen extends StatefulWidget {
+  const _ArtTrackPlaybackScreen({
+    required this.title,
+    required this.controller,
+  });
+
+  final String title;
+  final VideoPlayerController controller;
+
+  @override
+  State<_ArtTrackPlaybackScreen> createState() => _ArtTrackPlaybackScreenState();
+}
+
+class _ArtTrackPlaybackScreenState extends State<_ArtTrackPlaybackScreen> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.play();
+  }
+
+  @override
+  void dispose() {
+    widget.controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+    body: Center(
+      child: AspectRatio(
+        aspectRatio: widget.controller.value.aspectRatio,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            VideoPlayer(widget.controller),
+            IconButton.filledTonal(
+              onPressed: () => setState(() {
+                widget.controller.value.isPlaying
+                    ? widget.controller.pause()
+                    : widget.controller.play();
+              }),
+              icon: Icon(widget.controller.value.isPlaying ? Icons.pause : Icons.play_arrow),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

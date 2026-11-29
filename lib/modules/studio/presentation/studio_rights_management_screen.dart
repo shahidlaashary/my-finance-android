@@ -55,201 +55,58 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
   }
   void _showMessage(String message){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));}
   Future<void> _openRightsForm({String? parentClaimId,int? forceTab, Map<String,Object?>? editRecord}) async {
-    final name = TextEditingController();
-    final contact = TextEditingController();
-    final notes = TextEditingController();
-    final assetType = TextEditingController(text: 'track');
-    final assetId = TextEditingController();
-    final share = TextEditingController();
-    final territory = TextEditingController(text: 'Worldwide');
-    final startDate = TextEditingController();
-    final endDate = TextEditingController();
-    final licensor = TextEditingController();
-    final licensee = TextEditingController();
-    final usage = TextEditingController();
-    final claimant = TextEditingController();
-    final respondent = TextEditingController();
-    final title = TextEditingController();
-    final description = TextEditingController();
-    final key = GlobalKey<FormState>();
-    if (editRecord != null) {
-      name.text = editRecord['name']?.toString() ?? '';
-      contact.text = editRecord['contact']?.toString() ?? '';
-      notes.text = editRecord['notes']?.toString() ?? '';
-      assetType.text = editRecord['asset_type']?.toString() ?? 'track';
-      assetId.text = editRecord['asset_id']?.toString() ?? '';
-      share.text = editRecord['share_percent']?.toString() ?? '';
-      territory.text = editRecord['territory']?.toString() ?? 'Worldwide';
-      startDate.text = editRecord['start_date']?.toString() ?? '';
-      endDate.text = editRecord['end_date']?.toString() ?? '';
-      licensor.text = editRecord['licensor']?.toString() ?? '';
-      licensee.text = editRecord['licensee']?.toString() ?? '';
-      usage.text = editRecord['usage_type']?.toString() ?? '';
-    }
-    var holderType = editRecord?['holder_type']?.toString() ?? 'individual';
-    var holderId = editRecord?['holder_id']?.toString() ?? (_holders.isEmpty ? null : _holders.first['id'].toString());
-    var claimType = 'copyright';
-    var priority = 'normal';
-    var exclusive = editRecord?['exclusive'] == 1;
-    var licenseStatus = editRecord?['status']?.toString() ?? 'active';
     final tab = forceTab ?? _tabs.index;
-    final formTitle = editRecord == null ? ['Add Rights Holder','Add Ownership','Add License','New Rights Claim'][tab] : ['Edit Rights Holder','Edit Ownership','Edit License','New Rights Claim'][tab];
-    final values = await showModalBottomSheet<bool>(
+    final kind = const ['Holder', 'Ownership', 'License', 'Claim'][tab];
+    final initialValues = <String, Object?>{
+      'name': editRecord?['name'], 'contact': editRecord?['contact'], 'notes': editRecord?['notes'],
+      'holderType': editRecord?['holder_type'] ?? 'individual', 'holderId': editRecord?['holder_id'],
+      'assetType': editRecord?['asset_type'] ?? 'track', 'assetId': editRecord?['asset_id'],
+      'share': editRecord?['share_percent'], 'territory': editRecord?['territory'] ?? 'Worldwide',
+      'startDate': editRecord?['start_date'], 'endDate': editRecord?['end_date'],
+      'licensor': editRecord?['licensor'], 'licensee': editRecord?['licensee'],
+      'usage': editRecord?['usage_type'], 'exclusive': editRecord?['exclusive'],
+      'licenseStatus': editRecord?['status'] ?? 'active', 'claimType': editRecord?['claim_type'] ?? 'copyright',
+      'claimant': editRecord?['claimant_name'], 'respondent': editRecord?['respondent_name'],
+      'title': editRecord?['title'], 'description': editRecord?['description'],
+      'priority': editRecord?['priority'] ?? 'normal',
+    };
+    await showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
       showDragHandle: true, backgroundColor: Colors.transparent,
-      builder: (sheet) => StatefulBuilder(builder: (context, refresh) {
-        final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-        final height = MediaQuery.sizeOf(context).height;
-        Widget field(TextEditingController controller,String label,{int lines=1,TextInputType? input,bool required=true}) =>
-          Padding(padding:const EdgeInsets.only(bottom:12),child:TextFormField(
-            controller:controller,maxLines:lines,keyboardType:input,
-            textCapitalization:TextCapitalization.sentences,
-            decoration:InputDecoration(labelText:label,border:const OutlineInputBorder()),
-            validator:(v)=>required&&(v==null||v.trim().isEmpty)?'Required':null,
-          ));
-        Widget dropdown<T>(String label,T? value,List<DropdownMenuItem<T>> items,ValueChanged<T?> changed) =>
-          Padding(padding:const EdgeInsets.only(bottom:12),child:DropdownButtonFormField<T>(
-            initialValue:value,isExpanded:true,
-            decoration:InputDecoration(labelText:label,border:const OutlineInputBorder()),
-            items:items,onChanged:changed,
-          ));
-        List<Widget> fields;
-        switch(tab) {
-          case 0:
-            fields=[
-              field(name,'Rights holder name'),
-              dropdown<String>('Holder type',holderType,const [
-                DropdownMenuItem(value:'individual',child:Text('Individual')),
-                DropdownMenuItem(value:'business',child:Text('Business')),
-              ],(v)=>refresh(()=>holderType=v??'individual')),
-              field(contact,'Contact details',required:false),
-              field(notes,'Notes',lines:3,required:false),
-            ];
-            break;
-          case 1:
-            fields=[
-              if(_holders.isEmpty) const Padding(padding:EdgeInsets.only(bottom:12),child:Text('Add a rights holder first.')),
-              dropdown<String>('Rights holder',holderId,
-                _holders.map((h)=>DropdownMenuItem<String>(value:h['id'].toString(),child:Text(h['name'].toString()))).toList(),
-                (v)=>refresh(()=>holderId=v)),
-              field(assetType,'Asset type (track / release / composition)'),
-              field(assetId,'Catalogue asset ID'),
-              field(share,'Ownership share (%)',input:const TextInputType.numberWithOptions(decimal:true)),
-              field(territory,'Territory'),
-              field(startDate,'Start date (YYYY-MM-DD)',required:false),
-              field(endDate,'End date (YYYY-MM-DD)',required:false),
-              field(notes,'Notes',lines:3,required:false),
-            ];
-            break;
-          case 2:
-            fields=[
-              field(assetType,'Asset type (track / release / composition)'),
-              field(assetId,'Catalogue asset ID'),
-              field(licensor,'Licensor'),
-              field(licensee,'Licensee'),
-              field(usage,'Usage type'),
-              field(territory,'Territory'),
-              field(startDate,'Start date (YYYY-MM-DD)',required:false),
-              field(endDate,'End date (YYYY-MM-DD)',required:false),
-              SwitchListTile(contentPadding:EdgeInsets.zero,title:const Text('Exclusive license'),
-                value:exclusive,onChanged:(v)=>refresh(()=>exclusive=v)),
-              dropdown<String>('License status',licenseStatus,const [
-                DropdownMenuItem(value:'active',child:Text('Active')),
-                DropdownMenuItem(value:'expired',child:Text('Expired')),
-                DropdownMenuItem(value:'terminated',child:Text('Terminated')),
-              ],(v)=>refresh(()=>licenseStatus=v??'active')),
-              field(notes,'Notes',lines:3,required:false),
-            ];
-            break;
-          default:
-            fields=[
-              dropdown<String>('Claim type',claimType,const [
-                DropdownMenuItem(value:'ownership',child:Text('Ownership')),
-                DropdownMenuItem(value:'copyright',child:Text('Copyright')),
-                DropdownMenuItem(value:'license',child:Text('License')),
-                DropdownMenuItem(value:'content_match',child:Text('Content match')),
-                DropdownMenuItem(value:'other',child:Text('Other')),
-              ],(v)=>refresh(()=>claimType=v??'copyright')),
-              field(assetType,'Asset type (track / release / video / composition)'),
-              field(assetId,'Catalogue asset ID'),
-              field(claimant,'Claimant name'),
-              field(respondent,'Respondent name',required:false),
-              field(title,'Claim title'),
-              field(description,'Claim description and basis',lines:4),
-              dropdown<String>('Priority',priority,const [
-                DropdownMenuItem(value:'low',child:Text('Low')),
-                DropdownMenuItem(value:'normal',child:Text('Normal')),
-                DropdownMenuItem(value:'high',child:Text('High')),
-                DropdownMenuItem(value:'urgent',child:Text('Urgent')),
-              ],(v)=>refresh(()=>priority=v??'normal')),
-            ];
-        }
-        return AnimatedPadding(duration:const Duration(milliseconds:180),padding:EdgeInsets.only(bottom:keyboard),
-          child:ConstrainedBox(
-            constraints:BoxConstraints(maxHeight:keyboard>0?(height-keyboard).clamp(220.0,height).toDouble():height*.9),
-            child:Container(
-              decoration:BoxDecoration(color:Theme.of(context).colorScheme.surface,
-                borderRadius:const BorderRadius.vertical(top:Radius.circular(24))),
-              child:Column(children:[
-                Padding(padding:const EdgeInsets.fromLTRB(20,8,12,12),child:Row(children:[
-                  Expanded(child:Text(parentClaimId==null?formTitle:'File Counterclaim',
-                    style:Theme.of(context).textTheme.titleLarge)),
-                  IconButton(onPressed:()=>Navigator.pop(sheet,false),icon:const Icon(Icons.close)),
+      builder: (sheet) {
+        final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
+        final height = MediaQuery.sizeOf(sheet).height;
+        final formTitle = parentClaimId != null ? 'File Counterclaim'
+            : '\${editRecord == null ? 'Add' : 'Edit'} \${const ['Rights Holder', 'Ownership', 'License', 'Rights Claim'][tab]}';
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 180), padding: EdgeInsets.only(bottom: keyboard),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: keyboard > 0
+                ? (height - keyboard).clamp(220.0, height).toDouble() : height * .9),
+            child: Container(
+              decoration: BoxDecoration(color: Theme.of(sheet).colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+              child: Column(children: [
+                Padding(padding: const EdgeInsets.fromLTRB(20, 8, 12, 12), child: Row(children: [
+                  Expanded(child: Text(formTitle, style: Theme.of(sheet).textTheme.titleLarge)),
+                  IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
                 ])),
-                const Divider(height:1),
-                Expanded(child:Form(key:key,child:ListView(padding:const EdgeInsets.all(20),children:fields))),
-                const Divider(height:1),
-                Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:SizedBox(width:double.infinity,
-                  child:FilledButton.icon(onPressed:(){
-                    if(!key.currentState!.validate())return;
-                    if(tab==1&&holderId==null){_showMessage('Add a rights holder first.');return;}
-                    Navigator.pop(sheet,true);
-                  },icon:const Icon(Icons.save_outlined),label:const Text('Save record')))),
+                const Divider(height: 1),
+                Expanded(child: StudioRightsEntryForms(
+                  kind: kind, holders: _holders, initialValues: initialValues,
+                  isEditing: editRecord != null,
+                  onSave: (values) async {
+                    await _saveRightsEntryForm(kind, values,
+                      editRecord: editRecord, parentClaimId: parentClaimId);
+                    if (sheet.mounted) Navigator.pop(sheet);
+                  },
+                )),
               ]),
             ),
           ),
         );
-      }),
+      },
     );
-    void disposeFormControllers() {
-      for(final controller in [name,contact,notes,assetType,assetId,share,territory,startDate,endDate,licensor,licensee,usage,claimant,respondent,title,description]){controller.dispose();}
-    }
-    if(values!=true){disposeFormControllers();return;}
-    try {
-      if(tab==0) {
-        if (editRecord == null) {
-          await _service.createHolder(name:name.text.trim(),type:holderType,contact:contact.text.trim().isEmpty?null:contact.text.trim(),notes:notes.text.trim().isEmpty?null:notes.text.trim());
-        } else {
-          await _service.updateHolder(id:editRecord['id'].toString(),name:name.text,type:holderType,contact:contact.text,notes:notes.text);
-        }
-      } else if(tab==1) {
-        if(holderId==null)throw ArgumentError('Select a rights holder.');
-        final percent=double.tryParse(share.text.trim());
-        if(percent==null)throw ArgumentError('Enter a valid ownership percentage.');
-        if (editRecord == null) {
-          await _service.createOwnership(holderId:holderId!,assetType:assetType.text,assetId:assetId.text,share:percent,territory:territory.text,
-            startDate:startDate.text.trim().isEmpty?null:startDate.text.trim(),endDate:endDate.text.trim().isEmpty?null:endDate.text.trim(),notes:notes.text.trim().isEmpty?null:notes.text.trim());
-        } else {
-          await _service.updateOwnership(id:editRecord['id'].toString(),holderId:holderId!,assetType:assetType.text,assetId:assetId.text,share:percent,territory:territory.text,
-            startDate:startDate.text.trim().isEmpty?null:startDate.text.trim(),endDate:endDate.text.trim().isEmpty?null:endDate.text.trim(),notes:notes.text.trim().isEmpty?null:notes.text.trim());
-        }
-      } else if(tab==2) {
-        if (editRecord == null) {
-          await _service.createLicense(assetType:assetType.text,assetId:assetId.text,licensor:licensor.text,licensee:licensee.text,usage:usage.text,territory:territory.text,
-            startDate:startDate.text.trim().isEmpty?null:startDate.text.trim(),endDate:endDate.text.trim().isEmpty?null:endDate.text.trim(),exclusive:exclusive,notes:notes.text.trim().isEmpty?null:notes.text.trim());
-        } else {
-          await _service.updateLicense(id:editRecord['id'].toString(),assetType:assetType.text,assetId:assetId.text,licensor:licensor.text,licensee:licensee.text,usage:usage.text,territory:territory.text,
-            startDate:startDate.text.trim().isEmpty?null:startDate.text.trim(),endDate:endDate.text.trim().isEmpty?null:endDate.text.trim(),exclusive:exclusive,notes:notes.text.trim(),status:licenseStatus);
-        }
-      } else {
-        await _service.createClaim(claimType:claimType,assetType:assetType.text,assetId:assetId.text,
-          claimantName:claimant.text,respondentName:respondent.text.trim().isEmpty?null:respondent.text.trim(),
-          title:title.text,description:description.text,priority:priority,parentClaimId:parentClaimId);
-      }
-      await _loadRecords();
-      _showMessage(tab==3?(parentClaimId==null?'Claim saved as draft.':'Counterclaim saved as draft.'):(editRecord == null ? 'Record added successfully.' : 'Record updated successfully.'));
-    } catch(error) { _showMessage('Save failed: $error'); }
-    finally { disposeFormControllers(); }
   }
 
   Future<void> _manageRightsRecord(int tab, Map<String,Object?> record, String action) async {
@@ -507,48 +364,74 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
         itemBuilder:(_)=>const [PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Delete'))]),
     )));
   }
-  Future<void> _saveRightsEntryForm(String kind, Map<String, Object?> data) async {
+  Future<void> _saveRightsEntryForm(
+    String kind, Map<String, Object?> data, {
+    Map<String, Object?>? editRecord, String? parentClaimId,
+  }) async {
     final notesText = (data['notes'] as String? ?? '').trim();
     final notes = notesText.isEmpty ? null : notesText;
     final start = (data['startDate'] as String? ?? '').trim();
     final end = (data['endDate'] as String? ?? '').trim();
     if (kind == 'Holder') {
-      await _service.createHolder(
-        name: data['name'] as String, type: data['holderType'] as String,
-        contact: (data['contact'] as String).trim().isEmpty ? null : data['contact'] as String,
-        notes: notes,
-      );
+      final name = data['name'] as String;
+      final type = data['holderType'] as String;
+      final contactText = (data['contact'] as String? ?? '').trim();
+      final contact = contactText.isEmpty ? null : contactText;
+      if (editRecord == null) {
+        await _service.createHolder(name: name, type: type, contact: contact, notes: notes);
+      } else {
+        await _service.updateHolder(id: editRecord['id'].toString(),
+          name: name, type: type, contact: contact, notes: notes);
+      }
     } else if (kind == 'Ownership') {
       final holderId = data['holderId'] as String?;
       if (holderId == null) throw ArgumentError('Select a rights holder.');
       final share = double.tryParse(data['share'] as String);
       if (share == null) throw ArgumentError('Enter a valid ownership percentage.');
-      await _service.createOwnership(
-        holderId: holderId, assetType: data['assetType'] as String,
-        assetId: data['assetId'] as String, share: share,
-        territory: data['territory'] as String,
-        startDate: start.isEmpty ? null : start, endDate: end.isEmpty ? null : end,
-        notes: notes,
-      );
+      final assetType = data['assetType'] as String;
+      final assetId = data['assetId'] as String;
+      final territory = data['territory'] as String;
+      if (editRecord == null) {
+        await _service.createOwnership(holderId: holderId, assetType: assetType,
+          assetId: assetId, share: share, territory: territory,
+          startDate: start.isEmpty ? null : start, endDate: end.isEmpty ? null : end, notes: notes);
+      } else {
+        await _service.updateOwnership(id: editRecord['id'].toString(), holderId: holderId,
+          assetType: assetType, assetId: assetId, share: share, territory: territory,
+          startDate: start.isEmpty ? null : start, endDate: end.isEmpty ? null : end, notes: notes);
+      }
     } else if (kind == 'License') {
-      await _service.createLicense(
-        assetType: data['assetType'] as String, assetId: data['assetId'] as String,
-        licensor: data['licensor'] as String, licensee: data['licensee'] as String,
-        usage: data['usage'] as String, territory: data['territory'] as String,
-        startDate: start.isEmpty ? null : start, endDate: end.isEmpty ? null : end,
-        exclusive: data['exclusive'] as bool, notes: notes, status: data['licenseStatus'] as String,
-      );
+      final assetType = data['assetType'] as String;
+      final assetId = data['assetId'] as String;
+      final licensor = data['licensor'] as String;
+      final licensee = data['licensee'] as String;
+      final usage = data['usage'] as String;
+      final territory = data['territory'] as String;
+      final exclusive = data['exclusive'] as bool;
+      final status = data['licenseStatus'] as String;
+      if (editRecord == null) {
+        await _service.createLicense(assetType: assetType, assetId: assetId,
+          licensor: licensor, licensee: licensee, usage: usage, territory: territory,
+          startDate: start.isEmpty ? null : start, endDate: end.isEmpty ? null : end,
+          exclusive: exclusive, notes: notes, status: status);
+      } else {
+        await _service.updateLicense(id: editRecord['id'].toString(), assetType: assetType,
+          assetId: assetId, licensor: licensor, licensee: licensee, usage: usage,
+          territory: territory, startDate: start.isEmpty ? null : start,
+          endDate: end.isEmpty ? null : end, exclusive: exclusive, notes: notes, status: status);
+      }
     } else {
-      await _service.createClaim(
-        claimType: data['claimType'] as String, assetType: data['assetType'] as String,
-        assetId: data['assetId'] as String, claimantName: data['claimant'] as String,
+      await _service.createClaim(claimType: data['claimType'] as String,
+        assetType: data['assetType'] as String, assetId: data['assetId'] as String,
+        claimantName: data['claimant'] as String,
         respondentName: (data['respondent'] as String).trim().isEmpty ? null : data['respondent'] as String,
         title: data['title'] as String, description: data['description'] as String,
-        priority: data['priority'] as String,
-      );
+        priority: data['priority'] as String, parentClaimId: parentClaimId);
     }
     await _loadRecords();
-    _showMessage('$kind record added successfully.');
+    _showMessage(kind == 'Claim'
+        ? (parentClaimId == null ? 'Claim saved as draft.' : 'Counterclaim saved as draft.')
+        : editRecord == null ? '$kind record added successfully.' : '$kind record updated successfully.');
   }
 
   Future<void> _openPlusSheet() async {

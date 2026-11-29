@@ -72,7 +72,7 @@ class StudioDatabaseSchema {
     await db.execute('''
       CREATE TABLE studio_artists (
         id TEXT PRIMARY KEY,
-        display_name TEXT NOT NULL,
+        display_name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         legal_name TEXT,
         notes TEXT,
         created_at TEXT NOT NULL,
@@ -83,7 +83,29 @@ class StudioDatabaseSchema {
     await db.execute('''
       CREATE TABLE studio_labels (
         id TEXT PRIMARY KEY,
-        name TEXT NOT NULL,
+        name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE studio_companies (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE studio_distributors (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        website TEXT,
+        contact TEXT,
         notes TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
@@ -93,22 +115,31 @@ class StudioDatabaseSchema {
     await db.execute('''
       CREATE TABLE studio_releases (
         id TEXT PRIMARY KEY,
+        release_number INTEGER NOT NULL UNIQUE CHECK (release_number > 0),
         title TEXT NOT NULL,
         release_type TEXT NOT NULL,
         release_date TEXT,
         label_id TEXT,
+        company_id TEXT,
+        distributor_id TEXT,
+        upc TEXT UNIQUE,
+        upc_source TEXT,
         notes TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
-        FOREIGN KEY (label_id) REFERENCES studio_labels(id)
-          ON DELETE SET NULL
+        FOREIGN KEY (label_id) REFERENCES studio_labels(id) ON DELETE SET NULL,
+        FOREIGN KEY (company_id) REFERENCES studio_companies(id) ON DELETE SET NULL,
+        FOREIGN KEY (distributor_id) REFERENCES studio_distributors(id) ON DELETE SET NULL
       )
     ''');
 
     await db.execute('''
       CREATE TABLE studio_tracks (
         id TEXT PRIMARY KEY,
+        track_number INTEGER NOT NULL UNIQUE CHECK (track_number > 0),
         title TEXT NOT NULL,
+        isrc TEXT UNIQUE,
+        isrc_source TEXT,
         duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
         media_file_id TEXT,
         notes TEXT,
@@ -232,6 +263,14 @@ class StudioDatabaseSchema {
     await db.execute(
       'CREATE INDEX idx_studio_releases_title '
       'ON studio_releases(title COLLATE NOCASE)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_studio_releases_number '
+      'ON studio_releases(release_number)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_studio_tracks_number '
+      'ON studio_tracks(track_number)',
     );
     await db.execute(
       'CREATE INDEX idx_studio_tracks_title '

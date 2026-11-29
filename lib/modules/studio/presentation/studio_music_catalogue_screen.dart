@@ -1,4 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../application/services/studio_catalogue_rights_service.dart';
 
@@ -141,6 +146,9 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     final notes = TextEditingController(text: existing?['notes']?.toString() ?? '');
     final key = GlobalKey<FormState>();
     var type = existing?['release_type']?.toString() ?? 'single';
+    String? artworkPath = existing?['artwork_path']?.toString();
+    String? pendingArtworkPath;
+    var removeArtwork = false;
     String? releaseId;
     String? labelId = existing?['label_id']?.toString();
     String? companyId = existing?['company_id']?.toString();
@@ -162,6 +170,12 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
             decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
             validator: validate,
           ));
+        Future<void> pickArtwork() async {
+          try {
+            final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 92);
+            if (picked != null) refresh(() { pendingArtworkPath = picked.path; artworkPath = picked.path; removeArtwork = false; });
+          } catch (error) { _message('Artwork could not be selected: $error'); }
+        }
         Widget dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> onChanged) =>
           Padding(padding: const EdgeInsets.only(bottom: 14), child: DropdownButtonFormField<T>(
             initialValue: value, isExpanded: true,
@@ -188,6 +202,13 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                     field(legal, 'Legal name (optional)'), field(notes, 'Notes', lines: 3),
                   ],
                   if (kind == 'Release') ...[
+                    const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Release artwork', style: TextStyle(fontWeight: FontWeight.w600))),
+                    if (artworkPath != null && artworkPath!.isNotEmpty && !removeArtwork)
+                      ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(artworkPath!), height: 180, width: double.infinity, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Center(child: Text('Artwork preview unavailable'))))),
+                    if (artworkPath == null || artworkPath!.isEmpty || removeArtwork)
+                      Container(height: 140, alignment: Alignment.center, decoration: BoxDecoration(border: Border.all(color: Theme.of(context).dividerColor), borderRadius: BorderRadius.circular(12)), child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.image_outlined, size: 36), SizedBox(height: 8), Text('No artwork selected')])),
+                    Row(children: [Expanded(child: OutlinedButton.icon(onPressed: pickArtwork, icon: const Icon(Icons.photo_library_outlined), label: Text(artworkPath != null && artworkPath!.isNotEmpty && !removeArtwork ? 'Change artwork' : 'Choose artwork'))), if (artworkPath != null && artworkPath!.isNotEmpty && !removeArtwork) IconButton(tooltip: 'Remove artwork', onPressed: () => refresh(() { removeArtwork = true; }), icon: const Icon(Icons.delete_outline))]),
+                    const SizedBox(height: 8),
                     dropdown<String>('Release type', type, const [
                       DropdownMenuItem(value:'single',child:Text('Single')),
                       DropdownMenuItem(value:'ep',child:Text('EP')),
@@ -255,7 +276,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       Navigator.pop(sheet, <String,Object?>{
                         'title':title.text.trim(),'legal':legal.text.trim(),'type':type,'date':date.text.trim(),
                         'upc':upc.text.trim(),'isrc':isrc.text.trim(),'releaseId':releaseId,'labelId':labelId,
-                        'companyId':companyId,'distributorId':distributorId,'website':website.text.trim(),
+                        'companyId':companyId,'distributorId':distributorId,'artworkPath':pendingArtworkPath,'removeArtwork':removeArtwork,'website':website.text.trim(),
                         'contact':contact.text.trim(),'notes':notes.text.trim(),
                         'credits': selectedCredits.map((role,ids)=>MapEntry(role,ids.toList())),
                       });
@@ -277,18 +298,29 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       final note = noteText.isEmpty ? null : noteText;
       final credits = data['credits'] as Map<String,List<String>>? ?? <String,List<String>>{};
       if (kind == 'Release') {
+        String? savedArtworkPath = artworkPath;
+        final selectedArtwork = data['artworkPath'] as String?;
+        if (selectedArtwork != null) {
+          final directory = await getApplicationDocumentsDirectory();
+          final artworkDirectory = Directory(p.join(directory.path, 'studio', 'release_artwork'));
+          await artworkDirectory.create(recursive: true);
+          final extension = p.extension(selectedArtwork).toLowerCase();
+          final target = p.join(artworkDirectory.path, 'release_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}');
+          savedArtworkPath = (await File(selectedArtwork).copy(target)).path;
+        }
+        if (data['removeArtwork'] == true) savedArtworkPath = null;
         if (editing) {
           await _service.updateRelease(id:existing['id'].toString(),title:name,releaseType:data['type'] as String,
             releaseDate:(data['date'] as String).isEmpty ? null : data['date'] as String,
             upc:(data['upc'] as String).isEmpty ? null : data['upc'] as String,
             labelId:data['labelId'] as String?,companyId:data['companyId'] as String?,
-            distributorId:data['distributorId'] as String?,notes:note);
+            distributorId:data['distributorId'] as String?,notes:note,artworkPath:savedArtworkPath,clearArtwork:data['removeArtwork'] == true);
         } else {
           await _service.createRelease(title:name,releaseType:data['type'] as String,
             releaseDate:(data['date'] as String).isEmpty ? null : data['date'] as String,
             upc:(data['upc'] as String).isEmpty ? null : data['upc'] as String,
             labelId:data['labelId'] as String?,companyId:data['companyId'] as String?,
-            distributorId:data['distributorId'] as String?,notes:note,credits:credits);
+            distributorId:data['distributorId'] as String?,notes:note,credits:credits,artworkPath:savedArtworkPath);
         }
       } else if (kind == 'Track') {
         if (editing) {
@@ -495,6 +527,9 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
+              if ((release['artwork_path']?.toString() ?? '').isNotEmpty)
+                ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.file(File(release['artwork_path'].toString()), height: 220, width: double.infinity, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+              const SizedBox(height: 10),
               Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
               Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => _editRelease(release), icon: const Icon(Icons.edit_outlined), label: const Text('Edit release'))),
               const SizedBox(height: 6),

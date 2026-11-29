@@ -270,25 +270,42 @@ class StudioCatalogueRightsService {
   }
 
   Future<void> updateRelease({
-    required String id,
-    required String title,
-    required String releaseType,
-    String? releaseDate,
-    String? upc,
-    String? labelId,
-    String? companyId,
-    String? distributorId,
-    String? notes,
+    required String id, required String title, required String releaseType,
+    String? releaseDate, String? upc, String? labelId, String? companyId,
+    String? distributorId, String? notes,
   }) async {
     final name = title.trim();
     final type = releaseType.trim().toLowerCase();
-    const types = {'single', 'ep', 'album', 'compilation', 'other'};
+    const types = {'single','ep','album','compilation','other'};
     final code = upc?.trim();
-    if (id.trim().isEmpty || name.isEmpty || !types.contains(type)) {
-      throw ArgumentError('Release ID, title and valid release type are required.');
-    }
-    if (code != null && code.isNotEmpty &&
-        !RegExp(r'^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})
+    if (id.trim().isEmpty || name.isEmpty || !types.contains(type)) throw ArgumentError('Release ID, title and valid release type are required.');
+    if (code != null && code.isNotEmpty && !RegExp(r'^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})$').hasMatch(code)) throw ArgumentError('UPC/EAN must contain 8, 12, 13 or 14 digits.');
+    if (releaseDate != null && releaseDate.trim().isNotEmpty && DateTime.tryParse(releaseDate.trim()) == null) throw ArgumentError('Release date must use YYYY-MM-DD format.');
+    await (await _db).update('studio_releases', {
+      'title':name,'release_type':type,'release_date':releaseDate?.trim(),
+      'upc':code == null || code.isEmpty ? null : code,
+      'upc_source':code == null || code.isEmpty ? null : 'existing',
+      'label_id':labelId,'company_id':companyId,'distributor_id':distributorId,
+      'notes':notes?.trim(),'updated_at':_now(),
+    },where:'id = ?',whereArgs:[id]);
+  }
+
+  Future<void> updateTrack({
+    required String id, required String title, String? isrc,
+    int? durationMs, String? notes,
+  }) async {
+    final name = title.trim();
+    final code = isrc?.trim().toUpperCase();
+    if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Track ID and title are required.');
+    if (durationMs != null && durationMs < 0) throw ArgumentError('Duration cannot be negative.');
+    if (code != null && code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) throw ArgumentError('ISRC must use the standard 12-character format.');
+    await (await _db).update('studio_tracks', {
+      'title':name,'isrc':code == null || code.isEmpty ? null : code,
+      'duration_ms':durationMs,'notes':notes?.trim(),'updated_at':_now(),
+    },where:'id = ?',whereArgs:[id]);
+  }
+
+  Future<List<Map<String,Object?>>> releaseCatalogue() async =>
       (await _db).rawQuery('''
         SELECT r.*, l.name AS label_name, c.name AS company_name,
           d.name AS distributor_name,
@@ -303,31 +320,25 @@ class StudioCatalogueRightsService {
   Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
       (await _db).rawQuery('''
         SELECT t.*, rt.disc_number, rt.track_number AS release_track_number
-        FROM studio_release_tracks rt
-        JOIN studio_tracks t ON t.id = rt.track_id
-        WHERE rt.release_id = ?
-        ORDER BY rt.disc_number, rt.track_number
-      ''', [releaseId]);
+        FROM studio_release_tracks rt JOIN studio_tracks t ON t.id = rt.track_id
+        WHERE rt.release_id = ? ORDER BY rt.disc_number, rt.track_number
+      ''',[releaseId]);
 
   Future<List<Map<String,Object?>>> creditsForRelease(String releaseId) async =>
       (await _db).rawQuery('''
         SELECT a.display_name, ra.credit_role, ra.position
-        FROM studio_release_artists ra
-        JOIN studio_artists a ON a.id = ra.artist_id
-        WHERE ra.release_id = ?
-        ORDER BY ra.credit_role, ra.position
-      ''', [releaseId]);
+        FROM studio_release_artists ra JOIN studio_artists a ON a.id = ra.artist_id
+        WHERE ra.release_id = ? ORDER BY ra.credit_role, ra.position
+      ''',[releaseId]);
 
   Future<List<Map<String,Object?>>> creditsForTrack(String trackId) async =>
       (await _db).rawQuery('''
         SELECT a.display_name, ta.credit_role, ta.position
-        FROM studio_track_artists ta
-        JOIN studio_artists a ON a.id = ta.artist_id
-        WHERE ta.track_id = ?
-        ORDER BY ta.credit_role, ta.position
-      ''', [trackId]);
+        FROM studio_track_artists ta JOIN studio_artists a ON a.id = ta.artist_id
+        WHERE ta.track_id = ? ORDER BY ta.credit_role, ta.position
+      ''',[trackId]);
 
-  Future<List<Map<String,Object?>>> holders() async => (await _db).query('studio_rights_holders',orderBy:'name COLLATE NOCASE');
+  >>> holders() async => (await _db).query('studio_rights_holders',orderBy:'name COLLATE NOCASE');
   Future<void> addHolder({required String name,required String type,String? contact,String? notes}) async {
     final now=_now(); await (await _db).insert('studio_rights_holders',{'id':_id('holder'),'name':name.trim(),'holder_type':type,'contact':contact,'notes':notes,'created_at':now,'updated_at':now});
   }

@@ -1047,9 +1047,34 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     return RefreshIndicator(
       onRefresh: _loadRecords,
       child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(12, 12, 12, 24), children: [
-        Text('Catalogue Overview', style: Theme.of(context).textTheme.titleLarge),
+        Row(children: [
+          Expanded(child: Text('Catalogue Overview', style: Theme.of(context).textTheme.titleLarge)),
+          IconButton(
+            tooltip: _searchOpen ? 'Close global search' : 'Search entire catalogue',
+            onPressed: _toggleSearch,
+            icon: Icon(_searchOpen ? Icons.close : Icons.search),
+          ),
+        ]),
         const SizedBox(height: 4),
         Text('A snapshot of your complete music catalogue.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        if (_searchOpen) ...[
+          const SizedBox(height: 12),
+          TextField(
+            controller: _searchController,
+            autofocus: true,
+            decoration: InputDecoration(
+              hintText: 'Search artists, labels, partners, releases, tracks, UPC or ISRC',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _searchQuery.isEmpty ? null : IconButton(
+                tooltip: 'Clear search',
+                onPressed: () { _searchController.clear(); setState(() => _searchQuery = ''); },
+                icon: const Icon(Icons.clear),
+              ),
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (value) => setState(() => _searchQuery = value),
+          ),
+        ],
         if (_searchOpen && _searchQuery.trim().isNotEmpty) ...[
           const SizedBox(height: 12),
           Text('Search results', style: Theme.of(context).textTheme.titleMedium),
@@ -1158,11 +1183,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     final canAdd = !_loading && _error == null;
     return Scaffold(
       appBar: AppBar(
-        title: _searchOpen ? TextField(
-          controller: _searchController, autofocus: true,
-          decoration: const InputDecoration(hintText: 'Search Catalogue', border: InputBorder.none),
-          onChanged: (value) => setState(() => _searchQuery = value),
-        ) : const Text('Catalogue'),
+        title: const Text('Catalogue'),
         actions: [
           IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
           IconButton(tooltip: _selectionMode ? 'Exit selection' : 'Select records',

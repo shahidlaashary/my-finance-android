@@ -29,6 +29,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   bool _searchOpen = false;
   String _searchQuery = '';
   String _searchFilter = 'All';
+  final Map<String, String> _tabSearchQueries = {};
+  final Map<String, String> _tabFilterModes = {};
   final _searchController = TextEditingController();
   String? _error;
   List<Map<String, Object?>> _releases = [];
@@ -51,7 +53,20 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     _loadRecords();
   }
 
-  void _onTabChanged() { if (mounted) setState(() {}); }
+  static const _catalogueTabNames = [
+    'Overview', 'Artists', 'Labels', 'Partners', 'Releases', 'Royalties', 'Tracks',
+  ];
+
+  String get _activeTabName => _catalogueTabNames[_tabs.index];
+
+  void _onTabChanged() {
+    if (!mounted) return;
+    final tab = _activeTabName;
+    _searchController.text = tab == 'Overview'
+        ? _searchQuery
+        : (_tabSearchQueries[tab] ?? '');
+    setState(() {});
+  }
 
   @override
   void dispose() {
@@ -475,20 +490,21 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   }
 
 
-  String _filterMode = 'All';
+  String _filterModeFor(String tab) => _tabFilterModes[tab] ?? 'All';
 
   List<Map<String, Object?>> _visibleRows(List<Map<String, Object?>> rows, String tab) {
-    final query = _searchQuery.trim().toLowerCase();
+    final query = (_tabSearchQueries[tab] ?? '').trim().toLowerCase();
+    final filterMode = _filterModeFor(tab);
     return rows.where((row) {
-      if (_filterMode != 'All') {
-        if (tab == 'Partners' && _filterMode == 'Companies' &&
+      if (filterMode != 'All') {
+        if (tab == 'Partners' && filterMode == 'Companies' &&
             _distributors.any((d) => d['id'] == row['id'])) return false;
-        if (tab == 'Partners' && _filterMode == 'Distributors' &&
+        if (tab == 'Partners' && filterMode == 'Distributors' &&
             !_distributors.any((d) => d['id'] == row['id'])) return false;
         if (tab == 'Releases' &&
-            row['release_type']?.toString().toLowerCase() != _filterMode.toLowerCase()) return false;
+            row['release_type']?.toString().toLowerCase() != filterMode.toLowerCase()) return false;
         if (tab == 'Royalties' &&
-            row['status']?.toString().toLowerCase() != _filterMode.toLowerCase()) return false;
+            row['status']?.toString().toLowerCase() != filterMode.toLowerCase()) return false;
       }
       if (query.isEmpty) return true;
       final fields = switch (tab) {
@@ -516,9 +532,18 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     setState(() {
       _searchOpen = opening;
       if (!opening) {
-        _searchQuery = '';
+        if (_activeTabName == 'Overview') {
+          _searchQuery = '';
+          _searchFilter = 'All';
+        } else {
+          _tabSearchQueries.remove(_activeTabName);
+          _tabFilterModes.remove(_activeTabName);
+        }
         _searchController.clear();
-        _filterMode = 'All';
+      } else {
+        _searchController.text = _activeTabName == 'Overview'
+            ? _searchQuery
+            : (_tabSearchQueries[_activeTabName] ?? '');
       }
     });
   }
@@ -586,6 +611,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
 
   Widget _tabSearchControls(String tab) {
     final options = _tabFilterOptions(tab);
+    final query = _tabSearchQueries[tab] ?? '';
+    final filterMode = _filterModeFor(tab);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
       child: Column(
@@ -597,17 +624,17 @@ class _CatalogueScreenState extends State<CatalogueScreen>
             decoration: InputDecoration(
               hintText: 'Search $tab',
               prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchQuery.isEmpty ? null : IconButton(
+              suffixIcon: query.isEmpty ? null : IconButton(
                 tooltip: 'Clear search',
                 onPressed: () {
                   _searchController.clear();
-                  setState(() => _searchQuery = '');
+                  setState(() => _tabSearchQueries.remove(tab));
                 },
                 icon: const Icon(Icons.clear),
               ),
               border: const OutlineInputBorder(),
             ),
-            onChanged: (value) => setState(() => _searchQuery = value),
+            onChanged: (value) => setState(() => _tabSearchQueries[tab] = value),
           ),
           if (options.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -618,9 +645,9 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
                     label: Text(option),
-                    selected: _filterMode == option,
+                    selected: filterMode == option,
                     visualDensity: VisualDensity.compact,
-                    onSelected: (_) => setState(() => _filterMode = option),
+                    onSelected: (_) => setState(() => _tabFilterModes[tab] = option),
                   ),
                 )).toList(),
               ),
@@ -643,7 +670,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   }) {
     final controls = _searchOpen ? _tabSearchControls(tabName) : null;
     if (rows.isEmpty) {
-      final empty = (_searchQuery.trim().isNotEmpty || _filterMode != 'All')
+      final empty = ((_tabSearchQueries[tabName] ?? '').trim().isNotEmpty || _filterModeFor(tabName) != 'All')
           ? _noSearchMatches()
           : _empty(emptyTitle, emptyText, icon, addLabel: addLabel, onAdd: onAdd);
       if (controls == null) return empty;

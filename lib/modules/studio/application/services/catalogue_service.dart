@@ -391,17 +391,55 @@ class CatalogueService {
 
   Future<List<Map<String,Object?>>> creditsForRelease(String releaseId) async =>
       (await _db).rawQuery('''
-        SELECT a.display_name, ra.credit_role, ra.position
+        SELECT a.id AS artist_id, a.display_name, ra.credit_role, ra.position
         FROM studio_release_artists ra JOIN studio_artists a ON a.id = ra.artist_id
         WHERE ra.release_id = ? ORDER BY ra.credit_role, ra.position
       ''',[releaseId]);
 
   Future<List<Map<String,Object?>>> creditsForTrack(String trackId) async =>
       (await _db).rawQuery('''
-        SELECT a.display_name, ta.credit_role, ta.position
+        SELECT a.id AS artist_id, a.display_name, ta.credit_role, ta.position
         FROM studio_track_artists ta JOIN studio_artists a ON a.id = ta.artist_id
         WHERE ta.track_id = ? ORDER BY ta.credit_role, ta.position
       ''',[trackId]);
+
+  Future<void> replaceReleaseCredits(String releaseId, Map<String, List<String>> credits) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.delete('studio_release_artists', where: 'release_id = ?', whereArgs: [releaseId]);
+      for (final entry in credits.entries) {
+        final role = entry.key.trim().toLowerCase();
+        if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
+        var position = 0;
+        for (final artistId in entry.value.toSet()) {
+          await txn.insert('studio_release_artists', {
+            'release_id': releaseId, 'artist_id': artistId,
+            'credit_role': role, 'position': position++,
+          });
+        }
+      }
+      await txn.update('studio_releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
+    });
+  }
+
+  Future<void> replaceTrackCredits(String trackId, Map<String, List<String>> credits) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.delete('studio_track_artists', where: 'track_id = ?', whereArgs: [trackId]);
+      for (final entry in credits.entries) {
+        final role = entry.key.trim().toLowerCase();
+        if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
+        var position = 0;
+        for (final artistId in entry.value.toSet()) {
+          await txn.insert('studio_track_artists', {
+            'track_id': trackId, 'artist_id': artistId,
+            'credit_role': role, 'position': position++,
+          });
+        }
+      }
+      await txn.update('studio_tracks', {'updated_at': _now()}, where: 'id = ?', whereArgs: [trackId]);
+    });
+  }
 
   Future<List<Map<String,Object?>>> royalties() async =>
       (await _db).query('studio_royalty_records', orderBy: 'period_end DESC, created_at DESC');

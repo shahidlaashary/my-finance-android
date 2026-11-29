@@ -163,6 +163,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       'labelId': existing?['label_id'], 'companyId': existing?['company_id'],
       'distributorId': existing?['distributor_id'], 'artworkPath': existing?['artwork_path'],
       'releaseId': existing?['release_id'], 'isrc': existing?['isrc'],
+      'credits': <String, List<String>>{},
       'assetType': existing?['asset_type'], 'assetId': existing?['asset_id'],
       'payee': existing?['payee_name'], 'periodStart': existing?['period_start'],
       'periodEnd': existing?['period_end'], 'gross': existing?['gross_amount']?.toString(),
@@ -170,6 +171,17 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       'currency': existing?['currency_code'], 'status': existing?['status'] ?? 'pending',
       'paidAt': existing?['paid_at'], 'reference': existing?['reference'],
     };
+    if (editing && (kind == 'Release' || kind == 'Track')) {
+      final creditRows = kind == 'Release'
+          ? await _service.creditsForRelease(existing['id'].toString())
+          : await _service.creditsForTrack(existing['id'].toString());
+      final grouped = <String, List<String>>{};
+      for (final row in creditRows) {
+        grouped.putIfAbsent(row['credit_role'].toString(), () => <String>[])
+          .add(row['artist_id'].toString());
+      }
+      initialValues['credits'] = grouped;
+    }
     await showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
       showDragHandle: true, backgroundColor: Colors.transparent,
@@ -893,6 +905,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           upc: upc.isEmpty ? null : upc, labelId: labelId, companyId: companyId,
           distributorId: distributorId, notes: notes, artworkPath: artworkPath,
           clearArtwork: data['clearArtwork'] == true);
+        await _service.replaceReleaseCredits(existing['id'].toString(),
+          data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
       } else {
         await _service.createRelease(title: name, releaseType: releaseType,
           releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
@@ -905,6 +919,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       if (editing) {
         await _service.updateTrack(id: existing['id'].toString(), title: name,
           isrc: isrc.isEmpty ? null : isrc, durationMs: existing['duration_ms'] as int?, notes: notes);
+        await _service.replaceTrackCredits(existing['id'].toString(),
+          data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
       } else {
         await _service.createTrack(title: name, releaseId: data['releaseId'] as String,
           isrc: isrc.isEmpty ? null : isrc, notes: notes,

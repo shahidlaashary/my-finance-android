@@ -97,6 +97,16 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _companyId = v['companyId']?.toString();
     _distributorId = v['distributorId']?.toString();
     _artworkPath = v['artworkPath']?.toString();
+    final initialCredits = v['credits'];
+    if (initialCredits is Map) {
+      for (final entry in initialCredits.entries) {
+        final role = entry.key.toString();
+        final values = entry.value;
+        if (_credits.containsKey(role) && values is Iterable) {
+          _credits[role]!.addAll(values.map((value) => value.toString()));
+        }
+      }
+    }
   }
 
   @override

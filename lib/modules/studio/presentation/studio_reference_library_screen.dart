@@ -50,12 +50,33 @@ class _StudioReferenceLibraryScreenState
       _error = null;
     });
     try {
-      final results = await Future.wait([
-        _catalogue.getAll(limit: 1000),
-        _mediaLibrary.browse(limit: 1000),
-      ]);
-      final fingerprints = results[0] as List<StudioFingerprint>;
-      final media = results[1] as List<StudioMediaFile>;
+      // Load the full reference/media catalogues in stable bounded pages.
+      // A single 1,000-row request silently hid older references in large
+      // libraries and made duplicate counts incomplete.
+      const pageSize = 500;
+      final fingerprints = <StudioFingerprint>[];
+      var fingerprintOffset = 0;
+      while (true) {
+        final page = await _catalogue.getAll(
+          limit: pageSize,
+          offset: fingerprintOffset,
+        );
+        fingerprints.addAll(page);
+        if (page.length < pageSize) break;
+        fingerprintOffset += page.length;
+      }
+
+      final media = <StudioMediaFile>[];
+      var mediaOffset = 0;
+      while (true) {
+        final page = await _mediaLibrary.browse(
+          limit: pageSize,
+          offset: mediaOffset,
+        );
+        media.addAll(page);
+        if (page.length < pageSize) break;
+        mediaOffset += page.length;
+      }
       if (!mounted) return;
       setState(() {
         _fingerprints = fingerprints;

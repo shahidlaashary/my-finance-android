@@ -129,7 +129,7 @@ class CatalogueService {
     }, where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<void> createRelease({
+  Future<String> createRelease({
     required String title,
     required String releaseType,
     String? releaseDate,
@@ -159,9 +159,9 @@ class CatalogueService {
     }
 
     final db = await _db;
+    final id = _id('release');
     await db.transaction((txn) async {
       final now = _now();
-      final id = _id('release');
       final number = await _nextCatalogNumber(txn, 'release');
       await txn.insert('studio_releases', {
         'id': id,
@@ -193,6 +193,7 @@ class CatalogueService {
         }
       }
     });
+    return id;
   }
 
   Future<void> createTrack({

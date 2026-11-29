@@ -295,7 +295,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
             _emptyCard(
               icon: Icons.library_music_outlined,
               title: _files.isEmpty ? 'Your audio library is empty' : 'No supported audio files yet',
-              message: 'Audio Match currently supports MP3, OGG, WAV, M4A, AAC and FLAC files up to 200 MB. M4A, AAC and FLAC use Android's native media decoder. Other formats and larger files stay in your library but cannot be fingerprinted yet.',
+              message: "Audio Match currently supports MP3, OGG, WAV, M4A, AAC and FLAC files up to 200 MB. M4A, AAC and FLAC use Android native media decoding. Other formats and larger files stay in your library but cannot be fingerprinted yet.",
             ),
           ..._files.map(_audioFileTile),
           if (_processing || _scanProgress != null)

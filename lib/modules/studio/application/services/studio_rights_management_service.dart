@@ -388,6 +388,60 @@ class StudioRightsManagementService {
     return id;
   }
 
+  Future<void> updateClaim({
+    required String claimId,
+    required String claimType,
+    required String assetType,
+    required String assetId,
+    required String claimantName,
+    String? respondentName,
+    required String title,
+    required String description,
+    String priority = 'normal',
+  }) async {
+    const types = {'ownership','copyright','license','content_match','other'};
+    const priorities = {'low','normal','high','urgent'};
+    final type = claimType.trim().toLowerCase();
+    final level = priority.trim().toLowerCase();
+    if (!types.contains(type)) throw ArgumentError('Invalid claim type.');
+    if (!priorities.contains(level)) throw ArgumentError('Invalid priority.');
+    if ([assetType, assetId, claimantName, title, description].any((v) => v.trim().isEmpty)) {
+      throw ArgumentError('Complete all required claim fields.');
+    }
+    final db = await _db;
+    final changed = await db.update('studio_rights_claims', {
+      'claim_type': type, 'asset_type': assetType.trim(), 'asset_id': assetId.trim(),
+      'claimant_name': claimantName.trim(),
+      'respondent_name': respondentName?.trim().isEmpty == true ? null : respondentName?.trim(),
+      'title': title.trim(), 'description': description.trim(), 'priority': level,
+      'updated_at': _now(),
+    }, where: "id = ? AND status = 'draft'", whereArgs: [claimId]);
+    if (changed == 0) {
+      final existing = await db.query('studio_rights_claims', columns: ['status'],
+        where: 'id = ?', whereArgs: [claimId], limit: 1);
+      if (existing.isEmpty) throw ArgumentError('Claim was not found.');
+      throw StateError('Only draft claims can be edited. Submitted or closed claims retain their audit history.');
+    }
+  }
+
+  Future<List<String>> deleteClaim(String claimId) async {
+    final db = await _db;
+    return db.transaction((txn) async {
+      final rows = await txn.query('studio_rights_claims', columns: ['status'],
+        where: 'id = ?', whereArgs: [claimId], limit: 1);
+      if (rows.isEmpty) throw ArgumentError('Claim was not found.');
+      if (rows.first['status'] != 'draft') {
+        throw StateError('Only draft claims can be deleted. Submitted or closed claims retain their audit history.');
+      }
+      final evidence = await txn.query('studio_claim_evidence', columns: ['file_path'],
+        where: 'claim_id = ?', whereArgs: [claimId]);
+      final paths = evidence.map((row) => row['file_path']).whereType<String>()
+          .where((path) => path.isNotEmpty).toList();
+      await txn.delete('studio_rights_claims', where: 'id = ?', whereArgs: [claimId]);
+      return paths;
+    });
+  }
+
   Future<void> createClaimEvidence({
     required String claimId,
     required String evidenceType,

@@ -120,7 +120,7 @@ class _StudioManagementScreenState extends State<StudioManagementScreen>
           builder: (context) => AlertDialog(
             title: const Text('Cancel processing job?'),
             content: const Text(
-              'The job will be marked as cancelled in Studio. This does not interrupt a native operation that is already executing.',
+              'Processing stops at the next safe checkpoint. A native decode already in progress may finish first; no new fingerprint should be committed after cancellation.',
             ),
             actions: [
               TextButton(
@@ -197,8 +197,7 @@ class _StudioManagementScreenState extends State<StudioManagementScreen>
             Icon(icon, color: colors.primary, size: 21),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
-            ),
+              child: Text(label, style: Theme.of(context).textTheme.bodyMedium),            ),
             Text(
               value,
               style: Theme.of(context)
@@ -253,6 +252,15 @@ class _StudioManagementScreenState extends State<StudioManagementScreen>
                   const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                   const SizedBox(width: 10),
                   Expanded(child: Text(_batchProgress!)),
+                  if (_batchRunning && !_cancelBatchRequested)
+                    TextButton.icon(
+                      onPressed: () => setState(() {
+                        _cancelBatchRequested = true;
+                        _batchProgress = 'Stopping after current item…';
+                      }),
+                      icon: const Icon(Icons.stop_circle_outlined),
+                      label: const Text('Stop'),
+                    ),
                 ]),
               ),
             ),
@@ -397,8 +405,7 @@ class _StudioManagementScreenState extends State<StudioManagementScreen>
             Text(title, style: TextStyle(
               color: colors.onErrorContainer,
               fontWeight: FontWeight.w700,
-            )),
-            const SizedBox(height: 5),
+            )),            const SizedBox(height: 5),
             Text(
               '${values.take(10).join(', ')}${values.length > 10 ? '…' : ''}',
               style: TextStyle(color: colors.onErrorContainer),
@@ -511,13 +518,16 @@ class _StudioManagementScreenState extends State<StudioManagementScreen>
                           Text('Attempt ${job['attempts'] ?? 0}',
                               style: Theme.of(context).textTheme.bodySmall),
                           const Spacer(),
-                          Text('${progress.toStringAsFixed(0)}%',
-                              style: Theme.of(context).textTheme.labelMedium),
+                          if (status != 'running')
+                            Text('${progress.toStringAsFixed(0)}%',
+                                style: Theme.of(context).textTheme.labelMedium),
                         ],
                       ),
                       if (status == 'running' || progress > 0) ...[
                         const SizedBox(height: 8),
-                        LinearProgressIndicator(value: progress / 100),
+                        status == 'running'
+                            ? const LinearProgressIndicator()
+                            : LinearProgressIndicator(value: progress / 100),
                       ],
                       if ((job['error_message'] as String?)?.isNotEmpty == true) ...[
                         const SizedBox(height: 8),

@@ -58,7 +58,7 @@ class _StudioRightsEntryFormsState extends State<StudioRightsEntryForms> {
       validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
     ));
 
-  Widget _select<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> change) =>
+  Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> change) =>
     Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
       decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
@@ -70,7 +70,7 @@ class _StudioRightsEntryFormsState extends State<StudioRightsEntryForms> {
       case 'Holder':
         return [
           _field(_name, 'Rights holder name'),
-          _select<String>('Holder type', _holderType, const [
+          _dropdown<String>('Holder type', _holderType, const [
             DropdownMenuItem(value: 'individual', child: Text('Individual')),
             DropdownMenuItem(value: 'business', child: Text('Business')),
           ], (v) => setState(() => _holderType = v ?? 'individual')),
@@ -80,7 +80,7 @@ class _StudioRightsEntryFormsState extends State<StudioRightsEntryForms> {
       case 'Ownership':
         return [
           if (widget.holders.isEmpty) const Text('Add a rights holder first.'),
-          _select<String>('Rights holder', _holderId, widget.holders.map((h) =>
+          _dropdown<String>('Rights holder', _holderId, widget.holders.map((h) =>
             DropdownMenuItem<String>(value: h['id'].toString(), child: Text(h['name'].toString()))).toList(),
             (v) => setState(() => _holderId = v)),
           _field(_assetType, 'Asset type (track / release / composition)'),
@@ -103,7 +103,7 @@ class _StudioRightsEntryFormsState extends State<StudioRightsEntryForms> {
           _field(_end, 'End date (YYYY-MM-DD)', required: false),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Exclusive license'),
             value: _exclusive, onChanged: (v) => setState(() => _exclusive = v)),
-          _select<String>('License status', _licenseStatus, const [
+          _dropdown<String>('License status', _licenseStatus, const [
             DropdownMenuItem(value: 'active', child: Text('Active')),
             DropdownMenuItem(value: 'expired', child: Text('Expired')),
             DropdownMenuItem(value: 'terminated', child: Text('Terminated')),
@@ -112,7 +112,7 @@ class _StudioRightsEntryFormsState extends State<StudioRightsEntryForms> {
         ];
       default:
         return [
-          _select<String>('Claim type', _claimType, const [
+          _dropdown<String>('Claim type', _claimType, const [
             DropdownMenuItem(value: 'ownership', child: Text('Ownership')),
             DropdownMenuItem(value: 'copyright', child: Text('Copyright')),
             DropdownMenuItem(value: 'license', child: Text('License')),
@@ -125,7 +125,7 @@ class _StudioRightsEntryFormsState extends State<StudioRightsEntryForms> {
           _field(_respondent, 'Respondent name', required: false),
           _field(_title, 'Claim title'),
           _field(_description, 'Claim description and basis', lines: 4),
-          _select<String>('Priority', _priority, const [
+          _dropdown<String>('Priority', _priority, const [
             DropdownMenuItem(value: 'low', child: Text('Low')),
             DropdownMenuItem(value: 'normal', child: Text('Normal')),
             DropdownMenuItem(value: 'high', child: Text('High')),

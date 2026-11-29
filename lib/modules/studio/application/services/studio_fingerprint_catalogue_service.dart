@@ -56,7 +56,12 @@ class StudioFingerprintCatalogueService {
       throw StateError('Source Studio media file not found: ${fingerprint.mediaFileId}');
     }
     final sourceType = source.mediaType;
-    if (sourceType != fingerprint.mediaType) {
+    // Audio Match may index the embedded audio track of a video source.
+    // The fingerprint artifact remains audio-typed while its source media is video.
+    final isEmbeddedVideoAudio =
+        sourceType == StudioMediaType.video &&
+        fingerprint.mediaType == StudioMediaType.audio;
+    if (sourceType != fingerprint.mediaType && !isEmbeddedVideoAudio) {
       throw ArgumentError('Fingerprint media type must match its source media.');
     }
 

@@ -20,6 +20,28 @@ class StudioVideoFingerprintEngine {
   final StudioStorageManager _storage;final StudioMediaLibraryService _media;final StudioFingerprintCatalogueService _catalogue;
   final int sampleIntervalMs,maxFrames;
   static const key='studio.video.frame-dhash',version='1.0.0';
+
+  /// Produces sample positions strictly inside the clip duration. In
+  /// particular, a frame is never requested at exactly durationMs, where
+  /// native thumbnail extractors commonly return null and segment end time
+  /// would otherwise equal its start time.
+  static List<int> sampleTimestamps({
+    required int durationMs,
+    int sampleIntervalMs = 2000,
+    int maxFrames = 300,
+  }) {
+    if (sampleIntervalMs <= 0 || maxFrames <= 0) {
+      throw ArgumentError('Sample interval and maximum frame count must be positive.');
+    }
+    if (durationMs <= 0) return const [0];
+    final interval = max(
+      sampleIntervalMs,
+      (durationMs / maxFrames).ceil(),
+    );
+    final count = min(maxFrames, (durationMs + interval - 1) ~/ interval);
+    return List<int>.generate(count, (index) => index * interval);
+  }
+
   Future<StudioFingerprint> generate(String mediaId) async {
     final source=await _media.getById(mediaId);
     if(source==null)throw StateError('Video file is missing from Studio catalogue.');
@@ -29,11 +51,16 @@ class StudioVideoFingerprintEngine {
     if(prior!=null)return prior;
     var duration=source.durationMs??0;
     if(duration<=0){final controller=VideoPlayerController.file(File(source.storagePath));try{await controller.initialize();duration=controller.value.duration.inMilliseconds;}catch(_){duration=0;}finally{try{await controller.dispose();}catch(_){}}}
-    final effectiveInterval=duration>0?max(sampleIntervalMs,(duration/(maxFrames-1)).ceil()):sampleIntervalMs;
-    final count=min(maxFrames,max(1,duration>0?(duration~/effectiveInterval)+1:1));
+    final timestamps = sampleTimestamps(
+      durationMs: duration,
+      sampleIntervalMs: sampleIntervalMs,
+      maxFrames: maxFrames,
+    );
+    final effectiveInterval = timestamps.length > 1
+        ? timestamps[1] - timestamps[0]
+        : sampleIntervalMs;
     final artifactBytes=BytesBuilder(copy:false);final segments=<StudioFingerprintSegment>[];
-    for(var index=0;index<count;index++){
-      final timestamp=index*effectiveInterval;
+    for(final timestamp in timestamps){
       final data=await VideoThumbnail.thumbnailData(video:source.storagePath,imageFormat:ImageFormat.JPEG,maxWidth:144,timeMs:timestamp,quality:70);
       if(data==null||data.isEmpty)continue;
       final decoded=img.decodeImage(data);if(decoded==null)continue;
@@ -41,14 +68,31 @@ class StudioVideoFingerprintEngine {
       final record=Uint8List(16);final view=ByteData.sublistView(record);
       view.setInt64(0,timestamp,Endian.little);for(var byte=0;byte<8;byte++){record[8+byte]=(hash>>(byte*8))&0xff;}
       final start=artifactBytes.length;artifactBytes.add(record);
-      segments.add(StudioFingerprintSegment(fingerprintId:'',segmentIndex:segments.length,startMs:timestamp,endMs:min(duration>0?duration:timestamp+effectiveInterval,timestamp+sampleIntervalMs).toInt(),dataOffsetBytes:start,dataLengthBytes:record.length,signatureHash:hash.toRadixString(16)));
+      final segmentEnd = duration > 0
+          ? min(duration, timestamp + effectiveInterval)
+          : timestamp + effectiveInterval;
+      if (segmentEnd <= timestamp) continue;
+      segments.add(StudioFingerprintSegment(fingerprintId:'',segmentIndex:segments.length,startMs:timestamp,endMs:segmentEnd,dataOffsetBytes:start,dataLengthBytes:record.length,signatureHash:hash.toRadixString(16)));
     }
-    final bytes=artifactBytes.takeBytes();if(bytes.isEmpty)throw StateError('No video frames could be sampled.');
+    final bytes=artifactBytes.takeBytes();if(bytes.isEmpty||segments.isEmpty)throw StateError('No video frames could be sampled.');
     final id='fp_video_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+Random.secure().nextInt(999999).toString();
-    final file=await _storage.allocateFingerprintFile(fingerprintId:id,extension:'bin');await file.writeAsBytes(bytes,flush:true);
-    final now=DateTime.now().toUtc();
-    final fingerprint=StudioFingerprint(id:id,mediaFileId:source.id,mediaType:StudioMediaType.video,algorithmKey:key,algorithmVersion:version,fingerprintFormat:'studio-video-frame-dhash-v1',dataFilePath:file.path,checksumSha256:sha256.convert(bytes).toString(),durationMs:duration>0?duration:null,frameCount:segments.length,status:StudioFingerprintStatus.generated,createdAt:now,updatedAt:now);
-    try{await _catalogue.register(fingerprint);await _catalogue.replaceSegments(id,segments.map((s)=>StudioFingerprintSegment(fingerprintId:id,segmentIndex:s.segmentIndex,startMs:s.startMs,endMs:s.endMs,dataOffsetBytes:s.dataOffsetBytes,dataLengthBytes:s.dataLengthBytes,signatureHash:s.signatureHash)).toList());return fingerprint;}catch(_){if(await file.exists())await file.delete();rethrow;}
+    final file=await _storage.allocateFingerprintFile(fingerprintId:id,extension:'bin');
+    var registered = false;
+    try {
+      await file.writeAsBytes(bytes,flush:true);
+      final now=DateTime.now().toUtc();
+      final fingerprint=StudioFingerprint(id:id,mediaFileId:source.id,mediaType:StudioMediaType.video,algorithmKey:key,algorithmVersion:version,fingerprintFormat:'studio-video-frame-dhash-v1',dataFilePath:file.path,checksumSha256:sha256.convert(bytes).toString(),durationMs:duration>0?duration:null,frameCount:segments.length,status:StudioFingerprintStatus.generated,createdAt:now,updatedAt:now);
+      await _catalogue.register(fingerprint);
+      registered = true;
+      await _catalogue.replaceSegments(id,segments.map((s)=>StudioFingerprintSegment(fingerprintId:id,segmentIndex:s.segmentIndex,startMs:s.startMs,endMs:s.endMs,dataOffsetBytes:s.dataOffsetBytes,dataLengthBytes:s.dataLengthBytes,signatureHash:s.signatureHash)).toList());
+      return fingerprint;
+    } catch (_) {
+      if (registered) {
+        try { await _catalogue.remove(id); } catch (_) {}
+      }
+      if(await file.exists())await file.delete();
+      rethrow;
+    }
   }
   int _differenceHash(img.Image image){
     final small=img.copyResize(image,width:9,height:8);

@@ -217,7 +217,8 @@ class _StudioCatalogueEntryFormsState extends State<StudioCatalogueEntryForms> {
             ...widget.distributors.map((r) => DropdownMenuItem<String?>(value: r['id'].toString(),
               child: Text(r['name'].toString()))),
           ], (v) => setState(() => _distributorId = v)),
-          _field(_notes, 'Notes', lines: 3), ..._creditFields(),
+          _field(_notes, 'Notes', lines: 3),
+          if (!widget.isEditing) ..._creditFields(),
         ];
       case 'Track':
         return [

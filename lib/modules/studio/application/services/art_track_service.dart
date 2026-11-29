@@ -6,7 +6,6 @@ import 'package:crypto/crypto.dart';
 import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
 import 'package:image/image.dart' as img;
-import 'package:path/path.dart' as p;
 
 import '../../domain/entities/media_file.dart';
 import '../../infrastructure/database/database_manager.dart';
@@ -319,9 +318,9 @@ class ArtTrackService {
     final artistLines = artist.split('\n').length;
     final artistOffset = titleLines * 82 + 24;
     final detailOffset = artistOffset + artistLines * 52 + 32;
-    final titleDraw = _drawText(title, fontBold, 68, 0, 0);
-    final artistDraw = _drawText(artist, fontRegular, 44, 0, artistOffset);
-    final detailDraw = _drawText(details, fontRegular, 28, 0, detailOffset);
+    final titleDraw = _drawText(title, fontBold, 68, 0);
+    final artistDraw = _drawText(artist, fontRegular, 44, artistOffset);
+    final detailDraw = _drawText(details, fontRegular, 28, detailOffset);
     return '[$artworkInput:v]scale=1920:1080:force_original_aspect_ratio=increase,'
         'crop=1920:1080,boxblur=42:18,eq=saturation=1.65:brightness=-0.30[blur];'
         'nullsrc=s=1920x1080:r=30,geq=r=\'$r\':g=\'$g\':b=\'$bl\'[waves];'
@@ -339,7 +338,7 @@ class ArtTrackService {
         'fontcolor=white@0.70:fontsize=22:x=880:y=850[v]';
   }
 
-  String _drawText(String text, String font, int size, int x, int y) {
+  String _drawText(String text, String font, int size, int y) {
     return 'drawtext=fontfile=$font:text=\'${_escapeText(text)}\':'
         'fontcolor=white:fontsize=$size:line_spacing=12:'
         'shadowcolor=black@0.65:shadowx=2:shadowy=3:'

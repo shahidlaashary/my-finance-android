@@ -31,7 +31,7 @@ class ProcessingQueueService {
   Future<List<Map<String, Object?>>> jobs({String? status, int limit = 100}) async {
     final db = await _db;
     return db.query(
-      'processing_job',
+      'processing_jobs',
       where: status == null ? null : 'status = ?',
       whereArgs: status == null ? null : [status],
       orderBy: "CASE status WHEN 'running' THEN 0 WHEN 'queued' THEN 1 WHEN 'pending' THEN 2 WHEN 'failed' THEN 3 ELSE 4 END, created_at DESC",
@@ -44,7 +44,7 @@ class ProcessingQueueService {
     final db = await _db;
     final placeholders = List.filled(statuses.length, '?').join(',');
     final rows = await db.rawQuery(
-      'SELECT COUNT(*) AS total FROM processing_job WHERE status IN ($placeholders)',
+      'SELECT COUNT(*) AS total FROM processing_jobs WHERE status IN ($placeholders)',
       statuses,
     );
     return (rows.first['total'] as num).toInt();
@@ -57,7 +57,7 @@ class ProcessingQueueService {
     final db = await _db;
     final now = DateTime.now().toUtc().toIso8601String();
     final id = 'job_${DateTime.now().microsecondsSinceEpoch}';
-    await db.insert('processing_job', {
+    await db.insert('processing_jobs', {
       'id': id,
       'job_type': mediaType == 'audio' ? 'audio_fingerprint' : 'video_fingerprint',
       'target_type': 'media',
@@ -69,7 +69,7 @@ class ProcessingQueueService {
       'updated_at': now,
     });
     await _execute(id);
-    final rows = await db.query('processing_job', where: 'id = ?', whereArgs: [id], limit: 1);
+    final rows = await db.query('processing_jobs', where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) {
       throw StateError('Fingerprint job disappeared before completion.');
     }
@@ -99,7 +99,7 @@ class ProcessingQueueService {
     const eligibleWhere =
         "import_status = 'imported' AND media_type IN ('audio', 'video')";
     final countRows = await db.rawQuery(
-      'SELECT COUNT(*) AS total FROM media_file WHERE $eligibleWhere',
+      'SELECT COUNT(*) AS total FROM media_files WHERE $eligibleWhere',
     );
     final total = (countRows.first['total'] as num).toInt();
     var offset = 0;
@@ -111,7 +111,7 @@ class ProcessingQueueService {
     onProgress?.call(0, total);
     while (offset < total) {
       final media = await db.query(
-        'media_file',
+        'media_files',
         columns: ['id', 'media_type'],
         where: eligibleWhere,
         orderBy: 'created_at ASC, id ASC',
@@ -205,7 +205,7 @@ class ProcessingQueueService {
     final now = DateTime.now().toUtc().toIso8601String();
     final ids = await db.transaction((txn) async {
       final rows = await txn.query(
-        'processing_job',
+        'processing_jobs',
         columns: ['id', 'status'],
         where: "status IN ('running', 'pending', 'queued')",
         orderBy: 'created_at ASC, id ASC',
@@ -219,7 +219,7 @@ class ProcessingQueueService {
         final status = row['status']?.toString();
         if (status != 'queued') {
           await txn.update(
-            'processing_job',
+            'processing_jobs',
             {
               'status': 'queued',
               'progress': 0,
@@ -231,9 +231,9 @@ class ProcessingQueueService {
             where: 'id = ? AND status IN (\'running\', \'pending\')',
             whereArgs: [id],
           );
-          await txn.insert('activity_log', {
+          await txn.insert('activity_logs', {
             'event_type': 'processing_job_recovered',
-            'entity_type': 'processing_job',
+            'entity_type': 'processing_jobs',
             'entity_id': id,
             'description': 'Interrupted processing job recovered after app restart.',
             'created_at': now,
@@ -268,7 +268,7 @@ class ProcessingQueueService {
     // queued, the worker must not start decoding or overwrite that state.
     final claimed = await db.transaction((txn) async {
       final rows = await txn.query(
-        'processing_job',
+        'processing_jobs',
         where: 'id = ?',
         whereArgs: [id],
         limit: 1,
@@ -277,7 +277,7 @@ class ProcessingQueueService {
       job = rows.first;
       if (!{'pending', 'queued'}.contains(job!['status'])) return false;
       final changed = await txn.update(
-        'processing_job',
+        'processing_jobs',
         {
           'status': 'running',
           'progress': 0,
@@ -318,7 +318,7 @@ class ProcessingQueueService {
       // that commits first must never be overwritten by this completion write.
       await db.transaction((txn) async {
         final current = await txn.query(
-          'processing_job',
+          'processing_jobs',
           columns: ['status'],
           where: 'id = ?',
           whereArgs: [id],
@@ -327,7 +327,7 @@ class ProcessingQueueService {
         if (current.isEmpty || current.first['status'] == 'cancelled') return;
         final finished = DateTime.now().toUtc().toIso8601String();
         await txn.update(
-          'processing_job',
+          'processing_jobs',
           {
             'status': 'completed',
             'progress': 100,
@@ -345,7 +345,7 @@ class ProcessingQueueService {
       // operation subsequently throws instead of overwriting it as "failed".
       await db.transaction((txn) async {
         final current = await txn.query(
-          'processing_job',
+          'processing_jobs',
           columns: ['status'],
           where: 'id = ?',
           whereArgs: [id],
@@ -353,7 +353,7 @@ class ProcessingQueueService {
         );
         if (current.isEmpty || current.first['status'] == 'cancelled') return;
         await txn.update(
-          'processing_job',
+          'processing_jobs',
           {
             'status': 'failed',
             'error_message': error.toString(),
@@ -368,7 +368,7 @@ class ProcessingQueueService {
 
   Future<bool> _isCancelled(String id) async {
     final rows = await (await _db).query(
-      'processing_job',
+      'processing_jobs',
       columns: ['status'],
       where: 'id = ?',
       whereArgs: [id],
@@ -382,7 +382,7 @@ class ProcessingQueueService {
     final now = DateTime.now().toUtc().toIso8601String();
     await db.transaction((txn) async {
       final rows = await txn.query(
-        'processing_job',
+        'processing_jobs',
         where: 'id = ?',
         whereArgs: [id],
         limit: 1,
@@ -392,7 +392,7 @@ class ProcessingQueueService {
         throw StateError('Only failed jobs can be retried.');
       }
       await txn.update(
-        'processing_job',
+        'processing_jobs',
         {
           'status': 'queued',
           'progress': 0,
@@ -404,9 +404,9 @@ class ProcessingQueueService {
         where: 'id = ?',
         whereArgs: [id],
       );
-      await txn.insert('activity_log', {
+      await txn.insert('activity_logs', {
         'event_type': 'processing_job_requeued',
-        'entity_type': 'processing_job',
+        'entity_type': 'processing_jobs',
         'entity_id': id,
         'description': 'Failed processing job returned to the queue.',
         'created_at': now,
@@ -422,7 +422,7 @@ class ProcessingQueueService {
     final now = DateTime.now().toUtc().toIso8601String();
     await db.transaction((txn) async {
       final rows = await txn.query(
-        'processing_job',
+        'processing_jobs',
         where: 'id = ?',
         whereArgs: [id],
         limit: 1,
@@ -433,14 +433,14 @@ class ProcessingQueueService {
         throw StateError('Only unfinished jobs can be cancelled.');
       }
       await txn.update(
-        'processing_job',
+        'processing_jobs',
         {'status': 'cancelled', 'updated_at': now},
         where: 'id = ?',
         whereArgs: [id],
       );
-      await txn.insert('activity_log', {
+      await txn.insert('activity_logs', {
         'event_type': 'processing_job_cancelled',
-        'entity_type': 'processing_job',
+        'entity_type': 'processing_jobs',
         'entity_id': id,
         'description': 'Processing job marked as cancelled.',
         'created_at': now,

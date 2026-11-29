@@ -53,6 +53,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _currency = TextEditingController(text: 'USD');
   final _paidAt = TextEditingController();
   final _reference = TextEditingController();
+  final List<TextEditingController> _releaseTrackTitles = [TextEditingController()];
   String _releaseType = 'single';
   String _partnerType = 'company';
   String _status = 'pending';
@@ -90,6 +91,16 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _paidAt.text = v['paidAt'] == null ? '' : (_parseDateValue(v['paidAt'].toString()) == null ? '' : _displayDate(_parseDateValue(v['paidAt'].toString())!));
     _reference.text = v['reference']?.toString() ?? '';
     _releaseType = v['releaseType']?.toString() ?? 'single';
+    final trackTitles = v['trackTitles'];
+    if (trackTitles is Iterable) {
+      for (final title in trackTitles) {
+        if (_releaseTrackTitles.length == 1 && _releaseTrackTitles.first.text.isEmpty) {
+          _releaseTrackTitles.first.text = title.toString();
+        } else {
+          _releaseTrackTitles.add(TextEditingController(text: title.toString()));
+        }
+      }
+    }
     _partnerType = v['partnerType']?.toString() ?? 'company';
     _status = v['status']?.toString() ?? 'pending';
     _releaseId = v['releaseId']?.toString();
@@ -113,7 +124,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   void dispose() {
     for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
-      _currency,_paidAt,_reference]) { c.dispose(); }
+      _currency,_paidAt,_reference, ..._releaseTrackTitles]) { c.dispose(); }
     super.dispose();
   }
 
@@ -226,6 +237,39 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       ),
   ];
 
+  List<Widget> _releaseTrackFields() => [
+    const Padding(padding: EdgeInsets.only(top: 4, bottom: 8), child: Text('Tracks',
+      style: TextStyle(fontWeight: FontWeight.w600))),
+    for (var i = 0; i < _releaseTrackTitles.length; i++)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(children: [
+          Expanded(child: TextFormField(
+            controller: _releaseTrackTitles[i],
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
+              border: const OutlineInputBorder(),
+            ),
+          )),
+          if (_releaseType != 'single' && _releaseTrackTitles.length > 1)
+            IconButton(
+              tooltip: 'Remove track',
+              onPressed: () => setState(() => _releaseTrackTitles.removeAt(i).dispose()),
+              icon: const Icon(Icons.remove_circle_outline),
+            ),
+        ]),
+      ),
+    if (_releaseType != 'single')
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => setState(() => _releaseTrackTitles.add(TextEditingController())),
+          icon: const Icon(Icons.add), label: const Text('Add track'),
+        ),
+      ),
+  ];
+
   List<Widget> _fields() {
     switch (widget.kind) {
       case 'Artist':
@@ -269,7 +313,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             DropdownMenuItem(value: 'album', child: Text('Album')),
             DropdownMenuItem(value: 'compilation', child: Text('Compilation')),
             DropdownMenuItem(value: 'other', child: Text('Other')),
-          ], (v) => setState(() => _releaseType = v ?? 'single')),
+          ], (v) => setState(() {
+            _releaseType = v ?? 'single';
+            if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
+              for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }
+              _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);
+            }
+          })),
+          ..._releaseTrackFields(),
           _dateField(_date, 'Release date'),
           _field(_upc, 'UPC / EAN', keyboard: TextInputType.number),
           _dropdown<String?>('Label (optional)', _labelId, [
@@ -334,6 +385,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'date': _storedDate(_date.text), 'upc': _upc.text.trim(), 'labelId': _labelId,
     'companyId': _companyId, 'distributorId': _distributorId, 'artworkPath': _artworkPath,
     'clearArtwork': _clearArtwork,
+    'trackTitles': _releaseTrackTitles.map((controller) => controller.text.trim()).where((title) => title.isNotEmpty).toList(),
     'credits': _credits.map((k,v) => MapEntry(k, v.toList())),
     'releaseId': _releaseId, 'isrc': _isrc.text.trim(),
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
@@ -365,6 +417,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         _assetId,_payee,_periodStart,_periodEnd,_gross,_paidAt,_reference]) { c.clear(); }
       _deductions.text = '0';
       _releaseId = null; _artworkPath = null;
+      for (final controller in _releaseTrackTitles) { controller.clear(); }
+      if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
+        for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }
+        _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);
+      }
       for (final ids in _credits.values) { ids.clear(); }
       setState(() {});
     } catch (error) {

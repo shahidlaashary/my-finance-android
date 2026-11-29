@@ -1047,14 +1047,10 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     return RefreshIndicator(
       onRefresh: _loadRecords,
       child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(12, 12, 12, 24), children: [
-        Row(children: [
-          Expanded(child: Text('Catalogue Overview', style: Theme.of(context).textTheme.titleLarge)),
-          IconButton(
-            tooltip: _searchOpen ? 'Close global search' : 'Search entire catalogue',
-            onPressed: _toggleSearch,
-            icon: Icon(_searchOpen ? Icons.close : Icons.search),
-          ),
-        ]),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text('Catalogue Overview', style: Theme.of(context).textTheme.titleLarge),
+        ),
         const SizedBox(height: 4),
         Text('A snapshot of your complete music catalogue.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         if (_searchOpen) ...[

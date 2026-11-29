@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'widgets/studio_finance_style_navigation.dart';
+import 'widgets/studio_catalogue_navigation.dart';
 import 'widgets/studio_catalogue_plus_sheet.dart';
-import 'widgets/studio_plus_entry_forms.dart';
+import 'widgets/studio_catalogue_plus_forms.dart';
 
 import '../application/services/studio_catalogue_rights_service.dart';
 
@@ -592,14 +592,14 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     final canAdd = !_loading && _error == null;
     return Scaffold(
       appBar: AppBar(title: const Text('Catalogue')),
-      bottomNavigationBar: StudioFinanceStyleNavigation(
+      bottomNavigationBar: StudioCatalogueNavigation(
         items: const [
-          StudioNavItem(label: 'Artists', icon: Icons.person_outline),
-          StudioNavItem(label: 'Labels', icon: Icons.label_outline),
-          StudioNavItem(label: 'Partners', icon: Icons.business_outlined),
-          StudioNavItem(label: 'Releases', icon: Icons.album_outlined),
-          StudioNavItem(label: 'Royalties', icon: Icons.payments_outlined),
-          StudioNavItem(label: 'Tracks', icon: Icons.music_note_outlined),
+          StudioCatalogueNavItem(label: 'Artists', icon: Icons.person_outline),
+          StudioCatalogueNavItem(label: 'Labels', icon: Icons.label_outline),
+          StudioCatalogueNavItem(label: 'Partners', icon: Icons.business_outlined),
+          StudioCatalogueNavItem(label: 'Releases', icon: Icons.album_outlined),
+          StudioCatalogueNavItem(label: 'Royalties', icon: Icons.payments_outlined),
+          StudioCatalogueNavItem(label: 'Tracks', icon: Icons.music_note_outlined),
         ],
         selectedIndex: _catalogueTabIndexes.indexOf(_tabs.index),
         onSelected: (index) => _tabs.animateTo(_catalogueTabIndexes[index]),

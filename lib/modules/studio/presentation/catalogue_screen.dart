@@ -3,22 +3,22 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'widgets/studio_catalogue_navigation.dart';
-import 'widgets/studio_catalogue_plus_sheet.dart';
-import 'widgets/studio_catalogue_entry_forms.dart';
-import 'widgets/catalogue_royalty_report.dart';
+import 'widgets/catalogue_nav.dart';
+import 'widgets/catalogue_plus_sheet.dart';
+import 'widgets/catalogue_forms.dart';
+import 'widgets/royalty_report.dart';
 
 import '../application/services/studio_catalogue_service.dart';
 
 /// The new Studio music catalogue. Independent from Content ID and Media Library.
-class StudioMusicCatalogueScreen extends StatefulWidget {
-  const StudioMusicCatalogueScreen({super.key});
+class CatalogueScreen extends StatefulWidget {
+  const CatalogueScreen({super.key});
 
   @override
-  State<StudioMusicCatalogueScreen> createState() => _StudioMusicCatalogueScreenState();
+  State<CatalogueScreen> createState() => _CatalogueScreenState();
 }
 
-class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
+class _CatalogueScreenState extends State<CatalogueScreen>
     with SingleTickerProviderStateMixin {
   final _service = StudioCatalogueService();
   late final TabController _tabs;
@@ -143,7 +143,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
-  Future<void> _openCatalogueForm(String kind, {Map<String,Object?>? existing}) async {
+  Future<void> _openForm(String kind, {Map<String,Object?>? existing}) async {
     final editing = existing != null;
     final formKind = (kind == 'Company' || kind == 'Distributor') ? 'Partner' : kind;
     final initialValues = <String, Object?>{
@@ -184,12 +184,12 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                   IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
                 ])),
                 const Divider(height: 1),
-                Expanded(child: StudioCatalogueEntryForms(
+                Expanded(child: CatalogueForms(
                   kind: formKind, artists: _artists, labels: _labels, companies: _companies,
                   distributors: _distributors, releases: _releases,
                   initialValues: initialValues, isEditing: editing,
                   onSave: (values) async {
-                    await _saveCatalogueEntryForm(kind, values, existing: existing);
+                    await _saveEntry(kind, values, existing: existing);
                     if (mounted) Navigator.pop(sheet);
                   },
                 )),
@@ -201,7 +201,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
-  Future<void> _openCatalogueEmptyEntry(String kind) async {
+  Future<void> _openEmptyEntry(String kind) async {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -242,7 +242,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                   ),
                   const Divider(height: 1),
                   Expanded(
-                    child: StudioCatalogueEntryForms(
+                    child: CatalogueForms(
                       kind: kind,
                       artists: _artists,
                       labels: _labels,
@@ -250,7 +250,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       distributors: _distributors,
                       releases: _releases,
                       onSave: (values) async {
-                        await _saveCatalogueEntryForm(kind, values);
+                        await _saveEntry(kind, values);
                         if (mounted && sheet.mounted) Navigator.pop(sheet);
                       },
                     ),
@@ -313,9 +313,9 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       () { _editNamedRecord(kind, partner); });
   }
 
-  Future<void> _editRelease(Map<String,Object?> row) => _openCatalogueForm('Release',existing:row);
-  Future<void> _editTrack(Map<String,Object?> row) => _openCatalogueForm('Track',existing:row);
-  Future<void> _editNamedRecord(String kind,Map<String,Object?> row) => _openCatalogueForm(kind,existing:row);
+  Future<void> _editRelease(Map<String,Object?> row) => _openForm('Release',existing:row);
+  Future<void> _editTrack(Map<String,Object?> row) => _openForm('Track',existing:row);
+  Future<void> _editNamedRecord(String kind,Map<String,Object?> row) => _openForm(kind,existing:row);
 
   Future<void> _showRelease(Map<String, Object?> release) async {
     final id = release['id'].toString();
@@ -480,13 +480,13 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       ])));
   }
 
-  void _openRoyaltyReports() {
+  void _openReports() {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (_) => CatalogueRoyaltyReport(records: _royalties),
+      builder: (_) => RoyaltyReport(records: _royalties),
     );
   }
 
@@ -608,7 +608,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   }
 
   Future<void> _editRoyalty(Map<String, Object?> row) =>
-      _openCatalogueForm('Royalty', existing: row);
+      _openForm('Royalty', existing: row);
 
   Future<void> _deleteCatalogueRecord(String kind, Map<String, Object?> row) async {
     final name = (row['display_name'] ?? row['title'] ?? row['name'] ?? row['payee_name'] ?? kind).toString();
@@ -679,7 +679,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   // Keep the bottom navigation in A-Z order and map it directly to those pages.
   static const _catalogueTabIndexes = [0, 1, 2, 3, 4, 5, 6];
 
-  Future<void> _saveCatalogueEntryForm(
+  Future<void> _saveEntry(
     String kind, Map<String, Object?> data, {Map<String, Object?>? existing}
   ) async {
     final name = data['name'] as String? ?? '';
@@ -793,31 +793,31 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       'Partner': Icons.business_outlined, 'Release': Icons.album_outlined,
       'Royalty': Icons.payments_outlined, 'Track': Icons.music_note_outlined,
     };
-    await showStudioCataloguePlusSheet(
+    await showCataloguePlusSheet(
       context: context,
       title: 'Add to Catalogue',
       initialIndex: initialIndex,
-      actions: actions.entries.map((entry) => StudioCataloguePlusAction(
+      actions: actions.entries.map((entry) => CataloguePlusAction(
         label: entry.key,
         title: 'Add ${entry.key}',
         icon: entry.value,
         formBuilder: (formContext) {
           final save = (Map<String, Object?> values) async {
-            await _saveCatalogueEntryForm(entry.key, values);
+            await _saveEntry(entry.key, values);
             if (formContext.mounted) Navigator.pop(formContext);
           };
           return switch (entry.key) {
-            'Artist' => StudioArtistEntryForm(artists: _artists, labels: _labels,
+            'Artist' => ArtistForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Label' => StudioLabelEntryForm(artists: _artists, labels: _labels,
+            'Label' => LabelForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Partner' => StudioPartnerEntryForm(artists: _artists, labels: _labels,
+            'Partner' => PartnerForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Release' => StudioReleaseEntryForm(artists: _artists, labels: _labels,
+            'Release' => ReleaseForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Royalty' => StudioRoyaltyEntryForm(artists: _artists, labels: _labels,
+            'Royalty' => RoyaltyForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            _ => StudioTrackEntryForm(artists: _artists, labels: _labels,
+            _ => TrackForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
           };
         },
@@ -908,18 +908,18 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
             IconButton(tooltip: 'Sort', onPressed: _showSortOptions, icon: const Icon(Icons.sort)),
             IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
           ],
-          IconButton(tooltip: 'Royalty reports & analytics', onPressed: _openRoyaltyReports, icon: const Icon(Icons.insights_outlined)),
+          IconButton(tooltip: 'Royalty reports & analytics', onPressed: _openReports, icon: const Icon(Icons.insights_outlined)),
         ],
       ),
-      bottomNavigationBar: StudioCatalogueNavigation(
+      bottomNavigationBar: CatalogueNav(
         items: const [
-          StudioCatalogueNavItem(label: 'Overview', icon: Icons.dashboard_outlined),
-          StudioCatalogueNavItem(label: 'Artists', icon: Icons.person_outline),
-          StudioCatalogueNavItem(label: 'Labels', icon: Icons.label_outline),
-          StudioCatalogueNavItem(label: 'Partners', icon: Icons.business_outlined),
-          StudioCatalogueNavItem(label: 'Releases', icon: Icons.album_outlined),
-          StudioCatalogueNavItem(label: 'Royalties', icon: Icons.payments_outlined),
-          StudioCatalogueNavItem(label: 'Tracks', icon: Icons.music_note_outlined),
+          CatalogueNavItem(label: 'Overview', icon: Icons.dashboard_outlined),
+          CatalogueNavItem(label: 'Artists', icon: Icons.person_outline),
+          CatalogueNavItem(label: 'Labels', icon: Icons.label_outline),
+          CatalogueNavItem(label: 'Partners', icon: Icons.business_outlined),
+          CatalogueNavItem(label: 'Releases', icon: Icons.album_outlined),
+          CatalogueNavItem(label: 'Royalties', icon: Icons.payments_outlined),
+          CatalogueNavItem(label: 'Tracks', icon: Icons.music_note_outlined),
         ],
         selectedIndex: _catalogueTabIndexes.indexOf(_tabs.index),
         onSelected: (index) => _tabs.animateTo(_catalogueTabIndexes[index]),
@@ -948,14 +948,14 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       subtitle: (artist['legal_name']?.toString() ?? '').isEmpty ? 'Artist' : 'Legal name: ${artist['legal_name']}',
                       onTap: () => _showArtist(artist),
                     ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline,
-                      addLabel: 'Add Artist', onAdd: () => _openCatalogueEmptyEntry('Artist')),
+                      addLabel: 'Add Artist', onAdd: () => _openEmptyEntry('Artist')),
                     _catalogueList(_visibleRows(_labels, 'Labels'), (row) => _recordCard(
                       row: row, kind: 'Label',
                       leading: const CircleAvatar(child: Icon(Icons.label_outline)),
                       title: row['name'].toString(), subtitle: 'Record label',
                       onTap: () => _showLabel(row),
                     ), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline,
-                      addLabel: 'Add Label', onAdd: () => _openCatalogueEmptyEntry('Label')),
+                      addLabel: 'Add Label', onAdd: () => _openEmptyEntry('Label')),
                     _catalogueList(_visibleRows([..._companies, ..._distributors], 'Partners'), (row) {
                       final isDistributor = _distributors.any((item) => item['id'] == row['id']);
                       final kind = isDistributor ? 'Distributor' : 'Company';
@@ -964,7 +964,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                         title: row['name'].toString(), subtitle: kind,
                         onTap: () => _showPartner(row, kind));
                     }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined,
-                      addLabel: 'Add Partner', onAdd: () => _openCatalogueEmptyEntry('Partner')),
+                      addLabel: 'Add Partner', onAdd: () => _openEmptyEntry('Partner')),
                     _catalogueList(_visibleRows(_releases, 'Releases'), (release) => _recordCard(
                       row: release, kind: 'Release',
                       leading: CircleAvatar(child: Text(release['release_number'].toString())),
@@ -972,7 +972,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
                       onTap: () => _showRelease(release),
                     ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined,
-                      addLabel: 'Add Release', onAdd: () => _openCatalogueEmptyEntry('Release')),
+                      addLabel: 'Add Release', onAdd: () => _openEmptyEntry('Release')),
                     _catalogueList(_visibleRows(_royalties, 'Royalties'), (royalty) => _recordCard(
                       row: royalty, kind: 'Royalty',
                       leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
@@ -980,7 +980,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       subtitle: '${royalty['asset_type']} • ${royalty['asset_id']} • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['status']}',
                       onTap: () => _editRoyalty(royalty),
                     ), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined,
-                      addLabel: 'Add Royalty', onAdd: () => _openCatalogueEmptyEntry('Royalty')),
+                      addLabel: 'Add Royalty', onAdd: () => _openEmptyEntry('Royalty')),
                     _catalogueList(_visibleRows(_tracks, 'Tracks'), (track) => _recordCard(
                       row: track, kind: 'Track',
                       leading: CircleAvatar(child: Text(track['track_number'].toString())),
@@ -988,7 +988,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       subtitle: '${track['release_titles']?.toString() ?? 'No release'} • ISRC: ${track['isrc']?.toString() ?? 'Not assigned'}',
                       onTap: () => _showTrack(track),
                     ), 'No tracks yet', 'Tracks can be added and linked to a release.', Icons.music_note_outlined,
-                      addLabel: 'Add Track', onAdd: () => _openCatalogueEmptyEntry('Track'))                  ],
+                      addLabel: 'Add Track', onAdd: () => _openEmptyEntry('Track'))                  ],
                 ),
     );
   }

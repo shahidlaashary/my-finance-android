@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class StudioRightsNavItem {
-  const StudioRightsNavItem({required this.label, required this.icon});
+class RightsNavItem {
+  const RightsNavItem({required this.label, required this.icon});
   final String label;
   final IconData icon;
 }
 
-class StudioRightsNavigation extends StatelessWidget {
-  const StudioRightsNavigation({
+class RightsNav extends StatelessWidget {
+  const RightsNav({
     super.key,
     required this.items,
     required this.selectedIndex,
@@ -15,7 +15,7 @@ class StudioRightsNavigation extends StatelessWidget {
     required this.onPlus,
   });
 
-  final List<StudioRightsNavItem> items;
+  final List<RightsNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final VoidCallback onPlus;

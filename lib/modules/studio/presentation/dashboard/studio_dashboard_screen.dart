@@ -36,10 +36,10 @@ class _StudioDashboardScreenState extends State<StudioDashboardScreen> {
     if (section.title == 'AI Music') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioAiMusicScreen())); return; }
     if (section.title == 'Content ID') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioContentIdScreen())); return; }
     if (section.title == 'Catalogue') {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioMusicCatalogueScreen())); return;
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CatalogueScreen())); return;
     }
     if (section.title == 'Rights Management') {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioRightsManagementScreen(section: 'Rights Management'))); return;
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RightsScreen(section: 'Rights Management'))); return;
     }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _StudioSectionPlaceholderScreen(section: section)));
   }

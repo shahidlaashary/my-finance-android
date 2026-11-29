@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class StudioCataloguePlusAction {
-  const StudioCataloguePlusAction({
+class CataloguePlusAction {
+  const CataloguePlusAction({
     required this.label,
     required this.icon,
     required this.formBuilder,
@@ -14,10 +14,10 @@ class StudioCataloguePlusAction {
   final String? title;
 }
 
-Future<void> showStudioCataloguePlusSheet({
+Future<void> showCataloguePlusSheet({
   required BuildContext context,
   required String title,
-  required List<StudioCataloguePlusAction> actions,
+  required List<CataloguePlusAction> actions,
   int initialIndex = 0,
 }) async {
   await showModalBottomSheet<void>(
@@ -25,7 +25,7 @@ Future<void> showStudioCataloguePlusSheet({
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (sheetContext) => _StudioCataloguePlusActionSheet(
+    builder: (sheetContext) => _CataloguePlusActionSheet(
       title: title,
       actions: actions,
       initialIndex: initialIndex,
@@ -33,22 +33,22 @@ Future<void> showStudioCataloguePlusSheet({
   );
 }
 
-class _StudioCataloguePlusActionSheet extends StatefulWidget {
-  const _StudioCataloguePlusActionSheet({
+class _CataloguePlusActionSheet extends StatefulWidget {
+  const _CataloguePlusActionSheet({
     required this.title,
     required this.actions,
     required this.initialIndex,
   });
 
   final String title;
-  final List<StudioCataloguePlusAction> actions;
+  final List<CataloguePlusAction> actions;
   final int initialIndex;
 
   @override
-  State<_StudioCataloguePlusActionSheet> createState() => _StudioCataloguePlusActionSheetState();
+  State<_CataloguePlusActionSheet> createState() => _CataloguePlusActionSheetState();
 }
 
-class _StudioCataloguePlusActionSheetState extends State<_StudioCataloguePlusActionSheet> {
+class _CataloguePlusActionSheetState extends State<_CataloguePlusActionSheet> {
   late int _selectedIndex;
 
   @override

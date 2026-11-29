@@ -6,18 +6,18 @@ import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import '../application/services/studio_rights_management_service.dart';
 import '../infrastructure/storage/studio_storage_manager.dart';
-import 'widgets/studio_rights_navigation.dart';
-import 'widgets/studio_rights_plus_sheet.dart';
-import 'widgets/studio_rights_entry_forms.dart';
+import 'widgets/rights_nav.dart';
+import 'widgets/rights_plus_sheet.dart';
+import 'widgets/rights_forms.dart';
 
-class StudioRightsManagementScreen extends StatefulWidget {
-  const StudioRightsManagementScreen({super.key, required this.section});
+class RightsScreen extends StatefulWidget {
+  const RightsScreen({super.key, required this.section});
   final String section;
   @override
-  State<StudioRightsManagementScreen> createState() => _StudioRightsManagementScreenState();
+  State<RightsScreen> createState() => _RightsScreenState();
 }
 
-class _StudioRightsManagementScreenState extends State<StudioRightsManagementScreen> with SingleTickerProviderStateMixin {
+class _RightsScreenState extends State<RightsScreen> with SingleTickerProviderStateMixin {
   final _service = StudioRightsManagementService();
   final _storage = StudioStorageManager();
   late final TabController _tabs;
@@ -54,7 +54,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
     final value=result?.trim();c.dispose();return value==null||value.isEmpty?null:value;
   }
   void _showMessage(String message){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));}
-  Future<void> _openRightsForm({String? parentClaimId,int? forceTab, Map<String,Object?>? editRecord}) async {
+  Future<void> _openForm({String? parentClaimId,int? forceTab, Map<String,Object?>? editRecord}) async {
     final tab = forceTab ?? _tabs.index;
     final kind = const ['Holder', 'Ownership', 'License', 'Claim'][tab];
     final initialValues = <String, Object?>{
@@ -92,11 +92,11 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
                   IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
                 ])),
                 const Divider(height: 1),
-                Expanded(child: StudioRightsEntryForms(
+                Expanded(child: RightsForms(
                   kind: kind, holders: _holders, initialValues: initialValues,
                   isEditing: editRecord != null,
                   onSave: (values) async {
-                    await _saveRightsEntryForm(kind, values,
+                    await _saveEntry(kind, values,
                       editRecord: editRecord, parentClaimId: parentClaimId);
                     if (mounted) Navigator.pop(sheet);
                   },
@@ -109,14 +109,14 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
     );
   }
 
-  Future<void> _manageRightsRecord(int tab, Map<String,Object?> record, String action) async {
+  Future<void> _manageRecord(int tab, Map<String,Object?> record, String action) async {
     if (tab == 3) {
       if (action == 'edit') {
         if (record['status'] != 'draft') {
           _showMessage('Only draft claims can be edited; submitted claims keep their audit history.');
           return;
         }
-        await _openRightsForm(forceTab: 3, editRecord: record);
+        await _openForm(forceTab: 3, editRecord: record);
         return;
       }
       if (action == 'delete') {
@@ -144,7 +144,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
       return;
     }
     if (action == 'edit') {
-      await _openRightsForm(forceTab:tab, editRecord:record);
+      await _openForm(forceTab:tab, editRecord:record);
       return;
     }
     final label = ['rights holder','ownership record','license'][tab];
@@ -166,7 +166,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
     } catch(error) { _showMessage('Delete failed: $error'); }
   }
 
-  Future<void> _addClaim({String? parentClaimId}) => _openRightsForm(parentClaimId:parentClaimId,forceTab:3);
+  Future<void> _addClaim({String? parentClaimId}) => _openForm(parentClaimId:parentClaimId,forceTab:3);
 
   Future<void> _addEvidence(Map<String,Object?> claim) async {
     final evidenceType = await _ask('Add evidence', 'Evidence type (contract/registration/document/link/fingerprint/other)');
@@ -360,7 +360,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
                           style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                         const SizedBox(height: 20),
                         FilledButton.icon(
-                          onPressed: () => _openRightsEmptyEntry('Claim'),
+                          onPressed: () => _openEmptyEntry('Claim'),
                           icon: const Icon(Icons.add),
                           label: const Text('Add Claim'),
                         ),
@@ -393,7 +393,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
                 enabled: !closed,
                 onSelected: (value) {
                   if (value == 'edit' || value == 'delete') {
-                    _manageRightsRecord(3, claim, value);
+                    _manageRecord(3, claim, value);
                   } else if (value == 'evidence') _addEvidence(claim);
                   else if (value == 'counterclaim') _addClaim(parentClaimId: claim['id'].toString());
                   else _changeClaimStatus(claim, value);
@@ -478,7 +478,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
                           style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                         const SizedBox(height: 20),
                         FilledButton.icon(
-                          onPressed: () => _openRightsEmptyEntry(['Holder', 'Ownership', 'License'][tab]),
+                          onPressed: () => _openEmptyEntry(['Holder', 'Ownership', 'License'][tab]),
                           icon: const Icon(Icons.add),
                           label: Text('Add ${labels[tab]}'),
                         ),
@@ -509,7 +509,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
             subtitle: Text(subtitle(record), maxLines: 2, overflow: TextOverflow.ellipsis),
             trailing: PopupMenuButton<String>(
               tooltip: 'Record actions',
-              onSelected: (value) => _manageRightsRecord(tab, record, value),
+              onSelected: (value) => _manageRecord(tab, record, value),
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'edit', child: ListTile(
                   dense: true, leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
@@ -522,7 +522,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
       },
     ));
   }
-  Future<void> _saveRightsEntryForm(
+  Future<void> _saveEntry(
     String kind, Map<String, Object?> data, {
     Map<String, Object?>? editRecord, String? parentClaimId,
   }) async {
@@ -610,7 +610,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
         : editRecord == null ? '$kind record added successfully.' : '$kind record updated successfully.');
   }
 
-  Future<void> _openRightsEmptyEntry(String kind) async {
+  Future<void> _openEmptyEntry(String kind) async {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -651,11 +651,11 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
                   ),
                   const Divider(height: 1),
                   Expanded(
-                    child: StudioRightsEntryForms(
+                    child: RightsForms(
                       kind: kind,
                       holders: _holders,
                       onSave: (values) async {
-                        await _saveRightsEntryForm(kind, values);
+                        await _saveEntry(kind, values);
                         if (mounted && sheet.mounted) Navigator.pop(sheet);
                       },
                     ),
@@ -676,24 +676,24 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
       ('License', Icons.description_outlined),
       ('Claim', Icons.gavel_outlined),
     ];
-    await showStudioRightsPlusSheet(
+    await showRightsPlusSheet(
       context: context,
       title: 'Add Rights Record',
       initialIndex: initialIndex,
-      actions: actions.map((action) => StudioRightsPlusAction(
+      actions: actions.map((action) => RightsPlusAction(
         label: action.$1,
         title: 'Add ${action.$1}',
         icon: action.$2,
         formBuilder: (formContext) {
           final save = (Map<String, Object?> values) async {
-            await _saveRightsEntryForm(action.$1, values);
+            await _saveEntry(action.$1, values);
             if (formContext.mounted) Navigator.pop(formContext);
           };
           return switch (action.$1) {
-            'Holder' => StudioRightsHolderEntryForm(holders: _holders, onSave: save),
-            'Ownership' => StudioRightsOwnershipEntryForm(holders: _holders, onSave: save),
-            'License' => StudioRightsLicenseEntryForm(holders: _holders, onSave: save),
-            _ => StudioRightsClaimEntryForm(holders: _holders, onSave: save),
+            'Holder' => HolderForm(holders: _holders, onSave: save),
+            'Ownership' => OwnershipForm(holders: _holders, onSave: save),
+            'License' => LicenseForm(holders: _holders, onSave: save),
+            _ => ClaimForm(holders: _holders, onSave: save),
           };
         },
       )).toList(),
@@ -704,12 +704,12 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
   Widget build(BuildContext context){
     return Scaffold(
       appBar:AppBar(title:Text(widget.section)),
-      bottomNavigationBar: StudioRightsNavigation(
+      bottomNavigationBar: RightsNav(
         items: const [
-          StudioRightsNavItem(label: 'Holders', icon: Icons.people_outline),
-          StudioRightsNavItem(label: 'Ownership', icon: Icons.pie_chart_outline),
-          StudioRightsNavItem(label: 'Licenses', icon: Icons.description_outlined),
-          StudioRightsNavItem(label: 'Claims', icon: Icons.gavel_outlined),
+          RightsNavItem(label: 'Holders', icon: Icons.people_outline),
+          RightsNavItem(label: 'Ownership', icon: Icons.pie_chart_outline),
+          RightsNavItem(label: 'Licenses', icon: Icons.description_outlined),
+          RightsNavItem(label: 'Claims', icon: Icons.gavel_outlined),
         ],
         selectedIndex: _tabs.index,
         onSelected: (index) => _tabs.animateTo(index),

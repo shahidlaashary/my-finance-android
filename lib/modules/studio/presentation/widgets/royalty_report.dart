@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class CatalogueRoyaltyReport extends StatefulWidget {
-  const CatalogueRoyaltyReport({super.key, required this.records});
+class RoyaltyReport extends StatefulWidget {
+  const RoyaltyReport({super.key, required this.records});
   final List<Map<String,Object?>> records;
   @override
-  State<CatalogueRoyaltyReport> createState()=>_CatalogueRoyaltyReportState();
+  State<RoyaltyReport> createState()=>_RoyaltyReportState();
 }
 
-class _CatalogueRoyaltyReportState extends State<CatalogueRoyaltyReport>{
+class _RoyaltyReportState extends State<RoyaltyReport>{
   String status='All', asset='All', period='All time', currency='All', payee='All', metric='Net';
   String? selectedMonth;
   double amount(Map<String,Object?> r,String k)=>(r[k] as num?)?.toDouble()??0;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class StudioRightsPlusAction {
-  const StudioRightsPlusAction({
+class RightsPlusAction {
+  const RightsPlusAction({
     required this.label,
     required this.icon,
     required this.formBuilder,
@@ -14,10 +14,10 @@ class StudioRightsPlusAction {
   final String? title;
 }
 
-Future<void> showStudioRightsPlusSheet({
+Future<void> showRightsPlusSheet({
   required BuildContext context,
   required String title,
-  required List<StudioRightsPlusAction> actions,
+  required List<RightsPlusAction> actions,
   int initialIndex = 0,
 }) async {
   await showModalBottomSheet<void>(
@@ -25,7 +25,7 @@ Future<void> showStudioRightsPlusSheet({
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (sheetContext) => _StudioRightsPlusActionSheet(
+    builder: (sheetContext) => _RightsPlusActionSheet(
       title: title,
       actions: actions,
       initialIndex: initialIndex,
@@ -33,22 +33,22 @@ Future<void> showStudioRightsPlusSheet({
   );
 }
 
-class _StudioRightsPlusActionSheet extends StatefulWidget {
-  const _StudioRightsPlusActionSheet({
+class _RightsPlusActionSheet extends StatefulWidget {
+  const _RightsPlusActionSheet({
     required this.title,
     required this.actions,
     required this.initialIndex,
   });
 
   final String title;
-  final List<StudioRightsPlusAction> actions;
+  final List<RightsPlusAction> actions;
   final int initialIndex;
 
   @override
-  State<_StudioRightsPlusActionSheet> createState() => _StudioRightsPlusActionSheetState();
+  State<_RightsPlusActionSheet> createState() => _RightsPlusActionSheetState();
 }
 
-class _StudioRightsPlusActionSheetState extends State<_StudioRightsPlusActionSheet> {
+class _RightsPlusActionSheetState extends State<_RightsPlusActionSheet> {
   late int _selectedIndex;
 
   @override

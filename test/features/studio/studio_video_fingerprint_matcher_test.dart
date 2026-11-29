@@ -121,17 +121,26 @@ void main() {
     const highBitMatcher = StudioVideoFingerprintMatcher(
       maxHammingDistance: 1,
     );
+    // Keep enough distinct frames to satisfy the matcher's short-clip
+    // confidence rules while exercising the sign bit in every comparison.
+    final query = [
+      StudioVideoFrameSignature(timeMs: 0, hash: 1 << 63),
+      StudioVideoFrameSignature(timeMs: 2000, hash: (1 << 63) | 1),
+      StudioVideoFrameSignature(timeMs: 4000, hash: (1 << 63) | 2),
+    ];
+    final reference = [
+      StudioVideoFrameSignature(timeMs: 0, hash: 0),
+      StudioVideoFrameSignature(timeMs: 2000, hash: 1),
+      StudioVideoFrameSignature(timeMs: 4000, hash: 2),
+    ];
+
     final result = highBitMatcher.compare(
-      query: [
-        StudioVideoFrameSignature(timeMs: 0, hash: 1 << 63),
-      ],
-      reference: [
-        StudioVideoFrameSignature(timeMs: 0, hash: 0),
-      ],
+      query: query,
+      reference: reference,
     );
 
     expect(result.isMatch, isTrue);
-    expect(result.matches, 1);
+    expect(result.matches, 3);
   });
 
   test('rejects a very short static shot repeated across both clips', () {

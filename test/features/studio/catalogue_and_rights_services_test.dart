@@ -68,7 +68,7 @@ void main() {
 
   test('creates royalty records with calculated net amounts', () async {
     await catalogue.createRoyalty(
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-royalty-1',
       payeeName: 'Artist One',
       grossAmount: 1250,
@@ -89,7 +89,7 @@ void main() {
   test('rejects invalid royalty deductions and paid records without paid date', () async {
     await expectLater(
       catalogue.createRoyalty(
-        assetType: 'track',
+        assetType: 'tracks',
         assetId: 'track-1',
         payeeName: 'Artist One',
         grossAmount: 100,
@@ -100,7 +100,7 @@ void main() {
     );
     await expectLater(
       catalogue.createRoyalty(
-        assetType: 'track',
+        assetType: 'tracks',
         assetId: 'track-1',
         payeeName: 'Artist One',
         grossAmount: 100,
@@ -115,7 +115,7 @@ void main() {
     final ids = await holders();
     await rights.createOwnership(
       holderId: ids[0]['id']! as String,
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-1',
       share: 60,
       territory: 'Worldwide',
@@ -124,7 +124,7 @@ void main() {
     await expectLater(
       rights.createOwnership(
         holderId: ids[1]['id']! as String,
-        assetType: 'track',
+        assetType: 'tracks',
         assetId: 'track-1',
         share: 50,
         territory: 'Worldwide',
@@ -138,7 +138,7 @@ void main() {
     final ids = await holders();
     await rights.createOwnership(
       holderId: ids[0]['id']! as String,
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-2',
       share: 70,
       territory: 'United States',
@@ -147,7 +147,7 @@ void main() {
     );
     await rights.createOwnership(
       holderId: ids[1]['id']! as String,
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-2',
       share: 70,
       territory: 'United States',
@@ -156,7 +156,7 @@ void main() {
     );
     await rights.createOwnership(
       holderId: ids[1]['id']! as String,
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-2',
       share: 70,
       territory: 'Canada',
@@ -168,7 +168,7 @@ void main() {
 
   test('rejects overlapping active exclusive licenses', () async {
     await rights.createLicense(
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-license-1',
       licensor: 'Owner A',
       licensee: 'Platform A',
@@ -181,7 +181,7 @@ void main() {
 
     await expectLater(
       rights.createLicense(
-        assetType: 'track',
+        assetType: 'tracks',
         assetId: 'track-license-1',
         licensor: 'Owner A',
         licensee: 'Platform B',
@@ -198,7 +198,7 @@ void main() {
 
   test('allows non-overlapping exclusive license periods', () async {
     await rights.createLicense(
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-license-2',
       licensor: 'Owner A',
       licensee: 'Platform A',
@@ -209,7 +209,7 @@ void main() {
       exclusive: true,
     );
     await rights.createLicense(
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-license-2',
       licensor: 'Owner A',
       licensee: 'Platform B',
@@ -225,7 +225,7 @@ void main() {
   test('rejects invalid license date ranges', () async {
     await expectLater(
       rights.createLicense(
-        assetType: 'track',
+        assetType: 'tracks',
         assetId: 'track-license-3',
         licensor: 'Owner A',
         licensee: 'Platform A',
@@ -244,7 +244,7 @@ void main() {
     await expectLater(
       rights.createOwnership(
         holderId: ids[0]['id']! as String,
-        assetType: 'track',
+        assetType: 'tracks',
         assetId: 'track-3',
         share: 20,
         territory: 'Worldwide',
@@ -258,7 +258,7 @@ void main() {
   test('normalizes claim type and priority before saving', () async {
     final id = await rights.createClaim(
       claimType: ' COPYRIGHT ',
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-normalized',
       claimantName: 'Claimant',
       title: 'Copyright claim',
@@ -273,7 +273,7 @@ void main() {
   test('rejects counterclaims against a different asset', () async {
     final parentId = await rights.createClaim(
       claimType: 'copyright',
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-parent',
       claimantName: 'Claimant A',
       title: 'Original claim',
@@ -282,7 +282,7 @@ void main() {
     await expectLater(
       rights.createClaim(
         claimType: 'ownership',
-        assetType: 'track',
+        assetType: 'tracks',
         assetId: 'track-other',
         claimantName: 'Claimant B',
         title: 'Counterclaim',
@@ -296,7 +296,7 @@ void main() {
   test('rejects evidence with malformed checksum or checksum without file', () async {
     final claimId = await rights.createClaim(
       claimType: 'copyright',
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-evidence',
       claimantName: 'Claimant',
       title: 'Evidence claim',
@@ -327,7 +327,7 @@ void main() {
   test('removes evidence record and records removal event atomically', () async {
     final claimId = await rights.createClaim(
       claimType: 'copyright',
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-evidence-remove',
       claimantName: 'Claimant',
       title: 'Evidence removal claim',
@@ -352,7 +352,7 @@ void main() {
   test('does not create a removal event when evidence record is missing', () async {
     final claimId = await rights.createClaim(
       claimType: 'copyright',
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-missing-evidence',
       claimantName: 'Claimant',
       title: 'Missing evidence claim',
@@ -371,7 +371,7 @@ void main() {
   test('requires a decision note when rejecting a claim', () async {
     final claimId = await rights.createClaim(
       claimType: 'copyright',
-      assetType: 'track',
+      assetType: 'tracks',
       assetId: 'track-reject',
       claimantName: 'Claimant',
       title: 'Claim to reject',
@@ -397,38 +397,38 @@ void main() {
     expect(updated['holder_type'], 'business');
     expect(updated['contact'], 'legal@example.com');
     await rights.deleteHolder(rows.last['id']! as String);
-    await rights.createOwnership(holderId: holderId, assetType: 'track', assetId: 'holder-protection', share: 100, territory: 'Worldwide');
+    await rights.createOwnership(holderId: holderId, assetType: 'tracks', assetId: 'holder-protection', share: 100, territory: 'Worldwide');
     await expectLater(rights.deleteHolder(holderId), throwsA(isA<StateError>()));
     expect((await rights.holders()).any((row) => row['id'] == holderId), isTrue);
   });
 
   test('updates and deletes ownership while rechecking share limits', () async {
     final ids = await holders();
-    await rights.createOwnership(holderId: ids[0]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 60, territory: 'Worldwide');
+    await rights.createOwnership(holderId: ids[0]['id']! as String, assetType: 'tracks', assetId: 'ownership-update', share: 60, territory: 'Worldwide');
     final record = (await rights.ownerships()).single;
-    await rights.updateOwnership(id: record['id']! as String, holderId: ids[0]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 75, territory: 'United States', notes: 'Revised');
+    await rights.updateOwnership(id: record['id']! as String, holderId: ids[0]['id']! as String, assetType: 'tracks', assetId: 'ownership-update', share: 75, territory: 'United States', notes: 'Revised');
     final updated = (await rights.ownerships()).single;
     expect(updated['share_percent'], 75);
     expect(updated['territory'], 'United States');
     expect(updated['notes'], 'Revised');
-    await rights.createOwnership(holderId: ids[1]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 20, territory: 'United States');
-    await expectLater(rights.updateOwnership(id: record['id']! as String, holderId: ids[0]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 85, territory: 'United States'), throwsA(isA<StateError>()));
+    await rights.createOwnership(holderId: ids[1]['id']! as String, assetType: 'tracks', assetId: 'ownership-update', share: 20, territory: 'United States');
+    await expectLater(rights.updateOwnership(id: record['id']! as String, holderId: ids[0]['id']! as String, assetType: 'tracks', assetId: 'ownership-update', share: 85, territory: 'United States'), throwsA(isA<StateError>()));
     await rights.deleteOwnership(record['id']! as String);
     expect(await rights.ownerships(), hasLength(1));
   });
 
   test('updates and deletes licenses with exclusive overlap validation', () async {
-    await rights.createLicense(assetType: 'track', assetId: 'license-update', licensor: 'Owner A', licensee: 'Platform A', usage: 'streaming', territory: 'Worldwide', exclusive: true);
+    await rights.createLicense(assetType: 'tracks', assetId: 'license-update', licensor: 'Owner A', licensee: 'Platform A', usage: 'streaming', territory: 'Worldwide', exclusive: true);
     final record = (await rights.licenses()).single;
-    await rights.updateLicense(id: record['id']! as String, assetType: 'track', assetId: 'license-update', licensor: 'Owner B', licensee: 'Platform B', usage: 'streaming', territory: 'Worldwide', exclusive: true, status: 'active', notes: 'Updated terms');
+    await rights.updateLicense(id: record['id']! as String, assetType: 'tracks', assetId: 'license-update', licensor: 'Owner B', licensee: 'Platform B', usage: 'streaming', territory: 'Worldwide', exclusive: true, status: 'active', notes: 'Updated terms');
     var updated = (await rights.licenses()).single;
     expect(updated['licensor'], 'Owner B');
     expect(updated['licensee'], 'Platform B');
     expect(updated['notes'], 'Updated terms');
-    await rights.createLicense(assetType: 'track', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: false);
+    await rights.createLicense(assetType: 'tracks', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: false);
     final second = (await rights.licenses()).firstWhere((row) => row['licensee'] == 'Platform C');
-    await expectLater(rights.updateLicense(id: second['id']! as String, assetType: 'track', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: true), throwsA(isA<StateError>()));
-    await rights.updateLicense(id: record['id']! as String, assetType: 'track', assetId: 'license-update', licensor: 'Owner B', licensee: 'Platform B', usage: 'streaming', territory: 'Worldwide', exclusive: false, status: 'terminated');
+    await expectLater(rights.updateLicense(id: second['id']! as String, assetType: 'tracks', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: true), throwsA(isA<StateError>()));
+    await rights.updateLicense(id: record['id']! as String, assetType: 'tracks', assetId: 'license-update', licensor: 'Owner B', licensee: 'Platform B', usage: 'streaming', territory: 'Worldwide', exclusive: false, status: 'terminated');
     updated = (await rights.licenses()).firstWhere((row) => row['id'] == record['id']);
     expect(updated['status'], 'terminated');
     await rights.deleteLicense(record['id']! as String);

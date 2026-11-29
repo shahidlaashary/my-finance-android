@@ -1,16 +1,24 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../infrastructure/database/studio_database_manager.dart';
+import '../../infrastructure/repositories/sqlite_studio_fingerprint_repository.dart';
+import '../../infrastructure/storage/studio_storage_manager.dart';
 import 'studio_audio_match_service.dart';
+import 'studio_fingerprint_catalogue_service.dart';
 import 'studio_visual_match_service.dart';
 
 /// Read/write boundary for the Studio processing queue.
 ///
 /// Executes the supported fingerprint jobs and persists their lifecycle.
 class StudioProcessingQueueService {
-  StudioProcessingQueueService({Database? database}) : _database = database;
+  StudioProcessingQueueService({
+    Database? database,
+    StudioStorageManager? storageManager,
+  })  : _database = database,
+        _storageManager = storageManager;
 
   final Database? _database;
+  final StudioStorageManager? _storageManager;
 
   Future<Database> get _db async =>
       _database ?? await StudioDatabaseManager.instance.initialize();
@@ -107,19 +115,40 @@ class StudioProcessingQueueService {
         final algorithmVersion = type == 'audio'
             ? StudioAudioMatchService.algorithmVersion
             : StudioVisualMatchService.algorithmVersion;
-        final existing = await db.query(
-          'studio_fingerprints',
-          columns: ['id'],
-          where: 'media_file_id = ? AND algorithm_key = ? AND algorithm_version = ? AND status IN (?, ?)',
-          whereArgs: [id, algorithmKey, algorithmVersion, 'generated', 'indexed'],
-          limit: 1,
+        final catalogue = StudioFingerprintCatalogueService(
+          repository: SqliteStudioFingerprintRepository(db),
         );
-        if (existing.isNotEmpty) {
-          alreadyFingerprinted++;
-        } else {
-          await runFingerprintJob(mediaId: id, mediaType: type!);
-          succeeded++;
+        final existing = await catalogue.getForMedia(
+          mediaFileId: id,
+          algorithmKey: algorithmKey,
+          algorithmVersion: algorithmVersion,
+        );
+        if (existing != null &&
+            (existing.status.name == 'generated' ||
+                existing.status.name == 'indexed')) {
+          var artifactIsValid = false;
+          try {
+            await catalogue.readVerifiedArtifact(
+              existing,
+              storageManager: _storageManager,
+            );
+            artifactIsValid = true;
+          } catch (_) {
+            // A stale, missing, corrupt or unmanaged artifact must not be
+            // treated as processed. Remove its metadata and safely discard
+            // its managed file before scheduling a fresh fingerprint.
+            await catalogue.discardInvalidArtifact(
+              existing,
+              storageManager: _storageManager,
+            );
+          }
+          if (artifactIsValid) {
+            alreadyFingerprinted++;
+            continue;
+          }
         }
+        await runFingerprintJob(mediaId: id, mediaType: type!);
+        succeeded++;
       } catch (_) {
         failed++;
       } finally {

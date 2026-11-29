@@ -1,7 +1,11 @@
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/studio_audio_match_service.dart';
 import 'package:my_finance/modules/studio/application/services/studio_processing_queue_service.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/studio_database_schema.dart';
+import 'package:my_finance/modules/studio/infrastructure/storage/studio_storage_manager.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -122,6 +126,12 @@ void main() {
 
   test('stops a library batch when cancellation is requested mid-batch', () async {
     final now = DateTime.utc(2026, 11, 28).toIso8601String();
+    final temp = await Directory.systemTemp.createTemp('studio-queue-batch-');
+    final storage = StudioStorageManager(rootDirectory: temp);
+    queue = StudioProcessingQueueService(
+      database: database,
+      storageManager: storage,
+    );
     for (final id in ['media-1', 'media-2']) {
       await database.insert('studio_media_files', {
         'id': id,
@@ -137,6 +147,12 @@ void main() {
         'created_at': now,
         'updated_at': now,
       });
+      final artifact = await storage.allocateFingerprintFile(
+        fingerprintId: 'fp-$id',
+        extension: 'bin',
+      );
+      final bytes = [1, 2, 3, 4, 5];
+      await artifact.writeAsBytes(bytes);
       await database.insert('studio_fingerprints', {
         'id': 'fp-$id',
         'media_file_id': id,
@@ -144,8 +160,8 @@ void main() {
         'algorithm_key': StudioAudioMatchService.algorithmKey,
         'algorithm_version': StudioAudioMatchService.algorithmVersion,
         'fingerprint_format': 'binary-v1',
-        'data_file_path': '/studio/fingerprints/fp-$id.bin',
-        'checksum_sha256': 'fingerprint-$id',
+        'data_file_path': artifact.path,
+        'checksum_sha256': sha256.convert(bytes).toString(),
         'sample_rate': 11025,
         'channels': 1,
         'duration_ms': 1000,
@@ -173,6 +189,107 @@ void main() {
     expect(result.failed, 0);
     expect(result.cancelled, isTrue);
     expect(progress, [(0, 2), (1, 2)]);
+    await temp.delete(recursive: true);
+  });
+ 
+  test('does not skip an existing fingerprint when its artifact checksum is invalid', () async {
+    final now = DateTime.utc(2026, 11, 28).toIso8601String();
+    final temp = await Directory.systemTemp.createTemp('studio-queue-corrupt-');
+    final storage = StudioStorageManager(rootDirectory: temp);
+    queue = StudioProcessingQueueService(database: database, storageManager: storage);
+    await database.insert('studio_media_files', {
+      'id': 'media-corrupt',
+      'media_type': 'audio',
+      'original_name': 'corrupt.wav',
+      'storage_path': '/missing/source.wav',
+      'mime_type': 'audio/wav',
+      'file_extension': 'wav',
+      'file_size_bytes': 100,
+      'duration_ms': 1000,
+      'checksum_sha256': 'source-checksum',
+      'import_status': 'imported',
+      'created_at': now,
+      'updated_at': now,
+    });
+    final artifact = await storage.allocateFingerprintFile(
+      fingerprintId: 'fp-corrupt',
+      extension: 'bin',
+    );
+    await artifact.writeAsBytes([1, 2, 3]);
+    await database.insert('studio_fingerprints', {
+      'id': 'fp-corrupt',
+      'media_file_id': 'media-corrupt',
+      'media_type': 'audio',
+      'algorithm_key': StudioAudioMatchService.algorithmKey,
+      'algorithm_version': StudioAudioMatchService.algorithmVersion,
+      'fingerprint_format': 'binary-v1',
+      'data_file_path': artifact.path,
+      'checksum_sha256': 'incorrect-checksum',
+      'sample_rate': 11025,
+      'channels': 1,
+      'duration_ms': 1000,
+      'frame_count': 10,
+      'status': 'generated',
+      'created_at': now,
+      'updated_at': now,
+    });
+
+    final result = await queue.runLibraryBatch();
+
+    expect(result.alreadyFingerprinted, 0);
+    expect(result.failed, 1); // Rebuild was attempted; source media is unavailable.
+    expect(await database.query('studio_fingerprints', where: 'id = ?', whereArgs: ['fp-corrupt']), isEmpty);
+    expect(await artifact.exists(), isFalse);
+    await temp.delete(recursive: true);
+  });
+
+  test('does not skip a fingerprint whose artifact file is missing', () async {
+    final now = DateTime.utc(2026, 11, 28).toIso8601String();
+    final temp = await Directory.systemTemp.createTemp('studio-queue-missing-');
+    final storage = StudioStorageManager(rootDirectory: temp);
+    queue = StudioProcessingQueueService(database: database, storageManager: storage);
+    await database.insert('studio_media_files', {
+      'id': 'media-missing',
+      'media_type': 'audio',
+      'original_name': 'missing.wav',
+      'storage_path': '/missing/source.wav',
+      'mime_type': 'audio/wav',
+      'file_extension': 'wav',
+      'file_size_bytes': 100,
+      'duration_ms': 1000,
+      'checksum_sha256': 'source-checksum',
+      'import_status': 'imported',
+      'created_at': now,
+      'updated_at': now,
+    });
+    final artifact = await storage.allocateFingerprintFile(
+      fingerprintId: 'fp-missing',
+      extension: 'bin',
+    );
+    await database.insert('studio_fingerprints', {
+      'id': 'fp-missing',
+      'media_file_id': 'media-missing',
+      'media_type': 'audio',
+      'algorithm_key': StudioAudioMatchService.algorithmKey,
+      'algorithm_version': StudioAudioMatchService.algorithmVersion,
+      'fingerprint_format': 'binary-v1',
+      'data_file_path': artifact.path,
+      'checksum_sha256': sha256.convert([1, 2, 3]).toString(),
+      'sample_rate': 11025,
+      'channels': 1,
+      'duration_ms': 1000,
+      'frame_count': 10,
+      'status': 'indexed',
+      'created_at': now,
+      'updated_at': now,
+    });
+
+    final result = await queue.runLibraryBatch();
+
+    expect(result.alreadyFingerprinted, 0);
+    expect(result.failed, 1);
+    expect(await database.query('studio_fingerprints', where: 'id = ?', whereArgs: ['fp-missing']), isEmpty);
+    await temp.delete(recursive: true);
   });
 
   test('rejects unsupported media types before creating a job', () async {

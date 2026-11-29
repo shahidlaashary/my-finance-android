@@ -7,7 +7,7 @@ import '../../engines/audio_fingerprint/studio_spectral_landmark_fingerprint.dar
 import '../../infrastructure/storage/studio_storage_manager.dart';
 import 'studio_media_library_service.dart';
 import 'studio_fingerprint_catalogue_service.dart';
-import 'studio_catalogue_rights_service.dart';
+import 'studio_comparison_history_service.dart';
 
 class StudioAudioCandidate {
   const StudioAudioCandidate({required this.media, required this.match});
@@ -31,15 +31,15 @@ class StudioAudioMatchService {
     StudioMediaLibraryService? mediaLibrary,
     StudioFingerprintCatalogueService? fingerprints,
     StudioStorageManager? storage,
-    StudioCatalogueRightsService? catalogueRights,
+    StudioComparisonHistoryService? comparisonHistory,
   }) : mediaLibrary=mediaLibrary??StudioMediaLibraryService(),
        fingerprints=fingerprints??StudioFingerprintCatalogueService(),
        storage=storage??StudioStorageManager(),
-       catalogueRights=catalogueRights??StudioCatalogueRightsService();
+       comparisonHistory=comparisonHistory??StudioComparisonHistoryService();
   final StudioMediaLibraryService mediaLibrary;
   final StudioFingerprintCatalogueService fingerprints;
   final StudioStorageManager storage;
-  final StudioCatalogueRightsService catalogueRights;
+  final StudioComparisonHistoryService comparisonHistory;
   static const algorithmKey='studio.audio.spectral-landmark';
   static const algorithmVersion='1.1.0';
   StudioAudioFingerprintEngine get _engine=>StudioAudioFingerprintEngine(
@@ -74,7 +74,7 @@ class StudioAudioMatchService {
 
   Future<StudioFingerprint?> fingerprintFor(String mediaId)=>fingerprints.getForMedia(mediaFileId:mediaId,algorithmKey:algorithmKey,algorithmVersion:algorithmVersion);
   Future<List<Map<String,Object?>>> comparisonHistory() async =>
-      (await catalogueRights.comparisonHistory())
+      (await comparisonHistory.comparisonHistory())
           .where((row) => row['algorithm_key'] == algorithmKey)
           .toList(growable: false);
   Future<StudioFingerprint> identify(
@@ -138,7 +138,7 @@ class StudioAudioMatchService {
     }
     final bytesA=await fingerprints.readVerifiedArtifact(a, storageManager: storage),bytesB=await fingerprints.readVerifiedArtifact(b, storageManager: storage);
     final result=StudioAudioFingerprintMatcher(sampleRate:StudioAutoAudioDecoder.fingerprintSampleRate).compare(query:bytesA,reference:bytesB);
-    await catalogueRights.saveComparison(leftId:firstId,rightId:secondId,score:result.confidence,matches:result.matchedLandmarks,offsetMs:result.offsetMs,algorithm:a.algorithmKey,version:a.algorithmVersion,result:{'queryCoverage':result.queryCoverage,'referenceCoverage':result.referenceCoverage,'queryLandmarks':result.queryLandmarks,'referenceLandmarks':result.referenceLandmarks,'matchedQueryTimestampsMs':result.matchedQueryTimestampsMs,'matchedReferenceTimestampsMs':result.matchedReferenceTimestampsMs});
+    await comparisonHistory.saveComparison(leftId:firstId,rightId:secondId,score:result.confidence,matches:result.matchedLandmarks,offsetMs:result.offsetMs,algorithm:a.algorithmKey,version:a.algorithmVersion,result:{'queryCoverage':result.queryCoverage,'referenceCoverage':result.referenceCoverage,'queryLandmarks':result.queryLandmarks,'referenceLandmarks':result.referenceLandmarks,'matchedQueryTimestampsMs':result.matchedQueryTimestampsMs,'matchedReferenceTimestampsMs':result.matchedReferenceTimestampsMs});
     return result;
   }
 }

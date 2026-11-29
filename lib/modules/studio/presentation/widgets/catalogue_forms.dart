@@ -214,7 +214,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   );
 
   Future<void> _pickArtwork() async {
-    final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 92);
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (file != null && mounted) setState(() { _artworkPath = file.path; _clearArtwork = false; });
   }
 

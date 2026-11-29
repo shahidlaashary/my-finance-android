@@ -26,6 +26,10 @@ class _StudioReferenceLibraryScreenState
   Map<String, StudioMediaFile> _mediaById = {};
   String _filter = 'All';
   String _search = '';
+  static const int _pageSize = 50;
+  int _nextOffset = 0;
+  bool _hasMore = true;
+  bool _loadingMore = false;
   bool _loading = true;
   String? _error;
 
@@ -47,47 +51,55 @@ class _StudioReferenceLibraryScreenState
   Future<void> _load() async {
     setState(() {
       _loading = true;
+      _loadingMore = false;
       _error = null;
+      _fingerprints = [];
+      _mediaById = {};
+      _nextOffset = 0;
+      _hasMore = true;
     });
-    try {
-      // Load the full reference/media catalogues in stable bounded pages.
-      // A single 1,000-row request silently hid older references in large
-      // libraries and made duplicate counts incomplete.
-      const pageSize = 500;
-      final fingerprints = <StudioFingerprint>[];
-      var fingerprintOffset = 0;
-      while (true) {
-        final page = await _catalogue.getAll(
-          limit: pageSize,
-          offset: fingerprintOffset,
-        );
-        fingerprints.addAll(page);
-        if (page.length < pageSize) break;
-        fingerprintOffset += page.length;
-      }
+    await _loadNextPage(initial: true);
+  }
 
-      final media = <StudioMediaFile>[];
-      var mediaOffset = 0;
-      while (true) {
-        final page = await _mediaLibrary.browse(
-          limit: pageSize,
-          offset: mediaOffset,
-        );
-        media.addAll(page);
-        if (page.length < pageSize) break;
-        mediaOffset += page.length;
-      }
+  Future<void> _loadMore() async {
+    if (_loading || _loadingMore || !_hasMore) return;
+    setState(() => _loadingMore = true);
+    await _loadNextPage(initial: false);
+  }
+
+  Future<void> _loadNextPage({required bool initial}) async {
+    try {
+      final mediaType = switch (_filter) {
+        'Audio' => StudioMediaType.audio,
+        'Visual' => StudioMediaType.video,
+        _ => null,
+      };
+      final page = await _catalogue.getAll(
+        mediaType: mediaType,
+        limit: _pageSize,
+        offset: _nextOffset,
+      );
+      final mediaIds = page.map((item) => item.mediaFileId).toSet();
+      final mediaItems = await Future.wait(
+        mediaIds.map(_mediaLibrary.getById),
+      );
       if (!mounted) return;
       setState(() {
-        _fingerprints = fingerprints;
-        _mediaById = {for (final item in media) item.id: item};
+        _fingerprints = [..._fingerprints, ...page];
+        for (final item in mediaItems) {
+          if (item != null) _mediaById[item.id] = item;
+        }
+        _nextOffset += page.length;
+        _hasMore = page.length == _pageSize;
         _loading = false;
+        _loadingMore = false;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() {
         _error = error.toString();
         _loading = false;
+        _loadingMore = false;
       });
     }
   }
@@ -292,9 +304,9 @@ class _StudioReferenceLibraryScreenState
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        _metric(context, 'References', _fingerprints.length),
+                        _metric(context, 'Loaded references', _fingerprints.length),
                         const SizedBox(width: 18),
-                        _metric(context, 'Duplicate entries', duplicateCount),
+                        _metric(context, 'Duplicates loaded', duplicateCount),
                       ],
                     ),
                   ],
@@ -323,7 +335,10 @@ class _StudioReferenceLibraryScreenState
                 return FilterChip(
                   label: Text(filter),
                   selected: _filter == filter,
-                  onSelected: (_) => setState(() => _filter = filter),
+                  onSelected: (_) {
+                    setState(() => _filter = filter);
+                    _load();
+                  },
                 );
               }).toList(),
             ),
@@ -356,24 +371,39 @@ class _StudioReferenceLibraryScreenState
                       Text(
                         _fingerprints.isEmpty
                             ? 'No references generated yet'
-                            : 'No references match this search',
+                            : 'No references on this page match this search',
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         _fingerprints.isEmpty
                             ? 'Run Audio Match or Visual Match on imported media to create references.'
-                            : 'Try another name or select a different media filter.',
+                            : 'Load the next page or try another name or media filter.',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),
                 ),
-              )
+              ),
+              if (_hasMore)
+                Align(
+                  alignment: Alignment.center,
+                  child: TextButton.icon(
+                    onPressed: _loadingMore ? null : _loadMore,
+                    icon: _loadingMore
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.expand_more_rounded),
+                    label: Text(_loadingMore ? 'Loading…' : 'Load more references'),
+                  ),
+                )
             else ...[
               Text(
-                '${visible.length} references',
+                'Showing ${visible.length} loaded references',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -452,6 +482,21 @@ class _StudioReferenceLibraryScreenState
                   ),
                 );
               }),
+              if (_hasMore)
+                Align(
+                  alignment: Alignment.center,
+                  child: TextButton.icon(
+                    onPressed: _loadingMore ? null : _loadMore,
+                    icon: _loadingMore
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.expand_more_rounded),
+                    label: Text(_loadingMore ? 'Loading…' : 'Load more references'),
+                  ),
+                ),
             ],
           ],
         ),

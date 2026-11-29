@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 
 typedef StudioRightsEntryFormSave = Future<void> Function(Map<String, Object?> values);
 
-class StudioRightsEntryForm extends StatefulWidget {
-  const StudioRightsEntryForm({super.key, required this.kind, required this.holders, required this.onSave});
+class StudioRightsEntryForms extends StatefulWidget {
+  const StudioRightsEntryForms({super.key, required this.kind, required this.holders, required this.onSave});
   final String kind;
   final List<Map<String, Object?>> holders;
   final StudioRightsEntryFormSave onSave;
 
   @override
-  State<StudioRightsEntryForm> createState() => _StudioRightsEntryFormState();
+  State<StudioRightsEntryForms> createState() => _StudioRightsEntryFormsState();
 }
 
-class _StudioRightsEntryFormState extends State<StudioRightsEntryForm> {
+class _StudioRightsEntryFormsState extends State<StudioRightsEntryForms> {
   final _key = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _contact = TextEditingController();
@@ -190,19 +190,19 @@ class _StudioRightsEntryFormState extends State<StudioRightsEntryForm> {
   );
 }
 
-class StudioRightsHolderEntryForm extends StudioRightsEntryForm {
+class StudioRightsHolderEntryForm extends StudioRightsEntryForms {
   const StudioRightsHolderEntryForm({Key? key, required List<Map<String,Object?>> holders, required StudioRightsEntryFormSave onSave})
       : super(key:key,kind:'Holder',holders:holders,onSave:onSave);
 }
-class StudioRightsOwnershipEntryForm extends StudioRightsEntryForm {
+class StudioRightsOwnershipEntryForm extends StudioRightsEntryForms {
   const StudioRightsOwnershipEntryForm({Key? key, required List<Map<String,Object?>> holders, required StudioRightsEntryFormSave onSave})
       : super(key:key,kind:'Ownership',holders:holders,onSave:onSave);
 }
-class StudioRightsLicenseEntryForm extends StudioRightsEntryForm {
+class StudioRightsLicenseEntryForm extends StudioRightsEntryForms {
   const StudioRightsLicenseEntryForm({Key? key, required List<Map<String,Object?>> holders, required StudioRightsEntryFormSave onSave})
       : super(key:key,kind:'License',holders:holders,onSave:onSave);
 }
-class StudioRightsClaimEntryForm extends StudioRightsEntryForm {
+class StudioRightsClaimEntryForm extends StudioRightsEntryForms {
   const StudioRightsClaimEntryForm({Key? key, required List<Map<String,Object?>> holders, required StudioRightsEntryFormSave onSave})
       : super(key:key,kind:'Claim',holders:holders,onSave:onSave);
 }

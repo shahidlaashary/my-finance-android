@@ -1,0 +1,24 @@
+import '../entities/media_file.dart';
+
+abstract interface class MediaRepository {
+  Future<void> register(MediaFile mediaFile);
+
+  Future<MediaFile?> getById(String id);
+
+  Future<int> count({MediaType? mediaType});
+
+  Future<List<MediaFile>> getAll({
+    MediaType? mediaType,
+    String? search,
+    int limit = 50,
+    int offset = 0,
+  });
+
+  Future<void> updateImportStatus(
+    String id,
+    MediaImportStatus status,
+  );
+
+  /// Removes the catalogue record only; it does not delete the physical file.
+  Future<void> removeRecord(String id);
+}

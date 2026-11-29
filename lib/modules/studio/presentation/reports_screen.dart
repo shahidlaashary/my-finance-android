@@ -3,7 +3,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-import '../application/services/studio_reports_service.dart';
+import '../application/services/reports_service.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -13,26 +13,26 @@ class ReportsScreen extends StatefulWidget {
 }
 
 class _ReportsScreenState extends State<ReportsScreen> {
-  late Future<StudioReportSummary> _future;
+  late Future<ReportSummary> _future;
   bool _exporting = false;
 
   @override
   void initState() {
     super.initState();
-    _future = StudioReportsService().load();
+    _future = ReportsService().load();
   }
 
   Future<void> _refresh() async {
-    final next = StudioReportsService().load();
+    final next = ReportsService().load();
     setState(() => _future = next);
     await next;
   }
 
-  Future<void> _export(StudioReportSummary report) async {
+  Future<void> _export(ReportSummary report) async {
     if (_exporting) return;
     setState(() => _exporting = true);
     try {
-      final reportsService = StudioReportsService();
+      final reportsService = ReportsService();
       final allComparisons = await reportsService.loadAllComparisons();
       final allEvidence = await reportsService.loadAllEvidence();
       final document = pw.Document();
@@ -293,7 +293,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<StudioReportSummary>(
+      body: FutureBuilder<ReportSummary>(
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {

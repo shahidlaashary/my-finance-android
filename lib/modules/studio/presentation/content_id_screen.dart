@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/studio/application/services/studio_audio_match_service.dart';
-import 'package:my_finance/modules/studio/application/services/studio_visual_match_service.dart';
+import 'package:my_finance/modules/studio/application/services/audio_match_service.dart';
+import 'package:my_finance/modules/studio/application/services/visual_match_service.dart';
 import 'package:my_finance/modules/studio/presentation/audio_match_screen.dart';
 import 'package:my_finance/modules/studio/presentation/visual_match_screen.dart';
 import 'package:my_finance/modules/studio/presentation/reference_library_screen.dart';
@@ -28,8 +28,8 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
 
   Future<List<Map<String, Object?>>> _loadHistory() async {
     final results = await Future.wait([
-      StudioAudioMatchService().comparisonHistory(),
-      StudioVisualMatchService().history(),
+      AudioMatchService().comparisonHistory(),
+      VisualMatchService().history(),
     ]);
     final rows = <Map<String, Object?>>[
       ...results[0].map((row) => <String, Object?>{...row, 'match_type': 'Audio Match'}),

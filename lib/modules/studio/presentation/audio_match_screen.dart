@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../application/services/studio_audio_match_service.dart';
-import '../application/services/studio_processing_queue_service.dart';
-import '../domain/entities/studio_media_file.dart';
-import '../engines/audio_fingerprint/studio_audio_fingerprint_matcher.dart';
-import '../engines/audio_fingerprint/studio_auto_audio_decoder.dart';
+import '../application/services/audio_match_service.dart';
+import '../application/services/processing_queue_service.dart';
+import '../domain/entities/media_file.dart';
+import '../engines/audio_fingerprint/audio_fingerprint_matcher.dart';
+import '../engines/audio_fingerprint/auto_audio_decoder.dart';
 
 class AudioMatchScreen extends StatefulWidget {
   const AudioMatchScreen({super.key, required this.section});
@@ -16,9 +16,9 @@ class AudioMatchScreen extends StatefulWidget {
 }
 
 class _AudioMatchScreenState extends State<AudioMatchScreen> {
-  final _service = StudioAudioMatchService();
-  List<StudioMediaFile> _files = [];
-  List<StudioAudioCandidate> _candidates = [];
+  final _service = AudioMatchService();
+  List<MediaFile> _files = [];
+  List<AudioCandidate> _candidates = [];
   List<Map<String, Object?>> _history = [];
   bool _loading = true;
   bool _processing = false;
@@ -27,25 +27,25 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
   String? _error;
   String? _first;
   String? _second;
-  StudioAudioFingerprintMatch? _result;
+  AudioFingerprintMatch? _result;
 
   bool get _isCompareMode => widget.section == 'Compare';
 
-  String? _audioMatchUnavailableReason(StudioMediaFile file) {
+  String? _audioMatchUnavailableReason(MediaFile file) {
     final extension = (file.fileExtension ?? '').toLowerCase();
-    if (!StudioAutoAudioDecoder.supportedExtensions.contains(extension)) {
+    if (!AutoAudioDecoder.supportedExtensions.contains(extension)) {
       return 'Unsupported format • audio file or video with an audio track required';
     }
-    if (file.fileSizeBytes > StudioAutoAudioDecoder.maxEncodedFileBytes) {
+    if (file.fileSizeBytes > AutoAudioDecoder.maxEncodedFileBytes) {
       return 'Over 200 MB • current processing limit';
     }
     return null;
   }
 
-  bool _supportsAudioMatch(StudioMediaFile file) =>
+  bool _supportsAudioMatch(MediaFile file) =>
       _audioMatchUnavailableReason(file) == null;
 
-  List<StudioMediaFile> get _supportedAudioFiles =>
+  List<MediaFile> get _supportedAudioFiles =>
       _files.where(_supportsAudioMatch).toList(growable: false);
 
 
@@ -89,7 +89,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
     }
   }
 
-  Future<void> _identify(StudioMediaFile file) async {
+  Future<void> _identify(MediaFile file) async {
     if (_processing) return;
     setState(() {
       _processing = true;
@@ -99,7 +99,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
       _error = null;
     });
     try {
-      await StudioProcessingQueueService()
+      await ProcessingQueueService()
           .runFingerprintJob(mediaId: file.id, mediaType: 'audio');
       if (!mounted) return;
       setState(() => _scanProgress = 'Scanning local audio library…');
@@ -342,7 +342,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
         ],
       );
 
-  Widget _audioFileTile(StudioMediaFile file) {
+  Widget _audioFileTile(MediaFile file) {
     final colors = Theme.of(context).colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 7),
@@ -355,17 +355,17 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
             color: colors.secondaryContainer,
             borderRadius: BorderRadius.circular(11),
           ),
-          child: Icon(file.mediaType == StudioMediaType.video ? Icons.video_file_rounded : Icons.audio_file_rounded,
+          child: Icon(file.mediaType == MediaType.video ? Icons.video_file_rounded : Icons.audio_file_rounded,
               color: colors.onSecondaryContainer),
         ),
         title: Text(file.originalName,
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(_audioMatchUnavailableReason(file) ??
-            (file.mediaType == StudioMediaType.video ? 'VIDEO AUDIO TRACK' : (file.fileExtension ?? 'Audio').toUpperCase())),
+            (file.mediaType == MediaType.video ? 'VIDEO AUDIO TRACK' : (file.fileExtension ?? 'Audio').toUpperCase())),
         trailing: IconButton.filledTonal(
           tooltip: _audioMatchUnavailableReason(file) ??
-              (file.mediaType == StudioMediaType.video ? 'Identify embedded audio track' : 'Identify in library'),
+              (file.mediaType == MediaType.video ? 'Identify embedded audio track' : 'Identify in library'),
           onPressed: _processing || !_supportsAudioMatch(file)
               ? null
               : () => _identify(file),
@@ -375,7 +375,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
     );
   }
 
-  Widget _candidateTile(StudioAudioCandidate candidate) {
+  Widget _candidateTile(AudioCandidate candidate) {
     final colors = Theme.of(context).colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 7),

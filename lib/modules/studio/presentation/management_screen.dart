@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../application/services/studio_processing_queue_service.dart';
-import '../application/services/studio_fingerprint_catalogue_service.dart';
-import '../application/services/studio_reports_service.dart';
-import '../application/services/studio_storage_health_service.dart';
-import '../application/services/studio_media_library_service.dart';
-import '../infrastructure/storage/studio_storage_manager.dart';
+import '../application/services/processing_queue_service.dart';
+import '../application/services/fingerprint_catalogue_service.dart';
+import '../application/services/reports_service.dart';
+import '../application/services/storage_health_service.dart';
+import '../application/services/media_library_service.dart';
+import '../infrastructure/storage/storage_manager.dart';
 
 class ManagementScreen extends StatefulWidget {
   const ManagementScreen({super.key});
@@ -19,7 +19,7 @@ class _ManagementScreenState extends State<ManagementScreen>
   late final TabController _tabs;
   late Future<_Diagnostics> _diagnostics;
   late Future<List<Map<String, Object?>>> _jobs;
-  final _queue = StudioProcessingQueueService();
+  final _queue = ProcessingQueueService();
   bool _batchRunning = false;
   bool _cancelBatchRequested = false;
   String? _batchProgress;
@@ -44,13 +44,13 @@ class _ManagementScreenState extends State<ManagementScreen>
   }
 
   Future<_Diagnostics> _loadDiagnostics() async {
-    final summary = await StudioReportsService().load();
-    final storage = StudioStorageManager();
-    final mediaLibrary = StudioMediaLibraryService();
-    final health = await StudioStorageHealthService(
+    final summary = await ReportsService().load();
+    final storage = StorageManager();
+    final mediaLibrary = MediaLibraryService();
+    final health = await StorageHealthService(
       storageManager: storage,
       mediaLibrary: mediaLibrary,
-      fingerprintCatalogue: StudioFingerprintCatalogueService(
+      fingerprintCatalogue: FingerprintCatalogueService(
         mediaLibrary: mediaLibrary,
       ),
     ).inspect();
@@ -604,6 +604,6 @@ class _ManagementScreenState extends State<ManagementScreen>
 class _Diagnostics {
   const _Diagnostics(this.summary, this.health);
 
-  final StudioReportSummary summary;
-  final StudioStorageHealthReport health;
+  final ReportSummary summary;
+  final StorageHealthReport health;
 }

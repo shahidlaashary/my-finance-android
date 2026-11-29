@@ -1,0 +1,95 @@
+enum MediaType {
+  audio,
+  video;
+
+  static MediaType fromDatabase(String value) {
+    return MediaType.values.firstWhere(
+      (type) => type.name == value,
+      orElse: () => throw FormatException('Unsupported Studio media type: $value'),
+    );
+  }
+}
+
+enum MediaImportStatus {
+  pending,
+  imported,
+  missing,
+  failed;
+
+  static MediaImportStatus fromDatabase(String value) {
+    return MediaImportStatus.values.firstWhere(
+      (status) => status.name == value,
+      orElse: () => throw FormatException('Unsupported Studio import status: $value'),
+    );
+  }
+}
+
+/// Domain representation of a media asset registered in Studio.
+///
+/// The actual media bytes stay in managed file storage. SQLite stores only
+/// metadata and the path to the managed file.
+class MediaFile {
+  const MediaFile({
+    required this.id,
+    required this.mediaType,
+    required this.originalName,
+    required this.storagePath,
+    required this.fileSizeBytes,
+    required this.importStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.mimeType,
+    this.fileExtension,
+    this.durationMs,
+    this.checksumSha256,
+  });
+
+  final String id;
+  final MediaType mediaType;
+  final String originalName;
+  final String storagePath;
+  final String? mimeType;
+  final String? fileExtension;
+  final int fileSizeBytes;
+  final int? durationMs;
+  final String? checksumSha256;
+  final MediaImportStatus importStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  factory MediaFile.fromMap(Map<String, Object?> map) {
+    return MediaFile(
+      id: map['id'] as String,
+      mediaType: MediaType.fromDatabase(map['media_type'] as String),
+      originalName: map['original_name'] as String,
+      storagePath: map['storage_path'] as String,
+      mimeType: map['mime_type'] as String?,
+      fileExtension: map['file_extension'] as String?,
+      fileSizeBytes: map['file_size_bytes'] as int,
+      durationMs: map['duration_ms'] as int?,
+      checksumSha256: map['checksum_sha256'] as String?,
+      importStatus: MediaImportStatus.fromDatabase(
+        map['import_status'] as String,
+      ),
+      createdAt: DateTime.parse(map['created_at'] as String),
+      updatedAt: DateTime.parse(map['updated_at'] as String),
+    );
+  }
+
+  Map<String, Object?> toMap() {
+    return {
+      'id': id,
+      'media_type': mediaType.name,
+      'original_name': originalName,
+      'storage_path': storagePath,
+      'mime_type': mimeType,
+      'file_extension': fileExtension,
+      'file_size_bytes': fileSizeBytes,
+      'duration_ms': durationMs,
+      'checksum_sha256': checksumSha256,
+      'import_status': importStatus.name,
+      'created_at': createdAt.toUtc().toIso8601String(),
+      'updated_at': updatedAt.toUtc().toIso8601String(),
+    };
+  }
+}

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../application/services/studio_fingerprint_catalogue_service.dart';
-import '../application/services/studio_media_library_service.dart';
-import '../domain/entities/studio_fingerprint.dart';
-import '../domain/entities/studio_media_file.dart';
-import '../infrastructure/storage/studio_storage_manager.dart';
+import '../application/services/fingerprint_catalogue_service.dart';
+import '../application/services/media_library_service.dart';
+import '../domain/entities/fingerprint.dart';
+import '../domain/entities/media_file.dart';
+import '../infrastructure/storage/storage_manager.dart';
 
 /// Browse generated Content ID references and manage their catalogue status.
 class ReferenceLibraryScreen extends StatefulWidget {
@@ -17,13 +17,13 @@ class ReferenceLibraryScreen extends StatefulWidget {
 
 class _ReferenceLibraryScreenState
     extends State<ReferenceLibraryScreen> {
-  final _catalogue = StudioFingerprintCatalogueService();
-  final _mediaLibrary = StudioMediaLibraryService();
-  final _storage = StudioStorageManager();
+  final _catalogue = FingerprintCatalogueService();
+  final _mediaLibrary = MediaLibraryService();
+  final _storage = StorageManager();
   final _searchController = TextEditingController();
 
-  List<StudioFingerprint> _fingerprints = [];
-  Map<String, StudioMediaFile> _mediaById = {};
+  List<Fingerprint> _fingerprints = [];
+  Map<String, MediaFile> _mediaById = {};
   String _filter = 'All';
   String _search = '';
   static const int _pageSize = 50;
@@ -70,8 +70,8 @@ class _ReferenceLibraryScreenState
   Future<void> _loadNextPage() async {
     try {
       final mediaType = switch (_filter) {
-        'Audio' => StudioMediaType.audio,
-        'Visual' => StudioMediaType.video,
+        'Audio' => MediaType.audio,
+        'Visual' => MediaType.video,
         _ => null,
       };
       final page = await _catalogue.getAll(
@@ -115,14 +115,14 @@ class _ReferenceLibraryScreenState
     return counts;
   }
 
-  List<StudioFingerprint> get _visibleFingerprints {
+  List<Fingerprint> get _visibleFingerprints {
     final duplicateCounts = _duplicateCounts();
     return _fingerprints.where((item) {
       final media = _mediaById[item.mediaFileId];
-      if (_filter == 'Audio' && item.mediaType != StudioMediaType.audio) {
+      if (_filter == 'Audio' && item.mediaType != MediaType.audio) {
         return false;
       }
-      if (_filter == 'Visual' && item.mediaType != StudioMediaType.video) {
+      if (_filter == 'Visual' && item.mediaType != MediaType.video) {
         return false;
       }
       if (_filter == 'Duplicates') {
@@ -140,8 +140,8 @@ class _ReferenceLibraryScreenState
   }
 
   Future<void> _changeStatus(
-    StudioFingerprint fingerprint,
-    StudioFingerprintStatus status,
+    Fingerprint fingerprint,
+    FingerprintStatus status,
   ) async {
     try {
       await _catalogue.updateStatus(fingerprint.id, status);
@@ -155,7 +155,7 @@ class _ReferenceLibraryScreenState
   }
 
 
-  Future<void> _showDetails(StudioFingerprint fingerprint) async {
+  Future<void> _showDetails(Fingerprint fingerprint) async {
     try {
       final segments = await _catalogue.getSegments(fingerprint.id);
       if (!mounted) return;
@@ -221,7 +221,7 @@ class _ReferenceLibraryScreenState
         ),
       );
 
-  Future<void> _deleteReference(StudioFingerprint fingerprint) async {
+  Future<void> _deleteReference(Fingerprint fingerprint) async {
     final name = _mediaById[fingerprint.mediaFileId]?.originalName ??
         fingerprint.mediaFileId;
     final confirmed = await showDialog<bool>(
@@ -417,7 +417,7 @@ class _ReferenceLibraryScreenState
                     ? null
                     : '${fingerprint.algorithmKey}|${fingerprint.algorithmVersion}|$checksum';
                 final isDuplicate = key != null && (duplicates[key] ?? 0) > 1;
-                final isAudio = fingerprint.mediaType == StudioMediaType.audio;
+                final isAudio = fingerprint.mediaType == MediaType.audio;
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
@@ -465,14 +465,14 @@ class _ReferenceLibraryScreenState
                           _deleteReference(fingerprint);
                         } else {
                           _changeStatus(fingerprint,
-                            StudioFingerprintStatus.values.firstWhere(
+                            FingerprintStatus.values.firstWhere(
                               (status) => status.name == action));
                         }
                       },
                       itemBuilder: (context) => [
                         const PopupMenuItem(value: 'details',
                             child: Text('View details')),
-                        ...StudioFingerprintStatus.values.map((status) =>
+                        ...FingerprintStatus.values.map((status) =>
                           PopupMenuItem(value: status.name,
                               child: Text('Set ${status.name}'))),
                         const PopupMenuDivider(),

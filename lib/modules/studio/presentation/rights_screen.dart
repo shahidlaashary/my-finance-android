@@ -4,8 +4,8 @@ import 'package:open_filex/open_filex.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
-import '../application/services/studio_rights_management_service.dart';
-import '../infrastructure/storage/studio_storage_manager.dart';
+import '../application/services/rights_management_service.dart';
+import '../infrastructure/storage/storage_manager.dart';
 import 'widgets/rights_nav.dart';
 import 'widgets/rights_plus_sheet.dart';
 import 'widgets/rights_forms.dart';
@@ -18,8 +18,8 @@ class RightsScreen extends StatefulWidget {
 }
 
 class _RightsScreenState extends State<RightsScreen> with SingleTickerProviderStateMixin {
-  final _service = StudioRightsManagementService();
-  final _storage = StudioStorageManager();
+  final _service = RightsManagementService();
+  final _storage = StorageManager();
   late final TabController _tabs;
   bool _loading = true;
   int _loadGeneration = 0;

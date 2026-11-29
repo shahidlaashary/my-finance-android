@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:record/record.dart';
 
-import '../application/services/studio_media_import_service.dart';
-import '../application/services/studio_media_library_service.dart';
-import '../domain/entities/studio_media_file.dart';
-import '../infrastructure/storage/studio_storage_manager.dart';
+import '../application/services/media_import_service.dart';
+import '../application/services/media_library_service.dart';
+import '../domain/entities/media_file.dart';
+import '../infrastructure/storage/storage_manager.dart';
 
 class RecordingScreen extends StatefulWidget {
   const RecordingScreen({super.key});
@@ -18,8 +18,8 @@ class RecordingScreen extends StatefulWidget {
 
 class _RecordingScreenState extends State<RecordingScreen> {
   final AudioRecorder _recorder = AudioRecorder();
-  final StudioStorageManager _storage = StudioStorageManager();
-  final StudioMediaLibraryService _library = StudioMediaLibraryService();
+  final StorageManager _storage = StorageManager();
+  final MediaLibraryService _library = MediaLibraryService();
   final Stopwatch _stopwatch = Stopwatch();
   Timer? _ticker;
   bool _recording = false;
@@ -27,7 +27,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
   Duration _elapsed = Duration.zero;
   String? _activePath;
   String? _error;
-  StudioMediaFile? _lastRecording;
+  MediaFile? _lastRecording;
   bool _leavePromptOpen = false;
 
   @override
@@ -146,12 +146,12 @@ class _RecordingScreenState extends State<RecordingScreen> {
       if (sourcePath == null || !await File(sourcePath).exists()) {
         throw StateError('The recording file was not created.');
       }
-      final imported = await StudioMediaImportService(
+      final imported = await MediaImportService(
         storageManager: _storage,
         mediaLibrary: _library,
       ).importFile(
         sourcePath: sourcePath,
-        mediaType: StudioMediaType.audio,
+        mediaType: MediaType.audio,
       );
       String? cleanupWarning;
       try {

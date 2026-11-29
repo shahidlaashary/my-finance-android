@@ -8,7 +8,7 @@ import 'widgets/catalogue_plus_sheet.dart';
 import 'widgets/catalogue_forms.dart';
 import 'widgets/royalty_report.dart';
 
-import '../application/services/studio_catalogue_service.dart';
+import '../application/services/catalogue_service.dart';
 
 /// The new Studio music catalogue. Independent from Content ID and Media Library.
 class CatalogueScreen extends StatefulWidget {
@@ -20,7 +20,7 @@ class CatalogueScreen extends StatefulWidget {
 
 class _CatalogueScreenState extends State<CatalogueScreen>
     with SingleTickerProviderStateMixin {
-  final _service = StudioCatalogueService();
+  final _service = CatalogueService();
   late final TabController _tabs;
   bool _loading = true;
   bool _searchOpen = false;

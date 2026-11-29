@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
-import '../application/services/studio_visual_match_service.dart';
-import '../application/services/studio_processing_queue_service.dart';
-import '../domain/entities/studio_media_file.dart';
-import '../domain/entities/studio_video_fingerprint_match.dart';
+import '../application/services/visual_match_service.dart';
+import '../application/services/processing_queue_service.dart';
+import '../domain/entities/media_file.dart';
+import '../domain/entities/video_fingerprint_match.dart';
 
 class VisualMatchScreen extends StatefulWidget{
   const VisualMatchScreen({super.key});
   @override State<VisualMatchScreen> createState()=>_VisualMatchScreenState();
 }
 class _VisualMatchScreenState extends State<VisualMatchScreen>{
-  final _service=StudioVisualMatchService();
-  List<StudioMediaFile> _videos=[];
+  final _service=VisualMatchService();
+  List<MediaFile> _videos=[];
   List<Map<String,Object?>> _history=[];
-  List<StudioVisualMatchCandidate> _scanCandidates=[];
+  List<VisualMatchCandidate> _scanCandidates=[];
   String? _scanSummary, _scanProgress;
   String? _first,_second;
   bool _loading=true,_busy=false;
-  StudioVideoFingerprintMatch? _result;
+  VideoFingerprintMatch? _result;
   String? _error;
   int _loadGeneration=0;
   @override void initState(){super.initState();_load();}
@@ -31,7 +31,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
       data.sort((a,b)=>a.originalName.toLowerCase().compareTo(b.originalName.toLowerCase()));
       setState((){
         _videos=data;
-        _history=history.where((h)=>h['algorithm_key']==StudioVisualMatchService.algorithmKey).toList();
+        _history=history.where((h)=>h['algorithm_key']==VisualMatchService.algorithmKey).toList();
         _first??=data.isNotEmpty?data.first.id:null;
         _second??=data.length>1?data[1].id:null;
         _error=null;
@@ -45,7 +45,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
       });
     }
   }
-  Future<void> _fingerprint(StudioMediaFile f)async{setState(()=>_busy=true);try{await StudioProcessingQueueService().runFingerprintJob(mediaId: f.id, mediaType: 'video');if(mounted)_toast('Video fingerprint generated.');}catch(e){if(mounted)_toast('Fingerprint failed: $e');}if(mounted)setState(()=>_busy=false);}
+  Future<void> _fingerprint(MediaFile f)async{setState(()=>_busy=true);try{await ProcessingQueueService().runFingerprintJob(mediaId: f.id, mediaType: 'video');if(mounted)_toast('Video fingerprint generated.');}catch(e){if(mounted)_toast('Fingerprint failed: $e');}if(mounted)setState(()=>_busy=false);}
   Future<void> _scanLibrary() async {
     if (_first == null) return;
     setState(() { _busy = true; _scanCandidates = []; _scanSummary = null; _scanProgress = 'Starting scan…'; });
@@ -57,14 +57,14 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
       if (mounted) setState(() {
         _scanCandidates = result.matches;
         _scanSummary = 'Compared ${result.comparedCount} videos; skipped ${result.skippedCount} unreadable files.';
-        _history = history.where((h) => h['algorithm_key'] == StudioVisualMatchService.algorithmKey).toList();
+        _history = history.where((h) => h['algorithm_key'] == VisualMatchService.algorithmKey).toList();
         _scanProgress = null;
       });
     } catch (e) {
       if (mounted) { _scanProgress = null; _toast('Library scan failed: $e'); }
     } finally { if (mounted) setState(() => _busy = false); }
   }
-  Future<void> _compare()async{if(_first==null||_second==null||_first==_second){_toast('Choose two different videos.');return;}setState(()=>_busy=true);try{final m=await _service.compare(_first!,_second!);final history=await _service.history();if(mounted)setState(()=>_result=m);if(mounted)setState(()=>_history=history.where((h)=>h['algorithm_key']==StudioVisualMatchService.algorithmKey).toList());}catch(e){if(mounted)_toast('Compare failed: $e');}if(mounted)setState(()=>_busy=false);}
+  Future<void> _compare()async{if(_first==null||_second==null||_first==_second){_toast('Choose two different videos.');return;}setState(()=>_busy=true);try{final m=await _service.compare(_first!,_second!);final history=await _service.history();if(mounted)setState(()=>_result=m);if(mounted)setState(()=>_history=history.where((h)=>h['algorithm_key']==VisualMatchService.algorithmKey).toList());}catch(e){if(mounted)_toast('Compare failed: $e');}if(mounted)setState(()=>_busy=false);}
   void _toast(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
   String _pct(double v)=>(v*100).toStringAsFixed(1)+'%';
   @override Widget build(BuildContext context)=>Scaffold(

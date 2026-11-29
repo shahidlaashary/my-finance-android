@@ -13,7 +13,7 @@ class SqliteFingerprintRepository
   @override
   Future<void> register(Fingerprint fingerprint) async {
     await _database.insert(
-      'fingerprints',
+      'fingerprint',
       fingerprint.toMap(),
       conflictAlgorithm: ConflictAlgorithm.abort,
     );
@@ -22,7 +22,7 @@ class SqliteFingerprintRepository
   @override
   Future<Fingerprint?> getById(String id) async {
     final rows = await _database.query(
-      'fingerprints',
+      'fingerprint',
       where: 'id = ?',
       whereArgs: [id],
       limit: 1,
@@ -40,7 +40,7 @@ class SqliteFingerprintRepository
       throw ArgumentError('limit must be positive and offset cannot be negative.');
     }
     final rows = await _database.query(
-      'fingerprints',
+      'fingerprint',
       where: mediaType == null ? null : 'media_type = ?',
       whereArgs: mediaType == null ? null : [mediaType.name],
       orderBy: 'created_at DESC, id ASC',
@@ -57,7 +57,7 @@ class SqliteFingerprintRepository
     required String algorithmVersion,
   }) async {
     final rows = await _database.query(
-      'fingerprints',
+      'fingerprint',
       where: 'media_file_id = ? AND algorithm_key = ? AND algorithm_version = ?',
       whereArgs: [mediaFileId, algorithmKey, algorithmVersion],
       limit: 1,
@@ -68,7 +68,7 @@ class SqliteFingerprintRepository
   @override
   Future<List<Fingerprint>> getForMediaFile(String mediaFileId) async {
     final rows = await _database.query(
-      'fingerprints',
+      'fingerprint',
       where: 'media_file_id = ?',
       whereArgs: [mediaFileId],
       orderBy: 'created_at DESC, id ASC',
@@ -83,7 +83,7 @@ class SqliteFingerprintRepository
   ) async {
     await _database.transaction((txn) async {
       final parent = await txn.query(
-        'fingerprints',
+        'fingerprint',
         columns: ['id'],
         where: 'id = ?',
         whereArgs: [fingerprintId],
@@ -94,7 +94,7 @@ class SqliteFingerprintRepository
       }
 
       await txn.delete(
-        'fingerprint_segments',
+        'fingerprint_segment',
         where: 'fingerprint_id = ?',
         whereArgs: [fingerprintId],
       );
@@ -103,7 +103,7 @@ class SqliteFingerprintRepository
           throw ArgumentError('All segments must belong to $fingerprintId.');
         }
         await txn.insert(
-          'fingerprint_segments',
+          'fingerprint_segment',
           segment.toMap(),
           conflictAlgorithm: ConflictAlgorithm.abort,
         );
@@ -116,7 +116,7 @@ class SqliteFingerprintRepository
     String fingerprintId,
   ) async {
     final rows = await _database.query(
-      'fingerprint_segments',
+      'fingerprint_segment',
       where: 'fingerprint_id = ?',
       whereArgs: [fingerprintId],
       orderBy: 'segment_index ASC',
@@ -129,7 +129,7 @@ class SqliteFingerprintRepository
   @override
   Future<void> remove(String id) async {
     await _database.delete(
-      'fingerprints',
+      'fingerprint',
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -141,7 +141,7 @@ class SqliteFingerprintRepository
     FingerprintStatus status,
   ) async {
     final changed = await _database.update(
-      'fingerprints',
+      'fingerprint',
       {
         'status': status.name,
         'updated_at': DateTime.now().toUtc().toIso8601String(),

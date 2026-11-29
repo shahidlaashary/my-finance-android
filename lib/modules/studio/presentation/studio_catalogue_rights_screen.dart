@@ -8,7 +8,7 @@ import '../application/services/studio_catalogue_rights_service.dart';
 import '../infrastructure/storage/studio_storage_manager.dart';
 import 'widgets/studio_rights_navigation.dart';
 import 'widgets/studio_rights_plus_sheet.dart';
-import 'widgets/studio_rights_entry_form.dart';
+import 'widgets/studio_rights_entry_forms.dart';
 
 class StudioCatalogueRightsScreen extends StatefulWidget {
   const StudioCatalogueRightsScreen({super.key, required this.section});

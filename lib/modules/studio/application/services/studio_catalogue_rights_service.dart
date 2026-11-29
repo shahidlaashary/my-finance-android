@@ -51,7 +51,7 @@ class StudioCatalogueRightsService {
     return value;
   }
 
-  Future<void> addArtist(String displayName, {String? legalName, String? notes}) async {
+  Future<void> createArtist(String displayName, {String? legalName, String? notes}) async {
     final name = displayName.trim();
     if (name.isEmpty) throw ArgumentError('Artist name is required.');
     final now = _now();
@@ -61,7 +61,7 @@ class StudioCatalogueRightsService {
     });
   }
 
-  Future<void> addLabel(String name, {String? notes}) async {
+  Future<void> createLabel(String name, {String? notes}) async {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Label name is required.');
     final now = _now();
@@ -71,7 +71,7 @@ class StudioCatalogueRightsService {
     });
   }
 
-  Future<void> addCompany(String name, {String? notes}) async {
+  Future<void> createCompany(String name, {String? notes}) async {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Company name is required.');
     final now = _now();
@@ -81,7 +81,7 @@ class StudioCatalogueRightsService {
     });
   }
 
-  Future<void> addDistributor(String name, {String? website, String? contact, String? notes}) async {
+  Future<void> createDistributor(String name, {String? website, String? contact, String? notes}) async {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Distributor name is required.');
     final now = _now();
@@ -345,7 +345,7 @@ class StudioCatalogueRightsService {
   Future<List<Map<String,Object?>>> royalties() async =>
       (await _db).query('studio_royalty_records', orderBy: 'period_end DESC, created_at DESC');
 
-  Future<void> addRoyalty({
+  Future<void> createRoyalty({
     required String assetType,
     required String assetId,
     required String payeeName,
@@ -389,7 +389,7 @@ class StudioCatalogueRightsService {
   }
 
   Future<List<Map<String,Object?>>> holders() async => (await _db).query('studio_rights_holders',orderBy:'name COLLATE NOCASE');
-  Future<void> addHolder({required String name,required String type,String? contact,String? notes}) async {
+  Future<void> createHolder({required String name,required String type,String? contact,String? notes}) async {
     final now=_now(); await (await _db).insert('studio_rights_holders',{'id':_id('holder'),'name':name.trim(),'holder_type':type,'contact':contact,'notes':notes,'created_at':now,'updated_at':now});
   }
   Future<void> updateHolder({required String id, required String name, required String type, String? contact, String? notes}) async {
@@ -489,7 +489,7 @@ class StudioCatalogueRightsService {
         (bEnd == null || aStart == null || !bEnd.isBefore(aStart));
   }
 
-  Future<void> addOwnership({
+  Future<void> createOwnership({
     required String holderId,
     required String assetType,
     required String assetId,
@@ -580,7 +580,7 @@ class StudioCatalogueRightsService {
   Future<List<Map<String,Object?>>> licenses() async =>
       (await _db).query('studio_licenses', orderBy: 'created_at DESC');
 
-  Future<void> addLicense({
+  Future<void> createLicense({
     required String assetType,
     required String assetId,
     required String licensor,
@@ -771,7 +771,7 @@ class StudioCatalogueRightsService {
     return id;
   }
 
-  Future<void> addClaimEvidence({
+  Future<void> createClaimEvidence({
     required String claimId,
     required String evidenceType,
     required String title,

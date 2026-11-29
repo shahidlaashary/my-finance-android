@@ -354,7 +354,7 @@ class ArtTrackService {
       .replaceAll('%', '\\%')
       .replaceAll('[', '\\[')
       .replaceAll(']', '\\]')
-      .replaceAll('\n', r'\\n');
+      .replaceAll('\n', r'\n');
 
   String _quote(String value) => "'${value.replaceAll("'", "'\\''")}'";
 

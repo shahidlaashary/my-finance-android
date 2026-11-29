@@ -344,12 +344,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       case 'Track':
         return [
           _field(_name, 'Track title', required: true),
-          if (!widget.isEditing) _dropdown<String?>('Release', _releaseId, widget.releases.map((r) =>
-            DropdownMenuItem<String?>(value: r['id'].toString(), child: Text(r['title'].toString()))).toList(),
-            (v) => setState(() => _releaseId = v)),
+          if (!widget.isEditing) _dropdown<String?>('Release (optional)', _releaseId, [
+            const DropdownMenuItem<String?>(value: null, child: Text('No release')),
+            ...widget.releases.map((r) => DropdownMenuItem<String?>(
+              value: r['id'].toString(), child: Text(r['title'].toString()))),
+          ], (v) => setState(() => _releaseId = v)),
           _field(_isrc, 'ISRC (optional)'), _field(_notes, 'Notes', lines: 3),
-          if (!widget.isEditing && widget.releases.isEmpty)
-            const Text('Create a release before adding a track.'),
           if (!widget.isEditing) ..._creditFields(),
         ];
       case 'Royalty':
@@ -398,10 +398,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (widget.kind == 'Track' && _releaseId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a release.')));
-      return;
-    }
         if (widget.kind == 'Royalty') {
       if (double.tryParse(_gross.text.trim()) == null || double.tryParse(_deductions.text.trim()) == null) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid royalty amounts.')));

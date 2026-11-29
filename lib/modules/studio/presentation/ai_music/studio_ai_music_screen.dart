@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
 import '../../application/services/studio_ai_music_service.dart';
+import '../studio_design_system.dart';
 import '../../domain/entities/studio_ai_music_project.dart';
 import '../../domain/entities/studio_ai_voice_profile.dart';
 import '../../infrastructure/storage/studio_storage_manager.dart';
@@ -248,174 +249,193 @@ class _StudioAiMusicScreenState extends State<StudioAiMusicScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('AI Music Studio'),
-        actions: [
-          IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded)),
-        ],
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.error_outline_rounded, size: 42),
-                    const SizedBox(height: 10),
-                    Text(_error!, textAlign: TextAlign.center),
-                    TextButton(onPressed: _load, child: const Text('Retry')),
-                  ]),
-                ))
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        gradient: LinearGradient(
-                          colors: [colors.primaryContainer, colors.surfaceContainerHighest],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                      ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Icon(Icons.auto_awesome_rounded, size: 30),
-                        const SizedBox(height: 10),
-                        Text('Create music from your ideas', style: Theme.of(context).textTheme.titleLarge),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Prepare song projects, lyrics, musical direction and authorized voice samples.',
-                          style: TextStyle(color: colors.onSurfaceVariant),
-                        ),
-                      ]),
-                    ),
-                    const SizedBox(height: 18),
-                    Text('New song project', style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _title,
-                      decoration: const InputDecoration(labelText: 'Song title', border: OutlineInputBorder(), isDense: true),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _prompt,
-                      minLines: 2,
-                      maxLines: 4,
-                      decoration: const InputDecoration(
-                        labelText: 'Describe the song',
-                        hintText: 'Romantic Urdu ballad with soft acoustic guitar...',
-                        border: OutlineInputBorder(),
+    return StudioDesignSystem.wrap(
+      context,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('AI Music Studio'),
+          actions: [
+            IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded)),
+          ],
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.error_outline_rounded, size: 42),
+                          const SizedBox(height: 10),
+                          Text(_error!, textAlign: TextAlign.center),
+                          TextButton(onPressed: _load, child: const Text('Retry')),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _lyrics,
-                      minLines: 3,
-                      maxLines: 7,
-                      decoration: const InputDecoration(
-                        labelText: 'Lyrics (optional if description is provided)',
-                        border: OutlineInputBorder(),
-                        alignLabelWithHint: true,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(children: [
-                      Expanded(child: _choice('Genre', _genre, _genres, (v) => setState(() => _genre = v ?? _genre))),
-                      const SizedBox(width: 10),
-                      Expanded(child: _choice('Language', _language, _languages, (v) => setState(() => _language = v ?? _language))),
-                    ]),
-                    const SizedBox(height: 10),
-                    _choice('Mood', _mood, _moods, (v) => setState(() => _mood = v ?? _mood)),
-                    const SizedBox(height: 10),
-                    DropdownButtonFormField<String?>(
-                      value: _voiceId,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Authorized voice profile', border: OutlineInputBorder(), isDense: true),
-                      items: [
-                        const DropdownMenuItem<String?>(value: null, child: Text('Default / no custom voice')),
-                        ..._voices.map((voice) => DropdownMenuItem<String?>(
-                          value: voice.id,
-                          child: Text('${voice.displayName} • ${voice.ownerName}', overflow: TextOverflow.ellipsis),
-                        )),
-                      ],
-                      onChanged: (value) => setState(() => _voiceId = value),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: _saving ? null : _saveDraft,
-                      icon: _saving
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.save_outlined),
-                      label: const Text('Save song draft'),
-                    ),
-                    const SizedBox(height: 10),
-                    OutlinedButton.icon(
-                      onPressed: null,
-                      icon: const Icon(Icons.auto_awesome),
-                      label: const Text('Generate song — AI engine not connected yet'),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Song generation, singing synthesis and mastering will become active after a licensed AI generation provider or self-hosted model is connected. Saving a draft does not create audio.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 22),
-                    Row(children: [
-                      Expanded(child: Text('Voice Lab', style: Theme.of(context).textTheme.titleMedium)),
-                      TextButton.icon(
-                        onPressed: _addVoiceProfile,
-                        icon: const Icon(Icons.add_rounded),
-                        label: const Text('Add sample'),
-                      ),
-                    ]),
-                    Text(
-                      'Voice samples are stored in Studio private storage. A profile requires an explicit permission confirmation and can be revoked.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 8),
-                    if (_voices.isEmpty)
-                      const Card(child: Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text('No authorized voice profiles yet. Add your own voice sample or a sample you have permission to use.'),
-                      ))
-                    else
-                      ..._voices.map((voice) => Card(
-                        child: ListTile(
-                          leading: const CircleAvatar(child: Icon(Icons.record_voice_over_outlined)),
-                          title: Text(voice.displayName),
-                          subtitle: Text('Owner: ${voice.ownerName}\nConsent recorded', maxLines: 2),
-                          isThreeLine: true,
-                          trailing: PopupMenuButton<String>(
-                            onSelected: (value) {
-                              if (value == 'revoke') _revokeVoice(voice);
-                            },
-                            itemBuilder: (context) => const [
-                              PopupMenuItem(value: 'revoke', child: Text('Revoke permission')),
-                            ],
+                  )
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          gradient: LinearGradient(
+                            colors: [colors.primaryContainer, colors.surfaceContainerHighest],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
                         ),
-                      )),
-                    const SizedBox(height: 22),
-                    Text('Song projects', style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    if (_projects.isEmpty)
-                      const Card(child: Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text('Your saved song drafts will appear here.'),
-                      ))
-                    else
-                      ..._projects.map((project) => Card(
-                        child: ListTile(
-                          leading: const CircleAvatar(child: Icon(Icons.music_note_rounded)),
-                          title: Text(project.title),
-                          subtitle: Text('${project.genre} • ${project.language} • ${project.mood}'),
-                          trailing: Chip(label: Text(project.status.toUpperCase())),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.auto_awesome_rounded, size: 30),
+                            const SizedBox(height: 10),
+                            Text('Create music from your ideas', style: Theme.of(context).textTheme.titleLarge),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Prepare song projects, lyrics, musical direction and authorized voice samples.',
+                              style: TextStyle(color: colors.onSurfaceVariant),
+                            ),
+                          ],
                         ),
-                      )),
-                  ],
-                ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text('New song project', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _title,
+                        decoration: const InputDecoration(labelText: 'Song title', border: OutlineInputBorder(), isDense: true),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _prompt,
+                        minLines: 2,
+                        maxLines: 4,
+                        decoration: const InputDecoration(
+                          labelText: 'Describe the song',
+                          hintText: 'Romantic Urdu ballad with soft acoustic guitar...',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: _lyrics,
+                        minLines: 3,
+                        maxLines: 7,
+                        decoration: const InputDecoration(
+                          labelText: 'Lyrics (optional if description is provided)',
+                          border: OutlineInputBorder(),
+                          alignLabelWithHint: true,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(child: _choice('Genre', _genre, _genres, (v) => setState(() => _genre = v ?? _genre))),
+                          const SizedBox(width: 10),
+                          Expanded(child: _choice('Language', _language, _languages, (v) => setState(() => _language = v ?? _language))),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      _choice('Mood', _mood, _moods, (v) => setState(() => _mood = v ?? _mood)),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<String?>(
+                        value: _voiceId,
+                        isExpanded: true,
+                        decoration: const InputDecoration(labelText: 'Authorized voice profile', border: OutlineInputBorder(), isDense: true),
+                        items: [
+                          const DropdownMenuItem<String?>(value: null, child: Text('Default / no custom voice')),
+                          ..._voices.map((voice) => DropdownMenuItem<String?>(
+                                value: voice.id,
+                                child: Text('${voice.displayName} • ${voice.ownerName}', overflow: TextOverflow.ellipsis),
+                              )),
+                        ],
+                        onChanged: (value) => setState(() => _voiceId = value),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: _saving ? null : _saveDraft,
+                        icon: _saving
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.save_outlined),
+                        label: const Text('Save song draft'),
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: null,
+                        icon: const Icon(Icons.auto_awesome),
+                        label: const Text('Generate song — AI engine not connected yet'),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Song generation, singing synthesis and mastering will become active after a licensed AI generation provider or self-hosted model is connected. Saving a draft does not create audio.',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 22),
+                      Row(
+                        children: [
+                          Expanded(child: Text('Voice Lab', style: Theme.of(context).textTheme.titleMedium)),
+                          TextButton.icon(
+                            onPressed: _addVoiceProfile,
+                            icon: const Icon(Icons.add_rounded),
+                            label: const Text('Add sample'),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        'Voice samples are stored in Studio private storage. A profile requires an explicit permission confirmation and can be revoked.',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 8),
+                      if (_voices.isEmpty)
+                        const Card(
+                          child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text('No authorized voice profiles yet. Add your own voice sample or a sample you have permission to use.'),
+                          ),
+                        )
+                      else
+                        ..._voices.map((voice) => Card(
+                              child: ListTile(
+                                leading: const CircleAvatar(child: Icon(Icons.record_voice_over_outlined)),
+                                title: Text(voice.displayName),
+                                subtitle: Text('Owner: ${voice.ownerName}\nConsent recorded', maxLines: 2),
+                                isThreeLine: true,
+                                trailing: PopupMenuButton<String>(
+                                  onSelected: (value) {
+                                    if (value == 'revoke') _revokeVoice(voice);
+                                  },
+                                  itemBuilder: (context) => const [
+                                    PopupMenuItem(value: 'revoke', child: Text('Revoke permission')),
+                                  ],
+                                ),
+                              ),
+                            )),
+                      const SizedBox(height: 22),
+                      Text('Song projects', style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      if (_projects.isEmpty)
+                        const Card(
+                          child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text('Your saved song drafts will appear here.'),
+                          ),
+                        )
+                      else
+                        ..._projects.map((project) => Card(
+                              child: ListTile(
+                                leading: const CircleAvatar(child: Icon(Icons.music_note_rounded)),
+                                title: Text(project.title),
+                                subtitle: Text('${project.genre} • ${project.language} • ${project.mood}'),
+                                trailing: Chip(label: Text(project.status.toUpperCase())),
+                              ),
+                            )),
+                    ],
+                  ),
+      ),
     );
   }
 }

@@ -300,28 +300,38 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     IconData icon, {
     required String addLabel,
     required VoidCallback onAdd,
-  }) => ListView(
-    physics: const AlwaysScrollableScrollPhysics(),
-    children: [
-      const SizedBox(height: 78),
-      Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
-      const SizedBox(height: 12),
-      Center(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
-      const SizedBox(height: 6),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28),
-        child: Text(description, textAlign: TextAlign.center,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      ),
-      const SizedBox(height: 20),
-      Center(
-        child: FilledButton.icon(
-          onPressed: onAdd,
-          icon: const Icon(Icons.add),
-          label: Text(addLabel),
+  }) => LayoutBuilder(
+    builder: (context, constraints) => ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        SizedBox(
+          height: constraints.maxHeight,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
+                  const SizedBox(height: 12),
+                  Text(title, textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 6),
+                  Text(description, textAlign: TextAlign.center,
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                    onPressed: onAdd,
+                    icon: const Icon(Icons.add),
+                    label: Text(addLabel),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 
   Widget _catalogueList(

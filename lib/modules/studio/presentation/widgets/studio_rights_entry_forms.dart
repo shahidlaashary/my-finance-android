@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 typedef StudioRightsEntryFormSave = Future<void> Function(Map<String, Object?> values);
 
 class StudioRightsEntryForms extends StatefulWidget {
-  const StudioRightsEntryForms({super.key, required this.kind, required this.holders, required this.onSave});
+  const StudioRightsEntryForms({super.key, required this.kind, required this.holders, required this.onSave, this.initialValues = const {}, this.isEditing = false});
   final String kind;
   final List<Map<String, Object?>> holders;
   final StudioRightsEntryFormSave onSave;
+  final Map<String, Object?> initialValues;
+  final bool isEditing;
 
   @override
   State<StudioRightsEntryForms> createState() => _StudioRightsEntryFormsState();
@@ -41,7 +43,30 @@ class _StudioRightsEntryFormsState extends State<StudioRightsEntryForms> {
   @override
   void initState() {
     super.initState();
-    if (widget.holders.isNotEmpty) _holderId = widget.holders.first['id'].toString();
+    final values = widget.initialValues;
+    _name.text = values['name']?.toString() ?? '';
+    _contact.text = values['contact']?.toString() ?? '';
+    _notes.text = values['notes']?.toString() ?? '';
+    _assetType.text = values['assetType']?.toString() ?? 'track';
+    _assetId.text = values['assetId']?.toString() ?? '';
+    _share.text = values['share']?.toString() ?? '';
+    _territory.text = values['territory']?.toString() ?? 'Worldwide';
+    _start.text = values['startDate']?.toString() ?? '';
+    _end.text = values['endDate']?.toString() ?? '';
+    _licensor.text = values['licensor']?.toString() ?? '';
+    _licensee.text = values['licensee']?.toString() ?? '';
+    _usage.text = values['usage']?.toString() ?? '';
+    _claimant.text = values['claimant']?.toString() ?? '';
+    _respondent.text = values['respondent']?.toString() ?? '';
+    _title.text = values['title']?.toString() ?? '';
+    _description.text = values['description']?.toString() ?? '';
+    _holderType = values['holderType']?.toString() ?? 'individual';
+    _holderId = values['holderId']?.toString() ??
+        (widget.holders.isNotEmpty ? widget.holders.first['id'].toString() : null);
+    _claimType = values['claimType']?.toString() ?? 'copyright';
+    _priority = values['priority']?.toString() ?? 'normal';
+    _licenseStatus = values['licenseStatus']?.toString() ?? 'active';
+    _exclusive = values['exclusive'] == true || values['exclusive'] == 1;
   }
 
   @override
@@ -184,7 +209,7 @@ class _StudioRightsEntryFormsState extends State<StudioRightsEntryForms> {
           onPressed: _saving ? null : _submit,
           icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.save_outlined),
-          label: Text(_saving ? 'Saving…' : 'Save record'),
+          label: Text(_saving ? 'Saving…' : widget.isEditing ? 'Save changes' : 'Save record'),
         ))),
     ]),
   );

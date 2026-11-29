@@ -139,219 +139,54 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
 
   Future<void> _openCatalogueForm(String kind, {Map<String,Object?>? existing}) async {
     final editing = existing != null;
-    final title = TextEditingController(text: existing?[kind == 'Artist' ? 'display_name' : 'title']?.toString() ?? existing?['name']?.toString() ?? '');
-    final legal = TextEditingController(text: existing?['legal_name']?.toString() ?? '');
-    final date = TextEditingController(text: existing?['release_date']?.toString() ?? '');
-    final upc = TextEditingController(text: existing?['upc']?.toString() ?? '');
-    final isrc = TextEditingController(text: existing?['isrc']?.toString() ?? '');
-    final website = TextEditingController(text: existing?['website']?.toString() ?? '');
-    final contact = TextEditingController(text: existing?['contact']?.toString() ?? '');
-    final notes = TextEditingController(text: existing?['notes']?.toString() ?? '');
-    final key = GlobalKey<FormState>();
-    var type = existing?['release_type']?.toString() ?? 'single';
-    String? artworkPath = existing?['artwork_path']?.toString();
-    String? pendingArtworkPath;
-    var removeArtwork = false;
-    String? releaseId;
-    String? labelId = existing?['label_id']?.toString();
-    String? companyId = existing?['company_id']?.toString();
-    String? distributorId = existing?['distributor_id']?.toString();
-    final selectedCredits = <String, Set<String>>{
-      'primary': {}, 'featured': {}, 'lyricist': {}, 'composer': {},
+    final formKind = (kind == 'Company' || kind == 'Distributor') ? 'Partner' : kind;
+    final initialValues = <String, Object?>{
+      'name': existing?[kind == 'Artist' ? 'display_name' : 'title'] ?? existing?['name'],
+      'legal': existing?['legal_name'], 'notes': existing?['notes'],
+      'website': existing?['website'], 'contact': existing?['contact'],
+      'partnerType': kind == 'Distributor' ? 'distributor' : 'company',
+      'releaseType': existing?['release_type'] ?? 'single',
+      'date': existing?['release_date'], 'upc': existing?['upc'],
+      'labelId': existing?['label_id'], 'companyId': existing?['company_id'],
+      'distributorId': existing?['distributor_id'], 'artworkPath': existing?['artwork_path'],
+      'releaseId': existing?['release_id'], 'isrc': existing?['isrc'],
     };
-
-    final data = await showModalBottomSheet<Map<String,Object?>>(
+    await showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
       showDragHandle: true, backgroundColor: Colors.transparent,
-      builder: (sheet) => StatefulBuilder(builder: (context, refresh) {
-        final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-        final height = MediaQuery.sizeOf(context).height;
-        Widget field(TextEditingController controller, String label, {int lines = 1, TextInputType? input, String? Function(String?)? validate}) =>
-          Padding(padding: const EdgeInsets.only(bottom: 14), child: TextFormField(
-            controller: controller, maxLines: lines, keyboardType: input,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
-            validator: validate,
-          ));
-        Future<void> pickArtwork() async {
-          try {
-            final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 92);
-            if (picked != null) refresh(() { pendingArtworkPath = picked.path; artworkPath = picked.path; removeArtwork = false; });
-          } catch (error) { _showMessage('Artwork could not be selected: $error'); }
-        }
-        Widget dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> onChanged) =>
-          Padding(padding: const EdgeInsets.only(bottom: 14), child: DropdownButtonFormField<T>(
-            initialValue: value, isExpanded: true,
-            decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
-            items: items, onChanged: onChanged,
-          ));
+      builder: (sheet) {
+        final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
+        final height = MediaQuery.sizeOf(sheet).height;
         return AnimatedPadding(
           duration: const Duration(milliseconds: 180), padding: EdgeInsets.only(bottom: keyboard),
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: keyboard > 0 ? (height-keyboard).clamp(220.0,height).toDouble() : height*.88),
+            constraints: BoxConstraints(maxHeight: keyboard > 0
+                ? (height - keyboard).clamp(220.0, height).toDouble() : height * .9),
             child: Container(
-              decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface,
+              decoration: BoxDecoration(color: Theme.of(sheet).colorScheme.surface,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
               child: Column(children: [
-                Padding(padding: const EdgeInsets.fromLTRB(20,8,12,12), child: Row(children: [
-                  Expanded(child: Text((editing ? 'Edit ' : 'Add ') + kind, style: Theme.of(context).textTheme.titleLarge)),
+                Padding(padding: const EdgeInsets.fromLTRB(20, 8, 12, 12), child: Row(children: [
+                  Expanded(child: Text('\${editing ? 'Edit' : 'Add'} $kind',
+                    style: Theme.of(sheet).textTheme.titleLarge)),
                   IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
                 ])),
                 const Divider(height: 1),
-                Expanded(child: Form(key: key, child: ListView(padding: const EdgeInsets.all(20), children: [
-                  field(title, kind == 'Track' ? 'Track title' : kind == 'Release' ? 'Release title' : '$kind name',
-                    validate: (v) => v == null || v.trim().isEmpty ? 'Required' : null),
-                  if (kind == 'Artist') ...[
-                    field(legal, 'Legal name (optional)'), field(notes, 'Notes', lines: 3),
-                  ],
-                  if (kind == 'Release') ...[
-                    const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Release artwork', style: TextStyle(fontWeight: FontWeight.w600))),
-                    if (artworkPath != null && artworkPath!.isNotEmpty && !removeArtwork)
-                      ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(artworkPath!), height: 180, width: double.infinity, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Center(child: Text('Artwork preview unavailable'))))),
-                    if (artworkPath == null || artworkPath!.isEmpty || removeArtwork)
-                      Container(height: 140, alignment: Alignment.center, decoration: BoxDecoration(border: Border.all(color: Theme.of(context).dividerColor), borderRadius: BorderRadius.circular(12)), child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.image_outlined, size: 36), SizedBox(height: 8), Text('No artwork selected')])),
-                    Row(children: [Expanded(child: OutlinedButton.icon(onPressed: pickArtwork, icon: const Icon(Icons.photo_library_outlined), label: Text(artworkPath != null && artworkPath!.isNotEmpty && !removeArtwork ? 'Change artwork' : 'Choose artwork'))), if (artworkPath != null && artworkPath!.isNotEmpty && !removeArtwork) IconButton(tooltip: 'Remove artwork', onPressed: () => refresh(() { removeArtwork = true; }), icon: const Icon(Icons.delete_outline))]),
-                    const SizedBox(height: 8),
-                    dropdown<String>('Release type', type, const [
-                      DropdownMenuItem(value:'single',child:Text('Single')),
-                      DropdownMenuItem(value:'ep',child:Text('EP')),
-                      DropdownMenuItem(value:'album',child:Text('Album')),
-                      DropdownMenuItem(value:'compilation',child:Text('Compilation')),
-                      DropdownMenuItem(value:'other',child:Text('Other')),
-                    ], (v)=>refresh(()=>type=v ?? 'single')),
-                    field(date, 'Release date (YYYY-MM-DD)'),
-                    field(upc, 'UPC / EAN', input: TextInputType.number),
-                    dropdown<String?>('Label (optional)', labelId, [
-                      const DropdownMenuItem<String?>(value:null,child:Text('No label')),
-                      ..._labels.map((r)=>DropdownMenuItem<String?>(value:r['id'].toString(),child:Text(r['name'].toString()))),
-                    ], (v)=>refresh(()=>labelId=v)),
-                    dropdown<String?>('Company (optional)', companyId, [
-                      const DropdownMenuItem<String?>(value:null,child:Text('No company')),
-                      ..._companies.map((r)=>DropdownMenuItem<String?>(value:r['id'].toString(),child:Text(r['name'].toString()))),
-                    ], (v)=>refresh(()=>companyId=v)),
-                    dropdown<String?>('Distributor (optional)', distributorId, [
-                      const DropdownMenuItem<String?>(value:null,child:Text('No distributor')),
-                      ..._distributors.map((r)=>DropdownMenuItem<String?>(value:r['id'].toString(),child:Text(r['name'].toString()))),
-                    ], (v)=>refresh(()=>distributorId=v)),
-                    field(notes, 'Notes', lines: 3),
-                  ],
-                  if (kind == 'Track') ...[
-                    if (!editing)
-                      dropdown<String?>('Release', releaseId,
-                        _releases.map((r)=>DropdownMenuItem<String?>(value:r['id'].toString(),child:Text(r['title'].toString()))).toList(),
-                        (v)=>refresh(()=>releaseId=v)),
-                    field(isrc, 'ISRC (optional)'), field(notes, 'Notes', lines: 3),
-                    if (!editing && _releases.isEmpty) const Text('Create a release before adding a track.'),
-                  ],
-                  if (!editing && (kind == 'Release' || kind == 'Track')) ...[
-                    const Padding(padding:EdgeInsets.only(bottom:8),child:Text('Artist credits',style:TextStyle(fontWeight:FontWeight.w600))),
-                    ...selectedCredits.keys.map((role)=>ExpansionTile(
-                      tilePadding:EdgeInsets.zero,
-                      title:Text(role[0].toUpperCase()+role.substring(1)),
-                      subtitle:Text(selectedCredits[role]!.length.toString()+' selected'),
-                      children:_artists.map((artist){
-                        final id=artist['id'].toString();
-                        return CheckboxListTile(
-                          dense:true,contentPadding:EdgeInsets.zero,
-                          title:Text(artist['display_name'].toString()),
-                          value:selectedCredits[role]!.contains(id),
-                          onChanged:(checked)=>refresh((){
-                            if(checked==true){selectedCredits[role]!.add(id);}
-                            else{selectedCredits[role]!.remove(id);}
-                          }),
-                        );
-                      }).toList(),
-                    )),
-                  ],
-                  if (kind == 'Label' || kind == 'Company') field(notes, 'Notes', lines: 3),
-                  if (kind == 'Distributor') ...[
-                    field(website, 'Website', input: TextInputType.url),
-                    field(contact, 'Contact details'), field(notes, 'Notes', lines: 3),
-                  ],
-                ]))),
-                const Divider(height: 1),
-                Padding(padding: const EdgeInsets.fromLTRB(20,12,20,16), child: SizedBox(width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      if (!key.currentState!.validate()) return;
-                      if (!editing && kind == 'Track' && (releaseId == null || releaseId!.isEmpty)) { _showMessage('Select a release.'); return; }
-                      if (kind == 'Release' && date.text.trim().isNotEmpty && DateTime.tryParse(date.text.trim()) == null) { _showMessage('Use YYYY-MM-DD for release date.'); return; }
-                      Navigator.pop(sheet, <String,Object?>{
-                        'title':title.text.trim(),'legal':legal.text.trim(),'type':type,'date':date.text.trim(),
-                        'upc':upc.text.trim(),'isrc':isrc.text.trim(),'releaseId':releaseId,'labelId':labelId,
-                        'companyId':companyId,'distributorId':distributorId,'artworkPath':pendingArtworkPath,'removeArtwork':removeArtwork,'website':website.text.trim(),
-                        'contact':contact.text.trim(),'notes':notes.text.trim(),
-                        'credits': selectedCredits.map((role,ids)=>MapEntry(role,ids.toList())),
-                      });
-                    },
-                    icon: Icon(editing ? Icons.save_outlined : Icons.add),
-                    label: Text(editing ? 'Save changes' : 'Save $kind'),
-                  ))),
+                Expanded(child: StudioCatalogueEntryForms(
+                  kind: formKind, artists: _artists, labels: _labels, companies: _companies,
+                  distributors: _distributors, releases: _releases,
+                  initialValues: initialValues, isEditing: editing,
+                  onSave: (values) async {
+                    await _saveCatalogueEntryForm(kind, values, existing: existing);
+                    if (sheet.mounted) Navigator.pop(sheet);
+                  },
+                )),
               ]),
             ),
           ),
         );
-      }),
+      },
     );
-    for (final controller in [title,legal,date,upc,isrc,website,contact,notes]) { controller.dispose(); }
-    if (data == null) return;
-    try {
-      final name = data['title']! as String;
-      final noteText = data['notes']! as String;
-      final note = noteText.isEmpty ? null : noteText;
-      final credits = data['credits'] as Map<String,List<String>>? ?? <String,List<String>>{};
-      if (kind == 'Release') {
-        String? savedArtworkPath = artworkPath;
-        final selectedArtwork = data['artworkPath'] as String?;
-        if (selectedArtwork != null) {
-          final directory = await getApplicationDocumentsDirectory();
-          final artworkDirectory = Directory(p.join(directory.path, 'studio', 'release_artwork'));
-          await artworkDirectory.create(recursive: true);
-          final extension = p.extension(selectedArtwork).toLowerCase();
-          final target = p.join(artworkDirectory.path, 'release_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}');
-          savedArtworkPath = (await File(selectedArtwork).copy(target)).path;
-        }
-        if (data['removeArtwork'] == true) savedArtworkPath = null;
-        if (editing) {
-          await _service.updateRelease(id:existing['id'].toString(),title:name,releaseType:data['type'] as String,
-            releaseDate:(data['date'] as String).isEmpty ? null : data['date'] as String,
-            upc:(data['upc'] as String).isEmpty ? null : data['upc'] as String,
-            labelId:data['labelId'] as String?,companyId:data['companyId'] as String?,
-            distributorId:data['distributorId'] as String?,notes:note,artworkPath:savedArtworkPath,clearArtwork:data['removeArtwork'] == true);
-        } else {
-          await _service.createRelease(title:name,releaseType:data['type'] as String,
-            releaseDate:(data['date'] as String).isEmpty ? null : data['date'] as String,
-            upc:(data['upc'] as String).isEmpty ? null : data['upc'] as String,
-            labelId:data['labelId'] as String?,companyId:data['companyId'] as String?,
-            distributorId:data['distributorId'] as String?,notes:note,credits:credits,artworkPath:savedArtworkPath);
-        }
-      } else if (kind == 'Track') {
-        if (editing) {
-          await _service.updateTrack(id:existing['id'].toString(),title:name,
-            isrc:(data['isrc'] as String).isEmpty ? null : data['isrc'] as String,
-            durationMs:existing['duration_ms'] as int?,notes:note);
-        } else {
-          await _service.createTrack(title:name,releaseId:data['releaseId'] as String,
-            isrc:(data['isrc'] as String).isEmpty ? null : data['isrc'] as String,notes:note,credits:credits);
-        }
-      } else if (kind == 'Artist') {
-        if (editing) await _service.updateArtist(existing['id'].toString(),name,legalName:(data['legal'] as String).isEmpty ? null : data['legal'] as String,notes:note);
-        else await _service.createArtist(name,legalName:(data['legal'] as String).isEmpty ? null : data['legal'] as String,notes:note);
-      } else if (kind == 'Label') {
-        if (editing) await _service.updateLabel(existing['id'].toString(),name,notes:note);
-        else await _service.createLabel(name,notes:note);
-      } else if (kind == 'Company') {
-        if (editing) await _service.updateCompany(existing['id'].toString(),name,notes:note);
-        else await _service.createCompany(name,notes:note);
-      } else {
-        final web = (data['website'] as String).isEmpty ? null : data['website'] as String;
-        final who = (data['contact'] as String).isEmpty ? null : data['contact'] as String;
-        if (editing) await _service.updateDistributor(existing['id'].toString(),name,website:web,contact:who,notes:note);
-        else await _service.createDistributor(name,website:web,contact:who,notes:note);
-      }
-      await _loadRecords();
-      if (mounted) _showMessage(kind + (editing ? ' updated successfully.' : ' added successfully.'));
-    } catch (error) { _showMessage(kind + ' could not be saved: ' + error.toString()); }
   }
 
   Future<void> _editRelease(Map<String,Object?> row) => _openCatalogueForm('Release',existing:row);
@@ -488,50 +323,79 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   // Keep the bottom navigation in A-Z order and map it directly to those pages.
   static const _catalogueTabIndexes = [0, 1, 2, 3, 4, 5];
 
-  Future<void> _saveCatalogueEntryForm(String kind, Map<String, Object?> data) async {
+  Future<void> _saveCatalogueEntryForm(
+    String kind, Map<String, Object?> data, {Map<String, Object?>? existing}
+  ) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();
     final notes = rawNotes.isEmpty ? null : rawNotes;
+    final editing = existing != null;
     if (kind == 'Artist') {
-      await _service.createArtist(name, legalName: (data['legal'] as String).isEmpty ? null : data['legal'] as String, notes: notes);
+      if (editing) {
+        await _service.updateArtist(existing['id'].toString(), name,
+          legalName: (data['legal'] as String).isEmpty ? null : data['legal'] as String, notes: notes);
+      } else {
+        await _service.createArtist(name,
+          legalName: (data['legal'] as String).isEmpty ? null : data['legal'] as String, notes: notes);
+      }
     } else if (kind == 'Label') {
-      await _service.createLabel(name, notes: notes);
-    } else if (kind == 'Partner') {
-      if (data['partnerType'] == 'distributor') {
+      if (editing) await _service.updateLabel(existing['id'].toString(), name, notes: notes);
+      else await _service.createLabel(name, notes: notes);
+    } else if (kind == 'Partner' || kind == 'Company' || kind == 'Distributor') {
+      final partnerType = data['partnerType'] as String? ?? (kind == 'Distributor' ? 'distributor' : 'company');
+      if (partnerType == 'distributor') {
         final website = (data['website'] as String).isEmpty ? null : data['website'] as String;
         final contact = (data['contact'] as String).isEmpty ? null : data['contact'] as String;
-        await _service.createDistributor(name, website: website, contact: contact, notes: notes);
+        if (editing) await _service.updateDistributor(existing['id'].toString(), name,
+          website: website, contact: contact, notes: notes);
+        else await _service.createDistributor(name, website: website, contact: contact, notes: notes);
       } else {
-        await _service.createCompany(name, notes: notes);
+        if (editing) await _service.updateCompany(existing['id'].toString(), name, notes: notes);
+        else await _service.createCompany(name, notes: notes);
       }
     } else if (kind == 'Release') {
       String? artworkPath;
       final selectedArtwork = data['artworkPath'] as String?;
-      if (selectedArtwork != null) {
+      final oldArtwork = existing?['artwork_path']?.toString();
+      final artworkChanged = selectedArtwork != null && selectedArtwork != oldArtwork;
+      if (artworkChanged) {
         final directory = await getApplicationDocumentsDirectory();
         final artworkDirectory = Directory(p.join(directory.path, 'studio', 'release_artwork'));
         await artworkDirectory.create(recursive: true);
         final extension = p.extension(selectedArtwork).toLowerCase();
-        final target = p.join(artworkDirectory.path, 'release_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}');
+        final target = p.join(artworkDirectory.path,
+          'release_\${DateTime.now().microsecondsSinceEpoch}\${extension.isEmpty ? '.jpg' : extension}');
         artworkPath = (await File(selectedArtwork).copy(target)).path;
       }
       final date = data['date'] as String;
       final upc = data['upc'] as String;
-      await _service.createRelease(
-        title: name, releaseType: data['releaseType'] as String,
-        releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
-        labelId: data['labelId'] as String?, companyId: data['companyId'] as String?,
-        distributorId: data['distributorId'] as String?, notes: notes,
-        credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{},
-        artworkPath: artworkPath,
-      );
+      final releaseType = data['releaseType'] as String;
+      final labelId = data['labelId'] as String?;
+      final companyId = data['companyId'] as String?;
+      final distributorId = data['distributorId'] as String?;
+      if (editing) {
+        await _service.updateRelease(id: existing['id'].toString(), title: name,
+          releaseType: releaseType, releaseDate: date.isEmpty ? null : date,
+          upc: upc.isEmpty ? null : upc, labelId: labelId, companyId: companyId,
+          distributorId: distributorId, notes: notes, artworkPath: artworkPath,
+          clearArtwork: data['clearArtwork'] == true);
+      } else {
+        await _service.createRelease(title: name, releaseType: releaseType,
+          releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
+          labelId: labelId, companyId: companyId, distributorId: distributorId, notes: notes,
+          credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{},
+          artworkPath: artworkPath);
+      }
     } else if (kind == 'Track') {
       final isrc = data['isrc'] as String;
-      await _service.createTrack(
-        title: name, releaseId: data['releaseId'] as String,
-        isrc: isrc.isEmpty ? null : isrc, notes: notes,
-        credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{},
-      );
+      if (editing) {
+        await _service.updateTrack(id: existing['id'].toString(), title: name,
+          isrc: isrc.isEmpty ? null : isrc, durationMs: existing['duration_ms'] as int?, notes: notes);
+      } else {
+        await _service.createTrack(title: name, releaseId: data['releaseId'] as String,
+          isrc: isrc.isEmpty ? null : isrc, notes: notes,
+          credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
+      }
     } else if (kind == 'Royalty') {
       final start = data['periodStart'] as String;
       final end = data['periodEnd'] as String;
@@ -539,17 +403,14 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       final reference = data['reference'] as String;
       await _service.createRoyalty(
         assetType: data['assetType'] as String, assetId: data['assetId'] as String,
-        payeeName: data['payee'] as String,
-        grossAmount: double.parse(data['gross'] as String),
-        deductions: double.parse(data['deductions'] as String),
-        currencyCode: data['currency'] as String,
+        payeeName: data['payee'] as String, grossAmount: double.parse(data['gross'] as String),
+        deductions: double.parse(data['deductions'] as String), currencyCode: data['currency'] as String,
         periodStart: start.isEmpty ? null : start, periodEnd: end.isEmpty ? null : end,
         status: data['status'] as String, paidAt: paidAt.isEmpty ? null : paidAt,
-        reference: reference.isEmpty ? null : reference, notes: notes,
-      );
+        reference: reference.isEmpty ? null : reference, notes: notes);
     }
     await _loadRecords();
-    if (mounted) _showMessage('$kind added successfully.');
+    if (mounted) _showMessage('$kind \${editing ? 'updated' : 'added'} successfully.');
   }
 
   Future<void> _openPlusSheet({int initialIndex = 0}) async {

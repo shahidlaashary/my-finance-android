@@ -29,6 +29,7 @@ void main() {
     String id = 'media-1',
     MediaType type = MediaType.audio,
     String name = 'sample-track.wav',
+    MediaImportStatus status = MediaImportStatus.imported,
   }) {
     final now = DateTime.utc(2026, 11, 28);
     return MediaFile(
@@ -41,7 +42,7 @@ void main() {
       fileSizeBytes: 1024,
       durationMs: 12000,
       checksumSha256: 'checksum-$id',
-      importStatus: MediaImportStatus.imported,
+      importStatus: status,
       createdAt: now,
       updatedAt: now,
     );
@@ -73,6 +74,32 @@ void main() {
 
     expect(audio.map((item) => item.id), ['media-1']);
     expect(matchingName.map((item) => item.id), ['media-2']);
+  });
+
+  test('filters generated Art Tracks separately from imported videos', () async {
+    await service.register(media(
+      id: 'imported-video',
+      type: MediaType.video,
+      name: 'source-video.mp4',
+    ));
+    await service.register(media(
+      id: 'generated-art-track',
+      type: MediaType.video,
+      name: 'song_Art_Track.mp4',
+      status: MediaImportStatus.generated,
+    ));
+
+    final generated = await service.browse(
+      mediaType: MediaType.video,
+      importStatus: MediaImportStatus.generated,
+    );
+    final imported = await service.browse(
+      mediaType: MediaType.video,
+      importStatus: MediaImportStatus.imported,
+    );
+
+    expect(generated.map((item) => item.id), ['generated-art-track']);
+    expect(imported.map((item) => item.id), ['imported-video']);
   });
 
   test('updates import status and removes only the catalogue record', () async {

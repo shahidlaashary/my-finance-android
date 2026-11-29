@@ -1182,9 +1182,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         title: const Text('Catalogue'),
         actions: [
           IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
-          IconButton(tooltip: _selectionMode ? 'Exit selection' : 'Select records',
-            onPressed: () => setState(() { _selectionMode = !_selectionMode; _selectedRecords.clear(); }),
-            icon: Icon(_selectionMode ? Icons.close : Icons.checklist)),
           if (_selectionMode && _selectedCount > 0)
             PopupMenuButton<String>(
               tooltip: 'Bulk actions',

@@ -75,11 +75,22 @@ class _StudioMediaLibraryScreenState extends State<StudioMediaLibraryScreen> {
         _MediaFilter.audio => StudioMediaType.audio,
         _MediaFilter.video => StudioMediaType.video,
       };
-      final results = await _library.browse(
-        mediaType: type,
-        search: _searchController.text,
-        limit: 200,
-      );
+      // Load every matching media item in stable pages. The former
+      // 200-item cap hid older files from Media Library and Content ID entry.
+      const pageSize = 200;
+      final results = <StudioMediaFile>[];
+      var offset = 0;
+      while (true) {
+        final page = await _library.browse(
+          mediaType: type,
+          search: _searchController.text,
+          limit: pageSize,
+          offset: offset,
+        );
+        results.addAll(page);
+        if (page.length < pageSize) break;
+        offset += page.length;
+      }
       final bytes = await _storage.calculateTotalBytes();
       if (!mounted || generation != _loadGeneration) return;
       setState(() {

@@ -48,12 +48,36 @@ class StudioStorageHealthService {
   final StudioFingerprintCatalogueService? _fingerprintCatalogue;
 
   Future<StudioStorageHealthReport> inspect() async {
-    final media = await _mediaLibrary.browse(limit: 100000);
+    const pageSize = 500;
+    final media = <StudioMediaFile>[];
+    var mediaOffset = 0;
+    while (true) {
+      final page = await _mediaLibrary.browse(
+        limit: pageSize,
+        offset: mediaOffset,
+      );
+      media.addAll(page);
+      if (page.length < pageSize) break;
+      mediaOffset += page.length;
+    }
+
     // Keep media-only callers independent from the fingerprint database.
     // The Studio Management screen explicitly injects the catalogue when it
     // needs the extended fingerprint artifact audit.
-    final fingerprints =
-        await _fingerprintCatalogue?.getAll(limit: 100000) ?? const [];
+    final fingerprints = <dynamic>[];
+    final catalogue = _fingerprintCatalogue;
+    if (catalogue != null) {
+      var fingerprintOffset = 0;
+      while (true) {
+        final page = await catalogue.getAll(
+          limit: pageSize,
+          offset: fingerprintOffset,
+        );
+        fingerprints.addAll(page);
+        if (page.length < pageSize) break;
+        fingerprintOffset += page.length;
+      }
+    }
     final missingMedia = <String>[];
     final unavailable = <String>[];
     final missingFingerprints = <String>[];

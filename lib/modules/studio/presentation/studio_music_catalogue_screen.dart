@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'widgets/studio_catalogue_navigation.dart';
 import 'widgets/studio_catalogue_plus_sheet.dart';
-import 'widgets/studio_catalogue_plus_forms.dart';
+import 'widgets/studio_catalogue_entry_forms.dart';
 
 import '../application/services/studio_catalogue_rights_service.dart';
 

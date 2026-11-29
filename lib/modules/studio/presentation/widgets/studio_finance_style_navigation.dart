@@ -111,11 +111,13 @@ class StudioPlusAction {
     required this.label,
     required this.icon,
     required this.formBuilder,
+    this.title,
   });
 
   final String label;
   final IconData icon;
   final WidgetBuilder formBuilder;
+  final String? title;
 }
 
 Future<void> showStudioPlusSheet({
@@ -201,7 +203,7 @@ class _StudioPlusActionSheetState extends State<_StudioPlusActionSheet> {
                     children: [
                       Expanded(
                         child: Text(
-                          widget.title,
+                          selected.title ?? widget.title,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,

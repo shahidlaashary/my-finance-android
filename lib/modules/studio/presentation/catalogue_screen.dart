@@ -1047,14 +1047,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     return RefreshIndicator(
       onRefresh: _loadRecords,
       child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(12, 12, 12, 24), children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Text('Catalogue Overview', style: Theme.of(context).textTheme.titleLarge),
-        ),
-        const SizedBox(height: 4),
-        Text('A snapshot of your complete music catalogue.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        if (_searchOpen) ...[
-          const SizedBox(height: 12),
+        if (_searchOpen)
           TextField(
             controller: _searchController,
             autofocus: true,
@@ -1069,7 +1062,14 @@ class _CatalogueScreenState extends State<CatalogueScreen>
               border: const OutlineInputBorder(),
             ),
             onChanged: (value) => setState(() => _searchQuery = value),
+          )
+        else ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text('Catalogue Overview', style: Theme.of(context).textTheme.titleLarge),
           ),
+          const SizedBox(height: 4),
+          Text('A snapshot of your complete music catalogue.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ],
         if (_searchOpen && _searchQuery.trim().isNotEmpty) ...[
           const SizedBox(height: 12),

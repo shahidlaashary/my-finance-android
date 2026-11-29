@@ -89,7 +89,7 @@ class StudioAudioMatchService {
     var skipped=0;
     var compared=0;
     final total = (await mediaLibrary.count(mediaType: StudioMediaType.audio) - 1)
-        .clamp(0, 0x7fffffff);
+        .clamp(0, 0x7fffffff).toInt();
     var completed = 0;
     var offset = 0;
     onProgress?.call(0, total);

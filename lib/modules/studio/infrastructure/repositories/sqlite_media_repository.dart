@@ -11,7 +11,7 @@ class SqliteMediaRepository implements MediaRepository {
   @override
   Future<void> register(MediaFile mediaFile) async {
     await _database.insert(
-      'media_file',
+      'media_files',
       mediaFile.toMap(),
       conflictAlgorithm: ConflictAlgorithm.abort,
     );
@@ -20,7 +20,7 @@ class SqliteMediaRepository implements MediaRepository {
   @override
   Future<MediaFile?> getById(String id) async {
     final rows = await _database.query(
-      'media_file',
+      'media_files',
       where: 'id = ?',
       whereArgs: [id],
       limit: 1,
@@ -33,8 +33,8 @@ class SqliteMediaRepository implements MediaRepository {
   Future<int> count({MediaType? mediaType}) async {
     final rows = await _database.rawQuery(
       mediaType == null
-          ? 'SELECT COUNT(*) AS total FROM media_file'
-          : 'SELECT COUNT(*) AS total FROM media_file WHERE media_type = ?',
+          ? 'SELECT COUNT(*) AS total FROM media_files'
+          : 'SELECT COUNT(*) AS total FROM media_files WHERE media_type = ?',
       mediaType == null ? null : [mediaType.name],
     );
     return (rows.first['total'] as num).toInt();
@@ -69,7 +69,7 @@ class SqliteMediaRepository implements MediaRepository {
     }
 
     final rows = await _database.query(
-      'media_file',
+      'media_files',
       where: conditions.isEmpty ? null : conditions.join(' AND '),
       whereArgs: arguments.isEmpty ? null : arguments,
       orderBy: 'created_at DESC, id ASC',
@@ -86,7 +86,7 @@ class SqliteMediaRepository implements MediaRepository {
     MediaImportStatus status,
   ) async {
     final changed = await _database.update(
-      'media_file',
+      'media_files',
       {
         'import_status': status.name,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
@@ -102,7 +102,7 @@ class SqliteMediaRepository implements MediaRepository {
   @override
   Future<void> removeRecord(String id) async {
     await _database.delete(
-      'media_file',
+      'media_files',
       where: 'id = ?',
       whereArgs: [id],
     );

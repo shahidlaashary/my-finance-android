@@ -562,6 +562,7 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
       title: 'Add Rights Record',
       actions: actions.map((action) => StudioPlusAction(
         label: action.$1,
+        title: 'Add ${action.$1}',
         icon: action.$2,
         formBuilder: (_) => StudioRightsPlusForm(
           kind: action.$1,

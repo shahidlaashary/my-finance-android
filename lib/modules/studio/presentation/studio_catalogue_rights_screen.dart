@@ -21,36 +21,24 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
   bool _loading = true;
   int _loadGeneration = 0;
   String? _error;
-  List<Map<String,Object?>> _tracks = [], _artists = [], _releases = [], _holders = [], _ownerships = [], _licenses = [], _claims = [];
-  bool get _rights => widget.section == 'Rights Management';
+  List<Map<String,Object?>> _holders = [], _ownerships = [], _licenses = [], _claims = [];
 
   @override
-  void initState(){super.initState();_tabs=TabController(length:widget.section == 'Rights Management' ? 4 : 3,vsync:this);_reload();}
+  void initState(){super.initState();_tabs=TabController(length:4,vsync:this);_reload();}
   @override
   void dispose(){_loadGeneration++;_tabs.dispose();super.dispose();}
   Future<void> _reload() async {
     final generation = ++_loadGeneration;
     if (mounted) setState(() { _loading = true; _error = null; });
     try {
-      if (_rights) {
-        final data = await Future.wait([
-          _service.holders(), _service.ownerships(), _service.licenses(), _service.claims(),
-        ]);
-        if (!mounted || generation != _loadGeneration) return;
-        setState(() {
-          _holders = data[0]; _ownerships = data[1]; _licenses = data[2];
-          _claims = data[3]; _loading = false; _error = null;
-        });
-      } else {
-        final data = await Future.wait([
-          _service.tracks(), _service.artists(), _service.releases(),
-        ]);
-        if (!mounted || generation != _loadGeneration) return;
-        setState(() {
-          _tracks = data[0]; _artists = data[1]; _releases = data[2];
-          _loading = false; _error = null;
-        });
-      }
+      final data = await Future.wait([
+        _service.holders(), _service.ownerships(), _service.licenses(), _service.claims(),
+      ]);
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _holders = data[0]; _ownerships = data[1]; _licenses = data[2];
+        _claims = data[3]; _loading = false; _error = null;
+      });
     } catch (error) {
       if (!mounted || generation != _loadGeneration) return;
       setState(() { _error = error.toString(); _loading = false; });
@@ -62,9 +50,6 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
     final value=result?.trim();c.dispose();return value==null||value.isEmpty?null:value;
   }
   void _toast(String message){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));}
-  Future<void> _addTrack()async{final v=await _ask('Add track','Track title');if(v==null)return;try{await _service.addTrack(v);await _reload();}catch(e){_toast('Save failed: $e');}}
-  Future<void> _addArtist()async{final v=await _ask('Add artist','Display name');if(v==null)return;try{await _service.addArtist(v);await _reload();}catch(e){_toast('Save failed: $e');}}
-  Future<void> _addRelease()async{final v=await _ask('Add release','Release title');if(v==null)return;final type=await _ask('Release type','Album, EP, single',initial:'album')??'album';try{await _service.addRelease(v,releaseType:type);await _reload();}catch(e){_toast('Save failed: $e');}}
   Future<void> _addHolder()async{final v=await _ask('Add rights holder','Name');if(v==null)return;final type=await _ask('Holder type','Individual or business',initial:'individual')??'individual';try{await _service.addHolder(name:v,type:type);await _reload();}catch(e){_toast('Save failed: $e');}}
   Future<Map<String,Object?>?> _selectHolder()=>showDialog<Map<String,Object?>>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Select holder'),content:SizedBox(width:320,child:ListView(shrinkWrap:true,children:_holders.map((h)=>ListTile(title:Text(h['name'].toString()),subtitle:Text(h['holder_type'].toString()),onTap:()=>Navigator.pop(ctx,h))).toList())),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel'))]));
   Future<void> _addOwnership()async{
@@ -329,12 +314,14 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
     return RefreshIndicator(onRefresh:_reload,child:rows.isEmpty?ListView(children:const [SizedBox(height:180),Center(child:Text('No records yet. Tap + to add.'))]):ListView.builder(itemCount:rows.length,itemBuilder:(ctx,i)=>ListTile(title:Text(title(rows[i])),subtitle:Text(subtitle(rows[i])))));
   }
   Future<void> _addCurrent()async{
-    if(_rights){if(_tabs.index==0)await _addHolder();else if(_tabs.index==1)await _addOwnership();else if(_tabs.index==2)await _addLicense();else await _addClaim();}
-    else{if(_tabs.index==0)await _addTrack();else if(_tabs.index==1)await _addArtist();else await _addRelease();}
+    if(_tabs.index==0)await _addHolder();
+    else if(_tabs.index==1)await _addOwnership();
+    else if(_tabs.index==2)await _addLicense();
+    else await _addClaim();
   }
   @override
   Widget build(BuildContext context){
-    return Scaffold(appBar:AppBar(title:Text(widget.section),bottom:TabBar(controller:_tabs,tabs:_rights?const [Tab(text:'Holders'),Tab(text:'Ownership'),Tab(text:'Licenses'),Tab(text:'Claims')]:const [Tab(text:'Tracks'),Tab(text:'Artists'),Tab(text:'Releases')])),
+    return Scaffold(appBar:AppBar(title:Text(widget.section),bottom:TabBar(controller:_tabs,tabs:const [Tab(text:'Holders'),Tab(text:'Ownership'),Tab(text:'Licenses'),Tab(text:'Claims')])),
       floatingActionButton:FloatingActionButton(onPressed:_addCurrent,child:const Icon(Icons.add)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -361,13 +348,8 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
                     ),
                   ),
                 )
-              : _rights ? _rightsBody() : _catalogueBody());
+              : _rightsBody());
   }
-  Widget _catalogueBody()=>TabBarView(controller:_tabs,children:[
-    _list(_tracks,(r)=>r['title'].toString(),(r)=>r['id'].toString()),
-    _list(_artists,(r)=>r['display_name'].toString(),(r)=>r['legal_name']?.toString()??r['id'].toString()),
-    _list(_releases,(r)=>r['title'].toString(),(r)=>r['release_type'].toString()),
-  ]);
   Widget _rightsBody()=>TabBarView(controller:_tabs,children:[
     _list(_holders,(r)=>r['name'].toString(),(r)=>r['holder_type'].toString()),
     _list(_ownerships,(r)=>r['holder_name'].toString()+' — '+r['share_percent'].toString()+'%',(r)=>r['asset_type'].toString()+' / '+r['asset_id'].toString()+' • '+r['territory'].toString()),

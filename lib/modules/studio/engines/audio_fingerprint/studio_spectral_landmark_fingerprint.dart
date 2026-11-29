@@ -45,10 +45,13 @@ class StudioSpectralLandmarkFingerprint
       throw ArgumentError('Audio is shorter than one fingerprint analysis frame.');
     }
 
-    final recordBytes = <int>[];
-    final segmentRecords = <int, List<int>>{};
+    final outputBytes = BytesBuilder(copy: false);
+    final segments = <StudioAudioFingerprintSegmentData>[];
+    final currentSegmentBytes = <int>[];
     final real = List<double>.filled(fftSize, 0);
     final imaginary = List<double>.filled(fftSize, 0);
+    final magnitudes = List<double>.filled(fftSize ~/ 2, 0);
+    final candidates = <int>[];
     final window = List<double>.generate(
       fftSize,
       (i) => 0.5 - 0.5 * math.cos(2 * math.pi * i / (fftSize - 1)),
@@ -56,6 +59,29 @@ class StudioSpectralLandmarkFingerprint
     );
 
     var frameIndex = 0;
+    var activeSegmentKey = -1;
+    var activeSegmentOffset = 0;
+    var activeSegmentLength = 0;
+    void finishSegment() {
+      if (activeSegmentLength == 0) return;
+      final segmentStartMs = activeSegmentKey * segmentDurationMs;
+      segments.add(
+        StudioAudioFingerprintSegmentData(
+          segmentIndex: segments.length,
+          startMs: segmentStartMs,
+          endMs: math.min(
+            audio.durationMs,
+            segmentStartMs + segmentDurationMs,
+          ).toInt(),
+          dataOffsetBytes: activeSegmentOffset,
+          dataLengthBytes: activeSegmentLength,
+          signatureHash: sha256.convert(currentSegmentBytes).toString(),
+        ),
+      );
+      currentSegmentBytes.clear();
+      activeSegmentLength = 0;
+    }
+
     for (var start = 0; start + fftSize <= mono.length; start += hopSize) {
       for (var i = 0; i < fftSize; i++) {
         real[i] = mono[start + i] * window[i];
@@ -63,14 +89,16 @@ class StudioSpectralLandmarkFingerprint
       }
       _fft(real, imaginary);
 
-      final magnitudes = List<double>.filled(fftSize ~/ 2, 0);
+      for (var bin = 0; bin < magnitudes.length; bin++) {
+        magnitudes[bin] = 0;
+      }
       for (var bin = 1; bin < magnitudes.length; bin++) {
         magnitudes[bin] = math.sqrt(
           real[bin] * real[bin] + imaginary[bin] * imaginary[bin],
         );
       }
 
-      final candidates = <int>[];
+      candidates.clear();
       for (var bin = 4; bin < magnitudes.length - 1; bin++) {
         if (magnitudes[bin] > magnitudes[bin - 1] &&
             magnitudes[bin] >= magnitudes[bin + 1]) {
@@ -80,51 +108,35 @@ class StudioSpectralLandmarkFingerprint
       candidates.sort((a, b) => magnitudes[b].compareTo(magnitudes[a]));
       final selected = candidates.take(peaksPerFrame);
       final timeMs = ((start + fftSize ~/ 2) * 1000 / audio.sampleRate).round();
-      final segmentIndex = timeMs ~/ segmentDurationMs;
-      final segment = segmentRecords.putIfAbsent(segmentIndex, () => <int>[]);
-
-      for (final bin in selected) {
-        // Eight-byte record: frame index, FFT bin, and normalized peak strength.
-        final strength = (math.log(1 + magnitudes[bin]) * 4096)
-            .round()
-            .clamp(0, 65535)
-            .toInt();
-        final record = Uint8List(8);
-        final view = ByteData.sublistView(record);
-        view.setUint32(0, frameIndex, Endian.little);
-        view.setUint16(4, bin, Endian.little);
-        view.setUint16(6, strength, Endian.little);
-        segment.addAll(record);
+      final segmentKey = timeMs ~/ segmentDurationMs;
+      if (selected.isNotEmpty) {
+        if (activeSegmentKey != segmentKey) {
+          finishSegment();
+          activeSegmentKey = segmentKey;
+          activeSegmentOffset = outputBytes.length;
+        }
+        for (final bin in selected) {
+          // Eight-byte record: frame index, FFT bin, and normalized peak strength.
+          final strength = (math.log(1 + magnitudes[bin]) * 4096)
+              .round()
+              .clamp(0, 65535)
+              .toInt();
+          final record = Uint8List(8);
+          final view = ByteData.sublistView(record);
+          view.setUint32(0, frameIndex, Endian.little);
+          view.setUint16(4, bin, Endian.little);
+          view.setUint16(6, strength, Endian.little);
+          outputBytes.add(record);
+          currentSegmentBytes.addAll(record);
+          activeSegmentLength += record.length;
+        }
       }
       frameIndex++;
     }
-
-    final outputBytes = <int>[];
-    final segments = <StudioAudioFingerprintSegmentData>[];
-    var segmentIndex = 0;
-    for (final entry in segmentRecords.entries) {
-      final bytes = entry.value;
-      final offset = outputBytes.length;
-      outputBytes.addAll(bytes);
-      final startMs = entry.key * segmentDurationMs;
-      final endMs = math.min(
-        audio.durationMs,
-        startMs + segmentDurationMs,
-      ).toInt();
-      segments.add(
-        StudioAudioFingerprintSegmentData(
-          segmentIndex: segmentIndex++,
-          startMs: startMs,
-          endMs: endMs,
-          dataOffsetBytes: offset,
-          dataLengthBytes: bytes.length,
-          signatureHash: sha256.convert(bytes).toString(),
-        ),
-      );
-    }
+    finishSegment();
 
     return StudioAudioFingerprintOutput(
-      bytes: Uint8List.fromList(outputBytes),
+      bytes: outputBytes.takeBytes(),
       frameCount: frameIndex,
       segments: segments,
     );

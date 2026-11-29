@@ -365,7 +365,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
             (file.mediaType == StudioMediaType.video ? 'VIDEO AUDIO TRACK' : (file.fileExtension ?? 'Audio').toUpperCase())),
         trailing: IconButton.filledTonal(
           tooltip: _audioMatchUnavailableReason(file) ??
-              file.mediaType == StudioMediaType.video ? 'Identify embedded audio track' : 'Identify in library',
+              (file.mediaType == StudioMediaType.video ? 'Identify embedded audio track' : 'Identify in library'),
           onPressed: _processing || !_supportsAudioMatch(file)
               ? null
               : () => _identify(file),

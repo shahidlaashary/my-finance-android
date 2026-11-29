@@ -1,7 +1,5 @@
 import 'dart:typed_data';
 
-import '../../domain/entities/studio_fingerprint.dart';
-
 /// Decoded, normalized audio samples supplied to fingerprint algorithms.
 /// Samples are interleaved when [channels] is greater than one.
 class StudioDecodedAudio {

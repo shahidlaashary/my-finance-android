@@ -9,7 +9,7 @@ class DatabaseSchema {
 
   static Future<void> create(Database db, int version) async {
     await db.execute('''
-      CREATE TABLE studio_metadata (
+      CREATE TABLE metadata (
         metadata_key TEXT PRIMARY KEY,
         metadata_value TEXT NOT NULL,
         updated_at TEXT NOT NULL
@@ -17,7 +17,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_id_sequences (
+      CREATE TABLE id_sequences (
         entity_type TEXT PRIMARY KEY,
         next_value INTEGER NOT NULL CHECK (next_value > 0),
         updated_at TEXT NOT NULL
@@ -25,7 +25,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_activity_logs (
+      CREATE TABLE activity_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         event_type TEXT NOT NULL,
         entity_type TEXT,
@@ -36,7 +36,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_media_files (
+      CREATE TABLE media_files (
         id TEXT PRIMARY KEY,
         media_type TEXT NOT NULL CHECK (media_type IN ('audio', 'video')),
         original_name TEXT NOT NULL,
@@ -54,7 +54,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_media_metadata (
+      CREATE TABLE media_metadata (
         media_file_id TEXT PRIMARY KEY,
         title TEXT,
         artist TEXT,
@@ -64,13 +64,13 @@ class DatabaseSchema {
         genre TEXT,
         metadata_source TEXT NOT NULL DEFAULT 'unknown',
         updated_at TEXT NOT NULL,
-        FOREIGN KEY (media_file_id) REFERENCES studio_media_files(id)
+        FOREIGN KEY (media_file_id) REFERENCES media_files(id)
           ON DELETE CASCADE
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_artists (
+      CREATE TABLE artists (
         id TEXT PRIMARY KEY,
         display_name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         legal_name TEXT,
@@ -81,7 +81,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_labels (
+      CREATE TABLE labels (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         notes TEXT,
@@ -91,7 +91,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_companies (
+      CREATE TABLE companies (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         notes TEXT,
@@ -101,7 +101,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_distributors (
+      CREATE TABLE distributors (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         website TEXT,
@@ -113,7 +113,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_releases (
+      CREATE TABLE releases (
         id TEXT PRIMARY KEY,
         release_number INTEGER NOT NULL UNIQUE CHECK (release_number > 0),
         title TEXT NOT NULL,
@@ -128,14 +128,14 @@ class DatabaseSchema {
         notes TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
-        FOREIGN KEY (label_id) REFERENCES studio_labels(id) ON DELETE SET NULL,
-        FOREIGN KEY (company_id) REFERENCES studio_companies(id) ON DELETE SET NULL,
-        FOREIGN KEY (distributor_id) REFERENCES studio_distributors(id) ON DELETE SET NULL
+        FOREIGN KEY (label_id) REFERENCES labels(id) ON DELETE SET NULL,
+        FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL,
+        FOREIGN KEY (distributor_id) REFERENCES distributors(id) ON DELETE SET NULL
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_tracks (
+      CREATE TABLE tracks (
         id TEXT PRIMARY KEY,
         track_number INTEGER NOT NULL UNIQUE CHECK (track_number > 0),
         title TEXT NOT NULL,
@@ -146,13 +146,13 @@ class DatabaseSchema {
         notes TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
-        FOREIGN KEY (media_file_id) REFERENCES studio_media_files(id)
+        FOREIGN KEY (media_file_id) REFERENCES media_files(id)
           ON DELETE SET NULL
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_release_tracks (
+      CREATE TABLE release_tracks (
         release_id TEXT NOT NULL,
         track_id TEXT NOT NULL,
         disc_number INTEGER NOT NULL DEFAULT 1 CHECK (disc_number > 0),
@@ -160,43 +160,43 @@ class DatabaseSchema {
         created_at TEXT NOT NULL,
         PRIMARY KEY (release_id, track_id),
         UNIQUE (release_id, disc_number, track_number),
-        FOREIGN KEY (release_id) REFERENCES studio_releases(id)
+        FOREIGN KEY (release_id) REFERENCES releases(id)
           ON DELETE CASCADE,
-        FOREIGN KEY (track_id) REFERENCES studio_tracks(id)
+        FOREIGN KEY (track_id) REFERENCES tracks(id)
           ON DELETE CASCADE
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_release_artists (
+      CREATE TABLE release_artists (
         release_id TEXT NOT NULL,
         artist_id TEXT NOT NULL,
         credit_role TEXT NOT NULL DEFAULT 'primary',
         position INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (release_id, artist_id, credit_role),
-        FOREIGN KEY (release_id) REFERENCES studio_releases(id)
+        FOREIGN KEY (release_id) REFERENCES releases(id)
           ON DELETE CASCADE,
-        FOREIGN KEY (artist_id) REFERENCES studio_artists(id)
+        FOREIGN KEY (artist_id) REFERENCES artists(id)
           ON DELETE RESTRICT
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_track_artists (
+      CREATE TABLE track_artists (
         track_id TEXT NOT NULL,
         artist_id TEXT NOT NULL,
         credit_role TEXT NOT NULL,
         position INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (track_id, artist_id, credit_role),
-        FOREIGN KEY (track_id) REFERENCES studio_tracks(id)
+        FOREIGN KEY (track_id) REFERENCES tracks(id)
           ON DELETE CASCADE,
-        FOREIGN KEY (artist_id) REFERENCES studio_artists(id)
+        FOREIGN KEY (artist_id) REFERENCES artists(id)
           ON DELETE RESTRICT
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_release_identifiers (
+      CREATE TABLE release_identifiers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         release_id TEXT NOT NULL,
         identifier_type TEXT NOT NULL,
@@ -206,13 +206,13 @@ class DatabaseSchema {
           CHECK (is_official IN (0, 1)),
         created_at TEXT NOT NULL,
         UNIQUE (identifier_type, identifier_value),
-        FOREIGN KEY (release_id) REFERENCES studio_releases(id)
+        FOREIGN KEY (release_id) REFERENCES releases(id)
           ON DELETE CASCADE
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_track_identifiers (
+      CREATE TABLE track_identifiers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         track_id TEXT NOT NULL,
         identifier_type TEXT NOT NULL,
@@ -222,13 +222,13 @@ class DatabaseSchema {
           CHECK (is_official IN (0, 1)),
         created_at TEXT NOT NULL,
         UNIQUE (identifier_type, identifier_value),
-        FOREIGN KEY (track_id) REFERENCES studio_tracks(id)
+        FOREIGN KEY (track_id) REFERENCES tracks(id)
           ON DELETE CASCADE
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_processing_jobs (
+      CREATE TABLE processing_jobs (
         id TEXT PRIMARY KEY,
         job_type TEXT NOT NULL,
         target_type TEXT,
@@ -250,49 +250,49 @@ class DatabaseSchema {
     ''');
 
     await db.execute(
-      'CREATE INDEX idx_studio_media_type_created '
-      'ON studio_media_files(media_type, created_at)',
+      'CREATE INDEX idx_media_type_created '
+      'ON media_files(media_type, created_at)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_jobs_status_created '
-      'ON studio_processing_jobs(status, created_at)',
+      'CREATE INDEX idx_jobs_status_created '
+      'ON processing_jobs(status, created_at)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_activity_created '
-      'ON studio_activity_logs(created_at)',
+      'CREATE INDEX idx_activity_created '
+      'ON activity_logs(created_at)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_releases_title '
-      'ON studio_releases(title COLLATE NOCASE)',
+      'CREATE INDEX idx_releases_title '
+      'ON releases(title COLLATE NOCASE)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_releases_number '
-      'ON studio_releases(release_number)',
+      'CREATE INDEX idx_releases_number '
+      'ON releases(release_number)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_tracks_number '
-      'ON studio_tracks(track_number)',
+      'CREATE INDEX idx_tracks_number '
+      'ON tracks(track_number)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_tracks_title '
-      'ON studio_tracks(title COLLATE NOCASE)',
+      'CREATE INDEX idx_tracks_title '
+      'ON tracks(title COLLATE NOCASE)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_release_tracks_track '
-      'ON studio_release_tracks(track_id)',
+      'CREATE INDEX idx_release_tracks_track '
+      'ON release_tracks(track_id)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_track_artists_artist '
-      'ON studio_track_artists(artist_id)',
+      'CREATE INDEX idx_track_artists_artist '
+      'ON track_artists(artist_id)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_release_artists_artist '
-      'ON studio_release_artists(artist_id)',
+      'CREATE INDEX idx_release_artists_artist '
+      'ON release_artists(artist_id)',
     );
 
 
     await db.execute('''
-      CREATE TABLE studio_fingerprints (
+      CREATE TABLE fingerprints (
         id TEXT PRIMARY KEY,
         media_file_id TEXT NOT NULL,
         media_type TEXT NOT NULL CHECK (media_type IN ('audio', 'video')),
@@ -310,13 +310,13 @@ class DatabaseSchema {
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         UNIQUE (media_file_id, algorithm_key, algorithm_version),
-        FOREIGN KEY (media_file_id) REFERENCES studio_media_files(id)
+        FOREIGN KEY (media_file_id) REFERENCES media_files(id)
           ON DELETE CASCADE
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_fingerprint_segments (
+      CREATE TABLE fingerprint_segments (
         fingerprint_id TEXT NOT NULL,
         segment_index INTEGER NOT NULL CHECK (segment_index >= 0),
         start_ms INTEGER NOT NULL CHECK (start_ms >= 0),
@@ -325,13 +325,13 @@ class DatabaseSchema {
         data_length_bytes INTEGER NOT NULL CHECK (data_length_bytes > 0),
         signature_hash TEXT,
         PRIMARY KEY (fingerprint_id, segment_index),
-        FOREIGN KEY (fingerprint_id) REFERENCES studio_fingerprints(id)
+        FOREIGN KEY (fingerprint_id) REFERENCES fingerprints(id)
           ON DELETE CASCADE
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_fingerprint_indexes (
+      CREATE TABLE fingerprint_indexes (
         id TEXT PRIMARY KEY,
         algorithm_key TEXT NOT NULL,
         algorithm_version TEXT NOT NULL,
@@ -346,39 +346,39 @@ class DatabaseSchema {
     ''');
 
     await db.execute(
-      'CREATE INDEX idx_studio_fingerprints_media '
-      'ON studio_fingerprints(media_file_id, algorithm_key, algorithm_version)',
+      'CREATE INDEX idx_fingerprints_media '
+      'ON fingerprints(media_file_id, algorithm_key, algorithm_version)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_fingerprints_status '
-      'ON studio_fingerprints(status, media_type)',
+      'CREATE INDEX idx_fingerprints_status '
+      'ON fingerprints(status, media_type)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_fingerprint_segments_time '
-      'ON studio_fingerprint_segments(fingerprint_id, start_ms, end_ms)',
+      'CREATE INDEX idx_fingerprint_segments_time '
+      'ON fingerprint_segments(fingerprint_id, start_ms, end_ms)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_fingerprint_indexes_status '
-      'ON studio_fingerprint_indexes(status, algorithm_key)',
+      'CREATE INDEX idx_fingerprint_indexes_status '
+      'ON fingerprint_indexes(status, algorithm_key)',
     );
 
     await db.execute('''
-      CREATE TABLE studio_rights_holders (
+      CREATE TABLE rights_holders (
         id TEXT PRIMARY KEY, name TEXT NOT NULL, holder_type TEXT NOT NULL,
         contact TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');
     await db.execute('''
-      CREATE TABLE studio_ownership_records (
+      CREATE TABLE ownership_records (
         id TEXT PRIMARY KEY, holder_id TEXT NOT NULL, asset_type TEXT NOT NULL,
         asset_id TEXT NOT NULL, share_percent REAL NOT NULL CHECK (share_percent > 0 AND share_percent <= 100),
         territory TEXT NOT NULL DEFAULT 'Worldwide', start_date TEXT, end_date TEXT,
         notes TEXT, created_at TEXT NOT NULL,
-        FOREIGN KEY(holder_id) REFERENCES studio_rights_holders(id) ON DELETE RESTRICT
+        FOREIGN KEY(holder_id) REFERENCES rights_holders(id) ON DELETE RESTRICT
       )
     ''');
     await db.execute('''
-      CREATE TABLE studio_licenses (
+      CREATE TABLE licenses (
         id TEXT PRIMARY KEY, asset_type TEXT NOT NULL, asset_id TEXT NOT NULL,
         licensor TEXT NOT NULL, licensee TEXT NOT NULL, usage_type TEXT NOT NULL,
         territory TEXT NOT NULL DEFAULT 'Worldwide', start_date TEXT, end_date TEXT,
@@ -388,7 +388,7 @@ class DatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE studio_royalty_records (
+      CREATE TABLE royalty_records (
         id TEXT PRIMARY KEY,
         asset_type TEXT NOT NULL,
         asset_id TEXT NOT NULL,
@@ -408,24 +408,24 @@ class DatabaseSchema {
         updated_at TEXT NOT NULL
       )
     ''');
-    await db.execute('CREATE INDEX idx_studio_royalties_asset ON studio_royalty_records(asset_type, asset_id)');
-    await db.execute('CREATE INDEX idx_studio_royalties_status ON studio_royalty_records(status, period_end DESC)');
+    await db.execute('CREATE INDEX idx_royalties_asset ON royalty_records(asset_type, asset_id)');
+    await db.execute('CREATE INDEX idx_royalties_status ON royalty_records(status, period_end DESC)');
 
     await db.execute('''
-      CREATE TABLE studio_comparison_history (
+      CREATE TABLE comparison_history (
         id TEXT PRIMARY KEY, left_media_id TEXT NOT NULL, right_media_id TEXT NOT NULL,
         algorithm_key TEXT, algorithm_version TEXT, match_score REAL NOT NULL,
         matched_landmarks INTEGER NOT NULL DEFAULT 0, offset_ms INTEGER,
         result_json TEXT, created_at TEXT NOT NULL,
-        FOREIGN KEY(left_media_id) REFERENCES studio_media_files(id) ON DELETE CASCADE,
-        FOREIGN KEY(right_media_id) REFERENCES studio_media_files(id) ON DELETE CASCADE
+        FOREIGN KEY(left_media_id) REFERENCES media_files(id) ON DELETE CASCADE,
+        FOREIGN KEY(right_media_id) REFERENCES media_files(id) ON DELETE CASCADE
       )
     ''');
-    await db.execute('CREATE INDEX idx_studio_ownership_asset ON studio_ownership_records(asset_type, asset_id)');
-    await db.execute('CREATE INDEX idx_studio_licenses_asset ON studio_licenses(asset_type, asset_id)');
-    await db.execute('CREATE INDEX idx_studio_compare_date ON studio_comparison_history(created_at DESC)');
+    await db.execute('CREATE INDEX idx_ownership_asset ON ownership_records(asset_type, asset_id)');
+    await db.execute('CREATE INDEX idx_licenses_asset ON licenses(asset_type, asset_id)');
+    await db.execute('CREATE INDEX idx_compare_date ON comparison_history(created_at DESC)');
     await db.execute('''
-      CREATE TABLE studio_rights_claims (
+      CREATE TABLE rights_claims (
         id TEXT PRIMARY KEY,
         claim_type TEXT NOT NULL CHECK (claim_type IN ('ownership','copyright','license','content_match','other')),
         asset_type TEXT NOT NULL,
@@ -445,13 +445,13 @@ class DatabaseSchema {
         resolved_at TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
-        FOREIGN KEY (parent_claim_id) REFERENCES studio_rights_claims(id)
+        FOREIGN KEY (parent_claim_id) REFERENCES rights_claims(id)
           ON DELETE SET NULL
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_claim_evidence (
+      CREATE TABLE claim_evidence (
         id TEXT PRIMARY KEY,
         claim_id TEXT NOT NULL,
         evidence_type TEXT NOT NULL,
@@ -460,13 +460,13 @@ class DatabaseSchema {
         file_path TEXT,
         checksum_sha256 TEXT,
         created_at TEXT NOT NULL,
-        FOREIGN KEY (claim_id) REFERENCES studio_rights_claims(id)
+        FOREIGN KEY (claim_id) REFERENCES rights_claims(id)
           ON DELETE CASCADE
       )
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_claim_events (
+      CREATE TABLE claim_events (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         claim_id TEXT NOT NULL,
         event_type TEXT NOT NULL,
@@ -474,18 +474,18 @@ class DatabaseSchema {
         to_status TEXT,
         note TEXT,
         created_at TEXT NOT NULL,
-        FOREIGN KEY (claim_id) REFERENCES studio_rights_claims(id)
+        FOREIGN KEY (claim_id) REFERENCES rights_claims(id)
           ON DELETE CASCADE
       )
     ''');
 
-    await db.execute('CREATE INDEX idx_studio_claims_status_date ON studio_rights_claims(status, updated_at DESC)');
-    await db.execute('CREATE INDEX idx_studio_claims_asset ON studio_rights_claims(asset_type, asset_id)');
-    await db.execute('CREATE INDEX idx_studio_claim_evidence_claim ON studio_claim_evidence(claim_id)');
-    await db.execute('CREATE INDEX idx_studio_claim_events_claim ON studio_claim_events(claim_id, created_at DESC)');
+    await db.execute('CREATE INDEX idx_claims_status_date ON rights_claims(status, updated_at DESC)');
+    await db.execute('CREATE INDEX idx_claims_asset ON rights_claims(asset_type, asset_id)');
+    await db.execute('CREATE INDEX idx_claim_evidence_claim ON claim_evidence(claim_id)');
+    await db.execute('CREATE INDEX idx_claim_events_claim ON claim_events(claim_id, created_at DESC)');
 
     await db.execute('''
-      CREATE TABLE studio_ai_voice_profiles (
+      CREATE TABLE ai_voice_profiles (
         id TEXT PRIMARY KEY,
         display_name TEXT NOT NULL,
         owner_name TEXT NOT NULL,
@@ -500,7 +500,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_ai_music_projects (
+      CREATE TABLE ai_music_projects (
         id TEXT PRIMARY KEY,
         title TEXT NOT NULL,
         prompt TEXT NOT NULL DEFAULT '',
@@ -513,28 +513,28 @@ class DatabaseSchema {
           CHECK (status IN ('draft', 'queued', 'generating', 'completed', 'failed')),
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
-        FOREIGN KEY (voice_profile_id) REFERENCES studio_ai_voice_profiles(id)
+        FOREIGN KEY (voice_profile_id) REFERENCES ai_voice_profiles(id)
           ON DELETE SET NULL
       )
     ''');
 
     await db.execute(
-      'CREATE INDEX idx_studio_ai_projects_updated '
-      'ON studio_ai_music_projects(updated_at DESC)',
+      'CREATE INDEX idx_ai_projects_updated '
+      'ON ai_music_projects(updated_at DESC)',
     );
     await db.execute(
-      'CREATE INDEX idx_studio_ai_voice_consent '
-      'ON studio_ai_voice_profiles(consent_granted, created_at DESC)',
+      'CREATE INDEX idx_ai_voice_consent '
+      'ON ai_voice_profiles(consent_granted, created_at DESC)',
     );
 
     final now = DateTime.now().toUtc().toIso8601String();
-    await db.insert('studio_metadata', {
+    await db.insert('metadata', {
       'metadata_key': 'schema_version',
       'metadata_value': version.toString(),
       'updated_at': now,
     });
-    await db.insert('studio_metadata', {
-      'metadata_key': 'studio_installation_status',
+    await db.insert('metadata', {
+      'metadata_key': 'installation_status',
       'metadata_value': 'initialized',
       'updated_at': now,
     });

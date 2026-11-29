@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../application/services/studio_catalogue_rights_service.dart';
 import '../infrastructure/storage/studio_storage_manager.dart';
 import 'widgets/studio_finance_style_navigation.dart';
+import 'widgets/studio_plus_entry_forms.dart';
 
 class StudioCatalogueRightsScreen extends StatefulWidget {
   const StudioCatalogueRightsScreen({super.key, required this.section});
@@ -505,16 +506,69 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
         itemBuilder:(_)=>const [PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Delete'))]),
     )));
   }
+  Future<void> _saveRightsPlusForm(String kind, Map<String, Object?> data) async {
+    final notesText = (data['notes'] as String? ?? '').trim();
+    final notes = notesText.isEmpty ? null : notesText;
+    final start = (data['startDate'] as String? ?? '').trim();
+    final end = (data['endDate'] as String? ?? '').trim();
+    if (kind == 'Holder') {
+      await _service.addHolder(
+        name: data['name'] as String, type: data['holderType'] as String,
+        contact: (data['contact'] as String).trim().isEmpty ? null : data['contact'] as String,
+        notes: notes,
+      );
+    } else if (kind == 'Ownership') {
+      final holderId = data['holderId'] as String?;
+      if (holderId == null) throw ArgumentError('Select a rights holder.');
+      final share = double.tryParse(data['share'] as String);
+      if (share == null) throw ArgumentError('Enter a valid ownership percentage.');
+      await _service.addOwnership(
+        holderId: holderId, assetType: data['assetType'] as String,
+        assetId: data['assetId'] as String, share: share,
+        territory: data['territory'] as String,
+        startDate: start.isEmpty ? null : start, endDate: end.isEmpty ? null : end,
+        notes: notes,
+      );
+    } else if (kind == 'License') {
+      await _service.addLicense(
+        assetType: data['assetType'] as String, assetId: data['assetId'] as String,
+        licensor: data['licensor'] as String, licensee: data['licensee'] as String,
+        usage: data['usage'] as String, territory: data['territory'] as String,
+        startDate: start.isEmpty ? null : start, endDate: end.isEmpty ? null : end,
+        exclusive: data['exclusive'] as bool, notes: notes,
+      );
+    } else {
+      await _service.createClaim(
+        claimType: data['claimType'] as String, assetType: data['assetType'] as String,
+        assetId: data['assetId'] as String, claimantName: data['claimant'] as String,
+        respondentName: (data['respondent'] as String).trim().isEmpty ? null : data['respondent'] as String,
+        title: data['title'] as String, description: data['description'] as String,
+        priority: data['priority'] as String,
+      );
+    }
+    await _reload();
+    _toast('$kind record added successfully.');
+  }
+
   Future<void> _openPlusSheet() async {
+    const actions = <(String, IconData)>[
+      ('Holder', Icons.people_outline),
+      ('Ownership', Icons.pie_chart_outline),
+      ('License', Icons.description_outlined),
+      ('Claim', Icons.gavel_outlined),
+    ];
     await showStudioPlusSheet(
       context: context,
       title: 'Add Rights Record',
-      actions: [
-        StudioPlusAction(label: 'Holder', icon: Icons.people_outline, onTap: () => _openRightsForm(forceTab: 0)),
-        StudioPlusAction(label: 'Ownership', icon: Icons.pie_chart_outline, onTap: () => _openRightsForm(forceTab: 1)),
-        StudioPlusAction(label: 'License', icon: Icons.description_outlined, onTap: () => _openRightsForm(forceTab: 2)),
-        StudioPlusAction(label: 'Claim', icon: Icons.gavel_outlined, onTap: () => _openRightsForm(forceTab: 3)),
-      ],
+      actions: actions.map((action) => StudioPlusAction(
+        label: action.$1,
+        icon: action.$2,
+        formBuilder: (_) => StudioRightsPlusForm(
+          kind: action.$1,
+          holders: _holders,
+          onSave: (values) => _saveRightsPlusForm(action.$1, values),
+        ),
+      )).toList(),
     );
   }
 

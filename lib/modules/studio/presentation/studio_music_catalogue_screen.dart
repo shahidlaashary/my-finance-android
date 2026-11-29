@@ -565,12 +565,23 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         label: entry.key,
         title: 'Add ${entry.key}',
         icon: entry.value,
-        formBuilder: (_) => StudioCataloguePlusForm(
-          kind: entry.key, artists: _artists, labels: _labels,
-          companies: _companies, distributors: _distributors,
-          releases: _releases,
-          onSave: (values) => _saveCataloguePlusForm(entry.key, values),
-        ),
+        formBuilder: (_) {
+          final save = (Map<String, Object?> values) => _saveCataloguePlusForm(entry.key, values);
+          return switch (entry.key) {
+            'Artist' => StudioArtistPlusForm(artists: _artists, labels: _labels,
+              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+            'Label' => StudioLabelPlusForm(artists: _artists, labels: _labels,
+              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+            'Partner' => StudioPartnerPlusForm(artists: _artists, labels: _labels,
+              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+            'Release' => StudioReleasePlusForm(artists: _artists, labels: _labels,
+              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+            'Royalty' => StudioRoyaltyPlusForm(artists: _artists, labels: _labels,
+              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+            _ => StudioTrackPlusForm(artists: _artists, labels: _labels,
+              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+          };
+        },
       )).toList(),
     );
   }

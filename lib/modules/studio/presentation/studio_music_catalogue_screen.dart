@@ -271,7 +271,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         height: MediaQuery.sizeOf(sheet).height * .72,
         child: Column(children: [
           ListTile(title: Text(name, style: Theme.of(sheet).textTheme.titleLarge),
-            trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: onEdit)),
+            trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () { Navigator.pop(sheet); onEdit(); })),
           const Divider(height: 1),
           Expanded(child: releases.isEmpty
             ? const Center(child: Text('No linked releases yet'))
@@ -293,14 +293,14 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     final releases = await _service.releasesForArtist(artist['id'].toString());
     if (!mounted) return;
     _showLinkedReleases(artist['display_name'].toString(), releases,
-      () { Navigator.pop(context); _editNamedRecord('Artist', artist); });
+      () { _editNamedRecord('Artist', artist); });
   }
 
   Future<void> _showLabel(Map<String,Object?> label) async {
     final releases = await _service.releasesForLabel(label['id'].toString());
     if (!mounted) return;
     _showLinkedReleases(label['name'].toString(), releases,
-      () { Navigator.pop(context); _editNamedRecord('Label', label); });
+      () { _editNamedRecord('Label', label); });
   }
 
   Future<void> _showPartner(Map<String,Object?> partner, String kind) async {
@@ -309,7 +309,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       : await _service.releasesForCompany(partner['id'].toString());
     if (!mounted) return;
     _showLinkedReleases(partner['name'].toString(), releases,
-      () { Navigator.pop(context); _editNamedRecord(kind, partner); });
+      () { _editNamedRecord(kind, partner); });
   }
 
   Future<void> _editRelease(Map<String,Object?> row) => _openCatalogueForm('Release',existing:row);

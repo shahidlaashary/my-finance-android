@@ -188,8 +188,10 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
         );
       }),
     );
-    for(final controller in [name,contact,notes,assetType,assetId,share,territory,startDate,endDate,licensor,licensee,usage,claimant,respondent,title,description]){controller.dispose();}
-    if(values!=true)return;
+    void disposeFormControllers() {
+      for(final controller in [name,contact,notes,assetType,assetId,share,territory,startDate,endDate,licensor,licensee,usage,claimant,respondent,title,description]){controller.dispose();}
+    }
+    if(values!=true){disposeFormControllers();return;}
     try {
       if(tab==0) {
         await _service.addHolder(name:name.text.trim(),type:holderType,contact:contact.text.trim().isEmpty?null:contact.text.trim(),notes:notes.text.trim().isEmpty?null:notes.text.trim());
@@ -210,6 +212,7 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
       await _reload();
       _toast(tab==3?(parentClaimId==null?'Claim saved as draft.':'Counterclaim saved as draft.'):'Record added successfully.');
     } catch(error) { _toast('Save failed: $error'); }
+    finally { disposeFormControllers(); }
   }
 
   Future<void> _addClaim({String? parentClaimId}) => _openRightsForm(parentClaimId:parentClaimId,forceTab:3);

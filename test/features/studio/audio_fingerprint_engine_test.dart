@@ -35,10 +35,10 @@ void main() {
     final source = File('${temporaryRoot.path}/source.wav');
     await source.writeAsBytes([1, 2, 3, 4]);
     mediaLibrary = MediaLibraryService(
-      repository: SqliteStudioMediaRepository(database),
+      repository: SqliteMediaRepository(database),
     );
     catalogue = FingerprintCatalogueService(
-      repository: SqliteStudioFingerprintRepository(database),
+      repository: SqliteFingerprintRepository(database),
       mediaLibrary: mediaLibrary,
     );
     await mediaLibrary.register(_media(source.path));

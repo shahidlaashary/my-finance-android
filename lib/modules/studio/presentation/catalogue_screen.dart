@@ -481,23 +481,27 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   }
 
   void _openReports() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => RoyaltyReport(records: _royalties),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RoyaltyReport(records: _royalties),
+      ),
     );
   }
 
   void _toggleSearch() {
+    final opening = !_searchOpen;
     setState(() {
-      _searchOpen = !_searchOpen;
-      if (!_searchOpen) {
+      _searchOpen = opening;
+      if (!opening) {
         _searchQuery = '';
         _searchController.clear();
       }
     });
+    if (opening) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showFilters();
+      });
+    }
   }
 
   void _showSortOptions() {

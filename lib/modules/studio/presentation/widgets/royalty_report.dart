@@ -59,10 +59,7 @@ class _RoyaltyReportState extends State<RoyaltyReport>{
     final chartRows=rows.where((r){final d=date(r);if(d==null)return false;final key='${d.year}-${d.month.toString().padLeft(2,'0')}';return selectedMonth==null||key==selectedMonth;}).toList();
     final drillRows=chartRows.where((r)=>currency=='All'||r['currency_code']?.toString().toUpperCase()==currency).toList();
     final metricKey=metric=='Gross'?'gross_amount':metric=='Deductions'?'deductions':'net_amount';
-    return SafeArea(child:SizedBox(height:MediaQuery.of(context).size.height*.90,child:Column(children:[
-      Padding(padding:const EdgeInsets.fromLTRB(18,8,8,8),child:Row(children:[Expanded(child:Text('Royalty Reports',style:Theme.of(context).textTheme.titleLarge)),IconButton(onPressed:()=>Navigator.pop(context),icon:const Icon(Icons.close))])),
-      const Divider(height:1),
-      Expanded(child:ListView(padding:const EdgeInsets.all(16),children:[
+    return Scaffold(appBar: AppBar(title: const Text('Royalty Reports')), body: ListView(padding: const EdgeInsets.all(16), children:[
         Text('Filters',style:Theme.of(context).textTheme.titleMedium),const SizedBox(height:10),
         Row(children:[Expanded(child:dropdown('Status',status,['All','Pending','Approved','Paid','Disputed'],(v)=>setState(()=>status=v??'All'))),const SizedBox(width:8),Expanded(child:dropdown('Asset',asset,['All',...assetOptions],(v)=>setState(()=>asset=v??'All')))]),
         const SizedBox(height:8),
@@ -146,7 +143,6 @@ class _RoyaltyReportState extends State<RoyaltyReport>{
         const SizedBox(height:18),Text('Payee breakdown',style:Theme.of(context).textTheme.titleMedium),
         if(payeeEntries.isEmpty)const Text('No payee data.')
         else ...payeeEntries.map((e){final name=e.key.split(' • ').first;final cur=e.key.split(' • ').last;return Card(child:ListTile(onTap:(){setState(() { payee=name; currency=cur; selectedMonth=null; });},title:Text(e.key),subtitle:Text('${e.value['count']} records • Gross ${fmt(e.value['gross'] as double)} • Deductions ${fmt(e.value['ded'] as double)}'),trailing:Row(mainAxisSize:MainAxisSize.min,children:[Text('${fmt(e.value['net'] as double)} Net'),const SizedBox(width:4),const Icon(Icons.chevron_right,size:18)])));}),
-      ])),
-    ])));
+      ]));
   }
 }

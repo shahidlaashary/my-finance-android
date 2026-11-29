@@ -28,11 +28,15 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   void initState() {
     super.initState();
     _tabs = TabController(length: 6, vsync: this);
+    _tabs.addListener(_onTabChanged);
     _load();
   }
 
+  void _onTabChanged() { if (mounted) setState(() {}); }
+
   @override
   void dispose() {
+    _tabs.removeListener(_onTabChanged);
     _tabs.dispose();
     super.dispose();
   }
@@ -346,6 +350,73 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     } catch (error) { _message(kind + ' could not be saved: ' + error.toString()); }
   }
 
+  Future<void> _openPartnerForm() async {
+    final name=TextEditingController();
+    final website=TextEditingController();
+    final contact=TextEditingController();
+    final notes=TextEditingController();
+    final key=GlobalKey<FormState>();
+    var type='company';
+    final values=await showModalBottomSheet<Map<String,String>>(
+      context:context,isScrollControlled:true,useSafeArea:true,showDragHandle:true,backgroundColor:Colors.transparent,
+      builder:(sheet)=>StatefulBuilder(builder:(context,refresh){
+        final keyboard=MediaQuery.viewInsetsOf(context).bottom;
+        final height=MediaQuery.sizeOf(context).height;
+        Widget field(TextEditingController controller,String label,{TextInputType? input})=>
+          Padding(padding:const EdgeInsets.only(bottom:12),child:TextFormField(controller:controller,keyboardType:input,
+            decoration:InputDecoration(labelText:label,border:const OutlineInputBorder()),
+            validator:(v)=>v==null||v.trim().isEmpty?'Required':null));
+        return AnimatedPadding(duration:const Duration(milliseconds:180),padding:EdgeInsets.only(bottom:keyboard),
+          child:ConstrainedBox(constraints:BoxConstraints(maxHeight:keyboard>0?(height-keyboard).clamp(220.0,height).toDouble():height*.88),
+            child:Container(decoration:BoxDecoration(color:Theme.of(context).colorScheme.surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(24))),
+              child:Column(children:[
+                Padding(padding:const EdgeInsets.fromLTRB(20,8,12,12),child:Row(children:[
+                  Expanded(child:Text('Add Partner',style:Theme.of(context).textTheme.titleLarge)),
+                  IconButton(onPressed:()=>Navigator.pop(sheet),icon:const Icon(Icons.close)),
+                ])),
+                const Divider(height:1),
+                Expanded(child:Form(key:key,child:ListView(padding:const EdgeInsets.all(20),children:[
+                  DropdownButtonFormField<String>(initialValue:type,
+                    decoration:const InputDecoration(labelText:'Partner type',border:OutlineInputBorder()),
+                    items:const [
+                      DropdownMenuItem(value:'company',child:Text('Company')),
+                      DropdownMenuItem(value:'distributor',child:Text('Distributor')),
+                    ],onChanged:(v)=>refresh(()=>type=v??'company')),
+                  const SizedBox(height:12),
+                  field(name,'Name'),
+                  if(type=='distributor')...[
+                    field(website,'Website',input:TextInputType.url),
+                    field(contact,'Contact details'),
+                  ],
+                  field(notes,'Notes'),
+                ]))),
+                const Divider(height:1),
+                Padding(padding:const EdgeInsets.fromLTRB(20,12,20,16),child:SizedBox(width:double.infinity,
+                  child:FilledButton.icon(onPressed:(){
+                    if(!key.currentState!.validate())return;
+                    Navigator.pop(sheet,<String,String>{'type':type,'name':name.text.trim(),'website':website.text.trim(),'contact':contact.text.trim(),'notes':notes.text.trim()});
+                  },icon:const Icon(Icons.add),label:const Text('Save Partner')))),
+              ]),
+            ),
+          ),
+        );
+      }),
+    );
+    for(final controller in [name,website,contact,notes]){controller.dispose();}
+    if(values==null)return;
+    try{
+      final note=values['notes']!.isEmpty?null:values['notes'];
+      if(values['type']=='distributor'){
+        await _service.addDistributor(values['name']!,website:values['website']!.isEmpty?null:values['website'],
+          contact:values['contact']!.isEmpty?null:values['contact'],notes:note);
+      }else{
+        await _service.addCompany(values['name']!,notes:note);
+      }
+      await _load();
+      if(mounted)_message('Partner added successfully.');
+    }catch(error){_message('Partner could not be saved: $error');}
+  }
+
   Future<void> _openRoyaltyForm() async {
     final assetType = TextEditingController(text: 'track');
     final assetId = TextEditingController();
@@ -584,7 +655,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     switch (_tabs.index) {
       case 0: await _openCatalogueForm('Artist'); break;
       case 1: await _openCatalogueForm('Label'); break;
-      case 2: await _showPartnerActions(); break;
+      case 2: await _openPartnerForm(); break;
       case 3: await _openCatalogueForm('Release'); break;
       case 4: await _openRoyaltyForm(); break;
       case 5: await _openCatalogueForm('Track'); break;

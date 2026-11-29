@@ -178,10 +178,16 @@ class StudioProcessingQueueService {
       if (targetId == null || targetId.isEmpty) throw StateError('Job target is missing.');
       switch (claimedJob['job_type']) {
         case 'audio_fingerprint':
-          await StudioAudioMatchService().identify(targetId);
+          await StudioAudioMatchService().identify(
+            targetId,
+            shouldCancel: () => _isCancelled(id),
+          );
           break;
         case 'video_fingerprint':
-          await StudioVisualMatchService().fingerprint(targetId);
+          await StudioVisualMatchService().fingerprint(
+            targetId,
+            shouldCancel: () => _isCancelled(id),
+          );
           break;
         default:
           throw StateError('No worker is registered for ${claimedJob['job_type']}.');
@@ -236,6 +242,17 @@ class StudioProcessingQueueService {
         );
       });
     }
+  }
+
+  Future<bool> _isCancelled(String id) async {
+    final rows = await (await _db).query(
+      'studio_processing_jobs',
+      columns: ['status'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isEmpty || rows.first['status'] == 'cancelled';
   }
 
   Future<void> retry(String id) async {

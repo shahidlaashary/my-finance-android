@@ -75,7 +75,10 @@ class StudioAudioMatchService {
       (await catalogueRights.comparisonHistory())
           .where((row) => row['algorithm_key'] == algorithmKey)
           .toList(growable: false);
-  Future<StudioFingerprint> identify(String mediaId)=>_engine.generateForMedia(mediaId);
+  Future<StudioFingerprint> identify(
+    String mediaId, {
+    Future<bool> Function()? shouldCancel,
+  }) => _engine.generateForMedia(mediaId, shouldCancel: shouldCancel);
 
   Future<StudioAudioScanResult> scanMatches(String mediaId, {void Function(int completed, int total)? onProgress}) async {
     // Reuse the current algorithm fingerprint when it already exists. This

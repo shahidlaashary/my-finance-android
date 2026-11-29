@@ -6,6 +6,7 @@ import 'package:image/image.dart' as img;
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:video_player/video_player.dart';
 import '../../application/services/studio_fingerprint_catalogue_service.dart';
+import '../../application/services/studio_processing_cancelled_exception.dart';
 import '../../application/services/studio_media_library_service.dart';
 import '../../domain/entities/studio_fingerprint.dart';
 import '../../domain/entities/studio_media_file.dart';
@@ -42,7 +43,11 @@ class StudioVideoFingerprintEngine {
     return List<int>.generate(count, (index) => index * interval);
   }
 
-  Future<StudioFingerprint> generate(String mediaId) async {
+  Future<StudioFingerprint> generate(
+    String mediaId, {
+    Future<bool> Function()? shouldCancel,
+  }) async {
+    await _throwIfCancelled(shouldCancel);
     final source=await _media.getById(mediaId);
     if(source==null)throw StateError('Video file is missing from Studio catalogue.');
     if(source.mediaType!=StudioMediaType.video)throw ArgumentError('Video fingerprint requires a video asset.');
@@ -61,6 +66,7 @@ class StudioVideoFingerprintEngine {
         : sampleIntervalMs;
     final artifactBytes=BytesBuilder(copy:false);final segments=<StudioFingerprintSegment>[];
     for(final timestamp in timestamps){
+      await _throwIfCancelled(shouldCancel);
       final data=await VideoThumbnail.thumbnailData(video:source.storagePath,imageFormat:ImageFormat.JPEG,maxWidth:144,timeMs:timestamp,quality:70);
       if(data==null||data.isEmpty)continue;
       final decoded=img.decodeImage(data);if(decoded==null)continue;
@@ -79,11 +85,14 @@ class StudioVideoFingerprintEngine {
     final file=await _storage.allocateFingerprintFile(fingerprintId:id,extension:'bin');
     var registered = false;
     try {
+      await _throwIfCancelled(shouldCancel);
       await file.writeAsBytes(bytes,flush:true);
       final now=DateTime.now().toUtc();
       final fingerprint=StudioFingerprint(id:id,mediaFileId:source.id,mediaType:StudioMediaType.video,algorithmKey:key,algorithmVersion:version,fingerprintFormat:'studio-video-frame-dhash-v1',dataFilePath:file.path,checksumSha256:sha256.convert(bytes).toString(),durationMs:duration>0?duration:null,frameCount:segments.length,status:StudioFingerprintStatus.generated,createdAt:now,updatedAt:now);
+      await _throwIfCancelled(shouldCancel);
       await _catalogue.register(fingerprint);
       registered = true;
+      await _throwIfCancelled(shouldCancel);
       await _catalogue.replaceSegments(id,segments.map((s)=>StudioFingerprintSegment(fingerprintId:id,segmentIndex:s.segmentIndex,startMs:s.startMs,endMs:s.endMs,dataOffsetBytes:s.dataOffsetBytes,dataLengthBytes:s.dataLengthBytes,signatureHash:s.signatureHash)).toList());
       return fingerprint;
     } catch (_) {
@@ -94,6 +103,12 @@ class StudioVideoFingerprintEngine {
       rethrow;
     }
   }
+  Future<void> _throwIfCancelled(Future<bool> Function()? shouldCancel) async {
+    if (shouldCancel != null && await shouldCancel()) {
+      throw const StudioProcessingCancelledException();
+    }
+  }
+
   int _differenceHash(img.Image image){
     final small=img.copyResize(image,width:9,height:8);
     var hash=0;var bit=0;

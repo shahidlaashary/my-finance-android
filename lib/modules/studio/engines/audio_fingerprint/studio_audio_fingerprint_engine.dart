@@ -10,6 +10,7 @@ import '../../domain/entities/studio_fingerprint.dart';
 import '../../domain/entities/studio_media_file.dart';
 import '../../infrastructure/storage/studio_storage_manager.dart';
 import 'studio_audio_fingerprint_contracts.dart';
+import '../../application/services/studio_processing_cancelled_exception.dart';
 import 'studio_auto_audio_decoder.dart';
 import 'studio_spectral_landmark_fingerprint.dart';
 
@@ -71,7 +72,11 @@ class StudioAudioFingerprintEngine {
     );
   }
 
-  Future<StudioFingerprint> generateForMedia(String mediaFileId) async {
+  Future<StudioFingerprint> generateForMedia(
+    String mediaFileId, {
+    Future<bool> Function()? shouldCancel,
+  }) async {
+    await _throwIfCancelled(shouldCancel);
     final media = await _mediaLibrary.getById(mediaFileId);
     if (media == null) {
       throw StateError('Studio media file not found: $mediaFileId');
@@ -101,6 +106,7 @@ class StudioAudioFingerprintEngine {
                 () => _decodeAndFingerprintInBackground(media.storagePath),
               )
             : await _decodeAndFingerprintLocally(media.storagePath);
+    await _throwIfCancelled(shouldCancel);
     final output = computation.output;
     _validateOutput(output, computation.durationMs);
 
@@ -112,6 +118,7 @@ class StudioAudioFingerprintEngine {
 
     var catalogueRegistered = false;
     try {
+      await _throwIfCancelled(shouldCancel);
       await artifact.writeAsBytes(output.bytes, flush: true);
       final checksum = await sha256.bind(artifact.openRead()).first;
       final now = DateTime.now().toUtc();
@@ -133,6 +140,7 @@ class StudioAudioFingerprintEngine {
         updatedAt: now,
       );
 
+      await _throwIfCancelled(shouldCancel);
       await _fingerprintCatalogue.register(fingerprint);
       catalogueRegistered = true;
       final segments = output.segments
@@ -148,6 +156,7 @@ class StudioAudioFingerprintEngine {
             ),
           )
           .toList(growable: false);
+      await _throwIfCancelled(shouldCancel);
       await _fingerprintCatalogue.replaceSegments(id, segments);
       return fingerprint;
     } catch (_) {
@@ -160,6 +169,12 @@ class StudioAudioFingerprintEngine {
       }
       if (await artifact.exists()) await artifact.delete();
       rethrow;
+    }
+  }
+
+  Future<void> _throwIfCancelled(Future<bool> Function()? shouldCancel) async {
+    if (shouldCancel != null && await shouldCancel()) {
+      throw const StudioProcessingCancelledException();
     }
   }
 

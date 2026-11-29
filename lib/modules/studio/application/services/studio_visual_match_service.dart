@@ -68,7 +68,10 @@ class StudioVisualMatchService {
     return files;
   }
 
-  Future<StudioFingerprint> fingerprint(String id) => _engine.generate(id);
+  Future<StudioFingerprint> fingerprint(
+    String id, {
+    Future<bool> Function()? shouldCancel,
+  }) => _engine.generate(id, shouldCancel: shouldCancel);
 
   Future<StudioVisualMatchScanResult> scanMatches(String queryId, {void Function(int completed, int total)? onProgress}) async {
     final library = await videos();

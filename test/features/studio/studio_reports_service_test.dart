@@ -84,6 +84,67 @@ void main() {
     expect(summary.recentEvidence.single['claim_status'], 'under_review');
   });
 
+
+  test('full-history export queries include entries beyond recent dashboard window', () async {
+    final now = DateTime.utc(2026, 1, 1).toIso8601String();
+    for (final item in [
+      ('media-export-a', 'Export query', '/studio/export-a.wav'),
+      ('media-export-b', 'Export reference', '/studio/export-b.wav'),
+    ]) {
+      await database.insert('studio_media_files', {
+        'id': item.$1,
+        'media_type': 'audio',
+        'original_name': item.$2,
+        'storage_path': item.$3,
+        'file_size_bytes': 128,
+        'created_at': now,
+        'updated_at': now,
+      });
+    }
+    await database.insert('studio_rights_claims', {
+      'id': 'claim-export',
+      'claim_type': 'copyright',
+      'asset_type': 'audio',
+      'asset_id': 'media-export-a',
+      'claimant_name': 'Claimant',
+      'title': 'Export claim',
+      'description': 'Claim details',
+      'status': 'under_review',
+      'priority': 'normal',
+      'created_at': now,
+      'updated_at': now,
+    });
+    for (var i = 0; i < 21; i++) {
+      await database.insert('studio_comparison_history', {
+        'id': 'comparison-export-$i',
+        'left_media_id': 'media-export-a',
+        'right_media_id': 'media-export-b',
+        'algorithm_key': 'audio-landmark-v1',
+        'algorithm_version': '1',
+        'match_score': 0.875,
+        'matched_landmarks': 42,
+        'offset_ms': 125,
+        'result_json': '{}',
+        'created_at': DateTime.utc(2026, 1, 1, 0, 0, i).toIso8601String(),
+      });
+      await database.insert('studio_claim_evidence', {
+        'id': 'evidence-export-$i',
+        'claim_id': 'claim-export',
+        'evidence_type': 'document',
+        'title': 'Evidence $i',
+        'description': 'Supporting record',
+        'file_path': '/studio/evidence-$i.pdf',
+        'created_at': DateTime.utc(2026, 1, 1, 0, 0, i).toIso8601String(),
+      });
+    }
+
+    final summary = await reports.load();
+    expect(summary.recentComparisons, hasLength(20));
+    expect(summary.recentEvidence, hasLength(20));
+    expect(await reports.loadAllComparisons(), hasLength(21));
+    expect(await reports.loadAllEvidence(), hasLength(21));
+  });
+
   test('returns empty detail lists when there are no comparisons or evidence', () async {
     final summary = await reports.load();
 

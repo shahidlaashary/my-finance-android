@@ -29,6 +29,14 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
   StudioAudioFingerprintMatch? _result;
 
   bool get _isCompareMode => widget.section == 'Compare';
+  bool _supportsAudioMatch(StudioMediaFile file) =>
+      const {'mp3', 'ogg', 'wav'}.contains(
+        (file.fileExtension ?? '').toLowerCase(),
+      );
+
+  List<StudioMediaFile> get _supportedAudioFiles =>
+      _files.where(_supportsAudioMatch).toList(growable: false);
+
 
   @override
   void initState() {
@@ -52,12 +60,13 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
       setState(() {
         _files = files;
         _history = history;
-        _first = files.any((file) => file.id == _first)
+        final supported = files.where(_supportsAudioMatch).toList(growable: false);
+        _first = supported.any((file) => file.id == _first)
             ? _first
-            : (files.isNotEmpty ? files.first.id : null);
-        _second = files.any((file) => file.id == _second)
+            : (supported.isNotEmpty ? supported.first.id : null);
+        _second = supported.any((file) => file.id == _second)
             ? _second
-            : (files.length > 1 ? files[1].id : null);
+            : (supported.length > 1 ? supported[1].id : null);
         _loading = false;
       });
     } catch (error) {
@@ -115,7 +124,9 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
   }
 
   Future<void> _runComparison() async {
-    if (_first == null || _second == null || _first == _second) {
+    if (_first == null || _second == null || _first == _second ||
+        !_supportedAudioFiles.any((file) => file.id == _first) ||
+        !_supportedAudioFiles.any((file) => file.id == _second)) {
       _toast('Select two different audio files.');
       return;
     }
@@ -273,7 +284,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
             _emptyCard(
               icon: Icons.library_music_outlined,
               title: 'Your audio library is empty',
-              message: 'Import MP3, OGG or WAV files from Media Library to start identifying audio.',
+              message: 'Import MP3, OGG or WAV files from Media Library to start identifying audio. Other imported audio formats remain in your library but cannot be fingerprinted yet.',
             ),
           ..._files.map(_audioFileTile),
           if (_processing || _scanProgress != null)
@@ -339,10 +350,16 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
         title: Text(file.originalName,
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text((file.fileExtension ?? 'Audio').toUpperCase()),
+        subtitle: Text(_supportsAudioMatch(file)
+            ? (file.fileExtension ?? 'Audio').toUpperCase()
+            : '${(file.fileExtension ?? 'Audio').toUpperCase()} • Unsupported (MP3/OGG/WAV only)'),
         trailing: IconButton.filledTonal(
-          tooltip: 'Identify in library',
-          onPressed: _processing ? null : () => _identify(file),
+          tooltip: _supportsAudioMatch(file)
+              ? 'Identify in library'
+              : 'Unsupported audio format',
+          onPressed: _processing || !_supportsAudioMatch(file)
+              ? null
+              : () => _identify(file),
           icon: const Icon(Icons.fingerprint_rounded),
         ),
       ),
@@ -371,7 +388,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
   }
 
   Widget _compareBody() {
-    final choices = _files
+    final choices = _supportedAudioFiles
         .map((file) => DropdownMenuItem<String>(
               value: file.id,
               child: Text(file.originalName, overflow: TextOverflow.ellipsis),
@@ -388,11 +405,11 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
               'Compare two managed audio files using their generated fingerprints and review similarity signals.',
         ),
         _sectionTitle('Select audio files', 'Choose two different files'),
-        if (_files.length < 2)
+        if (_supportedAudioFiles.length < 2)
           _emptyCard(
             icon: Icons.library_add_outlined,
             title: 'More audio files needed',
-            message: 'Import at least two audio files in Media Library before comparing.',
+            message: 'Import at least two supported MP3, OGG or WAV files in Media Library before comparing.',
           ),
         DropdownButtonFormField<String>(
           value: _files.any((file) => file.id == _first) ? _first : null,
@@ -419,7 +436,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
         SizedBox(
           height: 48,
           child: FilledButton.icon(
-            onPressed: _processing || _files.length < 2 ? null : _runComparison,
+            onPressed: _processing || _supportedAudioFiles.length < 2 ? null : _runComparison,
             icon: const Icon(Icons.compare_arrows_rounded),
             label: Text(_processing ? 'Processing…' : 'Compare audio'),
           ),

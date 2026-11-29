@@ -24,6 +24,26 @@ void main() {
 
   tearDown(() async => database.close());
 
+  test('includes video sources so embedded audio tracks can be identified', () async {
+    final now = DateTime.utc(2026, 11, 29);
+    await service.mediaLibrary.register(StudioMediaFile(
+      id: 'video-with-audio',
+      mediaType: StudioMediaType.video,
+      originalName: 'recording.mp4',
+      storagePath: '/studio/video/recording.mp4',
+      mimeType: 'video/mp4',
+      fileExtension: 'mp4',
+      fileSizeBytes: 1024,
+      importStatus: StudioMediaImportStatus.imported,
+      createdAt: now,
+      updatedAt: now,
+    ));
+
+    final files = await service.audioFiles();
+    expect(files.map((item) => item.id), contains('video-with-audio'));
+    expect(files.single.mediaType, StudioMediaType.video);
+  });
+
   test('loads more than 100 audio files across pages without truncation', () async {
     final now = DateTime.utc(2026, 11, 28);
     for (var i = 0; i < 101; i++) {

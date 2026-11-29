@@ -92,7 +92,7 @@ void main() {
   test('advertises native Android M4A, AAC and FLAC codec support', () {
     expect(
       StudioAutoAudioDecoder.supportedExtensions,
-      containsAll(['m4a', 'aac', 'flac']),
+      containsAll(['m4a', 'aac', 'flac', 'mp4', 'mov', 'webm', 'mkv']),
     );
   });
 

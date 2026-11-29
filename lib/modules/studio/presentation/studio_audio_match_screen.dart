@@ -34,7 +34,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
   String? _audioMatchUnavailableReason(StudioMediaFile file) {
     final extension = (file.fileExtension ?? '').toLowerCase();
     if (!StudioAutoAudioDecoder.supportedExtensions.contains(extension)) {
-      return 'Unsupported format • MP3, OGG, WAV, M4A, AAC or FLAC required';
+      return 'Unsupported format • audio file or video with an audio track required';
     }
     if (file.fileSizeBytes > StudioAutoAudioDecoder.maxEncodedFileBytes) {
       return 'Over 200 MB • current processing limit';
@@ -295,7 +295,7 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
             _emptyCard(
               icon: Icons.library_music_outlined,
               title: _files.isEmpty ? 'Your audio library is empty' : 'No supported audio files yet',
-              message: "Audio Match currently supports MP3, OGG, WAV, M4A, AAC and FLAC files up to 200 MB. M4A, AAC and FLAC use Android native media decoding. Other formats and larger files stay in your library but cannot be fingerprinted yet.",
+              message: "Audio Match supports MP3, OGG, WAV, M4A, AAC and FLAC, plus video files with an audio track. Video audio is decoded directly from the source; files over 200 MB remain unavailable.",
             ),
           ..._files.map(_audioFileTile),
           if (_processing || _scanProgress != null)
@@ -355,17 +355,17 @@ class _StudioAudioMatchScreenState extends State<StudioAudioMatchScreen> {
             color: colors.secondaryContainer,
             borderRadius: BorderRadius.circular(11),
           ),
-          child: Icon(Icons.audio_file_rounded,
+          child: Icon(file.mediaType == StudioMediaType.video ? Icons.video_file_rounded : Icons.audio_file_rounded,
               color: colors.onSecondaryContainer),
         ),
         title: Text(file.originalName,
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(_audioMatchUnavailableReason(file) ??
-            (file.fileExtension ?? 'Audio').toUpperCase()),
+            (file.mediaType == StudioMediaType.video ? 'VIDEO AUDIO TRACK' : (file.fileExtension ?? 'Audio').toUpperCase())),
         trailing: IconButton.filledTonal(
           tooltip: _audioMatchUnavailableReason(file) ??
-              'Identify in library',
+              file.mediaType == StudioMediaType.video ? 'Identify embedded audio track' : 'Identify in library',
           onPressed: _processing || !_supportsAudioMatch(file)
               ? null
               : () => _identify(file),

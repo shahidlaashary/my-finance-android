@@ -56,19 +56,22 @@ class StudioAudioMatchService {
   /// grew beyond 100 items.
   Future<List<StudioMediaFile>> audioFiles() async {
     final files = <StudioMediaFile>[];
-    var offset = 0;
-    while (true) {
-      final page = await mediaLibrary.browse(
-        mediaType: StudioMediaType.audio,
-        limit: scanPageSize,
-        offset: offset,
-      );
-      files.addAll(page);
-      if (page.length < scanPageSize) break;
-      offset += page.length;
+    for (final type in [StudioMediaType.audio, StudioMediaType.video]) {
+      var offset = 0;
+      while (true) {
+        final page = await mediaLibrary.browse(
+          mediaType: type,
+          limit: scanPageSize,
+          offset: offset,
+        );
+        files.addAll(page);
+        if (page.length < scanPageSize) break;
+        offset += page.length;
+      }
     }
     return files;
   }
+
   Future<StudioFingerprint?> fingerprintFor(String mediaId)=>fingerprints.getForMedia(mediaFileId:mediaId,algorithmKey:algorithmKey,algorithmVersion:algorithmVersion);
   Future<List<Map<String,Object?>>> comparisonHistory() async =>
       (await catalogueRights.comparisonHistory())
@@ -88,7 +91,7 @@ class StudioAudioMatchService {
     final candidates=<StudioAudioCandidate>[];
     var skipped=0;
     var compared=0;
-    final total = (await mediaLibrary.count(mediaType: StudioMediaType.audio) - 1)
+    final total = ((await mediaLibrary.count(mediaType: StudioMediaType.audio)) + (await mediaLibrary.count(mediaType: StudioMediaType.video)) - 1)
         .clamp(0, 0x7fffffff).toInt();
     var completed = 0;
     var offset = 0;
@@ -96,7 +99,6 @@ class StudioAudioMatchService {
     // Keep only one database page in memory while scanning large catalogues.
     while (true) {
       final page = await mediaLibrary.browse(
-        mediaType: StudioMediaType.audio,
         limit: scanPageSize,
         offset: offset,
       );

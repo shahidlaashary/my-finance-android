@@ -81,8 +81,8 @@ class StudioAudioFingerprintEngine {
     if (media == null) {
       throw StateError('Studio media file not found: $mediaFileId');
     }
-    if (media.mediaType != StudioMediaType.audio) {
-      throw ArgumentError('Audio fingerprinting only accepts audio media.');
+    if (media.mediaType != StudioMediaType.audio && media.mediaType != StudioMediaType.video) {
+      throw ArgumentError('Audio fingerprinting requires an audio or video source.');
     }
     if (!await File(media.storagePath).exists()) {
       await _mediaLibrary.markImportStatus(
@@ -127,7 +127,7 @@ class StudioAudioFingerprintEngine {
     // worker. Android MediaCodec-backed formats must therefore decode on the
     // platform-connected isolate; the bundled pure-Dart codecs remain isolated.
     final requiresPlatformCodec =
-        const {'m4a', 'aac', 'flac'}.contains(extension);
+        const {'m4a', 'aac', 'flac', 'mp4', 'm4v', 'mov', '3gp', 'webm', 'mkv'}.contains(extension);
     final computation =
         _decoder.runtimeType == StudioAutoAudioDecoder &&
                 _algorithm.runtimeType == StudioSpectralLandmarkFingerprint &&

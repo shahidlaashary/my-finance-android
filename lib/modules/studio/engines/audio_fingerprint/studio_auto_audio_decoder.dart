@@ -15,7 +15,8 @@ class StudioAutoAudioDecoder implements StudioAudioDecoder {
   // audio_decode currently decodes a complete input buffer. Keep the
   // temporary 200 MB ceiling until bounded-memory streaming is implemented.
   static const int maxEncodedFileBytes = 200 * 1024 * 1024;
-  static const Set<String> supportedExtensions = {'mp3', 'ogg', 'wav', 'm4a', 'aac', 'flac'};
+  static const Set<String> supportedExtensions = {'mp3', 'ogg', 'wav', 'm4a', 'aac', 'flac', 'mp4', 'm4v', 'mov', '3gp', 'webm', 'mkv'};
+  static const Set<String> _nativeContainerExtensions = {'m4a', 'aac', 'flac', 'mp4', 'm4v', 'mov', '3gp', 'webm', 'mkv'};
   static const MethodChannel _nativeCodec = MethodChannel('my_finance/studio_audio');
 
   @override
@@ -27,7 +28,7 @@ class StudioAutoAudioDecoder implements StudioAudioDecoder {
     final extension = managedMediaPath.split('.').last.toLowerCase();
     if (!supportedExtensions.contains(extension)) {
       throw FormatException(
-        'Unsupported audio format: .$extension. Audio Match supports MP3, OGG, WAV, M4A, AAC and FLAC.',
+        'Unsupported media format: .$extension. Audio Match supports audio files and video containers with an audio track.',
       );
     }
     final length = await file.length();
@@ -38,7 +39,7 @@ class StudioAutoAudioDecoder implements StudioAudioDecoder {
       );
     }
 
-    if (const {'m4a', 'aac', 'flac'}.contains(extension)) {
+    if (_nativeContainerExtensions.contains(extension)) {
       return _decodeWithAndroidCodec(managedMediaPath);
     }
 

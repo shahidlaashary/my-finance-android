@@ -129,56 +129,6 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
-  Future<Map<String, List<String>>?> _chooseCredits() async {
-    final selected = <String, Set<String>>{
-      'primary': {}, 'featured': {}, 'lyricist': {}, 'composer': {},
-    };
-    return showDialog<Map<String, List<String>>>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Credits'),
-          content: SizedBox(
-            width: 420,
-            height: 420,
-            child: ListView(
-              children: selected.keys.map((role) => ExpansionTile(
-                initiallyExpanded: role == 'primary',
-                title: Text(role == 'primary' ? 'Artists' : role[0].toUpperCase() + role.substring(1)),
-                subtitle: Text('${selected[role]!.length} selected'),
-                children: _artists.map((artist) {
-                  final id = artist['id'].toString();
-                  return CheckboxListTile(
-                    dense: true,
-                    value: selected[role]!.contains(id),
-                    title: Text(artist['display_name'].toString()),
-                    onChanged: (checked) => setDialogState(() {
-                      if (checked == true) {
-                        selected[role]!.add(id);
-                      } else {
-                        selected[role]!.remove(id);
-                      }
-                    }),
-                  );
-                }).toList(),
-              )).toList(),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () => Navigator.pop(
-                dialogContext,
-                selected.map((key, value) => MapEntry(key, value.toList())),
-              ),
-              child: const Text('Apply credits'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _openCatalogueForm(String kind, {Map<String,Object?>? existing}) async {
     final editing = existing != null;
     final title = TextEditingController(text: existing?[kind == 'Artist' ? 'display_name' : 'title']?.toString() ?? existing?['name']?.toString() ?? '');

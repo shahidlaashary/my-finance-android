@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/studio_fingerprint_catalogue_service.dart';
 import 'package:my_finance/modules/studio/application/services/studio_media_library_service.dart';

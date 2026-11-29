@@ -98,7 +98,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
                   onSave: (values) async {
                     await _saveRightsEntryForm(kind, values,
                       editRecord: editRecord, parentClaimId: parentClaimId);
-                    if (sheet.mounted) Navigator.pop(sheet);
+                    if (mounted) Navigator.pop(sheet);
                   },
                 )),
               ]),

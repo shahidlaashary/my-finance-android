@@ -1220,8 +1220,32 @@ class _CatalogueScreenState extends State<CatalogueScreen>
               ],
               icon: const Icon(Icons.more_vert),
             ),
-          IconButton(tooltip: 'Export catalogue CSV', onPressed: _exportCatalogueCsv, icon: const Icon(Icons.file_download_outlined)),
-          IconButton(tooltip: 'Import catalogue CSV', onPressed: _importCatalogueCsv, icon: const Icon(Icons.file_upload_outlined)),
+          PopupMenuButton<String>(
+            tooltip: 'Import / Export catalogue',
+            onSelected: (action) {
+              if (action == 'import') _importCatalogueCsv();
+              if (action == 'export') _exportCatalogueCsv();
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'import',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.file_upload_outlined),
+                  title: Text('Import CSV'),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'export',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.file_download_outlined),
+                  title: Text('Export CSV'),
+                ),
+              ),
+            ],
+            icon: const Icon(Icons.import_export),
+          ),
           IconButton(tooltip: 'Royalty reports & analytics', onPressed: _openReports, icon: const Icon(Icons.insights_outlined)),
         ],
       ),

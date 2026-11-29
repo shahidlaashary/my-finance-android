@@ -825,9 +825,9 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
           onChanged: (value) => setState(() => _searchQuery = value),
         ) : const Text('Catalogue'),
         actions: [
-          IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
           IconButton(tooltip: 'Filter', onPressed: _showFilters, icon: const Icon(Icons.filter_list)),
           IconButton(tooltip: 'Sort', onPressed: _showSortOptions, icon: const Icon(Icons.sort)),
+          IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
         ],
       ),
       bottomNavigationBar: StudioCatalogueNavigation(

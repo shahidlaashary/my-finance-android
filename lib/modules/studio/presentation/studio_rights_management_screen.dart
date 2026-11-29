@@ -334,27 +334,45 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
 
   Widget _claimsList() {
     if (_claims.isEmpty) {
-      return RefreshIndicator(onRefresh: _loadRecords, child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          const SizedBox(height: 150),
-          const Center(child: Icon(Icons.gavel_outlined, size: 42)),
-          const SizedBox(height: 12),
-          const Center(child: Text('No rights claims yet.')),
-          const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 28),
-            child: Text('Create a claim to record and track rights disputes.',
-              textAlign: TextAlign.center),
+      return RefreshIndicator(
+        onRefresh: _loadRecords,
+        child: LayoutBuilder(
+          builder: (context, constraints) => ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              SizedBox(
+                height: constraints.maxHeight,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.gavel_outlined, size: 42,
+                          color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(height: 12),
+                        Text('No rights claims yet.',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(height: 8),
+                        Text('Create a claim to record and track rights disputes.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                        const SizedBox(height: 20),
+                        FilledButton.icon(
+                          onPressed: () => _openPlusSheet(initialIndex: 3),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Add Claim'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
-          Center(child: FilledButton.icon(
-            onPressed: () => _openPlusSheet(initialIndex: 3),
-            icon: const Icon(Icons.add),
-            label: const Text('Add Claim'),
-          )),
-        ],
-      ));
+        ),
+      );
     }
     return RefreshIndicator(onRefresh: _loadRecords, child: ListView.separated(
       padding: const EdgeInsets.all(12), itemCount: _claims.length,
@@ -437,28 +455,40 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
       ];
       return RefreshIndicator(
         onRefresh: _loadRecords,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            const SizedBox(height: 150),
-            Center(child: Icon(icons[tab], size: 42,
-              color: Theme.of(context).colorScheme.primary)),
-            const SizedBox(height: 12),
-            Center(child: Text('No ${labels[tab].toLowerCase()} records yet.',
-              style: Theme.of(context).textTheme.titleMedium)),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28),
-              child: Text(descriptions[tab], textAlign: TextAlign.center,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            ),
-            const SizedBox(height: 20),
-            Center(child: FilledButton.icon(
-              onPressed: () => _openPlusSheet(initialIndex: tab),
-              icon: const Icon(Icons.add),
-              label: Text('Add ${labels[tab]}'),
-            )),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              SizedBox(
+                height: constraints.maxHeight,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icons[tab], size: 42,
+                          color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(height: 12),
+                        Text('No ${labels[tab].toLowerCase()} records yet.',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(height: 8),
+                        Text(descriptions[tab], textAlign: TextAlign.center,
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                        const SizedBox(height: 20),
+                        FilledButton.icon(
+                          onPressed: () => _openPlusSheet(initialIndex: tab),
+                          icon: const Icon(Icons.add),
+                          label: Text('Add ${labels[tab]}'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

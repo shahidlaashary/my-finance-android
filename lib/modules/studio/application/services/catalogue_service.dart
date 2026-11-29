@@ -16,24 +16,24 @@ class CatalogueService {
   Future<List<Map<String,Object?>>> tracks() async =>
       (await _db).rawQuery('''
         SELECT t.*, GROUP_CONCAT(r.title, ', ') AS release_titles
-        FROM studio_tracks t
-        LEFT JOIN studio_release_tracks rt ON rt.track_id = t.id
-        LEFT JOIN studio_releases r ON r.id = rt.release_id
+        FROM tracks t
+        LEFT JOIN release_tracks rt ON rt.track_id = t.id
+        LEFT JOIN releases r ON r.id = rt.release_id
         GROUP BY t.id
         ORDER BY t.track_number
       ''');
   Future<List<Map<String,Object?>>> artists() async =>
-      (await _db).query('studio_artists', orderBy: 'display_name COLLATE NOCASE');
+      (await _db).query('artists', orderBy: 'display_name COLLATE NOCASE');
   Future<int> _nextCatalogNumber(Transaction txn, String entityType) async {
     final rows = await txn.query(
-      'studio_id_sequences',
+      'id_sequences',
       columns: ['next_value'],
       where: 'entity_type = ?',
       whereArgs: [entityType],
       limit: 1,
     );
     if (rows.isEmpty) {
-      await txn.insert('studio_id_sequences', {
+      await txn.insert('id_sequences', {
         'entity_type': entityType,
         'next_value': 2,
         'updated_at': _now(),
@@ -42,7 +42,7 @@ class CatalogueService {
     }
     final value = (rows.first['next_value'] as num).toInt();
     await txn.update(
-      'studio_id_sequences',
+      'id_sequences',
       {'next_value': value + 1, 'updated_at': _now()},
       where: 'entity_type = ?',
       whereArgs: [entityType],
@@ -54,7 +54,7 @@ class CatalogueService {
     final name = displayName.trim();
     if (name.isEmpty) throw ArgumentError('Artist name is required.');
     final now = _now();
-    await (await _db).insert('studio_artists', {
+    await (await _db).insert('artists', {
       'id': _id('artist'), 'display_name': name, 'legal_name': legalName,
       'notes': notes, 'created_at': now, 'updated_at': now,
     });
@@ -64,7 +64,7 @@ class CatalogueService {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Label name is required.');
     final now = _now();
-    await (await _db).insert('studio_labels', {
+    await (await _db).insert('labels', {
       'id': _id('label'), 'name': value, 'notes': notes,
       'created_at': now, 'updated_at': now,
     });
@@ -74,7 +74,7 @@ class CatalogueService {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Company name is required.');
     final now = _now();
-    await (await _db).insert('studio_companies', {
+    await (await _db).insert('companies', {
       'id': _id('company'), 'name': value, 'notes': notes,
       'created_at': now, 'updated_at': now,
     });
@@ -84,23 +84,23 @@ class CatalogueService {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Distributor name is required.');
     final now = _now();
-    await (await _db).insert('studio_distributors', {
+    await (await _db).insert('distributors', {
       'id': _id('distributor'), 'name': value, 'website': website,
       'contact': contact, 'notes': notes, 'created_at': now, 'updated_at': now,
     });
   }
 
   Future<List<Map<String,Object?>>> labels() async =>
-      (await _db).query('studio_labels', orderBy: 'name COLLATE NOCASE');
+      (await _db).query('labels', orderBy: 'name COLLATE NOCASE');
   Future<List<Map<String,Object?>>> companies() async =>
-      (await _db).query('studio_companies', orderBy: 'name COLLATE NOCASE');
+      (await _db).query('companies', orderBy: 'name COLLATE NOCASE');
   Future<List<Map<String,Object?>>> distributors() async =>
-      (await _db).query('studio_distributors', orderBy: 'name COLLATE NOCASE');
+      (await _db).query('distributors', orderBy: 'name COLLATE NOCASE');
 
   Future<void> updateArtist(String id, String displayName, {String? legalName, String? notes}) async {
     final name = displayName.trim();
     if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Artist ID and name are required.');
-    await (await _db).update('studio_artists', {
+    await (await _db).update('artists', {
       'display_name': name, 'legal_name': legalName?.trim(), 'notes': notes?.trim(),
       'updated_at': _now(),
     }, where: 'id = ?', whereArgs: [id]);
@@ -109,21 +109,21 @@ class CatalogueService {
   Future<void> updateLabel(String id, String name, {String? notes}) async {
     final value = name.trim();
     if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Label ID and name are required.');
-    await (await _db).update('studio_labels', {'name': value, 'notes': notes?.trim(), 'updated_at': _now()},
+    await (await _db).update('labels', {'name': value, 'notes': notes?.trim(), 'updated_at': _now()},
         where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> updateCompany(String id, String name, {String? notes}) async {
     final value = name.trim();
     if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Company ID and name are required.');
-    await (await _db).update('studio_companies', {'name': value, 'notes': notes?.trim(), 'updated_at': _now()},
+    await (await _db).update('companies', {'name': value, 'notes': notes?.trim(), 'updated_at': _now()},
         where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> updateDistributor(String id, String name, {String? website, String? contact, String? notes}) async {
     final value = name.trim();
     if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Distributor ID and name are required.');
-    await (await _db).update('studio_distributors', {
+    await (await _db).update('distributors', {
       'name': value, 'website': website?.trim(), 'contact': contact?.trim(),
       'notes': notes?.trim(), 'updated_at': _now(),
     }, where: 'id = ?', whereArgs: [id]);
@@ -163,7 +163,7 @@ class CatalogueService {
     await db.transaction((txn) async {
       final now = _now();
       final number = await _nextCatalogNumber(txn, 'release');
-      await txn.insert('studio_releases', {
+      await txn.insert('releases', {
         'id': id,
         'release_number': number,
         'title': name,
@@ -184,7 +184,7 @@ class CatalogueService {
         if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
         var position = 0;
         for (final artistId in entry.value.toSet()) {
-          await txn.insert('studio_release_artists', {
+          await txn.insert('release_artists', {
             'release_id': id,
             'artist_id': artistId,
             'credit_role': role,
@@ -222,7 +222,7 @@ class CatalogueService {
     final db = await _db;
     await db.transaction((txn) async {
       final release = await txn.query(
-        'studio_releases',
+        'releases',
         columns: ['id'],
         where: 'id = ?',
         whereArgs: [releaseId],
@@ -232,7 +232,7 @@ class CatalogueService {
       final now = _now();
       final id = _id('track');
       final number = await _nextCatalogNumber(txn, 'track');
-      await txn.insert('studio_tracks', {
+      await txn.insert('tracks', {
         'id': id,
         'track_number': number,
         'title': name,
@@ -244,11 +244,11 @@ class CatalogueService {
       });
       final current = await txn.rawQuery(
         'SELECT COALESCE(MAX(track_number), 0) + 1 AS next_no '
-        'FROM studio_release_tracks WHERE release_id = ? AND disc_number = ?',
+        'FROM release_tracks WHERE release_id = ? AND disc_number = ?',
         [releaseId, discNumber],
       );
       final position = releaseTrackNumber ?? (current.first['next_no'] as num).toInt();
-      await txn.insert('studio_release_tracks', {
+      await txn.insert('release_tracks', {
         'release_id': releaseId,
         'track_id': id,
         'disc_number': discNumber,
@@ -260,7 +260,7 @@ class CatalogueService {
         if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
         var creditPosition = 0;
         for (final artistId in entry.value.toSet()) {
-          await txn.insert('studio_track_artists', {
+          await txn.insert('track_artists', {
             'track_id': id,
             'artist_id': artistId,
             'credit_role': role,
@@ -283,7 +283,7 @@ class CatalogueService {
     if (id.trim().isEmpty || name.isEmpty || !types.contains(type)) throw ArgumentError('Release ID, title and valid release type are required.');
     if (code != null && code.isNotEmpty && !RegExp(r'^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})$').hasMatch(code)) throw ArgumentError('UPC/EAN must contain 8, 12, 13 or 14 digits.');
     if (releaseDate != null && releaseDate.trim().isNotEmpty && DateTime.tryParse(releaseDate.trim()) == null) throw ArgumentError('Release date must use YYYY-MM-DD format.');
-    await (await _db).update('studio_releases', {
+    await (await _db).update('releases', {
       'title':name,'release_type':type,'release_date':releaseDate?.trim(),
       'upc':code == null || code.isEmpty ? null : code,
       'upc_source':code == null || code.isEmpty ? null : 'existing',
@@ -303,7 +303,7 @@ class CatalogueService {
     if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Track ID and title are required.');
     if (durationMs != null && durationMs < 0) throw ArgumentError('Duration cannot be negative.');
     if (code != null && code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) throw ArgumentError('ISRC must use the standard 12-character format.');
-    await (await _db).update('studio_tracks', {
+    await (await _db).update('tracks', {
       'title':name,'isrc':code == null || code.isEmpty ? null : code,
       'duration_ms':durationMs,'notes':notes?.trim(),'updated_at':_now(),
     },where:'id = ?',whereArgs:[id]);
@@ -313,11 +313,11 @@ class CatalogueService {
       (await _db).rawQuery('''
         SELECT r.*, l.name AS label_name, c.name AS company_name,
           d.name AS distributor_name,
-          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
-        FROM studio_releases r
-        LEFT JOIN studio_labels l ON l.id = r.label_id
-        LEFT JOIN studio_companies c ON c.id = r.company_id
-        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
         ORDER BY r.release_number DESC
       ''');
 
@@ -325,12 +325,12 @@ class CatalogueService {
       (await _db).rawQuery('''
         SELECT DISTINCT r.*, l.name AS label_name, c.name AS company_name,
           d.name AS distributor_name,
-          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
-        FROM studio_releases r
-        JOIN studio_release_artists ra ON ra.release_id = r.id
-        LEFT JOIN studio_labels l ON l.id = r.label_id
-        LEFT JOIN studio_companies c ON c.id = r.company_id
-        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        JOIN release_artists ra ON ra.release_id = r.id
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
         WHERE ra.artist_id = ? ORDER BY r.release_number DESC
       ''', [artistId]);
 
@@ -338,11 +338,11 @@ class CatalogueService {
       (await _db).rawQuery('''
         SELECT r.*, l.name AS label_name, c.name AS company_name,
           d.name AS distributor_name,
-          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
-        FROM studio_releases r
-        LEFT JOIN studio_labels l ON l.id = r.label_id
-        LEFT JOIN studio_companies c ON c.id = r.company_id
-        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
         WHERE r.label_id = ? ORDER BY r.release_number DESC
       ''', [labelId]);
 
@@ -350,11 +350,11 @@ class CatalogueService {
       (await _db).rawQuery('''
         SELECT r.*, l.name AS label_name, c.name AS company_name,
           d.name AS distributor_name,
-          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
-        FROM studio_releases r
-        LEFT JOIN studio_labels l ON l.id = r.label_id
-        LEFT JOIN studio_companies c ON c.id = r.company_id
-        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
         WHERE r.company_id = ? ORDER BY r.release_number DESC
       ''', [companyId]);
 
@@ -362,11 +362,11 @@ class CatalogueService {
       (await _db).rawQuery('''
         SELECT r.*, l.name AS label_name, c.name AS company_name,
           d.name AS distributor_name,
-          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
-        FROM studio_releases r
-        LEFT JOIN studio_labels l ON l.id = r.label_id
-        LEFT JOIN studio_companies c ON c.id = r.company_id
-        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
         WHERE r.distributor_id = ? ORDER BY r.release_number DESC
       ''', [distributorId]);
 
@@ -374,76 +374,76 @@ class CatalogueService {
       (await _db).rawQuery('''
         SELECT r.*, l.name AS label_name, c.name AS company_name,
           d.name AS distributor_name,
-          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
-        FROM studio_release_tracks link
-        JOIN studio_releases r ON r.id = link.release_id
-        LEFT JOIN studio_labels l ON l.id = r.label_id
-        LEFT JOIN studio_companies c ON c.id = r.company_id
-        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM release_tracks link
+        JOIN releases r ON r.id = link.release_id
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
         WHERE link.track_id = ? ORDER BY r.release_number DESC
       ''', [trackId]);
 
   Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
       (await _db).rawQuery('''
         SELECT t.*, rt.disc_number, rt.track_number AS release_track_number
-        FROM studio_release_tracks rt JOIN studio_tracks t ON t.id = rt.track_id
+        FROM release_tracks rt JOIN tracks t ON t.id = rt.track_id
         WHERE rt.release_id = ? ORDER BY rt.disc_number, rt.track_number
       ''',[releaseId]);
 
   Future<List<Map<String,Object?>>> creditsForRelease(String releaseId) async =>
       (await _db).rawQuery('''
         SELECT a.id AS artist_id, a.display_name, ra.credit_role, ra.position
-        FROM studio_release_artists ra JOIN studio_artists a ON a.id = ra.artist_id
+        FROM release_artists ra JOIN artists a ON a.id = ra.artist_id
         WHERE ra.release_id = ? ORDER BY ra.credit_role, ra.position
       ''',[releaseId]);
 
   Future<List<Map<String,Object?>>> creditsForTrack(String trackId) async =>
       (await _db).rawQuery('''
         SELECT a.id AS artist_id, a.display_name, ta.credit_role, ta.position
-        FROM studio_track_artists ta JOIN studio_artists a ON a.id = ta.artist_id
+        FROM track_artists ta JOIN artists a ON a.id = ta.artist_id
         WHERE ta.track_id = ? ORDER BY ta.credit_role, ta.position
       ''',[trackId]);
 
   Future<void> replaceReleaseCredits(String releaseId, Map<String, List<String>> credits) async {
     final db = await _db;
     await db.transaction((txn) async {
-      await txn.delete('studio_release_artists', where: 'release_id = ?', whereArgs: [releaseId]);
+      await txn.delete('release_artists', where: 'release_id = ?', whereArgs: [releaseId]);
       for (final entry in credits.entries) {
         final role = entry.key.trim().toLowerCase();
         if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
         var position = 0;
         for (final artistId in entry.value.toSet()) {
-          await txn.insert('studio_release_artists', {
+          await txn.insert('release_artists', {
             'release_id': releaseId, 'artist_id': artistId,
             'credit_role': role, 'position': position++,
           });
         }
       }
-      await txn.update('studio_releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
+      await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
     });
   }
 
   Future<void> replaceTrackCredits(String trackId, Map<String, List<String>> credits) async {
     final db = await _db;
     await db.transaction((txn) async {
-      await txn.delete('studio_track_artists', where: 'track_id = ?', whereArgs: [trackId]);
+      await txn.delete('track_artists', where: 'track_id = ?', whereArgs: [trackId]);
       for (final entry in credits.entries) {
         final role = entry.key.trim().toLowerCase();
         if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
         var position = 0;
         for (final artistId in entry.value.toSet()) {
-          await txn.insert('studio_track_artists', {
+          await txn.insert('track_artists', {
             'track_id': trackId, 'artist_id': artistId,
             'credit_role': role, 'position': position++,
           });
         }
       }
-      await txn.update('studio_tracks', {'updated_at': _now()}, where: 'id = ?', whereArgs: [trackId]);
+      await txn.update('tracks', {'updated_at': _now()}, where: 'id = ?', whereArgs: [trackId]);
     });
   }
 
   Future<List<Map<String,Object?>>> royalties() async =>
-      (await _db).query('studio_royalty_records', orderBy: 'period_end DESC, created_at DESC');
+      (await _db).query('royalty_records', orderBy: 'period_end DESC, created_at DESC');
 
   Future<void> createRoyalty({
     required String assetType,
@@ -477,7 +477,7 @@ class CatalogueService {
     final paidDate = _ownershipDate(paidAt, 'paid date');
     if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
     final now = _now();
-    await (await _db).insert('studio_royalty_records', {
+    await (await _db).insert('royalty_records', {
       'id': _id('royalty'), 'asset_type': asset, 'asset_id': assetKey,
       'payee_name': payee, 'period_start': periodStart, 'period_end': periodEnd,
       'gross_amount': grossAmount, 'deductions': deductions,
@@ -520,7 +520,7 @@ class CatalogueService {
     if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
     final paidDate = _ownershipDate(paidAt, 'paid date');
     if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
-    await (await _db).update('studio_royalty_records', {
+    await (await _db).update('royalty_records', {
       'asset_type': asset, 'asset_id': assetKey, 'payee_name': payee,
       'period_start': start?.toIso8601String().split('T').first,
       'period_end': end?.toIso8601String().split('T').first,
@@ -533,13 +533,13 @@ class CatalogueService {
 
   Future<void> deleteCatalogueRecord(String kind, String id) async {
     final table = switch (kind) {
-      'Artist' => 'studio_artists',
-      'Label' => 'studio_labels',
-      'Company' => 'studio_companies',
-      'Distributor' => 'studio_distributors',
-      'Release' => 'studio_releases',
-      'Track' => 'studio_tracks',
-      'Royalty' => 'studio_royalty_records',
+      'Artist' => 'artists',
+      'Label' => 'labels',
+      'Company' => 'companies',
+      'Distributor' => 'distributors',
+      'Release' => 'releases',
+      'Track' => 'tracks',
+      'Royalty' => 'royalty_records',
       _ => throw ArgumentError('Unsupported catalogue record type.'),
     };
     if (id.trim().isEmpty) throw ArgumentError('Record ID is required.');
@@ -555,34 +555,34 @@ class CatalogueService {
         final marks = List.filled(ids.length, '?').join(',');
         switch (entry.key) {
           case 'Artist':
-            await txn.delete('studio_release_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
-            await txn.delete('studio_track_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
-            await txn.delete('studio_artists', where: 'id IN ($marks)', whereArgs: ids);
+            await txn.delete('release_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('track_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Release':
-            await txn.delete('studio_release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
-            await txn.delete('studio_release_artists', where: 'release_id IN ($marks)', whereArgs: ids);
-            await txn.delete('studio_releases', where: 'id IN ($marks)', whereArgs: ids);
+            await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
+            await txn.delete('release_artists', where: 'release_id IN ($marks)', whereArgs: ids);
+            await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Track':
-            await txn.delete('studio_release_tracks', where: 'track_id IN ($marks)', whereArgs: ids);
-            await txn.delete('studio_track_artists', where: 'track_id IN ($marks)', whereArgs: ids);
-            await txn.delete('studio_tracks', where: 'id IN ($marks)', whereArgs: ids);
+            await txn.delete('release_tracks', where: 'track_id IN ($marks)', whereArgs: ids);
+            await txn.delete('track_artists', where: 'track_id IN ($marks)', whereArgs: ids);
+            await txn.delete('tracks', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Label':
-            await txn.update('studio_releases', {'label_id': null}, where: 'label_id IN ($marks)', whereArgs: ids);
-            await txn.delete('studio_labels', where: 'id IN ($marks)', whereArgs: ids);
+            await txn.update('releases', {'label_id': null}, where: 'label_id IN ($marks)', whereArgs: ids);
+            await txn.delete('labels', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Company':
-            await txn.update('studio_releases', {'company_id': null}, where: 'company_id IN ($marks)', whereArgs: ids);
-            await txn.delete('studio_companies', where: 'id IN ($marks)', whereArgs: ids);
+            await txn.update('releases', {'company_id': null}, where: 'company_id IN ($marks)', whereArgs: ids);
+            await txn.delete('companies', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Distributor':
-            await txn.update('studio_releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
-            await txn.delete('studio_distributors', where: 'id IN ($marks)', whereArgs: ids);
+            await txn.update('releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
+            await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Royalty':
-            await txn.delete('studio_royalty_records', where: 'id IN ($marks)', whereArgs: ids);
+            await txn.delete('royalty_records', where: 'id IN ($marks)', whereArgs: ids);
             break;
           default:
             throw ArgumentError('Unsupported catalogue record type: ${entry.key}');
@@ -594,12 +594,12 @@ class CatalogueService {
   Future<void> bulkUpdateNotes(String kind, List<String> ids, String notes) async {
     if (ids.isEmpty) return;
     final table = switch (kind) {
-      'Artist' => 'studio_artists',
-      'Label' => 'studio_labels',
-      'Company' => 'studio_companies',
-      'Distributor' => 'studio_distributors',
-      'Release' => 'studio_releases',
-      'Track' => 'studio_tracks',
+      'Artist' => 'artists',
+      'Label' => 'labels',
+      'Company' => 'companies',
+      'Distributor' => 'distributors',
+      'Release' => 'releases',
+      'Track' => 'tracks',
       _ => throw ArgumentError('Bulk notes update is not supported for $kind.'),
     };
     final cleanIds = ids.toSet().toList();
@@ -611,12 +611,12 @@ class CatalogueService {
   Future<List<Map<String, Object?>>> recentCatalogueActivity({int limit = 12}) async =>
       (await _db).rawQuery('''
         SELECT * FROM (
-          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM studio_artists
-          UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM studio_labels
-          UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM studio_companies
-          UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM studio_distributors
-          UNION ALL SELECT 'Release', id, title, created_at, updated_at FROM studio_releases
-          UNION ALL SELECT 'Track', id, title, created_at, updated_at FROM studio_tracks
+          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM artists
+          UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM labels
+          UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM companies
+          UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM distributors
+          UNION ALL SELECT 'Release', id, title, created_at, updated_at FROM releases
+          UNION ALL SELECT 'Track', id, title, created_at, updated_at FROM tracks
         ) ORDER BY COALESCE(updated_at, created_at) DESC LIMIT ?
       ''', [limit]);
 

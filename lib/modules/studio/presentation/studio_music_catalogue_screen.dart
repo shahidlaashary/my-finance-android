@@ -488,7 +488,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
   // Keep the bottom navigation in A-Z order and map it directly to those pages.
   static const _catalogueTabIndexes = [0, 1, 2, 3, 4, 5];
 
-  Future<void> _saveCataloguePlusForm(String kind, Map<String, Object?> data) async {
+  Future<void> _saveCatalogueEntryForm(String kind, Map<String, Object?> data) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();
     final notes = rawNotes.isEmpty ? null : rawNotes;
@@ -567,19 +567,19 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         title: 'Add ${entry.key}',
         icon: entry.value,
         formBuilder: (_) {
-          final save = (Map<String, Object?> values) => _saveCataloguePlusForm(entry.key, values);
+          final save = (Map<String, Object?> values) => _saveCatalogueEntryForm(entry.key, values);
           return switch (entry.key) {
-            'Artist' => StudioArtistPlusForm(artists: _artists, labels: _labels,
+            'Artist' => StudioArtistEntryForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Label' => StudioLabelPlusForm(artists: _artists, labels: _labels,
+            'Label' => StudioLabelEntryForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Partner' => StudioPartnerPlusForm(artists: _artists, labels: _labels,
+            'Partner' => StudioPartnerEntryForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Release' => StudioReleasePlusForm(artists: _artists, labels: _labels,
+            'Release' => StudioReleaseEntryForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Royalty' => StudioRoyaltyPlusForm(artists: _artists, labels: _labels,
+            'Royalty' => StudioRoyaltyEntryForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            _ => StudioTrackPlusForm(artists: _artists, labels: _labels,
+            _ => StudioTrackEntryForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
           };
         },

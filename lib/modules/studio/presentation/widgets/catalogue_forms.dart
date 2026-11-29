@@ -17,6 +17,7 @@ class CatalogueForms extends StatefulWidget {
     required this.onSave,
     this.initialValues = const {},
     this.isEditing = false,
+    this.audioFiles = const [],
   });
 
   final String kind;
@@ -25,6 +26,7 @@ class CatalogueForms extends StatefulWidget {
   final List<Map<String, Object?>> companies;
   final List<Map<String, Object?>> distributors;
   final List<Map<String, Object?>> releases;
+  final List<Map<String, Object?>> audioFiles;
   final CatalogueFormSave onSave;
   final Map<String, Object?> initialValues;
   final bool isEditing;
@@ -58,6 +60,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   String _partnerType = 'company';
   String _status = 'pending';
   String? _releaseId;
+  String? _mediaFileId;
   String? _labelId;
   String? _companyId;
   String? _distributorId;
@@ -104,6 +107,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _partnerType = v['partnerType']?.toString() ?? 'company';
     _status = v['status']?.toString() ?? 'pending';
     _releaseId = v['releaseId']?.toString();
+    _mediaFileId = v['mediaFileId']?.toString();
     _labelId = v['labelId']?.toString();
     _companyId = v['companyId']?.toString();
     _distributorId = v['distributorId']?.toString();
@@ -344,6 +348,27 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       case 'Track':
         return [
           _field(_name, 'Track title', required: true),
+          _dropdown<String?>('Audio file (Media Library)', _mediaFileId, [
+            const DropdownMenuItem<String?>(value: null, child: Text('No audio selected')),
+            ...widget.audioFiles.map((file) => DropdownMenuItem<String?>(
+              value: file['id'].toString(),
+              child: Text(file['original_name'].toString(), overflow: TextOverflow.ellipsis))),
+          ], (v) => setState(() => _mediaFileId = v)),
+          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Track artwork (square original)',
+            style: TextStyle(fontWeight: FontWeight.w600))),
+          if (_artworkPath != null)
+            ClipRRect(borderRadius: BorderRadius.circular(12),
+              child: Image.file(File(_artworkPath!), height: 150, fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const SizedBox(height: 70,
+                  child: Center(child: Text('Artwork preview unavailable'))))),
+          Row(children: [
+            Expanded(child: OutlinedButton.icon(onPressed: _pickArtwork,
+              icon: const Icon(Icons.photo_library_outlined),
+              label: Text(_artworkPath == null ? 'Choose track artwork' : 'Change artwork'))),
+            if (_artworkPath != null) IconButton(
+              onPressed: () => setState(() { _artworkPath = null; _clearArtwork = true; }),
+              icon: const Icon(Icons.delete_outline)),
+          ]),
           if (!widget.isEditing) _dropdown<String?>('Release (optional)', _releaseId, [
             const DropdownMenuItem<String?>(value: null, child: Text('No release')),
             ...widget.releases.map((r) => DropdownMenuItem<String?>(
@@ -387,7 +412,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'clearArtwork': _clearArtwork,
     'trackTitles': _releaseTrackTitles.map((controller) => controller.text.trim()).where((title) => title.isNotEmpty).toList(),
     'credits': _credits.map((k,v) => MapEntry(k, v.toList())),
-    'releaseId': _releaseId, 'isrc': _isrc.text.trim(),
+    'releaseId': _releaseId, 'mediaFileId': _mediaFileId,
+    'artworkPath': _artworkPath, 'clearArtwork': _clearArtwork,
+    'isrc': _isrc.text.trim(),
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
     'payee': _payee.text.trim(), 'periodStart': _storedDate(_periodStart.text),
     'periodEnd': _storedDate(_periodEnd.text), 'gross': _gross.text.trim(),
@@ -490,7 +517,8 @@ class TrackForm extends CatalogueForms {
   const TrackForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required CatalogueFormSave onSave})
+    required CatalogueFormSave onSave,
+    List<Map<String,Object?>> audioFiles = const []})
       : super(key:key,kind:'Track',artists:artists,labels:labels,companies:companies,
-          distributors:distributors,releases:releases,onSave:onSave);
+          distributors:distributors,releases:releases,audioFiles:audioFiles,onSave:onSave);
 }

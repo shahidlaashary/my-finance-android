@@ -286,6 +286,56 @@ class _StudioCataloguePlusFormState extends State<StudioCataloguePlusForm> {
   );
 }
 
+
+class StudioArtistPlusForm extends StudioCataloguePlusForm {
+  const StudioArtistPlusForm({super.key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required StudioPlusFormSave onSave})
+      : super(kind:'Artist',artists:artists,labels:labels,companies:companies,
+          distributors:distributors,releases:releases,onSave:onSave);
+}
+class StudioLabelPlusForm extends StudioCataloguePlusForm {
+  const StudioLabelPlusForm({super.key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required StudioPlusFormSave onSave})
+      : super(kind:'Label',artists:artists,labels:labels,companies:companies,
+          distributors:distributors,releases:releases,onSave:onSave);
+}
+class StudioPartnerPlusForm extends StudioCataloguePlusForm {
+  const StudioPartnerPlusForm({super.key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required StudioPlusFormSave onSave})
+      : super(kind:'Partner',artists:artists,labels:labels,companies:companies,
+          distributors:distributors,releases:releases,onSave:onSave);
+}
+class StudioReleasePlusForm extends StudioCataloguePlusForm {
+  const StudioReleasePlusForm({super.key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required StudioPlusFormSave onSave})
+      : super(kind:'Release',artists:artists,labels:labels,companies:companies,
+          distributors:distributors,releases:releases,onSave:onSave);
+}
+class StudioRoyaltyPlusForm extends StudioCataloguePlusForm {
+  const StudioRoyaltyPlusForm({super.key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required StudioPlusFormSave onSave})
+      : super(kind:'Royalty',artists:artists,labels:labels,companies:companies,
+          distributors:distributors,releases:releases,onSave:onSave);
+}
+class StudioTrackPlusForm extends StudioCataloguePlusForm {
+  const StudioTrackPlusForm({super.key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required StudioPlusFormSave onSave})
+      : super(kind:'Track',artists:artists,labels:labels,companies:companies,
+          distributors:distributors,releases:releases,onSave:onSave);
+}
+
 class StudioRightsPlusForm extends StatefulWidget {
   const StudioRightsPlusForm({super.key, required this.kind, required this.holders, required this.onSave});
   final String kind;
@@ -472,4 +522,21 @@ class _StudioRightsPlusFormState extends State<StudioRightsPlusForm> {
         ))),
     ]),
   );
+}
+
+class StudioRightsHolderPlusForm extends StudioRightsPlusForm {
+  const StudioRightsHolderPlusForm({super.key, required List<Map<String,Object?>> holders, required StudioPlusFormSave onSave})
+      : super(kind:'Holder',holders:holders,onSave:onSave);
+}
+class StudioRightsOwnershipPlusForm extends StudioRightsPlusForm {
+  const StudioRightsOwnershipPlusForm({super.key, required List<Map<String,Object?>> holders, required StudioPlusFormSave onSave})
+      : super(kind:'Ownership',holders:holders,onSave:onSave);
+}
+class StudioRightsLicensePlusForm extends StudioRightsPlusForm {
+  const StudioRightsLicensePlusForm({super.key, required List<Map<String,Object?>> holders, required StudioPlusFormSave onSave})
+      : super(kind:'License',holders:holders,onSave:onSave);
+}
+class StudioRightsClaimPlusForm extends StudioRightsPlusForm {
+  const StudioRightsClaimPlusForm({super.key, required List<Map<String,Object?>> holders, required StudioPlusFormSave onSave})
+      : super(kind:'Claim',holders:holders,onSave:onSave);
 }

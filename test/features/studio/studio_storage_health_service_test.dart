@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/studio_fingerprint_catalogue_service.dart';
 import 'package:my_finance/modules/studio/application/services/studio_media_library_service.dart';
@@ -42,46 +43,143 @@ void main() {
   });
 
   test('reports missing media and fingerprint artifacts and orphan files', () async {
-    final mediaFile = await storage.allocateMediaFile(id: 'media-1', extension: 'wav', isVideo: false);
+    final mediaFile = await storage.allocateMediaFile(
+      id: 'media-1', extension: 'wav', isVideo: false,
+    );
     await mediaFile.writeAsBytes([1, 2, 3]);
     await mediaLibrary.register(_media(id: 'media-1', path: mediaFile.path));
-    await mediaLibrary.register(_media(id: 'media-missing', path: '${sandbox.path}/studio/audio/missing.wav'));
+    await mediaLibrary.register(_media(
+      id: 'media-missing',
+      path: '${sandbox.path}/studio/audio/missing.wav',
+    ));
 
-    final existingArtifact = await storage.allocateFingerprintFile(fingerprintId: 'fp-existing', extension: 'bin');
+    final existingArtifact = await storage.allocateFingerprintFile(
+      fingerprintId: 'fp-existing', extension: 'bin',
+    );
     await existingArtifact.writeAsBytes([4, 5, 6]);
-    final orphanArtifact = await storage.allocateFingerprintFile(fingerprintId: 'orphan-file', extension: 'bin');
+    final orphanArtifact = await storage.allocateFingerprintFile(
+      fingerprintId: 'orphan-file', extension: 'bin',
+    );
     await orphanArtifact.writeAsBytes([7, 8, 9]);
 
-    await fingerprints.register(_fingerprint(id: 'fp-existing', mediaId: 'media-1', path: existingArtifact.path));
-    await fingerprints.register(_fingerprint(id: 'fp-missing', mediaId: 'media-1', path: '${sandbox.path}/studio/fingerprints/missing.bin', algorithmVersion: '2.0.0'));
+    await fingerprints.register(_fingerprint(
+      id: 'fp-existing', mediaId: 'media-1', path: existingArtifact.path,
+    ));
+    await fingerprints.register(_fingerprint(
+      id: 'fp-missing',
+      mediaId: 'media-1',
+      path: '${sandbox.path}/studio/fingerprints/missing.bin',
+      algorithmVersion: '2.0.0',
+    ));
 
-    final report = await StudioStorageHealthService(storageManager: storage, mediaLibrary: mediaLibrary, fingerprintCatalogue: fingerprints).inspect();
+    final report = await StudioStorageHealthService(
+      storageManager: storage,
+      mediaLibrary: mediaLibrary,
+      fingerprintCatalogue: fingerprints,
+    ).inspect();
 
     expect(report.registeredMediaCount, 2);
     expect(report.missingMediaIds, ['media-missing']);
+    expect(report.corruptMediaIds, isEmpty);
     expect(report.registeredFingerprintCount, 2);
     expect(report.missingFingerprintIds, ['fp-missing']);
+    expect(report.corruptFingerprintIds, isEmpty);
     expect(report.healthyFingerprintCount, 1);
     expect(report.orphanedFingerprintArtifactPaths, [orphanArtifact.path]);
   });
 
+  test('detects corrupted media and fingerprint checksums', () async {
+    final mediaFile = await storage.allocateMediaFile(
+      id: 'media-corrupt', extension: 'wav', isVideo: false,
+    );
+    await mediaFile.writeAsBytes([1, 2, 3]);
+    await mediaLibrary.register(_media(
+      id: 'media-corrupt',
+      path: mediaFile.path,
+      checksum: sha256.convert([9, 9, 9]).toString(),
+    ));
+
+    final artifact = await storage.allocateFingerprintFile(
+      fingerprintId: 'fp-corrupt', extension: 'bin',
+    );
+    await artifact.writeAsBytes([4, 5, 6]);
+    await fingerprints.register(_fingerprint(
+      id: 'fp-corrupt',
+      mediaId: 'media-corrupt',
+      path: artifact.path,
+      checksum: sha256.convert([8, 8, 8]).toString(),
+    ));
+
+    final report = await StudioStorageHealthService(
+      storageManager: storage,
+      mediaLibrary: mediaLibrary,
+      fingerprintCatalogue: fingerprints,
+    ).inspect();
+
+    expect(report.corruptMediaIds, ['media-corrupt']);
+    expect(report.corruptFingerprintIds, ['fp-corrupt']);
+    expect(report.healthyMediaCount, 0);
+    expect(report.healthyFingerprintCount, 0);
+  });
+
   test('reports a clean fingerprint store when every artifact is registered', () async {
-    final mediaFile = await storage.allocateMediaFile(id: 'media-1', extension: 'wav', isVideo: false);
+    final mediaFile = await storage.allocateMediaFile(
+      id: 'media-1', extension: 'wav', isVideo: false,
+    );
     await mediaFile.writeAsBytes([1]);
     await mediaLibrary.register(_media(id: 'media-1', path: mediaFile.path));
-    final artifact = await storage.allocateFingerprintFile(fingerprintId: 'fp-1', extension: 'bin');
+    final artifact = await storage.allocateFingerprintFile(
+      fingerprintId: 'fp-1', extension: 'bin',
+    );
     await artifact.writeAsBytes([2]);
-    await fingerprints.register(_fingerprint(id: 'fp-1', mediaId: 'media-1', path: artifact.path));
+    await fingerprints.register(_fingerprint(
+      id: 'fp-1', mediaId: 'media-1', path: artifact.path,
+    ));
 
-    final report = await StudioStorageHealthService(storageManager: storage, mediaLibrary: mediaLibrary, fingerprintCatalogue: fingerprints).inspect();
+    final report = await StudioStorageHealthService(
+      storageManager: storage,
+      mediaLibrary: mediaLibrary,
+      fingerprintCatalogue: fingerprints,
+    ).inspect();
 
     expect(report.missingFingerprintIds, isEmpty);
+    expect(report.corruptFingerprintIds, isEmpty);
     expect(report.orphanedFingerprintArtifactPaths, isEmpty);
+    expect(report.healthyMediaCount, 1);
     expect(report.healthyFingerprintCount, 1);
+  });
+
+  test('rejects catalogue paths outside managed storage', () async {
+    final mediaFile = await storage.allocateMediaFile(
+      id: 'media-1', extension: 'wav', isVideo: false,
+    );
+    await mediaFile.writeAsBytes([1]);
+    await mediaLibrary.register(_media(id: 'media-1', path: mediaFile.path));
+    final outside = File('${sandbox.parent.path}/studio-health-outside.bin');
+    await outside.writeAsBytes([2]);
+    await fingerprints.register(_fingerprint(
+      id: 'fp-outside', mediaId: 'media-1', path: outside.path,
+    ));
+
+    try {
+      final report = await StudioStorageHealthService(
+        storageManager: storage,
+        mediaLibrary: mediaLibrary,
+        fingerprintCatalogue: fingerprints,
+      ).inspect();
+      expect(report.corruptFingerprintIds, ['fp-outside']);
+      expect(report.healthyFingerprintCount, 0);
+    } finally {
+      if (await outside.exists()) await outside.delete();
+    }
   });
 }
 
-StudioMediaFile _media({required String id, required String path}) {
+StudioMediaFile _media({
+  required String id,
+  required String path,
+  String? checksum,
+}) {
   final now = DateTime.utc(2026, 11, 28);
   return StudioMediaFile(
     id: id,
@@ -92,15 +190,22 @@ StudioMediaFile _media({required String id, required String path}) {
     fileExtension: 'wav',
     fileSizeBytes: 3,
     durationMs: 30000,
-    checksumSha256: 'source-$id',
+    checksumSha256: checksum ?? sha256.convert([1, 2, 3]).toString(),
     importStatus: StudioMediaImportStatus.imported,
     createdAt: now,
     updatedAt: now,
   );
 }
 
-StudioFingerprint _fingerprint({required String id, required String mediaId, required String path, String algorithmVersion = '1.0.0'}) {
+StudioFingerprint _fingerprint({
+  required String id,
+  required String mediaId,
+  required String path,
+  String algorithmVersion = '1.0.0',
+  String? checksum,
+}) {
   final now = DateTime.utc(2026, 11, 28);
+  final artifactBytes = id == 'fp-existing' ? [4, 5, 6] : [2];
   return StudioFingerprint(
     id: id,
     mediaFileId: mediaId,
@@ -109,7 +214,7 @@ StudioFingerprint _fingerprint({required String id, required String mediaId, req
     algorithmVersion: algorithmVersion,
     fingerprintFormat: 'binary-v1',
     dataFilePath: path,
-    checksumSha256: 'fingerprint-$id',
+    checksumSha256: checksum ?? sha256.convert(artifactBytes).toString(),
     sampleRate: 11025,
     channels: 1,
     durationMs: 30000,

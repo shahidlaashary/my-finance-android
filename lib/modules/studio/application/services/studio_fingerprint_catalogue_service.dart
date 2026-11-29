@@ -112,16 +112,20 @@ class StudioFingerprintCatalogueService {
     if (!p.isWithin(rootPath, artifactPath)) {
       throw StateError('Fingerprint artifact is outside Studio-managed storage.');
     }
-    final file = File(artifactPath);
-    if (!await file.exists()) {
+    final entityType =
+        await FileSystemEntity.type(artifactPath, followLinks: false);
+    if (entityType == FileSystemEntityType.notFound) {
       throw FileSystemException('Fingerprint artifact is missing.', artifactPath);
     }
-    final bytes = await file.readAsBytes();
-    final actual = sha256.convert(bytes).toString();
-    if (actual != checksum) {
+    if (entityType != FileSystemEntityType.file) {
+      throw StateError('Fingerprint artifact must be a regular managed file.');
+    }
+    final file = File(artifactPath);
+    final actual = await sha256.bind(file.openRead()).first;
+    if (actual.toString() != checksum) {
       throw StateError('Fingerprint artifact checksum mismatch.');
     }
-    return bytes;
+    return file.readAsBytes();
   }
 
   /// Removes invalid catalogue metadata and its managed artifact so engines

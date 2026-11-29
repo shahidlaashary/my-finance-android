@@ -448,8 +448,11 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
         label: action.$1,
         title: 'Add ${action.$1}',
         icon: action.$2,
-        formBuilder: (_) {
-          final save = (Map<String, Object?> values) => _saveRightsEntryForm(action.$1, values);
+        formBuilder: (formContext) {
+          final save = (Map<String, Object?> values) async {
+            await _saveRightsEntryForm(action.$1, values);
+            if (formContext.mounted) Navigator.pop(formContext);
+          };
           return switch (action.$1) {
             'Holder' => StudioRightsHolderEntryForm(holders: _holders, onSave: save),
             'Ownership' => StudioRightsOwnershipEntryForm(holders: _holders, onSave: save),

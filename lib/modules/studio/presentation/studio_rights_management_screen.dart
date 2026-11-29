@@ -218,7 +218,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
     try {
       if(tab==0) {
         if (editRecord == null) {
-          await _service.addHolder(name:name.text.trim(),type:holderType,contact:contact.text.trim().isEmpty?null:contact.text.trim(),notes:notes.text.trim().isEmpty?null:notes.text.trim());
+          await _service.createHolder(name:name.text.trim(),type:holderType,contact:contact.text.trim().isEmpty?null:contact.text.trim(),notes:notes.text.trim().isEmpty?null:notes.text.trim());
         } else {
           await _service.updateHolder(id:editRecord['id'].toString(),name:name.text,type:holderType,contact:contact.text,notes:notes.text);
         }
@@ -227,7 +227,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
         final percent=double.tryParse(share.text.trim());
         if(percent==null)throw ArgumentError('Enter a valid ownership percentage.');
         if (editRecord == null) {
-          await _service.addOwnership(holderId:holderId!,assetType:assetType.text,assetId:assetId.text,share:percent,territory:territory.text,
+          await _service.createOwnership(holderId:holderId!,assetType:assetType.text,assetId:assetId.text,share:percent,territory:territory.text,
             startDate:startDate.text.trim().isEmpty?null:startDate.text.trim(),endDate:endDate.text.trim().isEmpty?null:endDate.text.trim(),notes:notes.text.trim().isEmpty?null:notes.text.trim());
         } else {
           await _service.updateOwnership(id:editRecord['id'].toString(),holderId:holderId!,assetType:assetType.text,assetId:assetId.text,share:percent,territory:territory.text,
@@ -235,7 +235,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
         }
       } else if(tab==2) {
         if (editRecord == null) {
-          await _service.addLicense(assetType:assetType.text,assetId:assetId.text,licensor:licensor.text,licensee:licensee.text,usage:usage.text,territory:territory.text,
+          await _service.createLicense(assetType:assetType.text,assetId:assetId.text,licensor:licensor.text,licensee:licensee.text,usage:usage.text,territory:territory.text,
             startDate:startDate.text.trim().isEmpty?null:startDate.text.trim(),endDate:endDate.text.trim().isEmpty?null:endDate.text.trim(),exclusive:exclusive,notes:notes.text.trim().isEmpty?null:notes.text.trim());
         } else {
           await _service.updateLicense(id:editRecord['id'].toString(),assetType:assetType.text,assetId:assetId.text,licensor:licensor.text,licensee:licensee.text,usage:usage.text,territory:territory.text,
@@ -308,7 +308,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
         await source.copy(destination.path);
         checksumSha256 = (await sha256.bind(File(destination.path).openRead()).first).toString();
       }
-      await _service.addClaimEvidence(
+      await _service.createClaimEvidence(
         claimId: claim['id'].toString(), evidenceType: evidenceType,
         title: title, description: description, filePath: storedPath,
         checksumSha256: checksumSha256,
@@ -513,7 +513,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
     final start = (data['startDate'] as String? ?? '').trim();
     final end = (data['endDate'] as String? ?? '').trim();
     if (kind == 'Holder') {
-      await _service.addHolder(
+      await _service.createHolder(
         name: data['name'] as String, type: data['holderType'] as String,
         contact: (data['contact'] as String).trim().isEmpty ? null : data['contact'] as String,
         notes: notes,
@@ -523,7 +523,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
       if (holderId == null) throw ArgumentError('Select a rights holder.');
       final share = double.tryParse(data['share'] as String);
       if (share == null) throw ArgumentError('Enter a valid ownership percentage.');
-      await _service.addOwnership(
+      await _service.createOwnership(
         holderId: holderId, assetType: data['assetType'] as String,
         assetId: data['assetId'] as String, share: share,
         territory: data['territory'] as String,
@@ -531,7 +531,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
         notes: notes,
       );
     } else if (kind == 'License') {
-      await _service.addLicense(
+      await _service.createLicense(
         assetType: data['assetType'] as String, assetId: data['assetId'] as String,
         licensor: data['licensor'] as String, licensee: data['licensee'] as String,
         usage: data['usage'] as String, territory: data['territory'] as String,

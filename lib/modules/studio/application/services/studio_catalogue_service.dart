@@ -369,6 +369,19 @@ class StudioCatalogueService {
         WHERE r.distributor_id = ? ORDER BY r.release_number DESC
       ''', [distributorId]);
 
+  Future<List<Map<String,Object?>>> releasesForTrack(String trackId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM studio_release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM studio_release_tracks link
+        JOIN studio_releases r ON r.id = link.release_id
+        LEFT JOIN studio_labels l ON l.id = r.label_id
+        LEFT JOIN studio_companies c ON c.id = r.company_id
+        LEFT JOIN studio_distributors d ON d.id = r.distributor_id
+        WHERE link.track_id = ? ORDER BY r.release_number DESC
+      ''', [trackId]);
+
   Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
       (await _db).rawQuery('''
         SELECT t.*, rt.disc_number, rt.track_number AS release_track_number

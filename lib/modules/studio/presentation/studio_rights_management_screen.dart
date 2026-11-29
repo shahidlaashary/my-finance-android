@@ -77,7 +77,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
         final height = MediaQuery.sizeOf(sheet).height;
         final formTitle = parentClaimId != null ? 'File Counterclaim'
-            : '\${editRecord == null ? 'Add' : 'Edit'} \${const ['Rights Holder', 'Ownership', 'License', 'Rights Claim'][tab]}';
+            : '${editRecord == null ? 'Add' : 'Edit'} ${const ['Rights Holder', 'Ownership', 'License', 'Rights Claim'][tab]}';
         return AnimatedPadding(
           duration: const Duration(milliseconds: 180), padding: EdgeInsets.only(bottom: keyboard),
           child: ConstrainedBox(

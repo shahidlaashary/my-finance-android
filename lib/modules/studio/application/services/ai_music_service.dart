@@ -39,7 +39,7 @@ class AiMusicService {
     final db = await _database;
     if (voiceProfileId != null) {
       final profiles = await db.query(
-        'studio_ai_voice_profiles',
+        'ai_voice_profiles',
         columns: ['id'],
         where: 'id = ? AND consent_granted = 1',
         whereArgs: [voiceProfileId],
@@ -64,7 +64,7 @@ class AiMusicService {
       createdAt: now,
       updatedAt: now,
     );
-    await db.insert('studio_ai_music_projects', {
+    await db.insert('ai_music_projects', {
       'id': project.id,
       'title': project.title,
       'prompt': project.prompt,
@@ -84,7 +84,7 @@ class AiMusicService {
 
   Future<List<AiMusicProject>> listProjects() async {
     final rows = await (await _database).query(
-      'studio_ai_music_projects',
+      'ai_music_projects',
       orderBy: 'updated_at DESC',
       limit: 200,
     );
@@ -119,7 +119,7 @@ class AiMusicService {
       createdAt: now,
       updatedAt: now,
     );
-    await db.insert('studio_ai_voice_profiles', {
+    await db.insert('ai_voice_profiles', {
       'id': profile.id,
       'display_name': profile.displayName,
       'owner_name': profile.ownerName,
@@ -137,7 +137,7 @@ class AiMusicService {
 
   Future<List<AiVoiceProfile>> listVoiceProfiles() async {
     final rows = await (await _database).query(
-      'studio_ai_voice_profiles',
+      'ai_voice_profiles',
       where: 'consent_granted = 1',
       orderBy: 'created_at DESC',
       limit: 100,
@@ -149,13 +149,13 @@ class AiMusicService {
     final db = await _database;
     final now = DateTime.now().toUtc().toIso8601String();
     await db.update(
-      'studio_ai_voice_profiles',
+      'ai_voice_profiles',
       {'consent_granted': 0, 'updated_at': now},
       where: 'id = ?',
       whereArgs: [profileId],
     );
     await db.update(
-      'studio_ai_music_projects',
+      'ai_music_projects',
       {'voice_profile_id': null, 'updated_at': now},
       where: 'voice_profile_id = ?',
       whereArgs: [profileId],
@@ -171,7 +171,7 @@ class AiMusicService {
     String entityId,
     String description,
   ) async {
-    await db.insert('studio_activity_logs', {
+    await db.insert('activity_logs', {
       'event_type': eventType,
       'entity_type': entityType,
       'entity_id': entityId,

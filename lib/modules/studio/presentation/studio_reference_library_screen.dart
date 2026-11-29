@@ -58,16 +58,16 @@ class _StudioReferenceLibraryScreenState
       _nextOffset = 0;
       _hasMore = true;
     });
-    await _loadNextPage(initial: true);
+    await _loadNextPage();
   }
 
   Future<void> _loadMore() async {
     if (_loading || _loadingMore || !_hasMore) return;
     setState(() => _loadingMore = true);
-    await _loadNextPage(initial: false);
+    await _loadNextPage();
   }
 
-  Future<void> _loadNextPage({required bool initial}) async {
+  Future<void> _loadNextPage() async {
     try {
       final mediaType = switch (_filter) {
         'Audio' => StudioMediaType.audio,

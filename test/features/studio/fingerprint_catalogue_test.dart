@@ -58,7 +58,7 @@ void main() {
 
 
   test('reads fingerprint artifact only when managed path and checksum are valid', () async {
-    final directory = await storage.directoryFor('fingerprints');
+    final directory = await storage.directoryFor('fingerprint');
     final file = File('${directory.path}/valid.bin');
     final bytes = [1, 2, 3, 4, 5];
     await file.writeAsBytes(bytes);
@@ -75,7 +75,7 @@ void main() {
   });
 
   test('rejects a fingerprint artifact whose bytes no longer match checksum', () async {
-    final directory = await storage.directoryFor('fingerprints');
+    final directory = await storage.directoryFor('fingerprint');
     final file = File('${directory.path}/corrupt.bin');
     await file.writeAsBytes([1, 2, 3]);
     final fingerprint = _fingerprint(
@@ -115,7 +115,7 @@ void main() {
   });
 
   test('discards invalid fingerprint metadata and removes only managed artifact', () async {
-    final directory = await storage.directoryFor('fingerprints');
+    final directory = await storage.directoryFor('fingerprint');
     final managed = File('${directory.path}/discard.bin');
     await managed.writeAsBytes([1, 2, 3]);
     final fingerprint = _fingerprint(

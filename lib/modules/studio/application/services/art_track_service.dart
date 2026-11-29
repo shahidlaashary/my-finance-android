@@ -379,7 +379,7 @@ class ArtTrackService {
         final red = (pixel.r.toInt() ~/ 32) * 32 + 16;
         final green = (pixel.g.toInt() ~/ 32) * 32 + 16;
         final blue = (pixel.b.toInt() ~/ 32) * 32 + 16;
-        final key = (red.clamp(0, 255) << 16) | (green.clamp(0, 255) << 8) | blue.clamp(0, 255);
+        final key = (red.clamp(0, 255).toInt() << 16) | (green.clamp(0, 255).toInt() << 8) | blue.clamp(0, 255).toInt();
         counts[key] = (counts[key] ?? 0) + 1;
       }
     }

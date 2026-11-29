@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../application/services/studio_catalogue_rights_service.dart';
 import '../infrastructure/storage/studio_storage_manager.dart';
 import 'widgets/studio_finance_style_navigation.dart';
+import 'widgets/studio_rights_plus_sheet.dart';
 import 'widgets/studio_plus_entry_forms.dart';
 
 class StudioCatalogueRightsScreen extends StatefulWidget {
@@ -557,10 +558,10 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
       ('License', Icons.description_outlined),
       ('Claim', Icons.gavel_outlined),
     ];
-    await showStudioPlusSheet(
+    await showStudioRightsPlusSheet(
       context: context,
       title: 'Add Rights Record',
-      actions: actions.map((action) => StudioPlusAction(
+      actions: actions.map((action) => StudioRightsPlusAction(
         label: action.$1,
         title: 'Add ${action.$1}',
         icon: action.$2,

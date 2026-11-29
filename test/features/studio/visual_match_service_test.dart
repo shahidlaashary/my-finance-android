@@ -18,7 +18,7 @@ void main() {
     await DatabaseSchema.create(database, DatabaseSchema.version);
     service = VisualMatchService(
       mediaLibrary: MediaLibraryService(
-        repository: SqliteStudioMediaRepository(database),
+        repository: SqliteMediaRepository(database),
       ),
       comparisonHistory: ComparisonHistoryService(
         databaseProvider: () async => database,

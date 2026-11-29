@@ -29,10 +29,10 @@ void main() {
     await database.execute('PRAGMA foreign_keys = ON');
     await DatabaseSchema.create(database, DatabaseSchema.version);
     mediaLibrary = MediaLibraryService(
-      repository: SqliteStudioMediaRepository(database),
+      repository: SqliteMediaRepository(database),
     );
     fingerprints = FingerprintCatalogueService(
-      repository: SqliteStudioFingerprintRepository(database),
+      repository: SqliteFingerprintRepository(database),
       mediaLibrary: mediaLibrary,
     );
   });

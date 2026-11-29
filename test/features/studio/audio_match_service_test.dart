@@ -17,7 +17,7 @@ void main() {
     await DatabaseSchema.create(database, DatabaseSchema.version);
     service = AudioMatchService(
       mediaLibrary: MediaLibraryService(
-        repository: SqliteStudioMediaRepository(database),
+        repository: SqliteMediaRepository(database),
       ),
     );
   });

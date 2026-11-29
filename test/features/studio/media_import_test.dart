@@ -27,7 +27,7 @@ void main() {
     await DatabaseSchema.create(database, DatabaseSchema.version);
     storage = StorageManager(rootDirectory: temporaryDirectory);
     library = MediaLibraryService(
-      repository: SqliteStudioMediaRepository(database),
+      repository: SqliteMediaRepository(database),
     );
     importer = MediaImportService(
       storageManager: storage,

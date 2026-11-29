@@ -262,6 +262,55 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     );
   }
 
+  Future<void> _showLinkedReleases(String name, List<Map<String,Object?>> releases, VoidCallback onEdit) async {
+    if (!mounted) return;
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, showDragHandle: true,
+      builder: (sheet) => SafeArea(child: SizedBox(
+        height: MediaQuery.sizeOf(sheet).height * .72,
+        child: Column(children: [
+          ListTile(title: Text(name, style: Theme.of(sheet).textTheme.titleLarge),
+            trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: onEdit)),
+          const Divider(height: 1),
+          Expanded(child: releases.isEmpty
+            ? const Center(child: Text('No linked releases yet'))
+            : ListView.builder(itemCount: releases.length, itemBuilder: (_, i) {
+                final release = releases[i];
+                return ListTile(
+                  leading: CircleAvatar(child: Text(release['release_number'].toString())),
+                  title: Text(release['title'].toString()),
+                  subtitle: Text('${release['release_type']} • ${release['track_count']} tracks'),
+                  onTap: () { Navigator.pop(sheet); _showRelease(release); },
+                );
+              })),
+        ]),
+      )),
+    );
+  }
+
+  Future<void> _showArtist(Map<String,Object?> artist) async {
+    final releases = await _service.releasesForArtist(artist['id'].toString());
+    if (!mounted) return;
+    _showLinkedReleases(artist['display_name'].toString(), releases,
+      () { Navigator.pop(context); _editNamedRecord('Artist', artist); });
+  }
+
+  Future<void> _showLabel(Map<String,Object?> label) async {
+    final releases = await _service.releasesForLabel(label['id'].toString());
+    if (!mounted) return;
+    _showLinkedReleases(label['name'].toString(), releases,
+      () { Navigator.pop(context); _editNamedRecord('Label', label); });
+  }
+
+  Future<void> _showPartner(Map<String,Object?> partner, String kind) async {
+    final releases = kind == 'Distributor'
+      ? await _service.releasesForDistributor(partner['id'].toString())
+      : await _service.releasesForCompany(partner['id'].toString());
+    if (!mounted) return;
+    _showLinkedReleases(partner['name'].toString(), releases,
+      () { Navigator.pop(context); _editNamedRecord(kind, partner); });
+  }
+
   Future<void> _editRelease(Map<String,Object?> row) => _openCatalogueForm('Release',existing:row);
   Future<void> _editTrack(Map<String,Object?> row) => _openCatalogueForm('Track',existing:row);
   Future<void> _editNamedRecord(String kind,Map<String,Object?> row) => _openCatalogueForm(kind,existing:row);
@@ -755,14 +804,14 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       leading: const CircleAvatar(child: Icon(Icons.person_outline)),
                       title: artist['display_name'].toString(),
                       subtitle: (artist['legal_name']?.toString() ?? '').isEmpty ? 'Artist' : 'Legal name: ${artist['legal_name']}',
-                      onTap: () => _editNamedRecord('Artist', artist),
+                      onTap: () => _showArtist(artist),
                     ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline,
                       addLabel: 'Add Artist', onAdd: () => _openCatalogueEmptyEntry('Artist')),
                     _catalogueList(_visibleRows(_labels, 'Labels'), (row) => _recordCard(
                       row: row, kind: 'Label',
                       leading: const CircleAvatar(child: Icon(Icons.label_outline)),
                       title: row['name'].toString(), subtitle: 'Record label',
-                      onTap: () => _editNamedRecord('Label', row),
+                      onTap: () => _showLabel(row),
                     ), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline,
                       addLabel: 'Add Label', onAdd: () => _openCatalogueEmptyEntry('Label')),
                     _catalogueList(_visibleRows([..._companies, ..._distributors], 'Partners'), (row) {
@@ -771,7 +820,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                       return _recordCard(row: row, kind: kind,
                         leading: CircleAvatar(child: Icon(isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined)),
                         title: row['name'].toString(), subtitle: kind,
-                        onTap: () => _editNamedRecord(kind, row));
+                        onTap: () => _showPartner(row, kind));
                     }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined,
                       addLabel: 'Add Partner', onAdd: () => _openCatalogueEmptyEntry('Partner')),
                     _catalogueList(_visibleRows(_releases, 'Releases'), (release) => _recordCard(

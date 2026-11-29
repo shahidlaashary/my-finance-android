@@ -15,7 +15,14 @@ class StudioCatalogueRightsService {
   String _now() => DateTime.now().toUtc().toIso8601String();
 
   Future<List<Map<String,Object?>>> tracks() async =>
-      (await _db).query('studio_tracks', orderBy: 'track_number');
+      (await _db).rawQuery('''
+        SELECT t.*, GROUP_CONCAT(r.title, ', ') AS release_titles
+        FROM studio_tracks t
+        LEFT JOIN studio_release_tracks rt ON rt.track_id = t.id
+        LEFT JOIN studio_releases r ON r.id = rt.release_id
+        GROUP BY t.id
+        ORDER BY t.track_number
+      ''');
   Future<List<Map<String,Object?>>> artists() async =>
       (await _db).query('studio_artists', orderBy: 'display_name COLLATE NOCASE');
   Future<List<Map<String,Object?>>> releases() async =>

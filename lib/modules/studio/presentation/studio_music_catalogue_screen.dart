@@ -177,7 +177,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
                   initialValues: initialValues, isEditing: editing,
                   onSave: (values) async {
                     await _saveCatalogueEntryForm(kind, values, existing: existing);
-                    if (sheet.mounted) Navigator.pop(sheet);
+                    if (mounted) Navigator.pop(sheet);
                   },
                 )),
               ]),

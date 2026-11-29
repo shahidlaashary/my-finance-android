@@ -57,7 +57,7 @@ void main() {
     await service.revokeVoiceConsent(profile.id);
     expect(await service.listVoiceProfiles(), isEmpty);
     final stored = await database.query(
-      'studio_ai_music_projects',
+      'ai_music_projects',
       columns: ['voice_profile_id'],
       where: 'id = ?',
       whereArgs: [project.id],

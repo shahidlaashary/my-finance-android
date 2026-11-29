@@ -1,19 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/application/services/studio_catalogue_rights_service.dart';
+import 'package:my_finance/modules/studio/application/services/studio_catalogue_service.dart';
+import 'package:my_finance/modules/studio/application/services/studio_rights_management_service.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/studio_database_schema.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   late Database database;
-  late StudioCatalogueRightsService rights;
+  late StudioCatalogueService catalogue;
+  late StudioRightsManagementService rights;
 
   setUpAll(sqfliteFfiInit);
 
   setUp(() async {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await StudioDatabaseSchema.create(database, StudioDatabaseSchema.version);
-    rights = StudioCatalogueRightsService(databaseProvider: () async => database);
+    catalogue = StudioCatalogueService(databaseProvider: () async => database);
+    rights = StudioRightsManagementService(databaseProvider: () async => database);
     await rights.createHolder(name: 'Rights Holder A', type: 'person');
     await rights.createHolder(name: 'Rights Holder B', type: 'person');
   });
@@ -23,48 +26,48 @@ void main() {
   Future<List<Map<String, Object?>>> holders() => rights.holders();
 
   test('updates Catalogue artists, labels and partners', () async {
-    await rights.createArtist('Artist Old');
-    final artist = (await rights.artists()).single;
-    await rights.updateArtist(artist['id']! as String, 'Artist New', legalName: 'Legal Name', notes: 'Updated note');
-    expect((await rights.artists()).single['display_name'], 'Artist New');
+    await catalogue.createArtist('Artist Old');
+    final artist = (await catalogue.artists()).single;
+    await catalogue.updateArtist(artist['id']! as String, 'Artist New', legalName: 'Legal Name', notes: 'Updated note');
+    expect((await catalogue.artists()).single['display_name'], 'Artist New');
 
-    await rights.createLabel('Label Old');
-    final label = (await rights.labels()).single;
-    await rights.updateLabel(label['id']! as String, 'Label New', notes: 'Label note');
-    expect((await rights.labels()).single['name'], 'Label New');
+    await catalogue.createLabel('Label Old');
+    final label = (await catalogue.labels()).single;
+    await catalogue.updateLabel(label['id']! as String, 'Label New', notes: 'Label note');
+    expect((await catalogue.labels()).single['name'], 'Label New');
 
-    await rights.createCompany('Company Old');
-    final company = (await rights.companies()).single;
-    await rights.updateCompany(company['id']! as String, 'Company New', notes: 'Company note');
-    expect((await rights.companies()).single['name'], 'Company New');
+    await catalogue.createCompany('Company Old');
+    final company = (await catalogue.companies()).single;
+    await catalogue.updateCompany(company['id']! as String, 'Company New', notes: 'Company note');
+    expect((await catalogue.companies()).single['name'], 'Company New');
 
-    await rights.createDistributor('Distributor Old');
-    final distributor = (await rights.distributors()).single;
-    await rights.updateDistributor(distributor['id']! as String, 'Distributor New', website: 'https://example.com', contact: 'Contact', notes: 'Distributor note');
-    expect((await rights.distributors()).single['name'], 'Distributor New');
-    expect((await rights.distributors()).single['website'], 'https://example.com');
+    await catalogue.createDistributor('Distributor Old');
+    final distributor = (await catalogue.distributors()).single;
+    await catalogue.updateDistributor(distributor['id']! as String, 'Distributor New', website: 'https://example.com', contact: 'Contact', notes: 'Distributor note');
+    expect((await catalogue.distributors()).single['name'], 'Distributor New');
+    expect((await catalogue.distributors()).single['website'], 'https://example.com');
   });
 
   test('updates release and track catalogue details', () async {
-    await rights.createRelease(title: 'Release Old', releaseType: 'single');
-    final release = (await rights.releaseCatalogue()).single;
-    await rights.updateRelease(id: release['id']! as String, title: 'Release New', releaseType: 'ep', releaseDate: '2026-01-01');
-    final updatedRelease = (await rights.releaseCatalogue()).single;
+    await catalogue.createRelease(title: 'Release Old', releaseType: 'single');
+    final release = (await catalogue.releaseCatalogue()).single;
+    await catalogue.updateRelease(id: release['id']! as String, title: 'Release New', releaseType: 'ep', releaseDate: '2026-01-01');
+    final updatedRelease = (await catalogue.releaseCatalogue()).single;
     expect(updatedRelease['title'], 'Release New');
     expect(updatedRelease['release_type'], 'ep');
     expect(updatedRelease['release_date'], '2026-01-01');
 
-    await rights.createTrack(title: 'Track Old', releaseId: release['id']! as String);
-    final track = (await rights.tracks()).single;
-    await rights.updateTrack(id: track['id']! as String, title: 'Track New', isrc: 'USABC1234567', durationMs: 180000);
-    final updatedTrack = (await rights.tracks()).single;
+    await catalogue.createTrack(title: 'Track Old', releaseId: release['id']! as String);
+    final track = (await catalogue.tracks()).single;
+    await catalogue.updateTrack(id: track['id']! as String, title: 'Track New', isrc: 'USABC1234567', durationMs: 180000);
+    final updatedTrack = (await catalogue.tracks()).single;
     expect(updatedTrack['title'], 'Track New');
     expect(updatedTrack['isrc'], 'USABC1234567');
     expect(updatedTrack['duration_ms'], 180000);
   });
 
   test('creates royalty records with calculated net amounts', () async {
-    await rights.createRoyalty(
+    await catalogue.createRoyalty(
       assetType: 'track',
       assetId: 'track-royalty-1',
       payeeName: 'Artist One',
@@ -76,7 +79,7 @@ void main() {
       status: 'pending',
       reference: 'STATEMENT-001',
     );
-    final rows = await rights.royalties();
+    final rows = await catalogue.royalties();
     expect(rows, hasLength(1));
     expect(rows.single['currency_code'], 'USD');
     expect(rows.single['net_amount'], 1100);
@@ -85,7 +88,7 @@ void main() {
 
   test('rejects invalid royalty deductions and paid records without paid date', () async {
     await expectLater(
-      rights.createRoyalty(
+      catalogue.createRoyalty(
         assetType: 'track',
         assetId: 'track-1',
         payeeName: 'Artist One',
@@ -96,7 +99,7 @@ void main() {
       throwsArgumentError,
     );
     await expectLater(
-      rights.createRoyalty(
+      catalogue.createRoyalty(
         assetType: 'track',
         assetId: 'track-1',
         payeeName: 'Artist One',

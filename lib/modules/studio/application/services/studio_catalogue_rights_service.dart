@@ -609,7 +609,7 @@ class StudioCatalogueRightsService {
 
     final db = await _db;
     await db.transaction((txn) async {
-      if (exclusive) {
+      if (exclusive && status == 'active') {
         final existing = await txn.query('studio_licenses',
             where: "asset_type = ? AND asset_id = ? AND usage_type = ? AND exclusive = 1 AND status = 'active'",
             whereArgs: [assetType.trim(), assetId.trim(), usage.trim()]);

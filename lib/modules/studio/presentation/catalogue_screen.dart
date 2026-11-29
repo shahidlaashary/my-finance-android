@@ -428,10 +428,55 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   }
 
 
+  String _filterMode = 'All';
+
+  void _showFilters() {
+    final tabName = ['Overview', 'Artists', 'Labels', 'Partners', 'Releases', 'Royalties', 'Tracks'][_tabs.index];
+    final options = switch (tabName) {
+      'Partners' => ['All', 'Companies', 'Distributors'],
+      'Releases' => ['All', 'Single', 'EP', 'Album', 'Compilation', 'Other'],
+      'Royalties' => ['All', 'Pending', 'Approved', 'Paid', 'Disputed'],
+      _ => ['All'],
+    };
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(title: const Text('Search Filters'), subtitle: Text(tabName)),
+          for (final option in options)
+            RadioListTile<String>(
+              value: option,
+              groupValue: _filterMode,
+              title: Text(option),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _filterMode = value);
+                  Navigator.pop(ctx);
+                }
+              },
+            ),
+          const SizedBox(height: 8),
+        ],
+      )),
+    );
+  }
+
   List<Map<String, Object?>> _visibleRows(List<Map<String, Object?>> rows, String tab) {
     final query = _searchQuery.trim().toLowerCase();
-    if (query.isEmpty) return rows;
     return rows.where((row) {
+      if (_filterMode != 'All') {
+        if (tab == 'Partners' && _filterMode == 'Companies' &&
+            _distributors.any((d) => d['id'] == row['id'])) return false;
+        if (tab == 'Partners' && _filterMode == 'Distributors' &&
+            !_distributors.any((d) => d['id'] == row['id'])) return false;
+        if (tab == 'Releases' &&
+            row['release_type']?.toString().toLowerCase() != _filterMode.toLowerCase()) return false;
+        if (tab == 'Royalties' &&
+            row['status']?.toString().toLowerCase() != _filterMode.toLowerCase()) return false;
+      }
+      if (query.isEmpty) return true;
       final fields = switch (tab) {
         'Artists' => [row['display_name'], row['legal_name']],
         'Labels' => [row['name']],
@@ -459,8 +504,10 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       if (!opening) {
         _searchQuery = '';
         _searchController.clear();
+        _filterMode = 'All';
       }
     });
+    if (opening) _showFilters();
   }
 
   Widget _empty(

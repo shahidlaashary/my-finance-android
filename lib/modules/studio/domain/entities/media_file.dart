@@ -13,6 +13,7 @@ enum MediaType {
 enum MediaImportStatus {
   pending,
   imported,
+  generated,
   missing,
   failed;
 

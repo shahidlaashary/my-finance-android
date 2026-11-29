@@ -335,8 +335,25 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
   Widget _claimsList() {
     if (_claims.isEmpty) {
       return RefreshIndicator(onRefresh: _loadRecords, child: ListView(
-        children: const [SizedBox(height: 150), Center(child: Icon(Icons.gavel_outlined, size: 42)),
-          SizedBox(height: 12), Center(child: Text('No rights claims yet. Tap + to create a claim.'))],
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          const SizedBox(height: 150),
+          const Center(child: Icon(Icons.gavel_outlined, size: 42)),
+          const SizedBox(height: 12),
+          const Center(child: Text('No rights claims yet.')),
+          const SizedBox(height: 8),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 28),
+            child: Text('Create a claim to record and track rights disputes.',
+              textAlign: TextAlign.center),
+          ),
+          const SizedBox(height: 20),
+          Center(child: FilledButton.icon(
+            onPressed: () => _openPlusSheet(initialIndex: 3),
+            icon: const Icon(Icons.add),
+            label: const Text('Add Claim'),
+          )),
+        ],
       ));
     }
     return RefreshIndicator(onRefresh: _loadRecords, child: ListView.separated(
@@ -400,8 +417,52 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
     ));
   }
 
-  Widget _list(List<Map<String,Object?>> rows,String Function(Map<String,Object?>) title,String Function(Map<String,Object?>) subtitle,{required int tab}){
-    return RefreshIndicator(onRefresh:_loadRecords,child:rows.isEmpty?ListView(children:const [SizedBox(height:180),Center(child:Text('No records yet. Tap + to add.'))]):ListView.separated(
+  Widget _list(
+    List<Map<String,Object?>> rows,
+    String Function(Map<String,Object?>) title,
+    String Function(Map<String,Object?>) subtitle, {
+    required int tab,
+  }) {
+    if (rows.isEmpty) {
+      final labels = ['Rights Holder', 'Ownership', 'License'];
+      final descriptions = [
+        'Add rights holders to manage people or organizations that own rights.',
+        'Record ownership shares, assets and territories.',
+        'Register licenses, usage permissions and territories.',
+      ];
+      final icons = [
+        Icons.people_outline,
+        Icons.pie_chart_outline,
+        Icons.description_outlined,
+      ];
+      return RefreshIndicator(
+        onRefresh: _loadRecords,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            const SizedBox(height: 150),
+            Center(child: Icon(icons[tab], size: 42,
+              color: Theme.of(context).colorScheme.primary)),
+            const SizedBox(height: 12),
+            Center(child: Text('No ${labels[tab].toLowerCase()} records yet.',
+              style: Theme.of(context).textTheme.titleMedium)),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: Text(descriptions[tab], textAlign: TextAlign.center,
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            ),
+            const SizedBox(height: 20),
+            Center(child: FilledButton.icon(
+              onPressed: () => _openPlusSheet(initialIndex: tab),
+              icon: const Icon(Icons.add),
+              label: Text('Add ${labels[tab]}'),
+            )),
+          ],
+        ),
+      );
+    }
+    return RefreshIndicator(onRefresh:_loadRecords,child:ListView.separated(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       itemCount: rows.length,
       separatorBuilder: (_, __) => const SizedBox(height: 6),
@@ -519,7 +580,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
         : editRecord == null ? '$kind record added successfully.' : '$kind record updated successfully.');
   }
 
-  Future<void> _openPlusSheet() async {
+  Future<void> _openPlusSheet({int initialIndex = 0}) async {
     const actions = <(String, IconData)>[
       ('Holder', Icons.people_outline),
       ('Ownership', Icons.pie_chart_outline),
@@ -529,6 +590,7 @@ class _StudioRightsManagementScreenState extends State<StudioRightsManagementScr
     await showStudioRightsPlusSheet(
       context: context,
       title: 'Add Rights Record',
+      initialIndex: initialIndex,
       actions: actions.map((action) => StudioRightsPlusAction(
         label: action.$1,
         title: 'Add ${action.$1}',

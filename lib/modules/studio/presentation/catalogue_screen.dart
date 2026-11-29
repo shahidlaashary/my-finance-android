@@ -974,11 +974,15 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         await _service.replaceReleaseCredits(existing['id'].toString(),
           data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
       } else {
-        await _service.createRelease(title: name, releaseType: releaseType,
+        final releaseId = await _service.createRelease(title: name, releaseType: releaseType,
           releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
           labelId: labelId, companyId: companyId, distributorId: distributorId, notes: notes,
           credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{},
           artworkPath: artworkPath);
+        final trackTitles = data['trackTitles'] as List<String>? ?? const <String>[];
+        for (final trackTitle in trackTitles) {
+          await _service.createTrack(title: trackTitle, releaseId: releaseId);
+        }
       }
     } else if (kind == 'Track') {
       final isrc = data['isrc'] as String;

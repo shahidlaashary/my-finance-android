@@ -43,6 +43,7 @@ class SqliteMediaRepository implements MediaRepository {
   @override
   Future<List<MediaFile>> getAll({
     MediaType? mediaType,
+    MediaImportStatus? importStatus,
     String? search,
     int limit = 50,
     int offset = 0,

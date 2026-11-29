@@ -24,9 +24,10 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
   List<Map<String,Object?>> _holders = [], _ownerships = [], _licenses = [], _claims = [];
 
   @override
-  void initState(){super.initState();_tabs=TabController(length:4,vsync:this);_reload();}
+  void initState(){super.initState();_tabs=TabController(length:4,vsync:this);_tabs.addListener(_onTabChanged);_reload();}
+  void _onTabChanged(){if(mounted)setState((){});}
   @override
-  void dispose(){_loadGeneration++;_tabs.dispose();super.dispose();}
+  void dispose(){_loadGeneration++;_tabs.removeListener(_onTabChanged);_tabs.dispose();super.dispose();}
   Future<void> _reload() async {
     final generation = ++_loadGeneration;
     if (mounted) setState(() { _loading = true; _error = null; });
@@ -50,7 +51,7 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
     final value=result?.trim();c.dispose();return value==null||value.isEmpty?null:value;
   }
   void _toast(String message){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));}
-  Future<void> _openRightsForm({String? parentClaimId}) async {
+  Future<void> _openRightsForm({String? parentClaimId,int? forceTab}) async {
     final name = TextEditingController();
     final contact = TextEditingController();
     final notes = TextEditingController();
@@ -73,7 +74,7 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
     var claimType = 'copyright';
     var priority = 'normal';
     var exclusive = false;
-    final tab = _tabs.index;
+    final tab = forceTab ?? _tabs.index;
     final formTitle = ['Add Rights Holder','Add Ownership','Add License','New Rights Claim'][tab];
     final values = await showModalBottomSheet<bool>(
       context: context, isScrollControlled: true, useSafeArea: true,
@@ -211,7 +212,7 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
     } catch(error) { _toast('Save failed: $error'); }
   }
 
-  Future<void> _addClaim({String? parentClaimId}) => _openRightsForm(parentClaimId:parentClaimId);
+  Future<void> _addClaim({String? parentClaimId}) => _openRightsForm(parentClaimId:parentClaimId,forceTab:3);
 
   Future<void> _addEvidence(Map<String,Object?> claim) async {
     final evidenceType = await _ask('Add evidence', 'Evidence type (contract/registration/document/link/fingerprint/other)');

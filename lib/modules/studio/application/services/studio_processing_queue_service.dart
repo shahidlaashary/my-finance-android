@@ -13,6 +13,9 @@ import 'studio_visual_match_service.dart';
 ///
 /// Executes the supported fingerprint jobs and persists their lifecycle.
 class StudioProcessingQueueService {
+  // Shared across service instances so recovery cannot reset a live worker.
+  static final Set<String> _activeJobIds = <String>{};
+
   StudioProcessingQueueService({
     Database? database,
     StudioStorageManager? storageManager,
@@ -211,6 +214,8 @@ class StudioProcessingQueueService {
       for (final row in rows) {
         final id = row['id']?.toString();
         if (id == null || id.isEmpty) continue;
+        // A running job is interrupted only after its in-process worker exits.
+        if (_activeJobIds.contains(id)) continue;
         final status = row['status']?.toString();
         if (status != 'queued') {
           await txn.update(
@@ -246,6 +251,15 @@ class StudioProcessingQueueService {
   }
 
   Future<void> _execute(String id) async {
+    if (!_activeJobIds.add(id)) return;
+    try {
+      await _executeClaimed(id);
+    } finally {
+      _activeJobIds.remove(id);
+    }
+  }
+
+  Future<void> _executeClaimed(String id) async {
     final db = await _db;
     Map<String, Object?>? job;
     final now = DateTime.now().toUtc().toIso8601String();
@@ -266,7 +280,7 @@ class StudioProcessingQueueService {
         'studio_processing_jobs',
         {
           'status': 'running',
-          'progress': 5,
+          'progress': 0,
           'attempts': (job!['attempts'] as num? ?? 0).toInt() + 1,
           'started_at': now,
           'completed_at': null,

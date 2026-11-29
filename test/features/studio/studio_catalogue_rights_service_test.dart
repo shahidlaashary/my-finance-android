@@ -384,4 +384,52 @@ void main() {
     expect(saved!['status'], 'under_review');
   });
 
+
+  test('supports full rights holder CRUD and protects linked holders', () async {
+    final rows = await rights.holders();
+    final holderId = rows.first['id']! as String;
+    await rights.updateHolder(id: holderId, name: 'Updated Holder', type: 'business', contact: 'legal@example.com', notes: 'Updated');
+    final updated = (await rights.holders()).firstWhere((row) => row['id'] == holderId);
+    expect(updated['name'], 'Updated Holder');
+    expect(updated['holder_type'], 'business');
+    expect(updated['contact'], 'legal@example.com');
+    await rights.deleteHolder(rows.last['id']! as String);
+    await rights.addOwnership(holderId: holderId, assetType: 'track', assetId: 'holder-protection', share: 100, territory: 'Worldwide');
+    await expectLater(rights.deleteHolder(holderId), throwsA(isA<StateError>()));
+    expect((await rights.holders()).any((row) => row['id'] == holderId), isTrue);
+  });
+
+  test('updates and deletes ownership while rechecking share limits', () async {
+    final ids = await holders();
+    await rights.addOwnership(holderId: ids[0]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 60, territory: 'Worldwide');
+    final record = (await rights.ownerships()).single;
+    await rights.updateOwnership(id: record['id']! as String, holderId: ids[0]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 75, territory: 'United States', notes: 'Revised');
+    final updated = (await rights.ownerships()).single;
+    expect(updated['share_percent'], 75);
+    expect(updated['territory'], 'United States');
+    expect(updated['notes'], 'Revised');
+    await rights.addOwnership(holderId: ids[1]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 20, territory: 'United States');
+    await expectLater(rights.updateOwnership(id: record['id']! as String, holderId: ids[0]['id']! as String, assetType: 'track', assetId: 'ownership-update', share: 85, territory: 'United States'), throwsA(isA<StateError>()));
+    await rights.deleteOwnership(record['id']! as String);
+    expect(await rights.ownerships(), hasLength(1));
+  });
+
+  test('updates and deletes licenses with exclusive overlap validation', () async {
+    await rights.addLicense(assetType: 'track', assetId: 'license-update', licensor: 'Owner A', licensee: 'Platform A', usage: 'streaming', territory: 'Worldwide', exclusive: true);
+    final record = (await rights.licenses()).single;
+    await rights.updateLicense(id: record['id']! as String, assetType: 'track', assetId: 'license-update', licensor: 'Owner B', licensee: 'Platform B', usage: 'streaming', territory: 'Worldwide', exclusive: true, status: 'active', notes: 'Updated terms');
+    var updated = (await rights.licenses()).single;
+    expect(updated['licensor'], 'Owner B');
+    expect(updated['licensee'], 'Platform B');
+    expect(updated['notes'], 'Updated terms');
+    await rights.addLicense(assetType: 'track', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: false);
+    final second = (await rights.licenses()).firstWhere((row) => row['licensee'] == 'Platform C');
+    await expectLater(rights.updateLicense(id: second['id']! as String, assetType: 'track', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: true), throwsA(isA<StateError>()));
+    await rights.updateLicense(id: record['id']! as String, assetType: 'track', assetId: 'license-update', licensor: 'Owner B', licensee: 'Platform B', usage: 'streaming', territory: 'Worldwide', exclusive: false, status: 'terminated');
+    updated = (await rights.licenses()).firstWhere((row) => row['id'] == record['id']);
+    expect(updated['status'], 'terminated');
+    await rights.deleteLicense(record['id']! as String);
+    expect((await rights.licenses()).length, 1);
+  });
+
 }

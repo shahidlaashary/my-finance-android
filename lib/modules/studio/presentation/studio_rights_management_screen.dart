@@ -4,7 +4,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
-import '../application/services/studio_catalogue_rights_service.dart';
+import '../application/services/studio_rights_management_service.dart';
 import '../infrastructure/storage/studio_storage_manager.dart';
 import 'widgets/studio_rights_navigation.dart';
 import 'widgets/studio_rights_plus_sheet.dart';
@@ -18,7 +18,7 @@ class StudioRightsManagementScreen extends StatefulWidget {
 }
 
 class _StudioRightsManagementScreenState extends State<StudioRightsManagementScreen> with SingleTickerProviderStateMixin {
-  final _service = StudioCatalogueRightsService();
+  final _service = StudioRightsManagementService();
   final _storage = StudioStorageManager();
   late final TabController _tabs;
   bool _loading = true;

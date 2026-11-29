@@ -25,8 +25,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   bool _loading = true;
   bool _searchOpen = false;
   String _searchQuery = '';
-  String _sortMode = 'Default';
-  String _filterMode = 'All';
   final _searchController = TextEditingController();
   String? _error;
   List<Map<String, Object?>> _releases = [];
@@ -45,7 +43,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     _loadRecords();
   }
 
-  void _onTabChanged() { if (mounted) setState(() { _filterMode = 'All'; }); }
+  void _onTabChanged() { if (mounted) setState(() {}); }
 
   @override
   void dispose() {
@@ -432,14 +430,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
 
   List<Map<String, Object?>> _visibleRows(List<Map<String, Object?>> rows, String tab) {
     final query = _searchQuery.trim().toLowerCase();
-    final filtered = rows.where((row) {
-      if (_filterMode != 'All') {
-        if (tab == 'Partners' && _filterMode == 'Companies' && _distributors.any((d) => d['id'] == row['id'])) return false;
-        if (tab == 'Partners' && _filterMode == 'Distributors' && !_distributors.any((d) => d['id'] == row['id'])) return false;
-        if (tab == 'Releases' && row['release_type']?.toString().toLowerCase() != _filterMode.toLowerCase()) return false;
-        if (tab == 'Royalties' && row['status']?.toString().toLowerCase() != _filterMode.toLowerCase()) return false;
-      }
-      if (query.isEmpty) return true;
+    if (query.isEmpty) return rows;
+    return rows.where((row) {
       final fields = switch (tab) {
         'Artists' => [row['display_name'], row['legal_name']],
         'Labels' => [row['name']],
@@ -450,34 +442,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       };
       return fields.any((value) => value?.toString().toLowerCase().contains(query) ?? false);
     }).toList();
-    if (_sortMode == 'Recently Added') {
-      filtered.sort((a,b) => (b['created_at']?.toString() ?? '').compareTo(a['created_at']?.toString() ?? ''));
-    } else if (_sortMode != 'Default') {
-      filtered.sort((a, b) {
-        final key = tab == 'Artists' ? 'display_name' : (tab == 'Royalties' ? 'payee_name' : (tab == 'Tracks' || tab == 'Releases' ? 'title' : 'name'));
-        final cmp = (a[key]?.toString() ?? '').toLowerCase().compareTo((b[key]?.toString() ?? '').toLowerCase());
-        return _sortMode == 'Z–A' ? -cmp : cmp;
-      });
-    }
-    return filtered;
-  }
-
-  void _showFilters() {
-    final tabName = ['Artists','Labels','Partners','Releases','Royalties','Tracks'][_tabs.index];
-    final options = switch (tabName) {
-      'Partners' => ['All','Companies','Distributors'],
-      'Releases' => ['All','Single','EP','Album','Compilation','Other'],
-      'Royalties' => ['All','Pending','Approved','Paid','Disputed'],
-      _ => ['All'],
-    };
-    showModalBottomSheet<void>(context: context, showDragHandle: true,
-      builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(title: const Text('Filter Catalogue'), subtitle: Text(tabName)),
-        for (final option in options)
-          RadioListTile<String>(value: option, groupValue: _filterMode, title: Text(option),
-            onChanged: (value) { if (value != null) { setState(() => _filterMode = value); Navigator.pop(ctx); } }),
-        const SizedBox(height: 8),
-      ])));
   }
 
   void _openReports() {
@@ -497,39 +461,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         _searchController.clear();
       }
     });
-    if (opening) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _showFilters();
-      });
-    }
-  }
-
-  void _showSortOptions() {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ListTile(title: Text('Sort Catalogue'), subtitle: Text('Current tab')),
-            for (final option in ['Default', 'A–Z', 'Z–A', 'Recently Added'])
-              RadioListTile<String>(
-                value: option,
-                groupValue: _sortMode,
-                title: Text(option),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _sortMode = value);
-                    Navigator.pop(ctx);
-                  }
-                },
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _empty(
@@ -908,8 +839,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         ) : const Text('Catalogue'),
         actions: [
           if (_tabs.index != 0) ...[
-            IconButton(tooltip: 'Filter', onPressed: _showFilters, icon: const Icon(Icons.filter_list)),
-            IconButton(tooltip: 'Sort', onPressed: _showSortOptions, icon: const Icon(Icons.sort)),
             IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
           ],
           IconButton(tooltip: 'Royalty reports & analytics', onPressed: _openReports, icon: const Icon(Icons.insights_outlined)),

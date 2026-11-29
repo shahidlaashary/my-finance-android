@@ -8,7 +8,7 @@ class StudioCatalogueRoyaltyReportSheet extends StatefulWidget {
 }
 
 class _StudioCatalogueRoyaltyReportSheetState extends State<StudioCatalogueRoyaltyReportSheet>{
-  String status='All', asset='All', period='All time', currency='All', metric='Net';
+  String status='All', asset='All', period='All time', currency='All', payee='All', metric='Net';
   double amount(Map<String,Object?> r,String k)=>(r[k] as num?)?.toDouble()??0;
   DateTime? date(Map<String,Object?> r){
     for(final k in ['period_end','created_at','paid_at']){
@@ -22,6 +22,7 @@ class _StudioCatalogueRoyaltyReportSheetState extends State<StudioCatalogueRoyal
       if(status!='All'&&r['status']?.toString().toLowerCase()!=status.toLowerCase())return false;
       if(asset!='All'&&r['asset_type']?.toString().toLowerCase()!=asset.toLowerCase())return false;
       if(currency!='All'&&r['currency_code']?.toString().toUpperCase()!=currency)return false;
+      if(payee!='All'&&r['payee_name']?.toString()!=payee)return false;
       if(cutoff!=null){final d=date(r);if(d==null||d.isBefore(cutoff))return false;}
       return true;
     }).toList();
@@ -34,6 +35,7 @@ class _StudioCatalogueRoyaltyReportSheetState extends State<StudioCatalogueRoyal
   Widget build(BuildContext context){
     final assetOptions=widget.records.map((r)=>r['asset_type']?.toString()??'').where((v)=>v.isNotEmpty).toSet().toList()..sort();
     final currencyOptions=widget.records.map((r)=>r['currency_code']?.toString().toUpperCase()??'').where((v)=>v.isNotEmpty).toSet().toList()..sort();
+    final payeeOptions=widget.records.map((r)=>r['payee_name']?.toString()??'').where((v)=>v.isNotEmpty).toSet().toList()..sort();
     final totals=<String,Map<String,Object>>{}, payees=<String,Map<String,Object>>{};
     for(final r in rows){
       final cur=r['currency_code']?.toString().toUpperCase()??'???';
@@ -58,6 +60,7 @@ class _StudioCatalogueRoyaltyReportSheetState extends State<StudioCatalogueRoyal
         Row(children:[Expanded(child:dropdown('Status',status,['All','Pending','Approved','Paid','Disputed'],(v)=>setState(()=>status=v??'All'))),const SizedBox(width:8),Expanded(child:dropdown('Asset',asset,['All',...assetOptions],(v)=>setState(()=>asset=v??'All')))]),
         const SizedBox(height:8),
         Row(children:[Expanded(child:dropdown('Period',period,['All time','30 days','90 days','12 months'],(v)=>setState(()=>period=v??'All time'))),const SizedBox(width:8),Expanded(child:dropdown('Currency',currency,['All',...currencyOptions],(v)=>setState(()=>currency=v??'All')))]),
+                Row(children:[Expanded(child:dropdown('Payee',payee,['All',...payeeOptions],(v)=>setState(()=>payee=v??'All'))),const SizedBox(width:8),Expanded(child:Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>setState(()=>status='All',asset='All',period='All time',currency='All',payee='All',metric='Net'),icon:const Icon(Icons.filter_alt_off),label:const Text('Reset filters'))))]),
         const SizedBox(height:18),Text('Totals by currency',style:Theme.of(context).textTheme.titleMedium),
         if(totals.isEmpty)const Card(child:Padding(padding:EdgeInsets.all(14),child:Text('No royalty records match these filters.')))
         else ...totals.entries.map((e)=>Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('${e.key} • ${e.value['count']} records'),const SizedBox(height:6),Text('Gross: ${fmt(e.value['gross'] as double)}'),Text('Deductions: ${fmt(e.value['ded'] as double)}'),Text('Net: ${fmt(e.value['net'] as double)}',style:Theme.of(context).textTheme.titleMedium)])))),

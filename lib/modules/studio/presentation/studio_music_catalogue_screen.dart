@@ -563,6 +563,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
       initialIndex: initialIndex,
       actions: actions.entries.map((entry) => StudioPlusAction(
         label: entry.key,
+        title: 'Add ${entry.key}',
         icon: entry.value,
         formBuilder: (_) => StudioCataloguePlusForm(
           kind: entry.key, artists: _artists, labels: _labels,

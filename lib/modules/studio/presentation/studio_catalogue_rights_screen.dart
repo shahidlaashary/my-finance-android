@@ -535,7 +535,7 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
         licensor: data['licensor'] as String, licensee: data['licensee'] as String,
         usage: data['usage'] as String, territory: data['territory'] as String,
         startDate: start.isEmpty ? null : start, endDate: end.isEmpty ? null : end,
-        exclusive: data['exclusive'] as bool, notes: notes,
+        exclusive: data['exclusive'] as bool, notes: notes, status: data['licenseStatus'] as String,
       );
     } else {
       await _service.createClaim(

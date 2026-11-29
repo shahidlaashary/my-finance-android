@@ -11,6 +11,8 @@ class StudioAudioFingerprintMatch {
     required this.queryCoverage,
     required this.referenceCoverage,
     required this.confidence,
+    this.matchedFrequencyBins = 0,
+    this.matchedFrames = 0,
     this.matchedQueryTimestampsMs = const [],
     this.matchedReferenceTimestampsMs = const [],
   });
@@ -23,10 +25,18 @@ class StudioAudioFingerprintMatch {
   final double queryCoverage;
   final double referenceCoverage;
   final double confidence;
+  final int matchedFrequencyBins;
+  final int matchedFrames;
   final List<int> matchedQueryTimestampsMs;
   final List<int> matchedReferenceTimestampsMs;
 
-  bool get isMatch => matchedLandmarks >= 8 && confidence >= 0.12;
+  // A credible excerpt must span time and contain several distinct spectral
+  // peaks. A single persistent tone or narrow-band hum is not a useful match.
+  bool get isMatch =>
+      matchedLandmarks >= 8 &&
+      matchedFrames >= 3 &&
+      matchedFrequencyBins >= 3 &&
+      confidence >= 0.12;
 }
 
 /// Correlates spectral peak landmarks by frequency bin and temporal offset.
@@ -100,6 +110,10 @@ class StudioAudioFingerprintMatcher {
       queryCoverage: queryCoverage,
       referenceCoverage: referenceCoverage,
       confidence: confidence,
+      matchedFrequencyBins:
+          matchedQueryLandmarks.map((landmark) => landmark.$2).toSet().length,
+      matchedFrames:
+          matchedQueryLandmarks.map((landmark) => landmark.$1).toSet().length,
       matchedQueryTimestampsMs: matchedQueryLandmarks
           .map((landmark) => landmark.$1)
           .toSet()

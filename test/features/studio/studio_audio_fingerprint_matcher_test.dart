@@ -31,6 +31,34 @@ void main() {
     );
   });
 
+  test('rejects a repetitive single-frequency tone even when offsets align', () {
+    final tone = _artifact([
+      for (var i = 0; i < 30; i++) (i, 42),
+    ]);
+
+    final result = matcher.compare(query: tone, reference: _shift(tone, 7));
+
+    expect(result.matchedLandmarks, 30);
+    expect(result.matchedFrames, 30);
+    expect(result.matchedFrequencyBins, 1);
+    expect(result.isMatch, isFalse);
+  });
+
+  test('rejects matches with only two distinct frequency bins', () {
+    final narrowBand = _artifact([
+      for (var i = 0; i < 20; i++) (i, 40 + (i % 2)),
+    ]);
+
+    final result = matcher.compare(
+      query: narrowBand,
+      reference: _shift(narrowBand, 4),
+    );
+
+    expect(result.matchedLandmarks, 20);
+    expect(result.matchedFrequencyBins, 2);
+    expect(result.isMatch, isFalse);
+  });
+
   test('does not report a match for unrelated frequency landmarks', () {
     final a = _artifact([
       for (var i = 0; i < 20; i++) (i, 10 + (i % 4)),

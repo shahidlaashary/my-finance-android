@@ -670,7 +670,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
           StudioNavItem(label: 'Labels', icon: Icons.label_outline),
           StudioNavItem(label: 'Partners', icon: Icons.business_outlined),
         ],
-        selectedIndex: _catalogueTabIndexes.indexOf(_tabs.index).clamp(0, 4),
+        selectedIndex: _catalogueTabIndexes.indexOf(_tabs.index),
         onSelected: (index) => _tabs.animateTo(_catalogueTabIndexes[index]),
         onPlus: canAdd ? _openPlusSheet : () {},
       ),

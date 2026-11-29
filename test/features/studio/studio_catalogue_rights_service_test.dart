@@ -63,6 +63,51 @@ void main() {
     expect(updatedTrack['duration_ms'], 180000);
   });
 
+  test('creates royalty records with calculated net amounts', () async {
+    await rights.addRoyalty(
+      assetType: 'track',
+      assetId: 'track-royalty-1',
+      payeeName: 'Artist One',
+      grossAmount: 1250,
+      deductions: 150,
+      currencyCode: 'usd',
+      periodStart: '2026-01-01',
+      periodEnd: '2026-01-31',
+      status: 'pending',
+      reference: 'STATEMENT-001',
+    );
+    final rows = await rights.royalties();
+    expect(rows, hasLength(1));
+    expect(rows.single['currency_code'], 'USD');
+    expect(rows.single['net_amount'], 1100);
+    expect(rows.single['status'], 'pending');
+  });
+
+  test('rejects invalid royalty deductions and paid records without paid date', () async {
+    await expectLater(
+      rights.addRoyalty(
+        assetType: 'track',
+        assetId: 'track-1',
+        payeeName: 'Artist One',
+        grossAmount: 100,
+        deductions: 120,
+        currencyCode: 'USD',
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      rights.addRoyalty(
+        assetType: 'track',
+        assetId: 'track-1',
+        payeeName: 'Artist One',
+        grossAmount: 100,
+        currencyCode: 'USD',
+        status: 'paid',
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('rejects overlapping ownership shares above 100 percent', () async {
     final ids = await holders();
     await rights.addOwnership(

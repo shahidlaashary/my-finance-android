@@ -426,8 +426,11 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
         label: entry.key,
         title: 'Add ${entry.key}',
         icon: entry.value,
-        formBuilder: (_) {
-          final save = (Map<String, Object?> values) => _saveCatalogueEntryForm(entry.key, values);
+        formBuilder: (formContext) {
+          final save = (Map<String, Object?> values) async {
+            await _saveCatalogueEntryForm(entry.key, values);
+            if (formContext.mounted) Navigator.pop(formContext);
+          };
           return switch (entry.key) {
             'Artist' => StudioArtistEntryForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),

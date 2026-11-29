@@ -15,6 +15,8 @@ class StudioCatalogueEntryForms extends StatefulWidget {
     required this.distributors,
     required this.releases,
     required this.onSave,
+    this.initialValues = const {},
+    this.isEditing = false,
   });
 
   final String kind;
@@ -24,6 +26,8 @@ class StudioCatalogueEntryForms extends StatefulWidget {
   final List<Map<String, Object?>> distributors;
   final List<Map<String, Object?>> releases;
   final StudioCatalogueEntryFormSave onSave;
+  final Map<String, Object?> initialValues;
+  final bool isEditing;
 
   @override
   State<StudioCatalogueEntryForms> createState() => _StudioCatalogueEntryFormsState();
@@ -57,10 +61,43 @@ class _StudioCatalogueEntryFormsState extends State<StudioCatalogueEntryForms> {
   String? _companyId;
   String? _distributorId;
   String? _artworkPath;
+  bool _clearArtwork = false;
   final Map<String, Set<String>> _credits = {
     'primary': {}, 'featured': {}, 'lyricist': {}, 'composer': {},
   };
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final v = widget.initialValues;
+    _name.text = v['name']?.toString() ?? '';
+    _legal.text = v['legal']?.toString() ?? '';
+    _notes.text = v['notes']?.toString() ?? '';
+    _website.text = v['website']?.toString() ?? '';
+    _contact.text = v['contact']?.toString() ?? '';
+    _date.text = v['date']?.toString() ?? '';
+    _upc.text = v['upc']?.toString() ?? '';
+    _isrc.text = v['isrc']?.toString() ?? '';
+    _assetType.text = v['assetType']?.toString() ?? 'track';
+    _assetId.text = v['assetId']?.toString() ?? '';
+    _payee.text = v['payee']?.toString() ?? '';
+    _periodStart.text = v['periodStart']?.toString() ?? '';
+    _periodEnd.text = v['periodEnd']?.toString() ?? '';
+    _gross.text = v['gross']?.toString() ?? '';
+    _deductions.text = v['deductions']?.toString() ?? '0';
+    _currency.text = v['currency']?.toString() ?? 'USD';
+    _paidAt.text = v['paidAt']?.toString() ?? '';
+    _reference.text = v['reference']?.toString() ?? '';
+    _releaseType = v['releaseType']?.toString() ?? 'single';
+    _partnerType = v['partnerType']?.toString() ?? 'company';
+    _status = v['status']?.toString() ?? 'pending';
+    _releaseId = v['releaseId']?.toString();
+    _labelId = v['labelId']?.toString();
+    _companyId = v['companyId']?.toString();
+    _distributorId = v['distributorId']?.toString();
+    _artworkPath = v['artworkPath']?.toString();
+  }
 
   @override
   void dispose() {
@@ -93,7 +130,7 @@ class _StudioCatalogueEntryFormsState extends State<StudioCatalogueEntryForms> {
 
   Future<void> _pickArtwork() async {
     final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 92);
-    if (file != null && mounted) setState(() => _artworkPath = file.path);
+    if (file != null && mounted) setState(() { _artworkPath = file.path; _clearArtwork = false; });
   }
 
   List<Widget> _creditFields() => [
@@ -151,7 +188,7 @@ class _StudioCatalogueEntryFormsState extends State<StudioCatalogueEntryForms> {
             Expanded(child: OutlinedButton.icon(onPressed: _pickArtwork,
               icon: const Icon(Icons.photo_library_outlined),
               label: Text(_artworkPath == null ? 'Choose artwork' : 'Change artwork'))),
-            if (_artworkPath != null) IconButton(onPressed: () => setState(() => _artworkPath = null),
+            if (_artworkPath != null) IconButton(onPressed: () => setState(() { _artworkPath = null; _clearArtwork = true; }),
               icon: const Icon(Icons.delete_outline)),
           ]),
           _dropdown<String>('Release type', _releaseType, const [
@@ -183,13 +220,13 @@ class _StudioCatalogueEntryFormsState extends State<StudioCatalogueEntryForms> {
       case 'Track':
         return [
           _field(_name, 'Track title', required: true),
-          _dropdown<String?>('Release', _releaseId, widget.releases.map((r) =>
+          if (!widget.isEditing) _dropdown<String?>('Release', _releaseId, widget.releases.map((r) =>
             DropdownMenuItem<String?>(value: r['id'].toString(), child: Text(r['title'].toString()))).toList(),
             (v) => setState(() => _releaseId = v)),
           _field(_isrc, 'ISRC (optional)'), _field(_notes, 'Notes', lines: 3),
-          if (widget.releases.isEmpty)
+          if (!widget.isEditing && widget.releases.isEmpty)
             const Text('Create a release before adding a track.'),
-          ..._creditFields(),
+          if (!widget.isEditing) ..._creditFields(),
         ];
       case 'Royalty':
         return [
@@ -223,6 +260,7 @@ class _StudioCatalogueEntryFormsState extends State<StudioCatalogueEntryForms> {
     'partnerType': _partnerType, 'releaseType': _releaseType,
     'date': _date.text.trim(), 'upc': _upc.text.trim(), 'labelId': _labelId,
     'companyId': _companyId, 'distributorId': _distributorId, 'artworkPath': _artworkPath,
+    'clearArtwork': _clearArtwork,
     'credits': _credits.map((k,v) => MapEntry(k, v.toList())),
     'releaseId': _releaseId, 'isrc': _isrc.text.trim(),
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
@@ -280,7 +318,7 @@ class _StudioCatalogueEntryFormsState extends State<StudioCatalogueEntryForms> {
           onPressed: _saving ? null : _submit,
           icon: _saving ? const SizedBox(width: 18, height: 18,
             child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
-          label: Text(_saving ? 'Saving…' : 'Save ${widget.kind}'),
+          label: Text(_saving ? 'Saving…' : widget.isEditing ? 'Save changes' : 'Save ${widget.kind}'),
         ))),
     ]),
   );

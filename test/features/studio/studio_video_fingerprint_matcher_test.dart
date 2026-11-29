@@ -66,10 +66,7 @@ void main() {
     ];
     final reference = [
       for (var i = 0; i < _unrelatedHashes.length; i++)
-        StudioVideoFrameSignature(
-          timeMs: i * 2000,
-          hash: _unrelatedHashes[i],
-        ),
+        StudioVideoFrameSignature(timeMs: i * 2000, hash: _unrelatedHashes[i]),
     ];
 
     final result = matcher.compare(query: query, reference: reference);
@@ -103,8 +100,6 @@ void main() {
       for (var i = 0; i < _queryHashes.length; i++)
         StudioVideoFrameSignature(
           timeMs: 5000 + i * 2000,
-          // Simulate modest dHash variation introduced by scaling,
-          // compression and colour/brightness changes.
           hash: _queryHashes[i] ^ (1 << (i % 8)) ^ (1 << ((i + 3) % 8)),
         ),
     ];
@@ -118,29 +113,24 @@ void main() {
   });
 
   test('handles perceptual hashes with the high bit set', () {
-    const highBitMatcher = StudioVideoFingerprintMatcher(
-      maxHammingDistance: 1,
-    );
-    // Keep enough distinct frames to satisfy the matcher's short-clip
-    // confidence rules while exercising the sign bit in every comparison.
+    const highBitMatcher = StudioVideoFingerprintMatcher(maxHammingDistance: 1);
     final query = [
-      StudioVideoFrameSignature(timeMs: 0, hash: 1 << 63),
-      StudioVideoFrameSignature(timeMs: 2000, hash: (1 << 63) | 1),
-      StudioVideoFrameSignature(timeMs: 4000, hash: (1 << 63) | 2),
+      for (var i = 0; i < _queryHashes.length; i++)
+        StudioVideoFrameSignature(
+          timeMs: i * 2000,
+          hash: (1 << 63) | _queryHashes[i],
+        ),
     ];
     final reference = [
-      StudioVideoFrameSignature(timeMs: 0, hash: 0),
-      StudioVideoFrameSignature(timeMs: 2000, hash: 1),
-      StudioVideoFrameSignature(timeMs: 4000, hash: 2),
+      for (var i = 0; i < _queryHashes.length; i++)
+        StudioVideoFrameSignature(timeMs: i * 2000, hash: _queryHashes[i]),
     ];
 
-    final result = highBitMatcher.compare(
-      query: query,
-      reference: reference,
-    );
+    final result = highBitMatcher.compare(query: query, reference: reference);
 
     expect(result.isMatch, isTrue);
-    expect(result.matches, 3);
+    expect(result.matches, _queryHashes.length);
+    expect(result.confidence, 1);
   });
 
   test('rejects a very short static shot repeated across both clips', () {

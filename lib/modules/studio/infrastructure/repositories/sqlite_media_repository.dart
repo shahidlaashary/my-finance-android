@@ -60,6 +60,11 @@ class SqliteMediaRepository implements MediaRepository {
       arguments.add(mediaType.name);
     }
 
+    if (importStatus != null) {
+      conditions.add('import_status = ?');
+      arguments.add(importStatus.name);
+    }
+
     final normalizedSearch = search?.trim();
     if (normalizedSearch != null && normalizedSearch.isNotEmpty) {
       conditions.add('(original_name LIKE ? OR storage_path LIKE ?)');

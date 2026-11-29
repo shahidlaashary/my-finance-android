@@ -404,7 +404,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
               )),
               const SizedBox(height: 8),
               FilledButton.icon(
-                onPressed: () { Navigator.pop(sheetContext); _tabs.animateTo(0); _openCatalogueForm('Track'); },
+                onPressed: () { Navigator.pop(sheetContext); _tabs.animateTo(0); _openPlusSheet(initialIndex: 5); },
                 icon: const Icon(Icons.add),
                 label: const Text('Add track'),
               ),
@@ -551,7 +551,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     if (mounted) _message('$kind added successfully.');
   }
 
-  Future<void> _openPlusSheet() async {
+  Future<void> _openPlusSheet({int initialIndex = 0}) async {
     final actions = <String, IconData>{
       'Artist': Icons.person_outline, 'Label': Icons.label_outline,
       'Partner': Icons.business_outlined, 'Release': Icons.album_outlined,
@@ -560,6 +560,7 @@ class _StudioMusicCatalogueScreenState extends State<StudioMusicCatalogueScreen>
     await showStudioPlusSheet(
       context: context,
       title: 'Add to Catalogue',
+      initialIndex: initialIndex,
       actions: actions.entries.map((entry) => StudioPlusAction(
         label: entry.key,
         icon: entry.value,

@@ -3,7 +3,7 @@ import '../../domain/entities/studio_fingerprint.dart';
 import '../../domain/entities/studio_video_fingerprint_match.dart';
 import '../../engines/video_fingerprint/studio_video_fingerprint_engine.dart';
 import '../../infrastructure/storage/studio_storage_manager.dart';
-import 'studio_catalogue_rights_service.dart';
+import 'studio_comparison_history_service.dart';
 import 'studio_fingerprint_catalogue_service.dart';
 import 'studio_media_library_service.dart';
 
@@ -31,16 +31,16 @@ class StudioVisualMatchService {
     StudioMediaLibraryService? mediaLibrary,
     StudioFingerprintCatalogueService? catalogue,
     StudioStorageManager? storage,
-    StudioCatalogueRightsService? catalogueRights,
+    StudioComparisonHistoryService? comparisonHistory,
   })  : mediaLibrary = mediaLibrary ?? StudioMediaLibraryService(),
         catalogue = catalogue ?? StudioFingerprintCatalogueService(),
         storage = storage ?? StudioStorageManager(),
-        catalogueRights = catalogueRights ?? StudioCatalogueRightsService();
+        comparisonHistory = comparisonHistory ?? StudioComparisonHistoryService();
 
   final StudioMediaLibraryService mediaLibrary;
   final StudioFingerprintCatalogueService catalogue;
   final StudioStorageManager storage;
-  final StudioCatalogueRightsService catalogueRights;
+  final StudioComparisonHistoryService comparisonHistory;
 
   StudioVideoFingerprintEngine get _engine => StudioVideoFingerprintEngine(
         storage: storage,
@@ -97,7 +97,7 @@ class StudioVisualMatchService {
 
   Future<StudioVideoFingerprintMatch> compare(String first, String second) async {
     final result = await _engine.compare(first, second);
-    await catalogueRights.saveComparison(
+    await comparisonHistory.saveComparison(
       leftId: first,
       rightId: second,
       score: result.confidence,
@@ -116,7 +116,7 @@ class StudioVisualMatchService {
   }
 
   Future<List<Map<String, Object?>>> history() async =>
-      (await catalogueRights.comparisonHistory())
+      (await comparisonHistory.comparisonHistory())
           .where((row) => row['algorithm_key'] == algorithmKey)
           .toList(growable: false);
 }

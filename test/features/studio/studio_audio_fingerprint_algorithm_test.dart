@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/engines/audio_fingerprint/studio_audio_fingerprint_contracts.dart';
 import 'package:my_finance/modules/studio/engines/audio_fingerprint/studio_spectral_landmark_fingerprint.dart';
 import 'package:my_finance/modules/studio/engines/audio_fingerprint/studio_wav_pcm16_decoder.dart';
+import 'package:my_finance/modules/studio/engines/audio_fingerprint/studio_wav_pcm16_stream_decoder.dart';
 
 void main() {
   late Directory directory;
@@ -34,6 +35,35 @@ void main() {
     expect(decoded.durationMs, 1000);
     expect(decoded.samples.first, closeTo(0, 0.0001));
     expect(decoded.samples.any((sample) => sample.abs() > 0.5), isTrue);
+  });
+
+  test('streams PCM16 WAV in bounded chunks with correct metadata', () async {
+    final file = File('${directory.path}/stream.wav');
+    final sourceSamples = _tone(50000, 440);
+    await file.writeAsBytes(_wavPcm16(
+      sampleRate: 11025,
+      channels: 1,
+      samples: sourceSamples,
+    ));
+
+    final decoded = await const StudioWavPcm16StreamDecoder(
+      chunkFrames: 2048,
+    ).open(file.path);
+    final actual = <double>[];
+    var chunkCount = 0;
+    await for (final chunk in decoded.chunks) {
+      chunkCount++;
+      expect(chunk.length, lessThanOrEqualTo(2048));
+      actual.addAll(chunk);
+    }
+
+    expect(decoded.sampleRate, 11025);
+    expect(decoded.channels, 1);
+    expect(decoded.frameCount, sourceSamples.length);
+    expect(decoded.durationMs, 4535);
+    expect(chunkCount, greaterThan(1));
+    expect(actual, hasLength(sourceSamples.length));
+    expect(actual.first, closeTo(sourceSamples.first, 0.0001));
   });
 
   test('rejects unsupported non-WAV input', () async {

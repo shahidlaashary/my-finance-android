@@ -114,7 +114,6 @@ class StudioWavPcm16StreamDecoder {
     final bytesPerFrame = channels * 2;
     final maxChunkBytes = chunkFrames * bytesPerFrame;
     var pending = Uint8List(0);
-    var emittedFrames = 0;
     await for (final incoming in file.openRead(start, end)) {
       final joined = Uint8List(pending.length + incoming.length)
         ..setRange(0, pending.length, pending)
@@ -131,7 +130,6 @@ class StudioWavPcm16StreamDecoder {
         for (var i = 0; i < samples.length; i++) {
           samples[i] = view.getInt16(i * 2, Endian.little) / 32768.0;
         }
-        emittedFrames += samples.length ~/ channels;
         yield samples;
         offset += byteCount;
       }

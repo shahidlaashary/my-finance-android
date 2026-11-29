@@ -148,6 +148,45 @@ void main() {
     expect(await queue.jobs(), isEmpty);
   });
 
+  test('excludes pending imports and non-audio/video files from batch totals', () async {
+    final now = DateTime.utc(2026, 11, 28).toIso8601String();
+    await database.insert('studio_media_files', {
+      'id': 'pending-audio',
+      'media_type': 'audio',
+      'original_name': 'pending.wav',
+      'storage_path': '/missing/pending.wav',
+      'mime_type': 'audio/wav',
+      'file_extension': 'wav',
+      'file_size_bytes': 10,
+      'duration_ms': 1000,
+      'checksum_sha256': 'pending',
+      'import_status': 'pending',
+      'created_at': now,
+      'updated_at': now,
+    });
+    await database.insert('studio_media_files', {
+      'id': 'imported-image',
+      'media_type': 'image',
+      'original_name': 'cover.png',
+      'storage_path': '/missing/cover.png',
+      'mime_type': 'image/png',
+      'file_extension': 'png',
+      'file_size_bytes': 10,
+      'duration_ms': null,
+      'checksum_sha256': 'image',
+      'import_status': 'imported',
+      'created_at': now,
+      'updated_at': now,
+    });
+
+    final result = await queue.runLibraryBatch();
+
+    expect(result.total, 0);
+    expect(result.processed, 0);
+    expect(result.failed, 0);
+    expect(await queue.jobs(), isEmpty);
+  });
+
   test('stops a library batch when cancellation is requested mid-batch', () async {
     final now = DateTime.utc(2026, 11, 28).toIso8601String();
     final temp = await Directory.systemTemp.createTemp('studio-queue-batch-');

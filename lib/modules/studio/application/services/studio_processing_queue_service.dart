@@ -90,8 +90,13 @@ class StudioProcessingQueueService {
   }) async {
     final db = await _db;
     const pageSize = 500;
+    // Only imported audio/video files are eligible for fingerprinting.
+    // Pending, failed, missing and non-media records must not inflate batch
+    // progress or create jobs that can never be processed.
+    const eligibleWhere =
+        "import_status = 'imported' AND media_type IN ('audio', 'video')";
     final countRows = await db.rawQuery(
-      'SELECT COUNT(*) AS total FROM studio_media_files',
+      'SELECT COUNT(*) AS total FROM studio_media_files WHERE $eligibleWhere',
     );
     final total = (countRows.first['total'] as num).toInt();
     var offset = 0;
@@ -105,6 +110,7 @@ class StudioProcessingQueueService {
       final media = await db.query(
         'studio_media_files',
         columns: ['id', 'media_type'],
+        where: eligibleWhere,
         orderBy: 'created_at ASC, id ASC',
         limit: pageSize,
         offset: offset,

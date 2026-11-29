@@ -442,43 +442,53 @@ class _StudioCatalogueRightsScreenState extends State<StudioCatalogueRightsScree
   Widget _list(List<Map<String,Object?>> rows,String Function(Map<String,Object?>) title,String Function(Map<String,Object?>) subtitle){
     return RefreshIndicator(onRefresh:_reload,child:rows.isEmpty?ListView(children:const [SizedBox(height:180),Center(child:Text('No records yet. Tap + to add.'))]):ListView.builder(itemCount:rows.length,itemBuilder:(ctx,i)=>ListTile(title:Text(title(rows[i])),subtitle:Text(subtitle(rows[i])))));
   }
-  Future<void> _addCurrent()async{
-    if(_tabs.index==0)await _addHolder();
-    else if(_tabs.index==1)await _addOwnership();
-    else if(_tabs.index==2)await _addLicense();
-    else await _addClaim();
+  Widget _navItem(int index,IconData icon,String label) {
+    final selected=_tabs.index==index;
+    final color=selected?Theme.of(context).colorScheme.primary:Theme.of(context).colorScheme.onSurfaceVariant;
+    return Expanded(child:InkWell(
+      onTap:()=>setState(()=>_tabs.animateTo(index)),
+      child:SizedBox(height:64,child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+        Icon(icon,color:color),
+        const SizedBox(height:4),
+        Text(label,maxLines:1,overflow:TextOverflow.ellipsis,
+          style:TextStyle(fontSize:11,color:color,fontWeight:selected?FontWeight.w600:FontWeight.normal)),
+      ])),
+    ));
   }
+
+  Future<void> _addCurrent() => _openRightsForm();
+
   @override
   Widget build(BuildContext context){
-    return Scaffold(appBar:AppBar(title:Text(widget.section),bottom:TabBar(controller:_tabs,tabs:const [Tab(text:'Holders'),Tab(text:'Ownership'),Tab(text:'Licenses'),Tab(text:'Claims')])),
-      floatingActionButton:FloatingActionButton(onPressed:_addCurrent,child:const Icon(Icons.add)),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.cloud_off_rounded, size: 42),
-                        const SizedBox(height: 12),
-                        const Text('Could not load Studio records',
-                            style: TextStyle(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 6),
-                        Text(_error!, textAlign: TextAlign.center),
-                        const SizedBox(height: 16),
-                        FilledButton.icon(
-                          onPressed: _reload,
-                          icon: const Icon(Icons.refresh_rounded),
-                          label: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : _rightsBody());
+    return Scaffold(
+      appBar:AppBar(title:Text(widget.section)),
+      floatingActionButtonLocation:FloatingActionButtonLocation.centerDocked,
+      floatingActionButton:FloatingActionButton(onPressed:_addCurrent,tooltip:'Add Rights Record',child:const Icon(Icons.add)),
+      bottomNavigationBar:BottomAppBar(
+        shape:const CircularNotchedRectangle(),notchMargin:8,
+        child:SizedBox(height:64,child:Row(children:[
+          _navItem(0,Icons.people_outline,'Holders'),
+          _navItem(1,Icons.pie_chart_outline,'Ownership'),
+          const SizedBox(width:56),
+          _navItem(2,Icons.description_outlined,'Licenses'),
+          _navItem(3,Icons.gavel_outlined,'Claims'),
+        ])),
+      ),
+      body:_loading
+        ? const Center(child:CircularProgressIndicator())
+        : _error!=null
+          ? Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[
+              const Icon(Icons.cloud_off_rounded,size:42),
+              const SizedBox(height:12),
+              const Text('Could not load Studio records',style:TextStyle(fontWeight:FontWeight.w600)),
+              const SizedBox(height:6),Text(_error!,textAlign:TextAlign.center),
+              const SizedBox(height:16),
+              FilledButton.icon(onPressed:_reload,icon:const Icon(Icons.refresh_rounded),label:const Text('Retry')),
+            ])))
+          : _rightsBody(),
+    );
   }
+
   Widget _rightsBody()=>TabBarView(controller:_tabs,children:[
     _list(_holders,(r)=>r['name'].toString(),(r)=>r['holder_type'].toString()),
     _list(_ownerships,(r)=>r['holder_name'].toString()+' — '+r['share_percent'].toString()+'%',(r)=>r['asset_type'].toString()+' / '+r['asset_id'].toString()+' • '+r['territory'].toString()),

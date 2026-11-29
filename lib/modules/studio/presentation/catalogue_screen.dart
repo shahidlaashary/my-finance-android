@@ -777,7 +777,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
               break;
             case 'track':
               final releaseTitle = value(row, 'release_title').split(',').first.trim();
-              final release = _releases.where((r) => r['title'].toString().toLowerCase() == releaseTitle.toLowerCase()).firstOrNull;
+              final matchingReleases = _releases.where((r) => r['title'].toString().toLowerCase() == releaseTitle.toLowerCase()).toList();
+              final release = matchingReleases.isEmpty ? null : matchingReleases.first;
               if (release == null || _tracks.any((t) => value(row, 'isrc').isNotEmpty && t['isrc'] == value(row, 'isrc'))) { skipped++; continue; }
               await _service.createTrack(title: name, releaseId: release['id'].toString(),
                 isrc: value(row, 'isrc').isEmpty ? null : value(row, 'isrc'), notes: value(row, 'notes'));
@@ -1115,7 +1116,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
               _ => Icons.business_outlined,
             }),
             title: Text(item['title']?.toString() ?? ''),
-            subtitle: Text('${item['kind']} • Updated ${item['updated_at'] ?? item['created_at']}'),
+            subtitle: Text('${item['kind']} • ${item['created_at'] == item['updated_at'] ? 'Added' : 'Updated'} ${item['updated_at'] ?? item['created_at']}'),
           )),
         ]))),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

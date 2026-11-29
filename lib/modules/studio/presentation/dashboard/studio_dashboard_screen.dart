@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../studio_design_system.dart';
 import 'package:my_finance/modules/studio/application/services/studio_dashboard_service.dart';
 import 'package:my_finance/modules/studio/presentation/media_library/studio_media_library_screen.dart';
-import 'package:my_finance/modules/studio/presentation/studio_catalogue_rights_screen.dart';
+import 'package:my_finance/modules/studio/presentation/studio_rights_management_screen.dart';
 import 'package:my_finance/modules/studio/presentation/studio_music_catalogue_screen.dart';
 import 'package:my_finance/modules/studio/presentation/studio_reports_screen.dart';
 import 'package:my_finance/modules/studio/presentation/studio_management_screen.dart';
@@ -39,7 +39,7 @@ class _StudioDashboardScreenState extends State<StudioDashboardScreen> {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioMusicCatalogueScreen())); return;
     }
     if (section.title == 'Rights Management') {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioCatalogueRightsScreen(section: 'Rights Management'))); return;
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StudioRightsManagementScreen(section: 'Rights Management'))); return;
     }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _StudioSectionPlaceholderScreen(section: section)));
   }

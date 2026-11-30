@@ -212,11 +212,21 @@ class SqliteFingerprintRepository
 
   @override
   Future<void> remove(String id) async {
-    await _database.delete(
-      'fingerprints',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await _database.transaction((txn) async {
+      // Delete postings explicitly as well as relying on the FK cascade. This
+      // keeps the index correct in test databases and any SQLite setup where
+      // foreign-key enforcement has not been enabled.
+      await txn.delete(
+        'fingerprint_indexes',
+        where: 'fingerprint_id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete(
+        'fingerprints',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
   }
 
   @override

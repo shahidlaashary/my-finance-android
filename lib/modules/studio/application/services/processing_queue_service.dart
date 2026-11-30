@@ -309,7 +309,7 @@ class ProcessingQueueService {
         case 'video_fingerprint':
           await VisualMatchService().fingerprint(
             targetId,
-            shouldCancel: () => _isCancelled(id),
+            shouldCancel: () async => await _isCancelled(id) || (shouldCancel != null && await shouldCancel()),
           );
           break;
         default:

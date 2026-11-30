@@ -69,20 +69,11 @@ class VideoFingerprintMatcher {
         ...?buckets[bucket + 1],
       ].where((pair) =>
           (pair.offsetMs - centerOffset).abs() <= offsetToleranceMs).toList();
-      candidates.sort((a, b) => a.distance.compareTo(b.distance));
-      final usedQuery = <int>{};
-      final usedReference = <int>{};
-      final selected = <_FramePair>[];
-      for (final pair in candidates) {
-        if (usedQuery.contains(pair.queryIndex) ||
-            usedReference.contains(pair.referenceIndex)) {
-          continue;
-        }
-        usedQuery.add(pair.queryIndex);
-        usedReference.add(pair.referenceIndex);
-        selected.add(pair);
-      }
-      final ordered = _longestOrderedSequence(selected);
+
+      // Keep every valid pair until sequence optimization. Greedily selecting
+      // the closest pair for a query frame can discard an earlier reference
+      // position needed by a longer, correctly ordered excerpt.
+      final ordered = _longestOrderedSequence(candidates);
       if (ordered.length > best.length) {
         best = ordered;
         if (ordered.isNotEmpty) {

@@ -47,7 +47,7 @@ class _RightsFormsState extends State<RightsForms> {
     _name.text = values['name']?.toString() ?? '';
     _contact.text = values['contact']?.toString() ?? '';
     _notes.text = values['notes']?.toString() ?? '';
-    _assetType.text = values['assetType']?.toString() ?? 'track';
+    _assetType.text = values['assetType']?.toString() ?? 'release_track';
     _assetId.text = values['assetId']?.toString() ?? '';
     _share.text = values['share']?.toString() ?? '';
     _territory.text = values['territory']?.toString() ?? 'Worldwide';
@@ -204,7 +204,7 @@ class _RightsFormsState extends State<RightsForms> {
             DropdownMenuItem(value: 'content_match', child: Text('Content match')),
             DropdownMenuItem(value: 'other', child: Text('Other')),
           ], (v) => setState(() => _claimType = v ?? 'copyright')),
-          _field(_assetType, 'Asset type (track / release / video / composition)'),
+          _field(_assetType, 'Asset type (release_track / release / video / composition)'),
           _field(_assetId, 'Catalogue asset ID'),
           _field(_claimant, 'Claimant name'),
           _field(_respondent, 'Respondent name', required: false),

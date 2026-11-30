@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-typedef CatalogueFormSave = Future<void> Function(Map<String, Object?> values);\ntypedef CatalogueArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
+typedef CatalogueFormSave = Future<void> Function(Map<String, Object?> values);
+typedef CatalogueArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
 
 class CatalogueForms extends StatefulWidget {
   const CatalogueForms({
@@ -69,12 +70,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final Map<String, Set<String>> _credits = {
     'primary': {}, 'featured': {}, 'lyricist': {}, 'composer': {},
   };
-  bool _saving = false;\n  late List<Map<String, Object?>> _availableArtists;
+  bool _saving = false;
+  late List<Map<String, Object?>> _availableArtists;
 
   @override
   void initState() {
     super.initState();
-    _availableArtists = List<Map<String, Object?>>.of(widget.artists);\n    final v = widget.initialValues;
+    _availableArtists = List<Map<String, Object?>>.of(widget.artists);
+    final v = widget.initialValues;
     _name.text = v['name']?.toString() ?? '';
     _legal.text = v['legal']?.toString() ?? '';
     _notes.text = v['notes']?.toString() ?? '';

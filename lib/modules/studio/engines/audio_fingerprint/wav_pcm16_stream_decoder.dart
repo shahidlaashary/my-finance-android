@@ -84,7 +84,7 @@ class WavPcm16StreamDecoder {
     }
 
     if (format != 1 ||
-        (channels < 1 || channels > 8) ||
+        (channels! < 1 || channels! > 8) ||
         bits != 16 ||
         sampleRate == null ||
         sampleRate <= 0 ||

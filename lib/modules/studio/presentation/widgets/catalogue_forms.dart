@@ -420,7 +420,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             children: [
               TextField(
                 controller: _creditSearchController,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) { setState(() {}); _creditPickerEntry?.markNeedsBuild(); },
                 decoration: const InputDecoration(
                   hintText: 'Search artists',
                   prefixIcon: Icon(Icons.search),
@@ -436,6 +436,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                           _activeCreateArtistRole = role;
                           _createArtistController.clear();
                         }),
+                
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('Create artist'),
               ),
@@ -468,6 +469,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                           }
                         }),
                       );
+                      _creditPickerEntry?.markNeedsBuild();
                     },
                   ),
                 ),

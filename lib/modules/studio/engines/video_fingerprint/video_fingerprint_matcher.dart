@@ -35,12 +35,17 @@ class VideoFingerprintMatcher {
     final referenceCommonLimit = max(2, reference.length ~/ 3);
     final buckets = <int, List<_FramePair>>{};
 
+    final candidateIndex = _buildCandidateIndex(
+      reference,
+      referenceFrequency,
+      referenceCommonLimit,
+    );
     for (var qi = 0; qi < query.length; qi++) {
       final q = query[qi];
       if ((queryFrequency[q.hash] ?? 0) > queryCommonLimit) continue;
-      for (var ri = 0; ri < reference.length; ri++) {
+      final candidateIndices = _candidateReferenceIndices(q.hash, candidateIndex);
+      for (final ri in candidateIndices) {
         final r = reference[ri];
-        if ((referenceFrequency[r.hash] ?? 0) > referenceCommonLimit) continue;
         final distance = _distance(q.hash, r.hash);
         if (distance > maxHammingDistance) continue;
         final offset = r.timeMs - q.timeMs;
@@ -95,6 +100,71 @@ class VideoFingerprintMatcher {
       matchedQueryTimestampsMs: best.map((pair) => query[pair.queryIndex].timeMs).toList(growable: false),
       matchedReferenceTimestampsMs: best.map((pair) => reference[pair.referenceIndex].timeMs).toList(growable: false),
     );
+  }
+
+  /// Builds an exact Hamming-radius candidate index. With d + 1 disjoint
+  /// bit bands, any two 64-bit hashes within Hamming distance d must share at
+  /// least one complete band (pigeonhole principle). Exact distance checking
+  /// remains the final authority, so this only removes impossible candidates.
+  List<Map<int, List<int>>> _buildCandidateIndex(
+    List<VideoFrameSignature> reference,
+    Map<int, int> referenceFrequency,
+    int commonLimit,
+  ) {
+    if (maxHammingDistance == 64) return const [];
+    final bandCount = maxHammingDistance + 1;
+    final baseWidth = 64 ~/ bandCount;
+    final extraBits = 64 % bandCount;
+    final indexes = List.generate(
+      bandCount,
+      (_) => <int, List<int>>{},
+      growable: false,
+    );
+    for (var referenceIndex = 0;
+        referenceIndex < reference.length;
+        referenceIndex++) {
+      final hash = reference[referenceIndex].hash;
+      if ((referenceFrequency[hash] ?? 0) > commonLimit) continue;
+      var shift = 0;
+      for (var band = 0; band < bandCount; band++) {
+        final width = baseWidth + (band < extraBits ? 1 : 0);
+        final mask = (1 << width) - 1;
+        final signature = (hash >> shift) & mask;
+        indexes[band]
+            .putIfAbsent(signature, () => <int>[])
+            .add(referenceIndex);
+        shift += width;
+      }
+    }
+    return indexes;
+  }
+
+  List<int> _candidateReferenceIndices(
+    int hash,
+    List<Map<int, List<int>>> indexes,
+  ) {
+    // A threshold of 64 accepts every possible 64-bit hash pair.
+    if (indexes.isEmpty) {
+      return List<int>.generate(
+        indexes.length == 0 ? 0 : 0,
+        (index) => index,
+        growable: false,
+      );
+    }
+    final candidates = <int>{};
+    var shift = 0;
+    final bandCount = indexes.length;
+    final baseWidth = 64 ~/ bandCount;
+    final extraBits = 64 % bandCount;
+    for (var band = 0; band < bandCount; band++) {
+      final width = baseWidth + (band < extraBits ? 1 : 0);
+      final mask = (1 << width) - 1;
+      final signature = (hash >> shift) & mask;
+      candidates.addAll(indexes[band][signature] ?? const <int>[]);
+      shift += width;
+    }
+    final ordered = candidates.toList()..sort();
+    return ordered;
   }
 
   Map<int, int> _frequencies(List<VideoFrameSignature> frames) {

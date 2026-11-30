@@ -184,6 +184,7 @@ class VideoFingerprintMatcher {
     // previous quadratic DP's first-predecessor and first-best-endpoint rules.
     final sortedReferenceIndices = pairs
         .map((pair) => pair.referenceIndex)
+        .toSet()
         .toList()
       ..sort();
     final referenceRanks = <int, int>{

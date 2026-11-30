@@ -264,8 +264,12 @@ class DatabaseSchema {
     ''');
 
     await db.execute(
-      'CREATE INDEX idx_media_type_created '
-      'ON media_files(media_type, created_at)',
+      'CREATE INDEX idx_media_type_import_created '
+      'ON media_files(media_type, import_status, created_at DESC, id ASC)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_media_import_created '
+      'ON media_files(import_status, created_at DESC, id ASC)',
     );
     await db.execute(
       'CREATE INDEX idx_jobs_status_created '

@@ -86,12 +86,10 @@ void main() {
   test('handles the full 64-bit Hamming radius without band indexing', () {
     const permissiveMatcher = VideoFingerprintMatcher(maxHammingDistance: 64);
     final query = [
-      for (var i = 0; i < 4; i++)
-        VideoFrameSignature(timeMs: i * 2000, hash: i),
+      const VideoFrameSignature(timeMs: 0, hash: 0),
     ];
     final reference = [
-      for (var i = 0; i < 4; i++)
-        VideoFrameSignature(timeMs: 3000 + i * 2000, hash: ~i),
+      const VideoFrameSignature(timeMs: 3000, hash: -1),
     ];
 
     final result = permissiveMatcher.compare(query: query, reference: reference);

@@ -22,6 +22,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
   List<Map<String, Object?>> _history = [];
   bool _loading = true;
   bool _processing = false;
+  bool _cancelScan = false;
   String? _scanSummary;
   String? _scanProgress;
   String? _error;
@@ -95,6 +96,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
     if (_processing) return;
     setState(() {
       _processing = true;
+      _cancelScan = false;
       _scanProgress = 'Preparing fingerprint…';
       _scanSummary = null;
       _candidates = [];
@@ -106,6 +108,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
       if (!mounted) return;
       setState(() => _scanProgress = 'Scanning local audio library…');
       final scan = await _service.scanMatches(file.id,
+          shouldCancel: () async => _cancelScan,
           onProgress: (completed, total) {
         if (!mounted) return;
         setState(() => _scanProgress = total == 0
@@ -127,9 +130,9 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
       if (mounted) {
         setState(() {
           _scanProgress = null;
-          _error = 'Audio Match failed: $error';
+          if (!_cancelScan) _error = 'Audio Match failed: $error';
         });
-        _toast('Audio Match failed: $error');
+        if (!_cancelScan) _toast('Audio Match failed: $error');
       }
     } finally {
       if (mounted) setState(() => _processing = false);

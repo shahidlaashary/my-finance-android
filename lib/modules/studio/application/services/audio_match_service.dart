@@ -170,6 +170,7 @@ class AudioMatchService {
     if(a.sampleRate!=AutoAudioDecoder.fingerprintSampleRate||b.sampleRate!=AutoAudioDecoder.fingerprintSampleRate) {
       throw StateError('Fingerprint audio profile is not normalized. Regenerate it with the current algorithm.');
     }
+    onProgress?.call(85, 'Matching and saving comparison…');
     final result = await _comparePreparedFingerprints(
       firstId,
       secondId,
@@ -177,7 +178,6 @@ class AudioMatchService {
       b,
       shouldCancel: shouldCancel,
     );
-    onProgress?.call(95, 'Saving comparison results…');
     onProgress?.call(100, 'Comparison complete');
     return result;
   }

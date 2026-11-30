@@ -40,8 +40,11 @@ class AutoAudioDecoder implements AudioDecoder {
       );
     }
 
-    if (_nativeContainerExtensions.contains(extension)) {
+    if (_nativeContainerExtensions.contains(extension) && Platform.isAndroid) {
       return _decodeWithAndroidCodec(managedMediaPath);
+    }
+    if (!Platform.isAndroid && const {'mp4', 'm4v', 'mov', '3gp', 'webm', 'mkv'}.contains(extension)) {
+      throw FormatException('Audio tracks inside video containers are currently supported only on Android.');
     }
 
     final bytes = await file.readAsBytes();
@@ -130,6 +133,21 @@ class AutoAudioDecoder implements AudioDecoder {
       if (bytes.length < 4 ||
           String.fromCharCodes(bytes.sublist(0, 4)) != 'OggS') {
         throw const FormatException('Invalid OGG file header.');
+      }
+    } else if (extension == 'flac') {
+      if (bytes.length < 4 || String.fromCharCodes(bytes.sublist(0, 4)) != 'fLaC') {
+        throw const FormatException('Invalid FLAC file header.');
+      }
+    } else if (extension == 'aac') {
+      final adts = bytes.length >= 2 && bytes[0] == 0xff && (bytes[1] & 0xf6) == 0xf0;
+      if (!adts) throw const FormatException('Invalid AAC ADTS file header.');
+    } else if (const {'m4a', 'mp4', 'm4v', 'mov', '3gp'}.contains(extension)) {
+      if (bytes.length < 12 || String.fromCharCodes(bytes.sublist(4, 8)) != 'ftyp') {
+        throw FormatException('Invalid $extension container header.');
+      }
+    } else if (const {'webm', 'mkv'}.contains(extension)) {
+      if (bytes.length < 4 || bytes[0] != 0x1a || bytes[1] != 0x45 || bytes[2] != 0xdf || bytes[3] != 0xa3) {
+        throw FormatException('Invalid $extension container header.');
       }
     } else {
       final hasId3 =

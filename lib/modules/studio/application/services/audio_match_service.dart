@@ -86,40 +86,48 @@ class AudioMatchService {
     Future<bool> Function()? shouldCancel,
   }) => _engine.generateForMedia(mediaId, shouldCancel: shouldCancel);
 
-  Future<AudioScanResult> scanMatches(String mediaId, {void Function(int completed, int total)? onProgress, Future<bool> Function()? shouldCancel}) async {
-    // Reuse the current algorithm fingerprint when it already exists. This
-    // keeps import-triggered scans and later manual scans from decoding the
-    // same source repeatedly; identify only when the current version is absent.
-    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
+  Future<AudioScanResult> scanMatches(
+    String mediaId, {
+    void Function(int completed, int total)? onProgress,
+    Future<bool> Function()? shouldCancel,
+  }) async {
+    if (shouldCancel != null && await shouldCancel()) {
+      throw const ProcessingCancelledException();
+    }
     final queryMedia = await mediaLibrary.getById(mediaId);
     if (queryMedia == null ||
         queryMedia.importStatus != MediaImportStatus.imported) {
       throw ArgumentError('Selected audio/video source is not imported.');
     }
-    // Generate/verify the query fingerprint once for the entire scan. Calling
-    // compare() for every candidate used to re-open, re-hash and re-read this
-    // same artifact repeatedly.
-    final queryFingerprint = await identify(mediaId, shouldCancel: shouldCancel);
+
+    final queryFingerprint = await identify(
+      mediaId,
+      shouldCancel: shouldCancel,
+    );
     final queryArtifact = await fingerprints.readVerifiedArtifact(
       queryFingerprint,
       storageManager: storage,
     );
-    final candidates=<AudioCandidate>[];
-    var skipped=0;
-    var compared=0;
+    final queryBins = _landmarkBins(queryArtifact);
     final total = ((await mediaLibrary.count(
       mediaType: MediaType.audio,
       importStatus: MediaImportStatus.imported,
     )) + (await mediaLibrary.count(
       mediaType: MediaType.video,
       importStatus: MediaImportStatus.imported,
-    )) - 1)
-        .clamp(0, 0x7fffffff).toInt();
-    var completed = 0;
+    )) - 1).clamp(0, 0x7fffffff).toInt();
+
+    // First pass builds missing persistent bin indexes. Once built, later
+    // scans can find likely candidates from SQLite without decoding every
+    // candidate artifact or comparing every library item.
+    var prepared = 0;
+    var skipped = 0;
     var offset = 0;
-    onProgress?.call(0, total);
-    // Keep only one database page in memory while scanning large catalogues.
+    onProgress?.call(0, total * 2);
     while (true) {
+      if (shouldCancel != null && await shouldCancel()) {
+        throw const ProcessingCancelledException();
+      }
       final page = await mediaLibrary.browse(
         importStatus: MediaImportStatus.imported,
         limit: scanPageSize,
@@ -127,39 +135,101 @@ class AudioMatchService {
       );
       if (page.isEmpty) break;
       for (final file in page) {
-        if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
         if (file.id == mediaId) continue;
+        if (shouldCancel != null && await shouldCancel()) {
+          throw const ProcessingCancelledException();
+        }
         try {
-          final candidateFingerprint = await identify(
-            file.id,
-            shouldCancel: shouldCancel,
-          );
-          final result = await _comparePreparedFingerprints(
-            mediaId,
-            file.id,
-            queryFingerprint,
-            candidateFingerprint,
-            queryArtifact: queryArtifact,
-            shouldCancel: shouldCancel,
-          );
-          compared++;
-          if (result.isMatch) {
-            candidates.add(AudioCandidate(media:file,match:result));
+          var fingerprint = await fingerprintFor(file.id);
+          if (fingerprint == null) {
+            fingerprint = await identify(file.id, shouldCancel: shouldCancel);
           }
+          await fingerprints.ensureLandmarkIndex(
+            fingerprint,
+            storageManager: storage,
+          );
         } catch (error) {
           if (error is ProcessingCancelledException) rethrow;
-          // Keep scanning other items, but surface skipped files in the result.
           skipped++;
         } finally {
-          completed++;
-          onProgress?.call(completed, total);
+          prepared++;
+          onProgress?.call(prepared, total * 2);
         }
       }
       if (page.length < scanPageSize) break;
       offset += page.length;
     }
-    candidates.sort((a,b)=>b.match.confidence.compareTo(a.match.confidence));
-    return AudioScanResult(matches:candidates,comparedCount:compared,skippedCount:skipped);
+
+    final candidateFingerprintIds = await fingerprints.findAudioCandidatesByBins(
+      algorithmKey: algorithmKey,
+      algorithmVersion: algorithmVersion,
+      bins: queryBins,
+    );
+    final candidates = <AudioCandidate>[];
+    var compared = 0;
+    offset = 0;
+    var completed = prepared;
+    while (true) {
+      if (shouldCancel != null && await shouldCancel()) {
+        throw const ProcessingCancelledException();
+      }
+      final page = await mediaLibrary.browse(
+        importStatus: MediaImportStatus.imported,
+        limit: scanPageSize,
+        offset: offset,
+      );
+      if (page.isEmpty) break;
+      for (final file in page) {
+        if (file.id == mediaId) continue;
+        if (shouldCancel != null && await shouldCancel()) {
+          throw const ProcessingCancelledException();
+        }
+        try {
+          final fingerprint = await fingerprintFor(file.id);
+          if (fingerprint != null &&
+              candidateFingerprintIds.contains(fingerprint.id)) {
+            final result = await _comparePreparedFingerprints(
+              mediaId,
+              file.id,
+              queryFingerprint,
+              fingerprint,
+              queryArtifact: queryArtifact,
+              shouldCancel: shouldCancel,
+            );
+            compared++;
+            if (result.isMatch) {
+              candidates.add(AudioCandidate(media: file, match: result));
+            }
+          }
+        } catch (error) {
+          if (error is ProcessingCancelledException) rethrow;
+          skipped++;
+        } finally {
+          completed++;
+          onProgress?.call(completed, total * 2);
+        }
+      }
+      if (page.length < scanPageSize) break;
+      offset += page.length;
+    }
+    candidates.sort((a, b) => b.match.confidence.compareTo(a.match.confidence));
+    return AudioScanResult(
+      matches: candidates,
+      comparedCount: compared,
+      skippedCount: skipped,
+    );
+  }
+
+  Set<int> _landmarkBins(Uint8List bytes) {
+    if (bytes.length % 8 != 0) {
+      throw const FormatException('Audio fingerprint artifact has an invalid record length.');
+    }
+    final data = ByteData.sublistView(bytes);
+    final bins = <int>{};
+    for (var offset = 0; offset < bytes.length; offset += 8) {
+      bins.add(data.getUint16(offset + 4, Endian.little));
+    }
+    return bins;
   }
 
   Future<List<AudioCandidate>> identifyMatches(String mediaId) async =>

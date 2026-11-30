@@ -80,6 +80,9 @@ class AudioFingerprintEngine {
     if (media == null) {
       throw StateError('Studio media file not found: $mediaFileId');
     }
+    if (media.importStatus != MediaImportStatus.imported) {
+      throw ArgumentError('Audio fingerprinting requires an imported media source.');
+    }
     if (media.mediaType != MediaType.audio && media.mediaType != MediaType.video) {
       throw ArgumentError('Audio fingerprinting requires an audio or video source.');
     }

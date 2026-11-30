@@ -131,9 +131,12 @@ class VideoFingerprintEngine {
     }
     return hash;
   }
-  Future<VideoFingerprintMatch> compare(String queryId,String referenceId) async{
-    final q=await generate(queryId);
-    final r=await generate(referenceId);
+  Future<VideoFingerprintMatch> compare(String queryId,String referenceId,{Future<bool> Function()? shouldCancel}) async{
+    await _throwIfCancelled(shouldCancel);
+    final q=await generate(queryId,shouldCancel:shouldCancel);
+    await _throwIfCancelled(shouldCancel);
+    final r=await generate(referenceId,shouldCancel:shouldCancel);
+    await _throwIfCancelled(shouldCancel);
     final qbytes=await _catalogue.readVerifiedArtifact(q, storageManager: _storage),rbytes=await _catalogue.readVerifiedArtifact(r, storageManager: _storage);
     final qrec=_records(qbytes),rrec=_records(rbytes);
     return const VideoFingerprintMatcher().compare(

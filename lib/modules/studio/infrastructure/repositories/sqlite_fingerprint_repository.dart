@@ -161,6 +161,44 @@ class SqliteFingerprintRepository
   }
 
   @override
+  Future<List<String>> findMediaIdsMissingLandmarkIndex({
+    required String algorithmKey,
+    required String algorithmVersion,
+    required String excludedMediaId,
+  }) async {
+    final rows = await _database.rawQuery(
+      'SELECT media_files.id '
+      'FROM media_files '
+      'LEFT JOIN fingerprints '
+      'ON fingerprints.media_file_id = media_files.id '
+      'AND fingerprints.algorithm_key = ? '
+      'AND fingerprints.algorithm_version = ? '
+      'LEFT JOIN fingerprint_indexes '
+      'ON fingerprint_indexes.fingerprint_id = fingerprints.id '
+      'AND fingerprint_indexes.algorithm_key = ? '
+      'AND fingerprint_indexes.algorithm_version = ? '
+      'WHERE media_files.import_status = ? '
+      'AND media_files.id != ? '
+      'AND (fingerprints.id IS NULL '
+      'OR fingerprints.status NOT IN (?, ?) '
+      'OR fingerprints.source_checksum_sha256 IS NOT media_files.checksum_sha256 '
+      'OR fingerprint_indexes.fingerprint_id IS NULL) '
+      'ORDER BY media_files.created_at DESC, media_files.id ASC',
+      [
+        algorithmKey,
+        algorithmVersion,
+        algorithmKey,
+        algorithmVersion,
+        'imported',
+        excludedMediaId,
+        FingerprintStatus.generated.name,
+        FingerprintStatus.indexed.name,
+      ],
+    );
+    return rows.map((row) => row['id'] as String).toList(growable: false);
+  }
+
+  @override
   Future<Set<String>> findMediaIdsByLandmarkBins({
     required String algorithmKey,
     required String algorithmVersion,

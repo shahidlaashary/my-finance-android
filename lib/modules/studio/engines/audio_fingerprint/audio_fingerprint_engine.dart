@@ -174,15 +174,19 @@ class AudioFingerprintEngine {
         Platform.isAndroid) {
       final decoded = await (_decoder as AutoAudioDecoder)
           .decodeNativeAudioChunks(media.storagePath, shouldCancel: shouldCancel);
-      await _throwIfCancelled(shouldCancel);
-      final output = await (_algorithm as SpectralLandmarkFingerprint)
-          .generateFromChunks(decoded, shouldCancel: shouldCancel);
-      computation = (
-        durationMs: decoded.durationMs,
-        sampleRate: decoded.sampleRate,
-        channels: decoded.channels,
-        output: output,
-      );
+      try {
+        await _throwIfCancelled(shouldCancel);
+        final output = await (_algorithm as SpectralLandmarkFingerprint)
+            .generateFromChunks(decoded, shouldCancel: shouldCancel);
+        computation = (
+          durationMs: decoded.durationMs,
+          sampleRate: decoded.sampleRate,
+          channels: decoded.channels,
+          output: output,
+        );
+      } finally {
+        await decoded.dispose();
+      }
     } else {
       computation =
           _decoder.runtimeType == AutoAudioDecoder &&

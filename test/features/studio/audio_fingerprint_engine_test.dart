@@ -119,6 +119,22 @@ void main() {
     );
   });
 
+  test('rejects media that has not completed import', () async {
+    await database.update(
+      'media_files',
+      {'import_status': MediaImportStatus.failed.name},
+      where: 'id = ?',
+      whereArgs: ['audio-source'],
+    );
+
+    await expectLater(
+      engine.generateForMedia('audio-source'),
+      throwsArgumentError,
+    );
+    expect(decoder.decodeCount, 0);
+    expect(algorithm.generateCount, 0);
+  });
+
   test('accepts video media as an embedded-audio fingerprint source', () async {
     final video = File('${temporaryRoot.path}/clip.mp4');
     await video.writeAsBytes([5, 6, 7]);

@@ -74,7 +74,7 @@ void main() {
         mediaType: 'audio',
         shouldCancel: () async => true,
       ),
-      throwsA(isA<StateError>()),
+      throwsA(isA<ProcessingCancelledException>()),
     );
     final rows = await database.query(
       'processing_jobs',

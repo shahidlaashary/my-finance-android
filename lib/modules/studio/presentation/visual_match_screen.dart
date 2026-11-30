@@ -15,7 +15,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
   List<VisualMatchCandidate> _scanCandidates=[];
   String? _scanSummary, _scanProgress;
   String? _first,_second;
-  bool _loading=true,_busy=false;
+  bool _loading=true,_busy=false,_cancelScan=false;
   VideoFingerprintMatch? _result;
   String? _error;
   int _loadGeneration=0;
@@ -48,9 +48,9 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
   Future<void> _fingerprint(MediaFile f)async{setState(()=>_busy=true);try{await ProcessingQueueService().runFingerprintJob(mediaId: f.id, mediaType: 'video');if(mounted)_toast('Video fingerprint generated.');}catch(e){if(mounted)_toast('Fingerprint failed: $e');}if(mounted)setState(()=>_busy=false);}
   Future<void> _scanLibrary() async {
     if (_first == null) return;
-    setState(() { _busy = true; _scanCandidates = []; _scanSummary = null; _scanProgress = 'Starting scan…'; });
+    setState(() { _busy = true; _cancelScan = false; _scanCandidates = []; _scanSummary = null; _scanProgress = 'Starting scan…'; });
     try {
-      final result = await _service.scanMatches(_first!, onProgress: (done, total) {
+      final result = await _service.scanMatches(_first!, shouldCancel: () async => _cancelScan, onProgress: (done, total) {
         if (mounted) setState(() => _scanProgress = total == 0 ? 'No other videos to compare.' : 'Comparing $done of $total videos…');
       });
       final history = await _service.history();
@@ -61,7 +61,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
         _scanProgress = null;
       });
     } catch (e) {
-      if (mounted) { _scanProgress = null; _toast('Library scan failed: $e'); }
+      if (mounted) { _scanProgress = null; if (!_cancelScan) _toast('Library scan failed: $e'); }
     } finally { if (mounted) setState(() => _busy = false); }
   }
   Future<void> _compare()async{if(_first==null||_second==null||_first==_second){_toast('Choose two different videos.');return;}setState(()=>_busy=true);try{final m=await _service.compare(_first!,_second!);final history=await _service.history();if(mounted)setState(()=>_result=m);if(mounted)setState(()=>_history=history.where((h)=>h['algorithm_key']==VisualMatchService.algorithmKey).toList());}catch(e){if(mounted)_toast('Compare failed: $e');}if(mounted)setState(()=>_busy=false);}

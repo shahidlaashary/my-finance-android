@@ -81,7 +81,7 @@ class AudioFingerprintMatcher {
       }
     }
 
-    if (votes.isEmpty) return _empty(queryRecords.length, referenceRecords.length);
+    if (votes.isEmpty) return _empty(allQueryRecords.length, allReferenceRecords.length);
     final ranked = votes.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final bestOffset = ranked.first.key;

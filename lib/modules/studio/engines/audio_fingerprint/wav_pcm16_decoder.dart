@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'audio_fingerprint_contracts.dart';
+import 'pcm_normalizer.dart';
 
 /// Decodes little-endian RIFF/WAVE PCM16 files into normalized float samples.
 ///
@@ -80,10 +81,15 @@ class WavPcm16Decoder implements AudioDecoder {
       samples[i] = data.getInt16(dataOffset + i * 2, Endian.little) / 32768.0;
     }
 
-    return DecodedAudio(
-      samples: samples,
-      sampleRate: sampleRate,
+    final normalized = const PcmNormalizer().normalizeInterleaved(
+      samples,
+      sourceSampleRate: sampleRate,
       channels: channels,
+    );
+    return DecodedAudio(
+      samples: normalized,
+      sampleRate: PcmNormalizer().targetSampleRate,
+      channels: 1,
     );
   }
 }

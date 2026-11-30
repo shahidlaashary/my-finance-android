@@ -168,6 +168,21 @@ class AudioFingerprintEngine {
           shouldCancel: shouldCancel,
         );
       }
+    } else if (_decoder.runtimeType == AutoAudioDecoder &&
+        _algorithm is SpectralLandmarkFingerprint &&
+        requiresPlatformCodec &&
+        Platform.isAndroid) {
+      final decoded = await (_decoder as AutoAudioDecoder)
+          .decodeNativeAudioChunks(media.storagePath, shouldCancel: shouldCancel);
+      await _throwIfCancelled(shouldCancel);
+      final output = await (_algorithm as SpectralLandmarkFingerprint)
+          .generateFromChunks(decoded, shouldCancel: shouldCancel);
+      computation = (
+        durationMs: decoded.durationMs,
+        sampleRate: decoded.sampleRate,
+        channels: decoded.channels,
+        output: output,
+      );
     } else {
       computation =
           _decoder.runtimeType == AutoAudioDecoder &&

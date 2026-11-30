@@ -183,6 +183,17 @@ class FingerprintCatalogueService {
     );
   }
 
+  Future<List<String>> findAudioMediaIdsMissingLandmarkIndex({
+    required String algorithmKey,
+    required String algorithmVersion,
+    required String excludedMediaId,
+  }) async =>
+      (await _readyRepository).findMediaIdsMissingLandmarkIndex(
+        algorithmKey: algorithmKey,
+        algorithmVersion: algorithmVersion,
+        excludedMediaId: excludedMediaId,
+      );
+
   Future<Set<String>> findAudioMediaIdsByBins({
     required String algorithmKey,
     required String algorithmVersion,

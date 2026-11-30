@@ -1750,7 +1750,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           CatalogueNavItem(label: 'Labels', icon: Icons.label_outline),
           CatalogueNavItem(label: 'Partners', icon: Icons.business_outlined),
           CatalogueNavItem(label: 'Releases', icon: Icons.album_outlined),
-          CatalogueNavItem(label: 'Compositions', icon: Icons.library_music_outlined),
+          CatalogueNavItem(label: 'Comps', icon: Icons.library_music_outlined),
           CatalogueNavItem(label: 'Royalties', icon: Icons.payments_outlined),
         ],
         selectedIndex: _catalogueTabIndexes.indexOf(_tabs.index),

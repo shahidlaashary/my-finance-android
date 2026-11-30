@@ -146,7 +146,7 @@ class _CataloguePlusSheetState extends State<_CataloguePlusSheet> {
     return Padding(
       padding: const EdgeInsets.only(right: 2),
       child: SizedBox(
-        width: 52,
+        width: 55,
         child: InkWell(
           onTap: () {
             setState(() => _selectedIndex = index);

@@ -88,6 +88,24 @@ void main() {
     expect(result.isMatch, isFalse);
   });
 
+  test('ignores weak side-lobes that would otherwise create a false match', () {
+    final query = _artifactWithStrengths([
+      for (var frame = 0; frame < 12; frame++) (frame, 100 + frame, 10000),
+      for (final frame in [0, 3, 6, 9])
+        for (final bin in [40, 60, 80]) (frame, bin, 1000),
+    ]);
+    final reference = _artifactWithStrengths([
+      for (var frame = 0; frame < 12; frame++) (frame + 5, 200 + frame, 10000),
+      for (final frame in [0, 3, 6, 9])
+        for (final bin in [40, 60, 80]) (frame + 5, bin, 1000),
+    ]);
+
+    final result = matcher.compare(query: query, reference: reference);
+
+    expect(result.matchedLandmarks, 0);
+    expect(result.isMatch, isFalse);
+  });
+
   test('does not report a match for unrelated frequency landmarks', () {
     final a = _artifact([
       for (var i = 0; i < 20; i++) (i, 10 + (i % 4)),
@@ -199,4 +217,16 @@ Uint8List _shift(Uint8List source, int frames) {
     );
   }
   return shifted;
+}
+
+
+Uint8List _artifactWithStrengths(List<(int, int, int)> landmarks) {
+  final bytes = Uint8List(landmarks.length * 8);
+  final data = ByteData.sublistView(bytes);
+  for (var i = 0; i < landmarks.length; i++) {
+    data.setUint32(i * 8, landmarks[i].$1, Endian.little);
+    data.setUint16(i * 8 + 4, landmarks[i].$2, Endian.little);
+    data.setUint16(i * 8 + 6, landmarks[i].$3, Endian.little);
+  }
+  return bytes;
 }

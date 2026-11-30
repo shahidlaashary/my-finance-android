@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -147,6 +148,49 @@ class FingerprintCatalogueService {
       // Never delete paths outside the managed Studio storage root.
     }
   }
+
+  /// Creates a persistent inverted index from the frequency bins in an
+  /// audio landmark artifact. The index is rebuilt only when absent.
+  Future<bool> hasLandmarkIndex(String fingerprintId) async =>
+      (await _readyRepository).hasLandmarkIndex(fingerprintId);
+
+  Future<void> ensureLandmarkIndex(
+    Fingerprint fingerprint, {
+    StorageManager? storageManager,
+  }) async {
+    final repository = await _readyRepository;
+    if (await repository.hasLandmarkIndex(fingerprint.id)) return;
+    if (fingerprint.mediaType != MediaType.audio) return;
+    final bytes = await readVerifiedArtifact(
+      fingerprint,
+      storageManager: storageManager,
+    );
+    if (bytes.length % 8 != 0) {
+      throw const FormatException('Audio fingerprint artifact has an invalid record length.');
+    }
+    final data = ByteData.sublistView(bytes);
+    final bins = <int>{};
+    for (var offset = 0; offset < bytes.length; offset += 8) {
+      bins.add(data.getUint16(offset + 4, Endian.little));
+    }
+    await repository.replaceLandmarkBins(
+      fingerprint.id,
+      fingerprint.algorithmKey,
+      fingerprint.algorithmVersion,
+      bins,
+    );
+  }
+
+  Future<Set<String>> findAudioCandidatesByBins({
+    required String algorithmKey,
+    required String algorithmVersion,
+    required Set<int> bins,
+  }) async =>
+      (await _readyRepository).findFingerprintIdsByLandmarkBins(
+        algorithmKey: algorithmKey,
+        algorithmVersion: algorithmVersion,
+        bins: bins,
+      );
 
   Future<void> replaceSegments(
     String fingerprintId,

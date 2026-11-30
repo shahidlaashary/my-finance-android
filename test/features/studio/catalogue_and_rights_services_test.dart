@@ -52,6 +52,25 @@ void main() {
       id: id, title: 'Composition Updated', publisherName: 'Publisher Two');
     expect((await compositions.compositions()).single['title'], 'Composition Updated');
     expect((await compositions.creditsForComposition(id)), hasLength(2));
+
+    await catalogue.createArtist('Composer Two');
+    await catalogue.createArtist('Lyricist Two');
+    final updatedArtists = await catalogue.artists();
+    final composerTwoId = updatedArtists.firstWhere(
+      (artist) => artist['display_name'] == 'Composer Two')['id']! as String;
+    final lyricistTwoId = updatedArtists.firstWhere(
+      (artist) => artist['display_name'] == 'Lyricist Two')['id']! as String;
+    await compositions.replaceCompositionCredits(id, {
+      'composer': [composerTwoId],
+      'lyricist': [lyricistTwoId],
+    });
+    final replacedCredits = await compositions.creditsForComposition(id);
+    expect(replacedCredits, hasLength(2));
+    expect(replacedCredits.map((row) => row['artist_id']).toSet(),
+        {composerTwoId, lyricistTwoId});
+    final updatedComposition = (await compositions.compositions()).single;
+    expect(updatedComposition['composers'], 'Composer Two');
+    expect(updatedComposition['lyricists'], 'Lyricist Two');
   });
 
   test('updates Catalogue artists, labels and partners', () async {

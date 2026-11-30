@@ -178,11 +178,22 @@ class SqliteFingerprintRepository
         'FROM fingerprint_indexes '
         'INNER JOIN fingerprints '
         'ON fingerprints.id = fingerprint_indexes.fingerprint_id '
-        'WHERE fingerprint_indexes.algorithm_key = ? '
+        'INNER JOIN media_files '
+        'ON media_files.id = fingerprints.media_file_id '
+        'AND media_files.import_status = ? '
+        'WHERE fingerprints.status IN (?, ?) '
+        'AND fingerprint_indexes.algorithm_key = ? '
         'AND fingerprint_indexes.algorithm_version = ? '
         'AND fingerprint_indexes.frequency_bin IN ($placeholders) '
         'GROUP BY fingerprint_indexes.fingerprint_id, fingerprints.media_file_id',
-        [algorithmKey, algorithmVersion, ...chunk],
+        [
+          'imported',
+          FingerprintStatus.generated.name,
+          FingerprintStatus.indexed.name,
+          algorithmKey,
+          algorithmVersion,
+          ...chunk,
+        ],
       );
       for (final row in rows) {
         final id = row['media_file_id'] as String;

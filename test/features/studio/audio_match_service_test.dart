@@ -70,6 +70,45 @@ void main() {
     expect(files.single.mediaType, MediaType.video);
   });
 
+  test('excludes failed media from Content ID scan choices and totals', () async {
+    final now = DateTime.utc(2026, 11, 28);
+    await service.mediaLibrary.register(MediaFile(
+      id: 'audio-ready',
+      mediaType: MediaType.audio,
+      originalName: 'ready.mp3',
+      storagePath: '/studio/audio/ready.mp3',
+      mimeType: 'audio/mpeg',
+      fileExtension: 'mp3',
+      fileSizeBytes: 100,
+      importStatus: MediaImportStatus.imported,
+      createdAt: now,
+      updatedAt: now,
+    ));
+    await service.mediaLibrary.register(MediaFile(
+      id: 'audio-failed',
+      mediaType: MediaType.audio,
+      originalName: 'failed.mp3',
+      storagePath: '/studio/audio/failed.mp3',
+      mimeType: 'audio/mpeg',
+      fileExtension: 'mp3',
+      fileSizeBytes: 100,
+      importStatus: MediaImportStatus.failed,
+      createdAt: now,
+      updatedAt: now,
+    ));
+
+    final files = await service.audioFiles();
+
+    expect(files.map((item) => item.id), ['audio-ready']);
+    expect(
+      await service.mediaLibrary.count(
+        mediaType: MediaType.audio,
+        importStatus: MediaImportStatus.imported,
+      ),
+      1,
+    );
+  });
+
   test('loads more than 100 audio files across pages without truncation', () async {
     final now = DateTime.utc(2026, 11, 28);
     for (var i = 0; i < 101; i++) {

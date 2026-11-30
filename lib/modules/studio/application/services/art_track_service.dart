@@ -155,8 +155,12 @@ class ArtTrackService {
     String sql,
     List<Object?> args,
   ) async {
-    final rows = await db.rawQuery(sql, args);
-    return rows.map((row) => row['display_name'].toString()).toList();
+    final List<Map<String, Object?>> rows =
+        await db.rawQuery(sql, args) as List<Map<String, Object?>>;
+    return rows
+        .map<String>((row) => row['display_name']?.toString() ?? '')
+        .where((name) => name.isNotEmpty)
+        .toList(growable: false);
   }
 
   String? _firstPath(List<String?> paths) {

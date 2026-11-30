@@ -76,24 +76,49 @@ class VisualMatchService {
 
   Future<VisualMatchScanResult> scanMatches(String queryId, {void Function(int completed, int total)? onProgress, Future<bool> Function()? shouldCancel}) async {
     if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
-    final library = await videos();
-    if (!library.any((file) => file.id == queryId)) throw ArgumentError('Selected video is not in the Studio library.');
-    final references = library.where((file) => file.id != queryId).toList();
+    final query = await mediaLibrary.getById(queryId);
+    if (query == null || query.mediaType != MediaType.video) {
+      throw ArgumentError('Selected video is not in the Studio library.');
+    }
+    final total = ((await mediaLibrary.count(mediaType: MediaType.video)) - 1)
+        .clamp(0, 0x7fffffff)
+        .toInt();
     final matches = <VisualMatchCandidate>[];
     var compared = 0, skipped = 0;
-    onProgress?.call(0, references.length);
-    for (final reference in references) {
-      if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
-      try {
-        final result = await compare(queryId, reference.id, shouldCancel: shouldCancel);
-        compared++;
-        if (result.isMatch) matches.add(VisualMatchCandidate(media: reference, match: result));
-      } catch (error) {
-        if (error is ProcessingCancelledException) rethrow;
-        skipped++;
-      } finally {
-        onProgress?.call(compared + skipped, references.length);
+    var offset = 0;
+    onProgress?.call(0, total);
+    // Process one database page at a time instead of retaining the entire
+    // video library and a second references list during a long scan.
+    while (true) {
+      if (shouldCancel != null && await shouldCancel()) {
+        throw const ProcessingCancelledException();
       }
+      final page = await mediaLibrary.browse(
+        mediaType: MediaType.video,
+        limit: scanPageSize,
+        offset: offset,
+      );
+      if (page.isEmpty) break;
+      for (final reference in page) {
+        if (reference.id == queryId) continue;
+        if (shouldCancel != null && await shouldCancel()) {
+          throw const ProcessingCancelledException();
+        }
+        try {
+          final result = await compare(queryId, reference.id, shouldCancel: shouldCancel);
+          compared++;
+          if (result.isMatch) {
+            matches.add(VisualMatchCandidate(media: reference, match: result));
+          }
+        } catch (error) {
+          if (error is ProcessingCancelledException) rethrow;
+          skipped++;
+        } finally {
+          onProgress?.call(compared + skipped, total);
+        }
+      }
+      if (page.length < scanPageSize) break;
+      offset += page.length;
     }
     matches.sort((a, b) => b.match.confidence.compareTo(a.match.confidence));
     return VisualMatchScanResult(matches: matches, comparedCount: compared, skippedCount: skipped);

@@ -148,16 +148,26 @@ class AudioFingerprintEngine {
         extension == 'wav') {
       // PCM16 WAV is decoded and fingerprinted incrementally. The rolling
       // algorithm retains only its FFT overlap plus one bounded decoder chunk.
-      final decoded = await const WavPcm16StreamDecoder().open(media.storagePath);
-      await _throwIfCancelled(shouldCancel);
-      final output = await (_algorithm as SpectralLandmarkFingerprint)
-          .generateFromChunks(decoded, shouldCancel: shouldCancel);
-      computation = (
-        durationMs: decoded.durationMs,
-        sampleRate: decoded.sampleRate,
-        channels: decoded.channels,
-        output: output,
-      );
+      try {
+        final decoded = await const WavPcm16StreamDecoder().open(media.storagePath);
+        await _throwIfCancelled(shouldCancel);
+        final output = await (_algorithm as SpectralLandmarkFingerprint)
+            .generateFromChunks(decoded, shouldCancel: shouldCancel);
+        computation = (
+          durationMs: decoded.durationMs,
+          sampleRate: decoded.sampleRate,
+          channels: decoded.channels,
+          output: output,
+        );
+      } on FormatException {
+        // WAV supports many PCM encodings beyond the bounded streaming
+        // decoder's PCM16 mono/stereo profile. Fall back to the configured
+        // decoder rather than rejecting otherwise supported WAV variants.
+        computation = await _decodeAndFingerprintLocally(
+          media.storagePath,
+          shouldCancel: shouldCancel,
+        );
+      }
     } else {
       computation =
           _decoder.runtimeType == AutoAudioDecoder &&

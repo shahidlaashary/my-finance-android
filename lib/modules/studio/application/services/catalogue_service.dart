@@ -13,12 +13,6 @@ class CatalogueService {
   String _id(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
 
-  Future<List<Map<String,Object?>>> releaseTrackCatalogue() async =>
-      (await _db).rawQuery('''
-        SELECT rt.*, r.title AS release_title, r.artwork_path AS release_artwork_path
-        FROM release_tracks rt JOIN releases r ON r.id = rt.release_id
-        ORDER BY r.release_number DESC, rt.disc_number, rt.track_number
-      ''');
   Future<List<Map<String,Object?>>> artists() async =>
       (await _db).query('artists', orderBy: 'display_name COLLATE NOCASE');
   Future<int> _nextCatalogNumber(Transaction txn, String entityType) async {

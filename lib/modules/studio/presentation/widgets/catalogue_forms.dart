@@ -48,6 +48,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _date = TextEditingController();
   final _upc = TextEditingController();
   final _isrc = TextEditingController();
+  final _iswc = TextEditingController();
+  final _publisher = TextEditingController();
   final _assetType = TextEditingController(text: 'track');
   final _assetId = TextEditingController();
   final _payee = TextEditingController();
@@ -98,6 +100,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _date.text = v['date'] == null ? '' : (_parseDateValue(v['date'].toString()) == null ? '' : _displayDate(_parseDateValue(v['date'].toString())!));
     _upc.text = v['upc']?.toString() ?? '';
     _isrc.text = v['isrc']?.toString() ?? '';
+    _iswc.text = v['iswc']?.toString() ?? '';
+    _publisher.text = v['publisher']?.toString() ?? '';
     _assetType.text = v['assetType']?.toString() ?? 'track';
     _assetId.text = v['assetId']?.toString() ?? '';
     _payee.text = v['payee']?.toString() ?? '';
@@ -161,7 +165,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   void dispose() {
     for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
-      _currency,_paidAt,_reference,_creditSearchController,_createArtistController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) { c.dispose(); }
+      _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) { c.dispose(); }
     _closeCreditPicker();
     super.dispose();
   }
@@ -510,6 +514,13 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     for (final role in _credits.keys) _creditField(role),
   ];
 
+  List<Widget> _compositionCreditFields() => [
+    const Padding(padding: EdgeInsets.only(top: 4, bottom: 8), child: Text('Composition credits',
+      style: TextStyle(fontWeight: FontWeight.w600))),
+    _creditField('composer'),
+    _creditField('lyricist'),
+  ];
+
   List<Widget> _releaseTrackFields() => [
     const Padding(padding: EdgeInsets.only(top: 4, bottom: 8), child: Text('Tracks',
       style: TextStyle(fontWeight: FontWeight.w600))),
@@ -643,6 +654,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_notes, 'Notes', lines: 3),
           ..._creditFields(),
         ];
+      case 'Composition':
+        return [
+          _field(_name, 'Composition title', required: true),
+          _field(_iswc, 'ISWC (optional)'),
+          _field(_publisher, 'Publisher / Publishing company'),
+          ..._compositionCreditFields(),
+          _field(_notes, 'Notes', lines: 3),
+        ];
       case 'Royalty':
         return [
           _field(_assetType, 'Asset type (track / release / composition)', required: true),
@@ -684,6 +703,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'credits': _credits.map((k,v) => MapEntry(k, v.toList())),
     'releaseId': _releaseId, 'mediaFileId': _mediaFileId,
     'isrc': _isrc.text.trim(),
+
+    'iswc': _iswc.text.trim(), 'publisher': _publisher.text.trim(),
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
     'payee': _payee.text.trim(), 'periodStart': _storedDate(_periodStart.text),
     'periodEnd': _storedDate(_periodEnd.text), 'gross': _gross.text.trim(),
@@ -705,7 +726,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       await widget.onSave(_values());
       if (!mounted) return;
       _formKey.currentState!.reset();
-      for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,
+      for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,_iswc,_publisher,
         _assetId,_payee,_periodStart,_periodEnd,_gross,_paidAt,_reference]) { c.clear(); }
       _deductions.text = '0';
       _releaseId = null; _artworkPath = null;
@@ -773,6 +794,14 @@ class ReleaseForm extends CatalogueForms {
     List<Map<String,Object?>> audioFiles = const [], required CatalogueFormSave onSave})
       : super(key:key,kind:'Release',artists:artists,labels:labels,companies:companies,
           distributors:distributors,releases:releases,audioFiles:audioFiles,onSave:onSave);
+}
+class CompositionForm extends CatalogueForms {
+  const CompositionForm({Key? key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required CatalogueFormSave onSave})
+      : super(key:key,kind:'Composition',artists:artists,labels:labels,companies:companies,
+          distributors:distributors,releases:releases,onSave:onSave);
 }
 class RoyaltyForm extends CatalogueForms {
   const RoyaltyForm({Key? key, required List<Map<String,Object?>> artists,

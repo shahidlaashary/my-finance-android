@@ -12,6 +12,7 @@ import 'widgets/catalogue_forms.dart';
 import 'widgets/royalty_report.dart';
 
 import '../application/services/catalogue_service.dart';
+import '../application/services/composition_service.dart';
 import '../application/services/art_track_service.dart';
 import '../application/services/media_library_service.dart';
 import '../domain/entities/media_file.dart';
@@ -28,6 +29,7 @@ class CatalogueScreen extends StatefulWidget {
 class _CatalogueScreenState extends State<CatalogueScreen>
     with SingleTickerProviderStateMixin {
   final _service = CatalogueService();
+  final _compositionService = CompositionService();
   final _mediaLibrary = MediaLibraryService();
   final _artTracks = ArtTrackService();
   late final TabController _tabs;
@@ -45,6 +47,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   String? _error;
   List<Map<String, Object?>> _releases = [];
   List<Map<String, Object?>> _releaseTracks = [];
+  List<Map<String, Object?>> _compositions = [];
   List<Map<String, Object?>> _audioFiles = [];
   final Set<String> _artTrackBusy = {};
   List<Map<String, Object?>> _artists = [];
@@ -66,7 +69,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   }
 
   static const _catalogueTabNames = [
-    'Overview', 'Artists', 'Labels', 'Partners', 'Releases', 'Royalties',
+    'Overview', 'Artists', 'Labels', 'Partners', 'Releases', 'Compositions', 'Royalties',
   ];
 
   String get _activeTabName => _catalogueTabNames[_tabs.index];
@@ -94,6 +97,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       final values = await Future.wait([
         _service.releaseCatalogue(),
         _service.releaseTrackCatalogue(),
+        _compositionService.compositions(),
         _service.artists(),
         _service.labels(),
         _service.companies(),
@@ -106,13 +110,14 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       setState(() {
         _releases = values[0];
         _releaseTracks = values[1];
+        _compositions = values[2];
         _audioFiles = audioFiles.map((file) => file.toMap()).toList();
-        _artists = values[2];
-        _labels = values[3];
-        _companies = values[4];
-        _distributors = values[5];
-        _royalties = values[6];
-        _recentActivity = values[7];
+        _artists = values[3];
+        _labels = values[4];
+        _companies = values[5];
+        _distributors = values[6];
+        _royalties = values[7];
+        _recentActivity = values[8];
         _loading = false;
       });
     } catch (error) {
@@ -194,6 +199,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       'distributorId': existing?['distributor_id'], 'artworkPath': existing?['artwork_path'],
       'releaseId': existing?['release_id'], 'mediaFileId': existing?['media_file_id'],
       'isrc': existing?['isrc'],
+      'iswc': existing?['iswc'], 'publisher': existing?['publisher_name'],
       'credits': <String, List<String>>{},
       'assetType': existing?['asset_type'], 'assetId': existing?['asset_id'],
       'payee': existing?['payee_name'], 'periodStart': existing?['period_start'],
@@ -202,10 +208,14 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       'currency': existing?['currency_code'], 'status': existing?['status'] ?? 'pending',
       'paidAt': existing?['paid_at'], 'reference': existing?['reference'],
     };
-    if (editing && kind == 'Release') {
-      final trackRows = await _service.releaseTracks(existing['id'].toString());
-      initialValues['tracks'] = trackRows;
-      final creditRows = await _service.creditsForRelease(existing['id'].toString());
+    if (editing && (kind == 'Release' || kind == 'Composition')) {
+      if (kind == 'Release') {
+        final trackRows = await _service.releaseTracks(existing['id'].toString());
+        initialValues['tracks'] = trackRows;
+      }
+      final creditRows = kind == 'Release'
+          ? await _service.creditsForRelease(existing['id'].toString())
+          : await _compositionService.creditsForComposition(existing['id'].toString());
       final grouped = <String, List<String>>{};
       for (final row in creditRows) {
         grouped.putIfAbsent(row['credit_role'].toString(), () => <String>[])
@@ -490,6 +500,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         'Labels' => [row['name']],
         'Partners' => [row['name'], row['website'], row['contact']],
         'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
+        'Compositions' => [row['title'], row['iswc'], row['publisher_name'], row['composers'], row['lyricists']],
         'Royalties' => [row['payee_name'], row['asset_type'], row['asset_id'], row['currency_code'], row['status'], row['reference']],
         _ => [row['title'], row['isrc'], row['release_titles']],
       };
@@ -692,7 +703,11 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     );
     if (confirmed != true || !mounted) return;
     try {
-      await _service.deleteCatalogueRecord(kind, row['id'].toString());
+      if (kind == 'Composition') {
+        await _compositionService.deleteComposition(row['id'].toString());
+      } else {
+        await _service.deleteCatalogueRecord(kind, row['id'].toString());
+      }
       await _loadRecords();
       if (mounted) _showMessage('$kind deleted successfully.');
     } catch (error) {
@@ -956,8 +971,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     ),
   );
 
-  // TabBarView order: Artists, Labels, Partners, Releases, Royalties, Tracks.
-  // Keep the bottom navigation in A-Z order and map it directly to those pages.
+  // TabBarView order: Artists, Labels, Partners, Releases, Compositions, Royalties.
   static const _catalogueTabIndexes = [0, 1, 2, 3, 4, 5, 6];
 
   Future<void> _saveEntry(
@@ -1029,6 +1043,25 @@ class _CatalogueScreenState extends State<CatalogueScreen>
         await _service.replaceReleaseTracks(releaseId,
           data['tracks'] as List<Map<String, Object?>>? ?? const <Map<String, Object?>>[]);
       }
+    } else if (kind == 'Composition') {
+      final iswc = (data['iswc'] as String? ?? '').trim();
+      final publisher = (data['publisher'] as String? ?? '').trim();
+      final credits = data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{};
+      if (editing) {
+        await _compositionService.updateComposition(
+          id: existing['id'].toString(), title: name,
+          iswc: iswc.isEmpty ? null : iswc,
+          publisherName: publisher.isEmpty ? null : publisher,
+          notes: notes,
+        );
+        await _compositionService.replaceCompositionCredits(existing['id'].toString(), credits);
+      } else {
+        await _compositionService.createComposition(
+          title: name, iswc: iswc.isEmpty ? null : iswc,
+          publisherName: publisher.isEmpty ? null : publisher,
+          notes: notes, credits: credits,
+        );
+      }
     } else if (kind == 'Royalty') {
       final start = data['periodStart'] as String;
       final end = data['periodEnd'] as String;
@@ -1068,7 +1101,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     final actions = <String, IconData>{
       'Artist': Icons.person_outline, 'Label': Icons.label_outline,
       'Partner': Icons.business_outlined, 'Release': Icons.album_outlined,
-      'Royalty': Icons.payments_outlined, 'Track': Icons.music_note_outlined,
+      'Composition': Icons.library_music_outlined, 'Royalty': Icons.payments_outlined,
     };
     await showCataloguePlusSheet(
       context: context,
@@ -1093,6 +1126,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
             'Release' => ReleaseForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases,
               audioFiles: _audioFiles, onSave: save),
+            'Composition' => CompositionForm(artists: _artists, labels: _labels,
+              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             'Royalty' => RoyaltyForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             _ => throw StateError('Unsupported catalogue form.'),
@@ -1118,6 +1153,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     addRows(_labels, 'Label', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString()]);
     addRows([..._companies, ..._distributors], 'Partner', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact']?.toString()]);
     addRows(_releases, 'Release', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(), r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString()]);
+    addRows(_compositions, 'Composition', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(), r['composers']?.toString(), r['lyricists']?.toString()]);
     return results;
   }
 
@@ -1262,7 +1298,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
               controller: _searchController,
               autofocus: true,
               decoration: InputDecoration(
-                hintText: 'Search artists, labels, partners, releases, tracks, UPC or ISRC',
+                hintText: 'Search artists, labels, partners, releases, compositions, UPC or ISRC',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchQuery.isEmpty ? null : IconButton(
                   tooltip: 'Clear search',
@@ -1277,7 +1313,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: ['All', 'Artists', 'Labels', 'Partners', 'Releases'].map((filter) =>
+                children: ['All', 'Artists', 'Labels', 'Partners', 'Releases', 'Compositions'].map((filter) =>
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
@@ -1293,7 +1329,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
             if (_searchQuery.trim().isNotEmpty) ...[
               const SizedBox(height: 16),
               sectionHeading('Search results', subtitle: 'Matching catalogue records'),
-              for (final kind in ['Artist', 'Label', 'Partner', 'Release', 'Track'])
+              for (final kind in ['Artist', 'Label', 'Partner', 'Release', 'Composition'])
                 if (_filteredOverviewSearchResults().where((r) => r['kind'] == kind).isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.only(top: 8, bottom: 4),
@@ -1315,7 +1351,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                           'Label' => Icons.label_outline,
                           'Partner' => Icons.business_outlined,
                           'Release' => Icons.album_outlined,
-                          _ => Icons.music_note_outlined,
+                          'Composition' => Icons.library_music_outlined,
+                          _ => Icons.library_music_outlined,
                         }),
                         title: Text(result['name'] as String),
                         subtitle: Text(resultKind),
@@ -1385,7 +1422,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Manage artists, releases, tracks, partners and royalty records.',
+                    'Manage artists, releases, compositions, partners and royalty records.',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -1400,6 +1437,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                       _catalogueMetricPill(Icons.person_outline, 'ARTISTS', _artists.length),
                       _catalogueMetricPill(Icons.album_outlined, 'RELEASES', _releases.length),
                       _catalogueMetricPill(Icons.music_note_outlined, 'TRACKS', _releaseTracks.length),
+                      _catalogueMetricPill(Icons.library_music_outlined, 'COMPOSITIONS', _compositions.length),
                     ],
                   ),
                 ],
@@ -1420,6 +1458,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                 metricCard('Partners', _companies.length + _distributors.length, Icons.business_outlined, 3),
                 metricCard('Releases', _releases.length, Icons.album_outlined, 4),
                 metricCard('Tracks', _releaseTracks.length, Icons.music_note_outlined, 6),
+                metricCard('Compositions', _compositions.length, Icons.library_music_outlined, 7),
                 metricCard('Royalty records', _royalties.length, Icons.payments_outlined, 5),
               ],
             ),
@@ -1480,7 +1519,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                                   'Artist' => Icons.person_outline,
                                   'Label' => Icons.label_outline,
                                   'Release' => Icons.album_outlined,
-                                  'Track' => Icons.music_note_outlined,
+                                  'Composition' => Icons.library_music_outlined,
                                   _ => Icons.business_outlined,
                                 }, color: scheme.onSecondaryContainer, size: 19),
                               ),
@@ -1616,7 +1655,14 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                       FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete'))],
                   ));
                   if (confirmed == true) {
-                    await _service.bulkDeleteCatalogueRecords({for (final e in entries) e.key: e.value.toList()});
+                    final compositionEntries = entries.where((e) => e.key == 'Composition').toList();
+                    final otherEntries = entries.where((e) => e.key != 'Composition').toList();
+                    if (otherEntries.isNotEmpty) {
+                      await _service.bulkDeleteCatalogueRecords({for (final e in otherEntries) e.key: e.value.toList()});
+                    }
+                    if (compositionEntries.isNotEmpty) {
+                      await _compositionService.deleteCompositions(compositionEntries.first.value.toList());
+                    }
                     setState(() { _selectedRecords.clear(); _selectionMode = false; });
                     await _loadRecords();
                     _showMessage('Selected catalogue records deleted.');
@@ -1625,7 +1671,11 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                   if (entries.length != 1) { _showMessage('Bulk edit notes works on one record category at a time.'); return; }
                   final notes = await _ask('Bulk edit notes', 'Set notes for all selected records', optional: true);
                   if (notes != null) {
-                    await _service.bulkUpdateNotes(entries.first.key, entries.first.value.toList(), notes);
+                    if (entries.first.key == 'Composition') {
+                      await _compositionService.bulkUpdateNotes(entries.first.value.toList(), notes);
+                    } else {
+                      await _service.bulkUpdateNotes(entries.first.key, entries.first.value.toList(), notes);
+                    }
                     setState(() { _selectedRecords.clear(); _selectionMode = false; });
                     await _loadRecords();
                     _showMessage('Selected records updated.');
@@ -1674,6 +1724,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           CatalogueNavItem(label: 'Labels', icon: Icons.label_outline),
           CatalogueNavItem(label: 'Partners', icon: Icons.business_outlined),
           CatalogueNavItem(label: 'Releases', icon: Icons.album_outlined),
+          CatalogueNavItem(label: 'Compositions', icon: Icons.library_music_outlined),
           CatalogueNavItem(label: 'Royalties', icon: Icons.payments_outlined),
         ],
         selectedIndex: _catalogueTabIndexes.indexOf(_tabs.index),
@@ -1734,6 +1785,14 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                       ],
                     ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined,
                       tabName: 'Releases', addLabel: 'Add Release', onAdd: () => _openEmptyEntry('Release')),
+                    _catalogueList(_visibleRows(_compositions, 'Compositions'), (composition) => _recordCard(
+                      row: composition, kind: 'Composition',
+                      leading: const CircleAvatar(child: Icon(Icons.library_music_outlined)),
+                      title: composition['title'].toString(),
+                      subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
+                      onTap: () => _openForm('Composition', existing: composition),
+                    ), 'No compositions yet', 'Register compositions, composers, lyricists, ISWC and publishing details.', Icons.library_music_outlined,
+                      tabName: 'Compositions', addLabel: 'Add Composition', onAdd: () => _openEmptyEntry('Composition')),
                     _catalogueList(_visibleRows(_royalties, 'Royalties'), (royalty) => _recordCard(
                       row: royalty, kind: 'Royalty',
                       leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),

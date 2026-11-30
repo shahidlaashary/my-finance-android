@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/catalogue_service.dart';
+import 'package:my_finance/modules/studio/application/services/composition_service.dart';
 import 'package:my_finance/modules/studio/application/services/rights_management_service.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
 import 'package:sqflite/sqflite.dart';
@@ -8,6 +9,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 void main() {
   late Database database;
   late CatalogueService catalogue;
+  late CompositionService compositions;
   late RightsManagementService rights;
 
   setUpAll(sqfliteFfiInit);
@@ -16,6 +18,7 @@ void main() {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await DatabaseSchema.create(database, DatabaseSchema.version);
     catalogue = CatalogueService(databaseProvider: () async => database);
+    compositions = CompositionService(databaseProvider: () async => database);
     rights = RightsManagementService(databaseProvider: () async => database);
     await rights.createHolder(name: 'Rights Holder A', type: 'person');
     await rights.createHolder(name: 'Rights Holder B', type: 'person');
@@ -24,6 +27,32 @@ void main() {
   tearDown(() async => database.close());
 
   Future<List<Map<String, Object?>>> holders() => rights.holders();
+
+  test('stores compositions independently with ISWC and composer/lyricist credits', () async {
+    await catalogue.createArtist('Composer One');
+    await catalogue.createArtist('Lyricist One');
+    final artists = await catalogue.artists();
+    final composerId = artists.firstWhere((a) => a['display_name'] == 'Composer One')['id']! as String;
+    final lyricistId = artists.firstWhere((a) => a['display_name'] == 'Lyricist One')['id']! as String;
+
+    final id = await compositions.createComposition(
+      title: 'Composition One',
+      iswc: 'T-034.524.680-1',
+      publisherName: 'Publisher One',
+      credits: {'composer': [composerId], 'lyricist': [lyricistId]},
+    );
+    final record = (await compositions.compositions()).single;
+    expect(record['title'], 'Composition One');
+    expect(record['iswc'], 'T-034.524.680-1');
+    expect(record['publisher_name'], 'Publisher One');
+    expect(record['composers'], 'Composer One');
+    expect(record['lyricists'], 'Lyricist One');
+
+    await compositions.updateComposition(
+      id: id, title: 'Composition Updated', publisherName: 'Publisher Two');
+    expect((await compositions.compositions()).single['title'], 'Composition Updated');
+    expect((await compositions.creditsForComposition(id)), hasLength(2));
+  });
 
   test('updates Catalogue artists, labels and partners', () async {
     await catalogue.createArtist('Artist Old');

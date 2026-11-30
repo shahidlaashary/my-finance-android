@@ -59,6 +59,47 @@ void main() {
     expect(result.matchedReferenceTimestampsMs, [for (var i = 7; i < 19; i++) i * 2050]);
   });
 
+  test('indexes every hash within the configured Hamming radius', () {
+    const indexedMatcher = VideoFingerprintMatcher(maxHammingDistance: 8);
+    const differingBits = [0, 7, 14, 21, 28, 35, 42, 49];
+    final query = [
+      for (var i = 0; i < 12; i++)
+        VideoFrameSignature(timeMs: i * 2000, hash: 0x123456789abcdef0 ^ (i * 0x101010101010101)),
+    ];
+    final reference = [
+      for (var i = 0; i < query.length; i++)
+        VideoFrameSignature(
+          timeMs: 5000 + i * 2000,
+          hash: query[i].hash ^
+              differingBits.fold<int>(0, (mask, bit) => mask | (1 << bit)),
+        ),
+    ];
+
+    final result = indexedMatcher.compare(query: query, reference: reference);
+
+    expect(result.isMatch, isTrue);
+    expect(result.matches, query.length);
+    expect(result.confidence, 1);
+    expect(result.offsetMs, 5000);
+  });
+
+  test('handles the full 64-bit Hamming radius without band indexing', () {
+    const permissiveMatcher = VideoFingerprintMatcher(maxHammingDistance: 64);
+    final query = [
+      for (var i = 0; i < 4; i++)
+        VideoFrameSignature(timeMs: i * 2000, hash: i),
+    ];
+    final reference = [
+      for (var i = 0; i < 4; i++)
+        VideoFrameSignature(timeMs: 3000 + i * 2000, hash: ~i),
+    ];
+
+    final result = permissiveMatcher.compare(query: query, reference: reference);
+
+    expect(result.matches, 4);
+    expect(result.offsetMs, 3000);
+  });
+
   test('rejects unrelated frame signatures', () {
     final query = [
       for (var i = 0; i < _queryHashes.length; i++)

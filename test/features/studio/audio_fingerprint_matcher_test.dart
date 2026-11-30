@@ -85,6 +85,24 @@ void main() {
     expect(result.confidence, 0);
   });
 
+  test('bounds matching work for large fingerprints while preserving excerpt offsets', () {
+    final longReference = _artifact([
+      for (var frame = 0; frame < 30000; frame++) (frame, frame % 100),
+    ]);
+    final longQuery = _artifact([
+      for (var frame = 0; frame < 30000; frame++) (frame, frame % 100),
+    ]);
+    final result = matcher.compare(
+      query: longQuery,
+      reference: _shift(longReference, 5),
+    );
+    expect(result.isMatch, isTrue);
+    expect(result.offsetFrames, 5);
+    expect(result.queryLandmarks, 30000);
+    expect(result.referenceLandmarks, 30000);
+    expect(result.matchedLandmarks, lessThanOrEqualTo(AudioFingerprintMatcher.maxQueryRecords));
+  });
+
   test('rejects malformed fingerprint artifacts', () {
     expect(
       () => matcher.compare(

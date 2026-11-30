@@ -9,6 +9,7 @@ import android.media.MediaFormat
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.nio.ByteOrder
@@ -26,7 +27,7 @@ import kotlin.math.sin
 class MainActivity : FlutterFragmentActivity() {
     companion object {
         private val decodeCancellation = ConcurrentHashMap<String, AtomicBoolean>()
-        private val activePcmFiles = ConcurrentHashMap.newKeySet<String>()
+        private val activePcmFiles = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     }
     private val channelName = "my_finance/sound"
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

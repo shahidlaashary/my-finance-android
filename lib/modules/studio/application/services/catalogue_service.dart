@@ -296,6 +296,15 @@ class CatalogueService {
         if (code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) {
           throw ArgumentError('ISRC must use the standard 12-character format.');
         }
+        final discNumber = (track['discNumber'] as num?)?.toInt() ?? 1;
+        final trackNumber = (track['trackNumber'] as num?)?.toInt() ??
+            (track['track_number'] as num?)?.toInt() ?? number;
+        final durationMs = (track['durationMs'] as num?)?.toInt() ??
+            (track['duration_ms'] as num?)?.toInt();
+        if (discNumber < 1 || trackNumber < 1 ||
+            (durationMs != null && durationMs < 0)) {
+          throw ArgumentError('Disc and track numbers must be positive; duration cannot be negative.');
+        }
         final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
         if (mediaId.isNotEmpty) {
           final media = await txn.query('media_files', columns: ['id'],
@@ -309,9 +318,11 @@ class CatalogueService {
         final now = _now();
         final values = {
           'release_id': releaseId,
-          'disc_number': (track['discNumber'] as num?)?.toInt() ?? 1,
-          'track_number': number++,
+          'disc_number': discNumber,
+          'track_number': trackNumber,
           'title': title,
+          if (track.containsKey('durationMs') || track.containsKey('duration_ms'))
+            'duration_ms': durationMs,
           'isrc': code.isEmpty ? null : code,
           'isrc_source': code.isEmpty ? null : 'existing',
           'media_file_id': mediaId.isEmpty ? null : mediaId,
@@ -327,6 +338,7 @@ class CatalogueService {
           });
         }
         retainedIds.add(trackId);
+        number = trackNumber + 1;
         final credits = track['credits'];
         if (credits is Map) {
           await txn.delete('release_track_artists',
@@ -565,17 +577,46 @@ class CatalogueService {
   }
 
   Future<void> deleteCatalogueRecord(String kind, String id) async {
-    final table = switch (kind) {
-      'Artist' => 'artists',
-      'Label' => 'labels',
-      'Company' => 'companies',
-      'Distributor' => 'distributors',
-      'Release' => 'releases',
-      'Royalty' => 'royalty_records',
-      _ => throw ArgumentError('Unsupported catalogue record type.'),
-    };
     if (id.trim().isEmpty) throw ArgumentError('Record ID is required.');
-    await (await _db).delete(table, where: 'id = ?', whereArgs: [id]);
+    final db = await _db;
+    await db.transaction((txn) async {
+      switch (kind) {
+        case 'Artist':
+          await txn.delete('release_artists', where: 'artist_id = ?', whereArgs: [id]);
+          await txn.delete('release_track_artists', where: 'artist_id = ?', whereArgs: [id]);
+          await txn.delete('composition_credits', where: 'artist_id = ?', whereArgs: [id]);
+          await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Release':
+          final tracks = await txn.query('release_tracks', columns: ['id'],
+            where: 'release_id = ?', whereArgs: [id]);
+          final trackIds = tracks.map((row) => row['id'].toString()).toList();
+          if (trackIds.isNotEmpty) {
+            final marks = List.filled(trackIds.length, '?').join(',');
+            await txn.delete('art_tracks',
+              where: "target_type = 'release_track' AND target_id IN ($marks)",
+              whereArgs: trackIds);
+          }
+          await txn.delete('art_tracks',
+            where: "target_type = 'release' AND target_id = ?", whereArgs: [id]);
+          await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Label':
+          await txn.delete('labels', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Company':
+          await txn.delete('companies', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Distributor':
+          await txn.delete('distributors', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Royalty':
+          await txn.delete('royalty_records', where: 'id = ?', whereArgs: [id]);
+          break;
+        default:
+          throw ArgumentError('Unsupported catalogue record type.');
+      }
+    });
   }
 
   Future<void> bulkDeleteCatalogueRecords(Map<String, List<String>> selections) async {
@@ -589,9 +630,21 @@ class CatalogueService {
           case 'Artist':
             await txn.delete('release_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
             await txn.delete('release_track_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('composition_credits', where: 'artist_id IN ($marks)', whereArgs: ids);
             await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Release':
+            final tracks = await txn.query('release_tracks', columns: ['id'],
+              where: 'release_id IN ($marks)', whereArgs: ids);
+            final trackIds = tracks.map((row) => row['id'].toString()).toList();
+            if (trackIds.isNotEmpty) {
+              final trackMarks = List.filled(trackIds.length, '?').join(',');
+              await txn.delete('art_tracks',
+                where: "target_type = 'release_track' AND target_id IN ($trackMarks)",
+                whereArgs: trackIds);
+            }
+            await txn.delete('art_tracks',
+              where: "target_type = 'release' AND target_id IN ($marks)", whereArgs: ids);
             await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
             await txn.delete('release_artists', where: 'release_id IN ($marks)', whereArgs: ids);
             await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);

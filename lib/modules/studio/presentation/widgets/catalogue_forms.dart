@@ -62,6 +62,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _reference = TextEditingController();
   final List<TextEditingController> _releaseTrackTitles = [TextEditingController()];
   final List<TextEditingController> _releaseTrackIsrcs = [TextEditingController()];
+  final List<TextEditingController> _releaseTrackNumbers = [TextEditingController(text: '1')];
+  final List<TextEditingController> _releaseTrackDiscNumbers = [TextEditingController(text: '1')];
+  final List<TextEditingController> _releaseTrackDurations = [TextEditingController()];
   final List<String?> _releaseTrackMediaIds = [null];
   final List<String?> _releaseTrackIds = [null];
   final List<String?> _releaseTrackArtworkPaths = [null];
@@ -130,6 +133,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         if (_releaseTrackTitles.length == 1 && _releaseTrackTitles.first.text.isEmpty) {
           _releaseTrackTitles.first.text = title;
           _releaseTrackIsrcs.first.text = isrc;
+          _releaseTrackNumbers.first.text = item['track_number']?.toString() ?? '1';
+          _releaseTrackDiscNumbers.first.text = item['disc_number']?.toString() ?? '1';
+          final durationMs = int.tryParse(item['duration_ms']?.toString() ?? '');
+          _releaseTrackDurations.first.text = durationMs == null ? '' : (durationMs / 1000).toStringAsFixed(0);
           _releaseTrackMediaIds[0] = item['media_file_id']?.toString();
           _releaseTrackIds[0] = item['id']?.toString();
           _releaseTrackArtworkPaths[0] = item['artwork_path']?.toString();
@@ -137,6 +144,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         } else {
           _releaseTrackTitles.add(TextEditingController(text: title));
           _releaseTrackIsrcs.add(TextEditingController(text: isrc));
+          _releaseTrackNumbers.add(TextEditingController(text: item['track_number']?.toString() ?? '1'));
+          _releaseTrackDiscNumbers.add(TextEditingController(text: item['disc_number']?.toString() ?? '1'));
+          final durationMs = int.tryParse(item['duration_ms']?.toString() ?? '');
+          _releaseTrackDurations.add(TextEditingController(
+            text: durationMs == null ? '' : (durationMs / 1000).toStringAsFixed(0)));
           _releaseTrackMediaIds.add(item['media_file_id']?.toString());
           _releaseTrackIds.add(item['id']?.toString());
           _releaseTrackArtworkPaths.add(item['artwork_path']?.toString());
@@ -151,6 +163,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         } else {
           _releaseTrackTitles.add(TextEditingController(text: title.toString()));
           _releaseTrackIsrcs.add(TextEditingController());
+          _releaseTrackNumbers.add(TextEditingController(text: '${_releaseTrackNumbers.length + 1}'));
+          _releaseTrackDiscNumbers.add(TextEditingController(text: '1'));
+          _releaseTrackDurations.add(TextEditingController());
           _releaseTrackMediaIds.add(null);
           _releaseTrackIds.add(null);
           _releaseTrackArtworkPaths.add(null);
@@ -195,7 +210,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   void dispose() {
     for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
-      _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) { c.dispose(); }
+      _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController, ..._releaseTrackTitles, ..._releaseTrackIsrcs,
+      ..._releaseTrackNumbers, ..._releaseTrackDiscNumbers, ..._releaseTrackDurations]) { c.dispose(); }
     _closeCreditPicker();
     super.dispose();
   }
@@ -659,6 +675,34 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             decoration: const InputDecoration(labelText: 'ISRC (optional)', border: OutlineInputBorder()),
           ),
           const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: TextFormField(
+              controller: _releaseTrackNumbers[i],
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Track number', border: OutlineInputBorder()),
+              validator: (value) => (int.tryParse(value ?? '') ?? 0) < 1 ? 'Use a positive number' : null,
+            )),
+            const SizedBox(width: 8),
+            Expanded(child: TextFormField(
+              controller: _releaseTrackDiscNumbers[i],
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Disc number', border: OutlineInputBorder()),
+              validator: (value) => (int.tryParse(value ?? '') ?? 0) < 1 ? 'Use a positive number' : null,
+            )),
+          ]),
+          const SizedBox(height: 8),
+          TextFormField(
+            controller: _releaseTrackDurations[i],
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Duration (seconds, optional)', border: OutlineInputBorder()),
+            validator: (value) {
+              final text = value?.trim() ?? '';
+              if (text.isEmpty) return null;
+              final duration = int.tryParse(text);
+              return duration == null || duration < 0 ? 'Enter duration in whole seconds' : null;
+            },
+          ),
+          const SizedBox(height: 8),
           if ((_releaseTrackArtworkPaths[i] ?? '').isNotEmpty)
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
@@ -700,6 +744,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               onPressed: () => setState(() {
                 _releaseTrackTitles.removeAt(i).dispose();
                 _releaseTrackIsrcs.removeAt(i).dispose();
+                _releaseTrackNumbers.removeAt(i).dispose();
+                _releaseTrackDiscNumbers.removeAt(i).dispose();
+                _releaseTrackDurations.removeAt(i).dispose();
                 _releaseTrackMediaIds.removeAt(i);
                 _releaseTrackIds.removeAt(i);
                 _releaseTrackArtworkPaths.removeAt(i);
@@ -714,6 +761,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         onPressed: () => setState(() {
           _releaseTrackTitles.add(TextEditingController());
           _releaseTrackIsrcs.add(TextEditingController());
+          _releaseTrackNumbers.add(TextEditingController(text: '${_releaseTrackNumbers.length + 1}'));
+          _releaseTrackDiscNumbers.add(TextEditingController(text: '1'));
+          _releaseTrackDurations.add(TextEditingController());
           _releaseTrackMediaIds.add(null);
           _releaseTrackIds.add(null);
           _releaseTrackArtworkPaths.add(null);
@@ -772,8 +822,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
               for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }
               for (final controller in _releaseTrackIsrcs.skip(1)) { controller.dispose(); }
+              for (final controller in _releaseTrackNumbers.skip(1)) { controller.dispose(); }
+              for (final controller in _releaseTrackDiscNumbers.skip(1)) { controller.dispose(); }
+              for (final controller in _releaseTrackDurations.skip(1)) { controller.dispose(); }
               _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);
               _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
+              _releaseTrackNumbers.removeRange(1, _releaseTrackNumbers.length);
+              _releaseTrackDiscNumbers.removeRange(1, _releaseTrackDiscNumbers.length);
+              _releaseTrackDurations.removeRange(1, _releaseTrackDurations.length);
               _releaseTrackMediaIds.removeRange(1, _releaseTrackMediaIds.length);
               _releaseTrackIds.removeRange(1, _releaseTrackIds.length);
               _releaseTrackArtworkPaths.removeRange(1, _releaseTrackArtworkPaths.length);
@@ -847,6 +903,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       'title': _releaseTrackTitles[i].text.trim(),
       'artworkPath': _releaseTrackArtworkPaths[i],
       'isrc': _releaseTrackIsrcs[i].text.trim(),
+      'trackNumber': int.tryParse(_releaseTrackNumbers[i].text.trim()) ?? i + 1,
+      'discNumber': int.tryParse(_releaseTrackDiscNumbers[i].text.trim()) ?? 1,
+      'durationMs': int.tryParse(_releaseTrackDurations[i].text.trim()) == null
+          ? null : int.parse(_releaseTrackDurations[i].text.trim()) * 1000,
       'mediaFileId': _releaseTrackMediaIds[i],
       'credits': _releaseTrackCredits[i].map((role, ids) => MapEntry(role, ids.toList())),
     }).where((track) => (track['title'] as String).isNotEmpty).toList(),
@@ -882,6 +942,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       _releaseId = null; _artworkPath = null;
       for (final controller in _releaseTrackTitles) { controller.clear(); }
       for (final controller in _releaseTrackIsrcs) { controller.clear(); }
+      for (var i = 0; i < _releaseTrackNumbers.length; i++) {
+        _releaseTrackNumbers[i].text = '${i + 1}';
+        _releaseTrackDiscNumbers[i].text = '1';
+        _releaseTrackDurations[i].clear();
+      }
       for (var i = 0; i < _releaseTrackMediaIds.length; i++) {
         _releaseTrackMediaIds[i] = null;
         _releaseTrackIds[i] = null;
@@ -890,7 +955,15 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       }
       if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
         for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }
+        for (final controller in _releaseTrackIsrcs.skip(1)) { controller.dispose(); }
+        for (final controller in _releaseTrackNumbers.skip(1)) { controller.dispose(); }
+        for (final controller in _releaseTrackDiscNumbers.skip(1)) { controller.dispose(); }
+        for (final controller in _releaseTrackDurations.skip(1)) { controller.dispose(); }
         _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);
+        _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
+        _releaseTrackNumbers.removeRange(1, _releaseTrackNumbers.length);
+        _releaseTrackDiscNumbers.removeRange(1, _releaseTrackDiscNumbers.length);
+        _releaseTrackDurations.removeRange(1, _releaseTrackDurations.length);
       }
       for (final ids in _credits.values) { ids.clear(); }
       setState(() {});

@@ -11,7 +11,7 @@ class ReportSummary {
     required this.audio,
     required this.video,
     required this.fingerprints,
-    required this.tracks,
+    required this.releaseTracks,
     required this.artists,
     required this.releases,
     required this.holders,
@@ -34,7 +34,7 @@ class ReportSummary {
   final int audio;
   final int video;
   final int fingerprints;
-  final int tracks;
+  final int releaseTracks;
   final int artists;
   final int releases;
   final int holders;
@@ -61,7 +61,7 @@ class ReportsService {
     final counts = await Future.wait([
       _count(db, 'media_files'),
       _count(db, 'fingerprints'),
-      db.rawQuery('SELECT COUNT(*) AS count FROM release_tracks').then((rows) => (rows.first['count'] as num).toInt()),
+      _count(db, 'release_tracks'),
       _count(db, 'artists'),
       _count(db, 'releases'),
       _count(db, 'rights_holders'),
@@ -132,7 +132,7 @@ class ReportsService {
       audio: audio,
       video: video,
       fingerprints: counts[1],
-      tracks: counts[2],
+      releaseTracks: counts[2],
       artists: counts[3],
       releases: counts[4],
       holders: counts[5],
@@ -181,7 +181,7 @@ class ReportsService {
     const allowed = {
       'media_files',
       'fingerprints',
-      'tracks',
+      'release_tracks',
       'artists',
       'releases',
       'rights_holders',

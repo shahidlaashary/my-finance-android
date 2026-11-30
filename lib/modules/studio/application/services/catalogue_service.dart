@@ -328,7 +328,9 @@ class CatalogueService {
         }
         retainedIds.add(trackId);
         final credits = track['credits'];
-        if (!existingIds.contains(trackId) && credits is Map) {
+        if (credits is Map) {
+          await txn.delete('release_track_artists',
+            where: 'release_track_id = ?', whereArgs: [trackId]);
           for (final entry in credits.entries) {
             final role = entry.key.toString().trim().toLowerCase();
             if (!{'primary', 'featured', 'composer', 'lyricist'}.contains(role)) continue;

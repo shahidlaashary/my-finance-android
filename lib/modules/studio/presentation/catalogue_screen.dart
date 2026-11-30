@@ -211,6 +211,15 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     if (editing && (kind == 'Release' || kind == 'Composition')) {
       if (kind == 'Release') {
         final trackRows = await _service.releaseTracks(existing['id'].toString());
+        for (final track in trackRows) {
+          final creditRows = await _service.creditsForReleaseTrack(track['id'].toString());
+          final grouped = <String, List<String>>{};
+          for (final credit in creditRows) {
+            grouped.putIfAbsent(credit['credit_role'].toString(), () => <String>[])
+              .add(credit['artist_id'].toString());
+          }
+          track['credits'] = grouped;
+        }
         initialValues['tracks'] = trackRows;
       }
       final creditRows = kind == 'Release'
@@ -1451,7 +1460,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                     children: [
                       _catalogueMetricPill(Icons.person_outline, 'ARTISTS', _artists.length),
                       _catalogueMetricPill(Icons.album_outlined, 'RELEASES', _releases.length),
-                      _catalogueMetricPill(Icons.music_note_outlined, 'TRACKS', _releaseTracks.length),
+                      _catalogueMetricPill(Icons.music_note_outlined, 'RELEASE TRACKS', _releaseTracks.length),
                       _catalogueMetricPill(Icons.library_music_outlined, 'COMPOSITIONS', _compositions.length),
                     ],
                   ),
@@ -1472,7 +1481,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                 metricCard('Labels', _labels.length, Icons.label_outline, 2),
                 metricCard('Partners', _companies.length + _distributors.length, Icons.business_outlined, 3),
                 metricCard('Releases', _releases.length, Icons.album_outlined, 4),
-                metricCard('Tracks', _releaseTracks.length, Icons.music_note_outlined, 6),
+                metricCard('Release tracks', _releaseTracks.length, Icons.music_note_outlined, 6),
                 metricCard('Compositions', _compositions.length, Icons.library_music_outlined, 7),
                 metricCard('Royalty records', _royalties.length, Icons.payments_outlined, 5),
               ],

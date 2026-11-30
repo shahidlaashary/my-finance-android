@@ -390,7 +390,7 @@ class _ManagementScreenState extends State<ManagementScreen>
               _metric(context, 'Fingerprints', report.fingerprints.toString(),
                   Icons.fingerprint_rounded),
               const SizedBox(height: 8),
-              _metric(context, 'Catalogue tracks', report.tracks.toString(),
+              _metric(context, 'Release tracks', report.releaseTracks.toString(),
                   Icons.library_music_rounded),
               const SizedBox(height: 8),
               _metric(context, 'Rights claims & licences',

@@ -1418,50 +1418,85 @@ class _CatalogueScreenState extends State<CatalogueScreen>
             ],
           ] else ...[
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(18, 15, 18, 16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                borderRadius: BorderRadius.circular(28),
+                gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [scheme.primaryContainer, scheme.secondaryContainer],
+                  colors: [Color(0xFF10283C), Color(0xFF1F5667), Color(0xFF267B7A)],
                 ),
-                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF174A5A).withValues(alpha: .18),
+                    blurRadius: 24,
+                    offset: const Offset(0, 9),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.graphic_eq_rounded, color: scheme.onPrimaryContainer, size: 22),
-                      const SizedBox(width: 8),
-                      Text('STUDIO CATALOGUE', style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: scheme.onPrimaryContainer, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: .12),
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: const Icon(Icons.graphic_eq_rounded, color: Color(0xFF8FE1D1), size: 20),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Catalogue',
+                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.8,
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text('Manage artists, releases, tracks, partners and royalty records from one place.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onPrimaryContainer.withValues(alpha: .85))),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Manage artists, releases, tracks, partners and royalty records.',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.white.withValues(alpha: .82),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   Wrap(
-                    spacing: 9,
-                    runSpacing: 9,
+                    spacing: 8,
+                    runSpacing: 7,
                     children: [
-                      FilledButton.icon(
-                        onPressed: () => _openEmptyEntry('Release'),
-                        icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Add Release'),
-                        style: FilledButton.styleFrom(backgroundColor: scheme.primary, foregroundColor: scheme.onPrimary),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => _openEmptyEntry('Track'),
-                        icon: const Icon(Icons.music_note_outlined, size: 18),
-                        label: const Text('Add Track'),
-                        style: OutlinedButton.styleFrom(foregroundColor: scheme.onPrimaryContainer, side: BorderSide(color: scheme.onPrimaryContainer.withValues(alpha: .35))),
-                      ),
+                      _catalogueMetricPill(Icons.person_outline, 'ARTISTS', _artists.length),
+                      _catalogueMetricPill(Icons.album_outlined, 'RELEASES', _releases.length),
+                      _catalogueMetricPill(Icons.music_note_outlined, 'TRACKS', _tracks.length),
                     ],
                   ),
                 ],
               ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 9,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: () => _openEmptyEntry('Release'),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Add Release'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _openEmptyEntry('Track'),
+                  icon: const Icon(Icons.music_note_outlined, size: 18),
+                  label: const Text('Add Track'),
+                ),
+              ],
             ),
             const SizedBox(height: 22),
             sectionHeading('Catalogue at a glance', subtitle: 'Your registered catalogue records'),
@@ -1630,6 +1665,29 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       ),
     );
   }
+
+  Widget _catalogueMetricPill(IconData icon, String label, int value) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .11),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: Colors.white.withValues(alpha: .13)),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: Colors.white70, size: 15),
+        const SizedBox(width: 7),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(value.toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+            Text(label, style: const TextStyle(color: Colors.white60, fontSize: 9, letterSpacing: .6)),
+          ],
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {

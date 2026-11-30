@@ -126,11 +126,15 @@ class FingerprintCatalogueService {
       throw StateError('Fingerprint artifact must be a regular managed file.');
     }
     final file = File(artifactPath);
-    final actual = await sha256.bind(file.openRead()).first;
+    // Read once, then verify the exact bytes that will be passed to the
+    // matcher. This avoids a second full disk read and closes the gap between
+    // streaming checksum verification and a later readAsBytes call.
+    final bytes = await file.readAsBytes();
+    final actual = sha256.convert(bytes);
     if (actual.toString() != checksum) {
       throw StateError('Fingerprint artifact checksum mismatch.');
     }
-    return file.readAsBytes();
+    return bytes;
   }
 
   /// Removes invalid catalogue metadata and its managed artifact so engines

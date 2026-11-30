@@ -104,7 +104,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
     });
     try {
       await ProcessingQueueService()
-          .runFingerprintJob(mediaId: file.id, mediaType: 'audio');
+          .runFingerprintJob(mediaId: file.id, mediaType: 'audio', shouldCancel: () async => _cancelScan);
       if (!mounted) return;
       setState(() => _scanProgress = 'Scanning local audio library…');
       final scan = await _service.scanMatches(file.id,
@@ -132,7 +132,11 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
           _scanProgress = null;
           if (!_cancelScan) _error = 'Audio Match failed: $error';
         });
-        if (!_cancelScan) _toast('Audio Match failed: $error');
+        if (_cancelScan) {
+          _toast('Audio Match scan cancelled.');
+        } else {
+          _toast('Audio Match failed: $error');
+        }
       }
     } finally {
       if (mounted) setState(() => _processing = false);
@@ -336,7 +340,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
                 ),
               ),
             ),
-          if (_processing && _scanProgress != null && _scanProgress!.startsWith('Comparing'))
+          if (_processing && !_isCompareMode && _scanProgress != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: OutlinedButton.icon(

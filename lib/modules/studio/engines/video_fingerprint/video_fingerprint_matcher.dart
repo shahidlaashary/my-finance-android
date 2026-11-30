@@ -108,19 +108,54 @@ class VideoFingerprintMatcher {
   List<_FramePair> _longestOrderedSequence(List<_FramePair> pairs) {
     if (pairs.isEmpty) return const [];
     pairs.sort((a, b) => a.queryIndex.compareTo(b.queryIndex));
+
+    // Fenwick tree stores the best predecessor ending before each reference
+    // index. Ties deliberately keep the earliest pair index, matching the
+    // previous quadratic DP's first-predecessor and first-best-endpoint rules.
+    final maxReferenceIndex = pairs
+        .map((pair) => pair.referenceIndex)
+        .reduce(max);
+    final tree = List<int>.filled(maxReferenceIndex + 2, -1);
     final lengths = List<int>.filled(pairs.length, 1);
     final previous = List<int>.filled(pairs.length, -1);
+
+    bool isBetter(int candidate, int current) {
+      if (candidate < 0) return false;
+      if (current < 0) return true;
+      if (lengths[candidate] != lengths[current]) {
+        return lengths[candidate] > lengths[current];
+      }
+      return candidate < current;
+    }
+
+    int bestBefore(int referenceIndex) {
+      var best = -1;
+      for (var cursor = referenceIndex; cursor > 0; cursor -= cursor & -cursor) {
+        final candidate = tree[cursor];
+        if (isBetter(candidate, best)) best = candidate;
+      }
+      return best;
+    }
+
+    void record(int referenceIndex, int pairIndex) {
+      for (var cursor = referenceIndex + 1;
+          cursor < tree.length;
+          cursor += cursor & -cursor) {
+        if (isBetter(pairIndex, tree[cursor])) tree[cursor] = pairIndex;
+      }
+    }
+
     var bestIndex = 0;
     for (var i = 0; i < pairs.length; i++) {
-      for (var j = 0; j < i; j++) {
-        if (pairs[j].referenceIndex < pairs[i].referenceIndex &&
-            lengths[j] + 1 > lengths[i]) {
-          lengths[i] = lengths[j] + 1;
-          previous[i] = j;
-        }
+      final predecessor = bestBefore(pairs[i].referenceIndex);
+      if (predecessor >= 0) {
+        lengths[i] = lengths[predecessor] + 1;
+        previous[i] = predecessor;
       }
+      record(pairs[i].referenceIndex, i);
       if (lengths[i] > lengths[bestIndex]) bestIndex = i;
     }
+
     final result = <_FramePair>[];
     for (var index = bestIndex; index >= 0; index = previous[index]) {
       result.add(pairs[index]);

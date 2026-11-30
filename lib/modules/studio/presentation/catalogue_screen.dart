@@ -1077,8 +1077,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           iswc: iswc.isEmpty ? null : iswc,
           publisherName: publisher.isEmpty ? null : publisher,
           notes: notes,
+          credits: credits,
         );
-        await _compositionService.replaceCompositionCredits(existing['id'].toString(), credits);
       } else {
         await _compositionService.createComposition(
           title: name, iswc: iswc.isEmpty ? null : iswc,
@@ -1389,7 +1389,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                               _showPartner(row, isDistributor ? 'Distributor' : 'Company');
                               break;
                             case 'Release': _showRelease(row); break;
-                                       }
+                            case 'Composition': _openForm('Composition', existing: row); break;
+                          }
                         },
                       ),
                     );

@@ -73,6 +73,32 @@ void main() {
     expect(updatedComposition['lyricists'], 'Lyricist Two');
   });
 
+  test('composition updates roll back metadata when credit replacement fails', () async {
+    await catalogue.createArtist('Original Composer');
+    final artistId = (await catalogue.artists()).single['id']! as String;
+    final id = await compositions.createComposition(
+      title: 'Original Composition',
+      credits: {'composer': [artistId]},
+    );
+
+    await expectLater(
+      compositions.updateComposition(
+        id: id,
+        title: 'Partially Updated Composition',
+        publisherName: 'New Publisher',
+        credits: {'composer': ['missing-artist-id']},
+      ),
+      throwsA(anything),
+    );
+
+    final unchanged = (await compositions.compositions()).single;
+    expect(unchanged['title'], 'Original Composition');
+    expect(unchanged['publisher_name'], isNull);
+    final credits = await compositions.creditsForComposition(id);
+    expect(credits, hasLength(1));
+    expect(credits.single['artist_id'], artistId);
+  });
+
   test('updates Catalogue artists, labels and partners', () async {
     await catalogue.createArtist('Artist Old');
     final artist = (await catalogue.artists()).single;

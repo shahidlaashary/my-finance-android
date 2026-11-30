@@ -79,6 +79,7 @@ class CompositionService {
     String? iswc,
     String? publisherName,
     String? notes,
+    Map<String, List<String>>? credits,
   }) async {
     final name = title.trim();
     final code = iswc?.trim().toUpperCase();
@@ -87,13 +88,18 @@ class CompositionService {
         !RegExp(r'^T-[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9X]$').hasMatch(code)) {
       throw ArgumentError('ISWC must use the standard T-XXX.XXX.XXX-X format.');
     }
-    await (await _db).update('compositions', {
-      'title': name,
-      'iswc': code == null || code.isEmpty ? null : code,
-      'publisher_name': publisherName?.trim().isEmpty == true ? null : publisherName?.trim(),
-      'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
-      'updated_at': _now(),
-    }, where: 'id = ?', whereArgs: [id]);
+    final db = await _db;
+    await db.transaction((txn) async {
+      final changed = await txn.update('compositions', {
+        'title': name,
+        'iswc': code == null || code.isEmpty ? null : code,
+        'publisher_name': publisherName?.trim().isEmpty == true ? null : publisherName?.trim(),
+        'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
+        'updated_at': _now(),
+      }, where: 'id = ?', whereArgs: [id]);
+      if (changed == 0) throw ArgumentError('Composition was not found.');
+      if (credits != null) await _replaceCredits(txn, id, credits);
+    });
   }
 
   Future<List<Map<String, Object?>>> creditsForComposition(String id) async =>

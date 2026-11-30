@@ -109,8 +109,10 @@ class AudioFingerprintMatcher {
     final matched = matchedQueryLandmarks.length;
     final queryCoverage = allQueryRecords.isEmpty ? 0.0 : matched / allQueryRecords.length;
     final referenceCoverage = allReferenceRecords.isEmpty ? 0.0 : matchedReferenceLandmarks.length / allReferenceRecords.length;
-    final denominator = allQueryRecords.length + allReferenceRecords.length;
-    final confidence = denominator == 0 ? 0.0 : (2 * matched / denominator);
+    // Content ID is excerpt-oriented: the fraction of the query explained by
+    // the reference is the useful confidence signal. Symmetric F1 penalizes
+    // valid short excerpts in long references and hides genuine matches.
+    final confidence = queryCoverage;
 
     return AudioFingerprintMatch(
       matchedLandmarks: matched,

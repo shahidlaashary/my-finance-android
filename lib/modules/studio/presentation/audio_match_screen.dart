@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../application/services/audio_match_service.dart';
@@ -35,6 +37,9 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
   bool get _isCompareMode => widget.section == 'Compare';
 
   String? _audioMatchUnavailableReason(MediaFile file) {
+    if (file.mediaType == MediaType.video && !Platform.isAndroid) {
+      return 'Embedded audio extraction from video is currently available on Android only.';
+    }
     final extension = (file.fileExtension ?? '').toLowerCase();
     if (!AutoAudioDecoder.supportedExtensions.contains(extension)) {
       return 'Unsupported format • audio file or video with an audio track required';
@@ -318,7 +323,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
             _emptyCard(
               icon: Icons.library_music_outlined,
               title: _files.isEmpty ? 'Your audio library is empty' : 'No supported audio files yet',
-              message: "Audio Match supports MP3, OGG, WAV, M4A, AAC and FLAC, plus video files with an audio track. Video audio is decoded directly from the source; files over 200 MB remain unavailable.",
+              message: Platform.isAndroid ? "Audio Match supports MP3, OGG, WAV, M4A, AAC and FLAC, plus video files with an audio track. Files over 200 MB remain unavailable." : "Audio Match supports MP3, OGG, WAV, M4A, AAC and FLAC. Embedded video audio extraction is currently Android-only.",
             ),
           ..._files.map(_audioFileTile),
           if (_processing || _scanProgress != null)

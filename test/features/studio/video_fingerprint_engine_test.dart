@@ -1,12 +1,12 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'dart:typed_data';
 
+import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/fingerprint_catalogue_service.dart';
 import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
 import 'package:my_finance/modules/studio/domain/entities/fingerprint.dart';
 import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
-import 'package:my_finance/modules/studio/infrastructure/storage/storage_manager.dart';
 import 'package:my_finance/modules/studio/engines/video_fingerprint/video_fingerprint_engine.dart';
+import 'package:my_finance/modules/studio/infrastructure/storage/storage_manager.dart';
 
 void main() {
   test('comparePrepared reuses a supplied query artifact', () async {

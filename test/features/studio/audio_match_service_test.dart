@@ -65,14 +65,17 @@ void main() {
       updatedAt: now,
     );
     await catalogue.register(fingerprint);
-    await catalogue.ensureLandmarkIndexFromBinsForTesting(
-      fingerprint,
+    final repository = SqliteFingerprintRepository(database);
+    await repository.replaceLandmarkBins(
+      fingerprint.id,
+      AudioMatchService.algorithmKey,
+      AudioMatchService.algorithmVersion,
       {12, 24, 48},
     );
 
-    expect(await catalogue.hasLandmarkIndex(fingerprint.id), isTrue);
+    expect(await repository.hasLandmarkIndex(fingerprint.id), isTrue);
     expect(
-      await catalogue.findAudioCandidatesByBins(
+      await repository.findFingerprintIdsByLandmarkBins(
         algorithmKey: AudioMatchService.algorithmKey,
         algorithmVersion: AudioMatchService.algorithmVersion,
         bins: {24, 100},
@@ -80,7 +83,7 @@ void main() {
       contains(fingerprint.id),
     );
     expect(
-      await catalogue.findAudioCandidatesByBins(
+      await repository.findFingerprintIdsByLandmarkBins(
         algorithmKey: AudioMatchService.algorithmKey,
         algorithmVersion: AudioMatchService.algorithmVersion,
         bins: {100, 101},

@@ -89,6 +89,14 @@ class VisualMatchService {
     )) - 1)
         .clamp(0, 0x7fffffff)
         .toInt();
+    final queryFingerprint = await _engine.generate(
+      queryId,
+      shouldCancel: shouldCancel,
+    );
+    final queryArtifact = await catalogue.readVerifiedArtifact(
+      queryFingerprint,
+      storageManager: storage,
+    );
     final matches = <VisualMatchCandidate>[];
     var compared = 0, skipped = 0;
     var offset = 0;
@@ -112,7 +120,17 @@ class VisualMatchService {
           throw const ProcessingCancelledException();
         }
         try {
-          final result = await compare(queryId, reference.id, shouldCancel: shouldCancel);
+          final referenceFingerprint = await _engine.generate(
+            reference.id,
+            shouldCancel: shouldCancel,
+          );
+          final result = await _engine.comparePrepared(
+            queryFingerprint,
+            referenceFingerprint,
+            queryArtifact: queryArtifact,
+            shouldCancel: shouldCancel,
+          );
+          await _saveComparison(queryId, reference.id, result);
           compared++;
           if (result.isMatch) {
             matches.add(VisualMatchCandidate(media: reference, match: result));
@@ -134,23 +152,30 @@ class VisualMatchService {
   Future<VideoFingerprintMatch> compare(String first, String second, {Future<bool> Function()? shouldCancel}) async {
     final result = await _engine.compare(first, second, shouldCancel: shouldCancel);
     if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
-    await comparisonHistory.saveComparison(
-      leftId: first,
-      rightId: second,
-      score: result.confidence,
-      matches: result.matches,
-      offsetMs: result.offsetMs,
-      algorithm: algorithmKey,
-      version: algorithmVersion,
-      result: {
-        'queryFrames': result.queryFrames,
-        'referenceFrames': result.referenceFrames,
-        'matchedQueryTimestampsMs': result.matchedQueryTimestampsMs,
-        'matchedReferenceTimestampsMs': result.matchedReferenceTimestampsMs,
-      },
-    );
+    await _saveComparison(first, second, result);
     return result;
   }
+
+  Future<void> _saveComparison(
+    String first,
+    String second,
+    VideoFingerprintMatch result,
+  ) =>
+      comparisonHistory.saveComparison(
+        leftId: first,
+        rightId: second,
+        score: result.confidence,
+        matches: result.matches,
+        offsetMs: result.offsetMs,
+        algorithm: algorithmKey,
+        version: algorithmVersion,
+        result: {
+          'queryFrames': result.queryFrames,
+          'referenceFrames': result.referenceFrames,
+          'matchedQueryTimestampsMs': result.matchedQueryTimestampsMs,
+          'matchedReferenceTimestampsMs': result.matchedReferenceTimestampsMs,
+        },
+      );
 
   Future<List<Map<String, Object?>>> history() async =>
       (await comparisonHistory.comparisonHistory())

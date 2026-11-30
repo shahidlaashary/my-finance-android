@@ -99,6 +99,29 @@ void main() {
       isEmpty,
     );
 
+    await repository.updateStatus(fingerprint.id, FingerprintStatus.stale);
+    expect(
+      await repository.findMediaIdsByLandmarkBins(
+        algorithmKey: AudioMatchService.algorithmKey,
+        algorithmVersion: AudioMatchService.algorithmVersion,
+        bins: {12, 24, 48},
+      ),
+      isEmpty,
+    );
+    await repository.updateStatus(fingerprint.id, FingerprintStatus.generated);
+    await mediaLibrary.markImportStatus(
+      'indexed-audio',
+      MediaImportStatus.failed,
+    );
+    expect(
+      await repository.findMediaIdsByLandmarkBins(
+        algorithmKey: AudioMatchService.algorithmKey,
+        algorithmVersion: AudioMatchService.algorithmVersion,
+        bins: {12, 24, 48},
+      ),
+      isEmpty,
+    );
+
     await repository.remove(fingerprint.id);
     expect(await repository.hasLandmarkIndex(fingerprint.id), isFalse);
   });

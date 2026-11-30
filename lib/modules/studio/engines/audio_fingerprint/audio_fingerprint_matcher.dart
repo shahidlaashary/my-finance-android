@@ -58,10 +58,12 @@ class AudioFingerprintMatcher {
     required Uint8List query,
     required Uint8List reference,
   }) {
-    final queryRecords = _decode(query);
-    final referenceRecords = _decode(reference);
+    final allQueryRecords = _decode(query);
+    final allReferenceRecords = _decode(reference);
+    final queryRecords = _suppressCommonBins(allQueryRecords);
+    final referenceRecords = _suppressCommonBins(allReferenceRecords);
     if (queryRecords.isEmpty || referenceRecords.isEmpty) {
-      return _empty(queryRecords.length, referenceRecords.length);
+      return _empty(allQueryRecords.length, allReferenceRecords.length);
     }
 
     final referenceFramesByBin = <int, List<int>>{};
@@ -96,15 +98,15 @@ class AudioFingerprintMatcher {
     }
 
     final matched = matchedQueryLandmarks.length;
-    final queryCoverage = matched / queryRecords.length;
-    final referenceCoverage = matchedReferenceLandmarks.length / referenceRecords.length;
-    final denominator = queryRecords.length + referenceRecords.length;
+    final queryCoverage = allQueryRecords.isEmpty ? 0.0 : matched / allQueryRecords.length;
+    final referenceCoverage = allReferenceRecords.isEmpty ? 0.0 : matchedReferenceLandmarks.length / allReferenceRecords.length;
+    final denominator = allQueryRecords.length + allReferenceRecords.length;
     final confidence = denominator == 0 ? 0.0 : (2 * matched / denominator);
 
     return AudioFingerprintMatch(
       matchedLandmarks: matched,
-      queryLandmarks: queryRecords.length,
-      referenceLandmarks: referenceRecords.length,
+      queryLandmarks: allQueryRecords.length,
+      referenceLandmarks: allReferenceRecords.length,
       offsetFrames: bestOffset,
       offsetMs: (bestOffset * hopSize * 1000 / sampleRate).round(),
       queryCoverage: queryCoverage,
@@ -125,6 +127,26 @@ class AudioFingerprintMatcher {
           .map((frame) => ((frame * hopSize + fftSize ~/ 2) * 1000 / sampleRate).round())
           .toList()..sort(),
     );
+  }
+
+  /// Removes bins that dominate an entire recording. Persistent tones and
+  /// stationary noise can otherwise create a large number of offset votes and
+  /// inflate matching confidence without useful temporal structure.
+  List<_Landmark> _suppressCommonBins(List<_Landmark> records) {
+    if (records.isEmpty) return records;
+    final framesByBin = <int, Set<int>>{};
+    final frames = <int>{};
+    for (final record in records) {
+      frames.add(record.frame);
+      framesByBin.putIfAbsent(record.bin, () => <int>{}).add(record.frame);
+    }
+    final commonLimit = (frames.length * 0.60).ceil();
+    final commonBins = framesByBin.entries
+        .where((entry) => entry.value.length > commonLimit)
+        .map((entry) => entry.key)
+        .toSet();
+    if (commonBins.isEmpty) return records;
+    return records.where((record) => !commonBins.contains(record.bin)).toList(growable: false);
   }
 
   AudioFingerprintMatch _empty(int queryCount, int referenceCount) =>

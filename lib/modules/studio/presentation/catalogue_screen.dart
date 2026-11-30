@@ -1192,175 +1192,434 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   }
 
   Widget _overviewPage() {
+    final scheme = Theme.of(context).colorScheme;
     final royaltyTotals = <String, double>{};
     final royaltyCounts = <String, int>{};
     for (final row in _royalties) {
       final currency = row['currency_code']?.toString().toUpperCase() ?? '???';
-      royaltyTotals[currency] = (royaltyTotals[currency] ?? 0) + ((row['net_amount'] as num?)?.toDouble() ?? 0);
+      royaltyTotals[currency] = (royaltyTotals[currency] ?? 0) +
+          ((row['net_amount'] as num?)?.toDouble() ?? 0);
       final status = row['status']?.toString().toLowerCase() ?? 'unknown';
       royaltyCounts[status] = (royaltyCounts[status] ?? 0) + 1;
     }
+
     final releaseTypes = <String, int>{};
     for (final row in _releases) {
       final type = row['release_type']?.toString() ?? 'Other';
       releaseTypes[type] = (releaseTypes[type] ?? 0) + 1;
     }
-    Widget stat(String title, int value, IconData icon) => Card(
-      child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [
-        Icon(icon, color: Theme.of(context).colorScheme.primary, size: 23),
-        const SizedBox(width: 8),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(value.toString(), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
-        ])),
-      ])),
+
+    final missingUpc = _releases.where((r) => (r['upc']?.toString() ?? '').isEmpty).length;
+    final missingArtwork = _releases.where((r) => (r['artwork_path']?.toString() ?? '').isEmpty).length;
+    final missingIsrc = _tracks.where((t) => (t['isrc']?.toString() ?? '').isEmpty).length;
+    final withoutTracks = _releases.where((r) => ((r['track_count'] as num?)?.toInt() ?? 0) == 0).length;
+    final metadataIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
+
+    Widget sectionHeading(String title, {String? subtitle, Widget? trailing}) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 3),
+                      Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                    ],
+                  ],
+                ),
+              ),
+              if (trailing != null) trailing,
+            ],
+          ),
+        );
+
+    Widget metricCard(String title, int value, IconData icon, int tabIndex) =>
+        Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _tabs.animateTo(tabIndex),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(icon, color: scheme.onPrimaryContainer, size: 21),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(value.toString(), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.1)),
+                        const SizedBox(height: 3),
+                        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.arrow_forward_ios_rounded, size: 13, color: scheme.onSurfaceVariant),
+                ],
+              ),
+            ),
+          ),
+        );
+
+    Widget panel({required Widget child}) => Card(
+      margin: EdgeInsets.zero,
+      child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
+
+    Widget metadataRow(String label, int count, int total, IconData icon) {
+      final ratio = total == 0 ? 0.0 : (count / total).clamp(0.0, 1.0);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 9),
+                Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyMedium)),
+                Text(count.toString(), style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: count == 0 ? scheme.tertiary : scheme.error,
+                )),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: LinearProgressIndicator(
+                value: ratio,
+                minHeight: 6,
+                backgroundColor: scheme.surfaceContainerHighest,
+                color: count == 0 ? scheme.tertiary : scheme.error,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: _loadRecords,
-      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(12, 12, 12, 24), children: [
-        if (_searchOpen)
-          TextField(
-            controller: _searchController,
-            autofocus: true,
-            decoration: InputDecoration(
-              hintText: 'Search artists, labels, partners, releases, tracks, UPC or ISRC',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchQuery.isEmpty ? null : IconButton(
-                tooltip: 'Clear search',
-                onPressed: () { _searchController.clear(); setState(() => _searchQuery = ''); },
-                icon: const Icon(Icons.clear),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+        children: [
+          if (_searchOpen) ...[
+            TextField(
+              controller: _searchController,
+              autofocus: true,
+              decoration: InputDecoration(
+                hintText: 'Search artists, labels, partners, releases, tracks, UPC or ISRC',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isEmpty ? null : IconButton(
+                  tooltip: 'Clear search',
+                  onPressed: () { _searchController.clear(); setState(() => _searchQuery = ''); },
+                  icon: const Icon(Icons.clear),
+                ),
+                border: const OutlineInputBorder(),
               ),
-              border: const OutlineInputBorder(),
+              onChanged: (value) => setState(() => _searchQuery = value),
             ),
-            onChanged: (value) => setState(() => _searchQuery = value),
-          )
-        else ...[
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text('Catalogue Overview', style: Theme.of(context).textTheme.titleLarge),
-          ),
-          const SizedBox(height: 4),
-          Text('A snapshot of your complete music catalogue.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        ],
-        if (_searchOpen) ...[
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: ['All', 'Artists', 'Labels', 'Partners', 'Releases', 'Tracks'].map((filter) =>
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(filter),
-                    selected: _searchFilter == filter,
-                    onSelected: (_) => setState(() => _searchFilter = filter),
-                    visualDensity: VisualDensity.compact,
+            const SizedBox(height: 10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: ['All', 'Artists', 'Labels', 'Partners', 'Releases', 'Tracks'].map((filter) =>
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(filter),
+                      selected: _searchFilter == filter,
+                      onSelected: (_) => setState(() => _searchFilter = filter),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ).toList(),
+              ),
+            ),
+            if (_searchQuery.trim().isNotEmpty) ...[
+              const SizedBox(height: 16),
+              sectionHeading('Search results', subtitle: 'Matching catalogue records'),
+              for (final kind in ['Artist', 'Label', 'Partner', 'Release', 'Track'])
+                if (_filteredOverviewSearchResults().where((r) => r['kind'] == kind).isNotEmpty) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 4),
+                    child: Row(children: [
+                      Expanded(child: Text(kind == 'Partner' ? 'Partners' : '${kind}s',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+                      Text(_filteredOverviewSearchResults().where((r) => r['kind'] == kind).length.toString(),
+                        style: Theme.of(context).textTheme.labelLarge),
+                    ]),
+                  ),
+                  ..._filteredOverviewSearchResults().where((r) => r['kind'] == kind).map((result) {
+                    final row = result['row'] as Map<String, Object?>;
+                    final resultKind = result['kind'] as String;
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 5),
+                      child: ListTile(
+                        leading: Icon(switch (resultKind) {
+                          'Artist' => Icons.person_outline,
+                          'Label' => Icons.label_outline,
+                          'Partner' => Icons.business_outlined,
+                          'Release' => Icons.album_outlined,
+                          _ => Icons.music_note_outlined,
+                        }),
+                        title: Text(result['name'] as String),
+                        subtitle: Text(resultKind),
+                        onTap: () {
+                          switch (resultKind) {
+                            case 'Artist': _showArtist(row); break;
+                            case 'Label': _showLabel(row); break;
+                            case 'Partner':
+                              final isDistributor = _distributors.any((item) => item['id'] == row['id']);
+                              _showPartner(row, isDistributor ? 'Distributor' : 'Company');
+                              break;
+                            case 'Release': _showRelease(row); break;
+                            case 'Track': _showTrack(row); break;
+                          }
+                        },
+                      ),
+                    );
+                  }),
+                ],
+              if (_filteredOverviewSearchResults().isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 28),
+                  child: Center(child: Text('No matching records')),
+                ),
+            ],
+          ] else ...[
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [scheme.primaryContainer, scheme.secondaryContainer],
+                ),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.graphic_eq_rounded, color: scheme.onPrimaryContainer, size: 22),
+                      const SizedBox(width: 8),
+                      Text('STUDIO CATALOGUE', style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: scheme.onPrimaryContainer, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text('Your music,\none catalogue.',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: scheme.onPrimaryContainer, fontWeight: FontWeight.w800, height: 1.08)),
+                  const SizedBox(height: 8),
+                  Text('Manage artists, releases, tracks, partners and royalty records from one place.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onPrimaryContainer.withValues(alpha: .85))),
+                  const SizedBox(height: 18),
+                  Wrap(
+                    spacing: 9,
+                    runSpacing: 9,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: () => _openEmptyEntry('Release'),
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text('Add Release'),
+                        style: FilledButton.styleFrom(backgroundColor: scheme.primary, foregroundColor: scheme.onPrimary),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => _openEmptyEntry('Track'),
+                        icon: const Icon(Icons.music_note_outlined, size: 18),
+                        label: const Text('Add Track'),
+                        style: OutlinedButton.styleFrom(foregroundColor: scheme.onPrimaryContainer, side: BorderSide(color: scheme.onPrimaryContainer.withValues(alpha: .35))),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            sectionHeading('Catalogue at a glance', subtitle: 'Your registered catalogue records'),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              childAspectRatio: 1.95,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              children: [
+                metricCard('Artists', _artists.length, Icons.person_outline, 1),
+                metricCard('Labels', _labels.length, Icons.label_outline, 2),
+                metricCard('Partners', _companies.length + _distributors.length, Icons.business_outlined, 3),
+                metricCard('Releases', _releases.length, Icons.album_outlined, 4),
+                metricCard('Tracks', _tracks.length, Icons.music_note_outlined, 6),
+                metricCard('Royalty records', _royalties.length, Icons.payments_outlined, 5),
+              ],
+            ),
+            const SizedBox(height: 22),
+            sectionHeading('Catalogue health',
+              subtitle: metadataIssues == 0 ? 'All tracked metadata checks are clear' : '$metadataIssues metadata checks need attention',
+              trailing: Icon(metadataIssues == 0 ? Icons.check_circle_outline : Icons.info_outline,
+                color: metadataIssues == 0 ? scheme.tertiary : scheme.error)),
+            panel(
+              child: Column(
+                children: [
+                  metadataRow('Releases missing UPC', missingUpc, _releases.length, Icons.qr_code_2),
+                  metadataRow('Releases missing artwork', missingArtwork, _releases.length, Icons.image_outlined),
+                  metadataRow('Tracks missing ISRC', missingIsrc, _tracks.length, Icons.fingerprint),
+                  metadataRow('Releases without tracks', withoutTracks, _releases.length, Icons.queue_music_outlined),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            sectionHeading('Recent activity',
+              subtitle: 'Latest catalogue additions and updates',
+              trailing: TextButton(
+                onPressed: () => _loadRecords(),
+                child: const Text('Refresh'),
+              )),
+            panel(
+              child: _recentActivity.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Icon(Icons.history_rounded, size: 32, color: scheme.onSurfaceVariant),
+                            const SizedBox(height: 8),
+                            const Text('Your latest catalogue activity will appear here.'),
+                          ],
+                        ),
+                      ),
+                    )
+                  : Column(
+                      children: _recentActivity.take(6).toList().asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final item = entry.value;
+                        final isLast = index == _recentActivity.take(6).length - 1;
+                        final kind = item['kind']?.toString() ?? 'Record';
+                        return Padding(
+                          padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: scheme.secondaryContainer,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(switch (kind) {
+                                  'Artist' => Icons.person_outline,
+                                  'Label' => Icons.label_outline,
+                                  'Release' => Icons.album_outlined,
+                                  'Track' => Icons.music_note_outlined,
+                                  _ => Icons.business_outlined,
+                                }, color: scheme.onSecondaryContainer, size: 19),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(item['title']?.toString() ?? '', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                                    const SizedBox(height: 3),
+                                    Text('$kind • ${item['created_at'] == item['updated_at'] ? 'Added' : 'Updated'} • ${item['updated_at'] ?? item['created_at'] ?? ''}',
+                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+            ),
+            if (royaltyTotals.isNotEmpty || royaltyCounts.isNotEmpty || releaseTypes.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              sectionHeading('Performance snapshot', subtitle: 'Royalty and release distribution'),
+              if (royaltyTotals.isNotEmpty)
+                panel(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Royalty net totals', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 12),
+                      ...royaltyTotals.entries.map((entry) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(entry.key, style: Theme.of(context).textTheme.bodyMedium)),
+                            Text(entry.value.toStringAsFixed(2), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      )),
+                    ],
                   ),
                 ),
-              ).toList(),
-            ),
-          ),
-        ],
-        if (_searchOpen && _searchQuery.trim().isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text('Search results', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 6),
-          for (final kind in ['Artist', 'Label', 'Partner', 'Release', 'Track'])
-            if (_filteredOverviewSearchResults().where((r) => r['kind'] == kind).isNotEmpty) ...[
-              Padding(padding: const EdgeInsets.only(top: 8), child: Row(children: [
-                Expanded(child: Text(kind == 'Partner' ? 'Partners' : '${kind}s',
-                  style: Theme.of(context).textTheme.titleSmall)),
-                Text(_filteredOverviewSearchResults().where((r) => r['kind'] == kind).length.toString(),
-                  style: Theme.of(context).textTheme.labelLarge),
-              ])),
-              ..._filteredOverviewSearchResults().where((r) => r['kind'] == kind).map((result) {
-            final row = result['row'] as Map<String, Object?>;
-            final kind = result['kind'] as String;
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(switch (kind) {
-                'Artist' => Icons.person_outline,
-                'Label' => Icons.label_outline,
-                'Partner' => Icons.business_outlined,
-                'Release' => Icons.album_outlined,
-                _ => Icons.music_note_outlined,
-              }),
-              title: Text(result['name'] as String),
-              subtitle: Text(kind),
-              onTap: () {
-                switch (kind) {
-                  case 'Artist': _showArtist(row); break;
-                  case 'Label': _showLabel(row); break;
-                  case 'Partner':
-                    final isDistributor = _distributors.any((item) => item['id'] == row['id']);
-                    _showPartner(row, isDistributor ? 'Distributor' : 'Company');
-                    break;
-                  case 'Release': _showRelease(row); break;
-                  case 'Track': _showTrack(row); break;
-                }
-              },
-            );
-          }),
+              if (royaltyCounts.isNotEmpty) ...[
+                if (royaltyTotals.isNotEmpty) const SizedBox(height: 10),
+                panel(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Royalty status', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: royaltyCounts.entries.map((entry) => Chip(
+                          avatar: const Icon(Icons.circle, size: 9),
+                          label: Text('${entry.key[0].toUpperCase()}${entry.key.substring(1)} · ${entry.value}'),
+                        )).toList(),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (releaseTypes.isNotEmpty) ...[
+                if (royaltyTotals.isNotEmpty || royaltyCounts.isNotEmpty) const SizedBox(height: 10),
+                panel(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Release formats', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 12),
+                      ...releaseTypes.entries.map((entry) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(entry.key[0].toUpperCase() + entry.key.substring(1))),
+                            Text(entry.value.toString(), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      )),
+                    ],
+                  ),
+                ),
+              ],
+            ],
           ],
-          if (_filteredOverviewSearchResults().isEmpty)
-            const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: Center(child: Text('No matching records'))),
         ],
-        const SizedBox(height: 10),
-        GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), childAspectRatio: 2.3, crossAxisSpacing: 8, mainAxisSpacing: 2, children: [
-          stat('Artists', _artists.length, Icons.person_outline),
-          stat('Labels', _labels.length, Icons.label_outline),
-          stat('Partners', _companies.length + _distributors.length, Icons.business_outlined),
-          stat('Releases', _releases.length, Icons.album_outlined),
-          stat('Tracks', _tracks.length, Icons.music_note_outlined),
-          stat('Royalty records', _royalties.length, Icons.payments_outlined),
-        ]),
-        const SizedBox(height: 12),
-        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Recent catalogue activity', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 6),
-          if (_recentActivity.isEmpty) const Text('New and updated records will appear here.')
-          else ..._recentActivity.take(8).map((item) => ListTile(
-            dense: true, contentPadding: EdgeInsets.zero,
-            leading: Icon(switch (item['kind']) {
-              'Artist' => Icons.person_outline, 'Label' => Icons.label_outline,
-              'Release' => Icons.album_outlined, 'Track' => Icons.music_note_outlined,
-              _ => Icons.business_outlined,
-            }),
-            title: Text(item['title']?.toString() ?? ''),
-            subtitle: Text('${item['kind']} • ${item['created_at'] == item['updated_at'] ? 'Added' : 'Updated'} ${item['updated_at'] ?? item['created_at']}'),
-          )),
-        ]))),
-        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Metadata completeness', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text('Releases missing UPC: ${_releases.where((r) => (r['upc']?.toString() ?? '').isEmpty).length}'),
-          Text('Releases missing artwork: ${_releases.where((r) => (r['artwork_path']?.toString() ?? '').isEmpty).length}'),
-          Text('Tracks missing ISRC: ${_tracks.where((t) => (t['isrc']?.toString() ?? '').isEmpty).length}'),
-          Text('Releases without tracks: ${_releases.where((r) => ((r['track_count'] as num?)?.toInt() ?? 0) == 0).length}'),
-        ]))),
-        const SizedBox(height: 8),
-        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Royalty net totals', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          if (royaltyTotals.isEmpty) const Text('No royalty records yet.')
-          else ...royaltyTotals.entries.map((e) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Row(children: [Expanded(child: Text(e.key)), Text(e.value.toStringAsFixed(2), style: const TextStyle(fontWeight: FontWeight.w600))]))),
-        ]))),
-        const SizedBox(height: 8),
-        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Royalty status', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          if (royaltyCounts.isEmpty) const Text('No royalty status data yet.')
-          else Wrap(spacing: 8, runSpacing: 8, children: royaltyCounts.entries.map((e) => Chip(label: Text('${e.key[0].toUpperCase()}${e.key.substring(1)}: ${e.value}'))).toList()),
-        ]))),
-        if (releaseTypes.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Release types', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            ...releaseTypes.entries.map((e) => Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Row(children: [Expanded(child: Text(e.key[0].toUpperCase() + e.key.substring(1))), Text(e.value.toString(), style: const TextStyle(fontWeight: FontWeight.w600))]))),
-          ]))),
-        ],
-      ]),
+      ),
     );
   }
 

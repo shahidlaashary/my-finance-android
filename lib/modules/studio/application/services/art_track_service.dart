@@ -43,7 +43,7 @@ class ArtTrackService {
   }) async {
     final db = await DatabaseManager.instance.initialize();
     final rows = await db.rawQuery('''
-      SELECT rt.id, rt.title, rt.media_file_id, rt.artwork_path,
+      SELECT rt.id, rt.release_id, rt.title, rt.media_file_id, rt.artwork_path,
         r.title AS release_title, r.artwork_path AS release_artwork_path
       FROM release_tracks rt
       JOIN releases r ON r.id = rt.release_id
@@ -67,13 +67,22 @@ class ArtTrackService {
     if (audio == null || audio.mediaType != MediaType.audio || !await File(audio.storagePath).exists()) {
       throw StateError('Linked audio file Media Library mein available nahi.');
     }
-    final artists = await _artistNames(
+    var artists = await _artistNames(
       db,
       'SELECT a.display_name FROM release_track_artists ta '
       'JOIN artists a ON a.id = ta.artist_id WHERE ta.release_track_id = ? '
       'ORDER BY ta.position',
       [trackId],
     );
+    if (artists.isEmpty) {
+      artists = await _artistNames(
+        db,
+        'SELECT a.display_name FROM release_artists ra '
+        'JOIN artists a ON a.id = ra.artist_id WHERE ra.release_id = ? '
+        'ORDER BY ra.position',
+        [track['release_id']],
+      );
+    }
     final artistLine = artists.isEmpty ? 'Artist' : artists.join(' • ');
     final releaseTitle = track['release_title']?.toString() ?? '';
     return _renderAndRegister(

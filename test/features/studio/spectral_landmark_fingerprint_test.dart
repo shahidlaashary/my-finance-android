@@ -47,6 +47,49 @@ void main() {
     }
   });
 
+  test('chunked generation exactly matches full-buffer v1 output', () async {
+    const sampleRate = 11025;
+    const channels = 2;
+    final samples = Float32List(sampleRate * 12 * channels);
+    for (var frame = 0; frame < sampleRate * 12; frame++) {
+      final time = frame / sampleRate;
+      final value = (0.55 * math.sin(2 * math.pi * 220 * time) +
+              0.25 * math.sin(2 * math.pi * 880 * time)).toDouble();
+      samples[frame * channels] = value;
+      samples[frame * channels + 1] = value * 0.8;
+    }
+    final full = DecodedAudio(
+      samples: samples,
+      sampleRate: sampleRate,
+      channels: channels,
+    );
+
+    Stream<Float32List> chunks() async* {
+      var offset = 0;
+      const sizes = [777, 4093, 2048, 8191, 1537];
+      var index = 0;
+      while (offset < samples.length) {
+        final end = math.min(offset + sizes[index % sizes.length], samples.length);
+        yield Float32List.fromList(samples.sublist(offset, end));
+        offset = end;
+        index++;
+      }
+    }
+
+    final streamed = DecodedAudioChunks(
+      sampleRate: sampleRate,
+      channels: channels,
+      frameCount: full.frameCount,
+      chunks: chunks(),
+    );
+    final expected = await algorithm.generate(full);
+    final actual = await algorithm.generateFromChunks(streamed);
+
+    expect(actual.bytes, expected.bytes);
+    expect(actual.frameCount, expected.frameCount);
+    expect(actual.segments, expected.segments);
+  });
+
   test('cancels fingerprint generation cooperatively between FFT frames', () async {
     final audio = DecodedAudio(
       samples: Float32List(11025 * 3),

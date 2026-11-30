@@ -50,6 +50,30 @@ void main() {
       createdAt: now,
       updatedAt: now,
     ));
+    await mediaLibrary.register(MediaFile(
+      id: 'audio-without-index',
+      mediaType: MediaType.audio,
+      originalName: 'pending.mp3',
+      storagePath: '/studio/audio/pending.mp3',
+      mimeType: 'audio/mpeg',
+      fileExtension: 'mp3',
+      fileSizeBytes: 100,
+      importStatus: MediaImportStatus.imported,
+      createdAt: now,
+      updatedAt: now,
+    ));
+    await mediaLibrary.register(MediaFile(
+      id: 'failed-audio-without-index',
+      mediaType: MediaType.audio,
+      originalName: 'failed.mp3',
+      storagePath: '/studio/audio/failed.mp3',
+      mimeType: 'audio/mpeg',
+      fileExtension: 'mp3',
+      fileSizeBytes: 100,
+      importStatus: MediaImportStatus.failed,
+      createdAt: now,
+      updatedAt: now,
+    ));
     final fingerprint = Fingerprint(
       id: 'fingerprint-indexed-audio',
       mediaFileId: 'indexed-audio',
@@ -74,6 +98,22 @@ void main() {
     );
 
     expect(await repository.hasLandmarkIndex(fingerprint.id), isTrue);
+    expect(
+      await repository.findMediaIdsMissingLandmarkIndex(
+        algorithmKey: AudioMatchService.algorithmKey,
+        algorithmVersion: AudioMatchService.algorithmVersion,
+        excludedMediaId: 'indexed-audio',
+      ),
+      ['audio-without-index'],
+    );
+    expect(
+      await repository.findMediaIdsMissingLandmarkIndex(
+        algorithmKey: AudioMatchService.algorithmKey,
+        algorithmVersion: AudioMatchService.algorithmVersion,
+        excludedMediaId: 'some-other-query',
+      ),
+      isEmpty,
+    );
     expect(
       await repository.findMediaIdsByLandmarkBins(
         algorithmKey: AudioMatchService.algorithmKey,

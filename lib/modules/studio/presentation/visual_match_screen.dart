@@ -98,6 +98,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
     const SizedBox(height:10),
     OutlinedButton.icon(onPressed:_busy||_videos.length<2?null:_scanLibrary,icon:const Icon(Icons.search_rounded),label:Text(_busy?'Scanning…':'Scan selected video against library')),
     if(_scanProgress!=null)Padding(padding:const EdgeInsets.only(top:8),child:Text(_scanProgress!,style:Theme.of(context).textTheme.bodySmall)),
+    if(_busy && _scanProgress!=null)Padding(padding:const EdgeInsets.only(top:8),child:OutlinedButton.icon(onPressed:()=>setState(()=>_cancelScan=true),icon:const Icon(Icons.stop_circle_outlined),label:const Text('Stop scan'))),
     if(_scanSummary!=null)Padding(padding:const EdgeInsets.only(top:10),child:Text(_scanSummary!,style:Theme.of(context).textTheme.bodySmall)),
     if(_scanSummary!=null&&_scanCandidates.isEmpty)const Padding(padding:EdgeInsets.only(top:8),child:Text('No strong visual matches were found for this video.')),
     if(_scanCandidates.isNotEmpty)Padding(padding:const EdgeInsets.only(top:18),child:Text('Library matches (${_scanCandidates.length})',style:Theme.of(context).textTheme.titleMedium)),

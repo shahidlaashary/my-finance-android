@@ -161,6 +161,8 @@ class AudioFingerprintMatcher {
     final queryLandmarkCount = queryRecords.length;
     final referenceRecords = _decode(reference);
     final referenceLandmarkCount = referenceRecords.length;
+    _suppressWeakPeaks(queryRecords);
+    _suppressWeakPeaks(referenceRecords);
     _suppressCommonBins(queryRecords);
     _suppressCommonBins(referenceRecords);
     final sampledQueryRecords = _sampleRecords(queryRecords, maxQueryRecords);
@@ -299,6 +301,26 @@ class AudioFingerprintMatcher {
     );
   }
 
+  /// Removes weak side-lobes/noise peaks relative to the strongest peak
+  /// in each FFT frame. The stored strength is logarithmic, so a 9430-unit
+  /// difference is approximately a 10:1 magnitude ratio.
+  List<_Landmark> _suppressWeakPeaks(List<_Landmark> records) {
+    if (records.isEmpty) return records;
+    final strongestByFrame = <int, int>{};
+    for (final record in records) {
+      final strongest = strongestByFrame[record.frame] ?? 0;
+      if (record.strength > strongest) {
+        strongestByFrame[record.frame] = record.strength;
+      }
+    }
+    records.removeWhere((record) {
+      final strongest = strongestByFrame[record.frame] ?? 0;
+      final minimumStrength = strongest > 9430 ? strongest - 9430 : 1;
+      return record.strength < minimumStrength;
+    });
+    return records;
+  }
+
   /// Removes bins that dominate an entire recording. Persistent tones and
   /// stationary noise can otherwise create a large number of offset votes and
   /// inflate matching confidence without useful temporal structure.
@@ -344,6 +366,7 @@ class AudioFingerprintMatcher {
         _Landmark(
           frame: data.getUint32(offset, Endian.little),
           bin: data.getUint16(offset + 4, Endian.little),
+          strength: data.getUint16(offset + 6, Endian.little),
         ),
       );
     }
@@ -352,7 +375,12 @@ class AudioFingerprintMatcher {
 }
 
 class _Landmark {
-  const _Landmark({required this.frame, required this.bin});
+  const _Landmark({
+    required this.frame,
+    required this.bin,
+    required this.strength,
+  });
   final int frame;
   final int bin;
+  final int strength;
 }

@@ -74,7 +74,8 @@ class VisualMatchService {
     Future<bool> Function()? shouldCancel,
   }) => _engine.generate(id, shouldCancel: shouldCancel);
 
-  Future<VisualMatchScanResult> scanMatches(String queryId, {void Function(int completed, int total)? onProgress, Future<bool> Function()? shouldCancel}) async {
+  Future<VisualMatchScanResult> scanMatches(String queryId, {void functionPLACEHOLDER}) async {
+    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
     final library = await videos();
     if (!library.any((file) => file.id == queryId)) throw ArgumentError('Selected video is not in the Studio library.');
     final references = library.where((file) => file.id != queryId).toList();

@@ -267,6 +267,10 @@ class AudioFingerprintEngine {
           .toList(growable: false);
       await _throwIfCancelled(shouldCancel);
       await _fingerprintCatalogue.replaceSegments(id, segments);
+      await _fingerprintCatalogue.ensureLandmarkIndex(
+        fingerprint,
+        storageManager: _storageManager,
+      );
       return fingerprint;
     } catch (_) {
       if (catalogueRegistered) {

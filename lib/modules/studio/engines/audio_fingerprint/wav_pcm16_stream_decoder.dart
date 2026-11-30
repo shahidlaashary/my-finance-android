@@ -10,12 +10,16 @@ class DecodedAudioChunks {
     required this.channels,
     required this.frameCount,
     required this.chunks,
+    this.onDispose,
   });
 
   final int sampleRate;
   final int channels;
   final int frameCount;
   final Stream<Float32List> chunks;
+  final Future<void> Function()? onDispose;
+
+  Future<void> dispose() async => onDispose?.call();
 
   int get durationMs => ((frameCount / sampleRate) * 1000).round();
 }
@@ -132,6 +136,9 @@ class WavPcm16StreamDecoder {
     const normalizer = PcmNormalizer();
     final targetFrames = normalizer.normalizedFrameCount(sourceFrameCount, sampleRate);
     final raw = _readRawPcmFileChunks(file, channels);
+    Future<void> cleanup() async {
+      if (deleteWhenDone && await file.exists()) await file.delete();
+    }
     Stream<Float32List> normalized() async* {
       try {
         yield* _normalizeChunks(
@@ -142,7 +149,7 @@ class WavPcm16StreamDecoder {
           channels: channels,
         );
       } finally {
-        if (deleteWhenDone && await file.exists()) await file.delete();
+        await cleanup();
       }
     }
     return DecodedAudioChunks(
@@ -150,6 +157,7 @@ class WavPcm16StreamDecoder {
       channels: 1,
       frameCount: targetFrames,
       chunks: normalized(),
+      onDispose: cleanup,
     );
   }
 

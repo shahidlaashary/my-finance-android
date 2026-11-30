@@ -46,6 +46,9 @@ class VideoFingerprintMatcher {
       final candidateIndices = _candidateReferenceIndices(q.hash, candidateIndex, reference.length);
       for (final ri in candidateIndices) {
         final r = reference[ri];
+        if ((referenceFrequency[r.hash] ?? 0) > referenceCommonLimit) {
+          continue;
+        }
         final distance = _distance(q.hash, r.hash);
         if (distance > maxHammingDistance) continue;
         final offset = r.timeMs - q.timeMs;

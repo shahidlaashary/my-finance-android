@@ -72,8 +72,17 @@ void main() {
       'created_at': now,
     });
 
+    await database.insert('compositions', {
+      'id': 'composition-report-1',
+      'composition_number': 1,
+      'title': 'Report Composition',
+      'created_at': now,
+      'updated_at': now,
+    });
+
     final summary = await reports.load();
 
+    expect(summary.compositions, 1);
     expect(summary.recentComparisons, hasLength(1));
     expect(summary.recentComparisons.single['left_name'], 'Query audio');
     expect(summary.recentComparisons.single['right_name'], 'Reference audio');

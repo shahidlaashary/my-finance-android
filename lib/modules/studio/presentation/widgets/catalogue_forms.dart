@@ -75,6 +75,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   bool _saving = false;
   String? _activeCreateArtistRole;
   String? _activePickerRole;
+  OverlayEntry? _creditPickerEntry;
+  final Map<String, LayerLink> _creditFieldLinks = {};
+  final Map<String, GlobalKey> _creditFieldKeys = {};
   final _creditSearchController = TextEditingController();
   final _createArtistController = TextEditingController();
   bool _creatingArtist = false;
@@ -139,8 +142,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
       _currency,_paidAt,_reference,_creditSearchController,_createArtistController, ..._releaseTrackTitles]) { c.dispose(); }
+    _closeCreditPicker();
     super.dispose();
   }
+
 
   DateTime? _parseDateValue(String value) {
     final text = value.trim();
@@ -237,45 +242,46 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         .toList(growable: false);
     final title = role[0].toUpperCase() + role.substring(1);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(4),
-              onTap: () => _toggleCreditPicker(role),
-              child: InputDecorator(
-                isEmpty: selectedNames.isEmpty,
-                decoration: InputDecoration(
-                  labelText: title,
-                  hintText: _availableArtists.isEmpty
-                      ? 'No artists yet — select to create one'
-                      : 'Select artists or create new',
-                  border: const OutlineInputBorder(),
-                  enabled: true,
-                  suffixIcon: const Icon(Icons.arrow_drop_down),
-                ),
-                child: Text(
-                  selectedNames.isEmpty ? 'None selected' : selectedNames.join(', '),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: selectedNames.isEmpty
-                        ? Theme.of(context).hintColor
-                        : Theme.of(context).colorScheme.onSurface,
-                  ),
+    final link = _creditFieldLinks.putIfAbsent(role, () => LayerLink());
+    final fieldKey = _creditFieldKeys.putIfAbsent(role, () => GlobalKey());
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: CompositedTransformTarget(
+        link: link,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: fieldKey,
+            borderRadius: BorderRadius.circular(4),
+            onTap: () => _toggleCreditPicker(role),
+            child: InputDecorator(
+              isEmpty: selectedNames.isEmpty,
+              decoration: InputDecoration(
+                labelText: title,
+                hintText: _availableArtists.isEmpty
+                    ? 'No artists yet — select to create one'
+                    : 'Select artists or create new',
+                border: const OutlineInputBorder(),
+                enabled: true,
+                suffixIcon: const Icon(Icons.arrow_drop_down),
+              ),
+              child: Text(
+                selectedNames.isEmpty ? 'None selected' : selectedNames.join(', '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selectedNames.isEmpty
+                      ? Theme.of(context).hintColor
+                      : Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
           ),
         ),
-        if (_activePickerRole == role) _inlineCreditPicker(role),
-      ],
+      ),
     );
+  }
+
   }
 
   Widget _inlineCreateArtistField(String role) => Padding(

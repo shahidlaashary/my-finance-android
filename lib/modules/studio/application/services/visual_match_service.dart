@@ -6,6 +6,7 @@ import '../../infrastructure/storage/storage_manager.dart';
 import 'comparison_history_service.dart';
 import 'fingerprint_catalogue_service.dart';
 import 'media_library_service.dart';
+import 'processing_cancelled_exception.dart';
 
 /// A video discovered during a Visual Match library scan.
 class VisualMatchCandidate {
@@ -73,7 +74,7 @@ class VisualMatchService {
     Future<bool> Function()? shouldCancel,
   }) => _engine.generate(id, shouldCancel: shouldCancel);
 
-  Future<VisualMatchScanResult> scanMatches(String queryId, {void Function(int completed, int total)? onProgress}) async {
+  Future<VisualMatchScanResult> scanMatches(String queryId, {void Function(int completed, int total)? onProgress, Future<bool> Function()? shouldCancel}) async {
     final library = await videos();
     if (!library.any((file) => file.id == queryId)) throw ArgumentError('Selected video is not in the Studio library.');
     final references = library.where((file) => file.id != queryId).toList();
@@ -81,11 +82,13 @@ class VisualMatchService {
     var compared = 0, skipped = 0;
     onProgress?.call(0, references.length);
     for (final reference in references) {
+      if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
       try {
-        final result = await compare(queryId, reference.id);
+        final result = await compare(queryId, reference.id, shouldCancel: shouldCancel);
         compared++;
         if (result.isMatch) matches.add(VisualMatchCandidate(media: reference, match: result));
-      } catch (_) {
+      } catch (error) {
+        if (error is ProcessingCancelledException) rethrow;
         skipped++;
       } finally {
         onProgress?.call(compared + skipped, references.length);
@@ -95,8 +98,8 @@ class VisualMatchService {
     return VisualMatchScanResult(matches: matches, comparedCount: compared, skippedCount: skipped);
   }
 
-  Future<VideoFingerprintMatch> compare(String first, String second) async {
-    final result = await _engine.compare(first, second);
+  Future<VideoFingerprintMatch> compare(String first, String second, {Future<bool> Function()? shouldCancel}) async {
+    final result = await _engine.compare(first, second, shouldCancel: shouldCancel);
     await comparisonHistory.saveComparison(
       leftId: first,
       rightId: second,

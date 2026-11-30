@@ -25,6 +25,21 @@ abstract interface class FingerprintRepository {
     List<FingerprintSegment> segments,
   );
 
+  Future<bool> hasLandmarkIndex(String fingerprintId);
+
+  Future<void> replaceLandmarkBins(
+    String fingerprintId,
+    String algorithmKey,
+    String algorithmVersion,
+    Set<int> bins,
+  );
+
+  Future<Set<String>> findFingerprintIdsByLandmarkBins({
+    required String algorithmKey,
+    required String algorithmVersion,
+    required Set<int> bins,
+  });
+
   Future<List<FingerprintSegment>> getSegments(String fingerprintId);
 
   Future<void> updateStatus(String id, FingerprintStatus status);

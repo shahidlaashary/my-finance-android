@@ -299,6 +299,9 @@ class AudioMatchService {
     } on AudioFingerprintMatchCancelled {
       throw const ProcessingCancelledException();
     }
+    if (shouldCancel != null && await shouldCancel()) {
+      throw const ProcessingCancelledException();
+    }
     await _comparisonHistory.saveComparison(
       leftId: firstId,
       rightId: secondId,

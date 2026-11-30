@@ -112,10 +112,15 @@ class VideoFingerprintMatcher {
     // Fenwick tree stores the best predecessor ending before each reference
     // index. Ties deliberately keep the earliest pair index, matching the
     // previous quadratic DP's first-predecessor and first-best-endpoint rules.
-    final maxReferenceIndex = pairs
+    final sortedReferenceIndices = pairs
         .map((pair) => pair.referenceIndex)
-        .reduce(max);
-    final tree = List<int>.filled(maxReferenceIndex + 2, -1);
+        .toList()
+      ..sort();
+    final referenceRanks = <int, int>{
+      for (var i = 0; i < sortedReferenceIndices.length; i++)
+        sortedReferenceIndices[i]: i,
+    };
+    final tree = List<int>.filled(pairs.length + 1, -1);
     final lengths = List<int>.filled(pairs.length, 1);
     final previous = List<int>.filled(pairs.length, -1);
 
@@ -147,12 +152,13 @@ class VideoFingerprintMatcher {
 
     var bestIndex = 0;
     for (var i = 0; i < pairs.length; i++) {
-      final predecessor = bestBefore(pairs[i].referenceIndex);
+      final referenceRank = referenceRanks[pairs[i].referenceIndex]!;
+      final predecessor = bestBefore(referenceRank);
       if (predecessor >= 0) {
         lengths[i] = lengths[predecessor] + 1;
         previous[i] = predecessor;
       }
-      record(pairs[i].referenceIndex, i);
+      record(referenceRank, i);
       if (lengths[i] > lengths[bestIndex]) bestIndex = i;
     }
 

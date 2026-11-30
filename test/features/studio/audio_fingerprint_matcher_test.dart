@@ -44,6 +44,18 @@ void main() {
     expect(result.isMatch, isFalse);
   });
 
+  test('suppresses dominant bins across a stationary three-tone signal', () {
+    final tone = _artifact([
+      for (var frame = 0; frame < 40; frame++)
+        for (var bin in [41, 67, 93]) (frame, bin),
+    ]);
+    final result = matcher.compare(query: tone, reference: _shift(tone, 6));
+    expect(result.isMatch, isFalse);
+    expect(result.matchedLandmarks, 0);
+    expect(result.queryLandmarks, 120);
+    expect(result.referenceLandmarks, 120);
+  });
+
   test('rejects matches with only two distinct frequency bins', () {
     final narrowBand = _artifact([
       for (var i = 0; i < 20; i++) (i, 40 + (i % 2)),

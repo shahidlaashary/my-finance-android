@@ -119,6 +119,40 @@ void main() {
     expect(result.matchedLandmarks, lessThanOrEqualTo(AudioFingerprintMatcher.maxQueryRecords));
   });
 
+  test('cancellable isolate matcher returns the same match result', () async {
+    final reference = _artifact([
+      for (var i = 0; i < 24; i++) (i, 20 + (i % 7)),
+    ]);
+    final query = _artifact([
+      for (var i = 0; i < 16; i++) (i, 20 + (i % 7)),
+    ]);
+
+    final result = await matcher.compareCancellable(
+      query: query,
+      reference: _shift(reference, 5),
+    );
+
+    expect(result.isMatch, isTrue);
+    expect(result.offsetFrames, 5);
+    expect(result.queryCoverage, 1);
+  });
+
+  test('cancellable isolate matcher stops when cancellation is requested', () async {
+    var checks = 0;
+    await expectLater(
+      matcher.compareCancellable(
+        query: Uint8List(800000),
+        reference: Uint8List(800000),
+        shouldCancel: () async {
+          checks++;
+          return checks >= 2;
+        },
+      ),
+      throwsA(isA<AudioFingerprintMatchCancelled>()),
+    );
+    expect(checks, greaterThanOrEqualTo(2));
+  });
+
   test('rejects malformed fingerprint artifacts', () {
     expect(
       () => matcher.compare(

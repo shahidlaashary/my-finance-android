@@ -176,10 +176,18 @@ class ProcessingQueueService {
             continue;
           }
         }
-        await runFingerprintJob(mediaId: id, mediaType: type!);
+        await runFingerprintJob(
+          mediaId: id,
+          mediaType: type!,
+          shouldCancel: () async => shouldCancel?.call() ?? false,
+        );
         succeeded++;
-      } catch (_) {
-        failed++;
+      } catch (error) {
+        if (error is ProcessingCancelledException) {
+          cancelled = true;
+        } else {
+          failed++;
+        }
       } finally {
         completed++;
         onProgress?.call(completed, total);

@@ -123,24 +123,29 @@ class WavPcm16StreamDecoder {
     required int channels,
     required int sourceFrameCount,
     bool deleteWhenDone = true,
+    Future<void> Function()? onDispose,
   }) async {
     final file = File(path);
-    if (!await file.exists()) throw FileSystemException('Decoded PCM file is missing.', path);
+    Future<void> cleanup() async {
+      if (deleteWhenDone && await file.exists()) await file.delete();
+      await onDispose?.call();
+    }
+    if (!await file.exists()) {
+      await cleanup();
+      throw FileSystemException('Decoded PCM file is missing.', path);
+    }
     if (sampleRate <= 0 || channels < 1 || channels > 8 || sourceFrameCount <= 0) {
-      if (deleteWhenDone) await file.delete();
+      await cleanup();
       throw const FormatException('Invalid native PCM metadata.');
     }
     final expectedBytes = sourceFrameCount * channels * 2;
     if (await file.length() != expectedBytes) {
-      if (deleteWhenDone) await file.delete();
+      await cleanup();
       throw const FormatException('Native PCM file length does not match its frame metadata.');
     }
     const normalizer = PcmNormalizer();
     final targetFrames = normalizer.normalizedFrameCount(sourceFrameCount, sampleRate);
     final raw = _readRawPcmFileChunks(file, channels);
-    Future<void> cleanup() async {
-      if (deleteWhenDone && await file.exists()) await file.delete();
-    }
     Stream<Float32List> normalized() async* {
       try {
         yield* _normalizeChunks(

@@ -7,6 +7,9 @@ import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import java.io.ByteArrayOutputStream
+import java.io.FileOutputStream
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import java.nio.ByteOrder
 import android.os.Bundle
 import android.os.StatFs
@@ -20,6 +23,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 class MainActivity : FlutterFragmentActivity() {
+    private val decodeCancellation = ConcurrentHashMap<String, AtomicBoolean>()
     private val channelName = "my_finance/sound"
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -64,24 +68,51 @@ class MainActivity : FlutterFragmentActivity() {
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/studio_audio")
             .setMethodCallHandler { call, result ->
-                if (call.method != "decodeAudioFile") {
-                    result.notImplemented()
-                } else {
-                    val path = call.argument<String>("path")
-                    if (path.isNullOrBlank()) {
-                        result.error("INVALID_PATH", "An audio file path is required.", null)
-                    } else {
-                        Thread {
-                            try {
-                                val decoded = decodeAudioFile(path)
-                                runOnUiThread { result.success(decoded) }
-                            } catch (error: Exception) {
-                                runOnUiThread {
-                                    result.error("AUDIO_DECODE_FAILED", error.message ?: "Audio decoding failed.", null)
+                when (call.method) {
+                    "decodeAudioFile" -> {
+                        val path = call.argument<String>("path")
+                        if (path.isNullOrBlank()) {
+                            result.error("INVALID_PATH", "An audio file path is required.", null)
+                        } else {
+                            Thread {
+                                try {
+                                    val decoded = decodeAudioFile(path)
+                                    runOnUiThread { result.success(decoded) }
+                                } catch (error: Exception) {
+                                    runOnUiThread {
+                                        result.error("AUDIO_DECODE_FAILED", error.message ?: "Audio decoding failed.", null)
+                                    }
                                 }
-                            }
-                        }.start()
+                            }.start()
+                        }
                     }
+                    "decodeAudioFileToPcmFile" -> {
+                        val path = call.argument<String>("path")
+                        val token = call.argument<String>("token")
+                        if (path.isNullOrBlank() || token.isNullOrBlank() || !token.matches(Regex("[A-Za-z0-9_-]{1,80}"))) {
+                            result.error("INVALID_REQUEST", "An audio path and safe decode token are required.", null)
+                        } else {
+                            val cancelled = AtomicBoolean(false)
+                            decodeCancellation[token] = cancelled
+                            Thread {
+                                try {
+                                    val decoded = decodeAudioFileToPcmFile(path, token, cancelled)
+                                    runOnUiThread { result.success(decoded) }
+                                } catch (error: Exception) {
+                                    runOnUiThread {
+                                        result.error("AUDIO_DECODE_FAILED", error.message ?: "Audio decoding failed.", null)
+                                    }
+                                } finally {
+                                    decodeCancellation.remove(token)
+                                }
+                            }.start()
+                        }
+                    }
+                    "cancelDecode" -> {
+                        val token = call.argument<String>("token")
+                        result.success(token != null && decodeCancellation[token]?.compareAndSet(false, true) == true)
+                    }
+                    else -> result.notImplemented()
                 }
             }
     }
@@ -91,6 +122,108 @@ class MainActivity : FlutterFragmentActivity() {
      * where the device exposes a decoder). Encoded input is read incrementally
      * by MediaExtractor; only decoded PCM is returned to Flutter.
      */
+    /// Decodes to a private temporary PCM file, keeping large decoded samples
+    /// off the heap. The Dart stream decoder deletes the file after consumption.
+    private fun decodeAudioFileToPcmFile(path: String, token: String, cancelled: AtomicBoolean): Map<String, Any> {
+        val extractor = MediaExtractor()
+        var codec: MediaCodec? = null
+        val outputFile = File(cacheDir, "studio_pcm_$token.pcm")
+        try {
+            extractor.setDataSource(path)
+            var audioTrack = -1
+            var audioFormat: MediaFormat? = null
+            for (index in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(index)
+                val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
+                if (mime.startsWith("audio/")) {
+                    audioTrack = index
+                    audioFormat = format
+                    break
+                }
+            }
+            if (audioTrack < 0 || audioFormat == null) throw IllegalArgumentException("No decodable audio track was found.")
+            extractor.selectTrack(audioTrack)
+            val mime = audioFormat.getString(MediaFormat.KEY_MIME) ?: throw IllegalArgumentException("Audio codec is unavailable.")
+            codec = MediaCodec.createDecoderByType(mime)
+            codec.configure(audioFormat, null, null, 0)
+            codec.start()
+            var inputFinished = false
+            var outputFinished = false
+            var sampleRate = audioFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            var channels = audioFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+            var totalPcmBytes = 0L
+            val maxDecodedPcmBytes = 256L * 1024L * 1024L
+            val info = MediaCodec.BufferInfo()
+            FileOutputStream(outputFile, false).use { output ->
+                while (!outputFinished) {
+                    if (cancelled.get()) throw java.util.concurrent.CancellationException("Audio decode cancelled.")
+                    if (!inputFinished) {
+                        val inputIndex = codec.dequeueInputBuffer(1000)
+                        if (inputIndex >= 0) {
+                            val inputBuffer = codec.getInputBuffer(inputIndex) ?: throw IllegalStateException("Audio decoder input buffer is unavailable.")
+                            val size = extractor.readSampleData(inputBuffer, 0)
+                            if (size < 0) {
+                                codec.queueInputBuffer(inputIndex, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                inputFinished = true
+                            } else {
+                                codec.queueInputBuffer(inputIndex, 0, size, extractor.sampleTime, 0)
+                                extractor.advance()
+                            }
+                        }
+                    }
+                    when (val outputIndex = codec.dequeueOutputBuffer(info, 1000)) {
+                        MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
+                            val decodedFormat = codec.outputFormat
+                            sampleRate = decodedFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                            channels = decodedFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                            val encoding = if (decodedFormat.containsKey(MediaFormat.KEY_PCM_ENCODING))
+                                decodedFormat.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                            else android.media.AudioFormat.ENCODING_PCM_16BIT
+                            if (encoding != android.media.AudioFormat.ENCODING_PCM_16BIT) {
+                                throw IllegalArgumentException("Device decoder returned an unsupported PCM format.")
+                            }
+                        }
+                        MediaCodec.INFO_TRY_AGAIN_LATER -> Unit
+                        else -> if (outputIndex >= 0) {
+                            val buffer = codec.getOutputBuffer(outputIndex)
+                            if (buffer != null && info.size > 0) {
+                                val chunk = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+                                chunk.position(info.offset)
+                                chunk.limit(info.offset + info.size)
+                                val bytes = ByteArray(chunk.remaining())
+                                chunk.get(bytes)
+                                if (totalPcmBytes + bytes.size > maxDecodedPcmBytes) {
+                                    throw IllegalArgumentException("Decoded audio exceeds the 256 MB processing limit.")
+                                }
+                                output.write(bytes)
+                                totalPcmBytes += bytes.size
+                            }
+                            codec.releaseOutputBuffer(outputIndex, false)
+                            if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) outputFinished = true
+                        }
+                    }
+                }
+            }
+            if (cancelled.get()) throw java.util.concurrent.CancellationException("Audio decode cancelled.")
+            if (totalPcmBytes == 0L || sampleRate <= 0 || channels <= 0 || totalPcmBytes % (channels * 2) != 0L) {
+                throw IllegalArgumentException("Audio track contains no decoded PCM samples.")
+            }
+            return mapOf(
+                "path" to outputFile.absolutePath,
+                "sampleRate" to sampleRate,
+                "channels" to channels,
+                "frameCount" to totalPcmBytes / (channels * 2)
+            )
+        } catch (error: Exception) {
+            if (outputFile.exists()) outputFile.delete()
+            throw error
+        } finally {
+            try { codec?.stop() } catch (_: Exception) {}
+            codec?.release()
+            extractor.release()
+        }
+    }
+
     private fun decodeAudioFile(path: String): Map<String, Any> {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null

@@ -186,6 +186,7 @@ class ReportsService {
       'media_files',
       'fingerprints',
       'release_tracks',
+      'compositions',
       'artists',
       'releases',
       'rights_holders',

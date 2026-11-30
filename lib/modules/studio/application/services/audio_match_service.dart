@@ -129,16 +129,26 @@ class AudioMatchService {
   Future<List<AudioCandidate>> identifyMatches(String mediaId) async =>
       (await scanMatches(mediaId)).matches;
 
-  Future<AudioFingerprintMatch> compare(String firstId,String secondId)async{
-    final a=await identify(firstId);
-    final b=await identify(secondId);
+  Future<AudioFingerprintMatch> compare(
+    String firstId,
+    String secondId, {
+    void Function(int progress, String label)? onProgress,
+  }) async {
+    onProgress?.call(0, 'Preparing comparison…');
+    onProgress?.call(10, 'Generating first audio fingerprint…');
+    final a = await identify(firstId);
+    onProgress?.call(45, 'First file ready • fingerprinting second file…');
+    final b = await identify(secondId);
+    onProgress?.call(80, 'Comparing audio fingerprints…');
     if(a.algorithmKey!=b.algorithmKey||a.algorithmVersion!=b.algorithmVersion)throw StateError('Fingerprints use incompatible algorithms.');
     if(a.sampleRate!=AutoAudioDecoder.fingerprintSampleRate||b.sampleRate!=AutoAudioDecoder.fingerprintSampleRate) {
       throw StateError('Fingerprint audio profile is not normalized. Regenerate it with the current algorithm.');
     }
     final bytesA=await fingerprints.readVerifiedArtifact(a, storageManager: storage),bytesB=await fingerprints.readVerifiedArtifact(b, storageManager: storage);
     final result=AudioFingerprintMatcher(sampleRate:AutoAudioDecoder.fingerprintSampleRate).compare(query:bytesA,reference:bytesB);
+    onProgress?.call(95, 'Saving comparison results…');
     await _comparisonHistory.saveComparison(leftId:firstId,rightId:secondId,score:result.confidence,matches:result.matchedLandmarks,offsetMs:result.offsetMs,algorithm:a.algorithmKey,version:a.algorithmVersion,result:{'queryCoverage':result.queryCoverage,'referenceCoverage':result.referenceCoverage,'queryLandmarks':result.queryLandmarks,'referenceLandmarks':result.referenceLandmarks,'matchedQueryTimestampsMs':result.matchedQueryTimestampsMs,'matchedReferenceTimestampsMs':result.matchedReferenceTimestampsMs});
+    onProgress?.call(100, 'Comparison complete');
     return result;
   }
 }

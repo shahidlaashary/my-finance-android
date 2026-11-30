@@ -282,7 +282,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     );
   }
 
-  }
 
   Widget _inlineCreateArtistField(String role) => Padding(
     padding: const EdgeInsets.only(top: 0, bottom: 12),

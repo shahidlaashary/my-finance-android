@@ -45,7 +45,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
       });
     }
   }
-  Future<void> _fingerprint(MediaFile f)async{setState(()=>_busy=true);try{await ProcessingQueueService().runFingerprintJob(mediaId: f.id, mediaType: 'video');if(mounted)_toast('Video fingerprint generated.');}catch(e){if(mounted)_toast('Fingerprint failed: $e');}if(mounted)setState(()=>_busy=false);}
+  Future<void> _fingerprint(MediaFile f)async{setState(()=>_busy=true);_cancelScan=false;try{await ProcessingQueueService().runFingerprintJob(mediaId: f.id, mediaType: 'video', shouldCancel: () async => _cancelScan);if(mounted)_toast('Video fingerprint generated.');}catch(e){if(mounted)_toast(_cancelScan?'Fingerprint cancelled.':'Fingerprint failed: $e');}if(mounted)setState(()=>_busy=false);}
   Future<void> _scanLibrary() async {
     if (_first == null) return;
     setState(() { _busy = true; _cancelScan = false; _scanCandidates = []; _scanSummary = null; _scanProgress = 'Starting scan…'; });
@@ -64,7 +64,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
       if (mounted) { _scanProgress = null; if (!_cancelScan) _toast('Library scan failed: $e'); }
     } finally { if (mounted) setState(() => _busy = false); }
   }
-  Future<void> _compare()async{if(_first==null||_second==null||_first==_second){_toast('Choose two different videos.');return;}setState(()=>_busy=true);try{final m=await _service.compare(_first!,_second!);final history=await _service.history();if(mounted)setState(()=>_result=m);if(mounted)setState(()=>_history=history.where((h)=>h['algorithm_key']==VisualMatchService.algorithmKey).toList());}catch(e){if(mounted)_toast('Compare failed: $e');}if(mounted)setState(()=>_busy=false);}
+  Future<void> _compare()async{if(_first==null||_second==null||_first==_second){_toast('Choose two different videos.');return;}setState(()=>_busy=true);_cancelScan=false;try{final m=await _service.compare(_first!,_second!,shouldCancel:() async => _cancelScan);final history=await _service.history();if(mounted)setState(()=>_result=m);if(mounted)setState(()=>_history=history.where((h)=>h['algorithm_key']==VisualMatchService.algorithmKey).toList());}catch(e){if(mounted)_toast(_cancelScan?'Video comparison cancelled.':'Compare failed: $e');}if(mounted)setState(()=>_busy=false);}
   void _toast(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
   String _pct(double v)=>(v*100).toStringAsFixed(1)+'%';
   @override Widget build(BuildContext context)=>Scaffold(
@@ -98,7 +98,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
     const SizedBox(height:10),
     OutlinedButton.icon(onPressed:_busy||_videos.length<2?null:_scanLibrary,icon:const Icon(Icons.search_rounded),label:Text(_busy?'Scanning…':'Scan selected video against library')),
     if(_scanProgress!=null)Padding(padding:const EdgeInsets.only(top:8),child:Text(_scanProgress!,style:Theme.of(context).textTheme.bodySmall)),
-    if(_busy && _scanProgress!=null)Padding(padding:const EdgeInsets.only(top:8),child:OutlinedButton.icon(onPressed:()=>setState(()=>_cancelScan=true),icon:const Icon(Icons.stop_circle_outlined),label:const Text('Stop scan'))),
+    if(_busy)Padding(padding:const EdgeInsets.only(top:8),child:OutlinedButton.icon(onPressed:()=>setState(()=>_cancelScan=true),icon:const Icon(Icons.stop_circle_outlined),label:Text(_scanProgress==null?'Stop processing':'Stop scan'))),
     if(_scanSummary!=null)Padding(padding:const EdgeInsets.only(top:10),child:Text(_scanSummary!,style:Theme.of(context).textTheme.bodySmall)),
     if(_scanSummary!=null&&_scanCandidates.isEmpty)const Padding(padding:EdgeInsets.only(top:8),child:Text('No strong visual matches were found for this video.')),
     if(_scanCandidates.isNotEmpty)Padding(padding:const EdgeInsets.only(top:18),child:Text('Library matches (${_scanCandidates.length})',style:Theme.of(context).textTheme.titleMedium)),

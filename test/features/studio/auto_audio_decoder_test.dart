@@ -159,7 +159,11 @@ Uint8List _wav({required int sampleRate, required int channels, required int dur
   text(36, 'data');
   view.setUint32(40, dataLength, Endian.little);
   for (var frame = 0; frame < frames; frame++) {
-    final sample = (0.5 * math.sin(2 * math.pi * 440 * frame / sampleRate) * 32767).round();
+    final melody = [440, 523, 659, 784, 880, 988, 740, 587];
+    final frequency = melody[(frame ~/ (sampleRate ~/ 4)) % melody.length];
+    final wave = 0.32 * math.sin(2 * math.pi * frequency * frame / sampleRate) +
+        0.18 * math.sin(2 * math.pi * (frequency * 1.5) * frame / sampleRate);
+    final sample = (wave * 32767).round();
     for (var channel = 0; channel < channels; channel++) {
       view.setInt16(44 + (frame * channels + channel) * 2, sample, Endian.little);
     }

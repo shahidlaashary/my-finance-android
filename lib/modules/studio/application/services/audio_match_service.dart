@@ -8,6 +8,7 @@ import '../../infrastructure/storage/storage_manager.dart';
 import 'media_library_service.dart';
 import 'fingerprint_catalogue_service.dart';
 import 'comparison_history_service.dart';
+import 'processing_cancelled_exception.dart';
 
 class AudioCandidate {
   const AudioCandidate({required this.media, required this.match});
@@ -82,12 +83,13 @@ class AudioMatchService {
     Future<bool> Function()? shouldCancel,
   }) => _engine.generateForMedia(mediaId, shouldCancel: shouldCancel);
 
-  Future<AudioScanResult> scanMatches(String mediaId, {void Function(int completed, int total)? onProgress}) async {
+  Future<AudioScanResult> scanMatches(String mediaId, {void Function(int completed, int total)? onProgress, Future<bool> Function()? shouldCancel}) async {
     // Reuse the current algorithm fingerprint when it already exists. This
     // keeps import-triggered scans and later manual scans from decoding the
     // same source repeatedly; identify only when the current version is absent.
+    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
     final existing = await fingerprintFor(mediaId);
-    if (existing == null) await identify(mediaId);
+    if (existing == null) await identify(mediaId, shouldCancel: shouldCancel);
     final candidates=<AudioCandidate>[];
     var skipped=0;
     var compared=0;
@@ -104,14 +106,16 @@ class AudioMatchService {
       );
       if (page.isEmpty) break;
       for (final file in page) {
+        if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
         if (file.id == mediaId) continue;
         try {
-          final result=await compare(mediaId,file.id);
+          final result=await compare(mediaId,file.id, shouldCancel: shouldCancel);
           compared++;
           if (result.isMatch) {
             candidates.add(AudioCandidate(media:file,match:result));
           }
-        } catch (_) {
+        } catch (error) {
+          if (error is ProcessingCancelledException) rethrow;
           // Keep scanning other items, but surface skipped files in the result.
           skipped++;
         } finally {
@@ -133,12 +137,15 @@ class AudioMatchService {
     String firstId,
     String secondId, {
     void Function(int progress, String label)? onProgress,
+    Future<bool> Function()? shouldCancel,
   }) async {
     onProgress?.call(0, 'Preparing comparison…');
     onProgress?.call(10, 'Generating first audio fingerprint…');
-    final a = await identify(firstId);
+    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
+    final a = await identify(firstId, shouldCancel: shouldCancel);
     onProgress?.call(45, 'First file ready • fingerprinting second file…');
-    final b = await identify(secondId);
+    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
+    final b = await identify(secondId, shouldCancel: shouldCancel);
     onProgress?.call(80, 'Comparing audio fingerprints…');
     if(a.algorithmKey!=b.algorithmKey||a.algorithmVersion!=b.algorithmVersion)throw StateError('Fingerprints use incompatible algorithms.');
     if(a.sampleRate!=AutoAudioDecoder.fingerprintSampleRate||b.sampleRate!=AutoAudioDecoder.fingerprintSampleRate) {

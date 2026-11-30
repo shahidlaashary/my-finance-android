@@ -702,6 +702,7 @@ class CatalogueService {
           UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM companies
           UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM distributors
           UNION ALL SELECT 'Release', id, title, created_at, updated_at FROM releases
+          UNION ALL SELECT 'Composition', id, title, created_at, updated_at FROM compositions
         ) ORDER BY COALESCE(updated_at, created_at) DESC LIMIT ?
       ''', [limit]);
 

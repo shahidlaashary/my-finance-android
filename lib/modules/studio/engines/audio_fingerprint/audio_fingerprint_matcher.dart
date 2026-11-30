@@ -90,6 +90,14 @@ class AudioFingerprintMatcher {
 
     final resultPort = ReceivePort();
     final completer = Completer<AudioFingerprintMatch>();
+    // Attach an error listener immediately; cancellation polling may delay
+    // awaiting the worker future after an early worker-side failure.
+    unawaited(
+      completer.future.then<void>(
+        (_) {},
+        onError: (Object _, StackTrace __) {},
+      ),
+    );
     final resultSubscription = resultPort.listen((message) {
       if (message is AudioFingerprintMatch) {
         if (!completer.isCompleted) completer.complete(message);

@@ -130,6 +130,9 @@ class VisualMatchService {
             queryArtifact: queryArtifact,
             shouldCancel: shouldCancel,
           );
+          if (shouldCancel != null && await shouldCancel()) {
+            throw const ProcessingCancelledException();
+          }
           await _saveComparison(queryId, reference.id, result);
           compared++;
           if (result.isMatch) {

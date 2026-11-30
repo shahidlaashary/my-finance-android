@@ -6,7 +6,11 @@ import '../../infrastructure/database/database_manager.dart';
 
 /// Independent composition registry for musical works.
 class CompositionService {
-  Future<Database> get _db => DatabaseManager.instance.initialize();
+  CompositionService({Future<Database> Function()? databaseProvider})
+      : _databaseProvider = databaseProvider ?? DatabaseManager.instance.initialize;
+
+  final Future<Database> Function() _databaseProvider;
+  Future<Database> get _db => _databaseProvider();
 
   String _id() => 'compositions${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();

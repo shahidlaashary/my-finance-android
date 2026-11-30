@@ -64,6 +64,7 @@ class AudioMatchService {
       while (true) {
         final page = await mediaLibrary.browse(
           mediaType: type,
+          importStatus: MediaImportStatus.imported,
           limit: scanPageSize,
           offset: offset,
         );
@@ -101,7 +102,13 @@ class AudioMatchService {
     final candidates=<AudioCandidate>[];
     var skipped=0;
     var compared=0;
-    final total = ((await mediaLibrary.count(mediaType: MediaType.audio)) + (await mediaLibrary.count(mediaType: MediaType.video)) - 1)
+    final total = ((await mediaLibrary.count(
+      mediaType: MediaType.audio,
+      importStatus: MediaImportStatus.imported,
+    )) + (await mediaLibrary.count(
+      mediaType: MediaType.video,
+      importStatus: MediaImportStatus.imported,
+    )) - 1)
         .clamp(0, 0x7fffffff).toInt();
     var completed = 0;
     var offset = 0;
@@ -109,6 +116,7 @@ class AudioMatchService {
     // Keep only one database page in memory while scanning large catalogues.
     while (true) {
       final page = await mediaLibrary.browse(
+        importStatus: MediaImportStatus.imported,
         limit: scanPageSize,
         offset: offset,
       );

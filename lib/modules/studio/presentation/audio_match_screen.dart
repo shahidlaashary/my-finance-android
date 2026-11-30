@@ -475,11 +475,25 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
                   children: [
                     Expanded(child: Text(_compareProgressLabel, style: Theme.of(context).textTheme.bodySmall)),
                     const SizedBox(width: 8),
-                    Text('$_compareProgress%', style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(end: _compareProgress.toDouble()),
+                      duration: const Duration(milliseconds: 350),
+                      curve: Curves.linear,
+                      builder: (context, value, child) => Text(
+                        '${value.round()}%',
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
-                LinearProgressIndicator(value: _compareProgress / 100),
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(end: _compareProgress / 100),
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.linear,
+                  builder: (context, value, child) =>
+                      LinearProgressIndicator(value: value),
+                ),
               ],
             ),
           ),

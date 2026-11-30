@@ -83,7 +83,7 @@ void main() {
       contains(fingerprint.id),
     );
     expect(
-      await repository.findFingerprintIdsByLandmarkBins(
+      await repository.findMediaIdsByLandmarkBins(
         algorithmKey: AudioMatchService.algorithmKey,
         algorithmVersion: AudioMatchService.algorithmVersion,
         bins: {24, 100},
@@ -91,7 +91,7 @@ void main() {
       isEmpty,
     );
     expect(
-      await repository.findFingerprintIdsByLandmarkBins(
+      await repository.findMediaIdsByLandmarkBins(
         algorithmKey: AudioMatchService.algorithmKey,
         algorithmVersion: 'different-version',
         bins: {12, 24, 48},

@@ -190,7 +190,9 @@ class SqliteFingerprintRepository
         );
       }
     }
-    // A positive audio match requires at least three distinct matched bins.\n    // Since each fingerprint stores one posting per bin, this is a safe\n    // lower bound that removes impossible candidates before artifact reads.\n    return counts.entries\n        .where((entry) => entry.value >= 3)\n        .map((entry) => entry.key)\n        .toSet();
+    // A positive audio match requires at least three distinct matched bins.
+    // Since each fingerprint stores one posting per bin, this is a safe
+    // lower bound that removes impossible candidates before artifact reads.\n    return counts.entries\n        .where((entry) => entry.value >= 3)\n        .map((entry) => entry.key)\n        .toSet();
   }
 
   @override

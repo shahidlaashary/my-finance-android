@@ -61,15 +61,18 @@ class AudioFingerprintMatcher {
     required Uint8List query,
     required Uint8List reference,
   }) {
-    final allQueryRecords = _decode(query);
-    final allReferenceRecords = _decode(reference);
-    final queryRecords = _sampleRecords(
-      _suppressCommonBins(allQueryRecords),
-      maxQueryRecords,
-    );
-    final referenceRecords = _suppressCommonBins(allReferenceRecords);
-    if (queryRecords.isEmpty || referenceRecords.isEmpty) {
-      return _empty(allQueryRecords.length, allReferenceRecords.length);
+    // Keep the original record counts, then suppress common bins in-place.
+    // This avoids retaining a second full list of decoded landmark objects for
+    // both query and reference fingerprints.
+    final queryRecords = _decode(query);
+    final queryLandmarkCount = queryRecords.length;
+    final referenceRecords = _decode(reference);
+    final referenceLandmarkCount = referenceRecords.length;
+    _suppressCommonBins(queryRecords);
+    _suppressCommonBins(referenceRecords);
+    final sampledQueryRecords = _sampleRecords(queryRecords, maxQueryRecords);
+    if (sampledQueryRecords.isEmpty || referenceRecords.isEmpty) {
+      return _empty(queryLandmarkCount, referenceLandmarkCount);
     }
 
     final referenceFramesByBin = <int, List<int>>{};
@@ -88,7 +91,7 @@ class AudioFingerprintMatcher {
     };
 
     final votes = <int, int>{};
-    for (final record in queryRecords) {
+    for (final record in sampledQueryRecords) {
       final referenceFrames = referenceFramesByBin[record.bin];
       if (referenceFrames == null) continue;
       for (final referenceFrame in referenceFrames) {
@@ -97,14 +100,14 @@ class AudioFingerprintMatcher {
       }
     }
 
-    if (votes.isEmpty) return _empty(allQueryRecords.length, allReferenceRecords.length);
+    if (votes.isEmpty) return _empty(queryLandmarkCount, referenceLandmarkCount);
     final ranked = votes.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final bestOffset = ranked.first.key;
 
     final matchedQueryLandmarks = <(int, int)>{};
     final matchedReferenceLandmarks = <(int, int)>{};
-    for (final record in queryRecords) {
+    for (final record in sampledQueryRecords) {
       final frames = referenceFrameSetsByBin[record.bin];
       if (frames == null) continue;
       if (frames.contains(record.frame + bestOffset)) {
@@ -114,8 +117,8 @@ class AudioFingerprintMatcher {
     }
 
     final matched = matchedQueryLandmarks.length;
-    final queryCoverage = allQueryRecords.isEmpty ? 0.0 : matched / allQueryRecords.length;
-    final referenceCoverage = allReferenceRecords.isEmpty ? 0.0 : matchedReferenceLandmarks.length / allReferenceRecords.length;
+    final queryCoverage = queryLandmarkCount == 0 ? 0.0 : matched / queryLandmarkCount;
+    final referenceCoverage = referenceLandmarkCount == 0 ? 0.0 : matchedReferenceLandmarks.length / referenceLandmarkCount;
     // Content ID is excerpt-oriented: the fraction of the query explained by
     // the reference is the useful confidence signal. Symmetric F1 penalizes
     // valid short excerpts in long references and hides genuine matches.
@@ -123,8 +126,8 @@ class AudioFingerprintMatcher {
 
     return AudioFingerprintMatch(
       matchedLandmarks: matched,
-      queryLandmarks: allQueryRecords.length,
-      referenceLandmarks: allReferenceRecords.length,
+      queryLandmarks: queryLandmarkCount,
+      referenceLandmarks: referenceLandmarkCount,
       offsetFrames: bestOffset,
       offsetMs: (bestOffset * hopSize * 1000 / sampleRate).round(),
       queryCoverage: queryCoverage,
@@ -182,7 +185,8 @@ class AudioFingerprintMatcher {
         .map((entry) => entry.key)
         .toSet();
     if (commonBins.isEmpty) return records;
-    return records.where((record) => !commonBins.contains(record.bin)).toList(growable: false);
+    records.removeWhere((record) => commonBins.contains(record.bin));
+    return records;
   }
 
   AudioFingerprintMatch _empty(int queryCount, int referenceCount) =>

@@ -35,8 +35,9 @@ class AudioFingerprintMatch {
   final List<int> matchedQueryTimestampsMs;
   final List<int> matchedReferenceTimestampsMs;
 
-  // A credible excerpt must span time and contain several distinct spectral
-  // peaks. A single persistent tone or narrow-band hum is not a useful match.
+  // A credible excerpt must span time and contain at least three independent
+  // spectral regions. Weak side-lobes and a single narrow-band hum are not
+  // sufficient evidence for a match.
   bool get isMatch =>
       matchedLandmarks >= 8 &&
       matchedFrames >= 3 &&

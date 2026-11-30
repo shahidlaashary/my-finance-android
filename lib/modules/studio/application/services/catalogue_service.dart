@@ -599,6 +599,13 @@ class CatalogueService {
           }
           await txn.delete('art_tracks',
             where: "target_type = 'release' AND target_id = ?", whereArgs: [id]);
+          if (trackIds.isNotEmpty) {
+            final marks = List.filled(trackIds.length, '?').join(',');
+            await txn.delete('release_track_artists',
+              where: 'release_track_id IN ($marks)', whereArgs: trackIds);
+          }
+          await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
+          await txn.delete('release_artists', where: 'release_id = ?', whereArgs: [id]);
           await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Label':

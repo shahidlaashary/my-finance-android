@@ -173,20 +173,17 @@ class SqliteFingerprintRepository
       'ON fingerprints.media_file_id = media_files.id '
       'AND fingerprints.algorithm_key = ? '
       'AND fingerprints.algorithm_version = ? '
-      'LEFT JOIN fingerprint_indexes '
-      'ON fingerprint_indexes.fingerprint_id = fingerprints.id '
-      'AND fingerprint_indexes.algorithm_key = ? '
-      'AND fingerprint_indexes.algorithm_version = ? '
       'WHERE media_files.import_status = ? '
       'AND media_files.id != ? '
       'AND (fingerprints.id IS NULL '
       'OR fingerprints.status NOT IN (?, ?) '
       'OR fingerprints.source_checksum_sha256 IS NOT media_files.checksum_sha256 '
-      'OR fingerprint_indexes.fingerprint_id IS NULL) '
+      'OR NOT EXISTS ('
+      'SELECT 1 FROM fingerprint_indexes '
+      'WHERE fingerprint_indexes.fingerprint_id = fingerprints.id'
+      ')) '
       'ORDER BY media_files.created_at DESC, media_files.id ASC',
       [
-        algorithmKey,
-        algorithmVersion,
         algorithmKey,
         algorithmVersion,
         'imported',

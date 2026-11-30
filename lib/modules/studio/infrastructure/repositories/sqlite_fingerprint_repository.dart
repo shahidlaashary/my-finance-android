@@ -161,7 +161,7 @@ class SqliteFingerprintRepository
   }
 
   @override
-  Future<Set<String>> findFingerprintIdsByLandmarkBins({
+  Future<Set<String>> findMediaIdsByLandmarkBins({
     required String algorithmKey,
     required String algorithmVersion,
     required Set<int> bins,
@@ -174,15 +174,18 @@ class SqliteFingerprintRepository
       final chunk = values.skip(start).take(400).toList(growable: false);
       final placeholders = List.filled(chunk.length, '?').join(',');
       final rows = await _database.rawQuery(
-        'SELECT fingerprint_id, COUNT(*) AS overlap_count '
+        'SELECT fingerprints.media_file_id, COUNT(*) AS overlap_count '
         'FROM fingerprint_indexes '
-        'WHERE algorithm_key = ? AND algorithm_version = ? '
-        'AND frequency_bin IN ($placeholders) '
-        'GROUP BY fingerprint_id',
+        'INNER JOIN fingerprints '
+        'ON fingerprints.id = fingerprint_indexes.fingerprint_id '
+        'WHERE fingerprint_indexes.algorithm_key = ? '
+        'AND fingerprint_indexes.algorithm_version = ? '
+        'AND fingerprint_indexes.frequency_bin IN ($placeholders) '
+        'GROUP BY fingerprint_indexes.fingerprint_id, fingerprints.media_file_id',
         [algorithmKey, algorithmVersion, ...chunk],
       );
       for (final row in rows) {
-        final id = row['fingerprint_id'] as String;
+        final id = row['media_file_id'] as String;
         counts.update(
           id,
           (count) => count + (row['overlap_count'] as num).toInt(),

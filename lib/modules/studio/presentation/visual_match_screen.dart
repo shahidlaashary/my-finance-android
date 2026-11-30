@@ -61,7 +61,7 @@ class _VisualMatchScreenState extends State<VisualMatchScreen>{
         _scanProgress = null;
       });
     } catch (e) {
-      if (mounted) { _scanProgress = null; if (!_cancelScan) _toast('Library scan failed: $e'); }
+      if (mounted) { _scanProgress = null; _toast(_cancelScan ? 'Visual Match scan cancelled.' : 'Library scan failed: $e'); }
     } finally { if (mounted) setState(() => _busy = false); }
   }
   Future<void> _compare()async{if(_first==null||_second==null||_first==_second){_toast('Choose two different videos.');return;}setState(()=>_busy=true);_cancelScan=false;try{final m=await _service.compare(_first!,_second!,shouldCancel:() async => _cancelScan);final history=await _service.history();if(mounted)setState(()=>_result=m);if(mounted)setState(()=>_history=history.where((h)=>h['algorithm_key']==VisualMatchService.algorithmKey).toList());}catch(e){if(mounted)_toast(_cancelScan?'Video comparison cancelled.':'Compare failed: $e');}if(mounted)setState(()=>_busy=false);}

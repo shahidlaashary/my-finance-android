@@ -159,7 +159,10 @@ class FingerprintCatalogueService {
   }) async {
     final repository = await _readyRepository;
     if (await repository.hasLandmarkIndex(fingerprint.id)) return;
-    if (fingerprint.mediaType != MediaType.audio) return;
+    if (fingerprint.mediaType != MediaType.audio ||
+        fingerprint.fingerprintFormat != 'studio-audio-landmarks-v1') {
+      return;
+    }
     final bytes = await readVerifiedArtifact(
       fingerprint,
       storageManager: storageManager,

@@ -13,6 +13,15 @@ class CatalogueService {
   String _id(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
 
+  Future<Map<String, Object?>> releaseTrackHealthSummary() async {
+    final rows = await (await _db).rawQuery('''
+      SELECT COUNT(*) AS total,
+             COALESCE(SUM(CASE WHEN isrc IS NULL OR TRIM(isrc) = '' THEN 1 ELSE 0 END), 0) AS missing_isrc
+      FROM release_tracks
+    ''');
+    return rows.first;
+  }
+
   Future<List<Map<String,Object?>>> artists() async =>
       (await _db).query('artists', orderBy: 'display_name COLLATE NOCASE');
   Future<int> _nextCatalogNumber(Transaction txn, String entityType) async {

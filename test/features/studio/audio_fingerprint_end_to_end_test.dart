@@ -9,7 +9,7 @@ import 'package:my_finance/modules/studio/engines/audio_fingerprint/spectral_lan
 void main() {
   test('matches generated audio landmarks inside a longer recording', () async {
     const sampleRate = 11025;
-    const blockSamples = 5120;
+    const blockSamples = 10240;
     const prefixSamples = 50 * 1024;
     const querySamples = 20 * blockSamples;
     const suffixSamples = 20 * 1024;
@@ -64,11 +64,33 @@ void main() {
       sampleRate: sampleRate,
       channels: 1,
     ));
-
-    final result = const AudioFingerprintMatcher(
+    final reorderedSamples = Float32List(querySamples);
+    for (var block = 0; block < frequencyBins.length; block++) {
+      final samples = tone(
+        blockSamples,
+        frequencyBins[frequencyBins.length - block - 1],
+      );
+      reorderedSamples.setRange(
+        block * blockSamples,
+        (block + 1) * blockSamples,
+        samples,
+      );
+    }
+    final reorderedQuery = await fingerprint.generate(DecodedAudio(
+      samples: reorderedSamples,
       sampleRate: sampleRate,
-    ).compare(
+      channels: 1,
+    ));
+
+    final matcher = const AudioFingerprintMatcher(
+      sampleRate: sampleRate,
+    );
+    final result = matcher.compare(
       query: query.bytes,
+      reference: reference.bytes,
+    );
+    final reorderedResult = matcher.compare(
+      query: reorderedQuery.bytes,
       reference: reference.bytes,
     );
 
@@ -79,5 +101,6 @@ void main() {
     expect(result.queryCoverage, greaterThan(0.9));
     expect(result.matchedFrequencyBins, greaterThanOrEqualTo(3));
     expect(result.matchedFrames, greaterThanOrEqualTo(3));
+    expect(reorderedResult.isMatch, isFalse);
   });
 }

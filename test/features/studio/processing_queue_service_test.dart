@@ -66,6 +66,24 @@ void main() {
     expect(cancelled.single['error_message'], isNull);
   });
 
+  test('caller cancellation is persisted as cancelled, not failed', () async {
+    await expectLater(
+      queue.runFingerprintJob(
+        mediaId: 'cancel-requested-media',
+        mediaType: 'audio',
+        shouldCancel: () async => true,
+      ),
+      throwsA(isA<StateError>()),
+    );
+    final rows = await database.query(
+      'processing_jobs',
+      where: "target_id = ? AND status = 'cancelled'",
+      whereArgs: ['cancel-requested-media'],
+    );
+    expect(rows, hasLength(1));
+    expect(rows.single['error_message'], isNull);
+  });
+
   test('lists jobs by status and counts requested statuses', () async {
     await addJob('queued-1', 'queued');
     await addJob('failed-1', 'failed');

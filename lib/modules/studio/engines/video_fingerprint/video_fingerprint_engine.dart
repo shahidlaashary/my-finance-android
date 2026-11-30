@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -21,6 +22,28 @@ class VideoFingerprintEngine {
   final StorageManager _storage;final MediaLibraryService _media;final FingerprintCatalogueService _catalogue;
   final int sampleIntervalMs,maxFrames;
   static const key='studio.video.frame-dhash',version='1.0.0';
+  static const int _maxCachedArtifactBytes = 8 * 1024 * 1024;
+  final LinkedHashMap<String, Uint8List> _verifiedArtifacts = LinkedHashMap<String, Uint8List>();
+  int _cachedArtifactBytes = 0;
+  String _artifactCacheKey(Fingerprint fingerprint) => fingerprint.id + ':' + fingerprint.checksumSha256;
+  Uint8List? _cachedArtifact(Fingerprint fingerprint) {
+    final cacheKey = _artifactCacheKey(fingerprint);
+    final bytes = _verifiedArtifacts.remove(cacheKey);
+    if (bytes != null) _verifiedArtifacts[cacheKey] = bytes;
+    return bytes;
+  }
+  void _rememberVerifiedArtifact(Fingerprint fingerprint, Uint8List bytes) {
+    if (bytes.length > _maxCachedArtifactBytes) return;
+    final cacheKey = _artifactCacheKey(fingerprint);
+    final previous = _verifiedArtifacts.remove(cacheKey);
+    if (previous != null) _cachedArtifactBytes -= previous.length;
+    while (_cachedArtifactBytes + bytes.length > _maxCachedArtifactBytes && _verifiedArtifacts.isNotEmpty) {
+      final oldestKey = _verifiedArtifacts.keys.first;
+      _cachedArtifactBytes -= _verifiedArtifacts.remove(oldestKey)!.length;
+    }
+    _verifiedArtifacts[cacheKey] = bytes;
+    _cachedArtifactBytes += bytes.length;
+  }
 
   /// Produces sample positions strictly inside the clip duration. In
   /// particular, a frame is never requested at exactly durationMs, where
@@ -59,7 +82,8 @@ class VideoFingerprintEngine {
         await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
       } else {
       try {
-        await _catalogue.readVerifiedArtifact(prior, storageManager: _storage);
+        final verifiedBytes = await _catalogue.readVerifiedArtifact(prior, storageManager: _storage);
+        _rememberVerifiedArtifact(prior, verifiedBytes);
         await _throwIfCancelled(shouldCancel);
         return prior;
       } on FileSystemException {
@@ -173,15 +197,12 @@ class VideoFingerprintEngine {
         reference.algorithmVersion != version) {
       throw StateError('Video fingerprints use an incompatible algorithm.');
     }
-    final queryBytes = queryArtifact ??
-        await _catalogue.readVerifiedArtifact(
-          query,
-          storageManager: _storage,
-        );
-    final referenceBytes = await _catalogue.readVerifiedArtifact(
-      reference,
-      storageManager: _storage,
-    );
+    final queryBytes = queryArtifact ?? _cachedArtifact(query) ??
+        await _catalogue.readVerifiedArtifact(query, storageManager: _storage);
+    _rememberVerifiedArtifact(query, queryBytes);
+    final referenceBytes = _cachedArtifact(reference) ??
+        await _catalogue.readVerifiedArtifact(reference, storageManager: _storage);
+    _rememberVerifiedArtifact(reference, referenceBytes);
     await _throwIfCancelled(shouldCancel);
     final queryRecords = _records(queryBytes);
     final referenceRecords = _records(referenceBytes);

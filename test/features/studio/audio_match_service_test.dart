@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/audio_match_service.dart';
 import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
+import 'package:my_finance/modules/studio/application/services/processing_cancelled_exception.dart';
 import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
 import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_media_repository.dart';
@@ -23,6 +24,31 @@ void main() {
   });
 
   tearDown(() async => database.close());
+
+  test('honors cancellation before starting an audio library scan', () async {
+    final now = DateTime.utc(2026, 11, 28);
+    await service.mediaLibrary.register(MediaFile(
+      id: 'audio-cancel',
+      mediaType: MediaType.audio,
+      originalName: 'cancel.mp3',
+      storagePath: '/studio/audio/cancel.mp3',
+      mimeType: 'audio/mpeg',
+      fileExtension: 'mp3',
+      fileSizeBytes: 100,
+      importStatus: MediaImportStatus.imported,
+      createdAt: now,
+      updatedAt: now,
+    ));
+    var cancelChecks = 0;
+    await expectLater(
+      service.scanMatches('audio-cancel', shouldCancel: () async {
+        cancelChecks++;
+        return true;
+      }),
+      throwsA(isA<ProcessingCancelledException>()),
+    );
+    expect(cancelChecks, 1);
+  });
 
   test('includes video sources so embedded audio tracks can be identified', () async {
     final now = DateTime.utc(2026, 11, 29);

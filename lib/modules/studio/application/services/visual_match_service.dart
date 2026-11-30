@@ -89,13 +89,10 @@ class VisualMatchService {
     )) - 1)
         .clamp(0, 0x7fffffff)
         .toInt();
-    final queryFingerprint = await _engine.generate(
+    final engine = _engine;
+    final queryFingerprint = await engine.generate(
       queryId,
       shouldCancel: shouldCancel,
-    );
-    final queryArtifact = await catalogue.readVerifiedArtifact(
-      queryFingerprint,
-      storageManager: storage,
     );
     final matches = <VisualMatchCandidate>[];
     var compared = 0, skipped = 0;
@@ -120,14 +117,13 @@ class VisualMatchService {
           throw const ProcessingCancelledException();
         }
         try {
-          final referenceFingerprint = await _engine.generate(
+          final referenceFingerprint = await engine.generate(
             reference.id,
             shouldCancel: shouldCancel,
           );
-          final result = await _engine.comparePrepared(
+          final result = await engine.comparePrepared(
             queryFingerprint,
             referenceFingerprint,
-            queryArtifact: queryArtifact,
             shouldCancel: shouldCancel,
           );
           if (shouldCancel != null && await shouldCancel()) {

@@ -225,15 +225,31 @@ class VideoFingerprintMatcher {
     }
 
     var bestIndex = 0;
-    for (var i = 0; i < pairs.length; i++) {
-      final referenceRank = referenceRanks[pairs[i].referenceIndex]!;
-      final predecessor = bestBefore(referenceRank);
-      if (predecessor >= 0) {
-        lengths[i] = lengths[predecessor] + 1;
-        previous[i] = predecessor;
+    var groupStart = 0;
+    while (groupStart < pairs.length) {
+      var groupEnd = groupStart + 1;
+      while (groupEnd < pairs.length &&
+          pairs[groupEnd].queryIndex == pairs[groupStart].queryIndex) {
+        groupEnd++;
       }
-      record(referenceRank, i);
-      if (lengths[i] > lengths[bestIndex]) bestIndex = i;
+
+      // Calculate every predecessor against earlier query frames only.
+      // Delaying Fenwick updates until the whole query-frame group is done
+      // prevents two reference candidates for one query frame from chaining.
+      for (var i = groupStart; i < groupEnd; i++) {
+        final referenceRank = referenceRanks[pairs[i].referenceIndex]!;
+        final predecessor = bestBefore(referenceRank);
+        if (predecessor >= 0) {
+          lengths[i] = lengths[predecessor] + 1;
+          previous[i] = predecessor;
+        }
+      }
+      for (var i = groupStart; i < groupEnd; i++) {
+        final referenceRank = referenceRanks[pairs[i].referenceIndex]!;
+        record(referenceRank, i);
+        if (lengths[i] > lengths[bestIndex]) bestIndex = i;
+      }
+      groupStart = groupEnd;
     }
 
     final result = <_FramePair>[];

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:audio_decode/audio_decode.dart' as audio;
 import 'audio_fingerprint_contracts.dart';
+import 'pcm_normalizer.dart';
 
 /// Decodes supported audio containers and normalizes fingerprint input to
 /// mono 11,025 Hz PCM. Production decoding runs in a worker isolate from the
@@ -55,10 +56,11 @@ class AutoAudioDecoder implements AudioDecoder {
     // Mix stereo/multichannel sources consistently before resampling so
     // fingerprint frame indices and offsets use one canonical audio profile.
     final mono = decoded.toMono();
-    final normalized = mono.sampleRate == fingerprintSampleRate
-        ? mono
-        : audio.resample(mono, fingerprintSampleRate);
-    final samples = normalized.toFloat32();
+    final samples = const PcmNormalizer().normalizeInterleaved(
+      mono.toFloat32(),
+      sourceSampleRate: mono.sampleRate,
+      channels: 1,
+    );
     if (samples.isEmpty) {
       throw const FormatException('Audio decoding produced no PCM samples.');
     }

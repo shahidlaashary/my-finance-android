@@ -112,6 +112,7 @@ class AudioFingerprintEngine {
           existing,
           storageManager: _storageManager,
         );
+        await _throwIfCancelled(shouldCancel);
         return existing;
       } on FileSystemException {
         await _fingerprintCatalogue.discardInvalidArtifact(

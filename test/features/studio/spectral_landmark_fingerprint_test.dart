@@ -87,7 +87,12 @@ void main() {
 
     expect(actual.bytes, expected.bytes);
     expect(actual.frameCount, expected.frameCount);
-    expect(actual.segments, expected.segments);
+    expect(
+      actual.segments.map((s) => [s.segmentIndex, s.startMs, s.endMs,
+        s.dataOffsetBytes, s.dataLengthBytes, s.signatureHash]).toList(),
+      expected.segments.map((s) => [s.segmentIndex, s.startMs, s.endMs,
+        s.dataOffsetBytes, s.dataLengthBytes, s.signatureHash]).toList(),
+    );
   });
 
   test('cancels fingerprint generation cooperatively between FFT frames', () async {

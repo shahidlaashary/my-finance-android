@@ -218,27 +218,154 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     if (file != null && mounted) setState(() { _artworkPath = file.path; _clearArtwork = false; });
   }
 
-  List<Widget> _creditFields() => [
-    const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Artist credits',
-      style: TextStyle(fontWeight: FontWeight.w600))),
-    for (final role in _credits.keys)
-      ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        title: Text(role[0].toUpperCase() + role.substring(1)),
-        subtitle: Text('${_credits[role]!.length} selected'),
-        children: widget.artists.map((artist) {
-          final id = artist['id'].toString();
-          return CheckboxListTile(
-            dense: true, contentPadding: EdgeInsets.zero,
-            title: Text(artist['display_name'].toString()),
-            value: _credits[role]!.contains(id),
-            onChanged: (checked) => setState(() {
-              if (checked == true) { _credits[role]!.add(id); }
-              else { _credits[role]!.remove(id); }
-            }),
-          );
-        }).toList(),
+  Widget _creditField(String role) {
+    final selectedIds = _credits[role]!;
+    final selectedNames = widget.artists
+        .where((artist) => selectedIds.contains(artist['id'].toString()))
+        .map((artist) => artist['display_name']?.toString() ?? '')
+        .where((name) => name.isNotEmpty)
+        .toList(growable: false);
+    final title = role[0].toUpperCase() + role.substring(1);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(4),
+        onTap: widget.artists.isEmpty
+            ? null
+            : () => _showCreditPicker(role),
+        child: InputDecorator(
+          isEmpty: selectedNames.isEmpty,
+          decoration: InputDecoration(
+            labelText: title,
+            hintText: widget.artists.isEmpty
+                ? 'Add artists first'
+                : 'Select artists',
+            border: const OutlineInputBorder(),
+            suffixIcon: const Icon(Icons.arrow_drop_down),
+            enabled: widget.artists.isNotEmpty,
+          ),
+          child: Text(
+            selectedNames.isEmpty
+                ? 'None selected'
+                : selectedNames.join(', '),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: selectedNames.isEmpty
+                  ? Theme.of(context).hintColor
+                  : Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+        ),
       ),
+    );
+  }
+
+  Future<void> _showCreditPicker(String role) async {
+    final searchController = TextEditingController();
+    final selectedIds = _credits[role]!;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          final query = searchController.text.trim().toLowerCase();
+          final filteredArtists = widget.artists.where((artist) {
+            final name = artist['display_name']?.toString() ?? '';
+            return name.toLowerCase().contains(query);
+          }).toList(growable: false);
+
+          return SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 4,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+              ),
+              child: SizedBox(
+                height: MediaQuery.of(context).size.height * 0.65,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Select $role artists',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: searchController,
+                      onChanged: (_) => setSheetState(() {}),
+                      decoration: const InputDecoration(
+                        hintText: 'Search artists',
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: filteredArtists.isEmpty
+                          ? const Center(child: Text('No artists found'))
+                          : ListView.builder(
+                              itemCount: filteredArtists.length,
+                              itemBuilder: (context, index) {
+                                final artist = filteredArtists[index];
+                                final id = artist['id'].toString();
+                                final name =
+                                    artist['display_name']?.toString() ?? '';
+                                return CheckboxListTile(
+                                  dense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(name),
+                                  value: selectedIds.contains(id),
+                                  onChanged: (checked) {
+                                    setState(() {
+                                      if (checked == true) {
+                                        selectedIds.add(id);
+                                      } else {
+                                        selectedIds.remove(id);
+                                      }
+                                    });
+                                    setSheetState(() {});
+                                  },
+                                );
+                              },
+                            ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                        child: Text(
+                          'Done (${selectedIds.length} selected)',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    searchController.dispose();
+    if (mounted) setState(() {});
+  }
+
+  List<Widget> _creditFields() => [
+    const Padding(
+      padding: EdgeInsets.only(top: 4, bottom: 8),
+      child: Text(
+        'Artist credits',
+        style: TextStyle(fontWeight: FontWeight.w600),
+      ),
+    ),
+    for (final role in _credits.keys) _creditField(role),
   ];
 
   List<Widget> _releaseTrackFields() => [

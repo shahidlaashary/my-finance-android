@@ -75,13 +75,39 @@ class AudioFingerprintMatcher {
       return _empty(queryLandmarkCount, referenceLandmarkCount);
     }
 
-    final referenceFramesByBin = <int, List<int>>{};
+    // Count landmarks per bin first, then collect only the exact frame
+    // positions selected by the existing evenly-spaced sampler. This avoids
+    // building a temporary list containing every reference frame in each bin.
+    final referenceFrameCounts = <int, int>{};
     for (final record in referenceRecords) {
-      referenceFramesByBin.putIfAbsent(record.bin, () => <int>[]).add(record.frame);
+      referenceFrameCounts.update(
+        record.bin,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
     }
-    referenceFramesByBin.updateAll(
-      (bin, frames) => _sampleFrames(frames, maxReferenceFramesPerBin),
-    );
+    final selectedPositionsByBin = <int, Set<int>>{};
+    for (final entry in referenceFrameCounts.entries) {
+      final count = entry.value;
+      selectedPositionsByBin[entry.key] = {
+        if (count <= maxReferenceFramesPerBin)
+          for (var index = 0; index < count; index++) index
+        else
+          for (var index = 0; index < maxReferenceFramesPerBin; index++)
+            (index * count / maxReferenceFramesPerBin).floor(),
+      };
+    }
+    final referenceFramesByBin = <int, List<int>>{};
+    final seenPositionsByBin = <int, int>{};
+    for (final record in referenceRecords) {
+      final position = seenPositionsByBin[record.bin] ?? 0;
+      seenPositionsByBin[record.bin] = position + 1;
+      if (selectedPositionsByBin[record.bin]!.contains(position)) {
+        referenceFramesByBin
+            .putIfAbsent(record.bin, () => <int>[])
+            .add(record.frame);
+      }
+    }
     // Keep the sampled ordered lists for offset voting, but use a set for
     // exact-offset checks later. This avoids rescanning up to 256 frames for
     // every query landmark without changing the candidate frame selection.

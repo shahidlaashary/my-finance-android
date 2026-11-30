@@ -19,7 +19,7 @@ class _RightsFormsState extends State<RightsForms> {
   final _name = TextEditingController();
   final _contact = TextEditingController();
   final _notes = TextEditingController();
-  final _assetType = TextEditingController(text: 'track');
+  final _assetType = TextEditingController(text: 'release_track');
   final _assetId = TextEditingController();
   final _share = TextEditingController();
   final _territory = TextEditingController(text: 'Worldwide');
@@ -168,7 +168,7 @@ class _RightsFormsState extends State<RightsForms> {
           _dropdown<String>('Rights holder', _holderId, widget.holders.map((h) =>
             DropdownMenuItem<String>(value: h['id'].toString(), child: Text(h['name'].toString()))).toList(),
             (v) => setState(() => _holderId = v)),
-          _field(_assetType, 'Asset type (track / release / composition)'),
+          _field(_assetType, 'Asset type (release_track / release / composition)'),
           _field(_assetId, 'Catalogue asset ID'),
           _field(_share, 'Ownership share (%)', keyboard: const TextInputType.numberWithOptions(decimal: true)),
           _field(_territory, 'Territory'),
@@ -178,7 +178,7 @@ class _RightsFormsState extends State<RightsForms> {
         ];
       case 'License':
         return [
-          _field(_assetType, 'Asset type (track / release / composition)'),
+          _field(_assetType, 'Asset type (release_track / release / composition)'),
           _field(_assetId, 'Catalogue asset ID'),
           _field(_licensor, 'Licensor'),
           _field(_licensee, 'Licensee'),
@@ -249,7 +249,7 @@ class _RightsFormsState extends State<RightsForms> {
       if (!mounted || widget.isEditing) return;
       for (final c in [_name,_contact,_notes,_assetId,_share,_start,_end,_licensor,
         _licensee,_usage,_claimant,_respondent,_title,_description]) { c.clear(); }
-      _assetType.text = 'track'; _territory.text = 'Worldwide';
+      _assetType.text = 'release_track'; _territory.text = 'Worldwide';
       setState(() {});
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Save failed: $error')));

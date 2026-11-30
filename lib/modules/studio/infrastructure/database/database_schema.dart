@@ -135,27 +135,9 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE tracks (
-        id TEXT PRIMARY KEY,
-        track_number INTEGER NOT NULL UNIQUE CHECK (track_number > 0),
-        title TEXT NOT NULL,
-        isrc TEXT UNIQUE,
-        isrc_source TEXT,
-        duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
-        media_file_id TEXT,
-        artwork_path TEXT,
-        notes TEXT,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        FOREIGN KEY (media_file_id) REFERENCES media_files(id)
-          ON DELETE SET NULL
-      )
-    ''');
-
-    await db.execute('''
       CREATE TABLE art_tracks (
         id TEXT PRIMARY KEY,
-        target_type TEXT NOT NULL CHECK (target_type IN ('track', 'release')),
+        target_type TEXT NOT NULL CHECK (target_type IN ('release_track', 'release')),
         target_id TEXT NOT NULL,
         media_file_id TEXT NOT NULL UNIQUE,
         palette_json TEXT NOT NULL,
@@ -173,17 +155,22 @@ class DatabaseSchema {
 
     await db.execute('''
       CREATE TABLE release_tracks (
+        id TEXT PRIMARY KEY,
         release_id TEXT NOT NULL,
-        track_id TEXT NOT NULL,
         disc_number INTEGER NOT NULL DEFAULT 1 CHECK (disc_number > 0),
         track_number INTEGER NOT NULL CHECK (track_number > 0),
+        title TEXT NOT NULL,
+        isrc TEXT UNIQUE,
+        isrc_source TEXT,
+        duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
+        media_file_id TEXT,
+        artwork_path TEXT,
+        notes TEXT,
         created_at TEXT NOT NULL,
-        PRIMARY KEY (release_id, track_id),
+        updated_at TEXT NOT NULL,
         UNIQUE (release_id, disc_number, track_number),
-        FOREIGN KEY (release_id) REFERENCES releases(id)
-          ON DELETE CASCADE,
-        FOREIGN KEY (track_id) REFERENCES tracks(id)
-          ON DELETE CASCADE
+        FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE,
+        FOREIGN KEY (media_file_id) REFERENCES media_files(id) ON DELETE SET NULL
       )
     ''');
 
@@ -202,16 +189,14 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE track_artists (
-        track_id TEXT NOT NULL,
+      CREATE TABLE release_track_artists (
+        release_track_id TEXT NOT NULL,
         artist_id TEXT NOT NULL,
         credit_role TEXT NOT NULL,
         position INTEGER NOT NULL DEFAULT 0,
-        PRIMARY KEY (track_id, artist_id, credit_role),
-        FOREIGN KEY (track_id) REFERENCES tracks(id)
-          ON DELETE CASCADE,
-        FOREIGN KEY (artist_id) REFERENCES artists(id)
-          ON DELETE RESTRICT
+        PRIMARY KEY (release_track_id, artist_id, credit_role),
+        FOREIGN KEY (release_track_id) REFERENCES release_tracks(id) ON DELETE CASCADE,
+        FOREIGN KEY (artist_id) REFERENCES artists(id) ON DELETE RESTRICT
       )
     ''');
 
@@ -227,22 +212,6 @@ class DatabaseSchema {
         created_at TEXT NOT NULL,
         UNIQUE (identifier_type, identifier_value),
         FOREIGN KEY (release_id) REFERENCES releases(id)
-          ON DELETE CASCADE
-      )
-    ''');
-
-    await db.execute('''
-      CREATE TABLE track_identifiers (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        track_id TEXT NOT NULL,
-        identifier_type TEXT NOT NULL,
-        identifier_value TEXT NOT NULL,
-        issuer TEXT,
-        is_official INTEGER NOT NULL DEFAULT 0
-          CHECK (is_official IN (0, 1)),
-        created_at TEXT NOT NULL,
-        UNIQUE (identifier_type, identifier_value),
-        FOREIGN KEY (track_id) REFERENCES tracks(id)
           ON DELETE CASCADE
       )
     ''');
@@ -290,20 +259,12 @@ class DatabaseSchema {
       'ON releases(release_number)',
     );
     await db.execute(
-      'CREATE INDEX idx_tracks_number '
-      'ON tracks(track_number)',
+      'CREATE INDEX idx_release_tracks_release '
+      'ON release_tracks(release_id, disc_number, track_number)',
     );
     await db.execute(
-      'CREATE INDEX idx_tracks_title '
-      'ON tracks(title COLLATE NOCASE)',
-    );
-    await db.execute(
-      'CREATE INDEX idx_release_tracks_track '
-      'ON release_tracks(track_id)',
-    );
-    await db.execute(
-      'CREATE INDEX idx_track_artists_artist '
-      'ON track_artists(artist_id)',
+      'CREATE INDEX idx_release_track_artists_artist '
+      'ON release_track_artists(artist_id)',
     );
     await db.execute(
       'CREATE INDEX idx_release_artists_artist '

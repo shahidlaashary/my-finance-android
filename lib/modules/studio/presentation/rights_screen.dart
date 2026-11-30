@@ -60,7 +60,7 @@ class _RightsScreenState extends State<RightsScreen> with SingleTickerProviderSt
     final initialValues = <String, Object?>{
       'name': editRecord?['name'], 'contact': editRecord?['contact'], 'notes': editRecord?['notes'],
       'holderType': editRecord?['holder_type'] ?? 'individual', 'holderId': editRecord?['holder_id'],
-      'assetType': editRecord?['asset_type'] ?? 'track', 'assetId': editRecord?['asset_id'],
+      'assetType': editRecord?['asset_type'] ?? 'release_track', 'assetId': editRecord?['asset_id'],
       'share': editRecord?['share_percent'], 'territory': editRecord?['territory'] ?? 'Worldwide',
       'startDate': editRecord?['start_date'], 'endDate': editRecord?['end_date'],
       'licensor': editRecord?['licensor'], 'licensee': editRecord?['licensee'],

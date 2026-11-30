@@ -43,13 +43,11 @@ class ArtTrackService {
   }) async {
     final db = await DatabaseManager.instance.initialize();
     final rows = await db.rawQuery('''
-      SELECT t.id, t.title, t.media_file_id, t.artwork_path,
+      SELECT rt.id, rt.title, rt.media_file_id, rt.artwork_path,
         r.title AS release_title, r.artwork_path AS release_artwork_path
-      FROM tracks t
-      LEFT JOIN release_tracks rt ON rt.track_id = t.id
-      LEFT JOIN releases r ON r.id = rt.release_id
-      WHERE t.id = ?
-      ORDER BY rt.created_at
+      FROM release_tracks rt
+      JOIN releases r ON r.id = rt.release_id
+      WHERE rt.id = ?
       LIMIT 1
     ''', [trackId]);
     if (rows.isEmpty) throw ArgumentError('Track record was not found.');
@@ -71,15 +69,15 @@ class ArtTrackService {
     }
     final artists = await _artistNames(
       db,
-      'SELECT a.display_name FROM track_artists ta '
-      'JOIN artists a ON a.id = ta.artist_id WHERE ta.track_id = ? '
+      'SELECT a.display_name FROM release_track_artists ta '
+      'JOIN artists a ON a.id = ta.artist_id WHERE ta.release_track_id = ? '
       'ORDER BY ta.position',
       [trackId],
     );
     final artistLine = artists.isEmpty ? 'Artist' : artists.join(' • ');
     final releaseTitle = track['release_title']?.toString() ?? '';
     return _renderAndRegister(
-      targetType: 'track',
+      targetType: 'release_track',
       targetId: trackId,
       title: track['title']?.toString() ?? 'Untitled Track',
       artist: artistLine,
@@ -105,8 +103,8 @@ class ArtTrackService {
       throw StateError('Full Release Art Track ke liye release square artwork zaroori hai.');
     }
     final tracks = await db.rawQuery('''
-      SELECT t.id, t.title, t.media_file_id, rt.disc_number, rt.track_number
-      FROM release_tracks rt JOIN tracks t ON t.id = rt.track_id
+      SELECT rt.id, rt.title, rt.media_file_id, rt.disc_number, rt.track_number
+      FROM release_tracks rt
       WHERE rt.release_id = ?
       ORDER BY rt.disc_number, rt.track_number
     ''', [releaseId]);

@@ -61,7 +61,7 @@ class ReportsService {
     final counts = await Future.wait([
       _count(db, 'media_files'),
       _count(db, 'fingerprints'),
-      _count(db, 'tracks'),
+      db.rawQuery('SELECT COUNT(*) AS count FROM release_tracks').then((rows) => (rows.first['count'] as num).toInt()),
       _count(db, 'artists'),
       _count(db, 'releases'),
       _count(db, 'rights_holders'),

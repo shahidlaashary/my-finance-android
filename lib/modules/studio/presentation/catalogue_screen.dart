@@ -44,7 +44,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   final _searchController = TextEditingController();
   String? _error;
   List<Map<String, Object?>> _releases = [];
-  List<Map<String, Object?>> _tracks = [];
+  List<Map<String, Object?>> _releaseTracks = [];
   List<Map<String, Object?>> _audioFiles = [];
   final Set<String> _artTrackBusy = {};
   List<Map<String, Object?>> _artists = [];
@@ -66,7 +66,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   }
 
   static const _catalogueTabNames = [
-    'Overview', 'Artists', 'Labels', 'Partners', 'Releases', 'Royalties', 'Tracks',
+    'Overview', 'Artists', 'Labels', 'Partners', 'Releases', 'Royalties',
   ];
 
   String get _activeTabName => _catalogueTabNames[_tabs.index];
@@ -93,7 +93,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     try {
       final values = await Future.wait([
         _service.releaseCatalogue(),
-        _service.tracks(),
+        _service.releaseTrackCatalogue(),
         _service.artists(),
         _service.labels(),
         _service.companies(),
@@ -105,7 +105,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       if (!mounted) return;
       setState(() {
         _releases = values[0];
-        _tracks = values[1];
+        _releaseTracks = values[1];
         _audioFiles = audioFiles.map((file) => file.toMap()).toList();
         _artists = values[2];
         _labels = values[3];
@@ -202,10 +202,10 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       'currency': existing?['currency_code'], 'status': existing?['status'] ?? 'pending',
       'paidAt': existing?['paid_at'], 'reference': existing?['reference'],
     };
-    if (editing && (kind == 'Release' || kind == 'Track')) {
-      final creditRows = kind == 'Release'
-          ? await _service.creditsForRelease(existing['id'].toString())
-          : await _service.creditsForTrack(existing['id'].toString());
+    if (editing && kind == 'Release') {
+      final trackRows = await _service.releaseTracks(existing['id'].toString());
+      initialValues['tracks'] = trackRows;
+      final creditRows = await _service.creditsForRelease(existing['id'].toString());
       final grouped = <String, List<String>>{};
       for (final row in creditRows) {
         grouped.putIfAbsent(row['credit_role'].toString(), () => <String>[])
@@ -402,7 +402,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   }
 
   Future<void> _editRelease(Map<String,Object?> row) => _openForm('Release',existing:row);
-  Future<void> _editTrack(Map<String,Object?> row) => _openForm('Track',existing:row);
   Future<void> _editNamedRecord(String kind,Map<String,Object?> row) => _openForm(kind,existing:row);
 
   Future<void> _showRelease(Map<String, Object?> release) async {
@@ -443,19 +442,24 @@ class _CatalogueScreenState extends State<CatalogueScreen>
               )),
               const SizedBox(height: 12),
               Text('Tracks', style: Theme.of(sheetContext).textTheme.titleMedium),
-              ...results[0].map((track) => ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Text('${track['disc_number']}.${track['release_track_number']}'),
-                title: Text(track['title'].toString()),
-                subtitle: Text('Track No. ${track['track_number']} • ISRC: ${track['isrc'] ?? 'Not assigned'}'),
-                onTap: () { Navigator.pop(sheetContext); _showTrack(track); },
+              ...results[0].map((track) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Text('${track['disc_number']}.${track['release_track_number']}'),
+                    title: Text(track['title'].toString()),
+                    subtitle: Text('ISRC: ${track['isrc'] ?? 'Not assigned'}'),
+                  ),
+                  _artTrackAction('release_track', track),
+                ]),
               )),
               const SizedBox(height: 8),
               FilledButton.icon(
-                onPressed: () { Navigator.pop(sheetContext); _tabs.animateTo(1); _openPlusSheet(initialIndex: 5); },
-                icon: const Icon(Icons.add),
-                label: const Text('Add track'),
+                onPressed: () { Navigator.pop(sheetContext); _editRelease(release); },
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Edit release & tracks'),
               ),
             ],
           ),
@@ -463,60 +467,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       ),
     );
   }
-
-  Future<void> _showTrack(Map<String, Object?> track) async {
-    final results = await Future.wait([
-      _service.creditsForTrack(track['id'].toString()),
-      _service.releasesForTrack(track['id'].toString()),
-    ]);
-    final credits = results[0];
-    final linkedReleases = results[1];
-    if (!mounted) return;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(track['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
-              Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => _editTrack(track), icon: const Icon(Icons.edit_outlined), label: const Text('Edit track'))),
-              const SizedBox(height: 8),
-              Text('Internal Track No. ${track['track_number']}'),
-              Text('Release: ${track['release_titles'] ?? 'Not assigned'}'),
-              Text('Official ISRC: ${track['isrc'] ?? 'Not assigned'}'),
-              const SizedBox(height: 12),
-              Text('Linked release', style: Theme.of(sheetContext).textTheme.titleMedium),
-              if (linkedReleases.isEmpty) const ListTile(title: Text('No release linked')),
-              ...linkedReleases.map((release) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(child: Text(release['release_number'].toString())),
-                title: Text(release['title'].toString()),
-                subtitle: Text('${release['release_type']} • ${release['label_name'] ?? 'No label'}'),
-                onTap: () { Navigator.pop(sheetContext); _showRelease(release); },
-              )),
-              const SizedBox(height: 14),
-              Text('Track credits', style: Theme.of(sheetContext).textTheme.titleMedium),
-              if (credits.isEmpty) const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text('No track-level credits have been assigned.'),
-              ),
-              ...credits.map((credit) => ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(credit['display_name'].toString()),
-                subtitle: Text(credit['credit_role'].toString()),
-              )),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
 
   String _filterModeFor(String tab) => _tabFilterModes[tab] ?? 'All';
 
@@ -784,7 +734,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       add('Company', _companies, 'name');
       add('Distributor', _distributors, 'name');
       add('Release', _releases, 'title');
-      add('Track', _tracks, 'title');
       final csv = rows.map((row) => row.join(',')).join('\r\n');
       final path = await FilePicker.platform.saveFile(
         dialogTitle: 'Export Catalogue CSV', fileName: 'studio_catalogue.csv',
@@ -864,21 +813,13 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                 upc: value(row, 'upc').isEmpty ? null : value(row, 'upc'),
                 notes: value(row, 'notes'));
               break;
-            case 'track':
-              final releaseTitle = value(row, 'release_title').split(',').first.trim();
-              final matchingReleases = _releases.where((r) => r['title'].toString().toLowerCase() == releaseTitle.toLowerCase()).toList();
-              final release = matchingReleases.isEmpty ? null : matchingReleases.first;
-              if (release == null || _tracks.any((t) => value(row, 'isrc').isNotEmpty && t['isrc'] == value(row, 'isrc'))) { skipped++; continue; }
-              await _service.createTrack(title: name, releaseId: release['id'].toString(),
-                isrc: value(row, 'isrc').isEmpty ? null : value(row, 'isrc'), notes: value(row, 'notes'));
-              break;
             default: skipped++; continue;
           }
           imported++;
         } catch (_) { skipped++; }
       }
       await _loadRecords();
-      _showMessage('CSV import complete: $imported added, $skipped skipped. Import releases before tracks.');
+      _showMessage('CSV import complete: $imported added, $skipped skipped. Import releases before related records.');
     } catch (error) { _showMessage('CSV import failed: $error'); }
   }
 
@@ -998,7 +939,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
               case 'Company': _editNamedRecord('Company', row); break;
               case 'Distributor': _editNamedRecord('Distributor', row); break;
               case 'Release': _editRelease(row); break;
-              case 'Track': _editTrack(row); break;
+
               case 'Royalty': _editRoyalty(row); break;
             }
           } else if (action == 'delete') {
@@ -1075,6 +1016,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           upc: upc.isEmpty ? null : upc, labelId: labelId, companyId: companyId,
           distributorId: distributorId, notes: notes, artworkPath: artworkPath,
           clearArtwork: data['clearArtwork'] == true);
+        await _service.replaceReleaseTracks(existing['id'].toString(),
+          data['tracks'] as List<Map<String, Object?>>? ?? const <Map<String, Object?>>[]);
         await _service.replaceReleaseCredits(existing['id'].toString(),
           data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
       } else {
@@ -1083,25 +1026,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           labelId: labelId, companyId: companyId, distributorId: distributorId, notes: notes,
           credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{},
           artworkPath: artworkPath);
-        final trackTitles = data['trackTitles'] as List<String>? ?? const <String>[];
-        for (final trackTitle in trackTitles) {
-          await _service.createTrack(title: trackTitle, releaseId: releaseId);
-        }
-      }
-    } else if (kind == 'Track') {
-      final isrc = data['isrc'] as String;
-      if (editing) {
-        await _service.updateTrack(id: existing['id'].toString(), title: name,
-          isrc: isrc.isEmpty ? null : isrc, durationMs: existing['duration_ms'] as int?, notes: notes,
-          mediaFileId: data['mediaFileId'] as String?, artworkPath: data['artworkPath'] as String?,
-          clearArtwork: data['clearArtwork'] as bool? ?? false);
-        await _service.replaceTrackCredits(existing['id'].toString(),
-          data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
-      } else {
-        await _service.createTrack(title: name, releaseId: data['releaseId'] as String?,
-          isrc: isrc.isEmpty ? null : isrc, notes: notes,
-          mediaFileId: data['mediaFileId'] as String?, artworkPath: data['artworkPath'] as String?,
-          credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
+        await _service.replaceReleaseTracks(releaseId,
+          data['tracks'] as List<Map<String, Object?>>? ?? const <Map<String, Object?>>[]);
       }
     } else if (kind == 'Royalty') {
       final start = data['periodStart'] as String;
@@ -1165,11 +1091,11 @@ class _CatalogueScreenState extends State<CatalogueScreen>
             'Partner' => PartnerForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             'Release' => ReleaseForm(artists: _artists, labels: _labels,
-              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+              companies: _companies, distributors: _distributors, releases: _releases,
+              audioFiles: _audioFiles, onSave: save),
             'Royalty' => RoyaltyForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            _ => TrackForm(artists: _artists, labels: _labels,
-              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+            _ => throw StateError('Unsupported catalogue form.'),
           };
         },
       )).toList(),
@@ -1192,7 +1118,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     addRows(_labels, 'Label', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString()]);
     addRows([..._companies, ..._distributors], 'Partner', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact']?.toString()]);
     addRows(_releases, 'Release', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(), r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString()]);
-    addRows(_tracks, 'Track', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['isrc']?.toString(), r['release_titles']?.toString()]);
     return results;
   }
 
@@ -1223,7 +1148,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
 
     final missingUpc = _releases.where((r) => (r['upc']?.toString() ?? '').isEmpty).length;
     final missingArtwork = _releases.where((r) => (r['artwork_path']?.toString() ?? '').isEmpty).length;
-    final missingIsrc = _tracks.where((t) => (t['isrc']?.toString() ?? '').isEmpty).length;
+    final missingIsrc = _releaseTracks.where((t) => (t['isrc']?.toString() ?? '').isEmpty).length;
     final withoutTracks = _releases.where((r) => ((r['track_count'] as num?)?.toInt() ?? 0) == 0).length;
     final metadataIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
 
@@ -1352,7 +1277,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: ['All', 'Artists', 'Labels', 'Partners', 'Releases', 'Tracks'].map((filter) =>
+                children: ['All', 'Artists', 'Labels', 'Partners', 'Releases'].map((filter) =>
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
@@ -1403,8 +1328,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                               _showPartner(row, isDistributor ? 'Distributor' : 'Company');
                               break;
                             case 'Release': _showRelease(row); break;
-                            case 'Track': _showTrack(row); break;
-                          }
+                                       }
                         },
                       ),
                     );
@@ -1475,7 +1399,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                     children: [
                       _catalogueMetricPill(Icons.person_outline, 'ARTISTS', _artists.length),
                       _catalogueMetricPill(Icons.album_outlined, 'RELEASES', _releases.length),
-                      _catalogueMetricPill(Icons.music_note_outlined, 'TRACKS', _tracks.length),
+                      _catalogueMetricPill(Icons.music_note_outlined, 'TRACKS', _releaseTracks.length),
                     ],
                   ),
                 ],
@@ -1495,7 +1419,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                 metricCard('Labels', _labels.length, Icons.label_outline, 2),
                 metricCard('Partners', _companies.length + _distributors.length, Icons.business_outlined, 3),
                 metricCard('Releases', _releases.length, Icons.album_outlined, 4),
-                metricCard('Tracks', _tracks.length, Icons.music_note_outlined, 6),
+                metricCard('Tracks', _releaseTracks.length, Icons.music_note_outlined, 6),
                 metricCard('Royalty records', _royalties.length, Icons.payments_outlined, 5),
               ],
             ),
@@ -1508,7 +1432,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                 children: [
                   metadataRow('Releases missing UPC', missingUpc, _releases.length, Icons.qr_code_2),
                   metadataRow('Releases missing artwork', missingArtwork, _releases.length, Icons.image_outlined),
-                  metadataRow('Tracks missing ISRC', missingIsrc, _tracks.length, Icons.fingerprint),
+                  metadataRow('Tracks missing ISRC', missingIsrc, _releaseTracks.length, Icons.fingerprint),
                   metadataRow('Releases without tracks', withoutTracks, _releases.length, Icons.queue_music_outlined),
                 ],
               ),
@@ -1751,7 +1675,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           CatalogueNavItem(label: 'Partners', icon: Icons.business_outlined),
           CatalogueNavItem(label: 'Releases', icon: Icons.album_outlined),
           CatalogueNavItem(label: 'Royalties', icon: Icons.payments_outlined),
-          CatalogueNavItem(label: 'Tracks', icon: Icons.music_note_outlined),
         ],
         selectedIndex: _catalogueTabIndexes.indexOf(_tabs.index),
         onSelected: (index) => _tabs.animateTo(_catalogueTabIndexes[index]),
@@ -1819,20 +1742,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                       onTap: () => _editRoyalty(royalty),
                     ), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined,
                       tabName: 'Royalties', addLabel: 'Add Royalty', onAdd: () => _openEmptyEntry('Royalty')),
-                    _catalogueList(_visibleRows(_tracks, 'Tracks'), (track) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _recordCard(
-                          row: track, kind: 'Track',
-                          leading: CircleAvatar(child: Text(track['track_number'].toString())),
-                          title: track['title'].toString(),
-                          subtitle: '${track['release_titles']?.toString() ?? 'No release'} • ISRC: ${track['isrc']?.toString() ?? 'Not assigned'}',
-                          onTap: () => _showTrack(track),
-                        ),
-                        _artTrackAction('track', track),
-                      ],
-                    ), 'No tracks yet', 'Tracks can be added and linked to a release.', Icons.music_note_outlined,
-                      tabName: 'Tracks', addLabel: 'Add Track', onAdd: () => _openEmptyEntry('Track'))                  ],
+                  ],
                 ),
     );
   }

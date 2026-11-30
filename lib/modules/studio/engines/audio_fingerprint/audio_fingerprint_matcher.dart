@@ -49,7 +49,11 @@ class AudioFingerprintMatchCancelled implements Exception {
 void _audioFingerprintMatchWorker(List<Object?> arguments) {
   final sendPort = arguments[0] as SendPort;
   try {
-    final result = const AudioFingerprintMatcher().compare(
+    final result = AudioFingerprintMatcher(
+      hopSize: arguments[3] as int,
+      fftSize: arguments[4] as int,
+      sampleRate: arguments[5] as int,
+    ).compare(
       query: (arguments[1] as TransferableTypedData)
           .materialize()
           .asUint8List(),
@@ -122,6 +126,9 @@ class AudioFingerprintMatcher {
           resultPort.sendPort,
           TransferableTypedData.fromList([query]),
           TransferableTypedData.fromList([reference]),
+          hopSize,
+          fftSize,
+          sampleRate,
         ],
         onExit: resultPort.sendPort,
       );

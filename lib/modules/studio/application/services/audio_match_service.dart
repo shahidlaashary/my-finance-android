@@ -372,6 +372,8 @@ class AudioMatchService {
         'referenceCoverage': result.referenceCoverage,
         'queryLandmarks': result.queryLandmarks,
         'referenceLandmarks': result.referenceLandmarks,
+        'matchedFrequencyBins': result.matchedFrequencyBins,
+        'independentFrequencyBins': result.independentFrequencyBins,
         'matchedQueryTimestampsMs': result.matchedQueryTimestampsMs,
         'matchedReferenceTimestampsMs': result.matchedReferenceTimestampsMs,
       },

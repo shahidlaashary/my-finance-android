@@ -24,6 +24,17 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
   void initState() {
     super.initState();
     _historyFuture = _loadHistory();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final section = widget.initialSection?.trim();
+      if (section == 'Audio Match' || section == 'Visual Match' || section == 'Compare') {
+        _open(context, section!);
+      } else if (section == 'Reference Library') {
+        Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => const ReferenceLibraryScreen(),
+        ));
+      }
+    });
   }
 
   Future<List<Map<String, Object?>>> _loadHistory() async {

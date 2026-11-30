@@ -1481,25 +1481,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 9,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(
-                  onPressed: () => _openEmptyEntry('Release'),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add Release'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => _openEmptyEntry('Track'),
-                  icon: const Icon(Icons.music_note_outlined, size: 18),
-                  label: const Text('Add Track'),
-                ),
-              ],
-            ),
             const SizedBox(height: 22),
-            sectionHeading('Catalogue at a glance', subtitle: 'Your registered catalogue records'),
+            sectionHeading('Catalogue at a glance'),
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -1518,7 +1501,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
             ),
             const SizedBox(height: 22),
             sectionHeading('Catalogue health',
-              subtitle: metadataIssues == 0 ? 'All tracked metadata checks are clear' : '$metadataIssues metadata checks need attention',
               trailing: Icon(metadataIssues == 0 ? Icons.check_circle_outline : Icons.info_outline,
                 color: metadataIssues == 0 ? scheme.tertiary : scheme.error)),
             panel(

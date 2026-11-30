@@ -12,6 +12,7 @@ class ReportSummary {
     required this.video,
     required this.fingerprints,
     required this.releaseTracks,
+    required this.compositions,
     required this.artists,
     required this.releases,
     required this.holders,
@@ -35,6 +36,7 @@ class ReportSummary {
   final int video;
   final int fingerprints;
   final int releaseTracks;
+  final int compositions;
   final int artists;
   final int releases;
   final int holders;
@@ -62,6 +64,7 @@ class ReportsService {
       _count(db, 'media_files'),
       _count(db, 'fingerprints'),
       _count(db, 'release_tracks'),
+      _count(db, 'compositions'),
       _count(db, 'artists'),
       _count(db, 'releases'),
       _count(db, 'rights_holders'),
@@ -133,14 +136,15 @@ class ReportsService {
       video: video,
       fingerprints: counts[1],
       releaseTracks: counts[2],
-      artists: counts[3],
-      releases: counts[4],
-      holders: counts[5],
-      ownerships: counts[6],
-      licenses: counts[7],
-      comparisons: counts[8],
-      totalClaims: counts[9],
-      evidenceItems: counts[10],
+      compositions: counts[3],
+      artists: counts[4],
+      releases: counts[5],
+      holders: counts[6],
+      ownerships: counts[7],
+      licenses: counts[8],
+      comparisons: counts[9],
+      totalClaims: counts[10],
+      evidenceItems: counts[11],
       pendingJobs: pending,
       failedJobs: failed,
       openClaims: openClaims,

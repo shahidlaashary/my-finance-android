@@ -101,6 +101,7 @@ void main() {
     expect(result.queryCoverage, greaterThan(0.9));
     expect(result.matchedFrequencyBins, greaterThanOrEqualTo(3));
     expect(result.matchedFrames, greaterThanOrEqualTo(3));
+    print('REORDERED: matches=${reorderedResult.matchedLandmarks}, frames=${reorderedResult.matchedFrames}, bins=${reorderedResult.matchedFrequencyBins}, coverage=${reorderedResult.queryCoverage}, offset=${reorderedResult.offsetFrames}');
     expect(reorderedResult.isMatch, isFalse);
   });
 }

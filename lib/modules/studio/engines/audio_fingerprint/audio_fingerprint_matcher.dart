@@ -185,15 +185,6 @@ class AudioFingerprintMatcher {
     );
   }
 
-  List<int> _sampleFrames(List<int> frames, int limit) {
-    if (frames.length <= limit) return frames;
-    return List<int>.generate(
-      limit,
-      (index) => frames[(index * frames.length / limit).floor()],
-      growable: false,
-    );
-  }
-
   /// Removes bins that dominate an entire recording. Persistent tones and
   /// stationary noise can otherwise create a large number of offset votes and
   /// inflate matching confidence without useful temporal structure.

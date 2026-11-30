@@ -155,16 +155,18 @@ class MainActivity : FlutterFragmentActivity() {
                     break
                 }
             }
-            if (audioTrack < 0 || audioFormat == null) throw IllegalArgumentException("No decodable audio track was found.")
+            if (audioTrack < 0) throw IllegalArgumentException("No decodable audio track was found.")
+            val sourceFormat = audioFormat ?: throw IllegalArgumentException("No decodable audio track was found.")
             extractor.selectTrack(audioTrack)
-            val mime = audioFormat.getString(MediaFormat.KEY_MIME) ?: throw IllegalArgumentException("Audio codec is unavailable.")
-            codec = MediaCodec.createDecoderByType(mime)
-            codec.configure(audioFormat, null, null, 0)
-            codec.start()
+            val mime = sourceFormat.getString(MediaFormat.KEY_MIME) ?: throw IllegalArgumentException("Audio codec is unavailable.")
+            val decoder = MediaCodec.createDecoderByType(mime)
+            codec = decoder
+            decoder.configure(sourceFormat, null, null, 0)
+            decoder.start()
             var inputFinished = false
             var outputFinished = false
-            var sampleRate = audioFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-            var channels = audioFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+            var sampleRate = sourceFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            var channels = sourceFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
             var totalPcmBytes = 0L
             val maxDecodedPcmBytes = 256L * 1024L * 1024L
             val info = MediaCodec.BufferInfo()
@@ -172,9 +174,9 @@ class MainActivity : FlutterFragmentActivity() {
                 while (!outputFinished) {
                     if (cancelled.get()) throw java.util.concurrent.CancellationException("Audio decode cancelled.")
                     if (!inputFinished) {
-                        val inputIndex = codec.dequeueInputBuffer(1000)
+                        val inputIndex = decoder.dequeueInputBuffer(1000)
                         if (inputIndex >= 0) {
-                            val inputBuffer = codec.getInputBuffer(inputIndex) ?: throw IllegalStateException("Audio decoder input buffer is unavailable.")
+                            val inputBuffer = decoder.getInputBuffer(inputIndex) ?: throw IllegalStateException("Audio decoder input buffer is unavailable.")
                             val size = extractor.readSampleData(inputBuffer, 0)
                             if (size < 0) {
                                 codec.queueInputBuffer(inputIndex, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
@@ -185,9 +187,9 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                         }
                     }
-                    when (val outputIndex = codec.dequeueOutputBuffer(info, 1000)) {
+                    when (val outputIndex = decoder.dequeueOutputBuffer(info, 1000)) {
                         MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                            val decodedFormat = codec.outputFormat
+                            val decodedFormat = decoder.outputFormat
                             sampleRate = decodedFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                             channels = decodedFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
                             val encoding = if (decodedFormat.containsKey(MediaFormat.KEY_PCM_ENCODING))
@@ -199,7 +201,7 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                         MediaCodec.INFO_TRY_AGAIN_LATER -> Unit
                         else -> if (outputIndex >= 0) {
-                            val buffer = codec.getOutputBuffer(outputIndex)
+                            val buffer = decoder.getOutputBuffer(outputIndex)
                             if (buffer != null && info.size > 0) {
                                 val chunk = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
                                 chunk.position(info.offset)
@@ -212,7 +214,7 @@ class MainActivity : FlutterFragmentActivity() {
                                 output.write(bytes)
                                 totalPcmBytes += bytes.size
                             }
-                            codec.releaseOutputBuffer(outputIndex, false)
+                            decoder.releaseOutputBuffer(outputIndex, false)
                             if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) outputFinished = true
                         }
                     }

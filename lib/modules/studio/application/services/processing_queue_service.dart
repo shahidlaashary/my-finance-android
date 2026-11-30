@@ -76,6 +76,7 @@ class ProcessingQueueService {
     }
     final finalStatus = rows.first['status']?.toString();
     if (finalStatus != 'completed') {
+      if (finalStatus == 'cancelled') throw const ProcessingCancelledException();
       if (finalStatus == 'failed') {
         throw StateError(
           rows.first['error_message']?.toString() ?? 'Fingerprint job failed.',

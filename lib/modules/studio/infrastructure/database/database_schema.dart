@@ -315,6 +315,7 @@ class DatabaseSchema {
         fingerprint_format TEXT NOT NULL,
         data_file_path TEXT NOT NULL UNIQUE,
         checksum_sha256 TEXT,
+        source_checksum_sha256 TEXT,
         sample_rate INTEGER CHECK (sample_rate IS NULL OR sample_rate > 0),
         channels INTEGER CHECK (channels IS NULL OR channels > 0),
         duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),

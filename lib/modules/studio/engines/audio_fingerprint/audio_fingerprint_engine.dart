@@ -16,20 +16,10 @@ import 'spectral_landmark_fingerprint.dart';
 import 'wav_pcm16_stream_decoder.dart';
 
 
-Future<({int durationMs, int sampleRate, int channels, AudioFingerprintOutput output})>
-    _decodeAndFingerprintInBackground(String path) async {
-  // Keep the isolate entry point top-level and pass only a path, never
-  // injected service/decoder objects across isolate boundaries.
-  const decoder = AutoAudioDecoder();
-  const algorithm = SpectralLandmarkFingerprint();
-  final decoded = await decoder.decode(path);
-  final output = await algorithm.generate(decoded);
-  return (
-    durationMs: decoded.durationMs,
-    sampleRate: decoded.sampleRate,
-    channels: decoded.channels,
-    output: output,
-  );
+Future<DecodedAudio> _decodeAudioInBackground(String path) async {
+  // The decoder is stateless and pure Dart for MP3/OGG and iOS audio
+  // containers, so decode off the UI isolate and fingerprint afterward.
+  return const AutoAudioDecoder().decode(path);
 }
 
 
@@ -138,6 +128,7 @@ class AudioFingerprintEngine {
     // platform-connected isolate; the bundled pure-Dart codecs remain isolated.
     final requiresPlatformCodec =
         const {'m4a', 'aac', 'flac', 'mp4', 'm4v', 'mov', '3gp', 'webm', 'mkv'}.contains(extension);
+    final requiresAndroidCodec = requiresPlatformCodec && Platform.isAndroid;
     late final ({
       int durationMs,
       int sampleRate,
@@ -164,15 +155,30 @@ class AudioFingerprintEngine {
         // WAV supports many PCM encodings beyond the bounded streaming
         // decoder's PCM16 mono/stereo profile. Fall back to the configured
         // decoder rather than rejecting otherwise supported WAV variants.
-        computation = await _decodeAndFingerprintLocally(
-          media.storagePath,
-          shouldCancel: shouldCancel,
-        );
+        if (_decoder.runtimeType == AutoAudioDecoder &&
+            _algorithm is SpectralLandmarkFingerprint) {
+          final decoded = await Isolate.run(
+            () => _decodeAudioInBackground(media.storagePath),
+          );
+          await _throwIfCancelled(shouldCancel);
+          final output = await (_algorithm as SpectralLandmarkFingerprint)
+              .generateCancellable(decoded, shouldCancel: shouldCancel);
+          computation = (
+            durationMs: decoded.durationMs,
+            sampleRate: decoded.sampleRate,
+            channels: decoded.channels,
+            output: output,
+          );
+        } else {
+          computation = await _decodeAndFingerprintLocally(
+            media.storagePath,
+            shouldCancel: shouldCancel,
+          );
+        }
       }
     } else if (_decoder.runtimeType == AutoAudioDecoder &&
         _algorithm is SpectralLandmarkFingerprint &&
-        requiresPlatformCodec &&
-        Platform.isAndroid) {
+        requiresAndroidCodec) {
       final decoded = await (_decoder as AutoAudioDecoder)
           .decodeNativeAudioChunks(media.storagePath, shouldCancel: shouldCancel);
       try {
@@ -188,18 +194,26 @@ class AudioFingerprintEngine {
       } finally {
         await decoded.dispose();
       }
+    } else if (_decoder.runtimeType == AutoAudioDecoder &&
+        _algorithm is SpectralLandmarkFingerprint &&
+        !requiresAndroidCodec) {
+      final decoded = await Isolate.run(
+        () => _decodeAudioInBackground(media.storagePath),
+      );
+      await _throwIfCancelled(shouldCancel);
+      final output = await (_algorithm as SpectralLandmarkFingerprint)
+          .generateCancellable(decoded, shouldCancel: shouldCancel);
+      computation = (
+        durationMs: decoded.durationMs,
+        sampleRate: decoded.sampleRate,
+        channels: decoded.channels,
+        output: output,
+      );
     } else {
-      computation =
-          _decoder.runtimeType == AutoAudioDecoder &&
-                  _algorithm.runtimeType == SpectralLandmarkFingerprint &&
-                  !requiresPlatformCodec && shouldCancel == null
-              ? await Isolate.run(
-                  () => _decodeAndFingerprintInBackground(media.storagePath),
-                )
-              : await _decodeAndFingerprintLocally(
-                  media.storagePath,
-                  shouldCancel: shouldCancel,
-                );
+      computation = await _decodeAndFingerprintLocally(
+        media.storagePath,
+        shouldCancel: shouldCancel,
+      );
     }
     await _throwIfCancelled(shouldCancel);
     final output = computation.output;

@@ -238,6 +238,12 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                   kind: formKind, artists: _artists, labels: _labels, companies: _companies,
                   distributors: _distributors, releases: _releases, audioFiles: _audioFiles,
                   initialValues: initialValues, isEditing: editing,
+                  onCreateArtist: (name) async {
+                    await _service.createArtist(name);
+                    final updated = await _service.artists();
+                    if (mounted) setState(() => _artists = updated);
+                    return updated;
+                  },
                   onSave: (values) async {
                     await _saveEntry(kind, values, existing: existing);
                     if (mounted) Navigator.pop(sheet);
@@ -300,6 +306,12 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                       distributors: _distributors,
                       releases: _releases,
                       audioFiles: _audioFiles,
+                      onCreateArtist: (name) async {
+                    await _service.createArtist(name);
+                    final updated = await _service.artists();
+                    if (mounted) setState(() => _artists = updated);
+                    return updated;
+                  },
                       onSave: (values) async {
                         await _saveEntry(kind, values);
                         if (mounted && sheet.mounted) Navigator.pop(sheet);
@@ -1426,10 +1438,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                         color: scheme.onPrimaryContainer, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Text('Your music,\none catalogue.',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: scheme.onPrimaryContainer, fontWeight: FontWeight.w800, height: 1.08)),
                   const SizedBox(height: 8),
                   Text('Manage artists, releases, tracks, partners and royalty records from one place.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onPrimaryContainer.withValues(alpha: .85))),

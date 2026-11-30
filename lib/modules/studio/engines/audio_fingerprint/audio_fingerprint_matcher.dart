@@ -322,8 +322,9 @@ class AudioFingerprintMatcher {
       }
       final strongestMagnitude = math.exp(entry.value / 4096.0) - 1;
       final minimumMagnitude = strongestMagnitude * 0.1;
-      minimumByFrame[entry.key] =
-          math.max(1, (math.log(1 + minimumMagnitude) * 4096).floor());
+      final threshold =
+          (math.log(1 + minimumMagnitude) * 4096).floor();
+      minimumByFrame[entry.key] = threshold < 1 ? 1 : threshold;
     }
     records.removeWhere(
       (record) => record.strength < minimumByFrame[record.frame]!,

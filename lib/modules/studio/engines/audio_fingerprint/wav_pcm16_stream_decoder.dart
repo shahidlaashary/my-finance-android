@@ -126,11 +126,13 @@ class WavPcm16StreamDecoder {
   }) async {
     final file = File(path);
     if (!await file.exists()) throw FileSystemException('Decoded PCM file is missing.', path);
-    if (sampleRate <= 0 || (channels != 1 && channels != 2) || sourceFrameCount <= 0) {
+    if (sampleRate <= 0 || channels < 1 || channels > 8 || sourceFrameCount <= 0) {
+      if (deleteWhenDone) await file.delete();
       throw const FormatException('Invalid native PCM metadata.');
     }
     final expectedBytes = sourceFrameCount * channels * 2;
     if (await file.length() != expectedBytes) {
+      if (deleteWhenDone) await file.delete();
       throw const FormatException('Native PCM file length does not match its frame metadata.');
     }
     const normalizer = PcmNormalizer();

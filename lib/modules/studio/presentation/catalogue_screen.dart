@@ -96,7 +96,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     try {
       final values = await Future.wait([
         _service.releaseCatalogue(),
-        _service.releaseTrackCatalogue(),
         _compositionService.compositions(),
         _service.artists(),
         _service.labels(),
@@ -109,15 +108,14 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       if (!mounted) return;
       setState(() {
         _releases = values[0];
-        _releaseTracks = values[1];
-        _compositions = values[2];
+        _compositions = values[1];
         _audioFiles = audioFiles.map((file) => file.toMap()).toList();
-        _artists = values[3];
-        _labels = values[4];
-        _companies = values[5];
-        _distributors = values[6];
-        _royalties = values[7];
-        _recentActivity = values[8];
+        _artists = values[2];
+        _labels = values[3];
+        _companies = values[4];
+        _distributors = values[5];
+        _royalties = values[6];
+        _recentActivity = values[7];
         _loading = false;
       });
     } catch (error) {

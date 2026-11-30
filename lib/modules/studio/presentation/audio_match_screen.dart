@@ -28,6 +28,8 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
   String? _first;
   String? _second;
   AudioFingerprintMatch? _result;
+  int _compareProgress = 0;
+  String _compareProgressLabel = 'Preparing comparison…';
 
   bool get _isCompareMode => widget.section == 'Compare';
 
@@ -143,10 +145,22 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
     }
     setState(() {
       _processing = true;
+      _compareProgress = 0;
+      _compareProgressLabel = 'Preparing comparison…';
       _error = null;
     });
     try {
-      final result = await _service.compare(_first!, _second!);
+      final result = await _service.compare(
+        _first!,
+        _second!,
+        onProgress: (progress, label) {
+          if (!mounted) return;
+          setState(() {
+            _compareProgress = progress;
+            _compareProgressLabel = label;
+          });
+        },
+      );
       final history = await _service.comparisonHistory();
       if (!mounted) return;
       setState(() {
@@ -451,9 +465,23 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
           ),
         ),
         if (_processing)
-          const Padding(
-            padding: EdgeInsets.only(top: 12),
-            child: LinearProgressIndicator(),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: Text(_compareProgressLabel, style: Theme.of(context).textTheme.bodySmall)),
+                    const SizedBox(width: 8),
+                    Text('$_compareProgress%', style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                LinearProgressIndicator(value: _compareProgress / 100),
+              ],
+            ),
           ),
         if (_result != null) _audioComparisonResult(),
         if (_history.isNotEmpty) ...[

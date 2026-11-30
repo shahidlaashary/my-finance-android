@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-29T09:17:18+00:00",
+  "checkedAt": "2026-11-30T04:45:06+00:00",
   "total": 209,
-  "sourceChanged": 148,
+  "sourceChanged": 116,
   "imageChanged": 0,
   "results": [
     {
@@ -17,7 +17,7 @@
       "sourceUrl": "https://www.adib.ae",
       "httpStatus": 200,
       "finalUrl": "https://www.adib.ae",
-      "sourceSha256": "ae1c539c0a2d3063a651ca016ccd083ff5396e4a0c35191b36cbfe8a8e8c4ed7",
+      "sourceSha256": "90c393fe337da2e8471daaff567010e0d950c6ac910102705af502b9efaeef4c",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -27,7 +27,7 @@
       "sourceUrl": "https://www.ajmanbank.ae",
       "httpStatus": 200,
       "finalUrl": "https://www.ajmanbank.ae/site/",
-      "sourceSha256": "fe3087297099f76abda824df9eab27c53210b8c7f70092edfc8b2268e1618582",
+      "sourceSha256": "9567c15d465f82350ed10b51ae34a00018080210e6d524e7954cc32ba264f4c5",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -45,8 +45,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.bankalfalah.com",
       "sourceSha256": "c5aeb68ef7e985090d4f3ac261461579f032774b84eec548caa35a707e95d45b",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "AE",
@@ -54,7 +54,7 @@
       "sourceUrl": "https://www.bankofbaroda.in",
       "httpStatus": 200,
       "finalUrl": "https://bankofbaroda.bank.in/",
-      "sourceSha256": "b5821d150f421c303cf0de3f510bd5aea4e26cc79f9b79f6b81015023071fc42",
+      "sourceSha256": "554b8693d5b969a0d8c16ad652d7081d588ffe05a776a1478e83bf62f54d310b",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -65,8 +65,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.citibank.ae",
       "sourceSha256": "ae70506dbc7dbf13369be7088fcb085ad0bb5824b2e782b69dcc0f50f4960796",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "AE",
@@ -81,7 +81,7 @@
       "sourceUrl": "https://www.dib.ae",
       "httpStatus": 200,
       "finalUrl": "https://www.dib.ae",
-      "sourceSha256": "b79d6a0256e88cceecac081e705e020ba36e0b9c6400e2555c9a2c0c0cfe6edc",
+      "sourceSha256": "e53ff119d9e3bdb8449debc145dd06cb162808209a6915bfe818eb9988ec8f5e",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -92,8 +92,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.emiratesislamic.ae/en",
       "sourceSha256": "3806502b8ecea37d09445cdd9d4e8a5f7525ec9b8e3420f2ded8fbbe3d64df8c",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "AE",
@@ -102,8 +102,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.emiratesnbd.com/en",
       "sourceSha256": "c67286e9d2843d854d4c50348e03b1174a2051781045d9a7bb3edc34bd990e2d",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "AE",
@@ -111,7 +111,7 @@
       "sourceUrl": "https://www.bankfab.com",
       "httpStatus": 200,
       "finalUrl": "https://www.bankfab.com/en-ae/personal",
-      "sourceSha256": "5cc592a77be1f224d1c372f78615623b1bb632f569e8ebf8ef0a4a7577e55855",
+      "sourceSha256": "cd883f83615aa9c9077ecd43c85e24fcc518481e250aae439dcd18ae6e3fbfd5",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -121,7 +121,7 @@
       "sourceUrl": "https://www.habibbank.com",
       "httpStatus": 200,
       "finalUrl": "https://habibbank.com:443/",
-      "sourceSha256": "e22c49fae4f1a4f8361d70ec667b45daf7b0ecc80df953d36bf06887848c75b8",
+      "sourceSha256": "575ce81680953656b722cac5238e35fb24049beb018de0be18638a92145e1b52",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -131,7 +131,7 @@
       "sourceUrl": "https://www.hsbc.ae",
       "httpStatus": 200,
       "finalUrl": "https://www.hsbc.ae",
-      "sourceSha256": "3e90c00044b2b6b6e570d93d0b31641eddd292e9d2a5aad04a16326196606fd8",
+      "sourceSha256": "958870f48e6fc6e1c260f2b0d54dfcc4589aad0040dca083983b91a1670e30bc",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -141,7 +141,7 @@
       "sourceUrl": "https://www.mashreq.com",
       "httpStatus": 200,
       "finalUrl": "https://www.mashreq.com/en/uae/neo/",
-      "sourceSha256": "bf14e1176342cc5d9a48ba7110335e0783ed4c4583b9151fc2d8841702576d52",
+      "sourceSha256": "ee7d770e7e88a6116264f75ae6a30fe14aa85266f1148c7e8019ed76b6e771d0",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -151,7 +151,7 @@
       "sourceUrl": "https://www.nbf.ae",
       "httpStatus": 200,
       "finalUrl": "https://nbf.ae/",
-      "sourceSha256": "92980ae47af8e1c0ac25454e4adc778ddc83687bed969a1e1ba30c9f79d68af1",
+      "sourceSha256": "5881fdea323bff83a1c4d8b149f5c8b7a804b9b67e351f739c1e5b88a42595d3",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -161,7 +161,7 @@
       "sourceUrl": "https://www.rakbank.ae",
       "httpStatus": 200,
       "finalUrl": "https://www.rakbank.ae",
-      "sourceSha256": "16f0581ffce0e385d9713cc9af93a09715100d08c6db147644f2fa84bce81ebb",
+      "sourceSha256": "6e34b3aadeff763d04e37b8e70a229918497c84e67ca2d23b7b123ef6d5e3da0",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -178,7 +178,7 @@
       "sourceUrl": "https://www.sc.com/ae",
       "httpStatus": 200,
       "finalUrl": "https://www.sc.com/ae/",
-      "sourceSha256": "394137c069e7056915b1dc60b9e9185dd0fd107f13034d74856ffda3cea6f879",
+      "sourceSha256": "a2d555129d328589cd5568fa43dbe774a498edfe5f433a269af1f30001ae363a",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -188,7 +188,7 @@
       "sourceUrl": "https://www.uab.ae",
       "httpStatus": 200,
       "finalUrl": "https://www.uab.ae",
-      "sourceSha256": "977113621ab8a4bef190d2115b56195eed39478bfcb47cb78812321e98126fd3",
+      "sourceSha256": "0e3a350d102d5cb1efced45e49b08cf20ebae0e1acd5e858969f5348da78cf45",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -198,7 +198,7 @@
       "sourceUrl": "https://www.wio.io",
       "httpStatus": 200,
       "finalUrl": "https://wio.io/",
-      "sourceSha256": "1feb6e54c1a15f8a141d66b5cc78e08352097e8ac31b296db25068a46324a06a",
+      "sourceSha256": "67eb1c88151331e69a33a86925705b5113535f1e2d6ffa6cce1602370845cb9d",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -209,8 +209,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.zand.ae/en",
       "sourceSha256": "e684e7804f98602d19fce700e623bc01024400b4ceaf783516fa99d5db6bb421",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "AU",
@@ -218,7 +218,7 @@
       "sourceUrl": "https://www.amp.com.au/banking",
       "httpStatus": 200,
       "finalUrl": "https://www.amp.com.au/personal-banking",
-      "sourceSha256": "9d20eff0d2345d16dfd582197891ce121cbe501aa5111323373de38e41730554",
+      "sourceSha256": "3aa9ec83beba6e36a100e0f87d3950837865339366650787c45b382d2c37fd84",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -228,7 +228,7 @@
       "sourceUrl": "https://www.anz.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.anz.com.au/personal/",
-      "sourceSha256": "07b0b17bc1a752428631359dcdb6c54fc0abdecf133dcf62cedd84bc6c146f61",
+      "sourceSha256": "5676b2a777a5399b9ce0a0009ed781de1751f7a486aafdaff47929c00962c98e",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -239,8 +239,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.bankaust.com.au",
       "sourceSha256": "44c353cd70f3af21b1bdb1f03407d676834c65f999e75eed47b4cf8e72b6e753",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "AU",
@@ -258,7 +258,7 @@
       "sourceUrl": "https://www.bendigobank.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.bendigobank.com.au",
-      "sourceSha256": "b7fad9262a2f2eb7a675ae03a976bb22f8b207770f62dbc552b22d4cdaccc351",
+      "sourceSha256": "653d7caa8387cff00de6ac6ef3420e26dced1d4edf04add8df5e12119115d101",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -268,7 +268,7 @@
       "sourceUrl": "https://www.beyondbank.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.beyondbank.com.au",
-      "sourceSha256": "06ec29e50a16d7aa9b4e8d43a0b0820eb208e07ffb87f4bf524a8fdd9f7a3e96",
+      "sourceSha256": "e94141e39a64bc1cdf4f89696c4a2f6e74897caa81471cd13aa02817d175a773",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -278,7 +278,7 @@
       "sourceUrl": "https://www.commbank.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.commbank.com.au",
-      "sourceSha256": "af855b85d7809cbc97c29670e77613e32a589723ab1c1da5ba4ab663e9bb0f3c",
+      "sourceSha256": "cc09ed9659257891b5fde6db08044c040f379e0feda0544ce437ea783c58409d",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -295,7 +295,7 @@
       "sourceUrl": "https://www.heritage.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.heritage.com.au",
-      "sourceSha256": "6df633879c06c908ac3b5748d6892fb1baafee62c11ae4e3830e29c185458784",
+      "sourceSha256": "101a519330c2e3ef3949410f34c324864daa0948520c92b1b746b9860edd9f99",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -315,7 +315,7 @@
       "sourceUrl": "https://www.imb.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.imb.com.au",
-      "sourceSha256": "cc32931c7a06deecf41b9abff7b9c9529254a229e6b97c15ae85b479774bfae6",
+      "sourceSha256": "1d82d926488a2366cb0aaef69292bc774fc03d7bacec63f535be7b243637875e",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -325,7 +325,7 @@
       "sourceUrl": "https://www.ing.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.ing.com.au",
-      "sourceSha256": "b8b3ea5e3d9b66b9e9b2eb864a79fc75470760b01ec1552b49b476cf6e5ef72a",
+      "sourceSha256": "555febee189a2cf18f82551d30c429a175947a2e204a706c2054593479295bb3",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -349,7 +349,7 @@
       "sourceUrl": "https://www.mystate.com.au",
       "httpStatus": 200,
       "finalUrl": "https://mystate.com.au:443/",
-      "sourceSha256": "6d075b420b125df367744ab0e5ebfcc1d856301c75006ef2be2aaa0a24364eeb",
+      "sourceSha256": "30018c2dff381eaa67a88610b3d82e7c766c7898776181b74e41bcbf961172e7",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -359,7 +359,7 @@
       "sourceUrl": "https://www.nab.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.nab.com.au",
-      "sourceSha256": "a9561ad3996c73c5c89aae7666029ba34d2af86edc44f110dfbf96241bf3ff75",
+      "sourceSha256": "877093541a097edf17c199bc162cd9ff602f51d526775e12da03b5857a885ca9",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -369,7 +369,7 @@
       "sourceUrl": "https://www.peoplefirstbank.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.peoplefirstbank.com.au",
-      "sourceSha256": "cf7b4d9d5466ac0b55d60a27c62acb741d6cb01c42dac29723e56c2553d374e5",
+      "sourceSha256": "c63f3318f3581a099b6d66a40e8ec3c7aa926ce2fd67b4337c0af26a8a8a0880",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -379,7 +379,7 @@
       "sourceUrl": "https://www.rabobank.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.rabobank.com.au",
-      "sourceSha256": "f83cc7fc7bd6e602da96b8187465318529014d02cc3641162fc1ea42aaf08772",
+      "sourceSha256": "d11a4334ecf09a6af5f2ca8e54c9cc189e7263db84d7f93577b86202c40e2101",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -396,7 +396,7 @@
       "sourceUrl": "https://www.westpac.com.au",
       "httpStatus": 200,
       "finalUrl": "https://www.westpac.com.au",
-      "sourceSha256": "54c65447012d8a19d6d89872a05573df9305eec734c12f2edcd0f08f5d5c63a0",
+      "sourceSha256": "10eb601e5518428210a1c07cfa84fa277e8c15402a735c86ee135836ecfb299c",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -413,7 +413,7 @@
       "sourceUrl": "https://www.scotiabank.com",
       "httpStatus": 200,
       "finalUrl": "https://www.scotiabank.com/global/en/global-site.html",
-      "sourceSha256": "ae962b3726f675fb8650837738cba3d9606731bbf3d43625ed987ca80b96da19",
+      "sourceSha256": "2a90ff5294cc43c011d2612a5aa821b57e7f23a8a7b4048f0d1ae38b0a4fa3f3",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -424,8 +424,8 @@
       "httpStatus": 200,
       "finalUrl": "https://bridgewaterbank.ca/",
       "sourceSha256": "e3f5a9023db49dad687757514e49c19d0c59cea5ea49a5e765dbf5a93ff91aff",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "CA",
@@ -433,7 +433,7 @@
       "sourceUrl": "https://www.cibc.com",
       "httpStatus": 200,
       "finalUrl": "https://www.cibc.com/en/personal-banking.html",
-      "sourceSha256": "eb2dcc8106ca1651f733c3cbaec7cee9a7b467f7579a24eb48402182860de57f",
+      "sourceSha256": "b8f32af68bace37911e97c7a08cb25be53cdd650a5177c26524bae2ecde3006b",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -443,7 +443,7 @@
       "sourceUrl": "https://www.cwbank.com",
       "httpStatus": 200,
       "finalUrl": "https://www.nbc.ca/en/business.html",
-      "sourceSha256": "cd100860e58d82ee4367d9ad6b1ef9acf3ab5e008e299eb0b662f3a7c7857b6f",
+      "sourceSha256": "6927c871cc3c6fc91ea8683ec5b5c25ae171ba782a588623b8f486537a895074",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -453,7 +453,7 @@
       "sourceUrl": "https://www.eqbank.ca",
       "httpStatus": 200,
       "finalUrl": "https://www.eqbank.ca",
-      "sourceSha256": "3217e5d9bdfe929cb1ff8f22aba84efa9e14132a33e1c6ce6fba7a4ca2aaa96d",
+      "sourceSha256": "8d0b71925e52d8b946715ad1ea9b3d97dcaadf797fab3c984ee5ca62714eaed8",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -463,7 +463,7 @@
       "sourceUrl": "https://www.fnbc.ca",
       "httpStatus": 200,
       "finalUrl": "https://www.fnbc.ca",
-      "sourceSha256": "c551e98a3152ccd29016f95e7a5becad9840d2f3106a6ec49389a75d6a638679",
+      "sourceSha256": "87f80ecf8fe26984fe64732160400b384db4126b85ce5eb3d4d887e9bef984da",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -474,8 +474,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.laurentianbank.ca/en",
       "sourceSha256": "87f821764b3fd143efc2ba32dc22aedd29495c24c07b0f85ee07edabd9e3cfc2",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "CA",
@@ -483,7 +483,7 @@
       "sourceUrl": "https://www.motivefinancial.com",
       "httpStatus": 200,
       "finalUrl": "https://www.nbc.ca/personal/savings-investments.html",
-      "sourceSha256": "7230aea9b6d5c677b2f89f42984c6d2d2139712b541021a9512ad34b248d1384",
+      "sourceSha256": "42c64beae7cf154124cf12fe7e04895c7e885dde76f471fb80fee4c3d08d4491",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -493,7 +493,7 @@
       "sourceUrl": "https://www.nbc.ca",
       "httpStatus": 200,
       "finalUrl": "https://www.nbc.ca",
-      "sourceSha256": "64a9a7a6f39666ff7c3651ab4ada08266569ccda34306328c8b7395f2f2cf443",
+      "sourceSha256": "243d9a680605ec57fd5a63796eef1670c7fea68d0e13bfcadd3bfd9da1abc517",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -513,7 +513,7 @@
       "sourceUrl": "https://www.simplii.com",
       "httpStatus": 200,
       "finalUrl": "https://www.simplii.com/en/home.html",
-      "sourceSha256": "0df1b110d93fa662f13c6e789e0f396e6793541ed8eac5411a90c85dde721ef2",
+      "sourceSha256": "bb010ecbc57ba09fd6dd9e15be0589bf22cb880e5abcc6b31828b2d3e16040f6",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -523,7 +523,7 @@
       "sourceUrl": "https://www.tangerine.ca",
       "httpStatus": 200,
       "finalUrl": "https://www.tangerine.ca/en/personal",
-      "sourceSha256": "924b9e9217086f8c1b024edbe22d10ff97867a30a2d67801947f766d159c77c3",
+      "sourceSha256": "2aee9d3853fa3a7b50d28ac4b7d425b25ae3036c78b878ace8ad43f27ae21dc8",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -534,8 +534,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.td.com/ca/en/personal-banking",
       "sourceSha256": "03b23c95598200594a56f6d16c6633911ea7cd57c0744a2b211841bd7d905843",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "CA",
@@ -543,7 +543,7 @@
       "sourceUrl": "https://www.versabank.com",
       "httpStatus": 200,
       "finalUrl": "https://versabancorp.com/",
-      "sourceSha256": "c952cd4d5ead208703e51b86cb3853df86fce8705f52121107bb4f8ba4841404",
+      "sourceSha256": "24eb2afdbec611be2c98b8d6b7d6646c6eed36427b2424d00d093aad578ed867",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -554,8 +554,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.allica.bank",
       "sourceSha256": "b5c3196ed67dfc7d2e5ea2612ef70976eaf131c7d04a0c690746e32569ac7499",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "GB",
@@ -563,7 +563,7 @@
       "sourceUrl": "https://www.atombank.co.uk",
       "httpStatus": 200,
       "finalUrl": "https://www.atombank.co.uk",
-      "sourceSha256": "3d8c9338d488b8522d45b3658f79d2f6f109688695a465f6f7d5f3f867899cf9",
+      "sourceSha256": "b84b7f6aa5960b58e05f6ae2742613bc0dc779dd1137c6e225fd7c6fca59d726",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -574,8 +574,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.barclays.co.uk",
       "sourceSha256": "73c70af34c693480c3803b84393fbb169767b5bf52ecb32fdfb59a2c18515c67",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "GB",
@@ -583,7 +583,7 @@
       "sourceUrl": "https://www.closebrothers.com",
       "httpStatus": 200,
       "finalUrl": "https://www.closebrothers.com/s/",
-      "sourceSha256": "0dcc8a8dce140fe0f29bc3a91567a142ac7c0ef9f16def3fc42d6e962f29ecea",
+      "sourceSha256": "38e0d3d42f011f77ddb9ca65fed26ff782a312a121ebf93e4ce2f8fedfc28ae4",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -594,8 +594,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.coventrybuildingsociety.co.uk",
       "sourceSha256": "c8f7df9927afec41e57f0791df9b53373c6ce43cea65550911645d67b3526919",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "GB",
@@ -603,7 +603,7 @@
       "sourceUrl": "https://www.handelsbanken.co.uk",
       "httpStatus": 200,
       "finalUrl": "https://www.handelsbanken.co.uk/en/",
-      "sourceSha256": "f3e351e97e142439a2554b59733b8bf6ef83cf3820424d907958b83d7f9fa2ac",
+      "sourceSha256": "37ea202ba9acd360079b4fd4f0e4b3eefc71e3e3c1407848ab2c2bd0aec8fab9",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -614,8 +614,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.hsbc.co.uk",
       "sourceSha256": "b2bce120749a0db3726b71a93ee0961a8e737cc42976b2e8db037bcdf3f2180c",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "GB",
@@ -623,7 +623,7 @@
       "sourceUrl": "https://www.lloydsbank.com",
       "httpStatus": 200,
       "finalUrl": "https://www.lloydsbank.com",
-      "sourceSha256": "3173a987d5c489706de8b8066eb6313395a02024e2cfd7fc916741588cc4f725",
+      "sourceSha256": "2df0b94f49d0848496a1751fbc6c934d6b48110a85f8156017e4db4a34d8bb80",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -633,7 +633,7 @@
       "sourceUrl": "https://www.metrobankonline.co.uk",
       "httpStatus": 200,
       "finalUrl": "https://www.metrobankonline.co.uk",
-      "sourceSha256": "e9e46489afeb8291fbad1f6f31cbc6c35164e6b25a5b3f653cee39cb0387500d",
+      "sourceSha256": "61cfc4ce9bfad998c742923c4c99798d58de92ab530a868c97e3d1fdd265d745",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -643,7 +643,7 @@
       "sourceUrl": "https://monzo.com",
       "httpStatus": 200,
       "finalUrl": "https://monzo.com",
-      "sourceSha256": "4dffa8996282ff2ed4ad28da3fff5eff151468350febd257c2a7fa5e2300b641",
+      "sourceSha256": "0689e720f101b77bec2324e67a5e5dd401b47ecac24a97b16e5390a95be3fcd0",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -654,8 +654,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.nationwide.co.uk",
       "sourceSha256": "6594afd7e0d6de7811169e31e54c3a9e470c10ddb25d00dc9e8739eb1bc497a4",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "GB",
@@ -664,8 +664,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.natwest.com",
       "sourceSha256": "4b154ce498b845480b9f7cf5dfde09fb34eeecc16fa8fbfc203d47654b22800b",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "GB",
@@ -673,7 +673,7 @@
       "sourceUrl": "https://www.santander.co.uk",
       "httpStatus": 200,
       "finalUrl": "https://www.santander.co.uk",
-      "sourceSha256": "1b69884dd81bc29b92116243040e489172a6d6e174985314b68e3e52e7b3e5fb",
+      "sourceSha256": "b7c4afdcc7720ec8ab301dbbf2d60c9e8bbd11657a6e3380168feb6c93c70248",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -683,7 +683,7 @@
       "sourceUrl": "https://www.skipton.co.uk",
       "httpStatus": 200,
       "finalUrl": "https://www.skipton.co.uk",
-      "sourceSha256": "efcc02a3a6b32fc7446c2b5d6c099f7252244cb854b2fcd769f6c851952edd48",
+      "sourceSha256": "50314848cdc32d6b6e0160e4415ebddd857b0a0c4a20bfe86f6c77ee51560712",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -694,8 +694,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.starlingbank.com",
       "sourceSha256": "e6768c857fdf23543bbf210820244029dd811bc89fee2b68baa572b7566dac73",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "GB",
@@ -704,8 +704,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.co-operativebank.co.uk",
       "sourceSha256": "58c8bde24640c0d468ece87ef082a4bcf4d136ceee8dbdd824253c66edca643e",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "GB",
@@ -723,7 +723,7 @@
       "sourceUrl": "https://www.virginmoney.com",
       "httpStatus": 200,
       "finalUrl": "https://uk.virginmoney.com/",
-      "sourceSha256": "84451b73694344db68df967570c33613024f2a623b781605339eefe860939475",
+      "sourceSha256": "2d04d15dbc953d9022e2082920c7b63b48830668c86cddf416285aca52ea14c5",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -733,7 +733,7 @@
       "sourceUrl": "https://www.ybs.co.uk",
       "httpStatus": 200,
       "finalUrl": "https://www.ybs.co.uk",
-      "sourceSha256": "9e4eb04bd2ed9042e853130bf5f30cec1866bae6c3b5e0ce621d39c82d5d056e",
+      "sourceSha256": "32d502ce0ea95f1f4cb8e0393845f8a6b27b8d28864af76f54535800a58336fa",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -743,7 +743,7 @@
       "sourceUrl": "https://www.zopa.com",
       "httpStatus": 200,
       "finalUrl": "https://www.zopa.com",
-      "sourceSha256": "2ef6be21022f8488e7eaafa0f9be0c8d7d7c8acaf401a2fad913f0b87c3f3a90",
+      "sourceSha256": "4c1c6da3b2c2bac005fe3ea45e7a13e8c15d96f46d33285fcfc8dadbd87c501a",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -753,7 +753,7 @@
       "sourceUrl": "https://www.airtelpayments.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.airtelpayments.bank.in",
-      "sourceSha256": "844da3f07e9d217404ba0450952b845d993cf91d0b85d60518bc9176d467196a",
+      "sourceSha256": "6083798bac06304f53b9baee1f4938ee32344da0e20db185cc18528224117997",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -763,7 +763,7 @@
       "sourceUrl": "https://www.au.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.au.bank.in",
-      "sourceSha256": "2a0191d6f3b0af0d6de45c7237d45a630da586d01d0a7df601119494930af58c",
+      "sourceSha256": "310f39ad1e336e68974f140ab55917029bb3ff0c73087abf8c7eebfb9d8bbf9d",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -773,7 +773,7 @@
       "sourceUrl": "https://www.axis.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.axis.bank.in",
-      "sourceSha256": "d4ccc214a5506a99a9a7d43c6f79b2ee772581dab147eecfb49d7c78b4e5258a",
+      "sourceSha256": "6296c83cd143bdedaebdc0ef1a70fefb533e65c8d0493435c36af13052289b51",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -783,7 +783,7 @@
       "sourceUrl": "https://www.bandhan.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.bandhan.bank.in",
-      "sourceSha256": "581dbacb725dddf41c72b4d6d5c2ca954f37c6488d73d6babb3ea9a79e6d8562",
+      "sourceSha256": "a8ff0a19e2e7fa9490bee12d0bf12ada276a20d623d2c42701c7ceda7824620c",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -793,7 +793,7 @@
       "sourceUrl": "https://bankofbaroda.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://bankofbaroda.bank.in",
-      "sourceSha256": "8804f8807a96cad279bf55f561067d524c7c27babff6902a8884e39fcdc06544",
+      "sourceSha256": "63a4d1cd1178810fa5032ef8feec0358dfdcae3c3fc0658f4d1388dfcbec5b2e",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -810,7 +810,7 @@
       "sourceUrl": "https://bankofmaharashtra.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://bankofmaharashtra.bank.in",
-      "sourceSha256": "7428949e3e0a175e2d4135299c72d6415fba94d17dcf010c2ebbc8ae9f7e1db0",
+      "sourceSha256": "248374277dd06c853c939f59ebc1e8f4e2983013f8bd4966a66707febb1324cd",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -820,7 +820,7 @@
       "sourceUrl": "https://www.canarabank.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.canarabank.bank.in",
-      "sourceSha256": "f11ad167028565b6764b44ac73b614cd960c97045297e5e4fd58316814707ee0",
+      "sourceSha256": "a6efd974cecd6e50c0c5c1f63bb5f90368c9737192a9e60633de70456b69c0d7",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -837,7 +837,7 @@
       "sourceUrl": "https://centralbank.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://centralbank.bank.in/en",
-      "sourceSha256": "3834b25a65eac3e11f901b40355604060e4b017354932fbdd2c3ba62a96f11f6",
+      "sourceSha256": "db1a0ed0c2fef0c6d868bb372d8062b6985128d11eefe3e25b7878a7b91e6969",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -848,8 +848,8 @@
       "httpStatus": 200,
       "finalUrl": "https://cityunionbank.bank.in",
       "sourceSha256": "3b0db97378493151774d8ec6b02419c30195907e1a8bf9285b8da94a57ea2cca",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "IN",
@@ -857,7 +857,7 @@
       "sourceUrl": "https://www.csb.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.csb.bank.in",
-      "sourceSha256": "6bcfb20a0925aa2b29c951d1c6071c0e0fedd43e92d668b1cb30d865483e17ef",
+      "sourceSha256": "9855ead32f3a91668df3847ab5a5bd8c3c8164106f6046afed371796b25397a8",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -868,8 +868,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.dcb.bank.in",
       "sourceSha256": "6a45b46a3695a393aee504dd7370d9dcf545014733bb3e1348a985f6c417a974",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "IN",
@@ -877,7 +877,7 @@
       "sourceUrl": "https://www.dhan.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.dhan.bank.in",
-      "sourceSha256": "c2a6412eb31f65a40a44ab780d26411170c241eed04f28c28bac5030e1f8d596",
+      "sourceSha256": "6aa06c9c54e011711545fca608bef2c0803286d6b80e7f58a34aaf1d9bf439c0",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -901,7 +901,7 @@
       "sourceUrl": "https://www.federal.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.federal.bank.in",
-      "sourceSha256": "eede31128bd51885adb945eae445ae680d7b10eba1abc04c7f8318d4c39911b4",
+      "sourceSha256": "c83cadb3b9f480a63e494124e63103eee790acde4bc4d8de7428e5ebc3e5d3f4",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -921,7 +921,7 @@
       "sourceUrl": "https://www.hdfc.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.hdfc.bank.in",
-      "sourceSha256": "2e8f7405ed330e0fbeb10793f174c5c968d7910d95d8150b199fefa38c9d8829",
+      "sourceSha256": "6e3a2b8f45d73f34c6746042cdf45a427aa2151110159e62642630fcc43f7656",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -931,7 +931,7 @@
       "sourceUrl": "https://www.icici.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.icici.bank.in",
-      "sourceSha256": "92af782dfa3ec82f608970c3597f715b41fd6aad205000220da6f3b81a3f023a",
+      "sourceSha256": "7669b800d0a7fcede1c6865e25a0c8061f9a9ce68918ff06e959c58437da79a6",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -958,7 +958,7 @@
       "sourceUrl": "https://ippbonline.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://ippbonline.bank.in",
-      "sourceSha256": "431cf7c6e8ae656a0e910b255347292c40f8a882e67b0b0ca8fb8fc2d5beebb9",
+      "sourceSha256": "be72be64029602e204ceb42f9a55528c6aa6ab6cdcb09146af3ac2f1fcbdbe69",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -968,7 +968,7 @@
       "sourceUrl": "https://indianbank.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://indianbank.bank.in/en/",
-      "sourceSha256": "16bdc52b57e199077cb5439f84a3a7769d7b5935899a27f26ce49e7722c14303",
+      "sourceSha256": "3cb749a2f24bc4eda171d85135b42657d3ef06971081e37cd937be66d9ffac20",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -978,7 +978,7 @@
       "sourceUrl": "https://www.iob.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.iob.bank.in/en/",
-      "sourceSha256": "0b084a9377df996d86f14ff6d5bee1a7aea83426b20cc666d4356452f70193f9",
+      "sourceSha256": "62dd9d360ce4f48b37038ffaf91dfabd3be07f844a8bed7067308c196fb4c8b5",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -986,8 +986,11 @@
       "countryCode": "IN",
       "institutionName": "IndusInd Bank Limited",
       "sourceUrl": "https://www.indusind.bank.in",
-      "result": "unreachable",
-      "error": "HTTP Error 301: The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nMoved Permanently"
+      "httpStatus": 200,
+      "finalUrl": "https://www.indusind.bank.in",
+      "sourceSha256": "85fae35c4f85ecf29eb88c2ffa35c3a0a2f79b685d4d49d474a97dcab9c76042",
+      "sourceChanged": true,
+      "result": "source_changed_review_required"
     },
     {
       "countryCode": "IN",
@@ -1002,7 +1005,7 @@
       "sourceUrl": "https://www.jana.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.jana.bank.in",
-      "sourceSha256": "5641107c772ef9e13e647e03e38d4f5e55a249b907484dc604f97eda3806d5c9",
+      "sourceSha256": "d708f2c5ec1ea7f4d23c3e23345337c49548b6553c645b898db7aaf6c4846f3a",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1019,7 +1022,7 @@
       "sourceUrl": "https://www.karnatakabank.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.karnatakabank.bank.in",
-      "sourceSha256": "6072d192b22c8269df18836910047e4a6265c052e1ba3559f8a5e448a340c8da",
+      "sourceSha256": "656bf9994f6de96bea483fadb2c14191a30efd5877e94271c5037b77588980fd",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1029,7 +1032,7 @@
       "sourceUrl": "https://www.kvb.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.kvb.bank.in",
-      "sourceSha256": "ff2e5b83932c2b1d27ffa8faeec22624ca8d7b48222a29612fb522a254f1e02d",
+      "sourceSha256": "e7434b46f08a36df128fc665f422928de56a7a1b5f8b1ecf4ad07740009335fb",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1040,8 +1043,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.kotak.bank.in/en/home.html",
       "sourceSha256": "94df1f87aa62958e1ee798b906c489f4d1624f875daef28ad421f3b25a60a369",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "IN",
@@ -1049,7 +1052,7 @@
       "sourceUrl": "https://www.nainitalbank.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.nainitalbank.bank.in",
-      "sourceSha256": "f69cd934216305d22ea79a8129fdbb940db95990d69d9ad1f30586650c120d02",
+      "sourceSha256": "458b98e719c5f546f4dea6be4f8c48b70a260e539043867c4c089029e6267ec6",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1073,7 +1076,7 @@
       "sourceUrl": "https://punjabandsind.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://punjabandsind.bank.in",
-      "sourceSha256": "dbf02820c9c9211487d2bfee05f3a4ec05b04fda9684a2493928d5bdd7085db0",
+      "sourceSha256": "297601f302d1e1e5d62dbdfbbc019031ebb573d4576eebfe0163b42dd0e1ccb6",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1083,7 +1086,7 @@
       "sourceUrl": "https://pnb.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://pnb.bank.in",
-      "sourceSha256": "57d808ad439d07e14714b877d323ce63c9b163bad69cabd49077f5a1250edb81",
+      "sourceSha256": "21ea7e8aa7dbf66aa8993a4eb6319456f40eda8beb351a2a8e8eaeb08cd661d1",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1093,7 +1096,7 @@
       "sourceUrl": "https://www.rbl.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.rbl.bank.in",
-      "sourceSha256": "56da6d31463ce31ddf8b924c3668b10f5f35a40779efb726b0dfc3bb1a194120",
+      "sourceSha256": "afb46ae26ec168c6a2cfc84291882573bba2b177d174316a376292050478b7a1",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1103,7 +1106,7 @@
       "sourceUrl": "https://shivalik.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://shivalik.bank.in",
-      "sourceSha256": "5fc401131b2962a457aa05b47eeb420c9d9c2844a58b1e875ace935ddc1e1614",
+      "sourceSha256": "6b7d732a420d3b14cd5edb7d3007918ba8ba028df8f50930ae41f304f315cc62",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1113,7 +1116,7 @@
       "sourceUrl": "https://slice.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://slice.bank.in",
-      "sourceSha256": "0f84f9665c126b5f5536fd5d922f19364fa93489ad441c3cd7b510f4c85ca244",
+      "sourceSha256": "ed7d314bfe8a074db218a891850dcfd98ee73ad1565b7b73d2068904eaef2920",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1130,7 +1133,7 @@
       "sourceUrl": "https://sbi.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://sbi.bank.in",
-      "sourceSha256": "b5d116ced1e6d1b947682ef25cc9dc23c58d68038e3d13f800b8c997c729ece5",
+      "sourceSha256": "5cedc4c5b62df06a8c3f1f91261fbdb58f1dfda940fbb22964a0a8f76e37a118",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1141,8 +1144,8 @@
       "httpStatus": 200,
       "finalUrl": "https://suryoday.bank.in",
       "sourceSha256": "a9168d46be84dec3fdc06078685b4ca7d3634e33d44284e1d5d682ae0ad172f9",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "IN",
@@ -1151,8 +1154,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.tmb.bank.in",
       "sourceSha256": "53e0371ce4a77036025006455e469b46a5b84621748cbd5426c5220af73db395",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "IN",
@@ -1160,7 +1163,7 @@
       "sourceUrl": "https://www.uco.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.uco.bank.in/en/",
-      "sourceSha256": "14055ec2476fa7f74adca3a1f5dc53a761820ed0df9eabb78b1f8589604bde23",
+      "sourceSha256": "36abd3bb1d489b3a3277e4538b116abebf8b81b953499a0f9a8a03d90f0ec79c",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1170,7 +1173,7 @@
       "sourceUrl": "https://www.ujjivansfb.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.ujjivansfb.bank.in",
-      "sourceSha256": "cae6431490a60a30b5b567ba0c571e877714e98170fe09ddf43c054962db88fb",
+      "sourceSha256": "887d015aa61b896a52d1c7bc73bff20d5fd081ffef93acae966ede0d3d3eae82",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1180,7 +1183,7 @@
       "sourceUrl": "https://www.unionbankonline.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.unionbankonline.bank.in",
-      "sourceSha256": "ebdd20e193d59609eda076b28793394545c6f5aa78f88f925c81bb2ceb77b8f4",
+      "sourceSha256": "f7da4eb192ceb07abe15596a62bff39873220233670ccb99d3822dce17e8c79d",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1190,7 +1193,7 @@
       "sourceUrl": "https://unity.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://unity.bank.in",
-      "sourceSha256": "14d8085493514b128531149d18feb29b1d7e7a97e723e01da7986240220a000d",
+      "sourceSha256": "315717f545692f3e202890a929ef70d923193c8e0c3d3601c1b967179496d3b3",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1200,7 +1203,7 @@
       "sourceUrl": "https://www.utkarsh.bank.in",
       "httpStatus": 200,
       "finalUrl": "https://www.utkarsh.bank.in",
-      "sourceSha256": "de66323b76d421264cbf232261f3d9f7197e33431f265cacec3967aa10a1d24b",
+      "sourceSha256": "a8e9632a5cb5f467bcb6043183faa5fbfde0020fbff76b0f7af08f2d3447690e",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1227,7 +1230,7 @@
       "sourceUrl": "https://www.albaraka.com.pk",
       "httpStatus": 200,
       "finalUrl": "https://www.albaraka.com.pk",
-      "sourceSha256": "51e852443b9a4cefa61cacbc4ea9c04269ea96b78982345067f188e473432073",
+      "sourceSha256": "1c914a0e0b25af371d0cd062624517bf3cf3ae8c705ee70e555bf41b272ea871",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1237,7 +1240,7 @@
       "sourceUrl": "https://www.abl.com",
       "httpStatus": 200,
       "finalUrl": "https://www.abl.com",
-      "sourceSha256": "3fb895f9b5a2f67299c14ecd2295c9efa67887aa206bfa83991a88e18110eff6",
+      "sourceSha256": "ae415452a9fe5d00ff1396e73ce7245479d6f27e2a327b251dbc56a7734e84dd",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1247,7 +1250,7 @@
       "sourceUrl": "https://www.apnabank.com.pk",
       "httpStatus": 200,
       "finalUrl": "https://www.apnabank.com.pk",
-      "sourceSha256": "4d9335955e31b7aeb179224721ea29c2639c702655104ca92b2d45415aad54cf",
+      "sourceSha256": "3b195077c5ea23d5eb40d99efc76bbd42f7ce57304c92a82431a88b7ba1c0ec9",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1265,8 +1268,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.bankalfalah.com",
       "sourceSha256": "c5aeb68ef7e985090d4f3ac261461579f032774b84eec548caa35a707e95d45b",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "PK",
@@ -1274,7 +1277,7 @@
       "sourceUrl": "https://www.bankalhabib.com",
       "httpStatus": 200,
       "finalUrl": "https://www.bankalhabib.com",
-      "sourceSha256": "138696ca5d91fba7757fe01ed73f90460a7f078d76e2199031d223efede1b032",
+      "sourceSha256": "44bc1209426131b64a847542ad08adcc668f91d4e7c0db2454c3318b25f18d29",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1284,7 +1287,7 @@
       "sourceUrl": "https://www.bankmakramah.com",
       "httpStatus": 200,
       "finalUrl": "https://www.bankmakramah.com",
-      "sourceSha256": "7c2083d300351d7545de6cecfcd9306dd8d7dc807c163d4e5860e89ed9194f07",
+      "sourceSha256": "2fa42c841ec7dc41b7b40fcbf0ae3fee9c52138dfa1e738eff1429bc0a704cbb",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1301,7 +1304,7 @@
       "sourceUrl": "https://www.bankislami.com.pk",
       "httpStatus": 200,
       "finalUrl": "https://bankislami.com.pk/",
-      "sourceSha256": "100ad59b803cf42cc23ae2a824a175cc952103a98a1e0b0a2965eac94521d0c5",
+      "sourceSha256": "931d235712a887a61a10a04a89cdce54a65ff78ee2e000860c2ef310019257d4",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1328,7 +1331,7 @@
       "sourceUrl": "https://www.dibpak.com",
       "httpStatus": 200,
       "finalUrl": "https://www.dibpak.com",
-      "sourceSha256": "f324a2923ca863fdc7388a95cc0916d18cec1461a64524c969d72e12a6a55ccf",
+      "sourceSha256": "f69e29c748f8c0907e500d11f430253c983b9b02832a200593582a820ef9d1e1",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1367,8 +1370,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.habibmetro.com",
       "sourceSha256": "918fdb8e9e93e539b03c125f22e1409ee4dc2ea76cf05e9ce63bb00cf1ce78db",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "PK",
@@ -1390,7 +1393,7 @@
       "sourceUrl": "https://www.icbc-ltd.com",
       "httpStatus": 200,
       "finalUrl": "https://www.icbc-ltd.com",
-      "sourceSha256": "96474ad2c4e970c55cce0594c76fa5c8c5d5b702a6bd9b3b128db5f4cbfe1f3b",
+      "sourceSha256": "badbfeab5c70ceab52ab4852ad5e659c977b66e7b958699bc7fbc1d1dc5993e4",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1400,7 +1403,7 @@
       "sourceUrl": "https://www.jsbl.com",
       "httpStatus": 200,
       "finalUrl": "https://www.jsbl.com",
-      "sourceSha256": "819ee86f6d5ccab999ce7e5a76e55438fd8f392ce03243810461a2492d6114cc",
+      "sourceSha256": "815163c38b22231ebe545ffa56eb1d20d8df315d9c7938c4ea0de96caf6ed4ff",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1410,7 +1413,7 @@
       "sourceUrl": "https://www.khushhalibank.com.pk",
       "httpStatus": 200,
       "finalUrl": "https://www.khushhalibank.com.pk",
-      "sourceSha256": "df63228eb7cc874f93970249900ab15699c05de1380c2bdc514a056ae2c770f4",
+      "sourceSha256": "f3b6d8ce9ffc30fe6b3f1bccbe1b78466b9dfaec9fc7c1ca0fd0a4a9043739c9",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1430,7 +1433,7 @@
       "sourceUrl": "https://www.mcb.com.pk",
       "httpStatus": 200,
       "finalUrl": "https://www.mcb.com.pk",
-      "sourceSha256": "9c35da62a6ea5c4e2c9a52544d706e192eb98be3adfb321c767381fa9860d9cc",
+      "sourceSha256": "51f14f662ef6c0fdc1b5628b0c6f2198744c57cdd76f7973a0d633ef140322b7",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1454,7 +1457,7 @@
       "sourceUrl": "https://www.mobilinkbank.com",
       "httpStatus": 200,
       "finalUrl": "https://mobilinkbank.com/",
-      "sourceSha256": "8943bdf14d6cf2d6491c516eb3bfad263f936c214def998ec1289e42eddd470e",
+      "sourceSha256": "af4a8a9c745ea8a3876e47714d767e041599d36b4359baf5f5834d566eb96e06",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1471,7 +1474,7 @@
       "sourceUrl": "https://www.nrspbank.com",
       "httpStatus": 200,
       "finalUrl": "https://www.nrspbank.com",
-      "sourceSha256": "b68a015110fb26546d4089cda72f2077cd8e136fe05fec204c92cf01e529215d",
+      "sourceSha256": "af52d39852be36020b2aa5129fce788767810cd4f1c0c90df7017e63b3a3cc95",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1488,7 +1491,7 @@
       "sourceUrl": "https://www.sindhbank.com.pk",
       "httpStatus": 200,
       "finalUrl": "https://www.sindhbank.com.pk",
-      "sourceSha256": "278f8f8f38bded095be78ee4a474213a59cedc641ffc12203bed74b090d05d25",
+      "sourceSha256": "e6aa6891b19cd3aec2bb81ab4eec62acdb42a8ecf1a41c411f0bfdc0ec31c62f",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1498,7 +1501,7 @@
       "sourceUrl": "https://www.sindhmfb.com",
       "httpStatus": 200,
       "finalUrl": "https://sindhmfb.com/",
-      "sourceSha256": "762c78636bcc2e71f16cbeaeb5f2d3d76ef471b0e30d6dcabf405865e5f47c66",
+      "sourceSha256": "3a6d4bf3926ad1a96ec166003ef52340a7f02ea783db53b03e44a08621c2d256",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1522,7 +1525,7 @@
       "sourceUrl": "https://www.sc.com/pk",
       "httpStatus": 200,
       "finalUrl": "https://www.sc.com/pk/",
-      "sourceSha256": "89c7811547d0292bd80cf794af127974639ea28b3ef98527802e93a570ffa619",
+      "sourceSha256": "233b816ea28a3e2f682b67ba7f07fee86beeb754342b2967d797d6bbdb3ac17c",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1533,8 +1536,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.bok.com.pk",
       "sourceSha256": "b49fe5dae4f8bd678e3ff8015cd4b81299d580e4dc9f8e47450bbbea483ea4e6",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "PK",
@@ -1550,8 +1553,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.pkb.com.pk/",
       "sourceSha256": "ec05de298d2ed8043f828be7d8360fb98b1ce76f46c45a71f42a5e67783abe59",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "PK",
@@ -1580,7 +1583,7 @@
       "sourceUrl": "https://www.alrajhibank.com.sa",
       "httpStatus": 200,
       "finalUrl": "https://www.alrajhibank.com.sa",
-      "sourceSha256": "e08828181120976cfa323557eeabda9afaa9d7a6dcd1acf602fbba081305aed6",
+      "sourceSha256": "11f2072c54f15b36ace43dcbb9361fbbf07eb08b7e86bd46ca1e4b4fc767cdfd",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1590,7 +1593,7 @@
       "sourceUrl": "https://www.alinma.com",
       "httpStatus": 200,
       "finalUrl": "https://www.alinma.com",
-      "sourceSha256": "2d00541460ce4ad4ff128d83f18cb4c31bcd85c13b6187af5c2b7531b574d594",
+      "sourceSha256": "65214ce36bbe97444ec5c86ecac4483617479a5511f9be47f08a79b55a70b80d",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1600,7 +1603,7 @@
       "sourceUrl": "https://www.anb.com.sa",
       "httpStatus": 200,
       "finalUrl": "https://anb.com.sa/web/anb",
-      "sourceSha256": "be9942e1424b4a2f8ea458fef70365c3a021f7ef7a8a1b22e0fd73a4f9e54e82",
+      "sourceSha256": "0f4de0b085d5dd3f475b2d15696006099d780a28c775d2cff4320f76d29d2f9c",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1610,7 +1613,7 @@
       "sourceUrl": "https://www.bankalbilad.com",
       "httpStatus": 200,
       "finalUrl": "https://www.bankalbilad.com.sa/ar/personal/Pages/home.aspx",
-      "sourceSha256": "1b53845ae64830b4ef574df753c9b2d3ca30055be43b9ec3dfe7f13fd870b1e4",
+      "sourceSha256": "e371eedd318233eccb5403a45905dcab09ac516c7cf8a492c7d90a128c886559",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1627,7 +1630,7 @@
       "sourceUrl": "https://www.alfransi.com.sa",
       "httpStatus": 200,
       "finalUrl": "https://bsf.sa/",
-      "sourceSha256": "bb9cf4af4ad4ec30b2ffd4689418c086779d1b95f9b577194edce918d62443b9",
+      "sourceSha256": "e6f66abd8eefa5be0cd587246583c65e85ac1d083ddaf55eb4d6dbb74b0b4f7c",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1655,8 +1658,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.emiratesnbd.com.sa/en",
       "sourceSha256": "e49e92d549e530517991a167ff3fa22e7e711b2e03ecf4ce72cbbcb523388d63",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "SA",
@@ -1664,7 +1667,7 @@
       "sourceUrl": "https://www.bankfab.com",
       "httpStatus": 200,
       "finalUrl": "https://www.bankfab.com/en-ae/personal",
-      "sourceSha256": "170ad4d81fd1832db4e2b8ea36351fe54b840873d6b53426700c210c98c256ff",
+      "sourceSha256": "cc92b27249e8cadcf01f2362a0cba6d0d4ccf3825d0f8d3e2d4a4475781e2d43",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1681,7 +1684,7 @@
       "sourceUrl": "https://www.icbc.com.cn",
       "httpStatus": 200,
       "finalUrl": "https://www.icbc.com.cn",
-      "sourceSha256": "0ec58a34f538fb08fa224ee72a3000dce60944dfeb088cb02eca3f318612441c",
+      "sourceSha256": "29da64a51f1a03cc2f64f9462c169822ccc9ea5d6e6f3a4c62609b288cd7b5b0",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1691,7 +1694,7 @@
       "sourceUrl": "https://www.jpmorganchase.com",
       "httpStatus": 200,
       "finalUrl": "https://www.jpmorganchase.com",
-      "sourceSha256": "73ef1fc1bb292f7abac778ca28b5800bdc9f2702f1895f388bb10aa7cdfb0fca",
+      "sourceSha256": "2fd3400f99519c93aafb1cc00a94e62f3d3fa0aebc8f953512348ffa2d3ae43c",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1702,8 +1705,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.mufg.jp",
       "sourceSha256": "fe4c1415e5862e64053ab4a45b620070cf09c819089f96f766a0f245e408c643",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "SA",
@@ -1728,7 +1731,7 @@
       "sourceUrl": "https://www.riyadbank.com",
       "httpStatus": 200,
       "finalUrl": "https://www.riyadbank.com",
-      "sourceSha256": "f17c055878bec96cd02de4f37cf7076256a9ce2a7c22b0718c5c3fbab47780e6",
+      "sourceSha256": "c5a72de9ecdc82530a662cff45c9b5829b2fc3b9c16e550bc026fe6d5b6a9579",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1739,8 +1742,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.sab.com/en/personal/",
       "sourceSha256": "2903c35320127c8617be5fa776e3beb19f6aa4ab7f2078914150c3bfbb244e23",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "SA",
@@ -1748,7 +1751,7 @@
       "sourceUrl": "https://www.saib.com.sa",
       "httpStatus": 200,
       "finalUrl": "https://www.saib.com.sa/ar",
-      "sourceSha256": "0b31e1236835d3504c3ce72a46957a345441c16f968beb7bbb8b1b4bc4a441ae",
+      "sourceSha256": "9cc8c049bcca3267975726ef867cf3cfe3fb121c1d0ef070a4bd738593ee008d",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1765,7 +1768,7 @@
       "sourceUrl": "https://www.ally.com",
       "httpStatus": 200,
       "finalUrl": "https://www.ally.com",
-      "sourceSha256": "688666dbd5347b6676d101f38f556748436b887772549d7f5e40b0bcf754fac5",
+      "sourceSha256": "37f4161d2cc222f8852ef5905914602ddb5afd37b058777ca872f9d50f667cdf",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1775,7 +1778,7 @@
       "sourceUrl": "https://www.bankofamerica.com",
       "httpStatus": 200,
       "finalUrl": "https://www.bankofamerica.com",
-      "sourceSha256": "5f83da93c8dc5a7f5ddaafd95ff6a5d328b65e605038426e5ca21e9da41c1949",
+      "sourceSha256": "e92a31ebbfe52c67d3428a41a2d912a1deae3030ee9fbdeb089adaa201ef02f9",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1793,8 +1796,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.capitalone.com",
       "sourceSha256": "13719ab90d3f133924f9aa985b2c47748a10035822dcf552460b810028975e48",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "US",
@@ -1802,7 +1805,7 @@
       "sourceUrl": "https://www.citi.com",
       "httpStatus": 200,
       "finalUrl": "https://www.citi.com",
-      "sourceSha256": "eede24a82d77e1c33479e532bb36256f945ede2797168fdf4625854b6f72c171",
+      "sourceSha256": "24c0a5173b4bc89e43a28a961f0c7b41d6a83065fd49f87372737fd385417c5f",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1819,7 +1822,7 @@
       "sourceUrl": "https://www.comerica.com",
       "httpStatus": 200,
       "finalUrl": "https://www.53.com/",
-      "sourceSha256": "59fbf537c64ee3807c55c7649fede9a47ee27288d2342a3a858c0c58da571585",
+      "sourceSha256": "41094ff4ed0f0aeadea367ece9269498193ccaf5230b3520eb8edca01e76de65",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1829,7 +1832,7 @@
       "sourceUrl": "https://www.53.com",
       "httpStatus": 200,
       "finalUrl": "https://www.53.com",
-      "sourceSha256": "6d5beea01ce18165ebe4863b615e49c9896192e75778eaa00e413389059a66fb",
+      "sourceSha256": "be8964dfeabd6009e38158546e5bf68d138ed03f8a72b70ec1385b6694afc1a5",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1839,7 +1842,7 @@
       "sourceUrl": "https://www.firstcitizens.com",
       "httpStatus": 200,
       "finalUrl": "https://www.firstcitizens.com",
-      "sourceSha256": "696a08ba752c03073dee7487aeecd18699bb4fe53a09853df5ffa7c39498cdb6",
+      "sourceSha256": "e41435165bd6dc122ced17fd3e572a97bfd657a69aad18c743d0e17913b0b45a",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1850,8 +1853,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.goldmansachs.com",
       "sourceSha256": "4f1efd5d7261b64c98499fd5da69dd1e12030119937f5419a4acbdd09a4d2502",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "US",
@@ -1866,7 +1869,7 @@
       "sourceUrl": "https://www.chase.com",
       "httpStatus": 200,
       "finalUrl": "https://www.chase.com",
-      "sourceSha256": "ca11437cc60de80bfeddc4f009db5c03e97c511b0adb2df2d58d1f21a4c78ab2",
+      "sourceSha256": "435766353850b14f8bf8da11c3bf9d32d1c2e9c25f3690572aef005a9861ad3c",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1884,8 +1887,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.mtb.com",
       "sourceSha256": "4d6872bb325fe7b4c4e72d1a36ed72f56a4465b9efb6828ee8e262ecda49659a",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "US",
@@ -1900,7 +1903,7 @@
       "sourceUrl": "https://www.regions.com",
       "httpStatus": 200,
       "finalUrl": "https://www.regions.com",
-      "sourceSha256": "b1c5074175b0bab8f1a62c557f1c73b6bc240b17afd5e169cebdc935e6a341d5",
+      "sourceSha256": "4b71356c2a8117583f5c0ce0e4e9e3761a32e0895b4fd94504db1154045b2f8f",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1910,7 +1913,7 @@
       "sourceUrl": "https://www.td.com/us/en/personal-banking",
       "httpStatus": 200,
       "finalUrl": "https://www.td.com/us/en/personal-banking",
-      "sourceSha256": "b4890cf5b4db86fe4e778b2c0474218b7d7bfb72dbe7373ceaa2508a526c0984",
+      "sourceSha256": "ad4563db0a879462886430a7b3ddea7654ea6542e12bd3426ed5364e0bb17f4a",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1921,8 +1924,8 @@
       "httpStatus": 200,
       "finalUrl": "https://www.truist.com",
       "sourceSha256": "0c56243f1bab7ad786d09d819bb13622eabff6ecadc0b3ce1087ab36fd4f275c",
-      "sourceChanged": true,
-      "result": "source_changed_review_required"
+      "sourceChanged": false,
+      "result": "reachable"
     },
     {
       "countryCode": "US",
@@ -1930,7 +1933,7 @@
       "sourceUrl": "https://www.usbank.com",
       "httpStatus": 200,
       "finalUrl": "https://www.usbank.com/index.html",
-      "sourceSha256": "692e2010ebeae67dfebf999d2310417869168f26307034033c120d6d7938cdc2",
+      "sourceSha256": "5f1036744354d2b23c64ecfdd38d6c94276166f6809404110774b704467bbe56",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     },
@@ -1940,7 +1943,7 @@
       "sourceUrl": "https://www.wellsfargo.com",
       "httpStatus": 200,
       "finalUrl": "https://www.wellsfargo.com",
-      "sourceSha256": "f7e52352b4333d35a226483e97de9ef624ed64f8ff09a71e75924ab20c334598",
+      "sourceSha256": "9493bfab788d336dde9e4cd70738f6a0fe28c3802b6a5440a2533ba79fdbc55b",
       "sourceChanged": true,
       "result": "source_changed_review_required"
     }

@@ -68,37 +68,49 @@ class _ReferenceLibraryScreenState
   }
 
   Future<void> _loadNextPage() async {
+    final loadCompleteCatalogue = _search.isNotEmpty || _filter == 'Duplicates';
     try {
-      final mediaType = switch (_filter) {
-        'Audio' => MediaType.audio,
-        'Visual' => MediaType.video,
-        _ => null,
-      };
-      final page = await _catalogue.getAll(
-        mediaType: mediaType,
-        limit: _pageSize,
-        offset: _nextOffset,
-      );
-      final mediaIds = page.map((item) => item.mediaFileId).toSet();
-      final mediaItems = await Future.wait(
-        mediaIds.map(_mediaLibrary.getById),
-      );
+      while (true) {
+        final mediaType = switch (_filter) {
+          'Audio' => MediaType.audio,
+          'Visual' => MediaType.video,
+          _ => null,
+        };
+        final page = await _catalogue.getAll(
+          mediaType: mediaType,
+          limit: _pageSize,
+          offset: _nextOffset,
+        );
+        if (page.isEmpty) {
+          if (!mounted) return;
+          setState(() {
+            _hasMore = false;
+            _loading = false;
+            _loadingMore = false;
+          });
+          break;
+        }
+        final mediaIds = page.map((item) => item.mediaFileId).toSet();
+        final mediaItems = await Future.wait(mediaIds.map(_mediaLibrary.getById));
+        if (!mounted) return;
+        final hasMore = page.length == _pageSize;
+        setState(() {
+          _fingerprints = [..._fingerprints, ...page];
+          for (final item in mediaItems) {
+            if (item != null) _mediaById[item.id] = item;
+          }
+          _nextOffset += page.length;
+          _hasMore = hasMore;
+          _loading = loadCompleteCatalogue && hasMore;
+          _loadingMore = loadCompleteCatalogue && hasMore;
+        });
+        if (!loadCompleteCatalogue || !hasMore) break;
+      }
       if (!mounted) return;
       setState(() {
-        _fingerprints = [..._fingerprints, ...page];
-        for (final item in mediaItems) {
-          if (item != null) _mediaById[item.id] = item;
-        }
-        _nextOffset += page.length;
-        _hasMore = page.length == _pageSize;
         _loading = false;
         _loadingMore = false;
       });
-      // Search and duplicate detection must inspect the complete catalogue,
-      // not silently report results from only the currently loaded page.
-      if (_hasMore && (_search.isNotEmpty || _filter == 'Duplicates')) {
-        await _loadNextPage();
-      }
     } catch (error) {
       if (!mounted) return;
       setState(() {

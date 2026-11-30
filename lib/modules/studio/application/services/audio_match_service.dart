@@ -91,6 +91,11 @@ class AudioMatchService {
     // keeps import-triggered scans and later manual scans from decoding the
     // same source repeatedly; identify only when the current version is absent.
     if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
+    final queryMedia = await mediaLibrary.getById(mediaId);
+    if (queryMedia == null ||
+        queryMedia.importStatus != MediaImportStatus.imported) {
+      throw ArgumentError('Selected audio/video source is not imported.');
+    }
     // Generate/verify the query fingerprint once for the entire scan. Calling
     // compare() for every candidate used to re-open, re-hash and re-read this
     // same artifact repeatedly.

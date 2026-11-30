@@ -134,15 +134,15 @@ class AutoAudioDecoder implements AudioDecoder {
         },
       );
     } catch (error) {
-      if (shouldCancel != null && await shouldCancel()) {
-        throw const ProcessingCancelledException();
-      }
       if (temporaryPcmPath != null) {
         try {
           await _nativeCodec.invokeMethod<bool>('releasePcmFile', {'path': temporaryPcmPath});
         } catch (_) {}
         final tempFile = File(temporaryPcmPath!);
         if (await tempFile.exists()) await tempFile.delete();
+      }
+      if (shouldCancel != null && await shouldCancel()) {
+        throw const ProcessingCancelledException();
       }
       rethrow;
     } finally {

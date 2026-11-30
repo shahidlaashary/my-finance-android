@@ -89,7 +89,6 @@ class AudioFingerprintMatcher {
     }
 
     final resultPort = ReceivePort();
-    final exitPort = ReceivePort();
     final completer = Completer<AudioFingerprintMatch>();
     final resultSubscription = resultPort.listen((message) {
       if (message is AudioFingerprintMatch) {
@@ -98,10 +97,7 @@ class AudioFingerprintMatcher {
         if (!completer.isCompleted) {
           completer.completeError(StateError(message.length > 1 ? message[1].toString() : 'Audio matching failed.'));
         }
-      }
-    });
-    final exitSubscription = exitPort.listen((_) {
-      if (!completer.isCompleted) {
+      } else if (message == null && !completer.isCompleted) {
         completer.completeError(StateError('Audio matching worker exited without a result.'));
       }
     });
@@ -111,7 +107,7 @@ class AudioFingerprintMatcher {
       worker = await Isolate.spawn<List<Object?>>(
         _audioFingerprintMatchWorker,
         <Object?>[resultPort.sendPort, query, reference],
-        onExit: exitPort.sendPort,
+        onExit: resultPort.sendPort,
       );
       if (shouldCancel == null) return await completer.future;
       while (!completer.isCompleted) {
@@ -125,9 +121,7 @@ class AudioFingerprintMatcher {
     } finally {
       worker?.kill(priority: Isolate.immediate);
       await resultSubscription.cancel();
-      await exitSubscription.cancel();
       resultPort.close();
-      exitPort.close();
     }
   }
 

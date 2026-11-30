@@ -101,6 +101,7 @@ class AutoAudioDecoder implements AudioDecoder {
         }
       });
     }
+    String? temporaryPcmPath;
     try {
       final decoded = await _nativeCodec.invokeMapMethod<String, Object?>(
         'decodeAudioFileToPcmFile',
@@ -108,6 +109,7 @@ class AutoAudioDecoder implements AudioDecoder {
       );
       if (decoded == null) throw const FormatException('Android native streaming decoder returned no metadata.');
       final pcmPath = decoded['path'];
+      if (pcmPath is String) temporaryPcmPath = pcmPath;
       final sampleRate = decoded['sampleRate'];
       final channels = decoded['channels'];
       final frameCount = decoded['frameCount'];
@@ -130,6 +132,10 @@ class AutoAudioDecoder implements AudioDecoder {
     } catch (error) {
       if (shouldCancel != null && await shouldCancel()) {
         throw const ProcessingCancelledException();
+      }
+      if (temporaryPcmPath != null) {
+        final tempFile = File(temporaryPcmPath!);
+        if (await tempFile.exists()) await tempFile.delete();
       }
       rethrow;
     } finally {

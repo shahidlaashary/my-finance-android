@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import '../../domain/entities/fingerprint.dart';
@@ -143,6 +144,19 @@ class AudioMatchService {
           var fingerprint = await fingerprintFor(file.id);
           if (fingerprint == null) {
             fingerprint = await identify(file.id, shouldCancel: shouldCancel);
+          } else {
+            try {
+              await fingerprints.ensureLandmarkIndex(
+                fingerprint,
+                storageManager: storage,
+              );
+            } on FileSystemException {
+              fingerprint = await identify(file.id, shouldCancel: shouldCancel);
+            } on StateError {
+              fingerprint = await identify(file.id, shouldCancel: shouldCancel);
+            } on ArgumentError {
+              fingerprint = await identify(file.id, shouldCancel: shouldCancel);
+            }
           }
           await fingerprints.ensureLandmarkIndex(
             fingerprint,

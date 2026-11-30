@@ -26,6 +26,7 @@ import kotlin.math.sin
 class MainActivity : FlutterFragmentActivity() {
     companion object {
         private val decodeCancellation = ConcurrentHashMap<String, AtomicBoolean>()
+        private val activePcmFiles = ConcurrentHashMap.newKeySet<String>()
     }
     private val channelName = "my_finance/sound"
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -34,7 +35,7 @@ class MainActivity : FlutterFragmentActivity() {
         // but never delete files belonging to an active decoder in this process.
         cacheDir.listFiles()?.filter { it.name.startsWith("studio_pcm_") && it.name.endsWith(".pcm") }?.forEach { file ->
             val token = file.name.removePrefix("studio_pcm_").removeSuffix(".pcm")
-            if (!decodeCancellation.containsKey(token)) file.delete()
+            if (!decodeCancellation.containsKey(token) && !activePcmFiles.contains(file.absolutePath)) file.delete()
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).setMethodCallHandler { call, result ->
             when (call.method) {
@@ -120,6 +121,10 @@ class MainActivity : FlutterFragmentActivity() {
                     "cancelDecode" -> {
                         val token = call.argument<String>("token")
                         result.success(token != null && decodeCancellation[token]?.compareAndSet(false, true) == true)
+                    }
+                    "releasePcmFile" -> {
+                        val path = call.argument<String>("path")
+                        result.success(path != null && releasePcmFile(path))
                     }
                     else -> result.notImplemented()
                 }
@@ -217,6 +222,7 @@ class MainActivity : FlutterFragmentActivity() {
             if (totalPcmBytes == 0L || sampleRate <= 0 || channels <= 0 || totalPcmBytes % (channels * 2) != 0L) {
                 throw IllegalArgumentException("Audio track contains no decoded PCM samples.")
             }
+            activePcmFiles.add(outputFile.absolutePath)
             return mapOf(
                 "path" to outputFile.absolutePath,
                 "sampleRate" to sampleRate,
@@ -224,6 +230,7 @@ class MainActivity : FlutterFragmentActivity() {
                 "frameCount" to totalPcmBytes / (channels * 2)
             )
         } catch (error: Exception) {
+            activePcmFiles.remove(outputFile.absolutePath)
             if (outputFile.exists()) outputFile.delete()
             throw error
         } finally {
@@ -231,6 +238,17 @@ class MainActivity : FlutterFragmentActivity() {
             codec?.release()
             extractor.release()
         }
+    }
+
+    private fun releasePcmFile(path: String): Boolean {
+        val file = File(path)
+        val cachePath = cacheDir.canonicalPath
+        val filePath = file.canonicalPath
+        if (!filePath.startsWith(cachePath + File.separator) ||
+            !file.name.startsWith("studio_pcm_") || !file.name.endsWith(".pcm")) return false
+        val wasActive = activePcmFiles.remove(file.absolutePath)
+        if (file.exists()) file.delete()
+        return wasActive
     }
 
     private fun decodeAudioFile(path: String): Map<String, Any> {

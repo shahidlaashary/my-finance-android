@@ -336,6 +336,15 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
                 ),
               ),
             ),
+          if (_processing && _scanProgress != null && _scanProgress!.startsWith('Comparing'))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: OutlinedButton.icon(
+                onPressed: () => setState(() => _cancelScan = true),
+                icon: const Icon(Icons.stop_circle_outlined),
+                label: const Text('Stop scan'),
+              ),
+            ),
           if (_scanSummary != null)
             Padding(
               padding: const EdgeInsets.only(top: 10),

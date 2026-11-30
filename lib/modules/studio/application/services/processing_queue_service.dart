@@ -8,6 +8,7 @@ import '../../infrastructure/storage/storage_manager.dart';
 import 'audio_match_service.dart';
 import 'fingerprint_catalogue_service.dart';
 import 'visual_match_service.dart';
+import 'processing_cancelled_exception.dart';
 
 /// Read/write boundary for the Studio processing queue.
 ///
@@ -50,7 +51,7 @@ class ProcessingQueueService {
     return (rows.first['total'] as num).toInt();
   }
 
-  Future<void> runFingerprintJob({required String mediaId, required String mediaType}) async {
+  Future<void> runFingerprintJob({required String mediaId, required String mediaType, Future<bool> Function()? shouldCancel}) async {
     if (mediaType != 'audio' && mediaType != 'video') {
       throw ArgumentError('Unsupported fingerprint media type.');
     }
@@ -68,7 +69,7 @@ class ProcessingQueueService {
       'created_at': now,
       'updated_at': now,
     });
-    await _execute(id);
+    await _execute(id, shouldCancel: shouldCancel);
     final rows = await db.query('processing_jobs', where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) {
       throw StateError('Fingerprint job disappeared before completion.');
@@ -250,16 +251,16 @@ class ProcessingQueueService {
     return ids.length;
   }
 
-  Future<void> _execute(String id) async {
+  Future<void> _execute(String id, {Future<bool> Function()? shouldCancel}) async {
     if (!_activeJobIds.add(id)) return;
     try {
-      await _executeClaimed(id);
+      await _executeClaimed(id, shouldCancel: shouldCancel);
     } finally {
       _activeJobIds.remove(id);
     }
   }
 
-  Future<void> _executeClaimed(String id) async {
+  Future<void> _executeClaimed(String id, {Future<bool> Function()? shouldCancel}) async {
     final db = await _db;
     Map<String, Object?>? job;
     final now = DateTime.now().toUtc().toIso8601String();
@@ -302,7 +303,7 @@ class ProcessingQueueService {
         case 'audio_fingerprint':
           await AudioMatchService().identify(
             targetId,
-            shouldCancel: () => _isCancelled(id),
+            shouldCancel: () async => await _isCancelled(id) || (shouldCancel != null && await shouldCancel()),
           );
           break;
         case 'video_fingerprint':
@@ -355,8 +356,8 @@ class ProcessingQueueService {
         await txn.update(
           'processing_jobs',
           {
-            'status': 'failed',
-            'error_message': error.toString(),
+            'status': error is ProcessingCancelledException ? 'cancelled' : 'failed',
+            'error_message': error is ProcessingCancelledException ? null : error.toString(),
             'updated_at': failed,
           },
           where: 'id = ?',

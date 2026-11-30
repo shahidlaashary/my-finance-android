@@ -40,8 +40,14 @@ class MediaLibraryService {
     return (await _readyRepository).getById(id);
   }
 
-  Future<int> count({MediaType? mediaType}) async =>
-      (await _readyRepository).count(mediaType: mediaType);
+  Future<int> count({
+    MediaType? mediaType,
+    MediaImportStatus? importStatus,
+  }) async =>
+      (await _readyRepository).count(
+        mediaType: mediaType,
+        importStatus: importStatus,
+      );
 
   Future<List<MediaFile>> browse({
     MediaType? mediaType,

@@ -50,6 +50,7 @@ class VideoFingerprintEngine {
     await _throwIfCancelled(shouldCancel);
     final source=await _media.getById(mediaId);
     if(source==null)throw StateError('Video file is missing from Studio catalogue.');
+    if(source.importStatus!=MediaImportStatus.imported)throw ArgumentError('Video fingerprint requires an imported media source.');
     if(source.mediaType!=MediaType.video)throw ArgumentError('Video fingerprint requires a video asset.');
     if(!await File(source.storagePath).exists())throw FileSystemException('Managed video is missing.',source.storagePath);
     final prior=await _catalogue.getForMedia(mediaFileId:source.id,algorithmKey:key,algorithmVersion:version);

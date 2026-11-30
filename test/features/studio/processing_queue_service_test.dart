@@ -224,6 +224,40 @@ void main() {
     expect(await queue.jobs(), isEmpty);
   });
 
+  test('cancels an active batch fingerprint job when stop is requested mid-processing', () async {
+    final now = DateTime.utc(2026, 11, 28).toIso8601String();
+    await database.insert('media_files', {
+      'id': 'active-cancel-media',
+      'media_type': 'audio',
+      'original_name': 'active-cancel.wav',
+      'storage_path': '/missing/active-cancel.wav',
+      'mime_type': 'audio/wav',
+      'file_extension': 'wav',
+      'file_size_bytes': 100,
+      'import_status': 'imported',
+      'created_at': now,
+      'updated_at': now,
+    });
+    var cancelChecks = 0;
+    final result = await queue.runLibraryBatch(
+      shouldCancel: () {
+        cancelChecks++;
+        return cancelChecks >= 2;
+      },
+    );
+    expect(result.total, 1);
+    expect(result.processed, 1);
+    expect(result.succeeded, 0);
+    expect(result.failed, 0);
+    expect(result.cancelled, isTrue);
+    final cancelled = await database.query(
+      'processing_jobs',
+      where: "target_id = ? AND status = 'cancelled'",
+      whereArgs: ['active-cancel-media'],
+    );
+    expect(cancelled, hasLength(1));
+  });
+
   test('stops a library batch when cancellation is requested mid-batch', () async {
     final now = DateTime.utc(2026, 11, 28).toIso8601String();
     final temp = await Directory.systemTemp.createTemp('studio-queue-batch-');

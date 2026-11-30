@@ -13,6 +13,7 @@ import 'audio_fingerprint_contracts.dart';
 import '../../application/services/processing_cancelled_exception.dart';
 import 'auto_audio_decoder.dart';
 import 'spectral_landmark_fingerprint.dart';
+import 'wav_pcm16_stream_decoder.dart';
 
 
 Future<({int durationMs, int sampleRate, int channels, AudioFingerprintOutput output})>
@@ -136,17 +137,40 @@ class AudioFingerprintEngine {
     // platform-connected isolate; the bundled pure-Dart codecs remain isolated.
     final requiresPlatformCodec =
         const {'m4a', 'aac', 'flac', 'mp4', 'm4v', 'mov', '3gp', 'webm', 'mkv'}.contains(extension);
-    final computation =
-        _decoder.runtimeType == AutoAudioDecoder &&
-                _algorithm.runtimeType == SpectralLandmarkFingerprint &&
-                !requiresPlatformCodec && shouldCancel == null
-            ? await Isolate.run(
-                () => _decodeAndFingerprintInBackground(media.storagePath),
-              )
-            : await _decodeAndFingerprintLocally(
-                media.storagePath,
-                shouldCancel: shouldCancel,
-              );
+    late final ({
+      int durationMs,
+      int sampleRate,
+      int channels,
+      AudioFingerprintOutput output
+    }) computation;
+    if (_decoder.runtimeType == AutoAudioDecoder &&
+        _algorithm is SpectralLandmarkFingerprint &&
+        extension == 'wav') {
+      // PCM16 WAV is decoded and fingerprinted incrementally. The rolling
+      // algorithm retains only its FFT overlap plus one bounded decoder chunk.
+      final decoded = await const WavPcm16StreamDecoder().open(media.storagePath);
+      await _throwIfCancelled(shouldCancel);
+      final output = await (_algorithm as SpectralLandmarkFingerprint)
+          .generateFromChunks(decoded, shouldCancel: shouldCancel);
+      computation = (
+        durationMs: decoded.durationMs,
+        sampleRate: decoded.sampleRate,
+        channels: decoded.channels,
+        output: output,
+      );
+    } else {
+      computation =
+          _decoder.runtimeType == AutoAudioDecoder &&
+                  _algorithm.runtimeType == SpectralLandmarkFingerprint &&
+                  !requiresPlatformCodec && shouldCancel == null
+              ? await Isolate.run(
+                  () => _decodeAndFingerprintInBackground(media.storagePath),
+                )
+              : await _decodeAndFingerprintLocally(
+                  media.storagePath,
+                  shouldCancel: shouldCancel,
+                );
+    }
     await _throwIfCancelled(shouldCancel);
     final output = computation.output;
     _validateOutput(output, computation.durationMs);

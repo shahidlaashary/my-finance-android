@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/audio_match_service.dart';
 import 'package:my_finance/modules/studio/application/services/processing_queue_service.dart';
+import 'package:my_finance/modules/studio/application/services/processing_cancelled_exception.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
 import 'package:my_finance/modules/studio/infrastructure/storage/storage_manager.dart';
 import 'package:sqflite/sqflite.dart';
@@ -55,7 +56,7 @@ void main() {
         mediaType: 'audio',
         shouldCancel: () async => true,
       ),
-      throwsA(isA<StateError>()),
+      throwsA(isA<ProcessingCancelledException>()),
     );
     final cancelled = await database.query(
       'processing_jobs',

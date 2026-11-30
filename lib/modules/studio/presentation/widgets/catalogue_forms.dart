@@ -50,7 +50,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _isrc = TextEditingController();
   final _iswc = TextEditingController();
   final _publisher = TextEditingController();
-  final _assetType = TextEditingController(text: 'track');
+  final _assetType = TextEditingController(text: 'release_track');
   final _assetId = TextEditingController();
   final _payee = TextEditingController();
   final _periodStart = TextEditingController();
@@ -63,6 +63,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final List<TextEditingController> _releaseTrackTitles = [TextEditingController()];
   final List<TextEditingController> _releaseTrackIsrcs = [TextEditingController()];
   final List<String?> _releaseTrackMediaIds = [null];
+  final List<String?> _releaseTrackIds = [null];
   String _releaseType = 'single';
   String _partnerType = 'company';
   String _status = 'pending';
@@ -102,7 +103,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _isrc.text = v['isrc']?.toString() ?? '';
     _iswc.text = v['iswc']?.toString() ?? '';
     _publisher.text = v['publisher']?.toString() ?? '';
-    _assetType.text = v['assetType']?.toString() ?? 'track';
+    _assetType.text = v['assetType']?.toString() ?? 'release_track';
     _assetId.text = v['assetId']?.toString() ?? '';
     _payee.text = v['payee']?.toString() ?? '';
     _periodStart.text = v['periodStart'] == null ? '' : (_parseDateValue(v['periodStart'].toString()) == null ? '' : _displayDate(_parseDateValue(v['periodStart'].toString())!));
@@ -123,10 +124,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _releaseTrackTitles.first.text = title;
           _releaseTrackIsrcs.first.text = isrc;
           _releaseTrackMediaIds[0] = item['media_file_id']?.toString();
+          _releaseTrackIds[0] = item['id']?.toString();
         } else {
           _releaseTrackTitles.add(TextEditingController(text: title));
           _releaseTrackIsrcs.add(TextEditingController(text: isrc));
           _releaseTrackMediaIds.add(item['media_file_id']?.toString());
+          _releaseTrackIds.add(item['id']?.toString());
         }
       }
     } else {
@@ -138,6 +141,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _releaseTrackTitles.add(TextEditingController(text: title.toString()));
           _releaseTrackIsrcs.add(TextEditingController());
           _releaseTrackMediaIds.add(null);
+          _releaseTrackIds.add(null);
         }
       }
     }
@@ -563,6 +567,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                 _releaseTrackTitles.removeAt(i).dispose();
                 _releaseTrackIsrcs.removeAt(i).dispose();
                 _releaseTrackMediaIds.removeAt(i);
+                _releaseTrackIds.removeAt(i);
               }),
               icon: const Icon(Icons.remove_circle_outline),
             )),
@@ -574,6 +579,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _releaseTrackTitles.add(TextEditingController());
           _releaseTrackIsrcs.add(TextEditingController());
           _releaseTrackMediaIds.add(null);
+          _releaseTrackIds.add(null);
         }),
         icon: const Icon(Icons.add), label: const Text('Add track'),
       )),
@@ -631,6 +637,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);
               _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
               _releaseTrackMediaIds.removeRange(1, _releaseTrackMediaIds.length);
+              _releaseTrackIds.removeRange(1, _releaseTrackIds.length);
             }
           })),
           ..._releaseTrackFields(),
@@ -664,7 +671,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         ];
       case 'Royalty':
         return [
-          _field(_assetType, 'Asset type (track / release / composition)', required: true),
+          _field(_assetType, 'Asset type (release_track / release / composition)', required: true),
           _field(_assetId, 'Catalogue asset ID', required: true),
           _field(_payee, 'Payee / rights holder', required: true),
           _dateField(_periodStart, 'Period start'),
@@ -696,6 +703,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'companyId': _companyId, 'distributorId': _distributorId, 'artworkPath': _artworkPath,
     'clearArtwork': _clearArtwork,
     'tracks': List.generate(_releaseTrackTitles.length, (i) => {
+      'id': _releaseTrackIds[i],
       'title': _releaseTrackTitles[i].text.trim(),
       'isrc': _releaseTrackIsrcs[i].text.trim(),
       'mediaFileId': _releaseTrackMediaIds[i],
@@ -731,6 +739,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       _deductions.text = '0';
       _releaseId = null; _artworkPath = null;
       for (final controller in _releaseTrackTitles) { controller.clear(); }
+      for (final controller in _releaseTrackIsrcs) { controller.clear(); }
+      for (var i = 0; i < _releaseTrackMediaIds.length; i++) {
+        _releaseTrackMediaIds[i] = null;
+        _releaseTrackIds[i] = null;
+      }
       if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
         for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }
         _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);

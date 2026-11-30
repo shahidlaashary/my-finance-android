@@ -282,9 +282,12 @@ class CatalogueService {
   Future<void> replaceReleaseTracks(String releaseId, List<Map<String, Object?>> tracks) async {
     final db = await _db;
     await db.transaction((txn) async {
-      final rows = await txn.query('releases', columns: ['id'], where: 'id = ?', whereArgs: [releaseId], limit: 1);
-      if (rows.isEmpty) throw ArgumentError('Release was not found.');
-      await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [releaseId]);
+      final release = await txn.query('releases', columns: ['id'], where: 'id = ?', whereArgs: [releaseId], limit: 1);
+      if (release.isEmpty) throw ArgumentError('Release was not found.');
+      final existing = await txn.query('release_tracks', columns: ['id'],
+        where: 'release_id = ?', whereArgs: [releaseId]);
+      final existingIds = existing.map((row) => row['id'].toString()).toSet();
+      final retainedIds = <String>{};
       var number = 1;
       for (final track in tracks) {
         final title = (track['title'] ?? '').toString().trim();
@@ -299,16 +302,55 @@ class CatalogueService {
             where: "id = ? AND media_type = 'audio'", whereArgs: [mediaId], limit: 1);
           if (media.isEmpty) throw ArgumentError('Selected audio file was not found in Media Library.');
         }
+        final suppliedId = (track['id'] ?? '').toString();
+        final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)
+            ? suppliedId
+            : _id('release_tracks');
         final now = _now();
-        await txn.insert('release_tracks', {
-          'id': _id('release_tracks'), 'release_id': releaseId,
+        final values = {
+          'release_id': releaseId,
           'disc_number': (track['discNumber'] as num?)?.toInt() ?? 1,
-          'track_number': (track['trackNumber'] as num?)?.toInt() ?? number++,
-          'title': title, 'isrc': code.isEmpty ? null : code,
+          'track_number': number++,
+          'title': title,
+          'isrc': code.isEmpty ? null : code,
           'isrc_source': code.isEmpty ? null : 'existing',
           'media_file_id': mediaId.isEmpty ? null : mediaId,
-          'notes': track['notes'], 'created_at': now, 'updated_at': now,
-        });
+          'notes': track['notes'],
+          'updated_at': now,
+        };
+        if (existingIds.contains(trackId)) {
+          await txn.update('release_tracks', values, where: 'id = ?', whereArgs: [trackId]);
+        } else {
+          await txn.insert('release_tracks', {
+            'id': trackId, ...values, 'created_at': now,
+          });
+        }
+        retainedIds.add(trackId);
+        final credits = track['credits'];
+        if (!existingIds.contains(trackId) && credits is Map) {
+          for (final entry in credits.entries) {
+            final role = entry.key.toString().trim().toLowerCase();
+            if (!{'primary', 'featured', 'composer', 'lyricist'}.contains(role)) continue;
+            var position = 0;
+            final artistIds = entry.value is Iterable
+                ? (entry.value as Iterable).map((value) => value.toString()).toSet()
+                : <String>{};
+            for (final artistId in artistIds) {
+              await txn.insert('release_track_artists', {
+                'release_track_id': trackId, 'artist_id': artistId,
+                'credit_role': role, 'position': position++,
+              });
+            }
+          }
+        }
+      }
+      final removedIds = existingIds.difference(retainedIds).toList();
+      if (removedIds.isNotEmpty) {
+        final marks = List.filled(removedIds.length, '?').join(',');
+        await txn.delete('art_tracks',
+          where: "target_type = 'release_track' AND target_id IN ($marks)",
+          whereArgs: removedIds);
+        await txn.delete('release_tracks', where: 'id IN ($marks)', whereArgs: removedIds);
       }
       await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
     });

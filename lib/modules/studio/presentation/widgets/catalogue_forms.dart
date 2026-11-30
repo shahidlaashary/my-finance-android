@@ -221,7 +221,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   Widget _creditField(String role) {
     final selectedIds = _credits[role]!;
     final selectedNames = widget.artists
-        .where((artist) => selectedIds.contains(artist['id'].toString()))
+        .where((artist) => selectedIds.contains(artist['id']?.toString()))
         .map((artist) => artist['display_name']?.toString() ?? '')
         .where((name) => name.isNotEmpty)
         .toList(growable: false);
@@ -229,32 +229,39 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(4),
-        onTap: widget.artists.isEmpty
-            ? null
-            : () => _showCreditPicker(role),
-        child: InputDecorator(
-          isEmpty: selectedNames.isEmpty,
-          decoration: InputDecoration(
-            labelText: title,
-            hintText: widget.artists.isEmpty
-                ? 'Add artists first'
-                : 'Select artists',
-            border: const OutlineInputBorder(),
-            suffixIcon: const Icon(Icons.arrow_drop_down),
-            enabled: widget.artists.isNotEmpty,
-          ),
-          child: Text(
-            selectedNames.isEmpty
-                ? 'None selected'
-                : selectedNames.join(', '),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: selectedNames.isEmpty
-                  ? Theme.of(context).hintColor
-                  : Theme.of(context).colorScheme.onSurface,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(4),
+          onTap: () {
+            if (widget.artists.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Add an artist before assigning credits.')),
+              );
+              return;
+            }
+            _showCreditPicker(role);
+          },
+          child: InputDecorator(
+            isEmpty: selectedNames.isEmpty,
+            decoration: InputDecoration(
+              labelText: title,
+              hintText: widget.artists.isEmpty
+                  ? 'No artists available — add an artist first'
+                  : 'Tap to select artists',
+              border: const OutlineInputBorder(),
+              enabled: true,
+              suffixIcon: const Icon(Icons.arrow_drop_down),
+            ),
+            child: Text(
+              selectedNames.isEmpty ? 'None selected' : selectedNames.join(', '),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: selectedNames.isEmpty
+                    ? Theme.of(context).hintColor
+                    : Theme.of(context).colorScheme.onSurface,
+              ),
             ),
           ),
         ),

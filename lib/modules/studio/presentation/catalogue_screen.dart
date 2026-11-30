@@ -46,7 +46,8 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   final _searchController = TextEditingController();
   String? _error;
   List<Map<String, Object?>> _releases = [];
-  List<Map<String, Object?>> _releaseTracks = [];
+  int _releaseTrackCount = 0;
+  int _releaseTracksMissingIsrc = 0;
   List<Map<String, Object?>> _compositions = [];
   List<Map<String, Object?>> _audioFiles = [];
   final Set<String> _artTrackBusy = {};
@@ -96,6 +97,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     try {
       final values = await Future.wait([
         _service.releaseCatalogue(),
+        _service.releaseTrackHealthSummary(),
         _compositionService.compositions(),
         _service.artists(),
         _service.labels(),
@@ -108,14 +110,16 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       if (!mounted) return;
       setState(() {
         _releases = values[0];
-        _compositions = values[1];
+        _releaseTrackCount = (values[1]['total'] as num?)?.toInt() ?? 0;
+        _releaseTracksMissingIsrc = (values[1]['missing_isrc'] as num?)?.toInt() ?? 0;
+        _compositions = values[2];
         _audioFiles = audioFiles.map((file) => file.toMap()).toList();
-        _artists = values[2];
-        _labels = values[3];
-        _companies = values[4];
-        _distributors = values[5];
-        _royalties = values[6];
-        _recentActivity = values[7];
+        _artists = values[3];
+        _labels = values[4];
+        _companies = values[5];
+        _distributors = values[6];
+        _royalties = values[7];
+        _recentActivity = values[8];
         _loading = false;
       });
     } catch (error) {
@@ -1206,7 +1210,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
 
     final missingUpc = _releases.where((r) => (r['upc']?.toString() ?? '').isEmpty).length;
     final missingArtwork = _releases.where((r) => (r['artwork_path']?.toString() ?? '').isEmpty).length;
-    final missingIsrc = _releaseTracks.where((t) => (t['isrc']?.toString() ?? '').isEmpty).length;
+    final missingIsrc = _releaseTracksMissingIsrc;
     final withoutTracks = _releases.where((r) => ((r['track_count'] as num?)?.toInt() ?? 0) == 0).length;
     final metadataIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
 
@@ -1492,7 +1496,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                 children: [
                   metadataRow('Releases missing UPC', missingUpc, _releases.length, Icons.qr_code_2),
                   metadataRow('Releases missing artwork', missingArtwork, _releases.length, Icons.image_outlined),
-                  metadataRow('Tracks missing ISRC', missingIsrc, _releaseTracks.length, Icons.fingerprint),
+                  metadataRow('Tracks missing ISRC', missingIsrc, _releaseTrackCount, Icons.fingerprint),
                   metadataRow('Releases without tracks', withoutTracks, _releases.length, Icons.queue_music_outlined),
                 ],
               ),

@@ -142,7 +142,10 @@ class AudioMatchService {
         }
         try {
           var fingerprint = await fingerprintFor(file.id);
-          if (fingerprint == null) {
+          if (fingerprint == null ||
+              fingerprint.sourceChecksumSha256 != file.checksumSha256 ||
+              (fingerprint.status != FingerprintStatus.generated &&
+                  fingerprint.status != FingerprintStatus.indexed)) {
             fingerprint = await identify(file.id, shouldCancel: shouldCancel);
           } else {
             try {

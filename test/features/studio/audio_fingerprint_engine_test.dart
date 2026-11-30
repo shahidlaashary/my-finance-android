@@ -78,6 +78,23 @@ void main() {
     expect(algorithm.generateCount, 1);
   });
 
+  test('regenerates a fingerprint when the source checksum changes', () async {
+    final first = await engine.generateForMedia('audio-source');
+    await database.update(
+      'media_files',
+      {'checksum_sha256': 'updated-source-checksum'},
+      where: 'id = ?',
+      whereArgs: ['audio-source'],
+    );
+
+    final second = await engine.generateForMedia('audio-source');
+
+    expect(second.id, isNot(first.id));
+    expect(second.sourceChecksumSha256, 'updated-source-checksum');
+    expect(decoder.decodeCount, 2);
+    expect(algorithm.generateCount, 2);
+  });
+
   test('does not register a fingerprint when cancellation arrives during decoding', () async {
     var cancelled = false;
     decoder.onDecode = () => cancelled = true;

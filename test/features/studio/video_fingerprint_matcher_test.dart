@@ -94,8 +94,18 @@ void main() {
 
     final result = permissiveMatcher.compare(query: query, reference: reference);
 
-    expect(result.matches, 4);
+    expect(result.matches, 1);
     expect(result.offsetMs, 3000);
+
+    final repeated = [
+      for (var i = 0; i < 6; i++)
+        VideoFrameSignature(timeMs: i * 2000, hash: 0),
+    ];
+    final staticResult = permissiveMatcher.compare(
+      query: repeated,
+      reference: repeated,
+    );
+    expect(staticResult.matches, 0);
   });
 
   test('rejects unrelated frame signatures', () {

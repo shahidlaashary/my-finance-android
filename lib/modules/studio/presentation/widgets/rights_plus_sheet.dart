@@ -146,7 +146,7 @@ class _RightsPlusSheetState extends State<_RightsPlusSheet> {
     return Padding(
       padding: const EdgeInsets.only(right: 2),
       child: SizedBox(
-        width: 50,
+        width: 56,
         child: InkWell(
           onTap: () {
             setState(() => _selectedIndex = index);

@@ -216,13 +216,13 @@ class AudioMatchService {
         if (error is ProcessingCancelledException) rethrow;
         skipped++;
       } finally {
-        completed++;
+        completed = (completed + 1).clamp(0, total * 2).toInt();
         onProgress?.call(completed, total * 2);
       }
     }
     // Non-candidate records were safely ruled out by the exact three-bin
     // lower bound, so account for them as completed without opening artifacts.
-    completed += (total - candidateMediaIds.length).clamp(0, total);
+    completed = total * 2;
     onProgress?.call(completed, total * 2);
     candidates.sort((a, b) => b.match.confidence.compareTo(a.match.confidence));
     return AudioScanResult(

@@ -79,6 +79,13 @@ class AudioFingerprintMatcher {
     referenceFramesByBin.updateAll(
       (bin, frames) => _sampleFrames(frames, maxReferenceFramesPerBin),
     );
+    // Keep the sampled ordered lists for offset voting, but use a set for
+    // exact-offset checks later. This avoids rescanning up to 256 frames for
+    // every query landmark without changing the candidate frame selection.
+    final referenceFrameSetsByBin = <int, Set<int>>{
+      for (final entry in referenceFramesByBin.entries)
+        entry.key: entry.value.toSet(),
+    };
 
     final votes = <int, int>{};
     for (final record in queryRecords) {
@@ -98,9 +105,9 @@ class AudioFingerprintMatcher {
     final matchedQueryLandmarks = <(int, int)>{};
     final matchedReferenceLandmarks = <(int, int)>{};
     for (final record in queryRecords) {
-      final frames = referenceFramesByBin[record.bin];
+      final frames = referenceFrameSetsByBin[record.bin];
       if (frames == null) continue;
-      if (frames.any((frame) => frame - record.frame == bestOffset)) {
+      if (frames.contains(record.frame + bestOffset)) {
         matchedQueryLandmarks.add((record.frame, record.bin));
         matchedReferenceLandmarks.add((record.frame + bestOffset, record.bin));
       }

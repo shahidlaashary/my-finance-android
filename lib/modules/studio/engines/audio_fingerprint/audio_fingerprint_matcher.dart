@@ -14,6 +14,7 @@ class AudioFingerprintMatch {
     required this.referenceCoverage,
     required this.confidence,
     this.matchedFrequencyBins = 0,
+    this.independentFrequencyBins = 0,
     this.matchedFrames = 0,
     this.matchedQueryTimestampsMs = const [],
     this.matchedReferenceTimestampsMs = const [],
@@ -28,6 +29,7 @@ class AudioFingerprintMatch {
   final double referenceCoverage;
   final double confidence;
   final int matchedFrequencyBins;
+  final int independentFrequencyBins;
   final int matchedFrames;
   final List<int> matchedQueryTimestampsMs;
   final List<int> matchedReferenceTimestampsMs;
@@ -37,7 +39,7 @@ class AudioFingerprintMatch {
   bool get isMatch =>
       matchedLandmarks >= 8 &&
       matchedFrames >= 3 &&
-      matchedFrequencyBins >= 3 &&
+      independentFrequencyBins >= 3 &&
       confidence >= 0.12;
 }
 
@@ -234,6 +236,22 @@ class AudioFingerprintMatcher {
     }
 
     final matched = matchedQueryLandmarks.length;
+    final matchedBins = matchedQueryLandmarks
+        .map((landmark) => landmark.$2)
+        .toSet()
+        .toList()
+      ..sort();
+    // Peaks closer than three FFT bins are treated as one spectral region.
+    // This prevents adjacent leakage/side-lobes from counting as independent
+    // evidence when reordered tones happen to share nearby frequencies.
+    var independentFrequencyBins = 0;
+    int? lastIndependentBin;
+    for (final bin in matchedBins) {
+      if (lastIndependentBin == null || bin - lastIndependentBin >= 3) {
+        independentFrequencyBins++;
+        lastIndependentBin = bin;
+      }
+    }
     // Coverage is measured against the evenly sampled query records that
     // were actually evaluated. Dividing by every original record would make
     // long queries impossible to match once the 25k work cap is reached.
@@ -255,8 +273,8 @@ class AudioFingerprintMatcher {
       queryCoverage: queryCoverage,
       referenceCoverage: referenceCoverage,
       confidence: confidence,
-      matchedFrequencyBins:
-          matchedQueryLandmarks.map((landmark) => landmark.$2).toSet().length,
+      matchedFrequencyBins: matchedBins.length,
+      independentFrequencyBins: independentFrequencyBins,
       matchedFrames:
           matchedQueryLandmarks.map((landmark) => landmark.$1).toSet().length,
       matchedQueryTimestampsMs: matchedQueryLandmarks

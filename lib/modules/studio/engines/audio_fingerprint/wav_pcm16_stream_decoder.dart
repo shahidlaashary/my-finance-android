@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'pcm_normalizer.dart';
+
 /// Metadata and a bounded-memory stream of interleaved normalized PCM samples.
 class DecodedAudioChunks {
   const DecodedAudioChunks({
@@ -92,17 +94,101 @@ class WavPcm16StreamDecoder {
     }
 
     final frames = dataLength ~/ (channels * 2);
+    const normalizer = PcmNormalizer();
+    final normalizedFrames = normalizer.normalizedFrameCount(frames, sampleRate);
+    final rawChunks = _readPcmChunks(file, dataOffset, dataOffset + dataLength, channels);
     return DecodedAudioChunks(
-      sampleRate: sampleRate,
-      channels: channels,
-      frameCount: frames,
-      chunks: _readPcmChunks(
-        file,
-        dataOffset,
-        dataOffset + dataLength,
-        channels,
+      sampleRate: normalizer.targetSampleRate,
+      channels: 1,
+      frameCount: normalizedFrames,
+      chunks: _normalizeChunks(
+        rawChunks,
+        sourceSampleRate: sampleRate,
+        sourceFrames: frames,
+        targetFrames: normalizedFrames,
+        channels: channels,
       ),
     );
+  }
+
+  /// Downmixes and resamples with a rolling source window. Only the source
+  /// samples needed by the next interpolation point and one output chunk are kept.
+  Stream<Float32List> _normalizeChunks(
+    Stream<Float32List> source, {
+    required int sourceSampleRate,
+    required int sourceFrames,
+    required int targetFrames,
+    required int channels,
+  }) async* {
+    final targetRate = const PcmNormalizer().targetSampleRate;
+    final pending = <double>[];
+    var baseFrame = 0;
+    var receivedFrames = 0;
+    var outputFrame = 0;
+    final outputBatch = <double>[];
+
+    await for (final chunk in source) {
+      if (chunk.length % channels != 0) {
+        throw const FormatException('PCM chunk ends inside a sample frame.');
+      }
+      final chunkFrames = chunk.length ~/ channels;
+      for (var frame = 0; frame < chunkFrames; frame++) {
+        var sum = 0.0;
+        for (var channel = 0; channel < channels; channel++) {
+          sum += chunk[frame * channels + channel];
+        }
+        pending.add(sum / channels);
+      }
+      receivedFrames += chunkFrames;
+      while (outputFrame < targetFrames) {
+        final position = outputFrame * sourceSampleRate / targetRate;
+        final left = position.floor();
+        final right = left + 1;
+        if (right >= receivedFrames) break;
+        final localLeft = left - baseFrame;
+        final localRight = right - baseFrame;
+        if (localLeft < 0 || localRight >= pending.length) {
+          throw const FormatException('PCM resampler lost its rolling source window.');
+        }
+        final fraction = position - left;
+        outputBatch.add(pending[localLeft] * (1 - fraction) + pending[localRight] * fraction);
+        outputFrame++;
+        if (outputBatch.length >= chunkFrames) {
+          yield Float32List.fromList(outputBatch);
+          outputBatch.clear();
+        }
+      }
+      final nextLeft = outputFrame < targetFrames
+          ? (outputFrame * sourceSampleRate / targetRate).floor()
+          : sourceFrames;
+      final dropFrames = (nextLeft - baseFrame).clamp(0, pending.length);
+      if (dropFrames > 0) {
+        pending.removeRange(0, dropFrames);
+        baseFrame += dropFrames;
+      }
+    }
+
+    if (receivedFrames != sourceFrames) {
+      throw const FormatException('WAV source frame count does not match its data chunk.');
+    }
+    while (outputFrame < targetFrames) {
+      final position = outputFrame * sourceSampleRate / targetRate;
+      final left = position.floor().clamp(0, sourceFrames - 1);
+      final right = (left + 1).clamp(0, sourceFrames - 1);
+      final localLeft = left - baseFrame;
+      final localRight = right - baseFrame;
+      if (localLeft < 0 || localRight >= pending.length) {
+        throw const FormatException('PCM resampler lost its final source window.');
+      }
+      final fraction = position - left;
+      outputBatch.add(pending[localLeft] * (1 - fraction) + pending[localRight] * fraction);
+      outputFrame++;
+      if (outputBatch.length >= chunkFrames) {
+        yield Float32List.fromList(outputBatch);
+        outputBatch.clear();
+      }
+    }
+    if (outputBatch.isNotEmpty) yield Float32List.fromList(outputBatch);
   }
 
   Stream<Float32List> _readPcmChunks(

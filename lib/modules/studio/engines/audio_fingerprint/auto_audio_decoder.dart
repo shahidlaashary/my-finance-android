@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:audio_decode/audio_decode.dart' as audio;
 import 'audio_fingerprint_contracts.dart';
 import 'pcm_normalizer.dart';
+import 'wav_pcm16_stream_decoder.dart';
+import '../../application/services/processing_cancelled_exception.dart';
 
 /// Decodes supported audio containers and normalizes fingerprint input to
 /// mono 11,025 Hz PCM. Production decoding runs in a worker isolate from the
@@ -73,6 +76,65 @@ class AutoAudioDecoder implements AudioDecoder {
       sampleRate: fingerprintSampleRate,
       channels: 1,
     );
+  }
+
+  /// Android native decoding streams PCM into a private temporary file and
+  /// returns a bounded Dart stream, avoiding a full decoded PCM byte array.
+  Future<DecodedAudioChunks> decodeNativeAudioChunks(
+    String path, {
+    Future<bool> Function()? shouldCancel,
+  }) async {
+    if (!Platform.isAndroid) {
+      throw UnsupportedError('Native PCM streaming is only available on Android.');
+    }
+    final token = DateTime.now().microsecondsSinceEpoch.toString();
+    Timer? cancellationTimer;
+    var cancellationSent = false;
+    if (shouldCancel != null) {
+      cancellationTimer = Timer.periodic(const Duration(milliseconds: 100), (_) async {
+        if (cancellationSent || !await shouldCancel()) return;
+        cancellationSent = true;
+        try {
+          await _nativeCodec.invokeMethod<bool>('cancelDecode', {'token': token});
+        } catch (_) {
+          // The decode may finish or fail before the cancellation message arrives.
+        }
+      });
+    }
+    try {
+      final decoded = await _nativeCodec.invokeMapMethod<String, Object?>(
+        'decodeAudioFileToPcmFile',
+        {'path': path, 'token': token},
+      );
+      if (decoded == null) throw const FormatException('Android native streaming decoder returned no metadata.');
+      final pcmPath = decoded['path'];
+      final sampleRate = decoded['sampleRate'];
+      final channels = decoded['channels'];
+      final frameCount = decoded['frameCount'];
+      if (pcmPath is! String || pcmPath.isEmpty || sampleRate is! int ||
+          channels is! int || frameCount is! int || sampleRate <= 0 ||
+          channels < 1 || channels > 8 || frameCount <= 0) {
+        throw const FormatException('Android native streaming decoder returned invalid PCM metadata.');
+      }
+      if (shouldCancel != null && await shouldCancel()) {
+        final pcmFile = File(pcmPath);
+        if (await pcmFile.exists()) await pcmFile.delete();
+        throw const ProcessingCancelledException();
+      }
+      return await const WavPcm16StreamDecoder().openRawPcmFile(
+        pcmPath,
+        sampleRate: sampleRate,
+        channels: channels,
+        sourceFrameCount: frameCount,
+      );
+    } catch (error) {
+      if (shouldCancel != null && await shouldCancel()) {
+        throw const ProcessingCancelledException();
+      }
+      rethrow;
+    } finally {
+      cancellationTimer?.cancel();
+    }
   }
 
   Future<DecodedAudio> _decodeWithAndroidCodec(String path) async {

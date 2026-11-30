@@ -118,63 +118,46 @@ class AudioMatchService {
       importStatus: MediaImportStatus.imported,
     )) - 1).clamp(0, 0x7fffffff).toInt();
 
-    // First pass builds missing persistent bin indexes. Once built, later
-    // scans can find likely candidates from SQLite without decoding every
-    // candidate artifact or comparing every library item.
-    var prepared = 0;
+    // Only visit media whose current fingerprint is missing, stale or not
+    // indexed. A ready library therefore avoids one fingerprint lookup per
+    // item on every scan; SQLite returns the work queue in one query.
+    final pendingMediaIds =
+        await fingerprints.findAudioMediaIdsMissingLandmarkIndex(
+      algorithmKey: algorithmKey,
+      algorithmVersion: algorithmVersion,
+      excludedMediaId: mediaId,
+    );
+    var prepared = (total - pendingMediaIds.length).clamp(0, total).toInt();
     var skipped = 0;
-    var offset = 0;
-    onProgress?.call(0, total * 2);
-    while (true) {
+    onProgress?.call(prepared, total * 2);
+    for (final pendingMediaId in pendingMediaIds) {
       if (shouldCancel != null && await shouldCancel()) {
         throw const ProcessingCancelledException();
       }
-      final page = await mediaLibrary.browse(
-        importStatus: MediaImportStatus.imported,
-        limit: scanPageSize,
-        offset: offset,
-      );
-      if (page.isEmpty) break;
-      for (final file in page) {
-        if (file.id == mediaId) continue;
-        if (shouldCancel != null && await shouldCancel()) {
-          throw const ProcessingCancelledException();
+      try {
+        final file = await mediaLibrary.getById(pendingMediaId);
+        if (file == null ||
+            file.importStatus != MediaImportStatus.imported) {
+          continue;
         }
-        try {
-          var fingerprint = await fingerprintFor(file.id);
-          if (fingerprint == null ||
-              fingerprint.sourceChecksumSha256 != file.checksumSha256 ||
-              (fingerprint.status != FingerprintStatus.generated &&
-                  fingerprint.status != FingerprintStatus.indexed)) {
-            fingerprint = await identify(file.id, shouldCancel: shouldCancel);
-          } else {
-            try {
-              await fingerprints.ensureLandmarkIndex(
-                fingerprint,
-                storageManager: storage,
-              );
-            } on FileSystemException {
-              fingerprint = await identify(file.id, shouldCancel: shouldCancel);
-            } on StateError {
-              fingerprint = await identify(file.id, shouldCancel: shouldCancel);
-            } on ArgumentError {
-              fingerprint = await identify(file.id, shouldCancel: shouldCancel);
-            }
-          }
-          await fingerprints.ensureLandmarkIndex(
-            fingerprint,
-            storageManager: storage,
-          );
-        } catch (error) {
-          if (error is ProcessingCancelledException) rethrow;
-          skipped++;
-        } finally {
-          prepared++;
-          onProgress?.call(prepared, total * 2);
+        var fingerprint = await fingerprintFor(file.id);
+        if (fingerprint == null ||
+            fingerprint.sourceChecksumSha256 != file.checksumSha256 ||
+            (fingerprint.status != FingerprintStatus.generated &&
+                fingerprint.status != FingerprintStatus.indexed)) {
+          fingerprint = await identify(file.id, shouldCancel: shouldCancel);
         }
+        await fingerprints.ensureLandmarkIndex(
+          fingerprint,
+          storageManager: storage,
+        );
+      } catch (error) {
+        if (error is ProcessingCancelledException) rethrow;
+        skipped++;
+      } finally {
+        prepared++;
+        onProgress?.call(prepared, total * 2);
       }
-      if (page.length < scanPageSize) break;
-      offset += page.length;
     }
 
     final candidateMediaIds = (await fingerprints.findAudioMediaIdsByBins(

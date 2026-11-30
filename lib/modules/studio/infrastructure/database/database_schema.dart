@@ -345,7 +345,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE fingerprint_landmark_bins (
+      CREATE TABLE fingerprint_indexes (
         fingerprint_id TEXT NOT NULL,
         algorithm_key TEXT NOT NULL,
         algorithm_version TEXT NOT NULL,
@@ -357,24 +357,9 @@ class DatabaseSchema {
     ''');
 
     await db.execute(
-      'CREATE INDEX idx_fingerprint_landmark_lookup '
-      'ON fingerprint_landmark_bins(algorithm_key, algorithm_version, frequency_bin, fingerprint_id)',
+      'CREATE INDEX idx_fingerprint_indexes_lookup '
+      'ON fingerprint_indexes(algorithm_key, algorithm_version, frequency_bin, fingerprint_id)',
     );
-
-    await db.execute('''
-      CREATE TABLE fingerprint_indexes (
-        id TEXT PRIMARY KEY,
-        algorithm_key TEXT NOT NULL,
-        algorithm_version TEXT NOT NULL,
-        index_file_path TEXT NOT NULL UNIQUE,
-        checksum_sha256 TEXT,
-        item_count INTEGER NOT NULL DEFAULT 0 CHECK (item_count >= 0),
-        status TEXT NOT NULL DEFAULT 'pending'
-          CHECK (status IN ('pending', 'ready', 'failed', 'stale')),
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      )
-    ''');
 
     await db.execute(
       'CREATE INDEX idx_fingerprints_media '
@@ -388,10 +373,7 @@ class DatabaseSchema {
       'CREATE INDEX idx_fingerprint_segments_time '
       'ON fingerprint_segments(fingerprint_id, start_ms, end_ms)',
     );
-    await db.execute(
-      'CREATE INDEX idx_fingerprint_indexes_status '
-      'ON fingerprint_indexes(status, algorithm_key)',
-    );
+
 
     await db.execute('''
       CREATE TABLE rights_holders (

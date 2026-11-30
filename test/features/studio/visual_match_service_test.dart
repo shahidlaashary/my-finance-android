@@ -105,6 +105,31 @@ void main() {
     expect(videos.map((item) => item.id).toSet(), hasLength(501));
   });
 
+  test('excludes failed videos from Visual Match choices', () async {
+    final now = DateTime.utc(2026, 11, 28);
+    await service.mediaLibrary.register(media(
+      id: 'video-ready',
+      name: 'ready.mp4',
+      type: MediaType.video,
+    ));
+    await service.mediaLibrary.register(MediaFile(
+      id: 'video-failed',
+      mediaType: MediaType.video,
+      originalName: 'failed.mp4',
+      storagePath: '/studio/media/video-failed',
+      mimeType: 'video/mp4',
+      fileExtension: 'mp4',
+      fileSizeBytes: 100,
+      importStatus: MediaImportStatus.failed,
+      createdAt: now,
+      updatedAt: now,
+    ));
+
+    final videos = await service.videos();
+
+    expect(videos.map((item) => item.id), ['video-ready']);
+  });
+
   test('rejects scan IDs not present in the library', () async {
     expect(service.scanMatches('missing-video'), throwsArgumentError);
   });

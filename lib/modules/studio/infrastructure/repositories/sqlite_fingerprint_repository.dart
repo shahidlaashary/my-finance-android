@@ -114,7 +114,7 @@ class SqliteFingerprintRepository
   @override
   Future<bool> hasLandmarkIndex(String fingerprintId) async {
     final rows = await _database.query(
-      'fingerprint_landmark_bins',
+      'fingerprint_indexes',
       columns: ['frequency_bin'],
       where: 'fingerprint_id = ?',
       whereArgs: [fingerprintId],
@@ -142,7 +142,7 @@ class SqliteFingerprintRepository
         throw StateError('Fingerprint does not match the requested index algorithm.');
       }
       await txn.delete(
-        'fingerprint_landmark_bins',
+        'fingerprint_indexes',
         where: 'fingerprint_id = ?',
         whereArgs: [fingerprintId],
       );
@@ -150,7 +150,7 @@ class SqliteFingerprintRepository
         if (bin < 0 || bin > 0xffff) {
           throw ArgumentError.value(bin, 'bins', 'Frequency bins must be unsigned 16-bit values.');
         }
-        await txn.insert('fingerprint_landmark_bins', {
+        await txn.insert('fingerprint_indexes', {
           'fingerprint_id': fingerprintId,
           'algorithm_key': algorithmKey,
           'algorithm_version': algorithmVersion,

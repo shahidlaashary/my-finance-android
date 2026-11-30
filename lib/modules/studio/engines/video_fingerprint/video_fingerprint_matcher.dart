@@ -181,7 +181,7 @@ class VideoFingerprintMatcher {
 
   List<_FramePair> _longestOrderedSequence(List<_FramePair> pairs) {
     if (pairs.isEmpty) return const [];
-    pairs.sort((a, b) => a.queryIndex.compareTo(b.queryIndex));
+    pairs.sort((a, b) {\n      final queryOrder = a.queryIndex.compareTo(b.queryIndex);\n      return queryOrder != 0\n          ? queryOrder\n          : a.referenceIndex.compareTo(b.referenceIndex);\n    });
 
     // Fenwick tree stores the best predecessor ending before each reference
     // index. Ties deliberately keep the earliest pair index, matching the

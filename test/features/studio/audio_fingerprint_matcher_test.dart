@@ -160,11 +160,18 @@ void main() {
   });
 
   test('cancellable isolate matcher stops when cancellation is requested', () async {
+    final heavyArtifact = Uint8List(800000);
+    final data = ByteData.sublistView(heavyArtifact);
+    for (var index = 0; index < heavyArtifact.length ~/ 8; index++) {
+      data.setUint32(index * 8, index, Endian.little);
+      data.setUint16(index * 8 + 4, index % 100, Endian.little);
+      data.setUint16(index * 8 + 6, 1000, Endian.little);
+    }
     var checks = 0;
     await expectLater(
       matcher.compareCancellable(
-        query: Uint8List(800000),
-        reference: Uint8List(800000),
+        query: heavyArtifact,
+        reference: heavyArtifact,
         shouldCancel: () async {
           checks++;
           return checks >= 2;

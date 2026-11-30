@@ -31,6 +31,7 @@ class Fingerprint {
     required this.createdAt,
     required this.updatedAt,
     this.checksumSha256,
+    this.sourceChecksumSha256,
     this.sampleRate,
     this.channels,
     this.durationMs,
@@ -44,6 +45,7 @@ class Fingerprint {
   final String fingerprintFormat;
   final String dataFilePath;
   final String? checksumSha256;
+  final String? sourceChecksumSha256;
   final int? sampleRate;
   final int? channels;
   final int? durationMs;
@@ -62,6 +64,7 @@ class Fingerprint {
       fingerprintFormat: map['fingerprint_format'] as String,
       dataFilePath: map['data_file_path'] as String,
       checksumSha256: map['checksum_sha256'] as String?,
+      sourceChecksumSha256: map['source_checksum_sha256'] as String?,
       sampleRate: map['sample_rate'] as int?,
       channels: map['channels'] as int?,
       durationMs: map['duration_ms'] as int?,
@@ -81,6 +84,7 @@ class Fingerprint {
         'fingerprint_format': fingerprintFormat,
         'data_file_path': dataFilePath,
         'checksum_sha256': checksumSha256,
+        'source_checksum_sha256': sourceChecksumSha256,
         'sample_rate': sampleRate,
         'channels': channels,
         'duration_ms': durationMs,

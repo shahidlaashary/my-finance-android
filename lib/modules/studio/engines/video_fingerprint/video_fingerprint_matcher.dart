@@ -43,7 +43,7 @@ class VideoFingerprintMatcher {
     for (var qi = 0; qi < query.length; qi++) {
       final q = query[qi];
       if ((queryFrequency[q.hash] ?? 0) > queryCommonLimit) continue;
-      final candidateIndices = _candidateReferenceIndices(q.hash, candidateIndex);
+      final candidateIndices = _candidateReferenceIndices(q.hash, candidateIndex, reference.length);
       for (final ri in candidateIndices) {
         final r = reference[ri];
         final distance = _distance(q.hash, r.hash);
@@ -142,11 +142,12 @@ class VideoFingerprintMatcher {
   List<int> _candidateReferenceIndices(
     int hash,
     List<Map<int, List<int>>> indexes,
+    int referenceLength,
   ) {
     // A threshold of 64 accepts every possible 64-bit hash pair.
     if (indexes.isEmpty) {
       return List<int>.generate(
-        indexes.length == 0 ? 0 : 0,
+        referenceLength,
         (index) => index,
         growable: false,
       );

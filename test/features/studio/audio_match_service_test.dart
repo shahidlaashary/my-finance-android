@@ -110,7 +110,7 @@ void main() {
       await repository.findMediaIdsMissingLandmarkIndex(
         algorithmKey: AudioMatchService.algorithmKey,
         algorithmVersion: AudioMatchService.algorithmVersion,
-        excludedMediaId: 'some-other-query',
+        excludedMediaId: 'audio-without-index',
       ),
       isEmpty,
     );

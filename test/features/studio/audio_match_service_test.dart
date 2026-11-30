@@ -1,29 +1,93 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/audio_match_service.dart';
+import 'package:my_finance/modules/studio/application/services/fingerprint_catalogue_service.dart';
 import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
 import 'package:my_finance/modules/studio/application/services/processing_cancelled_exception.dart';
+import 'package:my_finance/modules/studio/domain/entities/fingerprint.dart';
 import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
 import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_media_repository.dart';
+import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_fingerprint_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   late Database database;
   late AudioMatchService service;
+  late MediaLibraryService mediaLibrary;
+  late FingerprintCatalogueService catalogue;
 
   setUpAll(sqfliteFfiInit);
 
   setUp(() async {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await DatabaseSchema.create(database, DatabaseSchema.version);
+    mediaLibrary = MediaLibraryService(
+      repository: SqliteMediaRepository(database),
+    );
+    catalogue = FingerprintCatalogueService(
+      repository: SqliteFingerprintRepository(database),
+      mediaLibrary: mediaLibrary,
+    );
     service = AudioMatchService(
-      mediaLibrary: MediaLibraryService(
-        repository: SqliteMediaRepository(database),
-      ),
+      mediaLibrary: mediaLibrary,
+      fingerprints: catalogue,
     );
   });
 
   tearDown(() async => database.close());
+
+  test('persists and queries audio fingerprint landmark-bin postings', () async {
+    final now = DateTime.utc(2026, 11, 30);
+    await mediaLibrary.register(MediaFile(
+      id: 'indexed-audio',
+      mediaType: MediaType.audio,
+      originalName: 'indexed.mp3',
+      storagePath: '/studio/audio/indexed.mp3',
+      mimeType: 'audio/mpeg',
+      fileExtension: 'mp3',
+      fileSizeBytes: 100,
+      importStatus: MediaImportStatus.imported,
+      createdAt: now,
+      updatedAt: now,
+    ));
+    final fingerprint = Fingerprint(
+      id: 'fingerprint-indexed-audio',
+      mediaFileId: 'indexed-audio',
+      mediaType: MediaType.audio,
+      algorithmKey: AudioMatchService.algorithmKey,
+      algorithmVersion: AudioMatchService.algorithmVersion,
+      fingerprintFormat: 'spectral-landmark-v1',
+      dataFilePath: '/studio/fingerprints/indexed.bin',
+      checksumSha256: 'unused-in-repository-unit-test',
+      frameCount: 20,
+      status: FingerprintStatus.generated,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await catalogue.register(fingerprint);
+    await catalogue.ensureLandmarkIndexFromBinsForTesting(
+      fingerprint,
+      {12, 24, 48},
+    );
+
+    expect(await catalogue.hasLandmarkIndex(fingerprint.id), isTrue);
+    expect(
+      await catalogue.findAudioCandidatesByBins(
+        algorithmKey: AudioMatchService.algorithmKey,
+        algorithmVersion: AudioMatchService.algorithmVersion,
+        bins: {24, 100},
+      ),
+      contains(fingerprint.id),
+    );
+    expect(
+      await catalogue.findAudioCandidatesByBins(
+        algorithmKey: AudioMatchService.algorithmKey,
+        algorithmVersion: AudioMatchService.algorithmVersion,
+        bins: {100, 101},
+      ),
+      isEmpty,
+    );
+  });
 
   test('honors cancellation before starting an audio library scan', () async {
     final now = DateTime.utc(2026, 11, 28);

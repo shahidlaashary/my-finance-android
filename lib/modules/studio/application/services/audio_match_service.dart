@@ -304,10 +304,16 @@ class AudioMatchService {
     if (shouldCancel != null && await shouldCancel()) {
       throw const ProcessingCancelledException();
     }
-    final result = AudioFingerprintMatcher(
-      sampleRate: AutoAudioDecoder.fingerprintSampleRate,
-    ).compare(query: bytesA, reference: bytesB);
-    if (shouldCancel != null && await shouldCancel()) {
+    late final AudioFingerprintMatch result;
+    try {
+      result = await AudioFingerprintMatcher(
+        sampleRate: AutoAudioDecoder.fingerprintSampleRate,
+      ).compareCancellable(
+        query: bytesA,
+        reference: bytesB,
+        shouldCancel: shouldCancel,
+      );
+    } on AudioFingerprintMatchCancelled {
       throw const ProcessingCancelledException();
     }
     await _comparisonHistory.saveComparison(

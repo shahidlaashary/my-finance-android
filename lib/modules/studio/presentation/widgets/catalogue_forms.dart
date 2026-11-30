@@ -155,23 +155,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _releaseTrackCredits.add(_parseTrackCredits(item['credits']));
         }
       }
-    } else {
-      final titles = v['trackTitles'];
-      if (titles is Iterable) for (final title in titles) {
-        if (_releaseTrackTitles.length == 1 && _releaseTrackTitles.first.text.isEmpty) {
-          _releaseTrackTitles.first.text = title.toString();
-        } else {
-          _releaseTrackTitles.add(TextEditingController(text: title.toString()));
-          _releaseTrackIsrcs.add(TextEditingController());
-          _releaseTrackNumbers.add(TextEditingController(text: '${_releaseTrackNumbers.length + 1}'));
-          _releaseTrackDiscNumbers.add(TextEditingController(text: '1'));
-          _releaseTrackDurations.add(TextEditingController());
-          _releaseTrackMediaIds.add(null);
-          _releaseTrackIds.add(null);
-          _releaseTrackArtworkPaths.add(null);
-          _releaseTrackCredits.add(_emptyTrackCredits());
-        }
-      }
     }
     _partnerType = v['partnerType']?.toString() ?? 'company';
     _status = v['status']?.toString() ?? 'pending';

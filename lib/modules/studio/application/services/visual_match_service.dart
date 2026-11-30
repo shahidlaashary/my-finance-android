@@ -59,6 +59,7 @@ class VisualMatchService {
     while (true) {
       final page = await mediaLibrary.browse(
         mediaType: MediaType.video,
+        importStatus: MediaImportStatus.imported,
         limit: scanPageSize,
         offset: offset,
       );
@@ -77,10 +78,15 @@ class VisualMatchService {
   Future<VisualMatchScanResult> scanMatches(String queryId, {void Function(int completed, int total)? onProgress, Future<bool> Function()? shouldCancel}) async {
     if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
     final query = await mediaLibrary.getById(queryId);
-    if (query == null || query.mediaType != MediaType.video) {
+    if (query == null ||
+        query.mediaType != MediaType.video ||
+        query.importStatus != MediaImportStatus.imported) {
       throw ArgumentError('Selected video is not in the Studio library.');
     }
-    final total = ((await mediaLibrary.count(mediaType: MediaType.video)) - 1)
+    final total = ((await mediaLibrary.count(
+      mediaType: MediaType.video,
+      importStatus: MediaImportStatus.imported,
+    )) - 1)
         .clamp(0, 0x7fffffff)
         .toInt();
     final matches = <VisualMatchCandidate>[];
@@ -95,6 +101,7 @@ class VisualMatchService {
       }
       final page = await mediaLibrary.browse(
         mediaType: MediaType.video,
+        importStatus: MediaImportStatus.imported,
         limit: scanPageSize,
         offset: offset,
       );

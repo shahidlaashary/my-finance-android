@@ -80,7 +80,7 @@ void main() {
         algorithmVersion: AudioMatchService.algorithmVersion,
         bins: {12, 24, 48, 100},
       ),
-      contains(fingerprint.id),
+      contains('indexed-audio'),
     );
     expect(
       await repository.findMediaIdsByLandmarkBins(

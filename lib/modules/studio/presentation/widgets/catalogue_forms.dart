@@ -338,19 +338,65 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   );
 
   void _toggleCreditPicker(String role) {
-    setState(() {
-      if (_activePickerRole == role) {
+    if (_activePickerRole == role) {
+      _closeCreditPicker();
+      setState(() {
         _activePickerRole = null;
         _activeCreateArtistRole = null;
         _creditSearchController.clear();
         _createArtistController.clear();
-      } else {
-        _activePickerRole = role;
-        _activeCreateArtistRole = null;
-        _creditSearchController.clear();
-        _createArtistController.clear();
-      }
+      });
+      return;
+    }
+    _closeCreditPicker();
+    setState(() {
+      _activePickerRole = role;
+      _activeCreateArtistRole = null;
+      _creditSearchController.clear();
+      _createArtistController.clear();
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showCreditPicker(role));
+  }
+
+  void _closeCreditPicker() {
+    _creditPickerEntry?.remove();
+    _creditPickerEntry?.dispose();
+    _creditPickerEntry = null;
+  }
+
+  void _showCreditPicker(String role) {
+    if (!mounted || _activePickerRole != role) return;
+    final box = _creditFieldKeys[role]?.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final position = box.localToGlobal(Offset.zero);
+    final fieldSize = box.size;
+    final media = MediaQuery.of(context);
+    final bottomLimit = media.size.height - media.viewInsets.bottom - 8;
+    const maxPopupHeight = 330.0;
+    final spaceBelow = bottomLimit - (position.dy + fieldSize.height) - 6;
+    final spaceAbove = position.dy - media.padding.top - 8;
+    final openAbove = spaceBelow < maxPopupHeight && spaceAbove > spaceBelow;
+    final availableSpace = openAbove ? spaceAbove : spaceBelow;
+    final popupHeight = availableSpace.clamp(160.0, maxPopupHeight).toDouble();
+    _creditPickerEntry = OverlayEntry(builder: (_) {
+      return CompositedTransformFollower(
+        link: _creditFieldLinks[role]!,
+        showWhenUnlinked: false,
+        targetAnchor: Alignment.topLeft,
+        followerAnchor: openAbove ? Alignment.bottomLeft : Alignment.topLeft,
+        offset: Offset(0, openAbove ? -6 : fieldSize.height + 6),
+        child: Material(
+          elevation: 8,
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            width: fieldSize.width,
+            height: popupHeight,
+            child: _inlineCreditPicker(role),
+          ),
+        ),
+      );
+    });
+    Overlay.of(context, rootOverlay: true).insert(_creditPickerEntry!);
   }
 
   Widget _inlineCreditPicker(String role) {

@@ -94,6 +94,11 @@ class _ReferenceLibraryScreenState
         _loading = false;
         _loadingMore = false;
       });
+      // Search and duplicate detection must inspect the complete catalogue,
+      // not silently report results from only the currently loaded page.
+      if (_hasMore && (_search.isNotEmpty || _filter == 'Duplicates')) {
+        await _loadNextPage();
+      }
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -327,6 +332,7 @@ class _ReferenceLibraryScreenState
                       ),
                 border: const OutlineInputBorder(),
               ),
+              onSubmitted: (_) => _load(),
             ),
             const SizedBox(height: 10),
             Wrap(

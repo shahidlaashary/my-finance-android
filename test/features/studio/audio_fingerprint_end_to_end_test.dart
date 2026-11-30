@@ -14,8 +14,8 @@ void main() {
     const querySamples = 20 * blockSamples;
     const suffixSamples = 20 * 1024;
     const frequencyBins = [
-      30, 50, 70, 90, 110, 130, 150, 170, 190, 210,
-      230, 250, 270, 290, 310, 330, 350, 370, 390, 410,
+      40, 55, 47, 62, 35, 70, 50, 65, 43, 58,
+      32, 67, 38, 60, 45, 72, 52, 63, 34, 57,
     ];
 
     Float32List tone(int count, int bin) {
@@ -100,8 +100,9 @@ void main() {
     expect(result.offsetFrames, prefixSamples ~/ 1024);
     expect(result.queryCoverage, greaterThan(0.9));
     expect(result.matchedFrequencyBins, greaterThanOrEqualTo(3));
+    expect(result.independentFrequencyBins, greaterThanOrEqualTo(3));
     expect(result.matchedFrames, greaterThanOrEqualTo(3));
-    print('REORDERED: matches=${reorderedResult.matchedLandmarks}, frames=${reorderedResult.matchedFrames}, bins=${reorderedResult.matchedFrequencyBins}, coverage=${reorderedResult.queryCoverage}, offset=${reorderedResult.offsetFrames}');
     expect(reorderedResult.isMatch, isFalse);
+    expect(reorderedResult.independentFrequencyBins, lessThan(3));
   });
 }

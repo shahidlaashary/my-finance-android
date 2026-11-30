@@ -42,7 +42,7 @@ class AudioMatchService {
   final StorageManager storage;
   final ComparisonHistoryService _comparisonHistory;
   static const algorithmKey='studio.audio.spectral-landmark';
-  static const algorithmVersion='1.1.0';
+  static const algorithmVersion='1.2.0';
   AudioFingerprintEngine get _engine=>AudioFingerprintEngine(
     decoder:const AutoAudioDecoder(),
     algorithm:const SpectralLandmarkFingerprint(),

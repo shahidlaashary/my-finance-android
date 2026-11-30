@@ -143,6 +143,7 @@ void main() {
     ));
     final decoded = await decoder.decode(file.path);
     const algorithm = SpectralLandmarkFingerprint(segmentDurationMs: 1000);
+    expect(algorithm.algorithmVersion, '1.2.0');
 
     final first = await algorithm.generate(decoded);
     final second = await algorithm.generate(decoded);

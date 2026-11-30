@@ -54,6 +54,9 @@ class VideoFingerprintEngine {
     if(!await File(source.storagePath).exists())throw FileSystemException('Managed video is missing.',source.storagePath);
     final prior=await _catalogue.getForMedia(mediaFileId:source.id,algorithmKey:key,algorithmVersion:version);
     if (prior != null) {
+      if (prior.sourceChecksumSha256 != source.checksumSha256) {
+        await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
+      } else {
       try {
         await _catalogue.readVerifiedArtifact(prior, storageManager: _storage);
         await _throwIfCancelled(shouldCancel);
@@ -64,6 +67,7 @@ class VideoFingerprintEngine {
         await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
       } on ArgumentError {
         await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
+      }
       }
     }
     var duration=source.durationMs??0;
@@ -100,7 +104,7 @@ class VideoFingerprintEngine {
       await _throwIfCancelled(shouldCancel);
       await file.writeAsBytes(bytes,flush:true);
       final now=DateTime.now().toUtc();
-      final fingerprint=Fingerprint(id:id,mediaFileId:source.id,mediaType:MediaType.video,algorithmKey:key,algorithmVersion:version,fingerprintFormat:'studio-video-frame-dhash-v1',dataFilePath:file.path,checksumSha256:sha256.convert(bytes).toString(),durationMs:duration>0?duration:null,frameCount:segments.length,status:FingerprintStatus.generated,createdAt:now,updatedAt:now);
+      final fingerprint=Fingerprint(id:id,mediaFileId:source.id,mediaType:MediaType.video,algorithmKey:key,algorithmVersion:version,fingerprintFormat:'studio-video-frame-dhash-v1',dataFilePath:file.path,checksumSha256:sha256.convert(bytes).toString(),sourceChecksumSha256:source.checksumSha256,durationMs:duration>0?duration:null,frameCount:segments.length,status:FingerprintStatus.generated,createdAt:now,updatedAt:now);
       await _throwIfCancelled(shouldCancel);
       await _catalogue.register(fingerprint);
       registered = true;

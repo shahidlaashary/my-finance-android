@@ -181,14 +181,69 @@ class AudioMatchService {
             media.importStatus != MediaImportStatus.imported) {
           continue;
         }
-        final fingerprint = await fingerprintFor(candidateId);
+        var fingerprint = await fingerprintFor(candidateId);
         if (fingerprint == null) continue;
+        if (fingerprint.sourceChecksumSha256 != media.checksumSha256 ||
+            (fingerprint.status != FingerprintStatus.generated &&
+                fingerprint.status != FingerprintStatus.indexed)) {
+          fingerprint = await identify(
+            candidateId,
+            shouldCancel: shouldCancel,
+          );
+        }
+        late final Uint8List candidateArtifact;
+        try {
+          candidateArtifact = await fingerprints.readVerifiedArtifact(
+            fingerprint,
+            storageManager: storage,
+          );
+        } on FileSystemException {
+          fingerprint = await identify(
+            candidateId,
+            shouldCancel: shouldCancel,
+          );
+          await fingerprints.ensureLandmarkIndex(
+            fingerprint,
+            storageManager: storage,
+          );
+          candidateArtifact = await fingerprints.readVerifiedArtifact(
+            fingerprint,
+            storageManager: storage,
+          );
+        } on StateError {
+          fingerprint = await identify(
+            candidateId,
+            shouldCancel: shouldCancel,
+          );
+          await fingerprints.ensureLandmarkIndex(
+            fingerprint,
+            storageManager: storage,
+          );
+          candidateArtifact = await fingerprints.readVerifiedArtifact(
+            fingerprint,
+            storageManager: storage,
+          );
+        } on ArgumentError {
+          fingerprint = await identify(
+            candidateId,
+            shouldCancel: shouldCancel,
+          );
+          await fingerprints.ensureLandmarkIndex(
+            fingerprint,
+            storageManager: storage,
+          );
+          candidateArtifact = await fingerprints.readVerifiedArtifact(
+            fingerprint,
+            storageManager: storage,
+          );
+        }
         final result = await _comparePreparedFingerprints(
           mediaId,
           candidateId,
           queryFingerprint,
           fingerprint,
           queryArtifact: queryArtifact,
+          referenceArtifact: candidateArtifact,
           shouldCancel: shouldCancel,
         );
         compared++;
@@ -266,6 +321,7 @@ class AudioMatchService {
     Fingerprint a,
     Fingerprint b, {
     Uint8List? queryArtifact,
+    Uint8List? referenceArtifact,
     Future<bool> Function()? shouldCancel,
   }) async {
     if (a.algorithmKey != b.algorithmKey ||
@@ -280,10 +336,11 @@ class AudioMatchService {
     }
     final bytesA = queryArtifact ??
         await fingerprints.readVerifiedArtifact(a, storageManager: storage);
-    final bytesB = await fingerprints.readVerifiedArtifact(
-      b,
-      storageManager: storage,
-    );
+    final bytesB = referenceArtifact ??
+        await fingerprints.readVerifiedArtifact(
+          b,
+          storageManager: storage,
+        );
     if (shouldCancel != null && await shouldCancel()) {
       throw const ProcessingCancelledException();
     }

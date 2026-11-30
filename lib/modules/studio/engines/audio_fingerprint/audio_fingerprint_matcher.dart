@@ -50,8 +50,12 @@ void _audioFingerprintMatchWorker(List<Object?> arguments) {
   final sendPort = arguments[0] as SendPort;
   try {
     final result = const AudioFingerprintMatcher().compare(
-      query: arguments[1] as Uint8List,
-      reference: arguments[2] as Uint8List,
+      query: (arguments[1] as TransferableTypedData)
+          .materialize()
+          .asUint8List(),
+      reference: (arguments[2] as TransferableTypedData)
+          .materialize()
+          .asUint8List(),
     );
     sendPort.send(result);
   } catch (error) {
@@ -114,7 +118,11 @@ class AudioFingerprintMatcher {
     try {
       worker = await Isolate.spawn<List<Object?>>(
         _audioFingerprintMatchWorker,
-        <Object?>[resultPort.sendPort, query, reference],
+        <Object?>[
+          resultPort.sendPort,
+          TransferableTypedData.fromList([query]),
+          TransferableTypedData.fromList([reference]),
+        ],
         onExit: resultPort.sendPort,
       );
       if (shouldCancel == null) return await completer.future;

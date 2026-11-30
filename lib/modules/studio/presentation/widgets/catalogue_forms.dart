@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-typedef CatalogueFormSave = Future<void> Function(Map<String, Object?> values);
+typedef CatalogueFormSave = Future<void> Function(Map<String, Object?> values);\ntypedef CatalogueArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
 
 class CatalogueForms extends StatefulWidget {
   const CatalogueForms({
@@ -69,12 +69,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final Map<String, Set<String>> _credits = {
     'primary': {}, 'featured': {}, 'lyricist': {}, 'composer': {},
   };
-  bool _saving = false;
+  bool _saving = false;\n  late List<Map<String, Object?>> _availableArtists;
 
   @override
   void initState() {
     super.initState();
-    final v = widget.initialValues;
+    _availableArtists = List<Map<String, Object?>>.of(widget.artists);\n    final v = widget.initialValues;
     _name.text = v['name']?.toString() ?? '';
     _legal.text = v['legal']?.toString() ?? '';
     _notes.text = v['notes']?.toString() ?? '';
@@ -220,7 +220,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Widget _creditField(String role) {
     final selectedIds = _credits[role]!;
-    final selectedNames = widget.artists
+    final selectedNames = _availableArtists
         .where((artist) => selectedIds.contains(artist['id']?.toString()))
         .map((artist) => artist['display_name']?.toString() ?? '')
         .where((name) => name.isNotEmpty)
@@ -234,12 +234,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         child: InkWell(
           borderRadius: BorderRadius.circular(4),
           onTap: () {
-            if (widget.artists.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Add an artist before assigning credits.')),
-              );
-              return;
-            }
             _showCreditPicker(role);
           },
           child: InputDecorator(
@@ -279,7 +273,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
           final query = searchController.text.trim().toLowerCase();
-          final filteredArtists = widget.artists.where((artist) {
+          final filteredArtists = _availableArtists.where((artist) {
             final name = artist['display_name']?.toString() ?? '';
             return name.toLowerCase().contains(query);
           }).toList(growable: false);
@@ -297,9 +291,67 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Select $role artists',
-                      style: Theme.of(context).textTheme.titleMedium,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Select $role artists',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: widget.onCreateArtist == null ? null : () async {
+                            final controller = TextEditingController();
+                            final name = await showDialog<String>(
+                              context: context,
+                              builder: (dialogContext) => AlertDialog(
+                                title: const Text('Create artist'),
+                                content: TextField(
+                                  controller: controller,
+                                  autofocus: true,
+                                  textCapitalization: TextCapitalization.words,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Artist name',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(dialogContext),
+                                    child: const Text('Cancel'),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+                                    child: const Text('Create'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            controller.dispose();
+                            if (name == null || name.trim().isEmpty) return;
+                            try {
+                              final updated = await widget.onCreateArtist!(name.trim());
+                              if (!mounted) return;
+                              setState(() {
+                                _availableArtists = List<Map<String, Object?>>.of(updated);
+                                final created = _availableArtists.firstWhere(
+                                  (artist) => (artist['display_name']?.toString().toLowerCase() ?? '') == name.trim().toLowerCase(),
+                                );
+                                selectedIds.add(created['id'].toString());
+                              });
+                              setSheetState(() {});
+                            } catch (error) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Could not create artist: $error')),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.add, size: 18),
+                          label: const Text('Create artist'),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     TextField(

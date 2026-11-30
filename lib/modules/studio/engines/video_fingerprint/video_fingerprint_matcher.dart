@@ -185,7 +185,8 @@ class VideoFingerprintMatcher {
       final queryOrder = a.queryIndex.compareTo(b.queryIndex);
       return queryOrder != 0
           ? queryOrder
-          : a.referenceIndex.compareTo(b.referenceIndex);\n    });
+          : a.referenceIndex.compareTo(b.referenceIndex);
+    });
 
     // Fenwick tree stores the best predecessor ending before each reference
     // index. Ties deliberately keep the earliest pair index, matching the

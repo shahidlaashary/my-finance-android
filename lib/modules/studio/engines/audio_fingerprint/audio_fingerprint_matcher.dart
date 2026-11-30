@@ -234,7 +234,12 @@ class AudioFingerprintMatcher {
     }
 
     final matched = matchedQueryLandmarks.length;
-    final queryCoverage = queryLandmarkCount == 0 ? 0.0 : matched / queryLandmarkCount;
+    // Coverage is measured against the evenly sampled query records that
+    // were actually evaluated. Dividing by every original record would make
+    // long queries impossible to match once the 25k work cap is reached.
+    final queryCoverage = sampledQueryRecords.isEmpty
+        ? 0.0
+        : matched / sampledQueryRecords.length;
     final referenceCoverage = referenceLandmarkCount == 0 ? 0.0 : matchedReferenceLandmarks.length / referenceLandmarkCount;
     // Content ID is excerpt-oriented: the fraction of the query explained by
     // the reference is the useful confidence signal. Symmetric F1 penalizes

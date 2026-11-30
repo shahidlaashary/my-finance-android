@@ -128,6 +128,49 @@ void main() {
     );
   });
 
+  test('normalizes non-11025 WAVs to mono identically in full and streamed decode', () async {
+    const sourceRate = 8000;
+    const channels = 2;
+    final interleaved = <double>[];
+    for (var frame = 0; frame < sourceRate * 3; frame++) {
+      final t = frame / sourceRate;
+      final left = 0.65 * math.sin(2 * math.pi * 440 * t);
+      final right = 0.45 * math.sin(2 * math.pi * 660 * t);
+      interleaved..add(left)..add(right);
+    }
+    final file = File('${directory.path}/normalize-8k-stereo.wav');
+    await file.writeAsBytes(_wavPcm16(
+      sampleRate: sourceRate,
+      channels: channels,
+      samples: interleaved,
+    ));
+    final full = await const WavPcm16Decoder().decode(file.path);
+    final stream = await const WavPcm16StreamDecoder(chunkFrames: 1024).open(file.path);
+    final streamedSamples = <double>[];
+    await for (final chunk in stream.chunks) {
+      streamedSamples.addAll(chunk);
+    }
+    expect(full.sampleRate, 11025);
+    expect(full.channels, 1);
+    expect(stream.sampleRate, 11025);
+    expect(stream.channels, 1);
+    expect(full.frameCount, 33075);
+    expect(stream.frameCount, full.frameCount);
+    expect(streamedSamples, hasLength(full.samples.length));
+    for (var i = 0; i < full.samples.length; i++) {
+      expect(streamedSamples[i], closeTo(full.samples[i], 1e-6), reason: 'normalized sample $i');
+    }
+    const algorithm = SpectralLandmarkFingerprint(segmentDurationMs: 1000);
+    final expected = await algorithm.generate(full);
+    final actual = await algorithm.generateFromChunks(stream);
+    expect(actual.bytes, expected.bytes);
+    expect(actual.frameCount, expected.frameCount);
+    expect(
+      actual.segments.map((s) => [s.segmentIndex, s.startMs, s.endMs, s.dataOffsetBytes, s.dataLengthBytes, s.signatureHash]).toList(),
+      expected.segments.map((s) => [s.segmentIndex, s.startMs, s.endMs, s.dataOffsetBytes, s.dataLengthBytes, s.signatureHash]).toList(),
+    );
+  });
+
   test('different tones produce different fingerprint artifacts', () async {
     final algorithm = const SpectralLandmarkFingerprint();
     final a = DecodedAudio(

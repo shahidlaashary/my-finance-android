@@ -90,6 +90,17 @@ void main() {
       ),
       isEmpty,
     );
+    expect(
+      await repository.findFingerprintIdsByLandmarkBins(
+        algorithmKey: AudioMatchService.algorithmKey,
+        algorithmVersion: 'different-version',
+        bins: {12, 24, 48},
+      ),
+      isEmpty,
+    );
+
+    await repository.remove(fingerprint.id);
+    expect(await repository.hasLandmarkIndex(fingerprint.id), isFalse);
   });
 
   test('honors cancellation before starting an audio library scan', () async {

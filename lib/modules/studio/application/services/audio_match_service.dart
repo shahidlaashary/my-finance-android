@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../domain/entities/fingerprint.dart';
 import '../../domain/entities/media_file.dart';
 import '../../engines/audio_fingerprint/audio_fingerprint_engine.dart';
@@ -88,8 +90,14 @@ class AudioMatchService {
     // keeps import-triggered scans and later manual scans from decoding the
     // same source repeatedly; identify only when the current version is absent.
     if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
-    final existing = await fingerprintFor(mediaId);
-    if (existing == null) await identify(mediaId, shouldCancel: shouldCancel);
+    // Generate/verify the query fingerprint once for the entire scan. Calling
+    // compare() for every candidate used to re-open, re-hash and re-read this
+    // same artifact repeatedly.
+    final queryFingerprint = await identify(mediaId, shouldCancel: shouldCancel);
+    final queryArtifact = await fingerprints.readVerifiedArtifact(
+      queryFingerprint,
+      storageManager: storage,
+    );
     final candidates=<AudioCandidate>[];
     var skipped=0;
     var compared=0;
@@ -109,7 +117,18 @@ class AudioMatchService {
         if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
         if (file.id == mediaId) continue;
         try {
-          final result=await compare(mediaId,file.id, shouldCancel: shouldCancel);
+          final candidateFingerprint = await identify(
+            file.id,
+            shouldCancel: shouldCancel,
+          );
+          final result = await _comparePreparedFingerprints(
+            mediaId,
+            file.id,
+            queryFingerprint,
+            candidateFingerprint,
+            queryArtifact: queryArtifact,
+            shouldCancel: shouldCancel,
+          );
           compared++;
           if (result.isMatch) {
             candidates.add(AudioCandidate(media:file,match:result));
@@ -151,12 +170,68 @@ class AudioMatchService {
     if(a.sampleRate!=AutoAudioDecoder.fingerprintSampleRate||b.sampleRate!=AutoAudioDecoder.fingerprintSampleRate) {
       throw StateError('Fingerprint audio profile is not normalized. Regenerate it with the current algorithm.');
     }
-    final bytesA=await fingerprints.readVerifiedArtifact(a, storageManager: storage),bytesB=await fingerprints.readVerifiedArtifact(b, storageManager: storage);
-    final result=AudioFingerprintMatcher(sampleRate:AutoAudioDecoder.fingerprintSampleRate).compare(query:bytesA,reference:bytesB);
-    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
+    final result = await _comparePreparedFingerprints(
+      firstId,
+      secondId,
+      a,
+      b,
+      shouldCancel: shouldCancel,
+    );
     onProgress?.call(95, 'Saving comparison results…');
-    await _comparisonHistory.saveComparison(leftId:firstId,rightId:secondId,score:result.confidence,matches:result.matchedLandmarks,offsetMs:result.offsetMs,algorithm:a.algorithmKey,version:a.algorithmVersion,result:{'queryCoverage':result.queryCoverage,'referenceCoverage':result.referenceCoverage,'queryLandmarks':result.queryLandmarks,'referenceLandmarks':result.referenceLandmarks,'matchedQueryTimestampsMs':result.matchedQueryTimestampsMs,'matchedReferenceTimestampsMs':result.matchedReferenceTimestampsMs});
     onProgress?.call(100, 'Comparison complete');
+    return result;
+  }
+
+  Future<AudioFingerprintMatch> _comparePreparedFingerprints(
+    String firstId,
+    String secondId,
+    Fingerprint a,
+    Fingerprint b, {
+    Uint8List? queryArtifact,
+    Future<bool> Function()? shouldCancel,
+  }) async {
+    if (a.algorithmKey != b.algorithmKey ||
+        a.algorithmVersion != b.algorithmVersion) {
+      throw StateError('Fingerprints use incompatible algorithms.');
+    }
+    if (a.sampleRate != AutoAudioDecoder.fingerprintSampleRate ||
+        b.sampleRate != AutoAudioDecoder.fingerprintSampleRate) {
+      throw StateError(
+        'Fingerprint audio profile is not normalized. Regenerate it with the current algorithm.',
+      );
+    }
+    final bytesA = queryArtifact ??
+        await fingerprints.readVerifiedArtifact(a, storageManager: storage);
+    final bytesB = await fingerprints.readVerifiedArtifact(
+      b,
+      storageManager: storage,
+    );
+    if (shouldCancel != null && await shouldCancel()) {
+      throw const ProcessingCancelledException();
+    }
+    final result = AudioFingerprintMatcher(
+      sampleRate: AutoAudioDecoder.fingerprintSampleRate,
+    ).compare(query: bytesA, reference: bytesB);
+    if (shouldCancel != null && await shouldCancel()) {
+      throw const ProcessingCancelledException();
+    }
+    await _comparisonHistory.saveComparison(
+      leftId: firstId,
+      rightId: secondId,
+      score: result.confidence,
+      matches: result.matchedLandmarks,
+      offsetMs: result.offsetMs,
+      algorithm: a.algorithmKey,
+      version: a.algorithmVersion,
+      result: {
+        'queryCoverage': result.queryCoverage,
+        'referenceCoverage': result.referenceCoverage,
+        'queryLandmarks': result.queryLandmarks,
+        'referenceLandmarks': result.referenceLandmarks,
+        'matchedQueryTimestampsMs': result.matchedQueryTimestampsMs,
+        'matchedReferenceTimestampsMs': result.matchedReferenceTimestampsMs,
+      },
+    );
     return result;
   }
 }

@@ -152,6 +152,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
     }
     setState(() {
       _processing = true;
+      _cancelScan = false;
       _compareProgress = 0;
       _compareProgressLabel = 'Preparing comparison…';
       _error = null;
@@ -160,6 +161,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
       final result = await _service.compare(
         _first!,
         _second!,
+        shouldCancel: () async => _cancelScan,
         onProgress: (progress, label) {
           if (!mounted) return;
           setState(() {
@@ -175,7 +177,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
         _history = history;
       });
     } catch (error) {
-      _toast('Comparison failed: $error');
+      _toast(_cancelScan ? 'Audio comparison cancelled.' : 'Comparison failed: $error');
     } finally {
       if (mounted) setState(() => _processing = false);
     }
@@ -511,6 +513,15 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
                       LinearProgressIndicator(value: value),
                 ),
               ],
+            ),
+          ),
+        if (_processing)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: OutlinedButton.icon(
+              onPressed: () => setState(() => _cancelScan = true),
+              icon: const Icon(Icons.stop_circle_outlined),
+              label: const Text('Stop comparison'),
             ),
           ),
         if (_result != null) _audioComparisonResult(),

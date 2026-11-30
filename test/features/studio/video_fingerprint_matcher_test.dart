@@ -108,6 +108,62 @@ void main() {
     expect(staticResult.matches, 0);
   });
 
+  test('preserves the longest ordered match when a closer pair is out of order', () {
+    const orderedMatcher = VideoFingerprintMatcher(
+      maxHammingDistance: 8,
+      offsetToleranceMs: 1000,
+    );
+    const a = 0x123456789abcdef0;
+    const b = 0x23456789abcdef01;
+    const c = 0x3456789abcdef012;
+    final query = [
+      const VideoFrameSignature(timeMs: 0, hash: a),
+      const VideoFrameSignature(timeMs: 1000, hash: b),
+      const VideoFrameSignature(timeMs: 2000, hash: c),
+    ];
+    final reference = [
+      const VideoFrameSignature(timeMs: 0, hash: a ^ 1),
+      const VideoFrameSignature(timeMs: 900, hash: b),
+      const VideoFrameSignature(timeMs: 1000, hash: a),
+      const VideoFrameSignature(timeMs: 2000, hash: c),
+    ];
+
+    final result = orderedMatcher.compare(query: query, reference: reference);
+
+    expect(result.matches, 3);
+    expect(result.isMatch, isTrue);
+    expect(result.matchedReferenceTimestampsMs, [0, 900, 2000]);
+    expect(result.offsetMs, 0);
+  });
+
+  test('covers every configured Hamming radius from zero through 64 bits', () {
+    for (final radius in [0, 1, 8, 16, 32, 63, 64]) {
+      final mask = radius == 64 ? -1 : (1 << radius) - 1;
+      final radiusMatcher = VideoFingerprintMatcher(
+        maxHammingDistance: radius,
+      );
+      final query = [
+        for (var i = 0; i < _queryHashes.length; i++)
+          VideoFrameSignature(timeMs: i * 2000, hash: _queryHashes[i]),
+      ];
+      final reference = [
+        for (var i = 0; i < _queryHashes.length; i++)
+          VideoFrameSignature(
+            timeMs: 4000 + i * 2000,
+            hash: _queryHashes[i] ^ mask,
+          ),
+      ];
+
+      final result = radiusMatcher.compare(
+        query: query,
+        reference: reference,
+      );
+
+      expect(result.matches, _queryHashes.length, reason: 'radius=$radius');
+      expect(result.offsetMs, 4000, reason: 'radius=$radius');
+    }
+  });
+
   test('rejects unrelated frame signatures', () {
     final query = [
       for (var i = 0; i < _queryHashes.length; i++)

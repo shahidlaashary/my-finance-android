@@ -112,6 +112,88 @@ class SqliteFingerprintRepository
   }
 
   @override
+  Future<bool> hasLandmarkIndex(String fingerprintId) async {
+    final rows = await _database.query(
+      'fingerprint_landmark_bins',
+      columns: ['frequency_bin'],
+      where: 'fingerprint_id = ?',
+      whereArgs: [fingerprintId],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  @override
+  Future<void> replaceLandmarkBins(
+    String fingerprintId,
+    String algorithmKey,
+    String algorithmVersion,
+    Set<int> bins,
+  ) async {
+    await _database.transaction((txn) async {
+      final parent = await txn.query(
+        'fingerprints',
+        columns: ['id'],
+        where: 'id = ? AND algorithm_key = ? AND algorithm_version = ?',
+        whereArgs: [fingerprintId, algorithmKey, algorithmVersion],
+        limit: 1,
+      );
+      if (parent.isEmpty) {
+        throw StateError('Fingerprint does not match the requested index algorithm.');
+      }
+      await txn.delete(
+        'fingerprint_landmark_bins',
+        where: 'fingerprint_id = ?',
+        whereArgs: [fingerprintId],
+      );
+      for (final bin in bins) {
+        if (bin < 0 || bin > 0xffff) {
+          throw ArgumentError.value(bin, 'bins', 'Frequency bins must be unsigned 16-bit values.');
+        }
+        await txn.insert('fingerprint_landmark_bins', {
+          'fingerprint_id': fingerprintId,
+          'algorithm_key': algorithmKey,
+          'algorithm_version': algorithmVersion,
+          'frequency_bin': bin,
+        });
+      }
+    });
+  }
+
+  @override
+  Future<Set<String>> findFingerprintIdsByLandmarkBins({
+    required String algorithmKey,
+    required String algorithmVersion,
+    required Set<int> bins,
+  }) async {
+    if (bins.isEmpty) return <String>{};
+    final counts = <String, int>{};
+    final values = bins.toList(growable: false);
+    // Stay below SQLite's conservative bind-parameter limit.
+    for (var start = 0; start < values.length; start += 400) {
+      final chunk = values.skip(start).take(400).toList(growable: false);
+      final placeholders = List.filled(chunk.length, '?').join(',');
+      final rows = await _database.rawQuery(
+        'SELECT fingerprint_id, COUNT(*) AS overlap_count '
+        'FROM fingerprint_landmark_bins '
+        'WHERE algorithm_key = ? AND algorithm_version = ? '
+        'AND frequency_bin IN ($placeholders) '
+        'GROUP BY fingerprint_id',
+        [algorithmKey, algorithmVersion, ...chunk],
+      );
+      for (final row in rows) {
+        final id = row['fingerprint_id'] as String;
+        counts.update(
+          id,
+          (count) => count + (row['overlap_count'] as num).toInt(),
+          ifAbsent: () => (row['overlap_count'] as num).toInt(),
+        );
+      }
+    }
+    return counts.keys.toSet();
+  }
+
+  @override
   Future<List<FingerprintSegment>> getSegments(
     String fingerprintId,
   ) async {

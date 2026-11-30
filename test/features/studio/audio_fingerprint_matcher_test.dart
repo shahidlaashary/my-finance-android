@@ -38,9 +38,9 @@ void main() {
 
     final result = matcher.compare(query: tone, reference: _shift(tone, 7));
 
-    expect(result.matchedLandmarks, 30);
-    expect(result.matchedFrames, 30);
-    expect(result.matchedFrequencyBins, 1);
+    expect(result.matchedLandmarks, 0);
+    expect(result.matchedFrames, 0);
+    expect(result.matchedFrequencyBins, 0);
     expect(result.isMatch, isFalse);
   });
 

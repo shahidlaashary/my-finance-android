@@ -102,7 +102,6 @@ void main() {
     expect(result.matchedFrequencyBins, greaterThanOrEqualTo(3));
     expect(result.independentFrequencyBins, greaterThanOrEqualTo(3));
     expect(result.matchedFrames, greaterThanOrEqualTo(3));
-    print('REORDERED: matched=${reorderedResult.matchedLandmarks}, frames=${reorderedResult.matchedFrames}, bins=${reorderedResult.matchedFrequencyBins}, independent=${reorderedResult.independentFrequencyBins}, coverage=${reorderedResult.queryCoverage}, offset=${reorderedResult.offsetFrames}');
     expect(reorderedResult.isMatch, isFalse);
     expect(reorderedResult.independentFrequencyBins, lessThan(3));
   });

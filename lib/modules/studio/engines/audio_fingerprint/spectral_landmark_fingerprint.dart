@@ -162,6 +162,143 @@ class SpectralLandmarkFingerprint
     );
   }
 
+  /// Fingerprints a decoded PCM stream with a bounded rolling sample window.
+  /// The emitted v1 records are identical to [generateCancellable].
+  Future<AudioFingerprintOutput> generateFromChunks(
+    DecodedAudioChunks audio, {
+    Future<bool> Function()? shouldCancel,
+  }) async {
+    if (audio.frameCount < fftSize) {
+      throw ArgumentError('Audio is shorter than one fingerprint analysis frame.');
+    }
+    final outputBytes = BytesBuilder(copy: false);
+    final segments = <AudioFingerprintSegmentData>[];
+    final currentSegmentBytes = <int>[];
+    final real = List<double>.filled(fftSize, 0);
+    final imaginary = List<double>.filled(fftSize, 0);
+    final magnitudes = List<double>.filled(fftSize ~/ 2, 0);
+    final candidates = <int>[];
+    final window = List<double>.generate(
+      fftSize,
+      (i) => 0.5 - 0.5 * math.cos(2 * math.pi * i / (fftSize - 1)),
+      growable: false,
+    );
+    var pending = Float32List(0);
+    var pendingFrames = 0;
+    var nextStart = 0;
+    var frameIndex = 0;
+    var activeSegmentKey = -1;
+    var activeSegmentOffset = 0;
+    var activeSegmentLength = 0;
+
+    void finishSegment() {
+      if (activeSegmentLength == 0) return;
+      final segmentStartMs = activeSegmentKey * segmentDurationMs;
+      segments.add(AudioFingerprintSegmentData(
+        segmentIndex: segments.length,
+        startMs: segmentStartMs,
+        endMs: math.min(audio.durationMs, segmentStartMs + segmentDurationMs).toInt(),
+        dataOffsetBytes: activeSegmentOffset,
+        dataLengthBytes: activeSegmentLength,
+        signatureHash: sha256.convert(currentSegmentBytes).toString(),
+      ));
+      currentSegmentBytes.clear();
+      activeSegmentLength = 0;
+    }
+
+    void processFrame(int start) {
+      for (var i = 0; i < fftSize; i++) {
+        final offset = (start + i) * audio.channels;
+        var sample = pending[offset];
+        if (audio.channels > 1) {
+          var sum = 0.0;
+          for (var channel = 0; channel < audio.channels; channel++) {
+            sum += pending[offset + channel];
+          }
+          sample = sum / audio.channels;
+        }
+        real[i] = sample * window[i];
+        imaginary[i] = 0;
+      }
+      _fft(real, imaginary);
+      for (var bin = 0; bin < magnitudes.length; bin++) {
+        magnitudes[bin] = 0;
+      }
+      for (var bin = 1; bin < magnitudes.length; bin++) {
+        magnitudes[bin] = math.sqrt(real[bin] * real[bin] + imaginary[bin] * imaginary[bin]);
+      }
+      candidates.clear();
+      for (var bin = 4; bin < magnitudes.length - 1; bin++) {
+        if (magnitudes[bin] > magnitudes[bin - 1] &&
+            magnitudes[bin] >= magnitudes[bin + 1]) {
+          candidates.add(bin);
+        }
+      }
+      candidates.sort((a, b) => magnitudes[b].compareTo(magnitudes[a]));
+      final selected = candidates.take(peaksPerFrame);
+      final timeMs = ((frameIndex * hopSize + fftSize ~/ 2) * 1000 /
+              audio.sampleRate).round();
+      final segmentKey = timeMs ~/ segmentDurationMs;
+      if (selected.isNotEmpty) {
+        if (activeSegmentKey != segmentKey) {
+          finishSegment();
+          activeSegmentKey = segmentKey;
+          activeSegmentOffset = outputBytes.length;
+        }
+        for (final bin in selected) {
+          final strength = (math.log(1 + magnitudes[bin]) * 4096)
+              .round().clamp(0, 65535).toInt();
+          final record = Uint8List(8);
+          final view = ByteData.sublistView(record);
+          view.setUint32(0, frameIndex, Endian.little);
+          view.setUint16(4, bin, Endian.little);
+          view.setUint16(6, strength, Endian.little);
+          outputBytes.add(record);
+          currentSegmentBytes.addAll(record);
+          activeSegmentLength += record.length;
+        }
+      }
+      frameIndex++;
+    }
+
+    await for (final chunk in audio.chunks) {
+      if (shouldCancel != null && await shouldCancel()) {
+        throw const ProcessingCancelledException();
+      }
+      if (chunk.length % audio.channels != 0) {
+        throw const FormatException('PCM chunk ends inside a sample frame.');
+      }
+      final joined = Float32List(pending.length + chunk.length)
+        ..setRange(0, pending.length, pending)
+        ..setRange(pending.length, pending.length + chunk.length, chunk);
+      pending = joined;
+      pendingFrames = pending.length ~/ audio.channels;
+      while (nextStart + fftSize <= pendingFrames) {
+        if (shouldCancel != null && frameIndex % 32 == 0 && await shouldCancel()) {
+          throw const ProcessingCancelledException();
+        }
+        processFrame(nextStart);
+        nextStart += hopSize;
+      }
+      if (nextStart > 0) {
+        final dropFrames = math.min(nextStart, pendingFrames).toInt();
+        final dropSamples = dropFrames * audio.channels;
+        pending = Float32List.fromList(pending.sublist(dropSamples));
+        pendingFrames -= dropFrames;
+        nextStart -= dropFrames;
+      }
+    }
+    if (frameIndex != 1 + (audio.frameCount - fftSize) ~/ hopSize) {
+      throw const FormatException('PCM stream ended before the declared frame count.');
+    }
+    finishSegment();
+    return AudioFingerprintOutput(
+      bytes: outputBytes.takeBytes(),
+      frameCount: frameIndex,
+      segments: segments,
+    );
+  }
+
   void _fft(List<double> real, List<double> imaginary) {
     final n = real.length;
     var j = 0;

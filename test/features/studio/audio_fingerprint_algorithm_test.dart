@@ -7,6 +7,7 @@ import 'package:my_finance/modules/studio/engines/audio_fingerprint/audio_finger
 import 'package:my_finance/modules/studio/engines/audio_fingerprint/spectral_landmark_fingerprint.dart';
 import 'package:my_finance/modules/studio/engines/audio_fingerprint/wav_pcm16_decoder.dart';
 import 'package:my_finance/modules/studio/engines/audio_fingerprint/wav_pcm16_stream_decoder.dart';
+import 'package:my_finance/modules/studio/engines/audio_fingerprint/pcm_normalizer.dart';
 
 void main() {
   late Directory directory;
@@ -64,6 +65,49 @@ void main() {
     expect(chunkCount, greaterThan(1));
     expect(actual, hasLength(sourceSamples.length));
     expect(actual.first, closeTo(sourceSamples.first, 0.0001));
+  });
+
+  test('streams raw native PCM16 file and deletes it after normalized chunks finish', () async {
+    const sourceRate = 8000;
+    const channels = 2;
+    final samples = <double>[];
+    for (var frame = 0; frame < sourceRate; frame++) {
+      final t = frame / sourceRate;
+      samples
+        ..add(0.5 * math.sin(2 * math.pi * 440 * t))
+        ..add(0.25 * math.sin(2 * math.pi * 660 * t));
+    }
+    final wavBytes = _wavPcm16(sampleRate: sourceRate, channels: channels, samples: samples);
+    final rawFile = File('${directory.path}/native-pcm.raw');
+    await rawFile.writeAsBytes(wavBytes.sublist(44));
+    final rawBytes = ByteData.sublistView(wavBytes, 44);
+    final decodedSource = Float32List(samples.length);
+    for (var i = 0; i < samples.length; i++) {
+      decodedSource[i] = rawBytes.getInt16(i * 2, Endian.little) / 32768.0;
+    }
+    final expected = const PcmNormalizer().normalizeInterleaved(
+      decodedSource,
+      sourceSampleRate: sourceRate,
+      channels: channels,
+    );
+    final decoded = await const WavPcm16StreamDecoder(chunkFrames: 512).openRawPcmFile(
+      rawFile.path,
+      sampleRate: sourceRate,
+      channels: channels,
+      sourceFrameCount: sourceRate,
+    );
+    final actual = <double>[];
+    await for (final chunk in decoded.chunks) {
+      expect(chunk.length, lessThanOrEqualTo(512));
+      actual.addAll(chunk);
+    }
+    expect(decoded.sampleRate, 11025);
+    expect(decoded.channels, 1);
+    expect(actual, hasLength(expected.length));
+    for (var i = 0; i < expected.length; i++) {
+      expect(actual[i], closeTo(expected[i], 1e-6), reason: 'normalized sample $i');
+    }
+    expect(await rawFile.exists(), isFalse);
   });
 
   test('rejects unsupported non-WAV input', () async {

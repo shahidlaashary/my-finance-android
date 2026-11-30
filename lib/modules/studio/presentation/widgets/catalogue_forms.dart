@@ -245,9 +245,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             isEmpty: selectedNames.isEmpty,
             decoration: InputDecoration(
               labelText: title,
-              hintText: widget.artists.isEmpty
-                  ? 'No artists available — add an artist first'
-                  : 'Tap to select artists',
+              hintText: _availableArtists.isEmpty
+                  ? 'No artists yet — select to create one'
+                  : 'Select artists or create new',
               border: const OutlineInputBorder(),
               enabled: true,
               suffixIcon: const Icon(Icons.arrow_drop_down),
@@ -271,6 +271,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   Future<void> _showCreditPicker(String role) async {
     final searchController = TextEditingController();
     final selectedIds = _credits[role]!;
+    final createController = TextEditingController();
+    bool showCreateArtist = false;
+    bool creatingArtist = false;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -305,56 +308,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                           ),
                         ),
                         TextButton.icon(
-                          onPressed: widget.onCreateArtist == null ? null : () async {
-                            final controller = TextEditingController();
-                            final name = await showDialog<String>(
-                              context: context,
-                              builder: (dialogContext) => AlertDialog(
-                                title: const Text('Create artist'),
-                                content: TextField(
-                                  controller: controller,
-                                  autofocus: true,
-                                  textCapitalization: TextCapitalization.words,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Artist name',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(dialogContext),
-                                    child: const Text('Cancel'),
-                                  ),
-                                  FilledButton(
-                                    onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
-                                    child: const Text('Create'),
-                                  ),
-                                ],
-                              ),
-                            );
-                            controller.dispose();
-                            if (name == null || name.trim().isEmpty) return;
-                            try {
-                              final updated = await widget.onCreateArtist!(name.trim());
-                              if (!mounted) return;
-                              setState(() {
-                                _availableArtists = List<Map<String, Object?>>.of(updated);
-                                final created = _availableArtists.firstWhere(
-                                  (artist) => (artist['display_name']?.toString().toLowerCase() ?? '') == name.trim().toLowerCase(),
-                                );
-                                selectedIds.add(created['id'].toString());
-                              });
-                              setSheetState(() {});
-                            } catch (error) {
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Could not create artist: $error')),
-                                );
-                              }
-                            }
-                          },
-                          icon: const Icon(Icons.add, size: 18),
-                          label: const Text('Create artist'),
+                          onPressed: widget.onCreateArtist == null
+                              ? null
+                              : () => setSheetState(() => showCreateArtist = !showCreateArtist),
+                          icon: Icon(showCreateArtist ? Icons.close : Icons.add, size: 18),
+                          label: Text(showCreateArtist ? 'Cancel' : 'Create artist'),
                         ),
                       ],
                     ),
@@ -369,6 +327,61 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                         isDense: true,
                       ),
                     ),
+                    if (showCreateArtist) ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: createController,
+                              autofocus: true,
+                              textCapitalization: TextCapitalization.words,
+                              decoration: const InputDecoration(
+                                labelText: 'New artist name',
+                                border: OutlineInputBorder(),
+                                isDense: true,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton(
+                            onPressed: creatingArtist || widget.onCreateArtist == null
+                                ? null
+                                : () async {
+                                    final name = createController.text.trim();
+                                    if (name.isEmpty) return;
+                                    setSheetState(() => creatingArtist = true);
+                                    try {
+                                      final updated = await widget.onCreateArtist!(name);
+                                      if (!mounted) return;
+                                      final created = updated.firstWhere(
+                                        (artist) => (artist['display_name']?.toString().toLowerCase() ?? '') == name.toLowerCase(),
+                                      );
+                                      setState(() {
+                                        _availableArtists = List<Map<String, Object?>>.of(updated);
+                                        selectedIds.add(created['id'].toString());
+                                      });
+                                      createController.clear();
+                                      setSheetState(() {
+                                        creatingArtist = false;
+                                        showCreateArtist = false;
+                                      });
+                                    } catch (error) {
+                                      setSheetState(() => creatingArtist = false);
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text('Could not create artist: $error')),
+                                        );
+                                      }
+                                    }
+                                  },
+                            child: creatingArtist
+                                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                : const Text('Add'),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Expanded(
                       child: filteredArtists.isEmpty
@@ -378,8 +391,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                               itemBuilder: (context, index) {
                                 final artist = filteredArtists[index];
                                 final id = artist['id'].toString();
-                                final name =
-                                    artist['display_name']?.toString() ?? '';
+                                final name = artist['display_name']?.toString() ?? '';
                                 return CheckboxListTile(
                                   dense: true,
                                   contentPadding: EdgeInsets.zero,
@@ -418,6 +430,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       ),
     );
     searchController.dispose();
+    createController.dispose();
     if (mounted) setState(() {});
   }
 
@@ -535,7 +548,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               child: Text(r['name'].toString()))),
           ], (v) => setState(() => _distributorId = v)),
           _field(_notes, 'Notes', lines: 3),
-          if (!widget.isEditing) ..._creditFields(),
+          ..._creditFields(),
         ];
       case 'Track':
         return [
@@ -568,7 +581,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               value: r['id'].toString(), child: Text(r['title'].toString()))),
           ], (v) => setState(() => _releaseId = v)),
           _field(_isrc, 'ISRC (optional)'), _field(_notes, 'Notes', lines: 3),
-          if (!widget.isEditing) ..._creditFields(),
+          ..._creditFields(),
         ];
       case 'Royalty':
         return [

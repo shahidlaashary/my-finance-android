@@ -345,6 +345,23 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
+      CREATE TABLE fingerprint_landmark_bins (
+        fingerprint_id TEXT NOT NULL,
+        algorithm_key TEXT NOT NULL,
+        algorithm_version TEXT NOT NULL,
+        frequency_bin INTEGER NOT NULL CHECK (frequency_bin >= 0 AND frequency_bin <= 65535),
+        PRIMARY KEY (fingerprint_id, frequency_bin),
+        FOREIGN KEY (fingerprint_id) REFERENCES fingerprints(id)
+          ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute(
+      'CREATE INDEX idx_fingerprint_landmark_lookup '
+      'ON fingerprint_landmark_bins(algorithm_key, algorithm_version, frequency_bin, fingerprint_id)',
+    );
+
+    await db.execute('''
       CREATE TABLE fingerprint_indexes (
         id TEXT PRIMARY KEY,
         algorithm_key TEXT NOT NULL,

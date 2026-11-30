@@ -183,12 +183,12 @@ class FingerprintCatalogueService {
     );
   }
 
-  Future<Set<String>> findAudioCandidatesByBins({
+  Future<Set<String>> findAudioMediaIdsByBins({
     required String algorithmKey,
     required String algorithmVersion,
     required Set<int> bins,
   }) async =>
-      (await _readyRepository).findFingerprintIdsByLandmarkBins(
+      (await _readyRepository).findMediaIdsByLandmarkBins(
         algorithmKey: algorithmKey,
         algorithmVersion: algorithmVersion,
         bins: bins,

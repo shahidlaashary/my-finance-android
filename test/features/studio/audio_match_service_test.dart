@@ -75,7 +75,7 @@ void main() {
 
     expect(await repository.hasLandmarkIndex(fingerprint.id), isTrue);
     expect(
-      await repository.findFingerprintIdsByLandmarkBins(
+      await repository.findMediaIdsByLandmarkBins(
         algorithmKey: AudioMatchService.algorithmKey,
         algorithmVersion: AudioMatchService.algorithmVersion,
         bins: {12, 24, 48, 100},

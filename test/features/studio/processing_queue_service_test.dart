@@ -48,6 +48,24 @@ void main() {
     return rows.single;
   }
 
+  test('cancels fingerprint job when caller requests cancellation during decode', () async {
+    await expectLater(
+      queue.runFingerprintJob(
+        mediaId: 'missing-media',
+        mediaType: 'audio',
+        shouldCancel: () async => true,
+      ),
+      throwsA(isA<StateError>()),
+    );
+    final cancelled = await database.query(
+      'processing_jobs',
+      where: "target_id = ? AND status = 'cancelled'",
+      whereArgs: ['missing-media'],
+    );
+    expect(cancelled, hasLength(1));
+    expect(cancelled.single['error_message'], isNull);
+  });
+
   test('lists jobs by status and counts requested statuses', () async {
     await addJob('queued-1', 'queued');
     await addJob('failed-1', 'failed');

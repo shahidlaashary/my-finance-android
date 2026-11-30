@@ -24,7 +24,9 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 class MainActivity : FlutterFragmentActivity() {
-    private val decodeCancellation = ConcurrentHashMap<String, AtomicBoolean>()
+    companion object {
+        private val decodeCancellation = ConcurrentHashMap<String, AtomicBoolean>()
+    }
     private val channelName = "my_finance/sound"
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

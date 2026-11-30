@@ -110,6 +110,16 @@ void main() {
     final artists = await catalogue.artists();
     final artistId = artists.firstWhere((row) => row['display_name'] == 'Track Artist')['id']! as String;
     final featuredArtistId = artists.firstWhere((row) => row['display_name'] == 'Featured Artist')['id']! as String;
+    final now = DateTime.now().toUtc().toIso8601String();
+    await database.insert('media_files', {
+      'id': 'release_track_audio_1',
+      'media_type': 'audio',
+      'original_name': 'track-audio.wav',
+      'storage_path': '/tmp/track-audio.wav',
+      'file_size_bytes': 10,
+      'created_at': now,
+      'updated_at': now,
+    });
     await catalogue.createReleaseTrack(
       title: 'Track Old', releaseId: release['id']! as String,
       credits: {'primary': [artistId]},
@@ -120,6 +130,7 @@ void main() {
       {
         'id': track['id'], 'title': 'Track Updated', 'isrc': 'USABC1234567',
         'discNumber': 2, 'trackNumber': 4, 'durationMs': 180000,
+        'mediaFileId': 'release_track_audio_1', 'artworkPath': '/tmp/track-artwork.png',
         'credits': {'primary': [featuredArtistId], 'composer': [artistId]},
       },
     ]);
@@ -130,6 +141,8 @@ void main() {
     expect(updatedTrack['duration_ms'], 180000);
     expect(updatedTrack['disc_number'], 2);
     expect(updatedTrack['track_number'], 4);
+    expect(updatedTrack['media_file_id'], 'release_track_audio_1');
+    expect(updatedTrack['artwork_path'], '/tmp/track-artwork.png');
     final updatedCredits = await catalogue.creditsForReleaseTrack(track['id']! as String);
     expect(updatedCredits, hasLength(2));
     expect(updatedCredits.map((row) => row['artist_id']).toSet(), {artistId, featuredArtistId});

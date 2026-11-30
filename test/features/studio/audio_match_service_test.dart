@@ -78,7 +78,7 @@ void main() {
       await repository.findFingerprintIdsByLandmarkBins(
         algorithmKey: AudioMatchService.algorithmKey,
         algorithmVersion: AudioMatchService.algorithmVersion,
-        bins: {24, 100},
+        bins: {12, 24, 48, 100},
       ),
       contains(fingerprint.id),
     );
@@ -86,7 +86,7 @@ void main() {
       await repository.findFingerprintIdsByLandmarkBins(
         algorithmKey: AudioMatchService.algorithmKey,
         algorithmVersion: AudioMatchService.algorithmVersion,
-        bins: {100, 101},
+        bins: {24, 100},
       ),
       isEmpty,
     );

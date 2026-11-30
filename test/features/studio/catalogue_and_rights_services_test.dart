@@ -16,6 +16,7 @@ void main() {
 
   setUp(() async {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    await database.execute('PRAGMA foreign_keys = ON');
     await DatabaseSchema.create(database, DatabaseSchema.version);
     catalogue = CatalogueService(databaseProvider: () async => database);
     compositions = CompositionService(databaseProvider: () async => database);

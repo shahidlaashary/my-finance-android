@@ -99,6 +99,35 @@ void main() {
     expect(first.segments.every((segment) => segment.signatureHash != null), isTrue);
   });
 
+  test('PCM16 WAV streaming produces the same v1 fingerprint as full decode', () async {
+    const sampleRate = 11025;
+    const channels = 2;
+    final interleaved = <double>[];
+    for (var frame = 0; frame < sampleRate * 12; frame++) {
+      final t = frame / sampleRate;
+      final sample = 0.6 * math.sin(2 * math.pi * 330 * t) +
+          0.2 * math.sin(2 * math.pi * 990 * t);
+      interleaved..add(sample)..add(sample * 0.75);
+    }
+    final file = File('${directory.path}/stream-parity.wav');
+    await file.writeAsBytes(_wavPcm16(
+      sampleRate: sampleRate,
+      channels: channels,
+      samples: interleaved,
+    ));
+    const algorithm = SpectralLandmarkFingerprint(segmentDurationMs: 3000);
+    final fullAudio = await const WavPcm16Decoder().decode(file.path);
+    final chunkAudio = await const WavPcm16StreamDecoder(chunkFrames: 3072).open(file.path);
+    final expected = await algorithm.generate(fullAudio);
+    final actual = await algorithm.generateFromChunks(chunkAudio);
+    expect(actual.bytes, expected.bytes);
+    expect(actual.frameCount, expected.frameCount);
+    expect(
+      actual.segments.map((s) => [s.segmentIndex, s.startMs, s.endMs, s.dataOffsetBytes, s.dataLengthBytes, s.signatureHash]).toList(),
+      expected.segments.map((s) => [s.segmentIndex, s.startMs, s.endMs, s.dataOffsetBytes, s.dataLengthBytes, s.signatureHash]).toList(),
+    );
+  });
+
   test('different tones produce different fingerprint artifacts', () async {
     final algorithm = const SpectralLandmarkFingerprint();
     final a = DecodedAudio(

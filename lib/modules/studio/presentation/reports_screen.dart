@@ -361,7 +361,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ('Fingerprints', data.fingerprints, Icons.fingerprint_rounded),
                 ]),
                 _section(context, 'Catalogue & identification', [
-                  ('Tracks', data.releaseTracks, Icons.library_music_outlined),
+                  ('Release tracks', data.releaseTracks, Icons.library_music_outlined),
                   ('Artists', data.artists, Icons.person_outline_rounded),
                   ('Releases', data.releases, Icons.album_outlined),
                   ('Comparisons', data.comparisons, Icons.compare_arrows_rounded),

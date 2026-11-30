@@ -274,7 +274,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           ),
         ),
         if (_activePickerRole == role) _inlineCreditPicker(role),
-        if (_activeCreateArtistRole == role) _inlineCreateArtistField(role),
       ],
     );
   }
@@ -388,6 +387,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('Create artist'),
               ),
+              if (_activeCreateArtistRole == role) _inlineCreateArtistField(role),
               if (filteredArtists.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),

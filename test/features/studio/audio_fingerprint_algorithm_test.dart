@@ -220,7 +220,8 @@ void main() {
     }
     const algorithm = SpectralLandmarkFingerprint(segmentDurationMs: 1000);
     final expected = await algorithm.generate(full);
-    final actual = await algorithm.generateFromChunks(stream);
+    final fingerprintStream = await const WavPcm16StreamDecoder(chunkFrames: 1024).open(file.path);
+    final actual = await algorithm.generateFromChunks(fingerprintStream);
     expect(actual.bytes, expected.bytes);
     expect(actual.frameCount, expected.frameCount);
     expect(

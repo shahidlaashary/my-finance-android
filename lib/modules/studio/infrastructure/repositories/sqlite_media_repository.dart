@@ -30,12 +30,24 @@ class SqliteMediaRepository implements MediaRepository {
   }
 
   @override
-  Future<int> count({MediaType? mediaType}) async {
+  Future<int> count({
+    MediaType? mediaType,
+    MediaImportStatus? importStatus,
+  }) async {
+    final conditions = <String>[];
+    final arguments = <Object?>[];
+    if (mediaType != null) {
+      conditions.add('media_type = ?');
+      arguments.add(mediaType.name);
+    }
+    if (importStatus != null) {
+      conditions.add('import_status = ?');
+      arguments.add(importStatus.name);
+    }
+    final where = conditions.isEmpty ? '' : ' WHERE ${conditions.join(' AND ')}';
     final rows = await _database.rawQuery(
-      mediaType == null
-          ? 'SELECT COUNT(*) AS total FROM media_files'
-          : 'SELECT COUNT(*) AS total FROM media_files WHERE media_type = ?',
-      mediaType == null ? null : [mediaType.name],
+      'SELECT COUNT(*) AS total FROM media_files$where',
+      arguments.isEmpty ? null : arguments,
     );
     return (rows.first['total'] as num).toInt();
   }

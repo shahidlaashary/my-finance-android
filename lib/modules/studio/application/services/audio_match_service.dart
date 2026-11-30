@@ -153,6 +153,7 @@ class AudioMatchService {
     }
     final bytesA=await fingerprints.readVerifiedArtifact(a, storageManager: storage),bytesB=await fingerprints.readVerifiedArtifact(b, storageManager: storage);
     final result=AudioFingerprintMatcher(sampleRate:AutoAudioDecoder.fingerprintSampleRate).compare(query:bytesA,reference:bytesB);
+    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
     onProgress?.call(95, 'Saving comparison results…');
     await _comparisonHistory.saveComparison(leftId:firstId,rightId:secondId,score:result.confidence,matches:result.matchedLandmarks,offsetMs:result.offsetMs,algorithm:a.algorithmKey,version:a.algorithmVersion,result:{'queryCoverage':result.queryCoverage,'referenceCoverage':result.referenceCoverage,'queryLandmarks':result.queryLandmarks,'referenceLandmarks':result.referenceLandmarks,'matchedQueryTimestampsMs':result.matchedQueryTimestampsMs,'matchedReferenceTimestampsMs':result.matchedReferenceTimestampsMs});
     onProgress?.call(100, 'Comparison complete');

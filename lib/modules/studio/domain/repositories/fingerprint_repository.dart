@@ -34,6 +34,12 @@ abstract interface class FingerprintRepository {
     Set<int> bins,
   );
 
+  Future<List<String>> findMediaIdsMissingLandmarkIndex({
+    required String algorithmKey,
+    required String algorithmVersion,
+    required String excludedMediaId,
+  });
+
   Future<Set<String>> findMediaIdsByLandmarkBins({
     required String algorithmKey,
     required String algorithmVersion,

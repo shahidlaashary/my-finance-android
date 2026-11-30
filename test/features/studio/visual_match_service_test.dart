@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/comparison_history_service.dart';
 import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
 import 'package:my_finance/modules/studio/application/services/visual_match_service.dart';
+import 'package:my_finance/modules/studio/application/services/processing_cancelled_exception.dart';
 import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
 import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_media_repository.dart';
@@ -106,6 +107,26 @@ void main() {
 
   test('rejects scan IDs not present in the library', () async {
     expect(service.scanMatches('missing-video'), throwsArgumentError);
+  });
+
+  test('honors cancellation before starting a library scan', () async {
+    await service.mediaLibrary.register(media(
+      id: 'video-1',
+      name: 'clip.mp4',
+      type: MediaType.video,
+    ));
+    var cancelChecks = 0;
+    await expectLater(
+      service.scanMatches(
+        'video-1',
+        shouldCancel: () async {
+          cancelChecks++;
+          return true;
+        },
+      ),
+      throwsA(isA<ProcessingCancelledException>()),
+    );
+    expect(cancelChecks, 1);
   });
 
   test('returns an empty list when no videos are registered', () async {

@@ -445,6 +445,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             if (_artworkPath != null) IconButton(onPressed: () => setState(() { _artworkPath = null; _clearArtwork = true; }),
               icon: const Icon(Icons.delete_outline)),
           ]),
+          const SizedBox(height: 16),
           _dropdown<String>('Release type', _releaseType, const [
             DropdownMenuItem(value: 'single', child: Text('Single')),
             DropdownMenuItem(value: 'ep', child: Text('EP')),
@@ -503,6 +504,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               onPressed: () => setState(() { _artworkPath = null; _clearArtwork = true; }),
               icon: const Icon(Icons.delete_outline)),
           ]),
+          const SizedBox(height: 16),
           if (!widget.isEditing) _dropdown<String?>('Release (optional)', _releaseId, [
             const DropdownMenuItem<String?>(value: null, child: Text('No release')),
             ...widget.releases.map((r) => DropdownMenuItem<String?>(

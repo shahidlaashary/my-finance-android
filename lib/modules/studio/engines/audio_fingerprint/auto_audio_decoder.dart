@@ -119,6 +119,7 @@ class AutoAudioDecoder implements AudioDecoder {
         throw const FormatException('Android native streaming decoder returned invalid PCM metadata.');
       }
       if (shouldCancel != null && await shouldCancel()) {
+        await _nativeCodec.invokeMethod<bool>('releasePcmFile', {'path': pcmPath});
         final pcmFile = File(pcmPath);
         if (await pcmFile.exists()) await pcmFile.delete();
         throw const ProcessingCancelledException();
@@ -128,12 +129,18 @@ class AutoAudioDecoder implements AudioDecoder {
         sampleRate: sampleRate,
         channels: channels,
         sourceFrameCount: frameCount,
+        onDispose: () async {
+          await _nativeCodec.invokeMethod<bool>('releasePcmFile', {'path': pcmPath});
+        },
       );
     } catch (error) {
       if (shouldCancel != null && await shouldCancel()) {
         throw const ProcessingCancelledException();
       }
       if (temporaryPcmPath != null) {
+        try {
+          await _nativeCodec.invokeMethod<bool>('releasePcmFile', {'path': temporaryPcmPath});
+        } catch (_) {}
         final tempFile = File(temporaryPcmPath!);
         if (await tempFile.exists()) await tempFile.delete();
       }

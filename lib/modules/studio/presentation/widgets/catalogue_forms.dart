@@ -74,6 +74,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   };
   bool _saving = false;
   String? _activeCreateArtistRole;
+  String? _activePickerRole;
+  final _creditSearchController = TextEditingController();
   final _createArtistController = TextEditingController();
   bool _creatingArtist = false;
   late List<Map<String, Object?>> _availableArtists;
@@ -136,7 +138,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   void dispose() {
     for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
-      _currency,_paidAt,_reference,_createArtistController, ..._releaseTrackTitles]) { c.dispose(); }
+      _currency,_paidAt,_reference,_creditSearchController,_createArtistController, ..._releaseTrackTitles]) { c.dispose(); }
     super.dispose();
   }
 
@@ -245,7 +247,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(4),
-              onTap: () => _showCreditPicker(role),
+              onTap: () => _toggleCreditPicker(role),
               child: InputDecorator(
                 isEmpty: selectedNames.isEmpty,
                 decoration: InputDecoration(
@@ -271,6 +273,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             ),
           ),
         ),
+        if (_activePickerRole == role) _inlineCreditPicker(role),
         if (_activeCreateArtistRole == role) _inlineCreateArtistField(role),
       ],
     );
@@ -329,117 +332,98 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     ),
   );
 
-  Future<void> _showCreditPicker(String role) async {
-    final searchController = TextEditingController();
-    final selectedIds = _credits[role]!;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          final query = searchController.text.trim().toLowerCase();
-          final filteredArtists = _availableArtists.where((artist) {
-            final name = artist['display_name']?.toString() ?? '';
-            return name.toLowerCase().contains(query);
-          }).toList(growable: false);
+  void _toggleCreditPicker(String role) {
+    setState(() {
+      if (_activePickerRole == role) {
+        _activePickerRole = null;
+        _activeCreateArtistRole = null;
+        _creditSearchController.clear();
+        _createArtistController.clear();
+      } else {
+        _activePickerRole = role;
+        _activeCreateArtistRole = null;
+        _creditSearchController.clear();
+        _createArtistController.clear();
+      }
+    });
+  }
 
-          return SafeArea(
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: 16,
-                right: 16,
-                top: 4,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-              ),
-              child: SizedBox(
-                height: MediaQuery.of(context).size.height * 0.65,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Select $role artists',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                        TextButton.icon(
-                          onPressed: widget.onCreateArtist == null
-                              ? null
-                              : () {
-                                  Navigator.of(sheetContext).pop();
-                                  if (mounted) {
-                                    setState(() {
-                                      _activeCreateArtistRole = role;
-                                      _createArtistController.clear();
-                                    });
-                                  }
-                                },
-                          icon: const Icon(Icons.add, size: 18),
-                          label: const Text('Create artist'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: searchController,
-                      onChanged: (_) => setSheetState(() {}),
-                      decoration: const InputDecoration(
-                        hintText: 'Search artists',
-                        prefixIcon: Icon(Icons.search),
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: filteredArtists.isEmpty
-                          ? const Center(child: Text('No artists found'))
-                          : ListView.builder(
-                              itemCount: filteredArtists.length,
-                              itemBuilder: (context, index) {
-                                final artist = filteredArtists[index];
-                                final id = artist['id'].toString();
-                                final name = artist['display_name']?.toString() ?? '';
-                                return CheckboxListTile(
-                                  dense: true,
-                                  contentPadding: EdgeInsets.zero,
-                                  title: Text(name),
-                                  value: selectedIds.contains(id),
-                                  onChanged: (checked) {
-                                    setState(() {
-                                      if (checked == true) {
-                                        selectedIds.add(id);
-                                      } else {
-                                        selectedIds.remove(id);
-                                      }
-                                    });
-                                    setSheetState(() {});
-                                  },
-                                );
-                              },
-                            ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () => Navigator.of(sheetContext).pop(),
-                        child: Text('Done (${selectedIds.length} selected)'),
-                      ),
-                    ),
-                  ],
+  Widget _inlineCreditPicker(String role) {
+    final selectedIds = _credits[role]!;
+    final query = _creditSearchController.text.trim().toLowerCase();
+    final filteredArtists = _availableArtists.where((artist) {
+      final name = artist['display_name']?.toString() ?? '';
+      return name.toLowerCase().contains(query);
+    }).toList(growable: false);
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 8, right: 8, bottom: 12),
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _creditSearchController,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  hintText: 'Search artists',
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(),
+                  isDense: true,
                 ),
               ),
-            ),
-          );
-        },
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: widget.onCreateArtist == null
+                    ? null
+                    : () => setState(() {
+                          _activeCreateArtistRole = role;
+                          _createArtistController.clear();
+                        }),
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Create artist'),
+              ),
+              if (filteredArtists.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text('No artists found'),
+                )
+              else
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 220),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: filteredArtists.length,
+                    itemBuilder: (context, index) {
+                      final artist = filteredArtists[index];
+                      final id = artist['id'].toString();
+                      final name = artist['display_name']?.toString() ?? '';
+                      return CheckboxListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(name),
+                        value: selectedIds.contains(id),
+                        onChanged: (checked) => setState(() {
+                          if (checked == true) {
+                            selectedIds.add(id);
+                          } else {
+                            selectedIds.remove(id);
+                          }
+                        }),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
-    searchController.dispose();
-    if (mounted) setState(() {});
   }
 
   List<Widget> _creditFields() => [

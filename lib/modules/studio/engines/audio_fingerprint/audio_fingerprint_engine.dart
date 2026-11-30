@@ -97,6 +97,12 @@ class AudioFingerprintEngine {
       algorithmVersion: _algorithm.algorithmVersion,
     );
     if (existing != null) {
+      if (existing.sourceChecksumSha256 != media.checksumSha256) {
+        await _fingerprintCatalogue.discardInvalidArtifact(
+          existing,
+          storageManager: _storageManager,
+        );
+      } else {
       try {
         await _fingerprintCatalogue.readVerifiedArtifact(
           existing,
@@ -119,6 +125,7 @@ class AudioFingerprintEngine {
           existing,
           storageManager: _storageManager,
         );
+      }
       }
     }
 
@@ -240,6 +247,7 @@ class AudioFingerprintEngine {
         fingerprintFormat: _algorithm.fingerprintFormat,
         dataFilePath: artifact.path,
         checksumSha256: checksum.toString(),
+        sourceChecksumSha256: media.checksumSha256,
         sampleRate: computation.sampleRate,
         channels: computation.channels,
         durationMs: computation.durationMs,

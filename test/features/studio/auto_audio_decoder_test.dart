@@ -89,6 +89,15 @@ void main() {
     );
   });
 
+  test('validates FLAC, AAC and MP4-family signatures before decode', () async {
+    final flac = File('${directory.path}/bad.flac')..writeAsBytesSync([1, 2, 3, 4]);
+    final aac = File('${directory.path}/bad.aac')..writeAsBytesSync([0, 0, 0, 0]);
+    final m4a = File('${directory.path}/bad.m4a')..writeAsBytesSync(List<int>.filled(12, 0));
+    await expectLater(const AutoAudioDecoder().decode(flac.path), throwsFormatException);
+    await expectLater(const AutoAudioDecoder().decode(aac.path), throwsFormatException);
+    await expectLater(const AutoAudioDecoder().decode(m4a.path), throwsFormatException);
+  });
+
   test('advertises native Android M4A, AAC and FLAC codec support', () {
     expect(
       AutoAudioDecoder.supportedExtensions,

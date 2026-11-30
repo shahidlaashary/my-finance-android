@@ -66,7 +66,7 @@ void main() {
 
     Stream<Float32List> chunks() async* {
       var offset = 0;
-      const sizes = [777, 4093, 2048, 8191, 1537];
+      const sizes = [778, 4094, 2048, 8190, 1538];
       var index = 0;
       while (offset < samples.length) {
         final end = math.min(offset + sizes[index % sizes.length], samples.length);

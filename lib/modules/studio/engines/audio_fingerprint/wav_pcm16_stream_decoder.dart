@@ -203,6 +203,7 @@ class WavPcm16StreamDecoder {
   }) async* {
     final targetRate = const PcmNormalizer().targetSampleRate;
     final pending = <double>[];
+    final monoSample = Float32List(1);
     var baseFrame = 0;
     var receivedFrames = 0;
     var outputFrame = 0;
@@ -218,7 +219,8 @@ class WavPcm16StreamDecoder {
         for (var channel = 0; channel < channels; channel++) {
           sum += chunk[frame * channels + channel];
         }
-        pending.add(sum / channels);
+        monoSample[0] = sum / channels;
+        pending.add(monoSample[0]);
       }
       receivedFrames += chunkFrames;
       while (outputFrame < targetFrames) {

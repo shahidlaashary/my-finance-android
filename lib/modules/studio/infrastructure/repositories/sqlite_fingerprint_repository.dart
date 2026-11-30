@@ -175,7 +175,7 @@ class SqliteFingerprintRepository
       final placeholders = List.filled(chunk.length, '?').join(',');
       final rows = await _database.rawQuery(
         'SELECT fingerprint_id, COUNT(*) AS overlap_count '
-        'FROM fingerprint_landmark_bins '
+        'FROM fingerprint_indexes '
         'WHERE algorithm_key = ? AND algorithm_version = ? '
         'AND frequency_bin IN ($placeholders) '
         'GROUP BY fingerprint_id',

@@ -101,6 +101,7 @@ class VisualMatchService {
 
   Future<VideoFingerprintMatch> compare(String first, String second, {Future<bool> Function()? shouldCancel}) async {
     final result = await _engine.compare(first, second, shouldCancel: shouldCancel);
+    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
     await comparisonHistory.saveComparison(
       leftId: first,
       rightId: second,

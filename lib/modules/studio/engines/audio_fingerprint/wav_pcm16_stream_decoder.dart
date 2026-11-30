@@ -111,6 +111,77 @@ class WavPcm16StreamDecoder {
     );
   }
 
+  /// Opens a native decoder's temporary raw little-endian PCM16 file and
+  /// returns normalized chunks. The file is removed after the stream completes.
+  Future<DecodedAudioChunks> openRawPcmFile(
+    String path, {
+    required int sampleRate,
+    required int channels,
+    required int sourceFrameCount,
+    bool deleteWhenDone = true,
+  }) async {
+    final file = File(path);
+    if (!await file.exists()) throw FileSystemException('Decoded PCM file is missing.', path);
+    if (sampleRate <= 0 || (channels != 1 && channels != 2) || sourceFrameCount <= 0) {
+      throw const FormatException('Invalid native PCM metadata.');
+    }
+    final expectedBytes = sourceFrameCount * channels * 2;
+    if (await file.length() != expectedBytes) {
+      throw const FormatException('Native PCM file length does not match its frame metadata.');
+    }
+    const normalizer = PcmNormalizer();
+    final targetFrames = normalizer.normalizedFrameCount(sourceFrameCount, sampleRate);
+    final raw = _readRawPcmFileChunks(file, channels);
+    Stream<Float32List> normalized() async* {
+      try {
+        yield* _normalizeChunks(
+          raw,
+          sourceSampleRate: sampleRate,
+          sourceFrames: sourceFrameCount,
+          targetFrames: targetFrames,
+          channels: channels,
+        );
+      } finally {
+        if (deleteWhenDone && await file.exists()) await file.delete();
+      }
+    }
+    return DecodedAudioChunks(
+      sampleRate: normalizer.targetSampleRate,
+      channels: 1,
+      frameCount: targetFrames,
+      chunks: normalized(),
+    );
+  }
+
+  Stream<Float32List> _readRawPcmFileChunks(File file, int channels) async* {
+    final bytesPerFrame = channels * 2;
+    final maxChunkBytes = chunkFrames * bytesPerFrame;
+    var pending = Uint8List(0);
+    await for (final incoming in file.openRead()) {
+      final joined = Uint8List(pending.length + incoming.length)
+        ..setRange(0, pending.length, pending)
+        ..setRange(pending.length, pending.length + incoming.length, incoming);
+      final alignedLength = (joined.length ~/ bytesPerFrame) * bytesPerFrame;
+      var offset = 0;
+      while (alignedLength - offset >= bytesPerFrame) {
+        final byteCount = (alignedLength - offset >= maxChunkBytes)
+            ? maxChunkBytes
+            : alignedLength - offset;
+        final view = ByteData.sublistView(joined, offset, offset + byteCount);
+        final samples = Float32List(byteCount ~/ 2);
+        for (var i = 0; i < samples.length; i++) {
+          samples[i] = view.getInt16(i * 2, Endian.little) / 32768.0;
+        }
+        yield samples;
+        offset += byteCount;
+      }
+      pending = Uint8List.fromList(joined.sublist(offset));
+    }
+    if (pending.isNotEmpty) {
+      throw const FormatException('Native PCM file ends inside a sample frame.');
+    }
+  }
+
   /// Downmixes and resamples with a rolling source window. Only the source
   /// samples needed by the next interpolation point and one output chunk are kept.
   Stream<Float32List> _normalizeChunks(

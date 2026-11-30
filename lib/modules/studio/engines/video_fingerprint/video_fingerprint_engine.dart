@@ -56,6 +56,7 @@ class VideoFingerprintEngine {
     if (prior != null) {
       try {
         await _catalogue.readVerifiedArtifact(prior, storageManager: _storage);
+        await _throwIfCancelled(shouldCancel);
         return prior;
       } on FileSystemException {
         await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);

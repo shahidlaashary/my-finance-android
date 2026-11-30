@@ -110,6 +110,19 @@ void main() {
     expect(await rawFile.exists(), isFalse);
   });
 
+  test('explicitly disposes native PCM scratch file when stream is not consumed', () async {
+    final file = File('${directory.path}/native-unconsumed.raw');
+    await file.writeAsBytes(Uint8List(4096));
+    final decoded = await const WavPcm16StreamDecoder().openRawPcmFile(
+      file.path,
+      sampleRate: 11025,
+      channels: 1,
+      sourceFrameCount: 2048,
+    );
+    await decoded.dispose();
+    expect(await file.exists(), isFalse);
+  });
+
   test('rejects unsupported non-WAV input', () async {
     final file = File('${directory.path}/not-a-wave.bin');
     await file.writeAsBytes([1, 2, 3, 4, 5]);

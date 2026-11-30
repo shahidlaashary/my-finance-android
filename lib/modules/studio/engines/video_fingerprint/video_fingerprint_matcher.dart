@@ -128,7 +128,7 @@ class VideoFingerprintMatcher {
       var shift = 0;
       for (var band = 0; band < bandCount; band++) {
         final width = baseWidth + (band < extraBits ? 1 : 0);
-        final mask = (1 << width) - 1;
+        final mask = width == 64 ? -1 : (1 << width) - 1;
         final signature = (hash >> shift) & mask;
         indexes[band]
             .putIfAbsent(signature, () => <int>[])
@@ -159,7 +159,7 @@ class VideoFingerprintMatcher {
     final extraBits = 64 % bandCount;
     for (var band = 0; band < bandCount; band++) {
       final width = baseWidth + (band < extraBits ? 1 : 0);
-      final mask = (1 << width) - 1;
+      final mask = width == 64 ? -1 : (1 << width) - 1;
       final signature = (hash >> shift) & mask;
       candidates.addAll(indexes[band][signature] ?? const <int>[]);
       shift += width;

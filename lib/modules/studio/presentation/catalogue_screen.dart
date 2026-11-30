@@ -95,7 +95,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   Future<void> _loadRecords() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final values = await Future.wait([
+      final values = await Future.wait<Object>([
         _service.releaseCatalogue(),
         _service.releaseTrackHealthSummary(),
         _compositionService.compositions(),
@@ -109,17 +109,18 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       final audioFiles = await _mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
       if (!mounted) return;
       setState(() {
-        _releases = values[0];
-        _releaseTrackCount = (values[1]['total'] as num?)?.toInt() ?? 0;
-        _releaseTracksMissingIsrc = (values[1]['missing_isrc'] as num?)?.toInt() ?? 0;
-        _compositions = values[2];
+        _releases = values[0] as List<Map<String, Object?>>;
+        final trackHealth = values[1] as Map<String, Object?>;
+        _releaseTrackCount = (trackHealth['total'] as num?)?.toInt() ?? 0;
+        _releaseTracksMissingIsrc = (trackHealth['missing_isrc'] as num?)?.toInt() ?? 0;
+        _compositions = values[2] as List<Map<String, Object?>>;
         _audioFiles = audioFiles.map((file) => file.toMap()).toList();
-        _artists = values[3];
-        _labels = values[4];
-        _companies = values[5];
-        _distributors = values[6];
-        _royalties = values[7];
-        _recentActivity = values[8];
+        _artists = values[3] as List<Map<String, Object?>>;
+        _labels = values[4] as List<Map<String, Object?>>;
+        _companies = values[5] as List<Map<String, Object?>>;
+        _distributors = values[6] as List<Map<String, Object?>>;
+        _royalties = values[7] as List<Map<String, Object?>>;
+        _recentActivity = values[8] as List<Map<String, Object?>>;
         _loading = false;
       });
     } catch (error) {

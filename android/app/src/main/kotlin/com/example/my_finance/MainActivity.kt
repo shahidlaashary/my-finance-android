@@ -28,6 +28,8 @@ class MainActivity : FlutterFragmentActivity() {
     private val channelName = "my_finance/sound"
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Remove abandoned native PCM scratch files left by process termination.
+        cacheDir.listFiles()?.filter { it.name.startsWith("studio_pcm_") && it.name.endsWith(".pcm") }?.forEach { it.delete() }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getCountrySignals" -> try {

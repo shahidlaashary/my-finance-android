@@ -19,6 +19,7 @@ class CatalogueForms extends StatefulWidget {
     this.initialValues = const {},
     this.isEditing = false,
     this.audioFiles = const [],
+    this.onCreateArtist,
   });
 
   final String kind;
@@ -31,6 +32,7 @@ class CatalogueForms extends StatefulWidget {
   final CatalogueFormSave onSave;
   final Map<String, Object?> initialValues;
   final bool isEditing;
+  final CatalogueArtistCreate? onCreateArtist;
 
   @override
   State<CatalogueForms> createState() => _CatalogueFormsState();

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 
 import 'audio_fingerprint_contracts.dart';
+import 'wav_pcm16_stream_decoder.dart';
 import '../../application/services/processing_cancelled_exception.dart';
 
 /// Deterministic spectral-peak fingerprint generator.

@@ -144,7 +144,7 @@ class _CataloguePlusSheetState extends State<_CataloguePlusSheet> {
     final selected = index == _selectedIndex;
     final color = Theme.of(context).colorScheme.primary;
     return Padding(
-      padding: const EdgeInsets.only(right: 2),
+      padding: const EdgeInsets.only(right: 4),
       child: SizedBox(
         width: 55,
         child: InkWell(
@@ -188,5 +188,4 @@ class _CataloguePlusSheetState extends State<_CataloguePlusSheet> {
       ),
     );
   }
-
 }

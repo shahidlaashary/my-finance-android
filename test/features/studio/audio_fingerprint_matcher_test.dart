@@ -31,6 +31,22 @@ void main() {
     );
   });
 
+  test('recognizes a short query excerpt inside a much longer reference', () {
+    final query = _artifact([
+      for (var frame = 0; frame < 20; frame++) (frame, 20 + (frame % 7)),
+    ]);
+    final reference = _artifact([
+      for (var frame = 0; frame < 1000; frame++) (frame, 100 + (frame % 13)),
+      for (var frame = 0; frame < 20; frame++) (500 + frame, 20 + (frame % 7)),
+    ]);
+    final result = matcher.compare(query: query, reference: reference);
+    expect(result.isMatch, isTrue);
+    expect(result.offsetFrames, 500);
+    expect(result.queryCoverage, 1);
+    expect(result.referenceCoverage, lessThan(0.05));
+    expect(result.confidence, 1);
+  });
+
   test('rejects a repetitive single-frequency tone even when offsets align', () {
     final tone = _artifact([
       for (var i = 0; i < 30; i++) (i, 42),

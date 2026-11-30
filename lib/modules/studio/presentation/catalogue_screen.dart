@@ -95,7 +95,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   Future<void> _loadRecords() async {
     setState(() { _loading = true; _error = null; });
     try {
-      final values = await Future.wait<Object>([
+      final values = await Future.wait<dynamic>([
         _service.releaseCatalogue(),
         _service.releaseTrackHealthSummary(),
         _compositionService.compositions(),

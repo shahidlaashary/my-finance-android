@@ -144,9 +144,9 @@ class _RightsPlusSheetState extends State<_RightsPlusSheet> {
     final selected = index == _selectedIndex;
     final color = Theme.of(context).colorScheme.primary;
     return Padding(
-      padding: const EdgeInsets.only(right: 2),
+      padding: const EdgeInsets.only(right: 6),
       child: SizedBox(
-        width: 64,
+        width: 68,
         child: InkWell(
           onTap: () {
             setState(() => _selectedIndex = index);

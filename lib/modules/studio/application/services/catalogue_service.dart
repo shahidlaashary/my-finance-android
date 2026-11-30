@@ -315,6 +315,7 @@ class CatalogueService {
           'isrc': code.isEmpty ? null : code,
           'isrc_source': code.isEmpty ? null : 'existing',
           'media_file_id': mediaId.isEmpty ? null : mediaId,
+          'artwork_path': track['artworkPath'] ?? track['artwork_path'],
           'notes': track['notes'],
           'updated_at': now,
         };

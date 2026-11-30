@@ -1024,6 +1024,21 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       final labelId = data['labelId'] as String?;
       final companyId = data['companyId'] as String?;
       final distributorId = data['distributorId'] as String?;
+      final trackValues = (data['tracks'] as List<Map<String, Object?>>? ?? const <Map<String, Object?>>[])
+          .map((track) => Map<String, Object?>.of(track)).toList();
+      if (trackValues.isNotEmpty) {
+        final directory = await getApplicationDocumentsDirectory();
+        final trackArtworkDirectory = Directory(p.join(directory.path, 'studio', 'track_artwork'));
+        await trackArtworkDirectory.create(recursive: true);
+        for (final track in trackValues) {
+          final selected = track['artworkPath']?.toString() ?? '';
+          if (selected.isEmpty || p.isWithin(trackArtworkDirectory.path, selected)) continue;
+          final extension = p.extension(selected).toLowerCase();
+          final target = p.join(trackArtworkDirectory.path,
+            'track_${DateTime.now().microsecondsSinceEpoch}_${trackValues.indexOf(track)}${extension.isEmpty ? '.jpg' : extension}');
+          track['artworkPath'] = (await File(selected).copy(target)).path;
+        }
+      }
       if (editing) {
         await _service.updateRelease(id: existing['id'].toString(), title: name,
           releaseType: releaseType, releaseDate: date.isEmpty ? null : date,
@@ -1031,7 +1046,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           distributorId: distributorId, notes: notes, artworkPath: artworkPath,
           clearArtwork: data['clearArtwork'] == true);
         await _service.replaceReleaseTracks(existing['id'].toString(),
-          data['tracks'] as List<Map<String, Object?>>? ?? const <Map<String, Object?>>[]);
+          trackValues);
         await _service.replaceReleaseCredits(existing['id'].toString(),
           data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
       } else {
@@ -1041,7 +1056,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{},
           artworkPath: artworkPath);
         await _service.replaceReleaseTracks(releaseId,
-          data['tracks'] as List<Map<String, Object?>>? ?? const <Map<String, Object?>>[]);
+          trackValues);
       }
     } else if (kind == 'Composition') {
       final iswc = (data['iswc'] as String? ?? '').trim();

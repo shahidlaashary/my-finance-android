@@ -86,13 +86,23 @@ void main() {
     expect(updatedRelease['release_type'], 'ep');
     expect(updatedRelease['release_date'], '2026-01-01');
 
-    await catalogue.createReleaseTrack(title: 'Track Old', releaseId: release['id']! as String);
-    final track = (await catalogue.releaseTrackCatalogue()).single;
+    await catalogue.createArtist('Track Artist');
+    final artistId = (await catalogue.artists()).single['id']! as String;
+    await catalogue.createReleaseTrack(
+      title: 'Track Old', releaseId: release['id']! as String,
+      credits: {'primary': [artistId]},
+    );
+    final track = (await catalogue.releaseTracks(release['id']! as String)).single;
     await catalogue.updateReleaseTrack(id: track['id']! as String, title: 'Track New', isrc: 'USABC1234567', durationMs: 180000);
-    final updatedTrack = (await catalogue.releaseTrackCatalogue()).single;
-    expect(updatedTrack['title'], 'Track New');
+    await catalogue.replaceReleaseTracks(release['id']! as String, [
+      {'id': track['id'], 'title': 'Track Updated', 'isrc': 'USABC1234567'},
+    ]);
+    final updatedTrack = (await catalogue.releaseTracks(release['id']! as String)).single;
+    expect(updatedTrack['id'], track['id']);
+    expect(updatedTrack['title'], 'Track Updated');
     expect(updatedTrack['isrc'], 'USABC1234567');
     expect(updatedTrack['duration_ms'], 180000);
+    expect(await catalogue.creditsForReleaseTrack(track['id']! as String), hasLength(1));
   });
 
   test('creates royalty records with calculated net amounts', () async {

@@ -84,6 +84,7 @@ void main() {
 
     expect(result.matchedLandmarks, 20);
     expect(result.matchedFrequencyBins, 2);
+    expect(result.independentFrequencyBins, 1);
     expect(result.isMatch, isFalse);
   });
 
@@ -119,6 +120,7 @@ void main() {
     expect(result.matchedLandmarks, lessThanOrEqualTo(AudioFingerprintMatcher.maxQueryRecords));
     expect(result.queryCoverage, greaterThan(0.8));
     expect(result.confidence, result.queryCoverage);
+    expect(result.independentFrequencyBins, greaterThanOrEqualTo(3));
   });
 
   test('cancellable isolate matcher returns the same match result', () async {

@@ -137,22 +137,66 @@ class VideoFingerprintEngine {
     }
     return hash;
   }
-  Future<VideoFingerprintMatch> compare(String queryId,String referenceId,{Future<bool> Function()? shouldCancel}) async{
+  Future<VideoFingerprintMatch> compare(
+    String queryId,
+    String referenceId, {
+    Future<bool> Function()? shouldCancel,
+  }) async {
     await _throwIfCancelled(shouldCancel);
-    final q=await generate(queryId,shouldCancel:shouldCancel);
+    final query = await generate(queryId, shouldCancel: shouldCancel);
     await _throwIfCancelled(shouldCancel);
-    final r=await generate(referenceId,shouldCancel:shouldCancel);
-    await _throwIfCancelled(shouldCancel);
-    final qbytes=await _catalogue.readVerifiedArtifact(q, storageManager: _storage),rbytes=await _catalogue.readVerifiedArtifact(r, storageManager: _storage);
-    final qrec=_records(qbytes),rrec=_records(rbytes);
-    return const VideoFingerprintMatcher().compare(
-      query: qrec.map((frame) => VideoFrameSignature(
-        timeMs: frame.time, hash: frame.hash,
-      )).toList(),
-      reference: rrec.map((frame) => VideoFrameSignature(
-        timeMs: frame.time, hash: frame.hash,
-      )).toList(),
+    final reference = await generate(referenceId, shouldCancel: shouldCancel);
+    return comparePrepared(
+      query,
+      reference,
+      shouldCancel: shouldCancel,
     );
+  }
+
+  /// Compares already generated fingerprints. Library scans can reuse the
+  /// query artifact across every candidate instead of hashing and reading it
+  /// again for each reference.
+  Future<VideoFingerprintMatch> comparePrepared(
+    Fingerprint query,
+    Fingerprint reference, {
+    Uint8List? queryArtifact,
+    Future<bool> Function()? shouldCancel,
+  }) async {
+    await _throwIfCancelled(shouldCancel);
+    if (query.mediaType != MediaType.video ||
+        reference.mediaType != MediaType.video) {
+      throw ArgumentError('Visual Match requires video fingerprints.');
+    }
+    if (query.algorithmKey != key ||
+        reference.algorithmKey != key ||
+        query.algorithmVersion != version ||
+        reference.algorithmVersion != version) {
+      throw StateError('Video fingerprints use an incompatible algorithm.');
+    }
+    final queryBytes = queryArtifact ??
+        await _catalogue.readVerifiedArtifact(
+          query,
+          storageManager: _storage,
+        );
+    final referenceBytes = await _catalogue.readVerifiedArtifact(
+      reference,
+      storageManager: _storage,
+    );
+    await _throwIfCancelled(shouldCancel);
+    final queryRecords = _records(queryBytes);
+    final referenceRecords = _records(referenceBytes);
+    final result = const VideoFingerprintMatcher().compare(
+      query: queryRecords.map((frame) => VideoFrameSignature(
+        timeMs: frame.time,
+        hash: frame.hash,
+      )).toList(growable: false),
+      reference: referenceRecords.map((frame) => VideoFrameSignature(
+        timeMs: frame.time,
+        hash: frame.hash,
+      )).toList(growable: false),
+    );
+    await _throwIfCancelled(shouldCancel);
+    return result;
   }
   List<_FrameRecord> _records(Uint8List bytes){if(bytes.length%16!=0)throw const FormatException('Video fingerprint artifact is corrupt.');final d=ByteData.sublistView(bytes);return List.generate(bytes.length~/16,(i){var hash=0;for(var byte=0;byte<8;byte++){hash|=bytes[i*16+8+byte]<<(byte*8);}return _FrameRecord(d.getInt64(i*16,Endian.little),hash);});}
 }

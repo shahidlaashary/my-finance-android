@@ -346,7 +346,7 @@ class AudioFingerprintMatcher {
     }
     final commonLimit = (frames.length * 0.60).ceil();
     final commonBins = framesByBin.entries
-        .where((entry) => entry.value.length > commonLimit)
+        .where((entry) => entry.value.length >= commonLimit)
         .map((entry) => entry.key)
         .toSet();
     if (commonBins.isEmpty) return records;

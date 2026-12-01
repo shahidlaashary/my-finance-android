@@ -92,8 +92,16 @@ class SpectralLandmarkFingerprint
     }
 
     for (var start = 0; start + fftSize <= audio.frameCount; start += hopSize) {
-      if (shouldCancel != null && frameIndex % 32 == 0 && await shouldCancel()) {
-        throw const ProcessingCancelledException();
+      if (frameIndex % 32 == 0) {
+        if (shouldCancel != null) {
+          if (await shouldCancel()) {
+            throw const ProcessingCancelledException();
+          }
+        } else {
+          // Yield between bounded FFT batches so callers without an explicit
+          // cancellation callback do not monopolize the UI isolate.
+          await Future<void>.delayed(Duration.zero);
+        }
       }
       for (var i = 0; i < fftSize; i++) {
         final frameOffset = (start + i) * audio.channels;
@@ -275,8 +283,14 @@ class SpectralLandmarkFingerprint
       pending = joined;
       pendingFrames = pending.length ~/ audio.channels;
       while (nextStart + fftSize <= pendingFrames) {
-        if (shouldCancel != null && frameIndex % 32 == 0 && await shouldCancel()) {
-          throw const ProcessingCancelledException();
+        if (frameIndex % 32 == 0) {
+          if (shouldCancel != null) {
+            if (await shouldCancel()) {
+              throw const ProcessingCancelledException();
+            }
+          } else {
+            await Future<void>.delayed(Duration.zero);
+          }
         }
         processFrame(nextStart);
         nextStart += hopSize;

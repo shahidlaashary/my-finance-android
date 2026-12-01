@@ -82,6 +82,15 @@ class VideoFingerprintEngine {
       if (prior.sourceChecksumSha256 != source.checksumSha256) {
         await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
       } else {
+      // A prior scan may already have verified and cached this immutable
+      // artifact. Reuse it before touching disk again; the cache key includes
+      // both fingerprint ID and artifact checksum, and source checksum is
+      // checked above before this fast path.
+      final cachedBytes = _cachedArtifact(prior);
+      if (cachedBytes != null) {
+        await _throwIfCancelled(shouldCancel);
+        return prior;
+      }
       try {
         final verifiedBytes = await _catalogue.readVerifiedArtifact(prior, storageManager: _storage);
         _rememberVerifiedArtifact(prior, verifiedBytes);

@@ -31,8 +31,11 @@ class VideoFingerprintMatcher {
     // Repeated low-information frames are common in fades, title cards and
     // static shots. Suppress them even in short clips so three identical
     // frames cannot independently create a positive match.
-    final queryCommonLimit = max(2, query.length ~/ 3);
-    final referenceCommonLimit = max(2, reference.length ~/ 3);
+    // Even very short clips need repeated frames suppressed. A floor of
+    // two lets a 3-frame query made of [static, static, unrelated] count all
+    // three frames as independent evidence and can create a false positive.
+    final queryCommonLimit = max(1, query.length ~/ 3);
+    final referenceCommonLimit = max(1, reference.length ~/ 3);
     final buckets = <int, List<_FramePair>>{};
 
     final candidateIndex = _buildCandidateIndex(

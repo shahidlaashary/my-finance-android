@@ -243,8 +243,8 @@ class VideoFingerprintEngine {
         await _catalogue.readVerifiedArtifact(reference, storageManager: _storage);
     _rememberVerifiedArtifact(reference, referenceBytes);
     await _throwIfCancelled(shouldCancel);
-    final queryRecords = _records(queryBytes);
-    final referenceRecords = _records(referenceBytes);
+    final queryRecords = _records(queryBytes, query.frameCount);
+    final referenceRecords = _records(referenceBytes, reference.frameCount);
     final result = const VideoFingerprintMatcher().compare(
       query: queryRecords.map((frame) => VideoFrameSignature(
         timeMs: frame.time,
@@ -258,6 +258,28 @@ class VideoFingerprintEngine {
     await _throwIfCancelled(shouldCancel);
     return result;
   }
-  List<_FrameRecord> _records(Uint8List bytes){if(bytes.length%16!=0)throw const FormatException('Video fingerprint artifact is corrupt.');final d=ByteData.sublistView(bytes);return List.generate(bytes.length~/16,(i){var hash=0;for(var byte=0;byte<8;byte++){hash|=bytes[i*16+8+byte]<<(byte*8);}return _FrameRecord(d.getInt64(i*16,Endian.little),hash);});}
+  List<_FrameRecord> _records(Uint8List bytes, int expectedFrameCount) {
+    if (bytes.length % 16 != 0 ||
+        bytes.length ~/ 16 != expectedFrameCount ||
+        expectedFrameCount < 1) {
+      throw const FormatException('Video fingerprint artifact has an invalid frame count or record length.');
+    }
+    final data = ByteData.sublistView(bytes);
+    final records = <_FrameRecord>[];
+    var previousTimestamp = -1;
+    for (var offset = 0; offset < bytes.length; offset += 16) {
+      final timestamp = data.getInt64(offset, Endian.little);
+      if (timestamp < 0 || timestamp <= previousTimestamp) {
+        throw const FormatException('Video fingerprint timestamps must be non-negative and strictly increasing.');
+      }
+      var hash = 0;
+      for (var byte = 0; byte < 8; byte++) {
+        hash |= bytes[offset + 8 + byte] << (byte * 8);
+      }
+      records.add(_FrameRecord(timestamp, hash));
+      previousTimestamp = timestamp;
+    }
+    return records;
+  }
 }
 class _FrameRecord{const _FrameRecord(this.time,this.hash);final int time,hash;}

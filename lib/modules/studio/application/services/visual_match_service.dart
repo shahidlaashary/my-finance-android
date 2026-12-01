@@ -43,11 +43,15 @@ class VisualMatchService {
   final StorageManager storage;
   final ComparisonHistoryService comparisonHistory;
 
-  VideoFingerprintEngine get _engine => VideoFingerprintEngine(
+  // Keep the bounded verified-artifact cache alive for the lifetime of
+  // this service so consecutive scans can reuse trusted library artifacts.
+  late final VideoFingerprintEngine _videoEngine = VideoFingerprintEngine(
         storage: storage,
         media: mediaLibrary,
         catalogue: catalogue,
       );
+
+  VideoFingerprintEngine get _engine => _videoEngine;
 
   static const int scanPageSize = 100;
 

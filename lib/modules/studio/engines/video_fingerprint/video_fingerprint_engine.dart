@@ -35,15 +35,19 @@ class VideoFingerprintEngine {
   }
   void _rememberVerifiedArtifact(Fingerprint fingerprint, Uint8List bytes) {
     if (bytes.length > _maxCachedArtifactBytes) return;
+    // Own the cached buffer: callers may supply or retain mutable Uint8Lists.
+    // A later mutation must never turn a checksum-verified cache entry into
+    // unverified bytes.
+    final cachedBytes = Uint8List.fromList(bytes);
     final cacheKey = _artifactCacheKey(fingerprint);
     final previous = _verifiedArtifacts.remove(cacheKey);
     if (previous != null) _cachedArtifactBytes -= previous.length;
-    while (_cachedArtifactBytes + bytes.length > _maxCachedArtifactBytes && _verifiedArtifacts.isNotEmpty) {
+    while (_cachedArtifactBytes + cachedBytes.length > _maxCachedArtifactBytes && _verifiedArtifacts.isNotEmpty) {
       final oldestKey = _verifiedArtifacts.keys.first;
       _cachedArtifactBytes -= _verifiedArtifacts.remove(oldestKey)!.length;
     }
-    _verifiedArtifacts[cacheKey] = bytes;
-    _cachedArtifactBytes += bytes.length;
+    _verifiedArtifacts[cacheKey] = cachedBytes;
+    _cachedArtifactBytes += cachedBytes.length;
   }
 
   /// Produces sample positions strictly inside the clip duration. In

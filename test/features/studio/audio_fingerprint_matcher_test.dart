@@ -88,6 +88,20 @@ void main() {
     expect(result.isMatch, isFalse);
   });
 
+  test('does not let bins repeated in most short-clip frames create a match', () {
+    final query = _artifact([
+      for (final bin in [10, 20, 30, 40, 50]) (0, bin),
+      for (final bin in [10, 20, 30, 40, 50]) (1, bin),
+      for (final bin in [10, 60, 70, 80, 90]) (2, bin),
+    ]);
+    final reference = _shift(query, 5);
+
+    final result = matcher.compare(query: query, reference: reference);
+
+    expect(result.isMatch, isFalse);
+    expect(result.matchedLandmarks, lessThan(8));
+  });
+
   test('ignores weak side-lobes that would otherwise create a false match', () {
     final query = _artifactWithStrengths([
       for (var frame = 0; frame < 12; frame++) (frame, 100 + frame, 10000),

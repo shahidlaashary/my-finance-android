@@ -238,6 +238,24 @@ void main() {
     expect(result.confidence, 1);
   });
 
+  test('does not let two repeated frames create a 3-frame match', () {
+    final query = [
+      const VideoFrameSignature(timeMs: 0, hash: 0x12345678),
+      const VideoFrameSignature(timeMs: 1000, hash: 0x12345678),
+      const VideoFrameSignature(timeMs: 2000, hash: 0x87654321),
+    ];
+    final reference = [
+      const VideoFrameSignature(timeMs: 4000, hash: 0x12345678),
+      const VideoFrameSignature(timeMs: 5000, hash: 0x12345678),
+      const VideoFrameSignature(timeMs: 6000, hash: 0x87654321),
+    ];
+
+    final result = matcher.compare(query: query, reference: reference);
+
+    expect(result.matches, 1);
+    expect(result.isMatch, isFalse);
+  });
+
   test('rejects a very short static shot repeated across both clips', () {
     final query = [
       for (var i = 0; i < 3; i++)

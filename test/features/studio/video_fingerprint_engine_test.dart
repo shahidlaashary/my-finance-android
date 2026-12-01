@@ -195,6 +195,65 @@ void main() {
     expect(catalogue.readIds, ['query-cache', 'reference-cache']);
   });
 
+  test('rejects artifacts with mismatched frame counts or duplicate timestamps', () async {
+    final now = DateTime.utc(2026, 12, 1);
+    Fingerprint fingerprint(String id) => Fingerprint(
+      id: id,
+      mediaFileId: id,
+      mediaType: MediaType.video,
+      algorithmKey: VideoFingerprintEngine.key,
+      algorithmVersion: VideoFingerprintEngine.version,
+      fingerprintFormat: 'studio-video-frame-dhash-v1',
+      dataFilePath: '/unused/$id.bin',
+      checksumSha256: 'integrity-test',
+      frameCount: 12,
+      status: FingerprintStatus.generated,
+      createdAt: now,
+      updatedAt: now,
+    );
+    final validFrames = [
+      for (var i = 0; i < 12; i++)
+        (i * 2000, 0x123456789abcdef0 ^ (i * 0x101010101010101)),
+    ];
+    final malformedArtifacts = <String, Uint8List>{
+      'query-count': _videoArtifact(validFrames.take(11).toList()),
+      'reference-valid': _videoArtifact(validFrames),
+    };
+    final countEngine = VideoFingerprintEngine(
+      storage: StorageManager(),
+      media: MediaLibraryService(),
+      catalogue: _MemoryFingerprintCatalogue(malformedArtifacts),
+    );
+    await expectLater(
+      countEngine.comparePrepared(
+        fingerprint('query-count'),
+        fingerprint('reference-valid'),
+      ),
+      throwsFormatException,
+    );
+
+    final duplicateFrames = [
+      (0, validFrames[0].$2),
+      (0, validFrames[1].$2),
+      ...validFrames.skip(2),
+    ];
+    final timestampEngine = VideoFingerprintEngine(
+      storage: StorageManager(),
+      media: MediaLibraryService(),
+      catalogue: _MemoryFingerprintCatalogue({
+        'query-duplicate': _videoArtifact(duplicateFrames),
+        'reference-valid': _videoArtifact(validFrames),
+      }),
+    );
+    await expectLater(
+      timestampEngine.comparePrepared(
+        fingerprint('query-duplicate'),
+        fingerprint('reference-valid'),
+      ),
+      throwsFormatException,
+    );
+  });
+
   group('VideoFingerprintEngine.sampleTimestamps', () {
     test('does not sample at the exact end of a duration divisible by interval', () {
       expect(

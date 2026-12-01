@@ -25,7 +25,8 @@ class VideoFingerprintEngine {
   static const int _maxCachedArtifactBytes = 8 * 1024 * 1024;
   final LinkedHashMap<String, Uint8List> _verifiedArtifacts = LinkedHashMap<String, Uint8List>();
   int _cachedArtifactBytes = 0;
-  String _artifactCacheKey(Fingerprint fingerprint) => fingerprint.id + ':' + fingerprint.checksumSha256;
+  String _artifactCacheKey(Fingerprint fingerprint) =>
+      '${fingerprint.id}:${fingerprint.checksumSha256 ?? ''}';
   Uint8List? _cachedArtifact(Fingerprint fingerprint) {
     final cacheKey = _artifactCacheKey(fingerprint);
     final bytes = _verifiedArtifacts.remove(cacheKey);

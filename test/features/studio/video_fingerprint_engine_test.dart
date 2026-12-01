@@ -93,6 +93,10 @@ void main() {
     final query = fingerprint('query-cache');
     final reference = fingerprint('reference-cache');
     final first = await engine.comparePrepared(query, reference);
+    // Mutating caller-owned buffers after verification must not mutate the
+    // engine's trusted cache entries.
+    queryBytes[8] = queryBytes[8] ^ 0xff;
+    referenceBytes[8] = referenceBytes[8] ^ 0xff;
     final second = await engine.comparePrepared(query, reference);
 
     expect(first.matches, 12);

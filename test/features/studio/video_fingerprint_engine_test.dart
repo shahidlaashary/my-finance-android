@@ -9,6 +9,96 @@ import 'package:my_finance/modules/studio/engines/video_fingerprint/video_finger
 import 'package:my_finance/modules/studio/infrastructure/storage/storage_manager.dart';
 
 void main() {
+  test('generate reuses a verified cached artifact on subsequent scans', () async {
+    final root = await Directory.systemTemp.createTemp('studio-video-cache-');
+    try {
+      final sourceFile = File('${root.path}/source.mp4');
+      await sourceFile.writeAsBytes([1, 2, 3]);
+      final now = DateTime.utc(2026, 12, 1);
+      final media = MediaFile(
+        id: 'video-cache-source',
+        mediaType: MediaType.video,
+        originalName: 'source.mp4',
+        storagePath: sourceFile.path,
+        mimeType: 'video/mp4',
+        fileExtension: 'mp4',
+        fileSizeBytes: 3,
+        durationMs: 12000,
+        checksumSha256: 'source-checksum',
+        importStatus: MediaImportStatus.imported,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final artifact = _videoArtifact([
+        for (var i = 0; i < 12; i++)
+          (i * 2000, 0x123456789abcdef0 ^ (i * 0x101010101010101)),
+      ]);
+      final fingerprint = Fingerprint(
+        id: 'video-cache-fingerprint',
+        mediaFileId: media.id,
+        mediaType: MediaType.video,
+        algorithmKey: VideoFingerprintEngine.key,
+        algorithmVersion: VideoFingerprintEngine.version,
+        fingerprintFormat: 'studio-video-frame-dhash-v1',
+        dataFilePath: '${root.path}/fingerprint.bin',
+        checksumSha256: 'artifact-checksum',
+        sourceChecksumSha256: media.checksumSha256,
+        durationMs: 12000,
+        frameCount: 12,
+        status: FingerprintStatus.generated,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final catalogue = _ExistingVideoFingerprintCatalogue(
+        fingerprint,
+        artifact,
+      );
+      final engine = VideoFingerprintEngine(
+        storage: StorageManager(rootDirectory: root),
+        media: _MemoryVideoMediaLibrary(media),
+        catalogue: catalogue,
+      );
+
+      expect(await engine.generate(media.id), fingerprint);
+      expect(await engine.generate(media.id), fingerprint);
+      expect(catalogue.readCount, 1);
+    } finally {
+      await root.delete(recursive: true);
+    }
+  });
+
+  test('marks a missing managed video unavailable in the media catalogue', () async {
+    final root = await Directory.systemTemp.createTemp('studio-video-missing-');
+    try {
+      final now = DateTime.utc(2026, 12, 1);
+      final media = MediaFile(
+        id: 'video-missing-source',
+        mediaType: MediaType.video,
+        originalName: 'missing.mp4',
+        storagePath: '${root.path}/missing.mp4',
+        mimeType: 'video/mp4',
+        fileExtension: 'mp4',
+        fileSizeBytes: 3,
+        importStatus: MediaImportStatus.imported,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final library = _MemoryVideoMediaLibrary(media);
+      final engine = VideoFingerprintEngine(
+        storage: StorageManager(rootDirectory: root),
+        media: library,
+        catalogue: FingerprintCatalogueService(),
+      );
+
+      await expectLater(
+        engine.generate(media.id),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(library.markedMissing, isTrue);
+    } finally {
+      await root.delete(recursive: true);
+    }
+  });
   test('comparePrepared reuses a supplied query artifact', () async {
     final queryBytes = _videoArtifact([
       for (var i = 0; i < 12; i++)
@@ -174,5 +264,53 @@ class _MemoryFingerprintCatalogue extends FingerprintCatalogueService {
   }) async {
     readIds.add(fingerprint.id);
     return artifacts[fingerprint.id]!;
+  }
+}
+
+
+class _MemoryVideoMediaLibrary extends MediaLibraryService {
+  _MemoryVideoMediaLibrary(this.media);
+
+  final MediaFile media;
+  bool markedMissing = false;
+
+  @override
+  Future<MediaFile?> getById(String id) async =>
+      id == media.id ? media : null;
+
+  @override
+  Future<void> markImportStatus(String id, MediaImportStatus status) async {
+    if (id == media.id && status == MediaImportStatus.missing) {
+      markedMissing = true;
+    }
+  }
+}
+
+class _ExistingVideoFingerprintCatalogue extends FingerprintCatalogueService {
+  _ExistingVideoFingerprintCatalogue(this.fingerprint, this.bytes);
+
+  final Fingerprint fingerprint;
+  final Uint8List bytes;
+  int readCount = 0;
+
+  @override
+  Future<Fingerprint?> getForMedia({
+    required String mediaFileId,
+    required String algorithmKey,
+    required String algorithmVersion,
+  }) async =>
+      mediaFileId == fingerprint.mediaFileId &&
+              algorithmKey == fingerprint.algorithmKey &&
+              algorithmVersion == fingerprint.algorithmVersion
+          ? fingerprint
+          : null;
+
+  @override
+  Future<Uint8List> readVerifiedArtifact(
+    Fingerprint requested, {
+    StorageManager? storageManager,
+  }) async {
+    readCount++;
+    return Uint8List.fromList(bytes);
   }
 }

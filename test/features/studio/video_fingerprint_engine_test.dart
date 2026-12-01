@@ -56,6 +56,50 @@ void main() {
     expect(catalogue.readIds, ['reference-fingerprint']);
   });
 
+  test('reuses checksum-verified artifacts across prepared comparisons', () async {
+    final queryBytes = _videoArtifact([
+      for (var i = 0; i < 12; i++)
+        (i * 2000, 0x123456789abcdef0 ^ (i * 0x101010101010101)),
+    ]);
+    final referenceBytes = _videoArtifact([
+      for (var i = 0; i < 12; i++)
+        (3000 + i * 2000, 0x123456789abcdef0 ^ (i * 0x101010101010101)),
+    ]);
+    final catalogue = _MemoryFingerprintCatalogue({
+      'query-cache': queryBytes,
+      'reference-cache': referenceBytes,
+    });
+    final engine = VideoFingerprintEngine(
+      storage: StorageManager(),
+      media: MediaLibraryService(),
+      catalogue: catalogue,
+    );
+    final now = DateTime.utc(2026, 11, 30);
+    Fingerprint fingerprint(String id) => Fingerprint(
+      id: id,
+      mediaFileId: id,
+      mediaType: MediaType.video,
+      algorithmKey: VideoFingerprintEngine.key,
+      algorithmVersion: VideoFingerprintEngine.version,
+      fingerprintFormat: 'studio-video-frame-dhash-v1',
+      dataFilePath: '/unused/$id.bin',
+      checksumSha256: 'cache-test',
+      frameCount: 12,
+      status: FingerprintStatus.generated,
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    final query = fingerprint('query-cache');
+    final reference = fingerprint('reference-cache');
+    final first = await engine.comparePrepared(query, reference);
+    final second = await engine.comparePrepared(query, reference);
+
+    expect(first.matches, 12);
+    expect(second.matches, 12);
+    expect(catalogue.readIds, ['query-cache', 'reference-cache']);
+  });
+
   group('VideoFingerprintEngine.sampleTimestamps', () {
     test('does not sample at the exact end of a duration divisible by interval', () {
       expect(

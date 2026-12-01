@@ -127,9 +127,24 @@ class VideoFingerprintEngine {
     final artifactBytes=BytesBuilder(copy:false);final segments=<FingerprintSegment>[];
     for(final timestamp in timestamps){
       await _throwIfCancelled(shouldCancel);
-      final data=await VideoThumbnail.thumbnailData(video:source.storagePath,imageFormat:ImageFormat.JPEG,maxWidth:144,timeMs:timestamp,quality:70);
-      if(data==null||data.isEmpty)continue;
-      final decoded=img.decodeImage(data);if(decoded==null)continue;
+      Uint8List? data;
+      try {
+        data = await VideoThumbnail.thumbnailData(
+          video: source.storagePath,
+          imageFormat: ImageFormat.JPEG,
+          maxWidth: 144,
+          timeMs: timestamp,
+          quality: 70,
+        );
+      } catch (_) {
+        // A failed sample should not discard other successfully decoded
+        // frames from the same video. The minimum-frame check below prevents
+        // persisting an artifact that cannot satisfy the match threshold.
+        continue;
+      }
+      if (data == null || data.isEmpty) continue;
+      final decoded = img.decodeImage(data);
+      if (decoded == null) continue;
       final hash=_differenceHash(decoded);
       final record=Uint8List(16);final view=ByteData.sublistView(record);
       view.setInt64(0,timestamp,Endian.little);for(var byte=0;byte<8;byte++){record[8+byte]=(hash>>(byte*8))&0xff;}
@@ -140,7 +155,12 @@ class VideoFingerprintEngine {
       if (segmentEnd <= timestamp) continue;
       segments.add(FingerprintSegment(fingerprintId:'',segmentIndex:segments.length,startMs:timestamp,endMs:segmentEnd,dataOffsetBytes:start,dataLengthBytes:record.length,signatureHash:hash.toRadixString(16)));
     }
-    final bytes=artifactBytes.takeBytes();if(bytes.isEmpty||segments.isEmpty)throw StateError('No video frames could be sampled.');
+    final bytes = artifactBytes.takeBytes();
+    if (segments.length < 3) {
+      throw StateError(
+        'At least three video frames are required for a reliable Visual Match fingerprint.',
+      );
+    }
     final id='fp_video_'+DateTime.now().microsecondsSinceEpoch.toString()+'_'+Random.secure().nextInt(999999).toString();
     final file=await _storage.allocateFingerprintFile(fingerprintId:id,extension:'bin');
     var registered = false;

@@ -5,7 +5,7 @@ abstract interface class MediaRepository {
 
   Future<MediaFile?> getById(String id);
 
-  Future<int> count({MediaType? mediaType, MediaImportStatus? importStatus});
+  Future<int> count({MediaType? mediaType, MediaImportStatus? importStatus, String? search});
 
   Future<List<MediaFile>> getAll({
     MediaType? mediaType,

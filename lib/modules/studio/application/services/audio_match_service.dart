@@ -105,6 +105,12 @@ class AudioMatchService {
       mediaId,
       shouldCancel: shouldCancel,
     );
+    // The selected Audio Match reference is also part of the searchable
+    // reference library, so persist its inverted index before matching.
+    await fingerprints.ensureLandmarkIndex(
+      queryFingerprint,
+      storageManager: storage,
+    );
     final queryArtifact = await fingerprints.readVerifiedArtifact(
       queryFingerprint,
       storageManager: storage,

@@ -1,20 +1,22 @@
 /// Stable identifiers and compatibility policy for audio fingerprints.
 ///
-/// Bump [formatV2] only when the serialized landmark record layout changes
-/// incompatibly. Algorithm tuning is tracked independently by semantic
-/// [algorithmVersion]. Keep readers for older formats when adding a new one.
+/// These machine identifiers are persisted in the reference catalogue. Keep
+/// V1 identifiers stable; only the user-facing labels are shortened. A new
+/// format version is required only when serialized landmark bytes change
+/// incompatibly. Algorithm tuning is versioned independently.
 class AudioFingerprintIdentity {
   AudioFingerprintIdentity._();
 
-  static const algorithmKey = 'audio.landmark';
+  static const algorithmKey = 'studio.audio.spectral-landmark';
   static const algorithmLabel = 'Spectral Landmark';
   static const algorithmVersion = '1.2.0';
 
-  static const formatV1 = 'audio-landmark-v1';
+  static const formatV1 = 'studio-audio-landmarks-v1';
   static const formatLabelV1 = 'Audio Landmark V1';
 
-  /// Future format identifiers are added here with an explicit reader/indexer.
-  static const formatV2 = 'audio-landmark-v2';
+  /// Reserved for a future incompatible serialization change.
+  /// Add it to [supportedFormats] only when its reader/indexer is implemented.
+  static const formatV2 = 'studio-audio-landmarks-v2';
   static const supportedFormats = <String>{formatV1};
 
   static bool supportsFormat(String format) => supportedFormats.contains(format);

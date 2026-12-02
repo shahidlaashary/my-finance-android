@@ -36,7 +36,7 @@ jobs:
           emulator-boot-timeout: 600
           disable-linux-hw-accel: true
           script: |
-            set -euo pipefail
+            set -eu
             adb install -r artifacts/app-release.apk
             adb shell monkey -p com.example.my_finance 1
             sleep 15

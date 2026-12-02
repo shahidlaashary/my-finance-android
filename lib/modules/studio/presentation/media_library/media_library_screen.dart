@@ -343,33 +343,15 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Row(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 6,
               children: [
-                ChoiceChip(
-                  label: const Text('All'),
-                  selected: _filter == _MediaFilter.all,
-                  onSelected: (_) => _changeFilter(_MediaFilter.all),
-                ),
-                const SizedBox(width: 8),
-                ChoiceChip(
-                  label: const Text('Audio'),
-                  selected: _filter == _MediaFilter.audio,
-                  onSelected: (_) => _changeFilter(_MediaFilter.audio),
-                ),
-                const SizedBox(width: 8),
-                ChoiceChip(
-                  label: const Text('Video'),
-                  selected: _filter == _MediaFilter.video,
-                  onSelected: (_) => _changeFilter(_MediaFilter.video),
-                ),
-                const SizedBox(width: 8),
+                ChoiceChip(label: const Text('All'), selected: _filter == _MediaFilter.all, onSelected: (_) => _changeFilter(_MediaFilter.all)),
+                ChoiceChip(label: const Text('Audio'), selected: _filter == _MediaFilter.audio, onSelected: (_) => _changeFilter(_MediaFilter.audio)),
+                ChoiceChip(label: const Text('Video'), selected: _filter == _MediaFilter.video, onSelected: (_) => _changeFilter(_MediaFilter.video)),
                 ChoiceChip(label: const Text('Image'), selected: _filter == _MediaFilter.image, onSelected: (_) => _changeFilter(_MediaFilter.image)),
-                const SizedBox(width: 8),
-                ChoiceChip(
-                  label: const Text('Art Tracks'),
-                  selected: _filter == _MediaFilter.artTracks,
-                  onSelected: (_) => _changeFilter(_MediaFilter.artTracks),
-                ),
+                ChoiceChip(label: const Text('Art Tracks'), selected: _filter == _MediaFilter.artTracks, onSelected: (_) => _changeFilter(_MediaFilter.artTracks)),
               ],
             ),
           ),

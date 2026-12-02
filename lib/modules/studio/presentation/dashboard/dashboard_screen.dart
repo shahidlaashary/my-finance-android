@@ -70,11 +70,19 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: 4),
                 Text('A dedicated space for your media, discovery and creative tools.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82))),
                 const SizedBox(height: 12),
-                Wrap(spacing: 8, runSpacing: 7, children: [
-                  _StudioMetricPill(icon: Icons.folder_open_rounded, label: 'MEDIA', value: summary?.mediaFiles.toString() ?? (snapshot.hasError ? '—' : '…')),
-                  _StudioMetricPill(icon: Icons.pending_actions_rounded, label: 'QUEUED', value: summary?.pendingJobs.toString() ?? (snapshot.hasError ? '—' : '…')),
-                  _StudioMetricPill(icon: Icons.error_outline_rounded, label: 'FAILED', value: summary?.failedJobs.toString() ?? (snapshot.hasError ? '—' : '…')),
-                ]),
+                Row(
+                  children: [
+                    Expanded(child: _StudioMetricPill(icon: Icons.folder_open_rounded, label: 'MEDIA', value: summary?.mediaFiles.toString() ?? (snapshot.hasError ? '—' : '…'))),
+                    const SizedBox(width: 5),
+                    Expanded(child: _StudioMetricPill(icon: Icons.pending_actions_rounded, label: 'QUEUED', value: summary?.pendingJobs.toString() ?? (snapshot.hasError ? '—' : '…'))),
+                    const SizedBox(width: 5),
+                    Expanded(child: _StudioMetricPill(icon: Icons.error_outline_rounded, label: 'FAILED', value: summary?.failedJobs.toString() ?? (snapshot.hasError ? '—' : '…'))),
+                    const SizedBox(width: 5),
+                    Expanded(child: _StudioMetricPill(icon: Icons.fingerprint_rounded, label: 'CONTENT ID', value: summary?.contentIdReferences.toString() ?? (snapshot.hasError ? '—' : '…'))),
+                    const SizedBox(width: 5),
+                    Expanded(child: _StudioMetricPill(icon: Icons.library_music_outlined, label: 'CATALOGUE', value: summary?.catalogueRecords.toString() ?? (snapshot.hasError ? '—' : '…'))),
+                  ],
+                ),
               ]),
             ),
             if (snapshot.hasError) ...[
@@ -166,14 +174,20 @@ class _StudioMetricPill extends StatelessWidget {
   const _StudioMetricPill({required this.icon, required this.label, required this.value});
   final IconData icon; final String label, value;
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .11), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: .13))),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, color: Colors.white70, size: 15), const SizedBox(width: 7),
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-        Text(label, style: const TextStyle(color: Colors.white60, fontSize: 9, letterSpacing: .6)),
-      ]),
-    ]),
+  Widget build(BuildContext context) => Container(
+    height: 46,
+    padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 3),
+    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .11), borderRadius: BorderRadius.circular(11), border: Border.all(color: Colors.white.withValues(alpha: .13))),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: Colors.white70, size: 12),
+        const SizedBox(height: 1),
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.05, fontWeight: FontWeight.w800)),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1,
+          style: const TextStyle(color: Colors.white60, fontSize: 7, height: 1.05, letterSpacing: .25))),
+      ],
+    ),
   );
 }

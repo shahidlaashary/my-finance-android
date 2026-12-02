@@ -224,6 +224,35 @@ void main() {
     expect(await queue.jobs(), isEmpty);
   });
 
+  test('excludes Studio recordings from automatic library fingerprint batches', () async {
+    final now = DateTime.utc(2026, 11, 28).toIso8601String();
+    for (final entry in [
+      ('recording-media', 'studio_recording_12345.wav'),
+      ('imported-media', 'song.wav'),
+    ]) {
+      await database.insert('media_files', {
+        'id': entry.$1,
+        'media_type': 'audio',
+        'original_name': entry.$2,
+        'storage_path': '/missing/${entry.$2}',
+        'mime_type': 'audio/wav',
+        'file_extension': 'wav',
+        'file_size_bytes': 100,
+        'import_status': 'imported',
+        'created_at': now,
+        'updated_at': now,
+      });
+    }
+
+    final result = await queue.runLibraryBatch();
+
+    expect(result.total, 1);
+    expect(result.processed, 1);
+    final jobs = await queue.jobs();
+    expect(jobs, hasLength(1));
+    expect(jobs.single['target_id'], 'imported-media');
+  });
+
   test('cancels an active batch fingerprint job when stop is requested mid-processing', () async {
     final now = DateTime.utc(2026, 11, 28).toIso8601String();
     await database.insert('media_files', {

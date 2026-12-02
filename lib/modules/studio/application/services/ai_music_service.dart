@@ -18,7 +18,7 @@ import '../../domain/entities/ai_voice_profile.dart';
 import '../../infrastructure/database/ai_music_database_manager.dart';
 
 /// AI Music local data boundary. Generation is unavailable until a licensed
-/// provider is configured on the secure backend.
+/// self-hosted ACE-Step engine is configured on the secure backend.
 class AiMusicService {
   AiMusicService({Database? database}) : _providedDatabase = database;
   final Database? _providedDatabase;
@@ -28,7 +28,7 @@ class AiMusicService {
   Future<AiMusicProject> createProject({
     required String title, required String prompt, required String lyrics,
     required String genre, required String language, required String mood,
-    String? voiceProfileId, String modelKey = 'v6', int targetDurationSeconds = 180,
+    String? voiceProfileId, String modelKey = 'acestep-v15-turbo', int targetDurationSeconds = 180,
     bool instrumental = false, String vocalGender = 'any', double weirdness = 0.35,
     double styleInfluence = 0.65, String excludedStyles = '', String structureJson = '[]',
   }) async {

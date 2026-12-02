@@ -1,4 +1,13 @@
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+
+import '../../domain/entities/media_file.dart';
+import '../../infrastructure/storage/storage_manager.dart';
+import 'media_library_service.dart';
+import 'processing_queue_service.dart';
 import '../../domain/entities/ai_music_project.dart';
 import '../../domain/entities/ai_voice_profile.dart';
 import '../../infrastructure/database/ai_music_database_manager.dart';
@@ -133,4 +142,63 @@ class AiMusicService {
     });
     return {'id': id, 'projectId': projectId, 'model': rows.single['model_key'], 'status': 'blocked', 'reason': reason};
   }
+  /// Registers a finished AI Music master in Studio's shared media catalogue,
+  /// then runs the existing Content ID audio fingerprint pipeline.
+  Future<Map<String, Object?>> registerFinalAudioForContentId({
+    required String projectId,
+    required String sourceAudioPath,
+    required String originalName,
+    int? durationMs,
+  }) async {
+    final source = File(sourceAudioPath);
+    if (!await source.exists()) throw FileSystemException('Final song audio file not found.', sourceAudioPath);
+    final extension = p.extension(originalName).isEmpty ? p.extension(sourceAudioPath).toLowerCase() : p.extension(originalName).toLowerCase();
+    if (!const {'.wav', '.mp3', '.m4a', '.flac', '.aac', '.ogg'}.contains(extension)) {
+      throw ArgumentError('Unsupported final song format. Use WAV, MP3, M4A, FLAC, AAC or OGG.');
+    }
+    final db = await _database;
+    final project = await db.query('ai_music_projects', where: 'id = ?', whereArgs: [projectId], limit: 1);
+    if (project.isEmpty) throw StateError('AI Music project not found.');
+    final id = 'aimusic-' + DateTime.now().microsecondsSinceEpoch.toString();
+    final storage = StorageManager();
+    final managed = await storage.allocateMediaFile(id: id, extension: extension, isVideo: false);
+    try {
+      await source.copy(managed.path);
+      final bytes = await managed.length();
+      final checksum = await sha256.bind(managed.openRead()).first;
+      final now = DateTime.now().toUtc();
+      final media = MediaFile(
+        id: id,
+        mediaType: MediaType.audio,
+        originalName: originalName,
+        storagePath: managed.path,
+        mimeType: extension == '.wav' ? 'audio/wav' : 'audio/' + extension.substring(1),
+        fileExtension: extension.substring(1),
+        fileSizeBytes: bytes,
+        durationMs: durationMs,
+        checksumSha256: checksum.toString(),
+        importStatus: MediaImportStatus.imported,
+        createdAt: now,
+        updatedAt: now,
+      );
+      await MediaLibraryService().register(media);
+      await db.update('ai_music_projects', {
+        'audio_path': managed.path,
+        'content_id_media_file_id': id,
+        'status': 'completed',
+        'updated_at': now.toIso8601String(),
+      }, where: 'id = ?', whereArgs: [projectId]);
+    } catch (_) {
+      try { await storage.deleteManagedFile(managed.path); } catch (_) {}
+      rethrow;
+    }
+
+    try {
+      await ProcessingQueueService().runFingerprintJob(mediaId: id, mediaType: 'audio');
+      return {'mediaFileId': id, 'fingerprintStatus': 'completed'};
+    } catch (error) {
+      return {'mediaFileId': id, 'fingerprintStatus': 'failed', 'fingerprintError': error.toString()};
+    }
+  }
+
 }

@@ -33,6 +33,7 @@ class SqliteMediaRepository implements MediaRepository {
   Future<int> count({
     MediaType? mediaType,
     MediaImportStatus? importStatus,
+    String? search,
   }) async {
     final conditions = <String>[];
     final arguments = <Object?>[];
@@ -43,6 +44,12 @@ class SqliteMediaRepository implements MediaRepository {
     if (importStatus != null) {
       conditions.add('import_status = ?');
       arguments.add(importStatus.name);
+    }
+    final normalizedSearch = search?.trim();
+    if (normalizedSearch != null && normalizedSearch.isNotEmpty) {
+      conditions.add('(original_name LIKE ? OR storage_path LIKE ?)');
+      final pattern = '%$normalizedSearch%';
+      arguments..add(pattern)..add(pattern);
     }
     final where = conditions.isEmpty ? '' : ' WHERE ${conditions.join(' AND ')}';
     final rows = await _database.rawQuery(

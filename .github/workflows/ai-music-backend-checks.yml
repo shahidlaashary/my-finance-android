@@ -1,0 +1,25 @@
+name: AI Music Backend Checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firebase/functions/**'
+  workflow_dispatch:
+
+jobs:
+  build-functions:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firebase/functions
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+      - name: Install Firebase Functions dependencies
+        run: npm install --no-audit --no-fund
+      - name: Compile Firebase Functions
+        run: npm run build

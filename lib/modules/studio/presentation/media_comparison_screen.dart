@@ -1,0 +1,160 @@
+import 'package:flutter/material.dart';
+
+import '../application/services/media_comparison_service.dart';
+import '../application/services/comparison_history_service.dart';
+import '../application/services/media_library_service.dart';
+import '../domain/entities/media_file.dart';
+
+class MediaComparisonScreen extends StatefulWidget {
+  const MediaComparisonScreen({super.key});
+  @override
+  State<MediaComparisonScreen> createState() => _MediaComparisonScreenState();
+}
+
+class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
+  final _library = MediaLibraryService();
+  final _comparison = MediaComparisonService();
+  final _history = ComparisonHistoryService();
+  MediaType _type = MediaType.audio;
+  List<MediaFile> _files = [];
+  List<Map<String, Object?>> _historyRows = [];
+  String? _first, _second, _error;
+  MediaComparisonResult? _result;
+  bool _loading = true, _busy = false;
+  int _progress = 0;
+  String _progressLabel = 'Preparing comparison…';
+
+  List<MediaFile> get _choices => _files.where((f) => f.mediaType == _type).toList(growable: false);
+
+  @override
+  void initState() { super.initState(); _load(); }
+
+  Future<void> _load() async {
+    setState(() { _loading = true; _error = null; });
+    try {
+      final files = <MediaFile>[];
+      var offset = 0;
+      while (true) {
+        final page = await _library.browse(importStatus: MediaImportStatus.imported, limit: 200, offset: offset);
+        files.addAll(page);
+        if (page.length < 200) break;
+        offset += page.length;
+      }
+      final history = await _history.comparisonHistory();
+      if (!mounted) return;
+      files.sort((a,b) => a.originalName.toLowerCase().compareTo(b.originalName.toLowerCase()));
+      setState(() {
+        _files = files;
+        _historyRows = history;
+        _first = _choices.isNotEmpty ? _choices.first.id : null;
+        _second = _choices.length > 1 ? _choices[1].id : null;
+        _loading = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() { _error = e.toString(); _loading = false; });
+    }
+  }
+
+  void _changeType(MediaType type) {
+    setState(() {
+      _type = type;
+      _first = _files.where((f) => f.mediaType == type).isNotEmpty ? _files.firstWhere((f) => f.mediaType == type).id : null;
+      final matches = _files.where((f) => f.mediaType == type).toList();
+      _second = matches.length > 1 ? matches[1].id : null;
+      _result = null;
+    });
+  }
+
+  Future<void> _run() async {
+    final a = _files.where((f) => f.id == _first).firstOrNull;
+    final b = _files.where((f) => f.id == _second).firstOrNull;
+    if (a == null || b == null || a.id == b.id) { _toast('Choose two different files of the selected type.'); return; }
+    setState(() { _busy = true; _progress = 0; _progressLabel = 'Preparing comparison…'; _error = null; _result = null; });
+    try {
+      final result = await _comparison.compare(a, b, onProgress: (p, label) {
+        if (mounted) setState(() { _progress = p; _progressLabel = label; });
+      });
+      final rows = await _history.comparisonHistory();
+      if (mounted) setState(() { _result = result; _historyRows = rows; });
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _toast(String value) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+  String _typeLabel(String key) => key == 'audio.landmark' ? 'Audio' : key.contains('video') ? 'Video' : key.contains('image') ? 'Image' : 'Media';
+  IconData _typeIcon(String key) => key == 'audio.landmark' ? Icons.graphic_eq_rounded : key.contains('video') ? Icons.videocam_outlined : key.contains('image') ? Icons.image_outlined : Icons.compare_arrows_rounded;
+
+  @override
+  Widget build(BuildContext context) {
+    final choices = _choices;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Media Comparison'), actions: [IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded))]),
+      body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(padding: const EdgeInsets.all(16), children: [
+          Text('Compare two imported files without generating permanent fingerprints or Reference Library entries.', style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 16),
+          SegmentedButton<MediaType>(
+            segments: const [
+              ButtonSegment(value: MediaType.audio, label: Text('Audio'), icon: Icon(Icons.graphic_eq_rounded)),
+              ButtonSegment(value: MediaType.video, label: Text('Video'), icon: Icon(Icons.videocam_outlined)),
+              ButtonSegment(value: MediaType.image, label: Text('Image'), icon: Icon(Icons.image_outlined)),
+            ],
+            selected: {_type},
+            onSelectionChanged: _busy ? null : (value) => _changeType(value.first),
+          ),
+          const SizedBox(height: 14),
+          if (choices.length < 2) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text('Import at least two ${_type.name} files in Media Library to compare them.'))),
+          DropdownButtonFormField<String>(
+            value: choices.any((f) => f.id == _first) ? _first : null,
+            items: choices.map((f) => DropdownMenuItem(value: f.id, child: Text(f.originalName, overflow: TextOverflow.ellipsis))).toList(),
+            decoration: InputDecoration(labelText: 'First ${_type.name} file', border: const OutlineInputBorder()),
+            onChanged: _busy ? null : (v) => setState(() => _first = v),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            value: choices.any((f) => f.id == _second) ? _second : null,
+            items: choices.map((f) => DropdownMenuItem(value: f.id, child: Text(f.originalName, overflow: TextOverflow.ellipsis))).toList(),
+            decoration: InputDecoration(labelText: 'Second ${_type.name} file', border: const OutlineInputBorder()),
+            onChanged: _busy ? null : (v) => setState(() => _second = v),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(height: 48, child: FilledButton.icon(onPressed: _busy || choices.length < 2 ? null : _run, icon: const Icon(Icons.compare_arrows_rounded), label: Text(_busy ? 'Comparing…' : 'Compare ${_type.name}'))),
+          if (_busy) ...[
+            const SizedBox(height: 12),
+            LinearProgressIndicator(value: _progress / 100),
+            const SizedBox(height: 6),
+            Text(_progressLabel, style: Theme.of(context).textTheme.bodySmall),
+          ],
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
+          if (_result != null) Card(margin: const EdgeInsets.only(top: 16), child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Comparison result', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text('${(_result!.score * 100).toStringAsFixed(1)}% similarity', style: Theme.of(context).textTheme.headlineSmall),
+            Text('Matched signals: ${_result!.matches}'),
+            if (_type != MediaType.image) Text('Estimated offset: ${_result!.offsetMs} ms'),
+            if (_type == MediaType.image) Text('Hash distance: ${_result!.details['hammingDistance']} / 64'),
+            const SizedBox(height: 4),
+            const Text('Similarity is a candidate signal, not proof of ownership or originality.'),
+          ]))),
+          const SizedBox(height: 24),
+          Text('Comparison History', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (_historyRows.isEmpty) const Text('No comparisons yet.'),
+          ..._historyRows.map((row) {
+            final key = row['algorithm_key']?.toString() ?? '';
+            final score = ((row['match_score'] as num?)?.toDouble() ?? 0) * 100;
+            return Card(child: ListTile(
+              leading: Icon(_typeIcon(key)),
+              title: Text('${row['left_name'] ?? 'Unknown'} vs ${row['right_name'] ?? 'Unknown'}', maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text('${_typeLabel(key)} • ${score.toStringAsFixed(1)}% similarity • ${row['created_at'] ?? ''}'),
+            ));
+          }),
+        ]),
+      ),
+    );
+  }
+}

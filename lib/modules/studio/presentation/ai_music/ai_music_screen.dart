@@ -29,10 +29,10 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   static const _languages = ['Saraiki','Urdu','Punjabi','English','Arabic','Hindi','Other'];
   static const _moods = ['Emotional','Romantic','Sad','Happy','Energetic','Peaceful','Cinematic','Spiritual','Nostalgic','Other'];
   String _genre = 'Saraiki Folk', _language = 'Saraiki', _mood = 'Emotional';
-  String _model = 'v6', _gender = 'any', _voiceId = '';
+  String _model = 'acestep-v15-turbo', _gender = 'any', _voiceId = '';
   int _duration = 240;
   double _weirdness = .32, _styleInfluence = .72;
-  bool _instrumental = false, _loading = true, _saving = false, _importing = false;
+  bool _instrumental = false, _loading = true, _saving = false, _importing = false, _generating = false;
   List<AiMusicProject> _projects = [];
   List<AiVoiceProfile> _voices = [];
   String? _error;
@@ -102,6 +102,48 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       _message('Could not save project: ' + e.toString());
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+
+  Future<void> _generateSong() async {
+    if (_saving || _generating) return;
+    setState(() => _generating = true);
+    try {
+      final project = await _service.createProject(
+        title: _title.text,
+        prompt: _prompt.text,
+        lyrics: _lyrics.text,
+        genre: _genre,
+        language: _language,
+        mood: _mood,
+        voiceProfileId: _voiceId.isEmpty ? null : _voiceId,
+        modelKey: _model,
+        targetDurationSeconds: _duration,
+        instrumental: _instrumental,
+        vocalGender: _gender,
+        weirdness: _weirdness,
+        styleInfluence: _styleInfluence,
+        excludedStyles: _excluded.text,
+        structureJson: '["Intro","Verse 1","Pre-Chorus","Chorus","Verse 2","Bridge","Final Chorus","Outro"]',
+      );
+      _title.clear();
+      if (!mounted) return;
+      _message('Project saved. Sending your song to the open-source AI engine...');
+      final result = await _service.generateProject(project.id);
+      await _load();
+      if (!mounted) return;
+      if (result['fingerprintStatus'] == 'completed') {
+        _message('Song generated, added to Studio Content ID and fingerprinted.');
+      } else {
+        _message('Song generated and imported. Content ID fingerprint needs attention.');
+      }
+      _tabs.animateTo(2);
+    } catch (e) {
+      _message('Song generation could not finish: ' + e.toString());
+      await _load();
+    } finally {
+      if (mounted) setState(() => _generating = false);
     }
   }
 
@@ -270,7 +312,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       const SizedBox(height: 10),
       _select('Mood', _mood, _moods, (v) => setState(() => _mood = v ?? _mood)),
       const SizedBox(height: 10),
-      _select('AI model target', _model, const ['v6','v6-wild','v6-mini'], (v) => setState(() => _model = v ?? _model)),
+      _select('Open-source AI model', _model, const ['acestep-v15-turbo','acestep-v15-base'], (v) => setState(() => _model = v ?? _model)),
       const SizedBox(height: 18),
       _heading(context, 'Vocal direction', 'Select an original style profile or an authorized voice.'),
       const SizedBox(height: 10),
@@ -310,10 +352,13 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         label: Text(_saving ? 'Saving...' : 'Save song project'),
       ),
       const SizedBox(height: 8),
-      OutlinedButton.icon(onPressed: null, icon: const Icon(Icons.auto_awesome_rounded),
-        label: const Text('Generate song — licensed AI engine required')),
+      FilledButton.icon(
+        onPressed: _generating || _saving ? null : _generateSong,
+        icon: _generating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome_rounded),
+        label: Text(_generating ? 'Generating song...' : 'Generate song'),
+      ),
       const SizedBox(height: 8),
-      Text('Generation stays unavailable until a licensed model provider and secure backend credentials are configured. Saving a project never pretends audio was generated.',
+      Text('Uses the self-hosted ACE-Step open-source engine. The secure server must be configured before generation can run.',
         style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
     ]);
   }

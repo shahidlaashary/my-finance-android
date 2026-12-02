@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../space/services/agreement_territory_service.dart';
 
 typedef RightsFormSave = Future<void> Function(Map<String, Object?> values);
 
@@ -83,8 +84,8 @@ class _RightsFormsState extends State<RightsForms> {
         (() {
           final parts = text.split('/');
           if (parts.length != 3) return null;
-          final month = int.tryParse(parts[0]);
-          final day = int.tryParse(parts[1]);
+          final day = int.tryParse(parts[0]);
+          final month = int.tryParse(parts[1]);
           final year = int.tryParse(parts[2]);
           if (month == null || day == null || year == null) return null;
           return DateTime.tryParse('${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}');
@@ -92,7 +93,7 @@ class _RightsFormsState extends State<RightsForms> {
   }
 
   String _displayDate(DateTime date) =>
-      '${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}/${date.year.toString().padLeft(4, '0')}';
+      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year.toString().padLeft(4, '0')}';
 
   String _storedDate(String value) {
     final date = _parseDateValue(value);
@@ -123,7 +124,7 @@ class _RightsFormsState extends State<RightsForms> {
       onTap: () => _pickDate(controller),
       decoration: InputDecoration(
         labelText: label,
-        hintText: 'MM/DD/YYYY',
+        hintText: 'DD/MM/YYYY',
         border: const OutlineInputBorder(),
         suffixIcon: IconButton(
           tooltip: 'Choose date',
@@ -168,24 +169,24 @@ class _RightsFormsState extends State<RightsForms> {
           _dropdown<String>('Rights holder', _holderId, widget.holders.map((h) =>
             DropdownMenuItem<String>(value: h['id'].toString(), child: Text(h['name'].toString()))).toList(),
             (v) => setState(() => _holderId = v)),
-          _field(_assetType, 'Asset type (release_track / release / composition)'),
+          _assetTypeDropdown(const ['release_track', 'release', 'composition']),
           _field(_assetId, 'Catalogue asset ID'),
           _field(_share, 'Ownership share (%)', keyboard: const TextInputType.numberWithOptions(decimal: true)),
-          _field(_territory, 'Territory'),
+          _territoryField(),
           _dateField(_start, 'Start date'),
           _dateField(_end, 'End date'),
           _field(_notes, 'Notes', required: false, lines: 3),
         ];
       case 'License':
         return [
-          _field(_assetType, 'Asset type (release_track / release / composition)'),
+          _assetTypeDropdown(const ['release_track', 'release', 'composition']),
           _field(_assetId, 'Catalogue asset ID'),
           _field(_licensor, 'Licensor'),
           _field(_licensee, 'Licensee'),
           _field(_usage, 'Usage type'),
-          _field(_territory, 'Territory'),
-          _field(_start, 'Start date (YYYY-MM-DD)', required: false),
-          _field(_end, 'End date (YYYY-MM-DD)', required: false),
+          _territoryField(),
+          _dateField(_start, 'Start date'),
+          _dateField(_end, 'End date'),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Exclusive license'),
             value: _exclusive, onChanged: (v) => setState(() => _exclusive = v)),
           _dropdown<String>('License status', _licenseStatus, const [
@@ -204,7 +205,7 @@ class _RightsFormsState extends State<RightsForms> {
             DropdownMenuItem(value: 'content_match', child: Text('Content match')),
             DropdownMenuItem(value: 'other', child: Text('Other')),
           ], (v) => setState(() => _claimType = v ?? 'copyright')),
-          _field(_assetType, 'Asset type (release_track / release / video / composition)'),
+          _assetTypeDropdown(const ['release_track', 'release', 'video', 'composition']),
           _field(_assetId, 'Catalogue asset ID'),
           _field(_claimant, 'Claimant name'),
           _field(_respondent, 'Respondent name', required: false),
@@ -239,9 +240,20 @@ class _RightsFormsState extends State<RightsForms> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add a rights holder first.')));
       return;
     }
-    if (widget.kind == 'Ownership' && double.tryParse(_share.text.trim()) == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid ownership percentage.')));
-      return;
+    if (widget.kind == 'Ownership') {
+      final share = double.tryParse(_share.text.trim());
+      if (share == null || !share.isFinite || share <= 0 || share > 100) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ownership share must be greater than 0 and at most 100%.')));
+        return;
+      }
+    }
+    if (widget.kind == 'Ownership' || widget.kind == 'License') {
+      final start = _parseDateValue(_start.text);
+      final end = _parseDateValue(_end.text);
+      if (start != null && end != null && end.isBefore(start)) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('End date cannot be before start date.')));
+        return;
+      }
     }
     setState(() => _saving = true);
     try {

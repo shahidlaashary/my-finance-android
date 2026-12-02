@@ -166,7 +166,7 @@ class _StudioMetricPill extends StatelessWidget {
   const _StudioMetricPill({required this.icon, required this.label, required this.value});
   final IconData icon; final String label, value;
   @override
-  Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+  Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     decoration: BoxDecoration(color: Colors.white.withValues(alpha: .11), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: .13))),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, color: Colors.white70, size: 15), const SizedBox(width: 7),

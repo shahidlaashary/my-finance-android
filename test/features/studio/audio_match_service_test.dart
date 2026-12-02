@@ -1,6 +1,11 @@
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/audio_match_service.dart';
 import 'package:my_finance/modules/studio/application/services/fingerprint_catalogue_service.dart';
+import 'package:my_finance/modules/studio/application/services/comparison_history_service.dart';
 import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
 import 'package:my_finance/modules/studio/application/services/processing_cancelled_exception.dart';
 import 'package:my_finance/modules/studio/domain/entities/fingerprint.dart';
@@ -31,6 +36,7 @@ void main() {
     service = AudioMatchService(
       mediaLibrary: mediaLibrary,
       fingerprints: catalogue,
+      comparisonHistory: ComparisonHistoryService(databaseProvider: () async => database),
     );
   });
 
@@ -248,6 +254,102 @@ void main() {
       ),
       1,
     );
+  });
+
+  test('Compare generates transient fingerprints without writing to Reference Library', () async {
+    final directory = await Directory.systemTemp.createTemp('studio_compare_only_');
+    addTearDown(() => directory.delete(recursive: true));
+    const sampleRate = 11025;
+    const blockSamples = 10240;
+    const frequencyBins = [
+      30, 50, 70, 90, 110, 130, 150, 170, 190, 210,
+      230, 250, 270, 290, 310, 330, 350, 370, 390, 410,
+    ];
+    final samples = Float32List(blockSamples * frequencyBins.length);
+    for (var block = 0; block < frequencyBins.length; block++) {
+      final frequency = frequencyBins[block] * sampleRate / 2048;
+      for (var i = 0; i < blockSamples; i++) {
+        samples[block * blockSamples + i] =
+            0.8 * math.sin(2 * math.pi * frequency * i / sampleRate);
+      }
+    }
+
+    Uint8List wavBytes() {
+      final pcm = Uint8List(samples.length * 2);
+      final pcmView = ByteData.sublistView(pcm);
+      for (var i = 0; i < samples.length; i++) {
+        pcmView.setInt16(
+          i * 2,
+          (samples[i] * 32767).round().clamp(-32768, 32767),
+          Endian.little,
+        );
+      }
+      final bytes = Uint8List(44 + pcm.length);
+      final view = ByteData.sublistView(bytes);
+      void ascii(int offset, String value) {
+        for (var i = 0; i < value.length; i++) {
+          bytes[offset + i] = value.codeUnitAt(i);
+        }
+      }
+      ascii(0, 'RIFF');
+      view.setUint32(4, 36 + pcm.length, Endian.little);
+      ascii(8, 'WAVE');
+      ascii(12, 'fmt ');
+      view.setUint32(16, 16, Endian.little);
+      view.setUint16(20, 1, Endian.little);
+      view.setUint16(22, 1, Endian.little);
+      view.setUint32(24, sampleRate, Endian.little);
+      view.setUint32(28, sampleRate * 2, Endian.little);
+      view.setUint16(32, 2, Endian.little);
+      view.setUint16(34, 16, Endian.little);
+      ascii(36, 'data');
+      view.setUint32(40, pcm.length, Endian.little);
+      bytes.setRange(44, bytes.length, pcm);
+      return bytes;
+    }
+
+    final firstPath = '${directory.path}/compare-first.wav';
+    final secondPath = '${directory.path}/compare-second.wav';
+    final wav = wavBytes();
+    await File(firstPath).writeAsBytes(wav);
+    await File(secondPath).writeAsBytes(wav);
+    final now = DateTime.utc(2026, 12, 2);
+    for (final item in [
+      MediaFile(
+        id: 'compare-first',
+        mediaType: MediaType.audio,
+        originalName: 'first.wav',
+        storagePath: firstPath,
+        fileExtension: 'wav',
+        fileSizeBytes: wav.length,
+        importStatus: MediaImportStatus.imported,
+        createdAt: now,
+        updatedAt: now,
+      ),
+      MediaFile(
+        id: 'compare-second',
+        mediaType: MediaType.audio,
+        originalName: 'second.wav',
+        storagePath: secondPath,
+        fileExtension: 'wav',
+        fileSizeBytes: wav.length,
+        importStatus: MediaImportStatus.imported,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    ]) {
+      await mediaLibrary.register(item);
+    }
+
+    final result = await service.compare('compare-first', 'compare-second');
+
+    expect(result.isMatch, isTrue);
+    expect(await catalogue.getForMediaFile('compare-first'), isEmpty);
+    expect(await catalogue.getForMediaFile('compare-second'), isEmpty);
+    expect(await database.rawQuery('SELECT id FROM fingerprints'), isEmpty);
+    expect(await database.rawQuery('SELECT fingerprint_id FROM fingerprint_segments'), isEmpty);
+    expect(await database.rawQuery('SELECT fingerprint_id FROM fingerprint_indexes'), isEmpty);
+    expect(await service.comparisonHistory(), hasLength(1));
   });
 
   test('loads more than 100 audio files across pages without truncation', () async {

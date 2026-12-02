@@ -162,29 +162,41 @@ class FingerprintCatalogueService {
     StorageManager? storageManager,
   }) async {
     final repository = await _readyRepository;
-    if (await repository.hasLandmarkIndex(fingerprint.id)) return;
     if (fingerprint.mediaType != MediaType.audio ||
         fingerprint.fingerprintFormat != 'studio-audio-landmarks-v1') {
       return;
     }
-    final bytes = await readVerifiedArtifact(
-      fingerprint,
-      storageManager: storageManager,
-    );
-    if (bytes.length % 8 != 0) {
-      throw const FormatException('Audio fingerprint artifact has an invalid record length.');
+
+    // An existing index is sufficient evidence that indexing completed. Keep
+    // the catalogue lifecycle state in sync if an earlier run wrote the index
+    // but did not persist the final status transition.
+    if (!await repository.hasLandmarkIndex(fingerprint.id)) {
+      final bytes = await readVerifiedArtifact(
+        fingerprint,
+        storageManager: storageManager,
+      );
+      if (bytes.length % 8 != 0) {
+        throw const FormatException('Audio fingerprint artifact has an invalid record length.');
+      }
+      final data = ByteData.sublistView(bytes);
+      final bins = <int>{};
+      for (var offset = 0; offset < bytes.length; offset += 8) {
+        bins.add(data.getUint16(offset + 4, Endian.little));
+      }
+      if (bins.isEmpty) {
+        throw const FormatException('Audio fingerprint contains no indexable landmarks.');
+      }
+      await repository.replaceLandmarkBins(
+        fingerprint.id,
+        fingerprint.algorithmKey,
+        fingerprint.algorithmVersion,
+        bins,
+      );
     }
-    final data = ByteData.sublistView(bytes);
-    final bins = <int>{};
-    for (var offset = 0; offset < bytes.length; offset += 8) {
-      bins.add(data.getUint16(offset + 4, Endian.little));
-    }
-    await repository.replaceLandmarkBins(
-      fingerprint.id,
-      fingerprint.algorithmKey,
-      fingerprint.algorithmVersion,
-      bins,
-    );
+
+    // Only mark the reference indexed after the persistent inverted index is
+    // present (or was already present). Failed indexing leaves it generated.
+    await repository.updateStatus(fingerprint.id, FingerprintStatus.indexed);
   }
 
   Future<List<String>> findAudioMediaIdsMissingLandmarkIndex({

@@ -211,7 +211,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
 
   Widget _select(String label, String value, List<String> options, ValueChanged<String?> changed) =>
     DropdownButtonFormField<String>(
-      value: value, isExpanded: true, decoration: InputDecoration(labelText: label),
+      initialValue: value, isExpanded: true, decoration: InputDecoration(labelText: label),
       items: options.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
       onChanged: changed,
     );
@@ -275,7 +275,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       _heading(context, 'Vocal direction', 'Select an original style profile or an authorized voice.'),
       const SizedBox(height: 10),
       DropdownButtonFormField<String>(
-        value: _voiceId,
+        initialValue: _voiceId,
         isExpanded: true,
         decoration: const InputDecoration(labelText: 'Vocal profile'),
         items: [

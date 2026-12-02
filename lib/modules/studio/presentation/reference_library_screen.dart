@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../application/services/fingerprint_catalogue_service.dart';
 import '../application/services/media_library_service.dart';
 import '../domain/entities/fingerprint.dart';
+import '../domain/entities/audio_fingerprint_identity.dart';
 import '../domain/entities/media_file.dart';
 import '../infrastructure/storage/storage_manager.dart';
 
@@ -180,9 +182,11 @@ class _ReferenceLibraryScreenState
                   Text(mediaName),
                   const SizedBox(height: 14),
                   _detailRow('Type', fingerprint.mediaType.name),
-                  _detailRow('Algorithm', fingerprint.algorithmKey),
+                  _detailRow('Algorithm', fingerprint.algorithmKey == AudioFingerprintIdentity.algorithmKey
+                      ? AudioFingerprintIdentity.algorithmLabel
+                      : fingerprint.algorithmKey),
                   _detailRow('Version', fingerprint.algorithmVersion),
-                  _detailRow('Format', fingerprint.fingerprintFormat),
+                  _detailRow('Format', AudioFingerprintIdentity.formatLabel(fingerprint.fingerprintFormat)),
                   _detailRow('Status', fingerprint.status.name),
                   _detailRow('Signatures / frames', fingerprint.frameCount.toString()),
                   _detailRow('Segments', segments.length.toString()),
@@ -194,7 +198,7 @@ class _ReferenceLibraryScreenState
                   if (fingerprint.channels != null)
                     _detailRow('Channels', fingerprint.channels.toString()),
                   _detailRow('SHA-256', fingerprint.checksumSha256 ?? 'Unavailable'),
-                  _detailRow('Created', fingerprint.createdAt.toLocal().toString()),
+                  _detailRow('Created', DateFormat('dd MMM yyyy').format(fingerprint.createdAt.toLocal())),
                 ],
               ),
             ),
@@ -439,10 +443,10 @@ class _ReferenceLibraryScreenState
                       children: [
                         const SizedBox(height: 3),
                         Text(
-                          '${isAudio ? 'Audio Match' : 'Visual Match'} • ${fingerprint.algorithmVersion} • ${fingerprint.frameCount} signatures',
+                          '${isAudio ? 'Audio Match' : 'Visual Match'} • ${fingerprint.algorithmKey == AudioFingerprintIdentity.algorithmKey ? AudioFingerprintIdentity.algorithmLabel : fingerprint.algorithmKey} • ${fingerprint.algorithmVersion} • ${fingerprint.frameCount} signatures',
                         ),
                         Text(
-                          'Status: ${fingerprint.status.name} • ${fingerprint.createdAt.toLocal().toString().split('.').first}',
+                          'Status: ${fingerprint.status.name} • ${DateFormat('dd MMM yyyy').format(fingerprint.createdAt.toLocal())}',
                         ),
                         if (isDuplicate)
                           Padding(

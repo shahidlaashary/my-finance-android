@@ -342,7 +342,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
             child: Row(
               children: [
                 Expanded(
@@ -350,55 +350,55 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                     label: const Text('All', maxLines: 1, softWrap: false),
                     selected: _filter == _MediaFilter.all,
                     onSelected: (_) => _changeFilter(_MediaFilter.all),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     labelPadding: EdgeInsets.zero,
                     visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 2),
                 Expanded(
                   child: ChoiceChip(
                     label: const Text('Audio', maxLines: 1, softWrap: false),
                     selected: _filter == _MediaFilter.audio,
                     onSelected: (_) => _changeFilter(_MediaFilter.audio),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     labelPadding: EdgeInsets.zero,
                     visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 2),
                 Expanded(
                   child: ChoiceChip(
                     label: const Text('Video', maxLines: 1, softWrap: false),
                     selected: _filter == _MediaFilter.video,
                     onSelected: (_) => _changeFilter(_MediaFilter.video),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     labelPadding: EdgeInsets.zero,
                     visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 2),
                 Expanded(
                   child: ChoiceChip(
                     label: const Text('Image', maxLines: 1, softWrap: false),
                     selected: _filter == _MediaFilter.image,
                     onSelected: (_) => _changeFilter(_MediaFilter.image),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     labelPadding: EdgeInsets.zero,
                     visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 2),
                 Expanded(
                   child: ChoiceChip(
                     label: const Text('Art Tracks', maxLines: 1, softWrap: false),
                     selected: _filter == _MediaFilter.artTracks,
                     onSelected: (_) => _changeFilter(_MediaFilter.artTracks),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     labelPadding: EdgeInsets.zero,
                     visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -477,50 +477,67 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
           ),
         ],
       ),
-      floatingActionButton: PopupMenuButton<MediaType>(
-        tooltip: 'Import media',
-        onSelected: _pickAndImport,
-        menuPadding: const EdgeInsets.symmetric(vertical: 4),
-        constraints: const BoxConstraints(minWidth: 168),
-        itemBuilder: (context) => [
-          PopupMenuItem(
-            value: MediaType.audio,
-            height: 40,
-            child: Row(
-              children: [
-                Icon(Icons.audio_file_outlined,
-                    size: 19, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                const SizedBox(width: 10),
-                const Text('Import Audio', style: TextStyle(fontSize: 13)),
-              ],
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: PopupMenuButton<MediaType>(
+          tooltip: 'Import media',
+          onSelected: _pickAndImport,
+          padding: EdgeInsets.zero,
+          menuPadding: const EdgeInsets.symmetric(vertical: 3),
+          constraints: const BoxConstraints(minWidth: 148, maxWidth: 148),
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: MediaType.audio,
+              height: 42,
+              child: Row(
+                children: [
+                  Icon(Icons.audio_file_outlined,
+                      size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  const SizedBox(width: 9),
+                  const Text('Import Audio', style: TextStyle(fontSize: 13)),
+                ],
+              ),
+            ),
+            PopupMenuItem(
+              value: MediaType.video,
+              height: 42,
+              child: Row(
+                children: [
+                  Icon(Icons.video_file_outlined,
+                      size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  const SizedBox(width: 9),
+                  const Text('Import Video', style: TextStyle(fontSize: 13)),
+                ],
+              ),
+            ),
+            PopupMenuItem(
+              value: MediaType.image,
+              height: 42,
+              child: Row(
+                children: [
+                  Icon(Icons.image_outlined,
+                      size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  const SizedBox(width: 9),
+                  const Text('Import Image', style: TextStyle(fontSize: 13)),
+                ],
+              ),
+            ),
+          ],
+          child: Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.add_rounded,
+              size: 30,
+              color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
-          PopupMenuItem(
-            value: MediaType.video,
-            height: 40,
-            child: Row(
-              children: [
-                Icon(Icons.video_file_outlined,
-                    size: 19, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                const SizedBox(width: 10),
-                const Text('Import Video', style: TextStyle(fontSize: 13)),
-              ],
-            ),
-          ),
-          PopupMenuItem(
-            value: MediaType.image,
-            height: 40,
-            child: Row(
-              children: [
-                Icon(Icons.image_outlined,
-                    size: 19, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                const SizedBox(width: 10),
-                const Text('Import Image', style: TextStyle(fontSize: 13)),
-              ],
-            ),
-          ),
-        ],
-        icon: const Icon(Icons.add_rounded),
+        ),
       ),
     );
   }

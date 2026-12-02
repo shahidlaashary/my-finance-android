@@ -350,11 +350,12 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
             child: Row(
               children: [
                 Expanded(
                   child: ChoiceChip(
+                    showCheckmark: false,
                     label: const Text('All', maxLines: 1, softWrap: false),
                     selected: _filter == _MediaFilter.all,
                     onSelected: (_) => _changeFilter(_MediaFilter.all),
@@ -364,9 +365,10 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
-                const SizedBox(width: 2),
+                const SizedBox(width: 3),
                 Expanded(
                   child: ChoiceChip(
+                    showCheckmark: false,
                     label: const Text('Audio', maxLines: 1, softWrap: false),
                     selected: _filter == _MediaFilter.audio,
                     onSelected: (_) => _changeFilter(_MediaFilter.audio),
@@ -376,9 +378,10 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
-                const SizedBox(width: 2),
+                const SizedBox(width: 3),
                 Expanded(
                   child: ChoiceChip(
+                    showCheckmark: false,
                     label: const Text('Video', maxLines: 1, softWrap: false),
                     selected: _filter == _MediaFilter.video,
                     onSelected: (_) => _changeFilter(_MediaFilter.video),
@@ -388,9 +391,10 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
-                const SizedBox(width: 2),
+                const SizedBox(width: 3),
                 Expanded(
                   child: ChoiceChip(
+                    showCheckmark: false,
                     label: const Text('Image', maxLines: 1, softWrap: false),
                     selected: _filter == _MediaFilter.image,
                     onSelected: (_) => _changeFilter(_MediaFilter.image),
@@ -400,9 +404,10 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
-                const SizedBox(width: 2),
+                const SizedBox(width: 3),
                 Expanded(
                   child: ChoiceChip(
+                    showCheckmark: false,
                     label: const Text('Art Tracks', maxLines: 1, softWrap: false),
                     selected: _filter == _MediaFilter.artTracks,
                     onSelected: (_) => _changeFilter(_MediaFilter.artTracks),
@@ -549,8 +554,8 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
           ],
           child: Container(
-            width: 50,
-            height: 50,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primary,
@@ -558,7 +563,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
             child: Icon(
               Icons.add_rounded,
-              size: 27,
+              size: 24,
               color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),

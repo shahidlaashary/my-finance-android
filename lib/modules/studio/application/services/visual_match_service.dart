@@ -151,34 +151,6 @@ class VisualMatchService {
     return VisualMatchScanResult(matches: matches, comparedCount: compared, skippedCount: skipped);
   }
 
-  Future<VideoFingerprintMatch> compare(String first, String second, {Future<bool> Function()? shouldCancel}) async {
-    final result = await _engine.compare(first, second, shouldCancel: shouldCancel);
-    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
-    await _saveComparison(first, second, result);
-    return result;
-  }
-
-  Future<void> _saveComparison(
-    String first,
-    String second,
-    VideoFingerprintMatch result,
-  ) =>
-      comparisonHistory.saveComparison(
-        leftId: first,
-        rightId: second,
-        score: result.confidence,
-        matches: result.matches,
-        offsetMs: result.offsetMs,
-        algorithm: algorithmKey,
-        version: algorithmVersion,
-        result: {
-          'queryFrames': result.queryFrames,
-          'referenceFrames': result.referenceFrames,
-          'matchedQueryTimestampsMs': result.matchedQueryTimestampsMs,
-          'matchedReferenceTimestampsMs': result.matchedReferenceTimestampsMs,
-        },
-      );
-
   Future<List<Map<String, Object?>>> history() async =>
       (await comparisonHistory.comparisonHistory())
           .where((row) => row['algorithm_key'] == algorithmKey)

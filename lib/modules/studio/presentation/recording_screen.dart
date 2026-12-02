@@ -23,6 +23,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
   final Stopwatch _stopwatch = Stopwatch();
   Timer? _ticker;
   bool _recording = false;
+  bool _paused = false;
   bool _saving = false;
   Duration _elapsed = Duration.zero;
   String? _activePath;
@@ -189,6 +190,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       });
       setState(() {
         _recording = true;
+        _paused = false;
         _elapsed = Duration.zero;
         _error = null;
       });
@@ -222,6 +224,29 @@ class _RecordingScreenState extends State<RecordingScreen> {
     }
   }
 
+  Future<void> _togglePause() async {
+    if (!_recording || _saving) return;
+    try {
+      if (_paused) {
+        await _recorder.resume();
+        _stopwatch.start();
+      } else {
+        await _recorder.pause();
+        _stopwatch.stop();
+      }
+      if (!mounted) return;
+      setState(() {
+        _paused = !_paused;
+        _elapsed = _stopwatch.elapsed;
+        _error = null;
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = 'Could not ${_paused ? 'resume' : 'pause'} recording: $error');
+      }
+    }
+  }
+
   Future<void> _stopAndSave() async {
     if (_saving || (!_recording && _activePath == null)) return;
     setState(() => _saving = true);
@@ -252,6 +277,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       setState(() {
 
         _recording = false;
+        _paused = false;
         _saving = false;
         _activePath = null;
         _elapsed = _stopwatch.elapsed;
@@ -298,6 +324,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       if (!mounted) return;
       setState(() {
         _recording = false;
+        _paused = false;
         _activePath = null;
         _elapsed = Duration.zero;
         _error = null;
@@ -434,9 +461,9 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      _recording ? 'RECORDING IN PROGRESS' : 'READY TO RECORD',
+                      _recording ? (_paused ? 'RECORDING PAUSED' : 'RECORDING IN PROGRESS') : 'READY TO RECORD',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: _recording ? const Color(0xFFFFA0A8) : Colors.white70,
+                        color: _recording ? (_paused ? const Color(0xFFFFD18A) : const Color(0xFFFFA0A8)) : Colors.white70,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1,
                       ),
@@ -464,6 +491,17 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     runSpacing: 10,
                     alignment: WrapAlignment.center,
                     children: [
+                      if (_recording)
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: BorderSide(color: Colors.white.withValues(alpha: .55)),
+                            minimumSize: const Size(120, 46),
+                          ),
+                          onPressed: _saving ? null : _togglePause,
+                          icon: Icon(_paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
+                          label: Text(_paused ? 'Resume' : 'Pause'),
+                        ),
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,

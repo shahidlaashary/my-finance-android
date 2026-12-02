@@ -1,3 +1,4 @@
+# Rebuild trigger: use software-accelerated Linux emulator for install smoke test
 name: Build My Finance APK
 on:
   push:

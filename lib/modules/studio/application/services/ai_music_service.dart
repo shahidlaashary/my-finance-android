@@ -226,7 +226,7 @@ class AiMusicService {
       await db.insert('originality_checks', {
         'id': _newId('originality'),
         'project_id': projectId,
-        'audio_checksum': (await db.query('media_files', columns: ['checksum_sha256'], where: 'id = ?', whereArgs: [id], limit: 1)).first['checksum_sha256'],
+        'audio_checksum': (await MediaLibraryService().getById(id))?.checksumSha256,
         'lyrics_similarity': lyricRows.isEmpty ? 0.0 : 1.0,
         'overall_risk': scan.matches.isNotEmpty || lyricRows.isNotEmpty ? 'potential_match' : 'no_match_detected',
         'report_json': jsonEncode(report),

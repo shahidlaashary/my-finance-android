@@ -128,7 +128,7 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 11),
             GridView.builder(
               shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: _sections.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, mainAxisExtent: 116),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, mainAxisExtent: 100),
               itemBuilder: (context, index) => _StudioSectionCard(section: _sections[index], onTap: () => _openSection(_sections[index])),
             ),
           ],

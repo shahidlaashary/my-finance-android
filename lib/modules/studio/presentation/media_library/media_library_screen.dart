@@ -478,29 +478,50 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
         ],
       ),
       floatingActionButton: PopupMenuButton<MediaType>(
-              tooltip: 'Import media',
-              onSelected: _pickAndImport,
-              itemBuilder: (context) => const [
-                PopupMenuItem(
-                  value: MediaType.audio,
-                  child: ListTile(
-                    leading: Icon(Icons.audio_file_outlined),
-                    title: Text('Import Audio'),
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                ),
-                PopupMenuItem(
-                  value: MediaType.video,
-                  child: ListTile(
-                    leading: Icon(Icons.video_file_outlined),
-                    title: Text('Import Video'),
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                ),
-                PopupMenuItem(value: MediaType.image, child: ListTile(leading: Icon(Icons.image_outlined), title: Text('Import Image'), contentPadding: EdgeInsets.zero)),
+        tooltip: 'Import media',
+        onSelected: _pickAndImport,
+        menuPadding: const EdgeInsets.symmetric(vertical: 4),
+        constraints: const BoxConstraints(minWidth: 168),
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: MediaType.audio,
+            height: 40,
+            child: Row(
+              children: [
+                Icon(Icons.audio_file_outlined,
+                    size: 19, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                const SizedBox(width: 10),
+                const Text('Import Audio', style: TextStyle(fontSize: 13)),
               ],
-              icon: const Icon(Icons.add_rounded),
             ),
+          ),
+          PopupMenuItem(
+            value: MediaType.video,
+            height: 40,
+            child: Row(
+              children: [
+                Icon(Icons.video_file_outlined,
+                    size: 19, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                const SizedBox(width: 10),
+                const Text('Import Video', style: TextStyle(fontSize: 13)),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            value: MediaType.image,
+            height: 40,
+            child: Row(
+              children: [
+                Icon(Icons.image_outlined,
+                    size: 19, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                const SizedBox(width: 10),
+                const Text('Import Image', style: TextStyle(fontSize: 13)),
+              ],
+            ),
+          ),
+        ],
+        icon: const Icon(Icons.add_rounded),
+      ),
     );
   }
 }

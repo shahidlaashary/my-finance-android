@@ -32,7 +32,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 600
-          disable-linux-hw-accel: false
+          disable-linux-hw-accel: true
           script: |
             set -euo pipefail
             adb install -r artifacts/app-release.apk

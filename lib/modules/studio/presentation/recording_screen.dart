@@ -368,52 +368,95 @@ class _RecordingScreenState extends State<RecordingScreen> {
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
         children: [
           Container(
-            padding: const EdgeInsets.fromLTRB(20, 26, 20, 24),
+            padding: const EdgeInsets.fromLTRB(18, 15, 18, 16),
             decoration: BoxDecoration(
-              color: colors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.5)),
+              borderRadius: BorderRadius.circular(28),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF10283C), Color(0xFF1F5667), Color(0xFF267B7A)],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF174A5A).withValues(alpha: .18),
+                  blurRadius: 24,
+                  offset: const Offset(0, 9),
+                ),
+              ],
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    color: (_recording ? colors.error : colors.primary)
-                        .withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
+                Row(children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      _recording ? Icons.graphic_eq_rounded : Icons.mic_none_rounded,
+                      color: _recording ? const Color(0xFFFFA0A8) : const Color(0xFF8FE1D1),
+                      size: 20,
+                    ),
                   ),
-                  child: Icon(
-                    _recording ? Icons.graphic_eq_rounded : Icons.mic_none_rounded,
-                    size: 36,
-                    color: _recording ? colors.error : colors.primary,
+                  const SizedBox(width: 10),
+                  Text(
+                    'Recording',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.8,
+                    ),
+                  ),
+                  const Spacer(),
+                  const Icon(Icons.graphic_eq_rounded, color: Colors.white70, size: 19),
+                ]),
+                const SizedBox(height: 4),
+                Text(
+                  'Record clean audio directly into your Studio library.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: .82),
                   ),
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  _format(_elapsed),
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                const SizedBox(height: 14),
+                Center(
+                  child: Column(children: [
+                    Text(
+                      _format(_elapsed),
+                      style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                        color: Colors.white,
                         fontWeight: FontWeight.w800,
                         fontFeatures: const [],
                         letterSpacing: 1.2,
                       ),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  _recording ? 'RECORDING IN PROGRESS' : 'READY TO RECORD',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: _recording ? colors.error : colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      _recording ? 'RECORDING IN PROGRESS' : 'READY TO RECORD',
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: _recording ? const Color(0xFFFFA0A8) : Colors.white70,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1,
                       ),
+                    ),
+                  ]),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 if (!_recording && _activePath == null)
-                  FilledButton.icon(
-                    onPressed: _saving ? null : _startRecording,
-                    icon: const Icon(Icons.fiber_manual_record_rounded),
-                    label: const Text('Start Recording'),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF174A5A),
+                        minimumSize: const Size.fromHeight(46),
+                      ),
+                      onPressed: _saving ? null : _startRecording,
+                      icon: const Icon(Icons.fiber_manual_record_rounded),
+                      label: const Text('Start Recording'),
+                    ),
                   )
                 else
                   Wrap(
@@ -422,11 +465,21 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     alignment: WrapAlignment.center,
                     children: [
                       FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: const Color(0xFF174A5A),
+                          minimumSize: const Size(150, 46),
+                        ),
                         onPressed: _saving ? null : _stopAndSave,
                         icon: Icon(_recording ? Icons.stop_rounded : Icons.save_rounded),
                         label: Text(_recording ? 'Stop & Save' : 'Retry Save'),
                       ),
                       OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: BorderSide(color: Colors.white.withValues(alpha: .55)),
+                          minimumSize: const Size(120, 46),
+                        ),
                         onPressed: _saving ? null : _discardRecording,
                         icon: const Icon(Icons.delete_outline_rounded),
                         label: const Text('Discard'),
@@ -435,9 +488,15 @@ class _RecordingScreenState extends State<RecordingScreen> {
                   ),
                 if (_saving) ...[
                   const SizedBox(height: 18),
-                  const LinearProgressIndicator(),
+                  const LinearProgressIndicator(
+                    color: Color(0xFF8FE1D1),
+                    backgroundColor: Color(0x443FFFFFF),
+                  ),
                   const SizedBox(height: 6),
-                  const Text('Saving recording to Studio Media Library…'),
+                  const Text(
+                    'Saving recording to Studio Media Library…',
+                    style: TextStyle(color: Colors.white70),
+                  ),
                 ],
               ],
             ),

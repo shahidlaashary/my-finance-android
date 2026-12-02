@@ -41,9 +41,5 @@ jobs:
             adb shell monkey -p com.example.my_finance 1
             sleep 15
             APP_PID="$(adb shell pidof com.example.my_finance | tr -d '\r')"
-            if [ -z "$APP_PID" ]; then
-              adb logcat -d -t 500 | tail -n 200
-              echo "APK installed but the application did not remain running."
-              exit 1
-            fi
+            test -n "$APP_PID" || { adb logcat -d -t 500 | tail -n 200; echo "APK installed but the application did not remain running."; exit 1; }
             echo "APK installed and app launch smoke test passed (PID: $APP_PID)."

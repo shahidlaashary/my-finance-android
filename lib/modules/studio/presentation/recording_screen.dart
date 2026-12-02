@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:record/record.dart';
 
 import '../application/services/media_import_service.dart';
@@ -18,6 +19,9 @@ class RecordingScreen extends StatefulWidget {
 
 class _RecordingScreenState extends State<RecordingScreen> {
   final AudioRecorder _recorder = AudioRecorder();
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  StreamSubscription<void>? _playbackCompleteSubscription;
+  String? _playingRecordingId;
   final StorageManager _storage = StorageManager();
   final MediaLibraryService _library = MediaLibraryService();
   final Stopwatch _stopwatch = Stopwatch();
@@ -38,12 +42,17 @@ class _RecordingScreenState extends State<RecordingScreen> {
   @override
   void initState() {
     super.initState();
+    _playbackCompleteSubscription = _audioPlayer.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _playingRecordingId = null);
+    });
     _loadRecordings();
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    _playbackCompleteSubscription?.cancel();
+    _audioPlayer.dispose();
     _recorder.dispose();
     super.dispose();
   }
@@ -88,6 +97,30 @@ class _RecordingScreenState extends State<RecordingScreen> {
   Future<void> _changeRecordingPage(int page) async {
     if (_loadingRecordings || page < 0) return;
     await _loadRecordings(page: page);
+  }
+
+  Future<void> _toggleRecordingPlayback(MediaFile recording) async {
+    try {
+      if (_playingRecordingId == recording.id) {
+        await _audioPlayer.pause();
+        if (mounted) setState(() => _playingRecordingId = null);
+        return;
+      }
+
+      await _audioPlayer.stop();
+      if (!await File(recording.storagePath).exists()) {
+        throw StateError('The recording file could not be found.');
+      }
+      await _audioPlayer.play(DeviceFileSource(recording.storagePath));
+      if (mounted) setState(() => _playingRecordingId = recording.id);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _playingRecordingId = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not play recording: $error')),
+        );
+      }
+    }
   }
 
   Future<void> _deleteRecording(MediaFile recording) async {
@@ -568,10 +601,28 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  trailing: IconButton(
-                    tooltip: 'Delete recording',
-                    onPressed: _saving ? null : () => _deleteRecording(recording),
-                    icon: const Icon(Icons.delete_outline_rounded),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: _playingRecordingId == recording.id
+                            ? 'Pause recording'
+                            : 'Play recording',
+                        onPressed: _saving
+                            ? null
+                            : () => _toggleRecordingPlayback(recording),
+                        icon: Icon(
+                          _playingRecordingId == recording.id
+                              ? Icons.pause_circle_outline_rounded
+                              : Icons.play_circle_outline_rounded,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Delete recording',
+                        onPressed: _saving ? null : () => _deleteRecording(recording),
+                        icon: const Icon(Icons.delete_outline_rounded),
+                      ),
+                    ],
                   ),
                 ),
               )),

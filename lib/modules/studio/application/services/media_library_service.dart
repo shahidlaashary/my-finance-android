@@ -1,3 +1,5 @@
+import 'package:sqflite/sqflite.dart';
+
 import '../../domain/entities/media_file.dart';
 import '../../domain/repositories/media_repository.dart';
 import '../../infrastructure/database/database_manager.dart';
@@ -11,15 +13,18 @@ import 'fingerprint_catalogue_service.dart';
 class MediaLibraryService {
   MediaLibraryService({
     MediaRepository? repository,
-  }) : _repository = repository;
+    Database? database,
+  })  : _repository = repository,
+        _database = database;
 
   final MediaRepository? _repository;
+  final Database? _database;
 
   Future<MediaRepository> get _readyRepository async {
     final supplied = _repository;
     if (supplied != null) return supplied;
 
-    final database = await DatabaseManager.instance.initialize();
+    final database = _database ?? await DatabaseManager.instance.initialize();
     return SqliteMediaRepository(database);
   }
 
@@ -83,24 +88,50 @@ class MediaLibraryService {
     final media = await getById(id);
     if (media == null) throw ArgumentError('Studio media item not found.');
     final storage = storageManager ?? StorageManager();
-    final database = await DatabaseManager.instance.initialize();
-    // Remove every queue entry for this media item, including completed and
-    // failed history. A running worker observes the missing job as cancelled.
-    await database.delete(
-      'processing_jobs',
-      where: "target_type = 'media' AND target_id = ?",
-      whereArgs: [id],
+    final database = _database ?? await DatabaseManager.instance.initialize();
+    final catalogue = FingerprintCatalogueService(
+      repository: SqliteFingerprintRepository(database),
+      mediaLibrary: this,
     );
-    final catalogue = FingerprintCatalogueService(mediaLibrary: this);
     final fingerprints = await catalogue.getForMediaFile(id);
+
+    // Remove the queue history, fingerprint catalogue and source media in one
+    // transaction. This prevents a failed/interrupted cleanup from leaving a
+    // fingerprint visible in Management after its recording was deleted.
+    await database.transaction((txn) async {
+      await txn.delete(
+        'processing_jobs',
+        where: "target_type = 'media' AND target_id = ?",
+        whereArgs: [id],
+      );
+      await txn.delete(
+        'fingerprint_indexes',
+        where: 'fingerprint_id IN (SELECT id FROM fingerprints WHERE media_file_id = ?)',
+        whereArgs: [id],
+      );
+      await txn.delete(
+        'fingerprint_segments',
+        where: 'fingerprint_id IN (SELECT id FROM fingerprints WHERE media_file_id = ?)',
+        whereArgs: [id],
+      );
+      await txn.delete(
+        'fingerprints',
+        where: 'media_file_id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete(
+        'media_files',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
+
+    // Database visibility is already cleared. Remove managed files afterward
+    // so a filesystem error cannot leave stale queue/catalogue rows behind.
     for (final fingerprint in fingerprints) {
-      // Remove the catalogue row and its landmark/segment indexes as well as
-      // the artifact. Deleting only the file leaves a stale Management entry.
-      await catalogue.remove(fingerprint.id);
       await storage.deleteManagedFile(fingerprint.dataFilePath);
     }
     await storage.deleteManagedFile(media.storagePath);
-    await (await _readyRepository).removeRecord(id);
   }
 
   /// Removes only the database record. Use deleteManagedMedia when the

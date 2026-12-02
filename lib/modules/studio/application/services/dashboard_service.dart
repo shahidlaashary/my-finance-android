@@ -5,11 +5,15 @@ class DashboardSummary {
     required this.mediaFiles,
     required this.pendingJobs,
     required this.failedJobs,
+    required this.contentIdReferences,
+    required this.catalogueRecords,
   });
 
   final int mediaFiles;
   final int pendingJobs;
   final int failedJobs;
+  final int contentIdReferences;
+  final int catalogueRecords;
 }
 
 class DashboardService {
@@ -31,14 +35,23 @@ class DashboardService {
       "SELECT COUNT(*) AS total FROM processing_jobs "
       "WHERE status = 'failed'",
     );
+    final contentIdReferences = await db.rawQuery(
+      'SELECT COUNT(*) AS total FROM fingerprints',
+    );
+    final catalogueRecords = await db.rawQuery(
+      'SELECT (SELECT COUNT(*) FROM releases) + '
+      '(SELECT COUNT(*) FROM compositions) AS total',
+    );
 
     int count(List<Map<String, Object?>> rows) =>
-        (rows.first['total'] as int?) ?? 0;
+        (rows.first['total'] as num?)?.toInt() ?? 0;
 
     return DashboardSummary(
       mediaFiles: count(mediaFiles),
       pendingJobs: count(pendingJobs),
       failedJobs: count(failedJobs),
+      contentIdReferences: count(contentIdReferences),
+      catalogueRecords: count(catalogueRecords),
     );
   }
 }

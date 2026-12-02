@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_finance/modules/studio/domain/entities/audio_fingerprint_identity.dart';
 import 'package:my_finance/modules/studio/application/services/audio_match_service.dart';
 import 'package:my_finance/modules/studio/application/services/fingerprint_catalogue_service.dart';
 import 'package:my_finance/modules/studio/application/services/comparison_history_service.dart';
@@ -86,7 +87,7 @@ void main() {
       mediaType: MediaType.audio,
       algorithmKey: AudioMatchService.algorithmKey,
       algorithmVersion: AudioMatchService.algorithmVersion,
-      fingerprintFormat: 'spectral-landmark-v1',
+      fingerprintFormat: AudioFingerprintIdentity.formatV1,
       dataFilePath: '/studio/fingerprints/indexed.bin',
       checksumSha256: 'unused-in-repository-unit-test',
       frameCount: 20,

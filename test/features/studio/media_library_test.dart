@@ -3,6 +3,10 @@ import 'package:my_finance/modules/studio/application/services/media_library_ser
 import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
 import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_media_repository.dart';
+import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_fingerprint_repository.dart';
+import 'package:my_finance/modules/studio/domain/entities/fingerprint.dart';
+import 'package:my_finance/modules/studio/infrastructure/storage/storage_manager.dart';
+import 'dart:io';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -18,6 +22,7 @@ void main() {
     await DatabaseSchema.create(database, DatabaseSchema.version);
     service = MediaLibraryService(
       repository: SqliteMediaRepository(database),
+      database: database,
     );
   });
 
@@ -116,6 +121,80 @@ void main() {
 
     await service.removeRecord('media-1');
     expect(await service.getById('media-1'), isNull);
+  });
+
+  test('deleting managed media removes its fingerprint, indexes and queue history', () async {
+    final root = await Directory.systemTemp.createTemp('studio_media_delete_');
+    final storage = StorageManager(rootDirectory: root);
+    final source = await storage.allocateMediaFile(
+      id: 'studio_recording_1',
+      extension: '.wav',
+      isVideo: false,
+    );
+    final artifact = await storage.allocateFingerprintFile(
+      fingerprintId: 'fingerprint-1',
+      extension: '.bin',
+    );
+    await source.create(recursive: true);
+    await artifact.writeAsBytes([1, 2, 3, 4, 5, 6, 7, 8]);
+
+    await service.register(media(
+      id: 'studio_recording_1',
+      name: 'studio_recording_1.wav',
+    ));
+    final now = DateTime.utc(2026, 11, 28).toIso8601String();
+    await database.insert('fingerprints', {
+      'id': 'fingerprint-1',
+      'media_file_id': 'studio_recording_1',
+      'media_type': 'audio',
+      'algorithm_key': 'audio-landmark',
+      'algorithm_version': '1',
+      'fingerprint_format': 'audio-landmark-v1',
+      'data_file_path': artifact.path,
+      'checksum_sha256': 'checksum',
+      'source_checksum_sha256': 'checksum-studio_recording_1',
+      'frame_count': 1,
+      'status': 'failed',
+      'created_at': now,
+      'updated_at': now,
+    });
+    await database.insert('fingerprint_indexes', {
+      'fingerprint_id': 'fingerprint-1',
+      'algorithm_key': 'audio-landmark',
+      'algorithm_version': '1',
+      'frequency_bin': 42,
+    });
+    await database.insert('fingerprint_segments', {
+      'fingerprint_id': 'fingerprint-1',
+      'segment_index': 0,
+      'start_ms': 0,
+      'end_ms': 1000,
+      'data_offset_bytes': 0,
+      'data_length_bytes': 8,
+    });
+    await database.insert('processing_jobs', {
+      'id': 'job-recording-1',
+      'job_type': 'audio_fingerprint',
+      'target_type': 'media',
+      'target_id': 'studio_recording_1',
+      'status': 'failed',
+      'created_at': now,
+      'updated_at': now,
+    });
+
+    await service.deleteManagedMedia(
+      'studio_recording_1',
+      storageManager: storage,
+    );
+
+    expect(await service.getById('studio_recording_1'), isNull);
+    expect(await database.query('fingerprints'), isEmpty);
+    expect(await database.query('fingerprint_indexes'), isEmpty);
+    expect(await database.query('fingerprint_segments'), isEmpty);
+    expect(await database.query('processing_jobs'), isEmpty);
+    expect(await artifact.exists(), isFalse);
+    expect(await source.exists(), isFalse);
+    await root.delete(recursive: true);
   });
 
   test('rejects invalid pagination', () async {

@@ -83,10 +83,12 @@ class MediaLibraryService {
     final media = await getById(id);
     if (media == null) throw ArgumentError('Studio media item not found.');
     final storage = storageManager ?? StorageManager();
-    final fingerprints = await FingerprintCatalogueService(
-      mediaLibrary: this,
-    ).getForMediaFile(id);
+    final catalogue = FingerprintCatalogueService(mediaLibrary: this);
+    final fingerprints = await catalogue.getForMediaFile(id);
     for (final fingerprint in fingerprints) {
+      // Remove the catalogue row and its landmark/segment indexes as well as
+      // the artifact. Deleting only the file leaves a stale Management entry.
+      await catalogue.remove(fingerprint.id);
       await storage.deleteManagedFile(fingerprint.dataFilePath);
     }
     await storage.deleteManagedFile(media.storagePath);

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +26,9 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
   final _searchController = TextEditingController();
   final _library = MediaLibraryService();
   final _storage = StorageManager();
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  StreamSubscription<void>? _playbackCompleteSubscription;
+  String? _playingMediaId;
   Timer? _searchDebounce;
   int _loadGeneration = 0;
 
@@ -42,6 +47,9 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
   @override
   void initState() {
     super.initState();
+    _playbackCompleteSubscription = _audioPlayer.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _playingMediaId = null);
+    });
     _load();
     _searchController.addListener(_onSearchChanged);
   }
@@ -49,6 +57,8 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
   @override
   void dispose() {
     _searchDebounce?.cancel();
+    _playbackCompleteSubscription?.cancel();
+    _audioPlayer.dispose();
     _searchController
       ..removeListener(_onSearchChanged)
       ..dispose();
@@ -175,6 +185,37 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
     return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
   }
 
+  Future<void> _playMedia(MediaFile file) async {
+    try {
+      if (_playingMediaId == file.id) {
+        await _audioPlayer.pause();
+        if (mounted) setState(() => _playingMediaId = null);
+        return;
+      }
+
+      await _audioPlayer.stop();
+      if (!await File(file.storagePath).exists()) {
+        throw StateError('The media file could not be found.');
+      }
+
+      if (file.mediaType == MediaType.audio) {
+        await _audioPlayer.play(DeviceFileSource(file.storagePath));
+        if (mounted) setState(() => _playingMediaId = file.id);
+      } else if (file.mediaType == MediaType.video) {
+        final result = await OpenFilex.open(file.storagePath);
+        if (result.type != ResultType.done) {
+          throw StateError(result.message);
+        }
+        if (mounted) setState(() => _playingMediaId = null);
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _playingMediaId = null);
+        _showMessage('Could not play media: $error');
+      }
+    }
+  }
+
   Future<void> _deleteMedia(MediaFile file) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -283,30 +324,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                 SelectableText(file.storagePath,
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 18),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: [
-                    FilledButton.tonalIcon(
-                      onPressed: () async {
-                        final result = await OpenFilex.open(file.storagePath);
-                        if (result.type != ResultType.done && mounted) {
-                          _showMessage('Could not open media file: ${result.message}');
-                        }
-                      },
-                      icon: const Icon(Icons.open_in_new_rounded),
-                      label: const Text('Open file'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        _deleteMedia(file);
-                      },
-                      icon: const Icon(Icons.delete_outline_rounded),
-                      label: const Text('Delete'),
-                    ),
-                  ],
-                ),
+
               ],
             ),
           ),
@@ -442,21 +460,25 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
-                                    trailing: PopupMenuButton<String>(
-                                      tooltip: 'Media actions',
-                                      onSelected: (action) {
-                                        if (action == 'delete') _deleteMedia(file);
-                                      },
-                                      itemBuilder: (context) => const [
-                                        PopupMenuItem<String>(
-                                          value: 'delete',
-                                          child: Row(
-                                            children: [
-                                              Icon(Icons.delete_outline_rounded, size: 19),
-                                              SizedBox(width: 10),
-                                              Text('Delete'),
-                                            ],
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (file.mediaType != MediaType.image)
+                                          IconButton(
+                                            tooltip: _playingMediaId == file.id
+                                                ? 'Pause media'
+                                                : 'Play media',
+                                            onPressed: () => _playMedia(file),
+                                            icon: Icon(
+                                              _playingMediaId == file.id
+                                                  ? Icons.pause_circle_outline_rounded
+                                                  : Icons.play_circle_outline_rounded,
+                                            ),
                                           ),
+                                        IconButton(
+                                          tooltip: 'Delete media',
+                                          onPressed: () => _deleteMedia(file),
+                                          icon: const Icon(Icons.delete_outline_rounded),
                                         ),
                                       ],
                                     ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../design_system.dart';
 import 'package:my_finance/modules/studio/application/services/dashboard_service.dart';
@@ -16,6 +17,8 @@ class DashboardScreen extends StatefulWidget {
 }
 class _StudioDashboardScreenState extends State<DashboardScreen> {
   late Future<DashboardSummary> _summary;
+  Timer? _summaryRefreshTimer;
+  bool _summaryRefreshing = false;
   static const _sections = <_StudioSection>[
     _StudioSection('Media Library', 'Import and browse managed audio and video files', Icons.perm_media_outlined),
     _StudioSection('Content ID', 'Audio Match and Visual Match identification tools', Icons.fingerprint_rounded),
@@ -27,7 +30,34 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
     _StudioSection('Management', 'Studio administration and system controls', Icons.settings_outlined),
   ];
   @override
-  void initState() { super.initState(); _summary = DashboardService.instance.loadSummary(); }
+  void initState() {
+    super.initState();
+    _summary = DashboardService.instance.loadSummary();
+    _summaryRefreshTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _refreshSummary(),
+    );
+  }
+
+  Future<void> _refreshSummary() async {
+    if (_summaryRefreshing || !mounted) return;
+    _summaryRefreshing = true;
+    try {
+      final summary = await DashboardService.instance.loadSummary();
+      if (!mounted) return;
+      setState(() => _summary = Future<DashboardSummary>.value(summary));
+    } catch (_) {
+      // Keep the last successfully displayed metrics if a refresh fails.
+    } finally {
+      _summaryRefreshing = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _summaryRefreshTimer?.cancel();
+    super.dispose();
+  }
   void _openSection(_StudioSection section) {
     if (section.title == 'Media Library') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MediaLibraryScreen())); return; }
     if (section.title == 'Reports') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReportsScreen())); return; }

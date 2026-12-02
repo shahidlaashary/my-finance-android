@@ -21,6 +21,19 @@ The initial engine is ACE-Step 1.5, self-hosted through its REST API. Its offici
 
 The model API is asynchronous: submit a task, poll its task ID, then retrieve the completed audio. The mobile app must communicate through an authenticated backend gateway; never put the private engine URL or API key in Flutter. ACE-Step's own API guide documents `/release_task`, `/query_result` and `/v1/audio`.
 
+### Self-hosted gateway configuration
+1. Deploy ACE-Step 1.5 on a machine with a compatible GPU and expose its REST API over HTTPS.
+2. Enable ACE-Step API-key authentication on that server.
+3. Set the Firebase Functions secrets from the deployment environment:
+   `firebase functions:secrets:set ACE_STEP_BASE_URL`
+   `firebase functions:secrets:set ACE_STEP_API_KEY`
+4. Deploy the Functions code and ensure the Firebase project has Cloud Storage configured.
+5. Keep the ACE-Step server private behind HTTPS/firewall rules; only the authenticated callable functions should reach it.
+
+The callable backend validates the installation identity, restricts the model allowlist, submits an asynchronous job, polls the provider, copies the completed master into the user's Firebase Storage area and returns a temporary download URL. It also checks that the returned audio URL belongs to the configured ACE-Step host.
+
+**Billing reality:** the model license and per-generation API fee are zero, but Firebase Functions/Storage, a public HTTPS endpoint, GPU hosting, bandwidth and electricity may still have costs. Firebase Functions deployment may require a billing-enabled Firebase plan. Keep usage within free quotas and disable cloud hosting if the project must incur absolutely no monetary charges. A fully zero-cash setup requires running the engine and gateway on hardware/network you already own; availability and speed then depend on that hardware.
+
 **Generation is not live yet.** The project creation interface currently saves local drafts but does not synthesize audio. The self-hosted ACE-Step runtime and secure gateway still need to be deployed and connected. This uses no paid generation API, but compute, electricity, storage and network costs still exist. Free cloud GPU quotas are not guaranteed. The current 4 GB RAM laptop is not a suitable full-song host; system RAM is not GPU VRAM, and the Mac Pro specifications must be checked before choosing a local deployment profile.
 
 The backend must provide:

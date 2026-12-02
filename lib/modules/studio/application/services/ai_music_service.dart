@@ -251,4 +251,20 @@ class AiMusicService {
     }
   }
 
+  Future<Map<String, Object?>?> latestOriginalityReport(String projectId) async {
+    final rows = await (await _database).query(
+      'originality_checks',
+      where: 'project_id = ?',
+      whereArgs: [projectId],
+      orderBy: 'checked_at DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final row = Map<String, Object?>.from(rows.first);
+    final raw = row['report_json'] as String? ?? '{}';
+    final decoded = jsonDecode(raw);
+    row['report'] = decoded is Map<String, dynamic> ? decoded : <String, Object?>{};
+    return row;
+  }
+
 }

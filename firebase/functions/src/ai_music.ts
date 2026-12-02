@@ -33,9 +33,23 @@ function boundedText(value: unknown, name: string, max: number): string {
   return value.trim();
 }
 
+function engineBaseUrl(): URL {
+  const raw = aceStepBaseUrl.value().trim();
+  let base: URL;
+  try {
+    base = new URL(raw);
+  } catch {
+    throw new HttpsError("failed-precondition", "Self-hosted ACE-Step engine URL is not configured.");
+  }
+  if (base.protocol !== "https:") {
+    throw new HttpsError("failed-precondition", "ACE-Step engine must be exposed over HTTPS.");
+  }
+  return base;
+}
+
 function endpoint(path: string): string {
-  const base = aceStepBaseUrl.value().replace(/\/+$/, "");
-  return base + path;
+  const base = engineBaseUrl();
+  return new URL(path, base.toString().replace(/\/+$/, "") + "/").toString();
 }
 
 function headers(json = true): Record<string, string> {
@@ -76,7 +90,10 @@ export const createAiMusicGeneration = onCall(
     const voiceDescription = boundedText(input.voiceDescription ?? "", "voice description", 500);
     const duration = Number(input.durationSeconds);
     const instrumental = input.instrumental === true;
-    const modelKey = input.modelKey === "acestep-v15-base" ? "acestep-v15-base" : "acestep-v15-turbo";
+    const allowedModels = new Set(["acestep-v15-turbo", "acestep-v15-sft", "acestep-v15-base"]);
+    const modelKey = typeof input.modelKey === "string" && allowedModels.has(input.modelKey)
+      ? input.modelKey
+      : "acestep-v15-turbo";
 
     if (!title || (!prompt && !lyrics) || !genre || !language || !mood ||
         !Number.isInteger(duration) || duration < 15 || duration > 480) {
@@ -92,12 +109,20 @@ export const createAiMusicGeneration = onCall(
       "Create an original composition. Do not imitate a named artist or reproduce a known song.",
     ].filter(Boolean).join(" ");
 
+    const languageCodes: Record<string, string> = {
+      Saraiki: "ur",
+      Urdu: "ur",
+      Punjabi: "pa",
+      English: "en",
+      Arabic: "ar",
+    };
     const providerTask = await providerJson(endpoint("/release_task"), {
       method: "POST",
       body: JSON.stringify({
         prompt: style,
         lyrics: instrumental ? "" : lyrics,
         audio_duration: duration,
+        vocal_language: languageCodes[language] ?? "ur",
         model: modelKey,
         thinking: true,
         use_format: true,
@@ -172,7 +197,11 @@ export const getAiMusicGenerationStatus = onCall(
       throw new HttpsError("data-loss", "Music engine completed without an audio file.");
     }
 
-    const audioUrl = new URL(audioPath, aceStepBaseUrl.value().replace(/\/+$/, "") + "/");
+    const baseUrl = engineBaseUrl();
+    const audioUrl = new URL(audioPath, baseUrl.toString().replace(/\/+$/, "") + "/");
+    if (audioUrl.origin !== baseUrl.origin || !audioUrl.pathname.startsWith("/v1/audio")) {
+      throw new HttpsError("permission-denied", "ACE-Step returned an unexpected audio URL.");
+    }
     const audioResponse = await fetch(audioUrl, {
       headers: headers(false),
       signal: AbortSignal.timeout(55_000),
@@ -183,7 +212,7 @@ export const getAiMusicGenerationStatus = onCall(
       throw new HttpsError("resource-exhausted", "Generated audio file is empty or exceeds the 250 MB limit.");
     }
 
-    const remotePath = new URL(audioPath, aceStepBaseUrl.value().replace(/\/+$/, "") + "/").searchParams.get("path") ?? audioPath;
+    const remotePath = audioUrl.searchParams.get("path") ?? audioPath;
     const extensionMatch = remotePath.match(/\.(wav|mp3|m4a|flac|aac|ogg)(?:$|[?#])/i);
     const extension = extensionMatch?.[1]?.toLowerCase() ?? "mp3";
     const contentTypes: Record<string, string> = {

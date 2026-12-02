@@ -134,15 +134,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     }
   }
 
-  Future<void> _requestGeneration() async {
-    if (_projects.isEmpty) {
-      _message('Pehle song project save karein, phir generation request karein.');
-      return;
-    }
-    final result = await _service.createGenerationRequest(_projects.first.id);
-    _message('Generation request recorded, but blocked: ' + (result['reason'] as String));
-  }
-
   Future<void> _addVoiceProfile() async {
     final picked = await FilePicker.platform.pickFiles(type: FileType.audio, allowMultiple: false, withData: false);
     if (!mounted || picked == null || picked.files.isEmpty) return;

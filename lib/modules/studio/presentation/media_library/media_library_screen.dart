@@ -437,55 +437,56 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                         ? _EmptyState(filter: _filter)
                         : RefreshIndicator(
                             onRefresh: _load,
-                            child: ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
+                            child: ListView.builder(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(16, 14, 16, 26),
                               itemCount: _files.length,
-                              separatorBuilder: (_, __) =>
-                                  const Divider(height: 1, indent: 68),
                               itemBuilder: (context, index) {
                                 final file = _files[index];
                                 final isVideo = file.mediaType == MediaType.video;
                                 final isImage = file.mediaType == MediaType.image;
-                                return ListTile(
-                                  leading: CircleAvatar(
-                                    backgroundColor:
-                                        colors.secondaryContainer,
-                                    child: Icon(
+                                return Card(
+                                  margin: const EdgeInsets.only(bottom: 7),
+                                  child: ListTile(
+                                    dense: true,
+                                    leading: Icon(
                                       isVideo
                                           ? Icons.videocam_outlined
-                                          : isImage ? Icons.image_outlined : Icons.music_note_rounded,
-                                      color: colors.onSecondaryContainer,
+                                          : isImage
+                                              ? Icons.image_outlined
+                                              : Icons.music_note_rounded,
+                                      color: colors.primary,
                                     ),
-                                  ),
-                                  title: Text(
-                                    file.originalName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  subtitle: Text(
-                                    '${file.mediaType.name[0].toUpperCase()}${file.mediaType.name.substring(1)} • ${_formatBytes(file.fileSizeBytes)} • ${file.importStatus.name}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  trailing: PopupMenuButton<String>(
-                                    tooltip: 'Media actions',
-                                    onSelected: (action) {
-                                      if (action == 'delete') _deleteMedia(file);
-                                    },
-                                    itemBuilder: (context) => const [
-                                      PopupMenuItem<String>(
-                                        value: 'delete',
-                                        child: Row(
-                                          children: [
-                                            Icon(Icons.delete_outline_rounded, size: 19),
-                                            SizedBox(width: 10),
-                                            Text('Delete'),
-                                          ],
+                                    title: Text(
+                                      file.originalName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    subtitle: Text(
+                                      '${file.mediaType.name[0].toUpperCase()}${file.mediaType.name.substring(1)} • ${_formatBytes(file.fileSizeBytes)} • ${file.importStatus.name}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    trailing: PopupMenuButton<String>(
+                                      tooltip: 'Media actions',
+                                      onSelected: (action) {
+                                        if (action == 'delete') _deleteMedia(file);
+                                      },
+                                      itemBuilder: (context) => const [
+                                        PopupMenuItem<String>(
+                                          value: 'delete',
+                                          child: Row(
+                                            children: [
+                                              Icon(Icons.delete_outline_rounded, size: 19),
+                                              SizedBox(width: 10),
+                                              Text('Delete'),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
+                                    onTap: () => _showDetails(file),
                                   ),
-                                  onTap: () => _showDetails(file),
                                 );
                               },
                             ),

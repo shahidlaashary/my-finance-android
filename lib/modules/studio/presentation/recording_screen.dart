@@ -28,7 +28,17 @@ class _RecordingScreenState extends State<RecordingScreen> {
   String? _activePath;
   String? _error;
   List<MediaFile> _recordings = const [];
+  static const int _recordingPageSize = 10;
+  int _recordingPage = 0;
+  int _recordingTotal = 0;
+  bool _loadingRecordings = false;
   bool _leavePromptOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecordings();
+  }
 
   @override
   void dispose() {
@@ -44,29 +54,39 @@ class _RecordingScreenState extends State<RecordingScreen> {
     return '$hours:$minutes:$seconds';
   }
 
-  Future<void> _loadRecordings() async {
+  Future<void> _loadRecordings({int? page}) async {
+    final targetPage = page ?? _recordingPage;
+    if (mounted) setState(() => _loadingRecordings = true);
     try {
-      final allAudio = <MediaFile>[];
-      var offset = 0;
-      const pageSize = 200;
-      while (true) {
-        final page = await _library.browse(
-          mediaType: MediaType.audio,
-          limit: pageSize,
-          offset: offset,
-        );
-        allAudio.addAll(page);
-        if (page.length < pageSize) break;
-        offset += page.length;
+      const recordingSearch = 'studio_recording_';
+      final total = await _library.count(
+        mediaType: MediaType.audio,
+        search: recordingSearch,
+      );
+      final totalPages = total == 0 ? 1 : (total / _recordingPageSize).ceil();
+      final safePage = targetPage.clamp(0, totalPages - 1);
+      final recordings = await _library.browse(
+        mediaType: MediaType.audio,
+        search: recordingSearch,
+        limit: _recordingPageSize,
+        offset: safePage * _recordingPageSize,
+      );
+      if (mounted) {
+        setState(() {
+          _recordings = recordings;
+          _recordingTotal = total;
+          _recordingPage = safePage;
+          _loadingRecordings = false;
+        });
       }
-      final recordings = allAudio.where((file) =>
-        file.storagePath.split('/').last.startsWith('studio_recording_')
-      ).toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      if (mounted) setState(() => _recordings = recordings);
     } catch (_) {
-      // Keep the recording controls usable if history cannot be loaded.
+      if (mounted) setState(() => _loadingRecordings = false);
     }
+  }
+
+  Future<void> _changeRecordingPage(int page) async {
+    if (_loadingRecordings || page < 0) return;
+    await _loadRecordings(page: page);
   }
 
   Future<void> _deleteRecording(MediaFile recording) async {
@@ -90,7 +110,11 @@ class _RecordingScreenState extends State<RecordingScreen> {
     if (confirmed != true) return;
     try {
       await _library.deleteManagedMedia(recording.id, storageManager: _storage);
-      await _loadRecordings();
+      await _loadRecordings(
+        page: _recordings.length == 1 && _recordingPage > 0
+            ? _recordingPage - 1
+            : _recordingPage,
+      );
       if (mounted) {
         setState(() {
           if (_recordings.isEmpty) _elapsed = Duration.zero;
@@ -233,7 +257,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
         _elapsed = _stopwatch.elapsed;
         _error = cleanupWarning;
       });
-      await _loadRecordings();
+      await _loadRecordings(page: 0);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(cleanupWarning == null
             ? 'Recording saved to Media Library.'
@@ -441,29 +465,76 @@ class _RecordingScreenState extends State<RecordingScreen> {
             const SizedBox(height: 14),
             Text(_error!, style: TextStyle(color: colors.error)),
           ],
-          if (_recordings.isNotEmpty) ...[
+          if (_recordingTotal > 0 || _loadingRecordings) ...[
             const SizedBox(height: 18),
-            Text('Recording history (${_recordings.length})',
-                style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Recording history ($_recordingTotal)',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                Text(
+                  'Page ${_recordingPage + 1}/${(_recordingTotal / _recordingPageSize).ceil().clamp(1, 999999)}',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
-            ..._recordings.map((recording) => Card(
-              margin: const EdgeInsets.only(bottom: 6),
-              child: ListTile(
-                leading: const Icon(Icons.audio_file_rounded),
-                title: Text(recording.originalName,
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(
-                  '${(recording.fileSizeBytes / 1024).toStringAsFixed(1)} KB • WAV • ${recording.createdAt.toLocal().toString().split('.').first}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+            if (_loadingRecordings)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 18),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else ...[
+              ..._recordings.map((recording) => Card(
+                margin: const EdgeInsets.only(bottom: 6),
+                child: ListTile(
+                  leading: const Icon(Icons.audio_file_rounded),
+                  title: Text(recording.originalName,
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(
+                    '${(recording.fileSizeBytes / 1024).toStringAsFixed(1)} KB • WAV • ${recording.createdAt.toLocal().toString().split('.').first}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: IconButton(
+                    tooltip: 'Delete recording',
+                    onPressed: _saving ? null : () => _deleteRecording(recording),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                  ),
                 ),
-                trailing: IconButton(
-                  tooltip: 'Delete recording',
-                  onPressed: _saving ? null : () => _deleteRecording(recording),
-                  icon: const Icon(Icons.delete_outline_rounded),
-                ),
+              )),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _recordingPage > 0
+                        ? () => _changeRecordingPage(_recordingPage - 1)
+                        : null,
+                    icon: const Icon(Icons.chevron_left_rounded),
+                    label: const Text('Previous'),
+                  ),
+                  const Spacer(),
+                  OutlinedButton(
+                    onPressed: (_recordingPage + 1) * _recordingPageSize < _recordingTotal
+                        ? () => _changeRecordingPage(_recordingPage + 1)
+                        : null,
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Next'),
+                        SizedBox(width: 4),
+                        Icon(Icons.chevron_right_rounded),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            )),
+            ],
           ],
           const SizedBox(height: 14),
           Text(

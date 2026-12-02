@@ -490,7 +490,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                   const SizedBox(height: 18),
                   const LinearProgressIndicator(
                     color: Color(0xFF8FE1D1),
-                    backgroundColor: Color(0x443FFFFFF),
+                    backgroundColor: Color(0x44000000),
                   ),
                   const SizedBox(height: 6),
                   const Text(

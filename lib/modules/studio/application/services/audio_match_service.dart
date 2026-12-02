@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../../domain/entities/fingerprint.dart';
 import '../../domain/entities/media_file.dart';
+import '../../domain/entities/audio_fingerprint_identity.dart';
 import '../../engines/audio_fingerprint/audio_fingerprint_engine.dart';
 import '../../engines/audio_fingerprint/audio_fingerprint_matcher.dart';
 import '../../engines/audio_fingerprint/auto_audio_decoder.dart';
@@ -44,8 +45,8 @@ class AudioMatchService {
   final FingerprintCatalogueService fingerprints;
   final StorageManager storage;
   final ComparisonHistoryService _comparisonHistory;
-  static const algorithmKey='studio.audio.spectral-landmark';
-  static const algorithmVersion='1.2.0';
+  static const algorithmKey = AudioFingerprintIdentity.algorithmKey;
+  static const algorithmVersion = AudioFingerprintIdentity.algorithmVersion;
   AudioFingerprintEngine get _engine=>AudioFingerprintEngine(
     decoder:const AutoAudioDecoder(),
     algorithm:const SpectralLandmarkFingerprint(),

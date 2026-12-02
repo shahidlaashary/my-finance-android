@@ -18,7 +18,7 @@ class MediaLibraryScreen extends StatefulWidget {
       _StudioMediaLibraryScreenState();
 }
 
-enum _MediaFilter { all, audio, video, artTracks }
+enum _MediaFilter { all, audio, video, image, artTracks }
 
 class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
   final _searchController = TextEditingController();
@@ -73,11 +73,12 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
         _MediaFilter.all => null,
         _MediaFilter.audio => MediaType.audio,
         _MediaFilter.video || _MediaFilter.artTracks => MediaType.video,
+        _MediaFilter.image => MediaType.image,
       };
       final status = switch (_filter) {
         _MediaFilter.all => null,
         _MediaFilter.artTracks => MediaImportStatus.generated,
-        _MediaFilter.audio || _MediaFilter.video => MediaImportStatus.imported,
+        _MediaFilter.audio || _MediaFilter.video || _MediaFilter.image => MediaImportStatus.imported,
       };
       // Load every matching media item in stable pages. The former
       // 200-item cap hid older files from Media Library and Content ID entry.
@@ -121,7 +122,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
     if (_importing) return;
     try {
       final result = await FilePicker.platform.pickFiles(
-        type: type == MediaType.audio ? FileType.audio : FileType.video,
+        type: switch (type) { MediaType.audio => FileType.audio, MediaType.video => FileType.video, MediaType.image => FileType.image },
         allowMultiple: false,
         withData: false,
       );
@@ -362,6 +363,8 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                   onSelected: (_) => _changeFilter(_MediaFilter.video),
                 ),
                 const SizedBox(width: 8),
+                ChoiceChip(label: const Text('Image'), selected: _filter == _MediaFilter.image, onSelected: (_) => _changeFilter(_MediaFilter.image)),
+                const SizedBox(width: 8),
                 ChoiceChip(
                   label: const Text('Art Tracks'),
                   selected: _filter == _MediaFilter.artTracks,
@@ -403,6 +406,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                                 _pickAndImport(MediaType.audio),
                             onImportVideo: () =>
                                 _pickAndImport(MediaType.video),
+                            onImportImage: () => _pickAndImport(MediaType.image),
                           )
                         : RefreshIndicator(
                             onRefresh: _load,
@@ -413,8 +417,8 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                                   const Divider(height: 1, indent: 68),
                               itemBuilder: (context, index) {
                                 final file = _files[index];
-                                final isVideo =
-                                    file.mediaType == MediaType.video;
+                                final isVideo = file.mediaType == MediaType.video;
+                                final isImage = file.mediaType == MediaType.image;
                                 return ListTile(
                                   leading: CircleAvatar(
                                     backgroundColor:
@@ -422,7 +426,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                                     child: Icon(
                                       isVideo
                                           ? Icons.videocam_outlined
-                                          : Icons.music_note_rounded,
+                                          : isImage ? Icons.image_outlined : Icons.music_note_rounded,
                                       color: colors.onSecondaryContainer,
                                     ),
                                   ),
@@ -432,7 +436,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   subtitle: Text(
-                                    '${isVideo ? 'Video' : 'Audio'} • ${_formatBytes(file.fileSizeBytes)} • ${file.importStatus.name}',
+                                    '${file.mediaType.name[0].toUpperCase()}${file.mediaType.name.substring(1)} • ${_formatBytes(file.fileSizeBytes)} • ${file.importStatus.name}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -468,6 +472,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
+                PopupMenuItem(value: MediaType.image, child: ListTile(leading: Icon(Icons.image_outlined), title: Text('Import Image'), contentPadding: EdgeInsets.zero)),
               ],
               icon: const Icon(Icons.add_rounded),
             ),
@@ -505,16 +510,19 @@ class _EmptyState extends StatelessWidget {
     required this.filter,
     required this.onImportAudio,
     required this.onImportVideo,
+    required this.onImportImage,
   });
 
   final _MediaFilter filter;
   final VoidCallback onImportAudio;
   final VoidCallback onImportVideo;
+  final VoidCallback onImportImage;
 
   @override
   Widget build(BuildContext context) {
-    final showAudio = filter != _MediaFilter.video;
-    final showVideo = filter != _MediaFilter.audio;
+    final showAudio = filter == _MediaFilter.all || filter == _MediaFilter.audio;
+    final showVideo = filter == _MediaFilter.all || filter == _MediaFilter.video;
+    final showImage = filter == _MediaFilter.all || filter == _MediaFilter.image;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
@@ -529,7 +537,7 @@ class _EmptyState extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             const Text(
-              'Import audio or video files. Studio keeps managed copies in its own storage.',
+              'Import audio, video or image files. Studio keeps managed copies in its own storage.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 18),
@@ -545,11 +553,9 @@ class _EmptyState extends StatelessWidget {
                     label: const Text('Import Audio'),
                   ),
                 if (showVideo)
-                  FilledButton.tonalIcon(
-                    onPressed: onImportVideo,
-                    icon: const Icon(Icons.video_file_outlined),
-                    label: const Text('Import Video'),
-                  ),
+                  FilledButton.tonalIcon(onPressed: onImportVideo, icon: const Icon(Icons.video_file_outlined), label: const Text('Import Video')),
+                if (showImage)
+                  FilledButton.tonalIcon(onPressed: onImportImage, icon: const Icon(Icons.image_outlined), label: const Text('Import Image')),
               ],
             ),
           ],

@@ -54,6 +54,7 @@ class MediaImportService {
       id: id,
       extension: extension.isEmpty ? '.bin' : extension,
       isVideo: mediaType == MediaType.video,
+      isImage: mediaType == MediaType.image,
     );
 
     try {
@@ -105,14 +106,18 @@ class MediaImportService {
       'ogg': 'audio/ogg',
     };
     const videoTypes = {
-      'mp4': 'video/mp4',
-      'mov': 'video/quicktime',
-      'mkv': 'video/x-matroska',
-      'webm': 'video/webm',
-      'avi': 'video/x-msvideo',
+      'mp4': 'video/mp4', 'mov': 'video/quicktime', 'mkv': 'video/x-matroska',
+      'webm': 'video/webm', 'avi': 'video/x-msvideo',
     };
-    return type == MediaType.audio
-        ? audioTypes[normalized]
-        : videoTypes[normalized];
+    const imageTypes = {
+      'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'png': 'image/png',
+      'webp': 'image/webp', 'gif': 'image/gif', 'bmp': 'image/bmp',
+      'tif': 'image/tiff', 'tiff': 'image/tiff', 'heic': 'image/heic', 'heif': 'image/heif',
+    };
+    return switch (type) {
+      MediaType.audio => audioTypes[normalized],
+      MediaType.video => videoTypes[normalized],
+      MediaType.image => imageTypes[normalized],
+    };
   }
 }

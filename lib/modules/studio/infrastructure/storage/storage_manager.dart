@@ -29,6 +29,7 @@ class StorageManager {
     const supported = {
       'audio',
       'video',
+      'image',
       'thumbnails',
       'fingerprints',
       'temporary',
@@ -71,9 +72,10 @@ class StorageManager {
     required String id,
     required String extension,
     required bool isVideo,
+    bool isImage = false,
   }) async {
     _validateId(id, 'id');
-    final directory = await directoryFor(isVideo ? 'video' : 'audio');
+    final directory = await directoryFor(isImage ? 'image' : (isVideo ? 'video' : 'audio'));
     final normalizedExtension = _normalizeExtension(extension);
     return File(p.join(directory.path, '$id$normalizedExtension'));
   }

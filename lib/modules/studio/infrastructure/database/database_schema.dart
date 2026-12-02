@@ -38,7 +38,7 @@ class DatabaseSchema {
     await db.execute('''
       CREATE TABLE media_files (
         id TEXT PRIMARY KEY,
-        media_type TEXT NOT NULL CHECK (media_type IN ('audio', 'video')),
+        media_type TEXT NOT NULL CHECK (media_type IN ('audio', 'video', 'image')),
         original_name TEXT NOT NULL,
         storage_path TEXT NOT NULL UNIQUE,
         mime_type TEXT,

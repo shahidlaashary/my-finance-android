@@ -1,6 +1,7 @@
 enum MediaType {
   audio,
-  video;
+  video,
+  image;
 
   static MediaType fromDatabase(String value) {
     return MediaType.values.firstWhere(

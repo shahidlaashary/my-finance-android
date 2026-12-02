@@ -1,79 +1,85 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/ai_music_service.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
+import 'package:my_finance/modules/studio/infrastructure/database/ai_music_database_schema.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   late Database database;
   late AiMusicService service;
 
-  setUpAll(() {
-    sqfliteFfiInit();
-  });
+  setUpAll(() { sqfliteFfiInit(); });
 
   setUp(() async {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
-    await DatabaseSchema.create(database, DatabaseSchema.version);
+    await AiMusicDatabaseSchema.create(database, AiMusicDatabaseSchema.version);
     service = AiMusicService(database: database);
   });
 
-  tearDown(() async {
-    await database.close();
+  tearDown(() async { await database.close(); });
+
+  test('AI Music schema is independent and seeds original style profiles', () async {
+    final tables = await database.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'");
+    final names = tables.map((row) => row['name']).toSet();
+    expect(names, contains('ai_music_projects'));
+    expect(names, contains('generation_jobs'));
+    expect(names, contains('originality_checks'));
+    expect(names, isNot(contains('media_files')));
+    final profiles = await service.listVoiceProfiles(includeBuiltIn: true);
+    expect(profiles.length, greaterThanOrEqualTo(8));
+    expect(profiles.any((profile) => profile.category == 'Saraiki Folk'), isTrue);
   });
 
-  test('creates and lists a song draft without claiming audio was generated', () async {
+  test('creates and lists an advanced song project', () async {
     final project = await service.createProject(
-      title: 'Test song',
-      prompt: 'Soft Urdu acoustic ballad',
-      lyrics: 'A short original lyric',
-      genre: 'Acoustic',
-      language: 'Urdu',
-      mood: 'Peaceful',
+      title: 'Saraiki test song',
+      prompt: 'Natural Saraiki folk song with tumbi and dholak',
+      lyrics: 'Original lyrics',
+      genre: 'Saraiki Folk',
+      language: 'Saraiki',
+      mood: 'Emotional',
+      modelKey: 'v6',
+      targetDurationSeconds: 240,
+      weirdness: .3,
+      styleInfluence: .7,
     );
-
     expect(project.status, 'draft');
-    expect((await service.listProjects()).single.title, 'Test song');
+    expect(project.language, 'Saraiki');
+    expect(project.targetDurationSeconds, 240);
+    expect((await service.listProjects()).single.title, 'Saraiki test song');
   });
 
   test('requires a valid consented voice profile before assigning it', () async {
     final profile = await service.addVoiceProfile(
       displayName: 'My voice',
       ownerName: 'Voice owner',
-      samplePath: '/studio/audio/voice.wav',
+      samplePath: '/ai-music/audio/voice.wav',
       consentScope: 'Authorized AI singing generation',
     );
-
     final project = await service.createProject(
-      title: 'Voice test',
-      prompt: 'A melody',
-      lyrics: '',
-      genre: 'Pop',
-      language: 'English',
-      mood: 'Happy',
+      title: 'Voice test', prompt: 'A melody', lyrics: '',
+      genre: 'Pop', language: 'English', mood: 'Happy',
       voiceProfileId: profile.id,
     );
     expect(project.voiceProfileId, profile.id);
-
     await service.revokeVoiceConsent(profile.id);
-    expect(await service.listVoiceProfiles(), isEmpty);
-    final stored = await database.query(
-      'ai_music_projects',
-      columns: ['voice_profile_id'],
-      where: 'id = ?',
-      whereArgs: [project.id],
-    );
-    expect(stored.single['voice_profile_id'], isNull);
+    expect((await service.listVoiceProfiles()).where((v) => v.id == profile.id), isEmpty);
+    expect((await service.listProjects()).single.voiceProfileId, isNull);
   });
 
-  test('rejects a voice profile without an explicit permission scope', () async {
-    await expectLater(
-      service.addVoiceProfile(
-        displayName: 'Unapproved',
-        ownerName: 'Owner',
-        samplePath: '/studio/audio/sample.wav',
-        consentScope: ' ',
-      ),
-      throwsArgumentError,
+  test('generation request is transparently blocked when provider is absent', () async {
+    final project = await service.createProject(
+      title: 'Not generated', prompt: 'A prompt', lyrics: '',
+      genre: 'Pop', language: 'Urdu', mood: 'Happy',
     );
+    final request = await service.createGenerationRequest(project.id);
+    expect(request['status'], 'blocked');
+    expect((request['reason'] as String), contains('provider is configured'));
+  });
+
+  test('rejects a custom voice without an explicit permission scope', () async {
+    await expectLater(service.addVoiceProfile(
+      displayName: 'Unapproved', ownerName: 'Owner',
+      samplePath: '/audio/sample.wav', consentScope: ' ',
+    ), throwsArgumentError);
   });
 }

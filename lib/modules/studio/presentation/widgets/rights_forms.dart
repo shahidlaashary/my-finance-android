@@ -349,10 +349,16 @@ class _RightsFormsState extends State<RightsForms> {
             (v) => setState(() => _holderId = v)),
           _assetTypeDropdown(const ['release_track', 'release', 'composition']),
           _field(_assetId, 'Catalogue asset ID'),
-          _field(_share, 'Ownership share (%)', keyboard: const TextInputType.numberWithOptions(decimal: true)),
-          _territoryField(),
-          _dateField(_start, 'Start date'),
-          _dateField(_end, 'End date'),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _field(_share, 'Ownership share (%)', keyboard: const TextInputType.numberWithOptions(decimal: true))),
+            const SizedBox(width: 10),
+            Expanded(child: _territoryField()),
+          ]),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _dateField(_start, 'Start date')),
+            const SizedBox(width: 10),
+            Expanded(child: _dateField(_end, 'End date')),
+          ]),
           _field(_notes, 'Notes', required: false, lines: 3),
         ];
       case 'License':
@@ -361,10 +367,16 @@ class _RightsFormsState extends State<RightsForms> {
           _field(_assetId, 'Catalogue asset ID'),
           _field(_licensor, 'Licensor'),
           _field(_licensee, 'Licensee'),
-          _field(_usage, 'Usage type'),
-          _territoryField(),
-          _dateField(_start, 'Start date'),
-          _dateField(_end, 'End date'),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _field(_usage, 'Usage type')),
+            const SizedBox(width: 10),
+            Expanded(child: _territoryField()),
+          ]),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _dateField(_start, 'Start date')),
+            const SizedBox(width: 10),
+            Expanded(child: _dateField(_end, 'End date')),
+          ]),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Exclusive license'),
             value: _exclusive, onChanged: (v) => setState(() => _exclusive = v)),
           _dropdown<String>('License status', _licenseStatus, const [
@@ -376,25 +388,28 @@ class _RightsFormsState extends State<RightsForms> {
         ];
       default:
         return [
-          _dropdown<String>('Claim type', _claimType, const [
-            DropdownMenuItem(value: 'ownership', child: Text('Ownership')),
-            DropdownMenuItem(value: 'copyright', child: Text('Copyright')),
-            DropdownMenuItem(value: 'license', child: Text('License')),
-            DropdownMenuItem(value: 'content_match', child: Text('Content match')),
-            DropdownMenuItem(value: 'other', child: Text('Other')),
-          ], (v) => setState(() => _claimType = v ?? 'copyright')),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _dropdown<String>('Claim type', _claimType, const [
+              DropdownMenuItem(value: 'ownership', child: Text('Ownership')),
+              DropdownMenuItem(value: 'copyright', child: Text('Copyright')),
+              DropdownMenuItem(value: 'license', child: Text('License')),
+              DropdownMenuItem(value: 'content_match', child: Text('Content match')),
+              DropdownMenuItem(value: 'other', child: Text('Other')),
+            ], (v) => setState(() => _claimType = v ?? 'copyright'))),
+            const SizedBox(width: 10),
+            Expanded(child: _dropdown<String>('Priority', _priority, const [
+              DropdownMenuItem(value: 'low', child: Text('Low')),
+              DropdownMenuItem(value: 'normal', child: Text('Normal')),
+              DropdownMenuItem(value: 'high', child: Text('High')),
+              DropdownMenuItem(value: 'urgent', child: Text('Urgent')),
+            ], (v) => setState(() => _priority = v ?? 'normal'))),
+          ]),
           _assetTypeDropdown(const ['release_track', 'release', 'video', 'composition']),
           _field(_assetId, 'Catalogue asset ID'),
           _field(_claimant, 'Claimant name'),
           _field(_respondent, 'Respondent name', required: false),
           _field(_title, 'Claim title'),
           _field(_description, 'Claim description and basis', lines: 4),
-          _dropdown<String>('Priority', _priority, const [
-            DropdownMenuItem(value: 'low', child: Text('Low')),
-            DropdownMenuItem(value: 'normal', child: Text('Normal')),
-            DropdownMenuItem(value: 'high', child: Text('High')),
-            DropdownMenuItem(value: 'urgent', child: Text('Urgent')),
-          ], (v) => setState(() => _priority = v ?? 'normal')),
         ];
     }
   }

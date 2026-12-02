@@ -262,7 +262,9 @@ class _RightsFormsState extends State<RightsForms> {
                           title: Text(country),
                           value: selected.contains(region) || selected.contains(country),
                           onChanged: (value) {
-                            selected.remove(region);
+                            if (selected.remove(region)) {
+                              selected.addAll(entry.value.where((item) => item != country));
+                            }
                             toggleCountry(country, value);
                           },
                         )).toList(),

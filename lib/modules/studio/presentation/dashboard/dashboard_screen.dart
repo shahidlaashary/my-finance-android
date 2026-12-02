@@ -22,7 +22,7 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
   static const _sections = <_StudioSection>[
     _StudioSection('Media Library', 'Import and browse managed audio and video files', Icons.perm_media_outlined),
     _StudioSection('Content ID', 'Audio Match and Visual Match identification tools', Icons.fingerprint_rounded),
-    _StudioSection('AI Music', 'Create song projects and manage authorized voice profiles', Icons.auto_awesome_rounded),
+    _StudioSection('AI Music', 'Create original songs, manage vocal profiles and protect final masters', Icons.auto_awesome_rounded),
     _StudioSection('Catalogue', 'Browse and organize registered content', Icons.library_music_outlined),
     _StudioSection('Rights Management', 'Manage ownership and licensing records', Icons.verified_user_outlined),
     _StudioSection('Recording', 'Record clean audio directly into your Studio library', Icons.mic_none_rounded),

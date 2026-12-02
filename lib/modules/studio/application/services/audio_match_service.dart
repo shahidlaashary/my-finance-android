@@ -285,30 +285,69 @@ class AudioMatchService {
   Future<List<AudioCandidate>> identifyMatches(String mediaId) async =>
       (await scanMatches(mediaId)).matches;
 
+  /// Compares two imported media files without creating or persisting
+  /// Reference Library fingerprints. Compare is an ad-hoc operation; only
+  /// Audio Match is allowed to write fingerprint artifacts and catalogue rows.
   Future<AudioFingerprintMatch> compare(
     String firstId,
     String secondId, {
     void Function(int progress, String label)? onProgress,
     Future<bool> Function()? shouldCancel,
   }) async {
-    onProgress?.call(0, 'Preparing comparison…');
-    onProgress?.call(10, 'Generating first audio fingerprint…');
-    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
-    final a = await identify(firstId, shouldCancel: shouldCancel);
-    onProgress?.call(45, 'First file ready • fingerprinting second file…');
-    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
-    final b = await identify(secondId, shouldCancel: shouldCancel);
-    onProgress?.call(80, 'Comparing audio fingerprints…');
-    if(a.algorithmKey!=b.algorithmKey||a.algorithmVersion!=b.algorithmVersion)throw StateError('Fingerprints use incompatible algorithms.');
-    if(a.sampleRate!=AutoAudioDecoder.fingerprintSampleRate||b.sampleRate!=AutoAudioDecoder.fingerprintSampleRate) {
-      throw StateError('Fingerprint audio profile is not normalized. Regenerate it with the current algorithm.');
+    if (firstId == secondId) {
+      throw ArgumentError('Choose two different audio files to compare.');
     }
-    onProgress?.call(85, 'Matching and saving comparison…');
-    final result = await _comparePreparedFingerprints(
+    Future<void> checkCancellation() async {
+      if (shouldCancel != null && await shouldCancel()) {
+        throw const ProcessingCancelledException();
+      }
+    }
+
+    onProgress?.call(0, 'Preparing comparison…');
+    await checkCancellation();
+    final firstMedia = await mediaLibrary.getById(firstId);
+    final secondMedia = await mediaLibrary.getById(secondId);
+    for (final media in [firstMedia, secondMedia]) {
+      if (media == null || media.importStatus != MediaImportStatus.imported) {
+        throw ArgumentError('Compare requires two imported audio/video files.');
+      }
+      if (media.mediaType != MediaType.audio && media.mediaType != MediaType.video) {
+        throw ArgumentError('Compare supports audio files and videos with audio tracks.');
+      }
+      if (!await File(media.storagePath).exists()) {
+        throw FileSystemException('The selected media file is missing.', media.storagePath);
+      }
+    }
+
+    final decoder = const AutoAudioDecoder();
+    final algorithm = const SpectralLandmarkFingerprint();
+    onProgress?.call(8, 'Decoding first file…');
+    await checkCancellation();
+    final decodedA = await decoder.decode(firstMedia!.storagePath);
+    await checkCancellation();
+    onProgress?.call(28, 'Analyzing first file…');
+    final outputA = await algorithm.generateCancellable(
+      decodedA,
+      shouldCancel: shouldCancel,
+    );
+    await checkCancellation();
+
+    onProgress?.call(48, 'Decoding second file…');
+    final decodedB = await decoder.decode(secondMedia!.storagePath);
+    await checkCancellation();
+    onProgress?.call(68, 'Analyzing second file…');
+    final outputB = await algorithm.generateCancellable(
+      decodedB,
+      shouldCancel: shouldCancel,
+    );
+    await checkCancellation();
+
+    onProgress?.call(88, 'Comparing audio…');
+    final result = await _compareFingerprintBytes(
       firstId,
       secondId,
-      a,
-      b,
+      outputA.bytes,
+      outputB.bytes,
       shouldCancel: shouldCancel,
     );
     onProgress?.call(100, 'Comparison complete');
@@ -344,6 +383,25 @@ class AudioMatchService {
     if (shouldCancel != null && await shouldCancel()) {
       throw const ProcessingCancelledException();
     }
+    return _compareFingerprintBytes(
+      firstId,
+      secondId,
+      bytesA,
+      bytesB,
+      shouldCancel: shouldCancel,
+    );
+  }
+
+  Future<AudioFingerprintMatch> _compareFingerprintBytes(
+    String firstId,
+    String secondId,
+    Uint8List bytesA,
+    Uint8List bytesB, {
+    Future<bool> Function()? shouldCancel,
+  }) async {
+    if (shouldCancel != null && await shouldCancel()) {
+      throw const ProcessingCancelledException();
+    }
     late final AudioFingerprintMatch result;
     try {
       result = await AudioFingerprintMatcher(
@@ -365,8 +423,8 @@ class AudioMatchService {
       score: result.confidence,
       matches: result.matchedLandmarks,
       offsetMs: result.offsetMs,
-      algorithm: a.algorithmKey,
-      version: a.algorithmVersion,
+      algorithm: algorithmKey,
+      version: algorithmVersion,
       result: {
         'queryCoverage': result.queryCoverage,
         'referenceCoverage': result.referenceCoverage,

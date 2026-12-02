@@ -467,8 +467,24 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  trailing:
-                                      const Icon(Icons.chevron_right_rounded),
+                                  trailing: PopupMenuButton<String>(
+                                    tooltip: 'Media actions',
+                                    onSelected: (action) {
+                                      if (action == 'delete') _deleteMedia(file);
+                                    },
+                                    itemBuilder: (context) => const [
+                                      PopupMenuItem<String>(
+                                        value: 'delete',
+                                        child: Row(
+                                          children: [
+                                            Icon(Icons.delete_outline_rounded, size: 19),
+                                            SizedBox(width: 10),
+                                            Text('Delete'),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                   onTap: () => _showDetails(file),
                                 );
                               },

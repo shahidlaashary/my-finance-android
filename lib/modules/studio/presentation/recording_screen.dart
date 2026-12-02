@@ -73,7 +73,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
         const RecordConfig(
           encoder: AudioEncoder.wav,
           sampleRate: 44100,
-          numChannels: 1,
+          numChannels: 2,
         ),
         path: file.path,
       );
@@ -367,7 +367,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                   const SizedBox(height: 10),
                   const _InfoRow(label: 'Format', value: 'WAV / PCM'),
                   const _InfoRow(label: 'Sample rate', value: '44.1 kHz'),
-                  const _InfoRow(label: 'Channels', value: 'Mono'),
+                  const _InfoRow(label: 'Channels', value: 'Stereo'),
                   const _InfoRow(label: 'Storage', value: 'Private Studio storage'),
                 ],
               ),

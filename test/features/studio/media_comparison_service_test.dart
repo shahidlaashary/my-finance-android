@@ -39,7 +39,11 @@ void main() {
 
   Future<MediaFile> addImage(String id, String name) async {
     final image = img.Image(width: 24, height: 24);
-    image.fill(color: img.ColorRgb8(120, 80, 200));
+    for (var y = 0; y < 24; y++) {
+      for (var x = 0; x < 24; x++) {
+        image.setPixelRgb(x, y, 120, 80, 200);
+      }
+    }
     final path = '${directory.path}/$id.png';
     await File(path).writeAsBytes(img.encodePng(image));
     final now = DateTime.now().toUtc();

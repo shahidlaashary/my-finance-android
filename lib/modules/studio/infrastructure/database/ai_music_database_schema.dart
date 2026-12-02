@@ -24,7 +24,7 @@ class AiMusicDatabaseSchema {
         genre TEXT NOT NULL,
         language TEXT NOT NULL,
         mood TEXT NOT NULL,
-        model_key TEXT NOT NULL DEFAULT 'v6',
+        model_key TEXT NOT NULL DEFAULT 'acestep-v15-turbo',
         target_duration_seconds INTEGER NOT NULL DEFAULT 180,
         instrumental INTEGER NOT NULL DEFAULT 0 CHECK (instrumental IN (0, 1)),
         vocal_gender TEXT NOT NULL DEFAULT 'any',

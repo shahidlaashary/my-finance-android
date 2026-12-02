@@ -339,32 +339,44 @@ class _ReferenceLibraryScreenState
               onSubmitted: (_) => _load(),
             ),
             const SizedBox(height: 10),
-            Row(
-              children: ['All', 'Audio', 'Visual', 'Images', 'Duplicates']
-                  .map((filter) => Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: FilterChip(
-                            showCheckmark: false,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            labelPadding: EdgeInsets.zero,
-                            label: Center(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(filter, maxLines: 1, style: const TextStyle(fontSize: 11)),
-                              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  for (var index = 0;
+                      index < ['All', 'Audio', 'Visual', 'Images', 'Duplicates'].length;
+                      index++) ...[
+                    if (index > 0) const SizedBox(width: 4),
+                    Expanded(
+                      child: ChoiceChip(
+                        showCheckmark: false,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        labelPadding: EdgeInsets.zero,
+                        label: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              ['All', 'Audio', 'Visual', 'Images', 'Duplicates'][index],
+                              maxLines: 1,
+                              style: const TextStyle(fontSize: 11),
                             ),
-                            selected: _filter == filter,
-                            onSelected: (_) {
-                              setState(() => _filter = filter);
-                              _load();
-                            },
                           ),
                         ),
-                      ))
-                  .toList(),
+                        selected: _filter ==
+                            ['All', 'Audio', 'Visual', 'Images', 'Duplicates'][index],
+                        onSelected: (_) {
+                          final filter =
+                              ['All', 'Audio', 'Visual', 'Images', 'Duplicates'][index];
+                          setState(() => _filter = filter);
+                          _load();
+                        },
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
             const SizedBox(height: 8),
             if (_loading)

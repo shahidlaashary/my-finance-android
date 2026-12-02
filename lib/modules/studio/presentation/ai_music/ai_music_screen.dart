@@ -32,7 +32,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   String _model = 'v6', _gender = 'any', _voiceId = '';
   int _duration = 240;
   double _weirdness = .32, _styleInfluence = .72;
-  bool _instrumental = false, _loading = true, _saving = false;
+  bool _instrumental = false, _loading = true, _saving = false, _importing = false;
   List<AiMusicProject> _projects = [];
   List<AiVoiceProfile> _voices = [];
   String? _error;
@@ -102,6 +102,31 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       _message('Could not save project: ' + e.toString());
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _importFinalAudio(AiMusicProject project) async {
+    final picked = await FilePicker.platform.pickFiles(type: FileType.audio, allowMultiple: false, withData: false);
+    if (!mounted || picked == null || picked.files.isEmpty) return;
+    final path = picked.files.single.path;
+    if (path == null || path.isEmpty) { _message('Selected final audio could not be accessed.'); return; }
+    setState(() => _importing = true);
+    try {
+      final result = await _service.registerFinalAudioForContentId(
+        projectId: project.id,
+        sourceAudioPath: path,
+        originalName: picked.files.single.name,
+      );
+      await _load();
+      if (result['fingerprintStatus'] == 'completed') {
+        _message('Final song imported into Studio Content ID and fingerprinted successfully.');
+      } else {
+        _message('Song imported into Content ID catalogue; fingerprinting needs attention: ' + (result['fingerprintError']?.toString() ?? 'unknown error'));
+      }
+    } catch (e) {
+      _message('Could not import final song: ' + e.toString());
+    } finally {
+      if (mounted) setState(() => _importing = false);
     }
   }
 
@@ -325,12 +350,23 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     return ListView(padding: const EdgeInsets.all(16), children: [
       _heading(context, 'Your music library', _projects.length.toString() + ' saved projects'),
       const SizedBox(height: 12),
-      ..._projects.map((project) => Card(child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.music_note_rounded)),
-        title: Text(project.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text(project.genre + ' • ' + project.language + ' • ' + project.mood + '\n' + project.modelKey + ' • ' + (project.targetDurationSeconds ~/ 60).toString() + ' min target'),
-        isThreeLine: true,
-        trailing: Chip(label: Text(project.status.toUpperCase())),
+      ..._projects.map((project) => Card(child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const CircleAvatar(child: Icon(Icons.music_note_rounded)),
+            title: Text(project.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: Text(project.genre + ' • ' + project.language + ' • ' + project.mood + '\\n' + project.modelKey + ' • ' + (project.targetDurationSeconds ~/ 60).toString() + ' min target'),
+            isThreeLine: true,
+            trailing: Chip(label: Text(project.status.toUpperCase())),
+          ),
+          SizedBox(width: double.infinity, child: OutlinedButton.icon(
+            onPressed: _importing ? null : () => _importFinalAudio(project),
+            icon: const Icon(Icons.fingerprint_rounded),
+            label: Text(_importing ? 'Importing final master...' : 'Import final audio & create Content ID fingerprint'),
+          )),
+        ]),
       ))),
     ]);
   }

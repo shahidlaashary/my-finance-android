@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import '../../infrastructure/storage/storage_manager.dart';
 import '../../domain/entities/fingerprint.dart';
+import '../../domain/entities/audio_fingerprint_identity.dart';
 import '../../domain/entities/media_file.dart';
 import 'media_library_service.dart';
 import '../../domain/repositories/fingerprint_repository.dart';
@@ -163,7 +164,7 @@ class FingerprintCatalogueService {
   }) async {
     final repository = await _readyRepository;
     if (fingerprint.mediaType != MediaType.audio ||
-        fingerprint.fingerprintFormat != 'studio-audio-landmarks-v1') {
+        !AudioFingerprintIdentity.supportsFormat(fingerprint.fingerprintFormat)) {
       return;
     }
 

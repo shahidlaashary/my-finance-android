@@ -340,19 +340,19 @@ class _ReferenceLibraryScreenState
             ),
             const SizedBox(height: 10),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 children: [
                   for (var index = 0;
                       index < ['All', 'Audio', 'Visual', 'Images', 'Duplicates'].length;
                       index++) ...[
-                    if (index > 0) const SizedBox(width: 4),
+                    if (index > 0) const SizedBox(width: 3),
                     Expanded(
                       child: ChoiceChip(
                         showCheckmark: false,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
                         labelPadding: EdgeInsets.zero,
                         label: Center(
                           child: FittedBox(

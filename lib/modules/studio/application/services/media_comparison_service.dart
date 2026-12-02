@@ -1,17 +1,11 @@
-import 'dart:math';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 import 'package:video_player/video_player.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 
 import '../../domain/entities/media_file.dart';
-import '../../domain/entities/audio_fingerprint_identity.dart';
-import '../../domain/entities/video_fingerprint_match.dart';
-import '../../engines/audio_fingerprint/audio_fingerprint_matcher.dart';
-import '../../engines/audio_fingerprint/auto_audio_decoder.dart';
 import '../../engines/video_fingerprint/video_fingerprint_matcher.dart';
 import 'audio_match_service.dart';
 import 'comparison_history_service.dart';

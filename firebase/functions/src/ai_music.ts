@@ -183,22 +183,30 @@ export const getAiMusicGenerationStatus = onCall(
       throw new HttpsError("resource-exhausted", "Generated audio file is empty or exceeds the 250 MB limit.");
     }
 
+    const remotePath = new URL(audioPath, aceStepBaseUrl.value().replace(/\\/+$/, "") + "/").searchParams.get("path") ?? audioPath;
+    const extensionMatch = remotePath.match(/\\.(wav|mp3|m4a|flac|aac|ogg)(?:$|[?#])/i);
+    const extension = extensionMatch?.[1]?.toLowerCase() ?? "mp3";
+    const contentTypes: Record<string, string> = {
+      wav: "audio/wav", mp3: "audio/mpeg", m4a: "audio/mp4",
+      flac: "audio/flac", aac: "audio/aac", ogg: "audio/ogg",
+    };
     const bucket = getStorage().bucket();
-    const storagePath = `ai-music/${uid}/${jobId}.mp3`;
+    const storagePath = `ai-music/${uid}/${jobId}.${extension}`;
     const file = bucket.file(storagePath);
     await file.save(bytes, {
       resumable: false,
-      metadata: { contentType: "audio/mpeg", metadata: { ownerUid: uid, provider: "ace-step-1.5" } },
+      metadata: { contentType: contentTypes[extension], metadata: { ownerUid: uid, provider: "ace-step-1.5" } },
     });
     const [signedUrl] = await file.getSignedUrl({ action: "read", expires: Date.now() + 60 * 60 * 1000 });
+    const fileName = `${job.get("title") || "AI Music"}.${extension}`;
     await jobRef.update({
       status: "completed",
       progress: 100,
       storagePath,
       audioUrl: signedUrl,
-      fileName: `${job.get("title") || "AI Music"}.mp3`,
+      fileName,
       updatedAt: FieldValue.serverTimestamp(),
     });
-    return { status: "completed", progress: 100, audioUrl: signedUrl, fileName: `${job.get("title") || "AI Music"}.mp3` };
+    return { status: "completed", progress: 100, audioUrl: signedUrl, fileName };
   },
 );

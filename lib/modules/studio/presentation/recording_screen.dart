@@ -529,13 +529,6 @@ class _RecordingScreenState extends State<RecordingScreen> {
                           icon: const Icon(Icons.stop_rounded, size: 18),
                           label: const Text('Stop & Save', maxLines: 1, overflow: TextOverflow.ellipsis),
                         )),
-                        const SizedBox(width: 6),
-                        Expanded(child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withValues(alpha: .55)), minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
-                          onPressed: _saving ? null : _discardRecording,
-                          icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                          label: const Text('Discard', maxLines: 1, overflow: TextOverflow.ellipsis),
-                        )),
                       ] else
                         Expanded(child: FilledButton.icon(
                           style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF174A5A), minimumSize: const Size.fromHeight(44)),

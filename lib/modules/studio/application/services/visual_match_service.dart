@@ -133,7 +133,6 @@ class VisualMatchService {
           if (shouldCancel != null && await shouldCancel()) {
             throw const ProcessingCancelledException();
           }
-          await _saveComparison(queryId, reference.id, result);
           compared++;
           if (result.isMatch) {
             matches.add(VisualMatchCandidate(media: reference, match: result));

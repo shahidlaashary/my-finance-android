@@ -66,8 +66,10 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
   }
 
   Future<void> _run() async {
-    final a = _files.where((f) => f.id == _first).firstOrNull;
-    final b = _files.where((f) => f.id == _second).firstOrNull;
+    final firstMatches = _files.where((f) => f.id == _first);
+    final secondMatches = _files.where((f) => f.id == _second);
+    final a = firstMatches.isEmpty ? null : firstMatches.first;
+    final b = secondMatches.isEmpty ? null : secondMatches.first;
     if (a == null || b == null || a.id == b.id) { _toast('Choose two different files of the selected type.'); return; }
     setState(() { _busy = true; _progress = 0; _progressLabel = 'Preparing comparison…'; _error = null; _result = null; });
     try {

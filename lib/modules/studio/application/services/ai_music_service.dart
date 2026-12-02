@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -8,6 +9,7 @@ import '../../domain/entities/media_file.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 import 'media_library_service.dart';
 import 'processing_queue_service.dart';
+import 'audio_match_service.dart';
 import '../../domain/entities/ai_music_project.dart';
 import '../../domain/entities/ai_voice_profile.dart';
 import '../../infrastructure/database/ai_music_database_manager.dart';
@@ -195,9 +197,56 @@ class AiMusicService {
 
     try {
       await ProcessingQueueService().runFingerprintJob(mediaId: id, mediaType: 'audio');
-      return {'mediaFileId': id, 'fingerprintStatus': 'completed'};
     } catch (error) {
       return {'mediaFileId': id, 'fingerprintStatus': 'failed', 'fingerprintError': error.toString()};
+    }
+
+    // Reuse Content ID's real audio fingerprint matcher for a first-pass
+    // recording-level duplicate scan. This is not a melody/composition
+    // plagiarism detector; those specialist models are a separate backend task.
+    try {
+      final scan = await AudioMatchService().scanMatches(id);
+      final lyricRows = await db.query(
+        'ai_music_projects',
+        columns: ['id', 'title'],
+        where: 'id != ? AND lyrics = ? AND lyrics != ?',
+        whereArgs: [projectId, project.single['lyrics'] as String? ?? '', ''],
+      );
+      final report = <String, Object?>{
+        'audioMatches': scan.matches.map((candidate) => {
+          'mediaFileId': candidate.media.id,
+          'title': candidate.media.originalName,
+        }).toList(),
+        'comparedAudioCount': scan.comparedCount,
+        'skippedAudioCount': scan.skippedCount,
+        'exactLyricsMatches': lyricRows,
+        'scopeNote': 'Audio fingerprint similarity and exact-lyrics duplicate check only. Melody, rhythm, arrangement and semantic lyric similarity require specialist analysis.',
+      };
+      final now = DateTime.now().toUtc().toIso8601String();
+      await db.insert('originality_checks', {
+        'id': _newId('originality'),
+        'project_id': projectId,
+        'audio_checksum': (await db.query('media_files', columns: ['checksum_sha256'], where: 'id = ?', whereArgs: [id], limit: 1)).first['checksum_sha256'],
+        'lyrics_similarity': lyricRows.isEmpty ? 0.0 : 1.0,
+        'overall_risk': scan.matches.isNotEmpty || lyricRows.isNotEmpty ? 'potential_match' : 'no_match_detected',
+        'report_json': jsonEncode(report),
+        'checked_at': now,
+      });
+      return {
+        'mediaFileId': id,
+        'fingerprintStatus': 'completed',
+        'originalityStatus': 'partial_check_complete',
+        'audioMatchCount': scan.matches.length,
+        'exactLyricsMatchCount': lyricRows.length,
+        'originalityScope': report['scopeNote'],
+      };
+    } catch (error) {
+      return {
+        'mediaFileId': id,
+        'fingerprintStatus': 'completed',
+        'originalityStatus': 'failed',
+        'originalityError': error.toString(),
+      };
     }
   }
 

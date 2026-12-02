@@ -524,8 +524,8 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
           ],
           child: Container(
-            width: 56,
-            height: 56,
+            width: 50,
+            height: 50,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primary,
@@ -533,7 +533,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
             child: Icon(
               Icons.add_rounded,
-              size: 30,
+              size: 27,
               color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),

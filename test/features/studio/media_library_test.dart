@@ -34,6 +34,7 @@ void main() {
     String id = 'media-1',
     MediaType type = MediaType.audio,
     String name = 'sample-track.wav',
+    String? storagePath,
     MediaImportStatus status = MediaImportStatus.imported,
   }) {
     final now = DateTime.utc(2026, 11, 28);
@@ -41,7 +42,7 @@ void main() {
       id: id,
       mediaType: type,
       originalName: name,
-      storagePath: '/studio/media/$id',
+      storagePath: storagePath ?? '/studio/media/$id',
       mimeType: type == MediaType.audio ? 'audio/wav' : 'video/mp4',
       fileExtension: type == MediaType.audio ? 'wav' : 'mp4',
       fileSizeBytes: 1024,
@@ -141,6 +142,7 @@ void main() {
     await service.register(media(
       id: 'studio_recording_1',
       name: 'studio_recording_1.wav',
+      storagePath: source.path,
     ));
     final now = DateTime.utc(2026, 11, 28).toIso8601String();
     await database.insert('fingerprints', {

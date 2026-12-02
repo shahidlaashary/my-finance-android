@@ -38,7 +38,8 @@ class AiMusicDatabaseSchema {
         audio_path TEXT,
         content_id_media_file_id TEXT,
         created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (voice_profile_id) REFERENCES ai_voice_profiles(id) ON DELETE SET NULL
       )
     ''');
 

@@ -27,7 +27,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
   Duration _elapsed = Duration.zero;
   String? _activePath;
   String? _error;
-  MediaFile? _lastRecording;
+  List<MediaFile> _recordings = const [];
   bool _leavePromptOpen = false;
 
   @override
@@ -42,6 +42,70 @@ class _RecordingScreenState extends State<RecordingScreen> {
     final minutes = (value.inMinutes % 60).toString().padLeft(2, '0');
     final seconds = (value.inSeconds % 60).toString().padLeft(2, '0');
     return '$hours:$minutes:$seconds';
+  }
+
+  Future<void> _loadRecordings() async {
+    try {
+      final allAudio = <MediaFile>[];
+      var offset = 0;
+      const pageSize = 200;
+      while (true) {
+        final page = await _library.browse(
+          mediaType: MediaType.audio,
+          limit: pageSize,
+          offset: offset,
+        );
+        allAudio.addAll(page);
+        if (page.length < pageSize) break;
+        offset += page.length;
+      }
+      final recordings = allAudio.where((file) =>
+        file.storagePath.split('/').last.startsWith('studio_recording_')
+      ).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      if (mounted) setState(() => _recordings = recordings);
+    } catch (_) {
+      // Keep the recording controls usable if history cannot be loaded.
+    }
+  }
+
+  Future<void> _deleteRecording(MediaFile recording) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete recording?'),
+        content: Text('Delete "${recording.originalName}" and its generated fingerprints? This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Keep'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await _library.deleteManagedMedia(recording.id, storageManager: _storage);
+      await _loadRecordings();
+      if (mounted) {
+        setState(() {
+          if (_recordings.isEmpty) _elapsed = Duration.zero;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Recording deleted.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not delete recording: $error')),
+        );
+      }
+    }
   }
 
   Future<void> _startRecording() async {
@@ -103,7 +167,6 @@ class _RecordingScreenState extends State<RecordingScreen> {
         _recording = true;
         _elapsed = Duration.zero;
         _error = null;
-        _lastRecording = null;
       });
     } catch (error) {
       // A native start can fail after partially opening the recorder. Stop it
@@ -163,13 +226,14 @@ class _RecordingScreenState extends State<RecordingScreen> {
       }
       if (!mounted) return;
       setState(() {
-        _lastRecording = imported;
+
         _recording = false;
         _saving = false;
         _activePath = null;
         _elapsed = _stopwatch.elapsed;
         _error = cleanupWarning;
       });
+      await _loadRecordings();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(cleanupWarning == null
             ? 'Recording saved to Media Library.'
@@ -377,23 +441,29 @@ class _RecordingScreenState extends State<RecordingScreen> {
             const SizedBox(height: 14),
             Text(_error!, style: TextStyle(color: colors.error)),
           ],
-          if (_lastRecording != null) ...[
+          if (_recordings.isNotEmpty) ...[
             const SizedBox(height: 18),
-            Text('Latest recording',
+            Text('Recording history (${_recordings.length})',
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            Card(
-              margin: EdgeInsets.zero,
+            ..._recordings.map((recording) => Card(
+              margin: const EdgeInsets.only(bottom: 6),
               child: ListTile(
                 leading: const Icon(Icons.audio_file_rounded),
-                title: Text(_lastRecording!.originalName,
+                title: Text(recording.originalName,
                     maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: Text(
-                  '${(_lastRecording!.fileSizeBytes / 1024).toStringAsFixed(1)} KB • WAV',
+                  '${(recording.fileSizeBytes / 1024).toStringAsFixed(1)} KB • WAV • ${recording.createdAt.toLocal().toString().split('.').first}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                trailing: const Icon(Icons.check_circle_rounded),
+                trailing: IconButton(
+                  tooltip: 'Delete recording',
+                  onPressed: _saving ? null : () => _deleteRecording(recording),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
               ),
-            ),
+            )),
           ],
           const SizedBox(height: 14),
           Text(

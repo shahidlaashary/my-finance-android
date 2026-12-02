@@ -1,182 +1,136 @@
 import 'package:sqflite/sqflite.dart';
-
 import '../../domain/entities/ai_music_project.dart';
 import '../../domain/entities/ai_voice_profile.dart';
-import '../../infrastructure/database/database_manager.dart';
+import '../../infrastructure/database/ai_music_database_manager.dart';
 
-/// Local application boundary for AI music projects and consented voice samples.
-///
-/// Song generation is intentionally delegated to a provider adapter. This
-/// service never pretends a draft is a generated song.
+/// AI Music local data boundary. Generation is unavailable until a licensed
+/// provider is configured on the secure backend.
 class AiMusicService {
   AiMusicService({Database? database}) : _providedDatabase = database;
-
   final Database? _providedDatabase;
-
-  Future<Database> get _database async =>
-      _providedDatabase ?? DatabaseManager.instance.initialize();
-
-  String _newId(String prefix) =>
-      '$prefix-${DateTime.now().microsecondsSinceEpoch}';
+  Future<Database> get _database async => _providedDatabase ?? AiMusicDatabaseManager.instance.initialize();
+  String _newId(String prefix) => prefix + '-' + DateTime.now().microsecondsSinceEpoch.toString();
 
   Future<AiMusicProject> createProject({
-    required String title,
-    required String prompt,
-    required String lyrics,
-    required String genre,
-    required String language,
-    required String mood,
-    String? voiceProfileId,
+    required String title, required String prompt, required String lyrics,
+    required String genre, required String language, required String mood,
+    String? voiceProfileId, String modelKey = 'v6', int targetDurationSeconds = 180,
+    bool instrumental = false, String vocalGender = 'any', double weirdness = 0.35,
+    double styleInfluence = 0.65, String excludedStyles = '', String structureJson = '[]',
   }) async {
     final normalizedTitle = title.trim();
-    if (normalizedTitle.isEmpty) {
-      throw ArgumentError('A song project title is required.');
-    }
-    if (prompt.trim().isEmpty && lyrics.trim().isEmpty) {
-      throw ArgumentError('Add a description or lyrics before saving the project.');
-    }
-
+    if (normalizedTitle.isEmpty) throw ArgumentError('A song project title is required.');
+    if (prompt.trim().isEmpty && lyrics.trim().isEmpty) throw ArgumentError('Add a song description or lyrics before saving.');
+    if (targetDurationSeconds < 15 || targetDurationSeconds > 480) throw ArgumentError('Song duration must be between 15 seconds and 8 minutes.');
+    if (weirdness < 0 || weirdness > 1 || styleInfluence < 0 || styleInfluence > 1) throw ArgumentError('Creative controls must be between 0 and 1.');
     final db = await _database;
     if (voiceProfileId != null) {
-      final profiles = await db.query(
-        'ai_voice_profiles',
-        columns: ['id'],
-        where: 'id = ? AND consent_granted = 1',
-        whereArgs: [voiceProfileId],
-        limit: 1,
-      );
-      if (profiles.isEmpty) {
-        throw StateError('The selected voice profile is missing or not authorized.');
-      }
+      final profiles = await db.query('ai_voice_profiles', columns: ['id'],
+        where: 'id = ? AND is_enabled = 1 AND (profile_type = ? OR consent_granted = 1)',
+        whereArgs: [voiceProfileId, 'built_in'], limit: 1);
+      if (profiles.isEmpty) throw StateError('The selected voice profile is unavailable or not authorized.');
     }
-
     final now = DateTime.now().toUtc();
     final project = AiMusicProject(
-      id: _newId('music'),
-      title: normalizedTitle,
-      prompt: prompt.trim(),
-      lyrics: lyrics.trim(),
-      genre: genre,
-      language: language,
-      mood: mood,
-      status: 'draft',
-      voiceProfileId: voiceProfileId,
-      createdAt: now,
-      updatedAt: now,
+      id: _newId('music'), title: normalizedTitle, prompt: prompt.trim(), lyrics: lyrics.trim(),
+      genre: genre, language: language, mood: mood, status: 'draft',
+      voiceProfileId: voiceProfileId, createdAt: now, updatedAt: now,
+      modelKey: modelKey, targetDurationSeconds: targetDurationSeconds, instrumental: instrumental,
+      vocalGender: vocalGender, weirdness: weirdness, styleInfluence: styleInfluence,
+      excludedStyles: excludedStyles.trim(), structureJson: structureJson,
     );
     await db.insert('ai_music_projects', {
-      'id': project.id,
-      'title': project.title,
-      'prompt': project.prompt,
-      'lyrics': project.lyrics,
-      'genre': project.genre,
-      'language': project.language,
-      'mood': project.mood,
-      'voice_profile_id': project.voiceProfileId,
-      'status': project.status,
-      'created_at': now.toIso8601String(),
-      'updated_at': now.toIso8601String(),
+      'id': project.id, 'title': project.title, 'prompt': project.prompt, 'lyrics': project.lyrics,
+      'genre': project.genre, 'language': project.language, 'mood': project.mood,
+      'voice_profile_id': project.voiceProfileId, 'model_key': modelKey,
+      'target_duration_seconds': targetDurationSeconds, 'instrumental': instrumental ? 1 : 0,
+      'vocal_gender': vocalGender, 'weirdness': weirdness, 'style_influence': styleInfluence,
+      'excluded_styles': excludedStyles.trim(), 'structure_json': structureJson,
+      'status': 'draft', 'created_at': now.toIso8601String(), 'updated_at': now.toIso8601String(),
     });
-    await _log(db, 'music_project_created', 'music_project', project.id,
-        'Created AI music draft: ${project.title}');
     return project;
   }
 
   Future<List<AiMusicProject>> listProjects() async {
-    final rows = await (await _database).query(
-      'ai_music_projects',
-      orderBy: 'updated_at DESC',
-      limit: 200,
-    );
+    final rows = await (await _database).query('ai_music_projects', orderBy: 'updated_at DESC', limit: 200);
     return rows.map(AiMusicProject.fromMap).toList(growable: false);
   }
 
   Future<AiVoiceProfile> addVoiceProfile({
-    required String displayName,
-    required String ownerName,
-    required String samplePath,
+    required String displayName, required String ownerName, required String samplePath,
     required String consentScope,
   }) async {
-    if (displayName.trim().isEmpty || ownerName.trim().isEmpty) {
-      throw ArgumentError('Voice profile and voice owner names are required.');
-    }
-    if (samplePath.trim().isEmpty) {
-      throw ArgumentError('A voice sample file is required.');
-    }
-    if (consentScope.trim().isEmpty) {
-      throw ArgumentError('The consent scope must be recorded.');
-    }
-
+    if (displayName.trim().isEmpty || ownerName.trim().isEmpty) throw ArgumentError('Voice profile and voice owner names are required.');
+    if (samplePath.trim().isEmpty || consentScope.trim().isEmpty) throw ArgumentError('A voice sample and explicit permission scope are required.');
     final db = await _database;
     final now = DateTime.now().toUtc();
     final profile = AiVoiceProfile(
-      id: _newId('voice'),
-      displayName: displayName.trim(),
-      ownerName: ownerName.trim(),
-      samplePath: samplePath,
-      consentGranted: true,
-      consentScope: consentScope.trim(),
-      createdAt: now,
-      updatedAt: now,
+      id: _newId('voice'), displayName: displayName.trim(), ownerName: ownerName.trim(),
+      samplePath: samplePath, consentGranted: true, consentScope: consentScope.trim(),
+      createdAt: now, updatedAt: now, profileType: 'custom', category: 'Custom voice',
+      voiceDescription: 'Owner-authorized custom voice sample',
     );
-    await db.insert('ai_voice_profiles', {
-      'id': profile.id,
-      'display_name': profile.displayName,
-      'owner_name': profile.ownerName,
-      'sample_path': profile.samplePath,
-      'consent_granted': 1,
-      'consent_scope': profile.consentScope,
-      'consent_recorded_at': now.toIso8601String(),
-      'created_at': now.toIso8601String(),
-      'updated_at': now.toIso8601String(),
+    await db.transaction((txn) async {
+      await txn.insert('ai_voice_profiles', {
+        'id': profile.id, 'display_name': profile.displayName, 'profile_type': 'custom',
+        'category': profile.category, 'voice_description': profile.voiceDescription,
+        'language_tags': '', 'style_tags': '', 'owner_name': profile.ownerName,
+        'sample_path': profile.samplePath, 'consent_granted': 1, 'consent_scope': profile.consentScope,
+        'consent_recorded_at': now.toIso8601String(), 'is_enabled': 1,
+        'created_at': now.toIso8601String(), 'updated_at': now.toIso8601String(),
+      });
+      await txn.insert('ai_voice_consent_events', {
+        'id': _newId('consent'), 'voice_profile_id': profile.id, 'event_type': 'granted',
+        'owner_name': profile.ownerName, 'consent_scope': profile.consentScope,
+        'created_at': now.toIso8601String(),
+      });
     });
-    await _log(db, 'voice_consent_recorded', 'voice_profile', profile.id,
-        'Recorded voice-use consent for ${profile.ownerName}');
     return profile;
   }
 
-  Future<List<AiVoiceProfile>> listVoiceProfiles() async {
-    final rows = await (await _database).query(
-      'ai_voice_profiles',
-      where: 'consent_granted = 1',
-      orderBy: 'created_at DESC',
-      limit: 100,
-    );
+  Future<List<AiVoiceProfile>> listVoiceProfiles({bool includeBuiltIn = false}) async {
+    final rows = await (await _database).query('ai_voice_profiles',
+      where: includeBuiltIn ? 'is_enabled = 1 AND (profile_type = ? OR consent_granted = 1)' : 'is_enabled = 1 AND profile_type = ? AND consent_granted = 1',
+      whereArgs: includeBuiltIn ? ['built_in'] : ['custom'],
+      orderBy: 'profile_type ASC, category COLLATE NOCASE, display_name COLLATE NOCASE', limit: 200);
     return rows.map(AiVoiceProfile.fromMap).toList(growable: false);
   }
 
   Future<void> revokeVoiceConsent(String profileId) async {
     final db = await _database;
     final now = DateTime.now().toUtc().toIso8601String();
-    await db.update(
-      'ai_voice_profiles',
-      {'consent_granted': 0, 'updated_at': now},
-      where: 'id = ?',
-      whereArgs: [profileId],
-    );
-    await db.update(
-      'ai_music_projects',
-      {'voice_profile_id': null, 'updated_at': now},
-      where: 'voice_profile_id = ?',
-      whereArgs: [profileId],
-    );
-    await _log(db, 'voice_consent_revoked', 'voice_profile', profileId,
-        'Revoked voice-use consent and detached the profile from drafts');
+    await db.transaction((txn) async {
+      final rows = await txn.query('ai_voice_profiles',
+        where: 'id = ? AND profile_type = ? AND consent_granted = 1',
+        whereArgs: [profileId, 'custom'], limit: 1);
+      if (rows.isEmpty) return;
+      final owner = rows.single['owner_name'] as String? ?? 'Unknown owner';
+      final scope = rows.single['consent_scope'] as String? ?? '';
+      await txn.update('ai_voice_profiles', {'consent_granted': 0, 'is_enabled': 0, 'updated_at': now},
+        where: 'id = ?', whereArgs: [profileId]);
+      await txn.update('ai_music_projects', {'voice_profile_id': null, 'updated_at': now},
+        where: 'voice_profile_id = ?', whereArgs: [profileId]);
+      await txn.insert('ai_voice_consent_events', {
+        'id': _newId('consent'), 'voice_profile_id': profileId, 'event_type': 'revoked',
+        'owner_name': owner, 'consent_scope': scope, 'created_at': now,
+      });
+    });
   }
 
-  Future<void> _log(
-    Database db,
-    String eventType,
-    String entityType,
-    String entityId,
-    String description,
-  ) async {
-    await db.insert('activity_logs', {
-      'event_type': eventType,
-      'entity_type': entityType,
-      'entity_id': entityId,
-      'description': description,
-      'created_at': DateTime.now().toUtc().toIso8601String(),
+  /// Stores a blocked request transparently; it does not generate or fabricate audio.
+  Future<Map<String, Object?>> createGenerationRequest(String projectId) async {
+    final db = await _database;
+    final rows = await db.query('ai_music_projects', where: 'id = ?', whereArgs: [projectId], limit: 1);
+    if (rows.isEmpty) throw StateError('Song project not found.');
+    final now = DateTime.now().toUtc().toIso8601String();
+    final id = _newId('generation');
+    const reason = 'No licensed AI music generation provider is configured on the secure backend.';
+    await db.insert('generation_jobs', {
+      'id': id, 'project_id': projectId, 'provider_key': 'unconfigured',
+      'model_key': rows.single['model_key'] as String, 'status': 'blocked',
+      'request_json': '{"projectId":"$projectId"}', 'error_message': reason,
+      'created_at': now, 'updated_at': now,
     });
+    return {'id': id, 'projectId': projectId, 'model': rows.single['model_key'], 'status': 'blocked', 'reason': reason};
   }
 }

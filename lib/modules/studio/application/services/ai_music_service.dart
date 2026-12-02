@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cloud_functions/cloud_functions.dart';
+
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
@@ -248,6 +250,132 @@ class AiMusicService {
         'originalityStatus': 'failed',
         'originalityError': error.toString(),
       };
+    }
+  }
+
+
+  /// Runs a real generation job through the authenticated, self-hosted ACE-Step gateway.
+  /// The generated master is imported into Studio and fingerprinted before returning.
+  Future<Map<String, Object?>> generateProject(String projectId) async {
+    final db = await _database;
+    final projects = await db.query('ai_music_projects', where: 'id = ?', whereArgs: [projectId], limit: 1);
+    if (projects.isEmpty) throw StateError('Song project not found.');
+    final project = projects.single;
+    String voiceDescription = '';
+    final voiceId = project['voice_profile_id'] as String?;
+    if (voiceId != null && voiceId.isNotEmpty) {
+      final voices = await db.query('ai_voice_profiles', where: 'id = ? AND is_enabled = 1', whereArgs: [voiceId], limit: 1);
+      if (voices.isEmpty) throw StateError('Selected voice profile is no longer available.');
+      final voice = voices.single;
+      if (voice['profile_type'] != 'built_in') {
+        throw StateError('Custom voice conditioning is not connected yet. Choose an original built-in voice profile for this generation.');
+      }
+      voiceDescription = voice['voice_description'] as String? ?? '';
+    }
+
+    final requestData = <String, Object?>{
+      'title': project['title'],
+      'prompt': project['prompt'],
+      'lyrics': project['lyrics'],
+      'genre': project['genre'],
+      'language': project['language'],
+      'mood': project['mood'],
+      'durationSeconds': project['target_duration_seconds'],
+      'instrumental': (project['instrumental'] as int? ?? 0) == 1,
+      'modelKey': project['model_key'],
+      'excludedStyles': project['excluded_styles'] ?? '',
+      'voiceDescription': voiceDescription,
+    };
+    final created = await FirebaseFunctions.instance
+        .httpsCallable('createAiMusicGeneration')
+        .call<Map<String, dynamic>>(requestData);
+    final remoteJobId = created.data['jobId'] as String?;
+    if (remoteJobId == null || remoteJobId.isEmpty) {
+      throw StateError('Secure music backend did not return a generation job ID.');
+    }
+
+    final localJobId = _newId('generation');
+    final now = DateTime.now().toUtc().toIso8601String();
+    await db.insert('generation_jobs', {
+      'id': localJobId,
+      'project_id': projectId,
+      'provider_key': 'ace-step-1.5',
+      'model_key': project['model_key'],
+      'status': 'queued',
+      'request_json': jsonEncode(requestData),
+      'provider_job_id': remoteJobId,
+      'progress': 0,
+      'created_at': now,
+      'updated_at': now,
+    });
+    await db.update('ai_music_projects', {'status': 'generating', 'updated_at': now},
+        where: 'id = ?', whereArgs: [projectId]);
+
+    try {
+      for (var attempt = 0; attempt < 180; attempt++) {
+        await Future<void>.delayed(const Duration(seconds: 5));
+        final response = await FirebaseFunctions.instance
+            .httpsCallable('getAiMusicGenerationStatus')
+            .call<Map<String, dynamic>>({'jobId': remoteJobId});
+        final data = response.data;
+        final status = data['status'] as String? ?? 'running';
+        final progress = (data['progress'] as num?)?.toDouble() ?? 0;
+        await db.update('generation_jobs', {
+          'status': status == 'completed' ? 'completed' : status == 'failed' ? 'failed' : 'running',
+          'progress': progress.clamp(0, 100),
+          'error_message': data['error']?.toString(),
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        }, where: 'id = ?', whereArgs: [localJobId]);
+
+        if (status == 'failed') {
+          throw StateError(data['error']?.toString() ?? 'AI music generation failed.');
+        }
+        if (status == 'completed') {
+          final audioUrl = data['audioUrl'] as String?;
+          if (audioUrl == null || audioUrl.isEmpty) throw StateError('Generated audio URL is missing.');
+          final storage = StorageManager();
+          final tempId = _newId('ai-master');
+          final tempFile = await storage.allocateMediaFile(id: tempId, extension: '.mp3', isVideo: false);
+          final client = HttpClient();
+          try {
+            final request = await client.getUrl(Uri.parse(audioUrl));
+            final audioResponse = await request.close();
+            if (audioResponse.statusCode != HttpStatus.ok) {
+              throw HttpException('Could not download generated master (HTTP ${audioResponse.statusCode}).');
+            }
+            await audioResponse.pipe(tempFile.openWrite());
+          } finally {
+            client.close(force: true);
+          }
+          try {
+            final imported = await registerFinalAudioForContentId(
+              projectId: projectId,
+              sourceAudioPath: tempFile.path,
+              originalName: data['fileName'] as String? ?? '${project['title']}.mp3',
+            );
+            await db.update('generation_jobs', {
+              'status': 'completed',
+              'progress': 100,
+              'updated_at': DateTime.now().toUtc().toIso8601String(),
+            }, where: 'id = ?', whereArgs: [localJobId]);
+            return {'jobId': localJobId, 'providerJobId': remoteJobId, ...imported};
+          } finally {
+            try { await storage.deleteManagedFile(tempFile.path); } catch (_) {}
+          }
+        }
+      }
+      throw TimeoutException('Song generation is taking longer than expected. The server job may still be running.');
+    } catch (error) {
+      await db.update('generation_jobs', {
+        'status': 'failed',
+        'error_message': error.toString(),
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }, where: 'id = ?', whereArgs: [localJobId]);
+      await db.update('ai_music_projects', {
+        'status': 'failed',
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }, where: 'id = ?', whereArgs: [projectId]);
+      rethrow;
     }
   }
 

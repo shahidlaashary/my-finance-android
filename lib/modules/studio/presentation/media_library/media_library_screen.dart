@@ -343,15 +343,67 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 6,
+            child: Row(
               children: [
-                ChoiceChip(label: const Text('All'), selected: _filter == _MediaFilter.all, onSelected: (_) => _changeFilter(_MediaFilter.all)),
-                ChoiceChip(label: const Text('Audio'), selected: _filter == _MediaFilter.audio, onSelected: (_) => _changeFilter(_MediaFilter.audio)),
-                ChoiceChip(label: const Text('Video'), selected: _filter == _MediaFilter.video, onSelected: (_) => _changeFilter(_MediaFilter.video)),
-                ChoiceChip(label: const Text('Image'), selected: _filter == _MediaFilter.image, onSelected: (_) => _changeFilter(_MediaFilter.image)),
-                ChoiceChip(label: const Text('Art Tracks'), selected: _filter == _MediaFilter.artTracks, onSelected: (_) => _changeFilter(_MediaFilter.artTracks)),
+                Expanded(
+                  child: ChoiceChip(
+                    label: const Text('All', maxLines: 1, softWrap: false),
+                    selected: _filter == _MediaFilter.all,
+                    onSelected: (_) => _changeFilter(_MediaFilter.all),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    labelPadding: EdgeInsets.zero,
+                    visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: ChoiceChip(
+                    label: const Text('Audio', maxLines: 1, softWrap: false),
+                    selected: _filter == _MediaFilter.audio,
+                    onSelected: (_) => _changeFilter(_MediaFilter.audio),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    labelPadding: EdgeInsets.zero,
+                    visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: ChoiceChip(
+                    label: const Text('Video', maxLines: 1, softWrap: false),
+                    selected: _filter == _MediaFilter.video,
+                    onSelected: (_) => _changeFilter(_MediaFilter.video),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    labelPadding: EdgeInsets.zero,
+                    visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: ChoiceChip(
+                    label: const Text('Image', maxLines: 1, softWrap: false),
+                    selected: _filter == _MediaFilter.image,
+                    onSelected: (_) => _changeFilter(_MediaFilter.image),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    labelPadding: EdgeInsets.zero,
+                    visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: ChoiceChip(
+                    label: const Text('Art Tracks', maxLines: 1, softWrap: false),
+                    selected: _filter == _MediaFilter.artTracks,
+                    onSelected: (_) => _changeFilter(_MediaFilter.artTracks),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    labelPadding: EdgeInsets.zero,
+                    visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
               ],
             ),
           ),

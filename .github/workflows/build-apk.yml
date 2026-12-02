@@ -2,6 +2,9 @@ name: Build My Finance APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/workflows/build-apk.yml'
+      - '.github/workflows/apk-install-smoke-test.yml'
   workflow_dispatch:
 
 concurrency:

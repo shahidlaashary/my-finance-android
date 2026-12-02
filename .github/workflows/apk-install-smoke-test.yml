@@ -1,0 +1,45 @@
+name: APK Install Smoke Test
+
+on:
+  workflow_run:
+    workflows: ["Build My Finance APK"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  install-smoke-test:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK from completed build
+        uses: actions/download-artifact@v4
+        with:
+          name: My-Finance-APK
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: artifacts
+
+      - name: Install and launch APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            set -euo pipefail
+            adb install -r artifacts/app-release.apk
+            adb shell monkey -p com.example.my_finance 1
+            sleep 15
+            APP_PID="$(adb shell pidof com.example.my_finance | tr -d '\r')"
+            if [ -z "$APP_PID" ]; then
+              adb logcat -d -t 500 | tail -n 200
+              echo "APK installed but the application did not remain running."
+              exit 1
+            fi
+            echo "APK installed and app launch smoke test passed (PID: $APP_PID)."

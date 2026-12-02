@@ -280,7 +280,7 @@ void main() {
       for (var i = 0; i < samples.length; i++) {
         pcmView.setInt16(
           i * 2,
-          (samples[i] * 32767).round().clamp(-32768, 32767),
+          (samples[i] * 32767).round().clamp(-32768, 32767).toInt(),
           Endian.little,
         );
       }

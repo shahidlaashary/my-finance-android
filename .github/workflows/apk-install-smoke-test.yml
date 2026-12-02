@@ -13,7 +13,7 @@ permissions:
 jobs:
   install-smoke-test:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Download APK from completed build
         uses: actions/download-artifact@v4
@@ -27,10 +27,12 @@ jobs:
       - name: Install and launch APK on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_2
+          emulator-boot-timeout: 600
+          disable-linux-hw-accel: false
           script: |
             set -euo pipefail
             adb install -r artifacts/app-release.apk

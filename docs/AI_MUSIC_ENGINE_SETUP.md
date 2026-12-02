@@ -16,8 +16,14 @@
 ## Important originality boundary
 Audio fingerprints detect matching or similar recordings; exact-lyrics comparison detects exact repeated lyric text. Neither proves that a melody, chord progression, rhythm, arrangement or paraphrased lyric is original. Production-grade melody/rhythm/arrangement and semantic lyric analysis requires dedicated analysis models and a curated reference catalogue. A clean first-pass report must not be presented as a copyright guarantee.
 
-## Generation and production engine still requiring external infrastructure
-The project creation interface is implemented, but it does not synthesize audio. Before enabling real generation, configure a licensed music-generation provider or deploy owned generation models behind authenticated Firebase Cloud Functions. Store provider credentials only in server-side Secret Manager. The backend must provide:
+## Selected no-fee open-source generation engine
+The initial engine is ACE-Step 1.5, self-hosted through its REST API. Its official model card identifies the weights as MIT-licensed and explicitly permits commercial use. The initial model targets are `acestep-v15-turbo`, `acestep-v15-sft` and `acestep-v15-base`. This avoids paid generation APIs and per-song provider fees. The exact model revision and bundled dependencies must still be pinned and license-checked before deployment. See [AI Music open-source model and license policy](AI_MUSIC_OPEN_SOURCE_LICENSES.md).
+
+The model API is asynchronous: submit a task, poll its task ID, then retrieve the completed audio. The mobile app must communicate through an authenticated backend gateway; never put the private engine URL or API key in Flutter. ACE-Step's own API guide documents `/release_task`, `/query_result` and `/v1/audio`.
+
+**Generation is not live yet.** The project creation interface currently saves local drafts but does not synthesize audio. The self-hosted ACE-Step runtime and secure gateway still need to be deployed and connected. This uses no paid generation API, but compute, electricity, storage and network costs still exist. Free cloud GPU quotas are not guaranteed. The current 4 GB RAM laptop is not a suitable full-song host; system RAM is not GPU VRAM, and the Mac Pro specifications must be checked before choosing a local deployment profile.
+
+The backend must provide:
 - Prompt/lyrics generation and lyric editing with Saraiki dialect, pronunciation and prosody evaluation.
 - Vocal and instrumental synthesis, authorized voice conditioning and multi-singer output.
 - Audio generation, extend/cover/replace-section and controlled regeneration.

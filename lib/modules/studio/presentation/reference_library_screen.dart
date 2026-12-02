@@ -76,6 +76,7 @@ class _ReferenceLibraryScreenState
         final mediaType = switch (_filter) {
           'Audio' => MediaType.audio,
           'Visual' => MediaType.video,
+          'Images' => MediaType.image,
           _ => null,
         };
         final page = await _catalogue.getAll(
@@ -142,6 +143,9 @@ class _ReferenceLibraryScreenState
         return false;
       }
       if (_filter == 'Visual' && item.mediaType != MediaType.video) {
+        return false;
+      }
+      if (_filter == 'Images' && item.mediaType != MediaType.image) {
         return false;
       }
       if (_filter == 'Duplicates') {
@@ -335,18 +339,32 @@ class _ReferenceLibraryScreenState
               onSubmitted: (_) => _load(),
             ),
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              children: ['All', 'Audio', 'Visual', 'Duplicates'].map((filter) {
-                return FilterChip(
-                  label: Text(filter),
-                  selected: _filter == filter,
-                  onSelected: (_) {
-                    setState(() => _filter = filter);
-                    _load();
-                  },
-                );
-              }).toList(),
+            Row(
+              children: ['All', 'Audio', 'Visual', 'Images', 'Duplicates']
+                  .map((filter) => Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: FilterChip(
+                            showCheckmark: false,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            labelPadding: EdgeInsets.zero,
+                            label: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(filter, maxLines: 1, style: const TextStyle(fontSize: 11)),
+                              ),
+                            ),
+                            selected: _filter == filter,
+                            onSelected: (_) {
+                              setState(() => _filter = filter);
+                              _load();
+                            },
+                          ),
+                        ),
+                      ))
+                  .toList(),
             ),
             const SizedBox(height: 8),
             if (_loading)

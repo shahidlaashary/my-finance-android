@@ -22,6 +22,7 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
     _StudioSection('AI Music', 'Create song projects and manage authorized voice profiles', Icons.auto_awesome_rounded),
     _StudioSection('Catalogue', 'Browse and organize registered content', Icons.library_music_outlined),
     _StudioSection('Rights Management', 'Manage ownership and licensing records', Icons.verified_user_outlined),
+    _StudioSection('Recording', 'Record clean audio directly into your Studio library', Icons.mic_none_rounded),
     _StudioSection('Reports', 'Analysis and activity reports', Icons.analytics_outlined),
     _StudioSection('Management', 'Studio administration and system controls', Icons.settings_outlined),
   ];

@@ -350,73 +350,35 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                Expanded(
-                  child: ChoiceChip(
-                    showCheckmark: false,
-                    label: const Text('All', maxLines: 1, softWrap: false),
-                    selected: _filter == _MediaFilter.all,
-                    onSelected: (_) => _changeFilter(_MediaFilter.all),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    labelPadding: EdgeInsets.zero,
-                    visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                for (var index = 0;
+                    index < _MediaFilter.values.length;
+                    index++) ...[
+                  if (index > 0) const SizedBox(width: 3),
+                  Expanded(
+                    child: ChoiceChip(
+                      showCheckmark: false,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      labelPadding: EdgeInsets.zero,
+                      label: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            const ['All', 'Audio', 'Video', 'Image', 'Art Tracks'][index],
+                            maxLines: 1,
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                        ),
+                      ),
+                      selected: _filter == _MediaFilter.values[index],
+                      onSelected: (_) => _changeFilter(_MediaFilter.values[index]),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 3),
-                Expanded(
-                  child: ChoiceChip(
-                    showCheckmark: false,
-                    label: const Text('Audio', maxLines: 1, softWrap: false),
-                    selected: _filter == _MediaFilter.audio,
-                    onSelected: (_) => _changeFilter(_MediaFilter.audio),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    labelPadding: EdgeInsets.zero,
-                    visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-                const SizedBox(width: 3),
-                Expanded(
-                  child: ChoiceChip(
-                    showCheckmark: false,
-                    label: const Text('Video', maxLines: 1, softWrap: false),
-                    selected: _filter == _MediaFilter.video,
-                    onSelected: (_) => _changeFilter(_MediaFilter.video),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    labelPadding: EdgeInsets.zero,
-                    visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-                const SizedBox(width: 3),
-                Expanded(
-                  child: ChoiceChip(
-                    showCheckmark: false,
-                    label: const Text('Image', maxLines: 1, softWrap: false),
-                    selected: _filter == _MediaFilter.image,
-                    onSelected: (_) => _changeFilter(_MediaFilter.image),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    labelPadding: EdgeInsets.zero,
-                    visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-                const SizedBox(width: 3),
-                Expanded(
-                  child: ChoiceChip(
-                    showCheckmark: false,
-                    label: const Text('Art Tracks', maxLines: 1, softWrap: false),
-                    selected: _filter == _MediaFilter.artTracks,
-                    onSelected: (_) => _changeFilter(_MediaFilter.artTracks),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    labelPadding: EdgeInsets.zero,
-                    visualDensity: const VisualDensity(horizontal: -4, vertical: -3),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
+                ],
               ],
             ),
           ),

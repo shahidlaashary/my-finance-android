@@ -75,7 +75,7 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
                       const Icon(Icons.arrow_outward_rounded, color: Colors.white70, size: 19),
                     ]),
                     const SizedBox(height: 4),
-                    Text('Record clean audio directly into your Studio library.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82))),
+                    SizedBox(height: 40, child: Align(alignment: Alignment.topLeft, child: Text('Record clean audio directly into your Studio library.', maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82))))),
                     const SizedBox(height: 12),
                     Container(
                       height: 46,
@@ -108,7 +108,7 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
                   Text('Studio', style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: -0.8)),
                 ]),
                 const SizedBox(height: 4),
-                Text('A dedicated space for your media, discovery and creative tools.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82))),
+                SizedBox(height: 40, child: Align(alignment: Alignment.topLeft, child: Text('A dedicated space for your media, discovery and creative tools.', maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82))))),
                 const SizedBox(height: 12),
                 Row(
                   children: [

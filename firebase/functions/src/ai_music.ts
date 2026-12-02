@@ -183,8 +183,8 @@ export const getAiMusicGenerationStatus = onCall(
       throw new HttpsError("resource-exhausted", "Generated audio file is empty or exceeds the 250 MB limit.");
     }
 
-    const remotePath = new URL(audioPath, aceStepBaseUrl.value().replace(/\\/+$/, "") + "/").searchParams.get("path") ?? audioPath;
-    const extensionMatch = remotePath.match(/\\.(wav|mp3|m4a|flac|aac|ogg)(?:$|[?#])/i);
+    const remotePath = new URL(audioPath, aceStepBaseUrl.value().replace(/\/+$/, "") + "/").searchParams.get("path") ?? audioPath;
+    const extensionMatch = remotePath.match(/\.(wav|mp3|m4a|flac|aac|ogg)(?:$|[?#])/i);
     const extension = extensionMatch?.[1]?.toLowerCase() ?? "mp3";
     const contentTypes: Record<string, string> = {
       wav: "audio/wav", mp3: "audio/mpeg", m4a: "audio/mp4",

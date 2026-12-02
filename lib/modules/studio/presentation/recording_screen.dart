@@ -392,7 +392,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       child: Scaffold(
       appBar: AppBar(title: const Text('Recording Workspace')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: [
           Container(
             padding: const EdgeInsets.fromLTRB(18, 15, 18, 16),

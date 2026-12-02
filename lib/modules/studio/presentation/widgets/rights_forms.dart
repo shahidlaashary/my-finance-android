@@ -137,6 +137,182 @@ class _RightsFormsState extends State<RightsForms> {
     ),
   );
 
+  Widget _territoryField() => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: InkWell(
+      onTap: _selectTerritories,
+      borderRadius: BorderRadius.circular(4),
+      child: InputDecorator(
+        decoration: const InputDecoration(
+          labelText: 'Territory',
+          border: OutlineInputBorder(),
+          suffixIcon: Icon(Icons.arrow_drop_down),
+        ),
+        child: Text(
+          _territory.text.trim().isEmpty ? 'Worldwide' : _territory.text,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ),
+  );
+
+  Future<void> _selectTerritories() async {
+    final selected = _territory.text.trim().isEmpty || _territory.text.trim() == 'Worldwide'
+        ? <String>{'Worldwide'}
+        : _territory.text.split(',').map((v) => v.trim()).where((v) => v.isNotEmpty).toSet();
+    final searchController = TextEditingController();
+    final regions = AgreementTerritoryService.regions.entries.take(6).toList();
+    try {
+      final result = await showDialog<Set<String>>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) {
+            final query = searchController.text.trim().toLowerCase();
+            final worldwideMatches = 'worldwide'.contains(query);
+            final visibleRegions = regions.where((entry) =>
+                entry.key.toLowerCase().contains(query) ||
+                entry.value.any((country) => country.toLowerCase().contains(query))).toList();
+
+            void toggleCountry(String name, bool? value) {
+              setDialogState(() {
+                if (name == 'Worldwide' && value == true) {
+                  selected..clear()..add('Worldwide');
+                  return;
+                }
+                selected.remove('Worldwide');
+                if (value == true) {
+                  selected.add(name);
+                } else {
+                  selected.remove(name);
+                }
+                if (selected.isEmpty) selected.add('Worldwide');
+              });
+            }
+
+            return AlertDialog(
+              title: const Text('Select Territories'),
+              content: SizedBox(
+                width: 420,
+                height: 460,
+                child: Column(children: [
+                  TextField(
+                    controller: searchController,
+                    decoration: InputDecoration(
+                      hintText: 'Search continents or countries',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          searchController.clear();
+                          setDialogState(() {});
+                        },
+                      ),
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    onChanged: (_) => setDialogState(() {}),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(child: ListView(children: [
+                    if (worldwideMatches)
+                      CheckboxListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Worldwide', style: TextStyle(fontWeight: FontWeight.w600)),
+                        value: selected.contains('Worldwide'),
+                        onChanged: (value) => toggleCountry('Worldwide', value),
+                      ),
+                    ...visibleRegions.map((entry) {
+                      final region = entry.key;
+                      final countries = entry.value.where((country) =>
+                          query.isEmpty ||
+                          region.toLowerCase().contains(query) ||
+                          country.toLowerCase().contains(query)).toList();
+                      final allSelected = selected.contains(region) ||
+                          (entry.value.isNotEmpty && entry.value.every(selected.contains));
+                      final someSelected = selected.contains(region) ||
+                          entry.value.any(selected.contains);
+                      return ExpansionTile(
+                        key: PageStorageKey<String>('rights-territory-$region'),
+                        tilePadding: EdgeInsets.zero,
+                        childrenPadding: const EdgeInsets.only(left: 12),
+                        initiallyExpanded: query.isNotEmpty,
+                        title: Text(region, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        leading: Checkbox(
+                          value: allSelected ? true : (someSelected ? null : false),
+                          tristate: true,
+                          onChanged: (value) {
+                            setDialogState(() {
+                              selected.remove('Worldwide');
+                              if (value == true) {
+                                selected.removeWhere(entry.value.contains);
+                                selected.add(region);
+                              } else {
+                                selected.remove(region);
+                                selected.removeWhere(entry.value.contains);
+                              }
+                              if (selected.isEmpty) selected.add('Worldwide');
+                            });
+                          },
+                        ),
+                        children: countries.map((country) => CheckboxListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(country),
+                          value: selected.contains(region) || selected.contains(country),
+                          onChanged: (value) {
+                            selected.remove(region);
+                            toggleCountry(country, value);
+                          },
+                        )).toList(),
+                      );
+                    }),
+                  ])),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      selected.contains('Worldwide') ? 'Worldwide' : selected.length.toString() + ' selected',
+                      style: Theme.of(dialogContext).textTheme.bodySmall,
+                    ),
+                  ),
+                ]),
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, selected),
+                  child: const Text('Apply'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+      if (result != null && mounted) {
+        setState(() => _territory.text = AgreementTerritoryService.normalizeForPdf(result));
+      }
+    } finally {
+      searchController.dispose();
+    }
+  }
+
+  Widget _assetTypeDropdown(List<String> types) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: DropdownButtonFormField<String>(
+      initialValue: types.contains(_assetType.text) ? _assetType.text : types.first,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Asset type', border: OutlineInputBorder()),
+      items: types.map((type) => DropdownMenuItem(
+        value: type,
+        child: Text(type.replaceAll('_', ' ').toUpperCase()),
+      )).toList(),
+      onChanged: (value) {
+        if (value != null) setState(() => _assetType.text = value);
+      },
+    ),
+  );
+
   Widget _field(TextEditingController c, String label, {bool required = true, int lines = 1, TextInputType? keyboard}) =>
     Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
       controller: c, maxLines: lines, keyboardType: keyboard,

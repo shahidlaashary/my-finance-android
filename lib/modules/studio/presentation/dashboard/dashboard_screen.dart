@@ -53,47 +53,6 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: [
-            Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(28),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(28),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecordingScreen())),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(18, 15, 18, 16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF10283C), Color(0xFF1F5667), Color(0xFF267B7A)]),
-                    boxShadow: [BoxShadow(color: const Color(0xFF174A5A).withValues(alpha: .18), blurRadius: 24, offset: const Offset(0, 9))],
-                  ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Container(width: 34, height: 34, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(11)),
-                        child: const Icon(Icons.mic_none_rounded, color: Color(0xFF8FE1D1), size: 20)),
-                      const SizedBox(width: 10),
-                      Text('Recording', style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: -0.8)),
-                      const Spacer(),
-                      const Icon(Icons.arrow_outward_rounded, color: Colors.white70, size: 19),
-                    ]),
-                    const SizedBox(height: 4),
-                    SizedBox(height: 40, child: Align(alignment: Alignment.topLeft, child: Text('Record clean audio directly into your Studio library.', maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82))))),
-                    const SizedBox(height: 12),
-                    Container(
-                      height: 46,
-                      padding: const EdgeInsets.symmetric(horizontal: 13),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .11), borderRadius: BorderRadius.circular(11), border: Border.all(color: Colors.white.withValues(alpha: .13))),
-                      child: Row(children: [
-                        const Icon(Icons.fiber_manual_record_rounded, color: Color(0xFFFFA0A8), size: 15),
-                        const SizedBox(width: 9),
-                        const Expanded(child: Text('Open Recording Studio', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800))),
-                        const Icon(Icons.chevron_right_rounded, color: Colors.white70, size: 20),
-                      ]),
-                    ),
-                  ]),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.fromLTRB(18, 15, 18, 16),
               decoration: BoxDecoration(

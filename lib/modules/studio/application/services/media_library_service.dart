@@ -83,6 +83,14 @@ class MediaLibraryService {
     final media = await getById(id);
     if (media == null) throw ArgumentError('Studio media item not found.');
     final storage = storageManager ?? StorageManager();
+    final database = await DatabaseManager.instance.initialize();
+    // Remove every queue entry for this media item, including completed and
+    // failed history. A running worker observes the missing job as cancelled.
+    await database.delete(
+      'processing_jobs',
+      where: "target_type = 'media' AND target_id = ?",
+      whereArgs: [id],
+    );
     final catalogue = FingerprintCatalogueService(mediaLibrary: this);
     final fingerprints = await catalogue.getForMediaFile(id);
     for (final fingerprint in fingerprints) {

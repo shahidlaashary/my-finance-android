@@ -1244,17 +1244,17 @@ class _CatalogueScreenState extends State<CatalogueScreen>
           child: InkWell(
             onTap: () => _tabs.animateTo(tabIndex),
             child: Padding(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(8),
               child: Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
                       color: scheme.primaryContainer,
                       borderRadius: BorderRadius.circular(13),
                     ),
-                    child: Icon(icon, color: scheme.onPrimaryContainer, size: 21),
+                    child: Icon(icon, color: scheme.onPrimaryContainer, size: 19),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -1476,7 +1476,7 @@ class _CatalogueScreenState extends State<CatalogueScreen>
               crossAxisCount: 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 2.2,
+              childAspectRatio: 2.65,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
               children: [

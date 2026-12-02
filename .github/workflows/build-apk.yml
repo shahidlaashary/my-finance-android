@@ -1,3 +1,4 @@
+# Trigger APK rebuild for TCG-enabled emulator smoke test
 # Rebuild trigger: use software-accelerated Linux emulator for install smoke test
 name: Build My Finance APK
 on:

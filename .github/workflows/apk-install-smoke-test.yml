@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   install-smoke-test:
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-24.04
     steps:

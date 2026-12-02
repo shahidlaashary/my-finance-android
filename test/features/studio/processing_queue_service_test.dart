@@ -29,7 +29,7 @@ void main() {
     await database.insert('processing_jobs', {
       'id': id,
       'job_type': type,
-      'target_type': 'media',
+      'target_type': 'test',
       'target_id': 'media-$id',
       'status': status,
       'progress': 0,

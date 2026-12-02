@@ -316,8 +316,8 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         label: Text(_saving ? 'Saving...' : 'Save song project'),
       ),
       const SizedBox(height: 8),
-      OutlinedButton.icon(onPressed: _requestGeneration, icon: const Icon(Icons.auto_awesome_rounded),
-        label: const Text('Request AI generation')),
+      OutlinedButton.icon(onPressed: null, icon: const Icon(Icons.auto_awesome_rounded),
+        label: const Text('Generate song — licensed AI engine required')),
       const SizedBox(height: 8),
       Text('Generation stays unavailable until a licensed model provider and secure backend credentials are configured. Saving a project never pretends audio was generated.',
         style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
@@ -356,6 +356,31 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       subtitle: Text(description), trailing: const Icon(Icons.lock_outline_rounded, size: 18)),
   );
 
+  Future<void> _showOriginalityReport(AiMusicProject project) async {
+    final result = await _service.latestOriginalityReport(project.id);
+    if (!mounted) return;
+    if (result == null) {
+      _message('No originality report is available yet. Import a finished master first.');
+      return;
+    }
+    final report = result['report'] as Map<String, Object?>? ?? {};
+    final audioMatches = report['audioMatches'] as List? ?? const [];
+    final lyricMatches = report['exactLyricsMatches'] as List? ?? const [];
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Originality report'),
+      content: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text('Status: ' + (result['overall_risk']?.toString() ?? 'not checked').replaceAll('_', ' ').toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 10),
+        Text('Audio fingerprint matches: ' + audioMatches.length.toString()),
+        Text('Exact lyric duplicates: ' + lyricMatches.length.toString()),
+        Text('Compared audio files: ' + (report['comparedAudioCount']?.toString() ?? '0')),
+        const SizedBox(height: 12),
+        Text(report['scopeNote']?.toString() ?? 'No analysis scope details are available.', style: const TextStyle(fontSize: 12)),
+      ])),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+    ));
+  }
+
   Widget _libraryTab(BuildContext context) {
     if (_projects.isEmpty) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Icon(Icons.library_music_outlined, size: 48), const SizedBox(height: 12),
@@ -380,6 +405,11 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             onPressed: _importing ? null : () => _importFinalAudio(project),
             icon: const Icon(Icons.fingerprint_rounded),
             label: Text(_importing ? 'Importing final master...' : 'Import final audio & create Content ID fingerprint'),
+          )),
+          SizedBox(width: double.infinity, child: TextButton.icon(
+            onPressed: () => _showOriginalityReport(project),
+            icon: const Icon(Icons.fact_check_outlined),
+            label: const Text('View originality report'),
           )),
         ]),
       ))),

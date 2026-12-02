@@ -4,6 +4,7 @@ import '../../domain/entities/media_file.dart';
 import '../../domain/repositories/media_repository.dart';
 import '../../infrastructure/database/database_manager.dart';
 import '../../infrastructure/repositories/sqlite_media_repository.dart';
+import '../../infrastructure/repositories/sqlite_fingerprint_repository.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 import 'fingerprint_catalogue_service.dart';
 

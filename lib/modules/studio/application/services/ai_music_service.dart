@@ -336,7 +336,9 @@ class AiMusicService {
           if (audioUrl == null || audioUrl.isEmpty) throw StateError('Generated audio URL is missing.');
           final storage = StorageManager();
           final tempId = _newId('ai-master');
-          final tempFile = await storage.allocateMediaFile(id: tempId, extension: '.mp3', isVideo: false);
+          final outputName = data['fileName'] as String? ?? '${project['title']}.mp3';
+          final outputExtension = p.extension(outputName).isEmpty ? '.mp3' : p.extension(outputName).toLowerCase();
+          final tempFile = await storage.allocateMediaFile(id: tempId, extension: outputExtension, isVideo: false);
           final client = HttpClient();
           try {
             final request = await client.getUrl(Uri.parse(audioUrl));
@@ -352,7 +354,7 @@ class AiMusicService {
             final imported = await registerFinalAudioForContentId(
               projectId: projectId,
               sourceAudioPath: tempFile.path,
-              originalName: data['fileName'] as String? ?? '${project['title']}.mp3',
+              originalName: outputName,
             );
             await db.update('generation_jobs', {
               'status': 'completed',

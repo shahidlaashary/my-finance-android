@@ -191,6 +191,7 @@ class AiMusicService {
         'updated_at': now.toIso8601String(),
       }, where: 'id = ?', whereArgs: [projectId]);
     } catch (_) {
+      try { await MediaLibraryService().removeRecord(id); } catch (_) {}
       try { await storage.deleteManagedFile(managed.path); } catch (_) {}
       rethrow;
     }

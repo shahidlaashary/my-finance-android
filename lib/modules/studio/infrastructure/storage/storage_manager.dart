@@ -44,18 +44,37 @@ class StorageManager {
     return directory;
   }
 
+  void _validateId(String id, String parameterName) {
+    if (!RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(id)) {
+      throw ArgumentError.value(
+        id,
+        parameterName,
+        'A safe ID containing only letters, numbers, underscores or hyphens is required.',
+      );
+    }
+  }
+
+  String _normalizeExtension(String extension) {
+    final trimmed = extension.trim().toLowerCase();
+    final normalized = trimmed.startsWith('.') ? trimmed : '.$trimmed';
+    if (!RegExp(r'^\.[a-z0-9]{1,16}$').hasMatch(normalized)) {
+      throw ArgumentError.value(
+        extension,
+        'extension',
+        'A simple file extension containing 1–16 letters or numbers is required.',
+      );
+    }
+    return normalized;
+  }
+
   Future<File> allocateMediaFile({
     required String id,
     required String extension,
     required bool isVideo,
   }) async {
-    if (id.trim().isEmpty || id.contains('/') || id.contains(r'\\')) {
-      throw ArgumentError.value(id, 'id', 'A safe, non-empty media ID is required.');
-    }
+    _validateId(id, 'id');
     final directory = await directoryFor(isVideo ? 'video' : 'audio');
-    final normalizedExtension = extension.startsWith('.')
-        ? extension
-        : '.$extension';
+    final normalizedExtension = _normalizeExtension(extension);
     return File(p.join(directory.path, '$id$normalizedExtension'));
   }
 
@@ -63,18 +82,9 @@ class StorageManager {
     required String fingerprintId,
     required String extension,
   }) async {
-    if (fingerprintId.trim().isEmpty ||
-        fingerprintId.contains('/') ||
-        fingerprintId.contains(r'\\')) {
-      throw ArgumentError.value(
-        fingerprintId,
-        'fingerprintId',
-        'A safe, non-empty fingerprint ID is required.',
-      );
-    }
+    _validateId(fingerprintId, 'fingerprintId');
     final directory = await directoryFor('fingerprints');
-    final normalizedExtension =
-        extension.startsWith('.') ? extension : '.$extension';
+    final normalizedExtension = _normalizeExtension(extension);
     return File(p.join(directory.path, '$fingerprintId$normalizedExtension'));
   }
 
@@ -82,13 +92,9 @@ class StorageManager {
     required String evidenceId,
     required String extension,
   }) async {
-    if (evidenceId.trim().isEmpty ||
-        evidenceId.contains('/') ||
-        evidenceId.contains(r'\\')) {
-      throw ArgumentError.value(evidenceId, 'evidenceId', 'A safe evidence ID is required.');
-    }
+    _validateId(evidenceId, 'evidenceId');
     final directory = await directoryFor('evidence');
-    final normalizedExtension = extension.startsWith('.') ? extension : '.$extension';
+    final normalizedExtension = _normalizeExtension(extension);
     return File(p.join(directory.path, '$evidenceId$normalizedExtension'));
   }
 

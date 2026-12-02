@@ -43,10 +43,12 @@ class MediaLibraryService {
   Future<int> count({
     MediaType? mediaType,
     MediaImportStatus? importStatus,
+    String? search,
   }) async =>
       (await _readyRepository).count(
         mediaType: mediaType,
         importStatus: importStatus,
+        search: search,
       );
 
   Future<List<MediaFile>> browse({

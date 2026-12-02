@@ -395,7 +395,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: [
           Container(
-            padding: const EdgeInsets.fromLTRB(18, 15, 18, 16),
+            height: 167,
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
               gradient: const LinearGradient(
@@ -413,6 +414,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(children: [
                   Container(
@@ -440,14 +442,6 @@ class _RecordingScreenState extends State<RecordingScreen> {
                   const Spacer(),
                   const Icon(Icons.graphic_eq_rounded, color: Colors.white70, size: 19),
                 ]),
-                const SizedBox(height: 4),
-                Text(
-                  'Record clean audio directly into your Studio library.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: .82),
-                  ),
-                ),
-                const SizedBox(height: 14),
                 Center(
                   child: Column(children: [
                     Text(
@@ -470,7 +464,6 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     ),
                   ]),
                 ),
-                const SizedBox(height: 16),
                 if (!_recording && _activePath == null)
                   SizedBox(
                     width: double.infinity,
@@ -486,42 +479,37 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     ),
                   )
                 else
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.center,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      if (_recording)
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: BorderSide(color: Colors.white.withValues(alpha: .55)),
-                            minimumSize: const Size(120, 46),
-                          ),
+                      if (_recording) ...[
+                        Expanded(child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withValues(alpha: .55)), minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
                           onPressed: _saving ? null : _togglePause,
-                          icon: Icon(_paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
-                          label: Text(_paused ? 'Resume' : 'Pause'),
-                        ),
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF174A5A),
-                          minimumSize: const Size(150, 46),
-                        ),
-                        onPressed: _saving ? null : _stopAndSave,
-                        icon: Icon(_recording ? Icons.stop_rounded : Icons.save_rounded),
-                        label: Text(_recording ? 'Stop & Save' : 'Retry Save'),
-                      ),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: BorderSide(color: Colors.white.withValues(alpha: .55)),
-                          minimumSize: const Size(120, 46),
-                        ),
-                        onPressed: _saving ? null : _discardRecording,
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        label: const Text('Discard'),
-                      ),
+                          icon: Icon(_paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 18),
+                          label: Text(_paused ? 'Resume' : 'Pause', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        )),
+                        const SizedBox(width: 6),
+                        Expanded(child: FilledButton.icon(
+                          style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF174A5A), minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
+                          onPressed: _saving ? null : _stopAndSave,
+                          icon: const Icon(Icons.stop_rounded, size: 18),
+                          label: const Text('Stop & Save', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        )),
+                        const SizedBox(width: 6),
+                        Expanded(child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withValues(alpha: .55)), minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
+                          onPressed: _saving ? null : _discardRecording,
+                          icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                          label: const Text('Discard', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        )),
+                      ] else
+                        Expanded(child: FilledButton.icon(
+                          style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF174A5A), minimumSize: const Size.fromHeight(44)),
+                          onPressed: _saving ? null : _stopAndSave,
+                          icon: const Icon(Icons.save_rounded),
+                          label: const Text('Retry Save'),
+                        )),
                     ],
                   ),
                 if (_saving) ...[
@@ -539,25 +527,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 18),
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Recording format',
-                      style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 10),
-                  const _InfoRow(label: 'Format', value: 'WAV / PCM'),
-                  const _InfoRow(label: 'Sample rate', value: '44.1 kHz'),
-                  const _InfoRow(label: 'Channels', value: 'Stereo'),
-                  const _InfoRow(label: 'Storage', value: 'Private Studio storage'),
-                ],
-              ),
-            ),
-          ),
+
           if (_error != null) ...[
             const SizedBox(height: 14),
             Text(_error!, style: TextStyle(color: colors.error)),

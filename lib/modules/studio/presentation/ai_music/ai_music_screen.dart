@@ -119,7 +119,11 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       );
       await _load();
       if (result['fingerprintStatus'] == 'completed') {
-        _message('Final song imported into Studio Content ID and fingerprinted successfully.');
+        if (result['originalityStatus'] == 'partial_check_complete') {
+          _message('Content ID fingerprint ready. First-pass scan: ' + result['audioMatchCount'].toString() + ' audio matches, ' + result['exactLyricsMatchCount'].toString() + ' exact lyric matches. Melody and arrangement analysis is not yet connected.');
+        } else {
+          _message('Content ID fingerprint created; originality scan needs attention: ' + (result['originalityError']?.toString() ?? 'unknown error'));
+        }
       } else {
         _message('Song imported into Content ID catalogue; fingerprinting needs attention: ' + (result['fingerprintError']?.toString() ?? 'unknown error'));
       }
@@ -276,8 +280,19 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       const SizedBox(height: 18),
       _heading(context, 'Vocal direction', 'Select an original style profile or an authorized voice.'),
       const SizedBox(height: 10),
-      _select('Vocal profile', _voiceId, ['', ..._voices.map((v) => v.id).toList()],
-        (v) => setState(() => _voiceId = v ?? '')),
+      DropdownButtonFormField<String>(
+        value: _voiceId,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'Vocal profile'),
+        items: [
+          const DropdownMenuItem(value: '', child: Text('Original default voice')),
+          ..._voices.map((voice) => DropdownMenuItem(
+            value: voice.id,
+            child: Text(voice.displayName, overflow: TextOverflow.ellipsis),
+          )),
+        ],
+        onChanged: (value) => setState(() => _voiceId = value ?? ''),
+      ),
       const SizedBox(height: 10),
       _select('Vocal range', _gender, const ['any','male','female','duet'], (v) => setState(() => _gender = v ?? _gender)),
       SwitchListTile(

@@ -248,6 +248,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   }
 
   Widget _createTab(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 28), children: [
       _hero(context),
       const SizedBox(height: 18),

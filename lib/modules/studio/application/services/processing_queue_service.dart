@@ -31,6 +31,14 @@ class ProcessingQueueService {
 
   Future<List<Map<String, Object?>>> jobs({String? status, int limit = 100}) async {
     final db = await _db;
+    // Clean up queue rows left behind when their media was deleted by an
+    // earlier app version that did not remove associated processing jobs.
+    await db.delete(
+      'processing_jobs',
+      where: "target_type = 'media' AND NOT EXISTS ("
+          "SELECT 1 FROM media_files WHERE media_files.id = processing_jobs.target_id"
+          ")",
+    );
     return db.query(
       'processing_jobs',
       where: status == null ? null : 'status = ?',

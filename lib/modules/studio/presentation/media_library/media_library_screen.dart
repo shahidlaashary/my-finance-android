@@ -434,14 +434,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                 : _loadError != null
                     ? _ErrorState(message: _loadError!, onRetry: _load)
                     : _files.isEmpty
-                        ? _EmptyState(
-                            filter: _filter,
-                            onImportAudio: () =>
-                                _pickAndImport(MediaType.audio),
-                            onImportVideo: () =>
-                                _pickAndImport(MediaType.video),
-                            onImportImage: () => _pickAndImport(MediaType.image),
-                          )
+                        ? _EmptyState(filter: _filter)
                         : RefreshIndicator(
                             onRefresh: _load,
                             child: ListView.separated(
@@ -484,9 +477,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
           ),
         ],
       ),
-      floatingActionButton: _files.isEmpty
-          ? null
-          : PopupMenuButton<MediaType>(
+      floatingActionButton: PopupMenuButton<MediaType>(
               tooltip: 'Import media',
               onSelected: _pickAndImport,
               itemBuilder: (context) => const [
@@ -540,23 +531,12 @@ class _DetailRow extends StatelessWidget {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.filter,
-    required this.onImportAudio,
-    required this.onImportVideo,
-    required this.onImportImage,
-  });
+  const _EmptyState({required this.filter});
 
   final _MediaFilter filter;
-  final VoidCallback onImportAudio;
-  final VoidCallback onImportVideo;
-  final VoidCallback onImportImage;
 
   @override
   Widget build(BuildContext context) {
-    final showAudio = filter == _MediaFilter.all || filter == _MediaFilter.audio;
-    final showVideo = filter == _MediaFilter.all || filter == _MediaFilter.video;
-    final showImage = filter == _MediaFilter.all || filter == _MediaFilter.image;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
@@ -574,24 +554,7 @@ class _EmptyState extends StatelessWidget {
               'Import audio, video or image files. Studio keeps managed copies in its own storage.',
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 18),
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                if (showAudio)
-                  FilledButton.tonalIcon(
-                    onPressed: onImportAudio,
-                    icon: const Icon(Icons.audio_file_outlined),
-                    label: const Text('Import Audio'),
-                  ),
-                if (showVideo)
-                  FilledButton.tonalIcon(onPressed: onImportVideo, icon: const Icon(Icons.video_file_outlined), label: const Text('Import Video')),
-                if (showImage)
-                  FilledButton.tonalIcon(onPressed: onImportImage, icon: const Icon(Icons.image_outlined), label: const Text('Import Image')),
-              ],
-            ),
+
           ],
         ),
       ),

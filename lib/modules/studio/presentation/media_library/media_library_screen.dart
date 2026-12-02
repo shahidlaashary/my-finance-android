@@ -158,6 +158,14 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  String _formatDate(DateTime date) {
+    final local = date.toLocal();
+    final day = local.day.toString().padLeft(2, '0');
+    final month = local.month.toString().padLeft(2, '0');
+    final year = local.year.toString().padLeft(4, '0');
+    return '$day/$month/$year';
+  }
+
   String _formatBytes(int bytes) {
     if (bytes < 1024) return '$bytes B';
     if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
@@ -256,7 +264,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                   ),
                 _DetailRow(
                   label: 'Imported',
-                  value: file.createdAt.toLocal().toString().split('.').first,
+                  value: _formatDate(file.createdAt),
                 ),
                 if (file.checksumSha256 != null) ...[
                   const SizedBox(height: 8),

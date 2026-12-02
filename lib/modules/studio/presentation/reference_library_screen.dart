@@ -156,22 +156,6 @@ class _ReferenceLibraryScreenState
     }).toList(growable: false);
   }
 
-  Future<void> _changeStatus(
-    Fingerprint fingerprint,
-    FingerprintStatus status,
-  ) async {
-    try {
-      await _catalogue.updateStatus(fingerprint.id, status);
-      await _load();
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not update reference: $error')),
-      );
-    }
-  }
-
-
   Future<void> _showDetails(Fingerprint fingerprint) async {
     try {
       final segments = await _catalogue.getSegments(fingerprint.id);
@@ -481,19 +465,11 @@ class _ReferenceLibraryScreenState
                           _showDetails(fingerprint);
                         } else if (action == 'delete') {
                           _deleteReference(fingerprint);
-                        } else {
-                          _changeStatus(fingerprint,
-                            FingerprintStatus.values.firstWhere(
-                              (status) => status.name == action));
                         }
                       },
                       itemBuilder: (context) => [
                         const PopupMenuItem(value: 'details',
                             child: Text('View details')),
-                        ...FingerprintStatus.values.map((status) =>
-                          PopupMenuItem(value: status.name,
-                              child: Text('Set ${status.name}'))),
-                        const PopupMenuDivider(),
                         const PopupMenuItem(value: 'delete',
                             child: Text('Remove reference')),
                       ],

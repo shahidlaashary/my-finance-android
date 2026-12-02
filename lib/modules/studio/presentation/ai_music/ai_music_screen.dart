@@ -5,50 +5,52 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
 import '../../application/services/ai_music_service.dart';
-import '../design_system.dart';
 import '../../domain/entities/ai_music_project.dart';
 import '../../domain/entities/ai_voice_profile.dart';
 import '../../infrastructure/storage/storage_manager.dart';
+import '../design_system.dart';
 
 class AiMusicScreen extends StatefulWidget {
   const AiMusicScreen({super.key});
-
   @override
-  State<AiMusicScreen> createState() => _StudioAiMusicScreenState();
+  State<AiMusicScreen> createState() => _AiMusicScreenState();
 }
 
-class _StudioAiMusicScreenState extends State<AiMusicScreen> {
+class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProviderStateMixin {
   final _service = AiMusicService();
   final _storage = StorageManager();
   final _title = TextEditingController();
   final _prompt = TextEditingController();
   final _lyrics = TextEditingController();
+  final _excluded = TextEditingController();
+  late final TabController _tabs;
 
-  static const _genres = ['Pop', 'Rock', 'Classical', 'Qawwali', 'Folk', 'Hip-hop', 'Electronic', 'Acoustic', 'Other'];
-  static const _languages = ['Urdu', 'English', 'Punjabi', 'Arabic', 'Hindi', 'Other'];
-  static const _moods = ['Romantic', 'Sad', 'Happy', 'Energetic', 'Peaceful', 'Cinematic', 'Other'];
-
-  String _genre = 'Pop';
-  String _language = 'Urdu';
-  String _mood = 'Romantic';
-  String? _voiceId;
-  List<AiMusicProject> _projects = const [];
-  List<AiVoiceProfile> _voices = const [];
-  bool _loading = true;
-  bool _saving = false;
+  static const _genres = ['Pop','Rock','Classical','Qawwali','Folk','Saraiki Folk','Saraiki Sufi','Ghazal','Hip-hop','Electronic','Acoustic','Cinematic','Other'];
+  static const _languages = ['Saraiki','Urdu','Punjabi','English','Arabic','Hindi','Other'];
+  static const _moods = ['Romantic','Sad','Happy','Energetic','Peaceful','Cinematic','Spiritual','Nostalgic','Other'];
+  String _genre = 'Saraiki Folk', _language = 'Saraiki', _mood = 'Emotional';
+  String _model = 'v6', _gender = 'any', _voiceId = '';
+  int _duration = 240;
+  double _weirdness = .32, _styleInfluence = .72;
+  bool _instrumental = false, _loading = true, _saving = false;
+  List<AiMusicProject> _projects = [];
+  List<AiVoiceProfile> _voices = [];
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    _tabs = TabController(length: 4, vsync: this);
     _load();
   }
 
   @override
   void dispose() {
+    _tabs.dispose();
     _title.dispose();
     _prompt.dispose();
     _lyrics.dispose();
+    _excluded.dispose();
     super.dispose();
   }
 
@@ -56,386 +58,344 @@ class _StudioAiMusicScreenState extends State<AiMusicScreen> {
     try {
       final values = await Future.wait([
         _service.listProjects(),
-        _service.listVoiceProfiles(),
+        _service.listVoiceProfiles(includeBuiltIn: true),
       ]);
       if (!mounted) return;
       setState(() {
         _projects = values[0] as List<AiMusicProject>;
         _voices = values[1] as List<AiVoiceProfile>;
-        if (_voiceId != null && !_voices.any((v) => v.id == _voiceId)) {
-          _voiceId = null;
-        }
+        if (_voiceId.isNotEmpty && !_voices.any((v) => v.id == _voiceId)) _voiceId = '';
         _loading = false;
         _error = null;
       });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = error.toString();
-      });
+    } catch (e) {
+      if (mounted) setState(() { _loading = false; _error = e.toString(); });
     }
+  }
+
+  void _message(String value) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(SnackBar(content: Text(value)));
   }
 
   Future<void> _saveDraft() async {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      await _service.createProject(
-        title: _title.text,
-        prompt: _prompt.text,
-        lyrics: _lyrics.text,
-        genre: _genre,
-        language: _language,
-        mood: _mood,
-        voiceProfileId: _voiceId,
+      final project = await _service.createProject(
+        title: _title.text, prompt: _prompt.text, lyrics: _lyrics.text,
+        genre: _genre, language: _language, mood: _mood,
+        voiceProfileId: _voiceId.isEmpty ? null : _voiceId,
+        modelKey: _model, targetDurationSeconds: _duration,
+        instrumental: _instrumental, vocalGender: _gender,
+        weirdness: _weirdness, styleInfluence: _styleInfluence,
+        excludedStyles: _excluded.text,
+        structureJson: '["Intro","Verse 1","Pre-Chorus","Chorus","Verse 2","Bridge","Final Chorus","Outro"]',
       );
       _title.clear();
-      _prompt.clear();
-      _lyrics.clear();
       if (!mounted) return;
-      _message('Song project saved as a draft.');
+      _message('Song project saved in AI Music library.');
       await _load();
-    } catch (error) {
-      if (mounted) _message('Could not save project: $error');
+      _tabs.animateTo(2);
+      if (project.id.isEmpty) _message('Project could not be created.');
+    } catch (e) {
+      _message('Could not save project: ' + e.toString());
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
-  Future<void> _addVoiceProfile() async {
-    final picked = await FilePicker.platform.pickFiles(
-      type: FileType.audio,
-      allowMultiple: false,
-      withData: false,
-    );
-    if (!mounted || picked == null || picked.files.isEmpty) return;
-    final sourcePath = picked.files.single.path;
-    if (sourcePath == null || sourcePath.isEmpty) {
-      _message('The selected audio sample could not be accessed.');
+  Future<void> _requestGeneration() async {
+    if (_projects.isEmpty) {
+      _message('Pehle song project save karein, phir generation request karein.');
       return;
     }
+    final result = await _service.createGenerationRequest(_projects.first.id);
+    _message('Generation request recorded, but blocked: ' + (result['reason'] as String));
+  }
 
-    final nameController = TextEditingController();
-    final ownerController = TextEditingController();
+  Future<void> _addVoiceProfile() async {
+    final picked = await FilePicker.platform.pickFiles(type: FileType.audio, allowMultiple: false, withData: false);
+    if (!mounted || picked == null || picked.files.isEmpty) return;
+    final source = picked.files.single.path;
+    if (source == null || source.isEmpty) { _message('Selected audio sample could not be accessed.'); return; }
+
+    final name = TextEditingController();
+    final owner = TextEditingController();
     var consent = false;
     final accepted = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Create authorized voice profile'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Voice profile name',
-                    hintText: 'e.g. My singing voice',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: ownerController,
-                  decoration: const InputDecoration(
-                    labelText: 'Voice owner name',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: consent,
-                  onChanged: (value) => setDialogState(() => consent = value ?? false),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text(
-                    'I confirm this is my voice, or I have explicit permission from its owner to create and use this AI voice profile.',
-                    style: TextStyle(fontSize: 13),
-                  ),
-                ),
-                Text(
-                  'The permission record is stored with this profile. Do not upload another person’s voice without their permission.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
+      builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
+        title: const Text('Add authorized voice'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: name, decoration: const InputDecoration(labelText: 'Voice profile name')),
+          const SizedBox(height: 10),
+          TextField(controller: owner, decoration: const InputDecoration(labelText: 'Voice owner name')),
+          const SizedBox(height: 10),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero, value: consent,
+            onChanged: (v) => setDialogState(() => consent = v ?? false),
+            controlAffinity: ListTileControlAffinity.leading,
+            title: const Text('I own this voice or have explicit permission from its owner for AI singing use.', style: TextStyle(fontSize: 13)),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: consent && nameController.text.trim().isNotEmpty && ownerController.text.trim().isNotEmpty
-                  ? () => Navigator.pop(dialogContext, true)
-                  : null,
-              child: const Text('Save profile'),
-            ),
-          ],
-        ),
-      ),
+          const Text('Unlicensed celebrity voice cloning is not supported. Permission can be revoked later.', style: TextStyle(fontSize: 12)),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: consent && name.text.trim().isNotEmpty && owner.text.trim().isNotEmpty ? () => Navigator.pop(dialogContext, true) : null, child: const Text('Save voice')),
+        ],
+      )),
     );
-
-    if (!mounted || accepted != true) {
-      nameController.dispose();
-      ownerController.dispose();
-      return;
-    }
+    if (!mounted || accepted != true) { name.dispose(); owner.dispose(); return; }
 
     try {
-      final id = 'voice-${DateTime.now().microsecondsSinceEpoch}';
-      final extension = p.extension(sourcePath).isEmpty ? '.audio' : p.extension(sourcePath);
-      final destination = await _storage.allocateMediaFile(
-        id: id,
-        extension: extension,
-        isVideo: false,
-      );
-      await File(sourcePath).copy(destination.path);
+      final id = 'ai-voice-' + DateTime.now().microsecondsSinceEpoch.toString();
+      final ext = p.extension(source).isEmpty ? '.audio' : p.extension(source);
+      final destination = await _storage.allocateMediaFile(id: id, extension: ext, isVideo: false);
+      await File(source).copy(destination.path);
       await _service.addVoiceProfile(
-        displayName: nameController.text,
-        ownerName: ownerController.text,
-        samplePath: destination.path,
-        consentScope: 'AI singing generation in Studio; owner-confirmed permission',
+        displayName: name.text, ownerName: owner.text, samplePath: destination.path,
+        consentScope: 'Explicit owner permission for AI singing generation; recorded in AI Music database',
       );
-      if (!mounted) return;
-      _message('Authorized voice sample added.');
       await _load();
-    } catch (error) {
-      if (mounted) _message('Voice profile could not be saved: $error');
+      _message('Authorized voice profile added.');
+    } catch (e) {
+      _message('Voice profile could not be saved: ' + e.toString());
     } finally {
-      nameController.dispose();
-      ownerController.dispose();
+      name.dispose();
+      owner.dispose();
     }
   }
 
-  Future<void> _revokeVoice(AiVoiceProfile profile) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Revoke voice permission?'),
-        content: Text('This will disable "${profile.displayName}" and detach it from saved drafts.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Revoke')),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    await _service.revokeVoiceConsent(profile.id);
-    if (!mounted) return;
-    setState(() {
-      _voices = _voices.where((item) => item.id != profile.id).toList();
-      if (_voiceId == profile.id) _voiceId = null;
-    });
+  Future<void> _revokeVoice(AiVoiceProfile voice) async {
+    final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Revoke voice permission?'),
+      content: Text('Disable ' + voice.displayName + ' and detach it from saved projects?'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Revoke')),
+      ],
+    ));
+    if (yes != true) return;
+    await _service.revokeVoiceConsent(voice.id);
+    await _load();
     _message('Voice permission revoked.');
   }
 
-  void _message(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
+  Widget _field(String label, {String? hint, TextEditingController? controller, int minLines = 1, int maxLines = 1}) =>
+    TextField(controller: controller, minLines: minLines, maxLines: maxLines,
+      decoration: InputDecoration(labelText: label, hintText: hint, alignLabelWithHint: maxLines > 1));
 
-  Widget _choice(String label, String value, List<String> options, ValueChanged<String?> onChanged) {
-    return DropdownButtonFormField<String>(
-      value: value,
-      isExpanded: true,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), isDense: true),
-      items: options.map((item) => DropdownMenuItem(value: item, child: Text(item))).toList(),
-      onChanged: onChanged,
+  Widget _select(String label, String value, List<String> options, ValueChanged<String?> changed) =>
+    DropdownButtonFormField<String>(
+      value: value, isExpanded: true, decoration: InputDecoration(labelText: label),
+      items: options.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
+      onChanged: changed,
+    );
+
+  Widget _hero(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [Color(0xFF10283C), Color(0xFF1F5667), Color(0xFF267B7A)]),
+        boxShadow: [BoxShadow(color: const Color(0xFF174A5A).withValues(alpha: .18), blurRadius: 22, offset: const Offset(0, 8))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 42, height: 42, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
+            child: const Icon(Icons.graphic_eq_rounded, color: Color(0xFF8FE1D1))),
+          const SizedBox(width: 12),
+          const Expanded(child: Text('AI MUSIC STUDIO', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: .6))),
+          const Icon(Icons.auto_awesome_rounded, color: Color(0xFF8FE1D1)),
+        ]),
+        const SizedBox(height: 14),
+        const Text('Create music without limits', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 5),
+        Text('Full song creation workspace with Saraiki-first language intelligence and professional production controls.',
+          style: TextStyle(color: Colors.white.withValues(alpha: .82), height: 1.4)),
+        const SizedBox(height: 14),
+        Wrap(spacing: 7, runSpacing: 7, children: ['Suno-style creation','Saraiki intelligence','Originality workflow'].map((v) =>
+          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .10), borderRadius: BorderRadius.circular(20)),
+            child: Text(v, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)))).toList()),
+      ]),
     );
   }
+
+  Widget _createTab(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 28), children: [
+      _hero(context),
+      const SizedBox(height: 18),
+      _heading(context, 'Start with an idea', 'Describe the song, write lyrics, or combine both.'),
+      const SizedBox(height: 12),
+      _field('Song title', hint: 'Give your song a name', controller: _title),
+      const SizedBox(height: 10),
+      _field('Song description', hint: 'Describe the sound, story, instruments, energy and vocal delivery...', controller: _prompt, minLines: 3, maxLines: 6),
+      const SizedBox(height: 10),
+      _field('Lyrics', hint: 'Write lyrics or leave blank for a lyric-led creation workflow...', controller: _lyrics, minLines: 4, maxLines: 9),
+      const SizedBox(height: 18),
+      _heading(context, 'Music direction', 'Choose language, genre and emotional character.'),
+      const SizedBox(height: 10),
+      Row(children: [
+        Expanded(child: _select('Language', _language, _languages, (v) => setState(() => _language = v ?? _language))),
+        const SizedBox(width: 10),
+        Expanded(child: _select('Genre', _genre, _genres, (v) => setState(() => _genre = v ?? _genre))),
+      ]),
+      const SizedBox(height: 10),
+      _select('Mood', _mood, _moods, (v) => setState(() => _mood = v ?? _mood)),
+      const SizedBox(height: 10),
+      _select('AI model target', _model, const ['v6','v6-wild','v6-mini'], (v) => setState(() => _model = v ?? _model)),
+      const SizedBox(height: 18),
+      _heading(context, 'Vocal direction', 'Select an original style profile or an authorized voice.'),
+      const SizedBox(height: 10),
+      _select('Vocal profile', _voiceId, ['', ..._voices.map((v) => v.id).toList()],
+        (v) => setState(() => _voiceId = v ?? '')),
+      if (_voiceId.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(_voices.where((v) => v.id == _voiceId).map((v) => v.displayName + ' • ' + v.category).firstOrNull ?? '',
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+      ],
+      const SizedBox(height: 10),
+      _select('Vocal range', _gender, const ['any','male','female','duet'], (v) => setState(() => _gender = v ?? _gender)),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero, value: _instrumental,
+        onChanged: (v) => setState(() => _instrumental = v),
+        title: const Text('Instrumental only'), subtitle: const Text('Create music without lead vocals'),
+      ),
+      const SizedBox(height: 12),
+      _heading(context, 'Advanced controls', 'Creative direction saved with this project.'),
+      const SizedBox(height: 8),
+      _slider('Song length', _duration.toDouble(), 30, 480, (v) => setState(() => _duration = v.round()),
+        trailing: _duration >= 60 ? (_duration ~/ 60).toString() + 'm ' + (_duration % 60).toString() + 's' : _duration.toString() + 's'),
+      _slider('Weirdness', _weirdness, 0, 1, (v) => setState(() => _weirdness = v), trailing: (_weirdness * 100).round().toString() + '%'),
+      _slider('Style influence', _styleInfluence, 0, 1, (v) => setState(() => _styleInfluence = v), trailing: (_styleInfluence * 100).round().toString() + '%'),
+      const SizedBox(height: 8),
+      _field('Exclude styles / sounds', hint: 'e.g. trap drums, heavy autotune, distorted guitars', controller: _excluded),
+      const SizedBox(height: 18),
+      FilledButton.icon(
+        onPressed: _saving ? null : _saveDraft,
+        icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
+        label: Text(_saving ? 'Saving...' : 'Save song project'),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(onPressed: _requestGeneration, icon: const Icon(Icons.auto_awesome_rounded),
+        label: const Text('Request AI generation')),
+      const SizedBox(height: 8),
+      Text('Generation stays unavailable until a licensed model provider and secure backend credentials are configured. Saving a project never pretends audio was generated.',
+        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
+    ]);
+  }
+
+  Widget _slider(String label, double value, double min, double max, ValueChanged<double> changed, {required String trailing}) =>
+    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))), Text(trailing, style: const TextStyle(fontWeight: FontWeight.w800))]),
+      Slider(value: value, min: min, max: max, onChanged: changed),
+    ]);
+
+  Widget _heading(BuildContext context, String title, String subtitle) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
+    const SizedBox(height: 3),
+    Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+  ]);
+
+  Widget _studioTab(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+    _heading(context, 'Production workspace', 'Professional editing modules are organized here for the connected audio engine.'),
+    const SizedBox(height: 12),
+    _toolCard(Icons.multitrack_audio_rounded, 'Multitrack timeline', 'Arrange vocals, drums, bass, instruments and generated stems.'),
+    _toolCard(Icons.piano_rounded, 'MIDI & piano roll', 'MIDI clips, note editing, chord tools and musical typing.'),
+    _toolCard(Icons.graphic_eq_rounded, 'Synth & sound design', 'Wavetable synthesis, oscillators, filters, envelopes and modulation.'),
+    _toolCard(Icons.tune_rounded, 'Effects & automation', 'EQ, compressor, gate, delay, distortion, convolution and reverb.'),
+    _toolCard(Icons.call_split_rounded, 'Stem separation', 'Separate vocals, drums, bass and instrumental stems.'),
+    _toolCard(Icons.content_cut_rounded, 'Song editor', 'Replace sections, extend, cover, remix and arrange song sections.'),
+    _toolCard(Icons.file_download_outlined, 'Export & mastering', 'Full mix, selected range, multitrack WAV and individual stems.'),
+    const SizedBox(height: 8),
+    const Text('These production controls are shown as the planned workspace; actual audio processing is not active until the licensed generation and DSP engines are connected.',
+      style: TextStyle(fontSize: 12, height: 1.4)),
+  ]);
+
+  Widget _toolCard(IconData icon, String title, String description) => Card(
+    child: ListTile(leading: CircleAvatar(child: Icon(icon)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+      subtitle: Text(description), trailing: const Icon(Icons.lock_outline_rounded, size: 18)),
+  );
+
+  Widget _libraryTab(BuildContext context) {
+    if (_projects.isEmpty) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
+      const Icon(Icons.library_music_outlined, size: 48), const SizedBox(height: 12),
+      const Text('Your song projects will appear here.'),
+      const SizedBox(height: 10), FilledButton(onPressed: () => _tabs.animateTo(0), child: const Text('Create a song')),
+    ])));
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      _heading(context, 'Your music library', _projects.length.toString() + ' saved projects'),
+      const SizedBox(height: 12),
+      ..._projects.map((project) => Card(child: ListTile(
+        leading: const CircleAvatar(child: Icon(Icons.music_note_rounded)),
+        title: Text(project.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        subtitle: Text(project.genre + ' • ' + project.language + ' • ' + project.mood + '\n' + project.modelKey + ' • ' + (project.targetDurationSeconds ~/ 60).toString() + ' min target'),
+        isThreeLine: true,
+        trailing: Chip(label: Text(project.status.toUpperCase())),
+      ))),
+    ]);
+  }
+
+  Widget _voicesTab(BuildContext context) {
+    final builtIn = _voices.where((v) => v.isBuiltIn).toList();
+    final custom = _voices.where((v) => !v.isBuiltIn).toList();
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Row(children: [
+        Expanded(child: _heading(context, 'Vocal profiles', 'Original Pakistani and Saraiki style profiles, plus consented custom voices.')),
+        IconButton(onPressed: _addVoiceProfile, icon: const Icon(Icons.add_circle_outline_rounded), tooltip: 'Add authorized voice'),
+      ]),
+      const SizedBox(height: 10),
+      Text('PAKISTANI & SARAIKI STYLE LIBRARY', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: .7)),
+      const SizedBox(height: 8),
+      ...builtIn.map((v) => _voiceCard(v)),
+      const SizedBox(height: 18),
+      Row(children: [
+        Expanded(child: Text('AUTHORIZED CUSTOM VOICES', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: .7))),
+        TextButton.icon(onPressed: _addVoiceProfile, icon: const Icon(Icons.add, size: 17), label: const Text('Add')),
+      ]),
+      if (custom.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('No custom voice profiles yet. Add a voice only when you own it or have explicit permission from its owner.'))),
+      ...custom.map((v) => _voiceCard(v)),
+    ]);
+  }
+
+  Widget _voiceCard(AiVoiceProfile voice) => Card(
+    child: ListTile(
+      leading: CircleAvatar(child: Icon(voice.isBuiltIn ? Icons.graphic_eq_rounded : Icons.record_voice_over_outlined)),
+      title: Text(voice.displayName, style: const TextStyle(fontWeight: FontWeight.w800)),
+      subtitle: Text(voice.category + '\n' + voice.voiceDescription, maxLines: 3, overflow: TextOverflow.ellipsis),
+      isThreeLine: true,
+      trailing: voice.isBuiltIn ? const Icon(Icons.verified_outlined, size: 19) : PopupMenuButton<String>(
+        onSelected: (v) { if (v == 'revoke') _revokeVoice(voice); },
+        itemBuilder: (_) => const [PopupMenuItem(value: 'revoke', child: Text('Revoke permission'))],
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return DesignSystem.wrap(
-      context,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('AI Music Studio'),
-          actions: [
-            IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded)),
-          ],
-        ),
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _error != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.error_outline_rounded, size: 42),
-                          const SizedBox(height: 10),
-                          Text(_error!, textAlign: TextAlign.center),
-                          TextButton(onPressed: _load, child: const Text('Retry')),
-                        ],
-                      ),
-                    ),
-                  )
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          gradient: LinearGradient(
-                            colors: [colors.primaryContainer, colors.surfaceContainerHighest],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Icon(Icons.auto_awesome_rounded, size: 30),
-                            const SizedBox(height: 10),
-                            Text('Create music from your ideas', style: Theme.of(context).textTheme.titleLarge),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Prepare song projects, lyrics, musical direction and authorized voice samples.',
-                              style: TextStyle(color: colors.onSurfaceVariant),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      Text('New song project', style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: _title,
-                        decoration: const InputDecoration(labelText: 'Song title', border: OutlineInputBorder(), isDense: true),
-                      ),
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: _prompt,
-                        minLines: 2,
-                        maxLines: 4,
-                        decoration: const InputDecoration(
-                          labelText: 'Describe the song',
-                          hintText: 'Romantic Urdu ballad with soft acoustic guitar...',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: _lyrics,
-                        minLines: 3,
-                        maxLines: 7,
-                        decoration: const InputDecoration(
-                          labelText: 'Lyrics (optional if description is provided)',
-                          border: OutlineInputBorder(),
-                          alignLabelWithHint: true,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(child: _choice('Genre', _genre, _genres, (v) => setState(() => _genre = v ?? _genre))),
-                          const SizedBox(width: 10),
-                          Expanded(child: _choice('Language', _language, _languages, (v) => setState(() => _language = v ?? _language))),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      _choice('Mood', _mood, _moods, (v) => setState(() => _mood = v ?? _mood)),
-                      const SizedBox(height: 10),
-                      DropdownButtonFormField<String?>(
-                        value: _voiceId,
-                        isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Authorized voice profile', border: OutlineInputBorder(), isDense: true),
-                        items: [
-                          const DropdownMenuItem<String?>(value: null, child: Text('Default / no custom voice')),
-                          ..._voices.map((voice) => DropdownMenuItem<String?>(
-                                value: voice.id,
-                                child: Text('${voice.displayName} • ${voice.ownerName}', overflow: TextOverflow.ellipsis),
-                              )),
-                        ],
-                        onChanged: (value) => setState(() => _voiceId = value),
-                      ),
-                      const SizedBox(height: 12),
-                      FilledButton.icon(
-                        onPressed: _saving ? null : _saveDraft,
-                        icon: _saving
-                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.save_outlined),
-                        label: const Text('Save song draft'),
-                      ),
-                      const SizedBox(height: 10),
-                      OutlinedButton.icon(
-                        onPressed: null,
-                        icon: const Icon(Icons.auto_awesome),
-                        label: const Text('Generate song — AI engine not connected yet'),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Song generation, singing synthesis and mastering will become active after a licensed AI generation provider or self-hosted model is connected. Saving a draft does not create audio.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                      ),
-                      const SizedBox(height: 22),
-                      Row(
-                        children: [
-                          Expanded(child: Text('Voice Lab', style: Theme.of(context).textTheme.titleMedium)),
-                          TextButton.icon(
-                            onPressed: _addVoiceProfile,
-                            icon: const Icon(Icons.add_rounded),
-                            label: const Text('Add sample'),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        'Voice samples are stored in Studio private storage. A profile requires an explicit permission confirmation and can be revoked.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                      ),
-                      const SizedBox(height: 8),
-                      if (_voices.isEmpty)
-                        const Card(
-                          child: Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Text('No authorized voice profiles yet. Add your own voice sample or a sample you have permission to use.'),
-                          ),
-                        )
-                      else
-                        ..._voices.map((voice) => Card(
-                              child: ListTile(
-                                leading: const CircleAvatar(child: Icon(Icons.record_voice_over_outlined)),
-                                title: Text(voice.displayName),
-                                subtitle: Text('Owner: ${voice.ownerName}\nConsent recorded', maxLines: 2),
-                                isThreeLine: true,
-                                trailing: PopupMenuButton<String>(
-                                  onSelected: (value) {
-                                    if (value == 'revoke') _revokeVoice(voice);
-                                  },
-                                  itemBuilder: (context) => const [
-                                    PopupMenuItem(value: 'revoke', child: Text('Revoke permission')),
-                                  ],
-                                ),
-                              ),
-                            )),
-                      const SizedBox(height: 22),
-                      Text('Song projects', style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 8),
-                      if (_projects.isEmpty)
-                        const Card(
-                          child: Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Text('Your saved song drafts will appear here.'),
-                          ),
-                        )
-                      else
-                        ..._projects.map((project) => Card(
-                              child: ListTile(
-                                leading: const CircleAvatar(child: Icon(Icons.music_note_rounded)),
-                                title: Text(project.title),
-                                subtitle: Text('${project.genre} • ${project.language} • ${project.mood}'),
-                                trailing: Chip(label: Text(project.status.toUpperCase())),
-                              ),
-                            )),
-                    ],
-                  ),
+    return DesignSystem.wrap(context, child: Scaffold(
+      appBar: AppBar(
+        title: const Text('AI Music'),
+        actions: [IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded))],
+        bottom: TabBar(controller: _tabs, isScrollable: true, tabs: const [
+          Tab(icon: Icon(Icons.auto_awesome_rounded), text: 'Create'),
+          Tab(icon: Icon(Icons.multitrack_audio_rounded), text: 'Studio'),
+          Tab(icon: Icon(Icons.library_music_outlined), text: 'Library'),
+          Tab(icon: Icon(Icons.record_voice_over_outlined), text: 'Voices'),
+        ]),
       ),
-    );
+      body: _loading ? const Center(child: CircularProgressIndicator())
+        : _error != null ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.error_outline_rounded, size: 42), const SizedBox(height: 10),
+          Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: const Text('Retry')),
+        ])))
+        : TabBarView(controller: _tabs, children: [
+          _createTab(context), _studioTab(context), _libraryTab(context), _voicesTab(context),
+        ]),
+    ));
   }
 }

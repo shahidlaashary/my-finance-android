@@ -148,9 +148,9 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
         title: const Text('Add authorized voice'),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: name, decoration: const InputDecoration(labelText: 'Voice profile name')),
+          TextField(controller: name, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(labelText: 'Voice profile name')),
           const SizedBox(height: 10),
-          TextField(controller: owner, decoration: const InputDecoration(labelText: 'Voice owner name')),
+          TextField(controller: owner, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(labelText: 'Voice owner name')),
           const SizedBox(height: 10),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero, value: consent,
@@ -198,8 +198,11 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     ));
     if (yes != true) return;
     await _service.revokeVoiceConsent(voice.id);
+    if (voice.samplePath.isNotEmpty) {
+      try { await _storage.deleteManagedFile(voice.samplePath); } catch (_) {}
+    }
     await _load();
-    _message('Voice permission revoked.');
+    _message('Voice permission revoked and the stored sample cleanup was attempted.');
   }
 
   Widget _field(String label, {String? hint, TextEditingController? controller, int minLines = 1, int maxLines = 1}) =>
@@ -245,7 +248,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   }
 
   Widget _createTab(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 28), children: [
       _hero(context),
       const SizedBox(height: 18),

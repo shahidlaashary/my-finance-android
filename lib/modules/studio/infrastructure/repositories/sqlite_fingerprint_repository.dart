@@ -275,6 +275,11 @@ class SqliteFingerprintRepository
         whereArgs: [id],
       );
       await txn.delete(
+        'fingerprint_segments',
+        where: 'fingerprint_id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete(
         'fingerprints',
         where: 'id = ?',
         whereArgs: [id],

@@ -27,7 +27,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
 
   static const _genres = ['Pop','Rock','Classical','Qawwali','Folk','Saraiki Folk','Saraiki Sufi','Ghazal','Hip-hop','Electronic','Acoustic','Cinematic','Other'];
   static const _languages = ['Saraiki','Urdu','Punjabi','English','Arabic','Hindi','Other'];
-  static const _moods = ['Romantic','Sad','Happy','Energetic','Peaceful','Cinematic','Spiritual','Nostalgic','Other'];
+  static const _moods = ['Emotional','Romantic','Sad','Happy','Energetic','Peaceful','Cinematic','Spiritual','Nostalgic','Other'];
   String _genre = 'Saraiki Folk', _language = 'Saraiki', _mood = 'Emotional';
   String _model = 'v6', _gender = 'any', _voiceId = '';
   int _duration = 240;
@@ -253,11 +253,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       const SizedBox(height: 10),
       _select('Vocal profile', _voiceId, ['', ..._voices.map((v) => v.id).toList()],
         (v) => setState(() => _voiceId = v ?? '')),
-      if (_voiceId.isNotEmpty) ...[
-        const SizedBox(height: 6),
-        Text(_voices.where((v) => v.id == _voiceId).map((v) => v.displayName + ' • ' + v.category).firstOrNull ?? '',
-          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
-      ],
       const SizedBox(height: 10),
       _select('Vocal range', _gender, const ['any','male','female','duet'], (v) => setState(() => _gender = v ?? _gender)),
       SwitchListTile(

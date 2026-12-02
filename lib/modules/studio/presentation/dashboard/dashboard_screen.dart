@@ -169,7 +169,7 @@ class _StudioSection {
     switch (title) {
       case 'Media Library': return const Color(0xFF3978B8);
       case 'Content ID': return const Color(0xFF8B5BC2);
-      case 'AI Music': return const Color(0xFFB66A35);
+      case 'AI Music': return const Color(0xFF267B7A);
       case 'Compare': return const Color(0xFF5576B8);
       case 'Catalogue': return const Color(0xFF9A6B38);
       case 'Rights Management': return const Color(0xFF43845D);

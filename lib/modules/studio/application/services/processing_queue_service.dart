@@ -99,7 +99,8 @@ class ProcessingQueueService {
     // Pending, failed, missing and non-media records must not inflate batch
     // progress or create jobs that can never be processed.
     const eligibleWhere =
-        "import_status = 'imported' AND media_type IN ('audio', 'video')";
+        "import_status = 'imported' AND media_type IN ('audio', 'video') "
+        "AND lower(original_name) NOT GLOB 'studio_recording_*'";
     final countRows = await db.rawQuery(
       'SELECT COUNT(*) AS total FROM media_files WHERE $eligibleWhere',
     );

@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'audio_fingerprint_contracts.dart';
 import 'wav_pcm16_stream_decoder.dart';
 import '../../application/services/processing_cancelled_exception.dart';
+import '../../domain/entities/audio_fingerprint_identity.dart';
 
 /// Deterministic spectral-peak fingerprint generator.
 ///
@@ -30,13 +31,13 @@ class SpectralLandmarkFingerprint
   final int segmentDurationMs;
 
   @override
-  String get algorithmKey => 'studio.audio.spectral-landmark';
+  String get algorithmKey => AudioFingerprintIdentity.algorithmKey;
 
   @override
-  String get algorithmVersion => '1.2.0';
+  String get algorithmVersion => AudioFingerprintIdentity.algorithmVersion;
 
   @override
-  String get fingerprintFormat => 'studio-audio-landmarks-v1';
+  String get fingerprintFormat => AudioFingerprintIdentity.formatV1;
 
   @override
   Future<AudioFingerprintOutput> generate(

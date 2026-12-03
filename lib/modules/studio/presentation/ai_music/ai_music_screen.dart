@@ -129,7 +129,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       );
       _title.clear();
       if (!mounted) return;
-      _message('Project saved. Sending your song to the open-source AI engine...');
+      _message('Project saved. Preparing on-device generation...');
       final result = await _service.generateProject(project.id);
       await _load();
       if (!mounted) return;
@@ -358,7 +358,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         label: Text(_generating ? 'Generating song...' : 'Generate song'),
       ),
       const SizedBox(height: 8),
-      Text('Uses the self-hosted ACE-Step open-source engine. The secure server must be configured before generation can run.',
+      Text('On-device ACE-Step generation is being integrated. No computer, server or paid generation API will be required.',
         style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
     ]);
   }
@@ -376,7 +376,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   ]);
 
   Widget _studioTab(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
-    _heading(context, 'Production workspace', 'Professional editing modules are organized here for the connected audio engine.'),
+    _heading(context, 'Production workspace', 'Professional editing modules are organized for the phone's native audio engine.'),
     const SizedBox(height: 12),
     _toolCard(Icons.multitrack_audio_rounded, 'Multitrack timeline', 'Arrange vocals, drums, bass, instruments and generated stems.'),
     _toolCard(Icons.piano_rounded, 'MIDI & piano roll', 'MIDI clips, note editing, chord tools and musical typing.'),
@@ -386,7 +386,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     _toolCard(Icons.content_cut_rounded, 'Song editor', 'Replace sections, extend, cover, remix and arrange song sections.'),
     _toolCard(Icons.file_download_outlined, 'Export & mastering', 'Full mix, selected range, multitrack WAV and individual stems.'),
     const SizedBox(height: 8),
-    const Text('These production controls are shown as the planned workspace; actual audio processing is not active until the licensed generation and DSP engines are connected.',
+    const Text('These production controls are shown as the planned workspace; These controls will become active as the on-device generation and DSP engines are integrated.',
       style: TextStyle(fontSize: 12, height: 1.4)),
   ]);
 

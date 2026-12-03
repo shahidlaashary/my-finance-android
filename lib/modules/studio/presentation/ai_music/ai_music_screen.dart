@@ -129,7 +129,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     try {
       await _service.prepareModel();
       if (!mounted) return;
-      _message('ACE-Step model is ready on this phone. It can now be used offline.');
+      _message('AI Music song and lyrics models are ready on this phone. Both can now be used offline.');
     } catch (e) {
       if (mounted) _message('AI Music model could not be prepared: $e');
     } finally {
@@ -567,7 +567,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             icon: _preparingModel
                 ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.download_rounded, size: 18),
-            label: Text(_preparingModel ? 'Preparing...' : 'Get AI model'),
+            label: Text(_preparingModel ? 'Preparing...' : 'Get AI models'),
           )),
         ]),
         if (_engineProgress.isNotEmpty) ...[
@@ -581,7 +581,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         ],
         const SizedBox(height: 10),
         Text(
-          "After the model is downloaded, song generation runs on this phone. On Android 11+, models are stored in Documents/MyFinance/AIModels; Android 10 uses private app storage.",
+          "After both song and lyrics models are downloaded, generation runs on this phone. On Android 11+, models are stored in Documents/MyFinance/AIModels; Android 10 uses private app storage.",
           style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4),
         ),
       ],

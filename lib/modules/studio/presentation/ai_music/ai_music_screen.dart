@@ -384,7 +384,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       const SizedBox(height: 8),
       if (_aiLyricsMode && !_instrumental) ...[
         OutlinedButton.icon(
-          onPressed: _generatingLyrics || _generating || _prompt.text.trim().isEmpty ? null : _generateLyrics,
+          onPressed: _generatingLyrics || _generating ? null : _generateLyrics,
           icon: _generatingLyrics ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome_rounded),
           label: Text(_generatingLyrics ? 'Writing lyrics...' : 'Generate lyrics with AI'),
         ),

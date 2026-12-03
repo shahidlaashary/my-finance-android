@@ -74,6 +74,93 @@ class AiMusicDawService {
     await (await _db).update('ai_music_tracks', values, where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Reorders clips using stable sequential sort positions in one transaction.
+  Future<void> reorderTracks(String projectId, int oldIndex, int newIndex) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      final rows = await txn.query('ai_music_tracks', where: 'project_id = ?',
+        whereArgs: [projectId], orderBy: 'sort_order ASC, created_at ASC');
+      if (oldIndex < 0 || oldIndex >= rows.length) return;
+      final target = newIndex > oldIndex ? newIndex - 1 : newIndex;
+      if (target < 0 || target >= rows.length || target == oldIndex) return;
+      final reordered = rows.toList();
+      final moved = reordered.removeAt(oldIndex);
+      reordered.insert(target, moved);
+      final batch = txn.batch();
+      for (var i = 0; i < reordered.length; i++) {
+        batch.update('ai_music_tracks', {'sort_order': i},
+          where: 'id = ?', whereArgs: [reordered[i]['id']]);
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  /// Automation is stored alongside existing track effects, without a schema change.
+  Future<List<Map<String, double>>> volumeAutomation(String trackId) async {
+    final rows = await (await _db).query('ai_music_tracks', columns: ['effects_json'],
+      where: 'id = ?', whereArgs: [trackId], limit: 1);
+    if (rows.isEmpty) throw StateError('Track not found.');
+    final raw = rows.single['effects_json']?.toString() ?? '{}';
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map || decoded['volumeAutomation'] is! List) return [];
+    return (decoded['volumeAutomation'] as List).whereType<Map>().map((point) => {
+      'time': (point['time'] as num).toDouble(),
+      'gain': (point['gain'] as num).toDouble(),
+    }).toList(growable: false);
+  }
+
+  Future<void> setVolumeAutomation(String trackId, List<Map<String, double>> points) async {
+    if (points.length < 2 || points.length > 16) {
+      throw ArgumentError('Volume automation needs 2 to 16 points.');
+    }
+    var previousTime = -1.0;
+    for (final point in points) {
+      final time = point['time'];
+      final gain = point['gain'];
+      if (time == null || gain == null || !time.isFinite || !gain.isFinite ||
+          time < 0 || time > 3600 || gain < 0 || gain > 2 || time <= previousTime) {
+        throw ArgumentError('Automation times must increase; gain must be between 0 and 2.');
+      }
+      previousTime = time;
+    }
+    if (points.first['time'] != 0) {
+      throw ArgumentError('The first automation point must start at 0 seconds.');
+    }
+    final db = await _db;
+    final rows = await db.query('ai_music_tracks', columns: ['effects_json'],
+      where: 'id = ?', whereArgs: [trackId], limit: 1);
+    if (rows.isEmpty) throw StateError('Track not found.');
+    final raw = rows.single['effects_json']?.toString() ?? '{}';
+    final decoded = jsonDecode(raw);
+    final effects = decoded is Map ? Map<String, dynamic>.from(decoded) : <String, dynamic>{};
+    effects['volumeAutomation'] = points.map((point) => {
+      'time': point['time'], 'gain': point['gain'],
+    }).toList();
+    await updateTrack(trackId, {'effects_json': jsonEncode(effects)});
+  }
+
+  String? _volumeAutomationFilter(dynamic rawPoints) {
+    if (rawPoints is! List || rawPoints.length < 2) return null;
+    final points = rawPoints.whereType<Map>().map((point) => (
+      time: (point['time'] as num).toDouble(),
+      gain: (point['gain'] as num).toDouble(),
+    )).toList();
+    if (points.length < 2 || points.first.time != 0) return null;
+    for (var i = 1; i < points.length; i++) {
+      if (points[i].time <= points[i - 1].time) return null;
+    }
+    var expression = points.last.gain.toStringAsFixed(4);
+    for (var i = points.length - 2; i >= 0; i--) {
+      final a = points[i], b = points[i + 1];
+      final start = a.time.toStringAsFixed(4);
+      final end = b.time.toStringAsFixed(4);
+      final from = a.gain.toStringAsFixed(4);
+      final to = b.gain.toStringAsFixed(4);
+      expression = 'if(lt(t,$end),$from+($to-$from)*(t-$start)/($end-$start),$expression)';
+    }
+    return "volume='$expression'";
+  }
+
   Future<void> setTrackTrim({required String id, required int startMs, required int endMs}) async {
     if (startMs < 0 || endMs < 0 || (endMs > 0 && endMs <= startMs)) {
       throw ArgumentError('Trim end must be greater than trim start, or 0 for the full tail.');
@@ -220,8 +307,10 @@ class AiMusicDawService {
       final trimEnd = ((row['trim_end_ms'] as num?)?.toInt() ?? 0).clamp(0, 3600000);
       if (trimEnd > 0 && trimEnd <= trimStart) throw StateError('Track trim range is invalid.');
       final rawEffects = row['effects_json']?.toString() ?? '{}';
-      final effects = jsonDecode(rawEffects) is Map
-          ? Map<String, dynamic>.from(jsonDecode(rawEffects) as Map) : <String, dynamic>{};
+      final decodedEffects = jsonDecode(rawEffects);
+      final effects = decodedEffects is Map
+          ? Map<String, dynamic>.from(decodedEffects) : <String, dynamic>{};
+      final automation = _volumeAutomationFilter(effects['volumeAutomation']);
       final chain = <String>[
         'aresample=48000', 'aformat=sample_fmts=fltp:channel_layouts=stereo',
         if (trimEnd > 0) 'atrim=start=${(trimStart / 1000).toStringAsFixed(3)}:end=${(trimEnd / 1000).toStringAsFixed(3)}',
@@ -229,6 +318,7 @@ class AiMusicDawService {
         if (trimStart > 0 || trimEnd > 0) 'asetpts=PTS-STARTPTS',
         if (delay > 0) 'adelay=$delay|$delay',
         'volume=${gain.toStringAsFixed(3)}',
+        if (automation != null) automation,
         'pan=stereo|c0=${(1 - pan).toStringAsFixed(3)}*c0|c1=${(1 + pan).toStringAsFixed(3)}*c1',
         if ((effects['highpass'] as num? ?? 0) > 0) 'highpass=f=${(effects['highpass'] as num).round()}',
         if ((effects['lowpass'] as num? ?? 0) > 0) 'lowpass=f=${(effects['lowpass'] as num).round()}',

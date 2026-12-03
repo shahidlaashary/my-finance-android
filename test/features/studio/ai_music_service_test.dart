@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/ai_music_service.dart';
 import 'package:my_finance/modules/studio/application/services/ai_music_daw_service.dart';
@@ -62,12 +64,14 @@ void main() {
     expect((await service.listProjects()).single.title, 'Saraiki test song');
   });
 
-  test('requires a valid consented voice profile before assigning it', () async {
+  test('requires a valid consented voice reference before assigning it', () async {
+    final sample = File('${Directory.systemTemp.path}/ai_music_voice_reference_test.wav');
+    await sample.writeAsBytes([0, 0, 0, 0], flush: true);
     final profile = await service.addVoiceProfile(
       displayName: 'My voice',
       ownerName: 'Voice owner',
-      samplePath: '/ai-music/audio/voice.wav',
-      consentScope: 'Authorized AI singing generation',
+      samplePath: sample.path,
+      consentScope: 'Authorized AI singing reference conditioning',
     );
     final project = await service.createProject(
       title: 'Voice test', prompt: 'A melody', lyrics: '',
@@ -78,6 +82,7 @@ void main() {
     await service.revokeVoiceConsent(profile.id);
     expect((await service.listVoiceProfiles()).where((v) => v.id == profile.id), isEmpty);
     expect((await service.listProjects()).single.voiceProfileId, isNull);
+    await sample.delete();
   });
 
   test('AI Music schema includes trim metadata and persistent MIDI notes', () async {

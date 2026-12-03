@@ -87,7 +87,7 @@ class AiMusicDawService {
   Future<File> mixdown(String projectId) async {
     final rows = await tracks(projectId);
     if (rows.isEmpty) throw StateError('Import at least one audio track before exporting a mix.');
-    final hasSolo = rows.any((row) == row['solo'] == 1);
+    final hasSolo = rows.any((row) => row['solo'] == 1);
     final active = rows.where((row) =>
         row['muted'] != 1 && (!hasSolo || row['solo'] == 1)).toList();
     if (active.isEmpty) throw StateError('All tracks are muted. Unmute a track or clear Solo.');

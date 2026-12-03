@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/ai_music_service.dart';
+import 'package:my_finance/modules/studio/application/services/ai_music_daw_service.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/ai_music_database_schema.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -71,6 +72,27 @@ void main() {
     expect(tables.map((row) => row['name']), contains('ai_music_midi_notes'));
     final columns = await database.rawQuery('PRAGMA table_info(ai_music_tracks)');
     expect(columns.map((row) => row['name']), containsAll(['trim_start_ms', 'trim_end_ms']));
+  });
+
+  test('DAW MIDI notes persist per project and reject invalid values', () async {
+    final project = await service.createProject(
+      title: 'MIDI persistence', prompt: 'Instrumental demo', lyrics: '',
+      genre: 'Electronic', language: 'English', mood: 'Energetic',
+    );
+    final daw = AiMusicDawService(database: database);
+    final notes = [
+      {'pitch': 60, 'start': 0, 'length': 2, 'velocity': 100},
+      {'pitch': 67, 'start': 4, 'length': 1, 'velocity': 85},
+    ];
+    await daw.saveMidiNotes(project.id, notes);
+    expect(await daw.midiNotes(project.id), notes);
+    await expectLater(
+      daw.saveMidiNotes(project.id, [
+        {'pitch': 200, 'start': 0, 'length': 1, 'velocity': 90},
+      ]),
+      throwsArgumentError,
+    );
+    expect(await daw.midiNotes(project.id), notes);
   });
 
   test('generation request is transparently blocked when provider is absent', () async {

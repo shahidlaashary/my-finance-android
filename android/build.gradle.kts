@@ -2,6 +2,8 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven { url = uri("$rootDir/qvac-maven") }
+        maven { url = uri("https://jitpack.io") }
     }
 }
 

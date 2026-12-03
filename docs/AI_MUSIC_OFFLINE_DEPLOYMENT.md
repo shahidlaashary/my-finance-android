@@ -7,7 +7,8 @@ The released Android app must remain usable without internet after the user has 
 ## Current repository state
 
 - AI Music projects, voice consent records, generation jobs, and originality reports live in the separate `ai_music.db` database.
-- The Flutter generation client currently calls Firebase callable functions `createAiMusicGeneration` and `getAiMusicGenerationStatus`. This is the online/self-hosted-server path; it is not an offline path.
+- The Flutter app now has a direct local/LAN ACE-Step adapter. It stores the local engine URL and optional API key in platform secure storage, submits `/release_task`, polls `/query_result`, downloads `/v1/audio`, and imports the master into Studio Content ID without Firebase.
+- The local adapter is selected whenever a local URL is configured. It does not silently fall back to Firebase if that local server is unreachable. With no local URL configured, the app uses the optional Firebase callable route.
 - Firebase Functions call the configured ACE-Step HTTPS endpoint using `ACE_STEP_BASE_URL` and optional `ACE_STEP_API_KEY`.
 - Completed audio is imported into Studio Media Library and sent through the existing Content ID fingerprint queue.
 - The existing originality report is a first-pass recording fingerprint and exact-lyrics check. It does not prove that a melody, rhythm, arrangement, or lyric meaning is original.
@@ -16,14 +17,14 @@ The released Android app must remain usable without internet after the user has 
 
 ## Offline architecture required before release
 
-Implement a provider-neutral local engine interface with these adapters:
+The first local/LAN adapter is now implemented. Remaining work before offline release includes resumable jobs after process death, model download/checksum management, supported-device detection, and end-to-end airplane-mode tests. The architecture has these adapters:
 
 1. **Local device engine**: only enabled on devices for which a compatible model runtime and sufficient RAM/storage/compute are detected.
 2. **Local network engine**: optional connection to the user's own computer on the same LAN. The Android device sends requests directly to that host; Firebase must not be in this path.
 3. **Self-hosted remote engine**: optional authenticated HTTPS endpoint for users who choose remote compute.
 4. **No paid provider adapter**: paid generation APIs are excluded from the product's required execution path.
 
-All generation jobs must be persisted locally and resumable. A network outage must not delete drafts, queued local jobs, downloaded models, recordings, or completed masters. When offline, the app must not wait on Firebase callable functions.
+All generation jobs must be persisted locally and resumable. A network outage must not delete drafts, queued local jobs, downloaded models, recordings, or completed masters. The current LAN adapter records a job before generation, but does not yet resume an interrupted task after app/process termination. When offline, the app must not wait on Firebase callable functions.
 
 ## ACE-Step 1.5 engine
 
@@ -92,7 +93,7 @@ Before publishing a track, show the exact scope and limitations of all checks. N
 - [ ] Airplane-mode launch tested after model download.
 - [ ] Song generation completes with network disabled on each supported local hardware tier.
 - [ ] Drafts and generation jobs survive app/process restart.
-- [ ] Local-network engine works without Firebase access.
+- [ ] Local-network engine works without Firebase access (adapter code is present; integration/airplane-mode acceptance test remains pending).
 - [ ] Online self-hosted mode remains optional and uses authenticated HTTPS.
 - [ ] No paid API is required or silently invoked.
 - [ ] All bundled model/data licenses reviewed for commercial use and redistribution.

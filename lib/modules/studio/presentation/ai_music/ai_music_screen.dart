@@ -47,7 +47,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   String? _error;
   Map<String, Object?> _deviceStatus = const {};
   Map<String, Object?> _modelStorage = const {};
-  bool _loadingModelStorage = false;
+  bool _loadingModelStorage = false, _modelDownloadPaused = false;
   bool? _requiredModelsReady;
   Map<String, Object?> _requiredModelsStatus = const {};
   bool _checkingRequiredModels = false;
@@ -286,6 +286,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     if (_preparingModel || _generating || _generatingLyrics) return;
     setState(() {
       _preparingModel = true;
+      _modelDownloadPaused = false;
       _engineProgress = 'Preparing persistent on-device AI Music models...';
       _engineProgressPercent = 0;
     });
@@ -323,16 +324,27 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           : ' QVAC confirmed both models fit the current memory.';
       _message('AI Music song and lyrics models are ready on this phone.$fitMessage');
     } catch (e) {
-      if (mounted) _message('AI Music models could not be prepared: $e');
+      if (mounted) {
+        if (_modelDownloadPaused) {
+          setState(() => _engineProgress = 'Model download paused. Your downloaded bytes are kept; tap Resume to continue.');
+          _message('Model download paused safely. Partial files are preserved.');
+        } else {
+          _message('AI Music models could not be prepared: $e');
+        }
+      }
     } finally {
       if (mounted) setState(() => _preparingModel = false);
     }
   }
 
   Future<void> _cancelEngineTask() async {
+    final pausingModelDownload = _preparingModel;
+    if (pausingModelDownload && mounted) setState(() => _modelDownloadPaused = true);
     try {
       await _service.cancelGeneration();
-      _message('Cancellation requested. The current AI Music task is stopping...');
+      _message(pausingModelDownload
+          ? 'Pause requested. Downloaded model parts will be kept for resume.'
+          : 'Cancellation requested. The current AI Music task is stopping...');
     } catch (error) {
       _message('Could not cancel the AI Music task: $error');
     }
@@ -925,7 +937,9 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
                   : const Icon(Icons.download_rounded, size: 18),
               label: Text(_preparingModel
                   ? 'Preparing...'
-                  : _checkingRequiredModels
+                  : _modelDownloadPaused
+                      ? 'Resume model download'
+                      : _checkingRequiredModels
                       ? 'Checking models...'
                       : ((_requiredModelsStatus['cachedCount'] as num?)?.toInt() ?? 0) > 0
                   ? 'Resume / get remaining models'

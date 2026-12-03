@@ -14,6 +14,7 @@ import '../../application/services/ai_music_daw_service.dart';
 import '../../application/services/ai_music_service.dart';
 import '../../application/services/soundfont_manager.dart';
 import '../../application/services/stem_separation_service.dart';
+import '../../application/services/rvc_voice_conversion_service.dart';
 
 class AiMusicDawScreen extends StatefulWidget {
   const AiMusicDawScreen({
@@ -36,6 +37,14 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   final _midiPro = MidiPro();
   final _soundfontManager = SoundFontManager();
   final _stemService = StemSeparationService();
+  final _rvcService = RvcVoiceConversionService();
+  StreamSubscription<Map<String, dynamic>>? _rvcProgressSubscription;
+  final Map<String, String> _rvcModelPaths = {};
+  bool _rvcModelsReady = false;
+  bool _rvcBusy = false;
+  bool _rvcConsentGranted = false;
+  double _rvcProgress = 0;
+  String _rvcMessage = 'Import your authorized RVC synthesizer, HuBERT and RMVPE ONNX models.';
   StreamSubscription<Map<String, dynamic>>? _stemProgressSubscription;
   String? _stemSourceTrackId;
   bool _stemBusy = false;
@@ -69,6 +78,16 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     }, onError: (Object error) {
       if (mounted) setState(() => _stemMessage = 'Stem engine progress unavailable: $error');
     });
+    _rvcProgressSubscription = _rvcService.progress.listen((event) {
+      if (!mounted) return;
+      setState(() {
+        _rvcProgress = ((event['percent'] as num?)?.toDouble() ?? 0).clamp(0, 100).toDouble();
+        _rvcMessage = event['message']?.toString() ?? _rvcMessage;
+      });
+    }, onError: (Object error) {
+      if (mounted) setState(() => _rvcMessage = 'RVC progress unavailable: $error');
+    });
+    _refreshRvcModelPaths();
     _load();
   }
 
@@ -76,6 +95,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   void dispose() {
     _player.dispose();
     _stemProgressSubscription?.cancel();
+    _rvcProgressSubscription?.cancel();
     if (_midiPro.isInitialized) _midiPro.dispose();
     super.dispose();
   }
@@ -191,6 +211,146 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
       if (mounted) _message('Stem separation cancellation requested.');
     } catch (error) {
       _message('Could not cancel stem separation: $error');
+    }
+  }
+
+  Directory get _rvcModelDirectory =>
+      Directory('/storage/emulated/0/Documents/MyFinance/AIModels/RVC');
+
+  Future<void> _refreshRvcModelPaths() async {
+    final directory = _rvcModelDirectory;
+    if (!await directory.exists()) return;
+    const names = ['synthesizer', 'hubert', 'rmvpe'];
+    final found = <String, String>{};
+    for (final name in names) {
+      final file = File('${directory.path}/$name.onnx');
+      if (await file.exists() && await file.length() > 0) found[name] = file.path;
+    }
+    if (mounted) setState(() {
+      _rvcModelPaths..clear()..addAll(found);
+      _rvcModelsReady = false;
+    });
+  }
+
+  Future<void> _importRvcModel(String slot) async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom, allowedExtensions: const ['onnx'], withData: false,
+      );
+      if (picked == null || picked.files.single.path == null) return;
+      final source = File(picked.files.single.path!);
+      final size = await source.length();
+      if (size <= 0 || size > 2 * 1024 * 1024 * 1024) {
+        throw StateError('Each RVC ONNX model must be non-empty and smaller than 2 GB.');
+      }
+      final directory = _rvcModelDirectory;
+      await directory.create(recursive: true);
+      final target = File('${directory.path}/$slot.onnx');
+      if (source.absolute.path == target.absolute.path) {
+        if (mounted) setState(() { _rvcModelPaths[slot] = target.path; _rvcModelsReady = false; });
+        return;
+      }
+      if (await target.exists()) {
+        final backup = File('${target.path}.previous.${DateTime.now().microsecondsSinceEpoch}');
+        await target.rename(backup.path);
+      }
+      await source.copy(target.path);
+      if (mounted) setState(() {
+        _rvcModelPaths[slot] = target.path;
+        _rvcModelsReady = false;
+        _rvcMessage = '$slot ONNX model imported and stored outside the APK.';
+      });
+    } catch (error) {
+      _message('RVC model import failed: $error');
+    }
+  }
+
+  Future<void> _loadRvcModels() async {
+    if (_rvcBusy) return;
+    final synth = _rvcModelPaths['synthesizer'];
+    final hubert = _rvcModelPaths['hubert'];
+    final rmvpe = _rvcModelPaths['rmvpe'];
+    if (synth == null || hubert == null || rmvpe == null) {
+      _message('Import all three RVC ONNX files first: synthesizer, HuBERT and RMVPE.');
+      return;
+    }
+    setState(() { _rvcBusy = true; _rvcProgress = 0; _rvcMessage = 'Loading RVC model sessions...'; });
+    try {
+      final result = await _rvcService.loadModels(
+        synthesizerPath: synth, hubertPath: hubert, rmvpePath: rmvpe,
+      );
+      if (mounted) setState(() {
+        _rvcModelsReady = result['loaded'] == true;
+        _rvcMessage = _rvcModelsReady
+            ? 'RVC model loaded • ${result['sampleRate']} Hz • ${result['usesPitch'] == true ? 'F0 enabled' : 'F0 disabled'}'
+            : 'RVC model did not load.';
+      });
+    } catch (error) {
+      _message('RVC model load failed: $error');
+    } finally {
+      if (mounted) setState(() => _rvcBusy = false);
+    }
+  }
+
+  Future<void> _convertRvcVoice() async {
+    if (_rvcBusy) return;
+    if (!_rvcConsentGranted) {
+      _message('Confirm that you have permission to use this voice model first.');
+      return;
+    }
+    if (!_rvcModelsReady) {
+      _message('Load the RVC ONNX model pack first.');
+      return;
+    }
+    final matches = _tracks.where((row) => row['id']?.toString() == _stemSourceTrackId);
+    final source = matches.isEmpty ? null : matches.first;
+    if (source == null) {
+      _message('Select a vocal or audio track for RVC conversion.');
+      return;
+    }
+    final sourcePath = source['file_path']?.toString() ?? '';
+    if (sourcePath.isEmpty || !await File(sourcePath).exists()) {
+      _message('The selected RVC source audio file is missing.');
+      return;
+    }
+    final runDirectory = Directory('${Directory.systemTemp.path}/ai_music_rvc_${DateTime.now().microsecondsSinceEpoch}');
+    setState(() { _rvcBusy = true; _rvcProgress = 0; _rvcMessage = 'Preparing 16 kHz vocal audio...'; });
+    try {
+      await runDirectory.create(recursive: true);
+      final rawInput = File('${runDirectory.path}/input_16k_mono.f32le');
+      final decode = await FFmpegKit.execute(
+        '-y -i ${_quoteFfmpeg(sourcePath)} -vn -ac 1 -ar 16000 -f f32le -acodec pcm_f32le ${_quoteFfmpeg(rawInput.path)}',
+      );
+      if (!ReturnCode.isSuccess(await decode.getReturnCode()) ||
+          !await rawInput.exists() || await rawInput.length() == 0) {
+        throw StateError('Could not decode the selected track for RVC conversion.');
+      }
+      final output = File('${runDirectory.path}/rvc_converted_voice.wav');
+      final converted = await _rvcService.convert(inputPath: rawInput.path, outputPath: output.path);
+      if (!await output.exists() || await output.length() <= 44) {
+        throw StateError('RVC engine did not create a converted audio file.');
+      }
+      await _daw.addAudioTrack(
+        projectId: widget.projectId,
+        sourcePath: output.path,
+        displayName: '${source['display_name'] ?? 'Vocal'} • RVC voice',
+      );
+      await _load();
+      _message('RVC voice conversion completed offline. ${converted['durationMs'] ?? ''} ms');
+    } catch (error) {
+      _message('RVC voice conversion failed: $error');
+    } finally {
+      try { if (await runDirectory.exists()) await runDirectory.delete(recursive: true); } catch (_) {}
+      if (mounted) setState(() { _rvcBusy = false; _rvcProgress = 0; _rvcModelsReady = false; });
+    }
+  }
+
+  Future<void> _cancelRvcConversion() async {
+    try {
+      await _rvcService.cancel();
+      if (mounted) _message('RVC conversion cancellation requested.');
+    } catch (error) {
+      _message('Could not cancel RVC conversion: $error');
     }
   }
 
@@ -761,6 +921,43 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
                   : const Icon(Icons.library_music),
               label: Text(_exporting ? 'Mixing audio...' : 'Export full mix (WAV)'),
             )),
+            const SizedBox(height: 20),
+            Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('RVC voice conversion', style: TextStyle(fontWeight: FontWeight.w900)),
+                const SizedBox(height: 6),
+                const Text('Import an authorized RVC ONNX voice pack to convert a vocal track offline. Files are stored in Documents/MyFinance/AIModels/RVC; each model is limited to 2 GB and is not bundled into the APK. This is inference, not on-device model training.', style: TextStyle(fontSize: 12)),
+                const SizedBox(height: 10),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  OutlinedButton(onPressed: _rvcBusy ? null : () => _importRvcModel('synthesizer'), child: Text(_rvcModelPaths.containsKey('synthesizer') ? 'Replace Synth ONNX' : 'Import Synth ONNX')),
+                  OutlinedButton(onPressed: _rvcBusy ? null : () => _importRvcModel('hubert'), child: Text(_rvcModelPaths.containsKey('hubert') ? 'Replace HuBERT' : 'Import HuBERT')),
+                  OutlinedButton(onPressed: _rvcBusy ? null : () => _importRvcModel('rmvpe'), child: Text(_rvcModelPaths.containsKey('rmvpe') ? 'Replace RMVPE' : 'Import RMVPE')),
+                ]),
+                const SizedBox(height: 6),
+                Text('Models imported: ${_rvcModelPaths.length}/3', style: const TextStyle(fontSize: 11)),
+                SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                  onPressed: _rvcBusy || _rvcModelPaths.length != 3 ? null : _loadRvcModels,
+                  icon: const Icon(Icons.memory_rounded),
+                  label: Text(_rvcModelsReady ? 'RVC model loaded' : 'Load RVC model pack'),
+                )),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  value: _rvcConsentGranted,
+                  onChanged: _rvcBusy ? null : (value) => setState(() => _rvcConsentGranted = value ?? false),
+                  title: const Text('I own this voice or have explicit permission to use it', style: TextStyle(fontSize: 12)),
+                ),
+                if (_rvcBusy) LinearProgressIndicator(value: _rvcProgress > 0 ? _rvcProgress / 100 : null),
+                Text(_rvcMessage, style: const TextStyle(fontSize: 11)),
+                const SizedBox(height: 8),
+                SizedBox(width: double.infinity, child: FilledButton.icon(
+                  onPressed: _rvcBusy ? _cancelRvcConversion :
+                      (_rvcModelsReady && _rvcConsentGranted && _tracks.isNotEmpty ? _convertRvcVoice : null),
+                  icon: _rvcBusy ? const Icon(Icons.stop_circle_outlined) : const Icon(Icons.record_voice_over_rounded),
+                  label: Text(_rvcBusy ? 'Cancel RVC conversion' : 'Convert selected vocal track'),
+                )),
+              ],
+            ))),
             const SizedBox(height: 20),
             _midiEditor(),
             const SizedBox(height: 20),

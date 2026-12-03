@@ -117,9 +117,7 @@ jobs:
       - name: Install Android NDK and CMake for offline Demucs engine
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            ndk;29.0.14206865
-            cmake;3.22.1
+          packages: ndk;29.0.14206865,cmake;3.22.1
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v6
         with:

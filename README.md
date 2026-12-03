@@ -453,3 +453,14 @@ https://github.com/shahidlaashary/my-finance-android
 ## License
 
 Private personal finance project. All rights reserved by Shahid Laashary.
+
+
+## AI Music engine status
+
+- **Offline song generation:** QVAC ACE-Step 1.5 runs locally. Model downloads are stored outside the APK and support pause/resume while retaining verified partial data.
+- **Interrupted generation recovery:** songs are generated as saved sections. Completed WAV sections are checkpointed under the app's private files and reused after an interrupted run; only missing sections are regenerated. This is section-level recovery, not exact latent-state continuation, so transitions can vary.
+- **Sample-based MIDI instruments:** FluidSynth-backed GeneralUser GS SoundFont is downloaded once to `Documents/MyFinance/SoundFonts`. Its license notice is stored beside the bank; the SoundFont is not bundled into the APK.
+- **Stem separation:** the native Demucs v4.1 `htdemucs_6s` model separates vocals, drums, bass and other. The verified model is stored at `Documents/MyFinance/AIModels/htdemucs_6s_v4_1.safetensors`, is below the 2 GB per-model limit, and is not bundled into the APK. Android execution uses one CPU thread with optional Vulkan compute; low-memory devices may still be constrained by available RAM.
+- **RVC voice conversion:** the DAW can load user-imported synthesizer, HuBERT and RMVPE ONNX models from `Documents/MyFinance/AIModels/RVC` and convert selected vocal tracks offline. Each imported model is limited to 2 GB. The app does not train RVC models on-device; the ONNX pack must already be trained/exported, and the user must have permission to use the voice.
+- **Saraiki:** the generation prompt now preserves Saraiki wording and Shahmukhi script and includes pronunciation guidance for Saraiki phonemes. This is language conditioning, not Saraiki model fine-tuning. Genuine fine-tuning still requires a licensed, consented Saraiki singing dataset and a compatible training runtime.
+- **Composition originality report:** alongside recording fingerprint and exact-lyrics checks, reports compare heuristic tempo, rhythm envelope, dominant pitch contour, pitch-class distribution, energy and zero-crossing texture against previously analyzed AI Music masters. This is a similarity aid, not legal proof of originality or full polyphonic arrangement analysis.

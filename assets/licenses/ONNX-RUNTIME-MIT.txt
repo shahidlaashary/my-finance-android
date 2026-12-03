@@ -1,0 +1,6 @@
+ONNX Runtime for Android
+Copyright (c) Microsoft Corporation.
+License: MIT.
+Project: https://github.com/microsoft/onnxruntime
+Maven artifact: com.microsoft.onnxruntime:onnxruntime-android
+The ONNX Runtime package is a separate dependency and is not bundled as an AI model.

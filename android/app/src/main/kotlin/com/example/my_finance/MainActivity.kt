@@ -46,6 +46,14 @@ class MainActivity : FlutterFragmentActivity() {
     private var stemEventSink: EventChannel.EventSink? = null
     private var stemActiveJob: Job? = null
     private var demucsManager: DemucsModelManager? = null
+    private var rvcEventSink: EventChannel.EventSink? = null
+    private var rvcActiveJob: Job? = null
+    private var rvcVoiceEngine: RvcVoiceConversionEngine? = null
+
+    private fun rvcEngine(): RvcVoiceConversionEngine =
+        rvcVoiceEngine ?: RvcVoiceConversionEngine { event ->
+            runOnUiThread { rvcEventSink?.success(event) }
+        }.also { rvcVoiceEngine = it }
 
     private fun stemEngine(): DemucsModelManager =
         demucsManager ?: DemucsModelManager(this) { event ->
@@ -58,7 +66,9 @@ class MainActivity : FlutterFragmentActivity() {
         }.also { aiMusicNativeEngine = it }
     override fun onDestroy() {
         try { stemEngine().cancel() } catch (_: Throwable) {}
+        try { rvcVoiceEngine?.close() } catch (_: Throwable) {}
         stemActiveJob?.cancel()
+        rvcActiveJob?.cancel()
         super.onDestroy()
     }
 
@@ -82,6 +92,15 @@ class MainActivity : FlutterFragmentActivity() {
                     stemEventSink = null
                 }
             })
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/rvc_events")
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    rvcEventSink = events
+                }
+                override fun onCancel(arguments: Any?) {
+                    rvcEventSink = null
+                }
+            })
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/ai_music")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -103,7 +122,7 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                     }
                     "generateLyrics" -> {
-                        if (aiMusicActiveJob?.isActive == true) {
+                        if (aiMusicActiveJob?.isActive == true || stemActiveJob?.isActive == true || rvcActiveJob?.isActive == true) {
                             result.error("ENGINE_BUSY", "AI Music is already running.", null)
                         } else {
                             val topic = call.argument<String>("topic").orEmpty()
@@ -250,6 +269,55 @@ class MainActivity : FlutterFragmentActivity() {
                     "cancelStemSeparation" -> {
                         stemEngine().cancel()
                         stemActiveJob?.cancel()
+                        result.success(true)
+                    }
+                    "loadRvcModels" -> {
+                        if (rvcActiveJob?.isActive == true || stemActiveJob?.isActive == true || aiMusicActiveJob?.isActive == true) {
+                            result.error("ENGINE_BUSY", "Another AI audio task is already running.", null)
+                        } else {
+                            val synthPath = call.argument<String>("synthPath").orEmpty()
+                            val hubertPath = call.argument<String>("hubertPath").orEmpty()
+                            val rmvpePath = call.argument<String>("rmvpePath")
+                            rvcActiveJob = aiMusicScope.launch {
+                                try {
+                                    result.success(withContext(Dispatchers.IO) {
+                                        rvcEngine().loadModels(synthPath, hubertPath, rmvpePath)
+                                    })
+                                } catch (error: CancellationException) {
+                                    result.error("CANCELLED", "RVC model loading was cancelled.", null)
+                                } catch (error: Throwable) {
+                                    result.error("RVC_MODEL_LOAD_FAILED", error.message, null)
+                                } finally { rvcActiveJob = null }
+                            }
+                        }
+                    }
+                    "convertRvcVoice" -> {
+                        if (rvcActiveJob?.isActive == true || stemActiveJob?.isActive == true || aiMusicActiveJob?.isActive == true) {
+                            result.error("ENGINE_BUSY", "Another AI audio task is already running.", null)
+                        } else {
+                            val inputPath = call.argument<String>("inputPath").orEmpty()
+                            val outputPath = call.argument<String>("outputPath").orEmpty()
+                            val pitchShift = call.argument<Int>("pitchShift") ?: 0
+                            val speakerId = call.argument<Number>("speakerId")?.toLong() ?: 0L
+                            rvcActiveJob = aiMusicScope.launch {
+                                try {
+                                    result.success(withContext(Dispatchers.IO) {
+                                        rvcEngine().convert(inputPath, outputPath, pitchShift, speakerId)
+                                    })
+                                } catch (error: CancellationException) {
+                                    result.error("CANCELLED", "RVC voice conversion was cancelled.", null)
+                                } catch (error: Throwable) {
+                                    result.error("RVC_CONVERSION_FAILED", error.message, null)
+                                } finally {
+                                    rvcEngine().close()
+                                    rvcActiveJob = null
+                                }
+                            }
+                        }
+                    }
+                    "cancelRvcConversion" -> {
+                        rvcEngine().cancel()
+                        rvcActiveJob?.cancel()
                         result.success(true)
                     }
                     "cancel" -> {

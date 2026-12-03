@@ -14,3 +14,7 @@
 
 # Preserve FFmpeg JNI bindings used by AI Music media processing.
 -keep class com.arthenica.** { *; }
+
+# ONNX Runtime JNI and model/session metadata reflection
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**

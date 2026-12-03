@@ -473,11 +473,20 @@ class AiMusicService {
     } catch (_) {
       // Invalid optional structure metadata must not block song generation.
     }
+    final rawLyrics = project['lyrics']?.toString() ?? '';
+    final songLyrics = rawLyrics
+        .replaceAll('\r\n', '\n')
+        .split('\n')
+        .map((line) => line.replaceAll(RegExp(r'[ \t]+'), ' ').trim())
+        .join('\n')
+        .trim();
     final promptParts = <String>[
       project['prompt']?.toString() ?? '',
       'Genre: ${project['genre']}.',
       'Mood: ${project['mood']}.',
       'Vocal language: ${project['language']}.',
+      if ((project['language']?.toString().toLowerCase().contains('saraiki') ?? false))
+        'Use native Saraiki from South Punjab. Preserve the user lyrics and Shahmukhi script; pronounce Saraiki letters and phonemes such as ٻ، ڄ، ݙ، ݨ and ڳ clearly. Do not translate into Urdu, Punjabi or Hindi, and do not switch scripts.',
       'Vocal direction: ${project['vocal_gender']}.',
       if (instrumental) 'Create instrumental music only; do not include vocals.',
       if (structureItems.isNotEmpty) 'Song structure: ${structureItems.join(' → ')}.',
@@ -490,7 +499,7 @@ class AiMusicService {
 
     final requestedSegments = _buildGenerationSegments(
       caption: promptParts.join(' '),
-      lyrics: project['lyrics']?.toString() ?? '',
+      lyrics: songLyrics,
       instrumental: instrumental,
       totalDurationSeconds: durationSeconds,
       structureItems: structureItems,
@@ -585,7 +594,7 @@ class AiMusicService {
       );
       final nativeResult = await _nativeChannel.invokeMapMethod<String, dynamic>('generate', {
         'caption': promptParts.join(' '),
-        'lyrics': project['lyrics']?.toString() ?? '',
+        'lyrics': songLyrics,
         'durationSeconds': durationSeconds,
         'instrumental': instrumental,
         'language': project['language']?.toString() ?? 'English',
@@ -814,6 +823,8 @@ class AiMusicService {
       project['prompt']?.toString() ?? '',
       'Generate only the musical section named $title.',
       'Genre: ${project['genre']}. Mood: ${project['mood']}. Language: ${project['language']}.',
+      if ((project['language']?.toString().toLowerCase().contains('saraiki') ?? false))
+        'Keep this section in native Saraiki from South Punjab, preserve Shahmukhi lyrics and Saraiki phonemes, and do not substitute Urdu/Punjabi/Hindi wording.',
       'Vocal direction: ${project['vocal_gender']}.',
       if (voiceDescription.isNotEmpty) 'Original vocal style: $voiceDescription.',
       if (direction.trim().isNotEmpty) 'Section direction: ${direction.trim()}.',

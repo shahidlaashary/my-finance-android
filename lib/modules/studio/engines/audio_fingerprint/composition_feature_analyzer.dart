@@ -91,6 +91,8 @@ class CompositionFeatureAnalyzer {
     final rhythm = cosine(a['rhythmEnvelope'], b['rhythmEnvelope']);
     final energy = cosine(a['energyEnvelope'], b['energyEnvelope']);
     final pitch = cosine(a['pitchClassHistogram'], b['pitchClassHistogram']);
+    final texture = cosine(a['zeroCrossingProfile'], b['zeroCrossingProfile']);
+    final contour = _contourSimilarity(a['pitchIntervalContour'], b['pitchIntervalContour']);
     final leftTempo = a['estimatedTempoBpm'] as num?;
     final rightTempo = b['estimatedTempoBpm'] as num?;
     final tempo = leftTempo == null || rightTempo == null
@@ -100,9 +102,26 @@ class CompositionFeatureAnalyzer {
       'rhythmSimilarity': rhythm,
       'energyShapeSimilarity': energy,
       'pitchClassSimilarity': pitch,
+      'zeroCrossingTextureSimilarity': texture,
+      'dominantPitchContourSimilarity': contour,
       'tempoSimilarity': tempo,
-      'combinedHeuristicSimilarity': (rhythm * 0.35 + energy * 0.15 + pitch * 0.30 + tempo * 0.20).clamp(0, 1).toDouble(),
+      'combinedHeuristicSimilarity': (rhythm * 0.25 + energy * 0.10 + pitch * 0.20 + texture * 0.10 + contour * 0.25 + tempo * 0.10).clamp(0, 1).toDouble(),
     };
+  }
+
+  double _contourSimilarity(Object? left, Object? right) {
+    if (left is! List || right is! List || left.isEmpty || right.isEmpty) return 0;
+    const samples = 96;
+    var score = 0.0;
+    for (var i = 0; i < samples; i++) {
+      final aIndex = ((i * left.length) / samples).floor().clamp(0, left.length - 1).toInt();
+      final bIndex = ((i * right.length) / samples).floor().clamp(0, right.length - 1).toInt();
+      final a = (left[aIndex] as num).toInt();
+      final b = (right[bIndex] as num).toInt();
+      final difference = (a - b).abs();
+      score += difference == 0 ? 1.0 : difference == 1 ? 0.65 : difference == 2 ? 0.3 : 0.0;
+    }
+    return score / samples;
   }
 
   double _mono(DecodedAudio audio, int frame) {

@@ -295,10 +295,10 @@ class AiMusicDawService {
     for (final note in notes) {
       final startFrame = ((note['start'] ?? 0) * secondsPerBeat * sampleRate).round();
       final noteFrames = ((note['length'] ?? 1) * secondsPerBeat * sampleRate).round();
-      final endFrame = (startFrame + noteFrames).clamp(0, frameCount);
+      final endFrame = (startFrame + noteFrames).clamp(0, frameCount).toInt();
       final frequency = 440 * pow(2, ((note['pitch'] ?? 60) - 69) / 12);
       final velocity = (note['velocity'] ?? 90) / 127;
-      for (var frame = startFrame.clamp(0, frameCount); frame < endFrame; frame++) {
+      for (var frame = startFrame.clamp(0, frameCount).toInt(); frame < endFrame; frame++) {
         final elapsed = (frame - startFrame) / sampleRate;
         final remaining = (endFrame - frame) / sampleRate;
         final attack = (elapsed / 0.012).clamp(0.0, 1.0);

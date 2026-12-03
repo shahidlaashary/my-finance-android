@@ -225,12 +225,14 @@ AI Music is part of Studio and uses a dedicated local database, separate from th
 - Local AI Music project and generation workflow records, including persisted job state and live progress.
 - Interrupted queued/running jobs are marked failed on the next AI Music open and can be retried from the Library; mid-song inference does not automatically resume.
 - Adaptive RAM-tier performance profiles select the generation configuration, GPU/CPU path and recommended song-length limit for the device.
+- QVAC native AudioGen and llama.cpp memory-fit checks run before model downloads; measured does-not-fit results block the download, while unknown remains inconclusive.
 - Low available-memory preflight guard to reduce low-memory worker failures.
 - Weirdness, style influence and saved section order are passed as creative guidance in the generation caption.
 - Saved draft/failed projects can be generated or retried from the Library.
 - Generated PCM audio is written as a local WAV master.
-- Generated audio is handed off to Studio Media Library and its Content ID fingerprint workflow.
-- Local voice-consent records and original vocal-style profile descriptions.
+- Generated audio is handed off to Studio Media Library and its Content ID fingerprint workflow, and can be previewed directly from the AI Music Library.
+- Basic multitrack DAW: audio import, track gain/pan/offset, mute/solo, trim, split, effects, WAV mixdown, MIDI note persistence and Standard MIDI export.
+- Local voice-consent records, original vocal-style profile descriptions and authorized ACE-Step reference-audio timbre conditioning.
 - Saraiki and Urdu language instructions in the lyrics workflow.
 
 **Mobile-first and offline design**
@@ -245,8 +247,8 @@ AI Music is part of Studio and uses a dedicated local database, separate from th
 **Language and voice boundaries**
 - Saraiki lyrics target natural Saraiki vocabulary and Shahmukhi script.
 - Urdu lyrics target native Urdu/Perso-Arabic script.
-- Built-in vocal profiles currently describe original vocal styles; they are not trained copies of famous singers.
-- Authorized voice-reference samples can guide ACE-Step vocal timbre during generation with explicit, revocable consent; exact voice cloning, per-speaker LoRA training and RVC-style conversion are not included.
+- Built-in vocal profiles describe original vocal styles; they are not trained copies of famous singers.
+- Authorized voice-reference samples guide ACE-Step vocal timbre during generation with explicit, revocable consent; exact voice cloning, per-speaker LoRA training and RVC-style conversion are not included.
 - Dedicated Saraiki dialect fine-tuning, pronunciation/phonetic adaptation and prosody evaluation require further data/model work and native-speaker validation.
 - A real person's voice must not be cloned without explicit authorization.
 

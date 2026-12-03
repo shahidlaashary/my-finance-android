@@ -35,6 +35,27 @@ class AiMusicService {
     return await _nativeChannel.invokeMethod<bool>('requestPersistentModelStorageAccess') ?? false;
   }
 
+  Future<String> generateLyrics({
+    required String topic,
+    required String language,
+    required String genre,
+    required String mood,
+    required String vocalGender,
+    required int durationSeconds,
+  }) async {
+    final value = await _nativeChannel.invokeMapMethod<String, dynamic>('generateLyrics', {
+      'topic': topic,
+      'language': language,
+      'genre': genre,
+      'mood': mood,
+      'vocalGender': vocalGender,
+      'durationSeconds': durationSeconds,
+    });
+    final lyrics = value?['lyrics']?.toString().trim() ?? '';
+    if (lyrics.isEmpty) throw StateError('The lyrics model returned an empty result.');
+    return lyrics;
+  }
+
   Future<Map<String, Object?>> prepareModel() async {
     final value = await _nativeChannel.invokeMapMethod<String, dynamic>('prepareModel');
     return Map<String, Object?>.from(value ?? const {});

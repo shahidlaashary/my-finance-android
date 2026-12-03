@@ -5,9 +5,9 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 ## Current implementation
 
 - AI Music uses its own `ai_music.db` database (fresh schema V1).
-- A native Kotlin bridge now connects Flutter to the pinned QVAC Android Media runtime (v0.25.2) through its isolated Android worker service.
+- A native Kotlin bridge now connects Flutter to the pinned QVAC Android all-capabilities runtime (v0.25.2) through its isolated Android worker service, with both Media and LLM capabilities.
 - The connected song-generation path supports ACE-Step 1.5 Turbo Q4 (default), Turbo Q8 (higher precision) and SFT Q8 (quality-focused). Only the selected profile's catalog assets are checked/downloaded. Existing cached model files are retained; Q8 profiles are blocked unless conservative device-memory thresholds are met. No 22 GB model is offered or downloaded.
-- AI Lyrics uses a separate on-device Qwen3 1.7B Q4 language model. Users can generate lyrics from a song idea or enter their own lyrics; generated lyrics remain editable before song generation.
+- AI Lyrics uses a separate on-device Qwen3 1.7B Q4 language model through the QVAC LLM capability; the all-capabilities Android runtime is required alongside ACE-Step Media generation. LLM model loading has a bounded 10-minute timeout and keeps downloaded model files when a load fails. Users can generate lyrics from a song idea or enter their own lyrics; generated lyrics remain editable before song generation.
 - Generation returns a local PCM-derived WAV master, which is imported into Studio Media Library and sent through the existing Content ID fingerprint workflow.
 - Runtime preflight checks Android 10+, ARM64, at least 5 GB free storage and 768 MB available-memory headroom. A RAM-aware compatibility/balanced/performance profile selects GPU use and inference steps; low-memory devices receive a shorter recommended song-length limit. QVAC's native AudioGen and llama.cpp model-fit assessments now run before downloads; a measured does-not-fit verdict blocks download, while unknown remains explicitly inconclusive.
 - Song projects and voice consent records are stored locally.

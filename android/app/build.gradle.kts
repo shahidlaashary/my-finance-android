@@ -38,9 +38,8 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.example.my_finance"
-        ndk {
-            abiFilters += "arm64-v8a"
-        }
+        // ABI selection is controlled by Flutter's --target-platform and --split-per-abi flags.
+        // Avoid setting ndk.abiFilters as well: Gradle rejects overlapping split filters.
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 29

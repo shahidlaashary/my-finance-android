@@ -16,7 +16,7 @@ Internet is used only when the user downloads model files or app updates. After 
 
 ## Model storage and network behavior
 
-- Model files are downloaded to the device and cached for reuse.
+- Model files are downloaded to the device and cached for reuse. Any individual catalog asset at or above 2 GiB is blocked; the complete model pack may exceed 2 GiB because it consists of multiple smaller assets.
 - On Android 11+, the app requests the required storage access to use the shared persistent model folder: `Documents/MyFinance/AIModels`.
 - Android 10 uses QVAC's app-private cache because scoped storage does not provide the same shared-folder persistence guarantee.
 - No model is downloaded through a third-party browser page or a demo website.

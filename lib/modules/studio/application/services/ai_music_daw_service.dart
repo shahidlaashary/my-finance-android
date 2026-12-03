@@ -497,8 +497,12 @@ class AiMusicDawService {
     required List<Map<String, int>> notes,
     int tempoBpm = 110,
     int instrumentProgram = 0,
+    int midiChannel = 0,
+    int bank = 0,
   }) async {
     if (instrumentProgram < 0 || instrumentProgram > 127) throw ArgumentError('Invalid General MIDI instrument program.');
+    if (midiChannel < 0 || midiChannel > 15) throw ArgumentError('MIDI channel must be between 0 and 15.');
+    if (bank < 0 || bank > 16383) throw ArgumentError('MIDI bank must be between 0 and 16383.');
     if (notes.isEmpty) throw StateError('Add at least one piano-roll note first.');
     if (tempoBpm < 40 || tempoBpm > 240) throw ArgumentError('Tempo must be 40–240 BPM.');
     final events = <({int tick, List<int> bytes})>[];
@@ -508,16 +512,20 @@ class AiMusicDawService {
       final start = (note['start'] ?? 0).clamp(0, 65535).toInt() * 120;
       final length = (note['length'] ?? 1).clamp(1, 64).toInt() * 120;
       events
-        ..add((tick: start, bytes: [0x90, pitch, velocity]))
-        ..add((tick: start + length, bytes: [0x80, pitch, 0]));
+        ..add((tick: start, bytes: [0x90 | midiChannel, pitch, velocity]))
+        ..add((tick: start + length, bytes: [0x80 | midiChannel, pitch, 0]));
     }
     events.sort((a, b) => a.tick.compareTo(b.tick));
     final track = BytesBuilder();
     final micros = (60000000 / tempoBpm).round();
     track.add([0x00, 0xFF, 0x51, 0x03,
       (micros >> 16) & 255, (micros >> 8) & 255, micros & 255]);
-    // General MIDI program change: 0-based program number on channel 1.
-    track.add([0x00, 0xC0, instrumentProgram]);
+    if (bank > 0) {
+      // Bank select MSB/LSB followed by the 0-based General MIDI program.
+      track.add([0x00, 0xB0 | midiChannel, 0x00, (bank >> 7) & 0x7F]);
+      track.add([0x00, 0xB0 | midiChannel, 0x20, bank & 0x7F]);
+    }
+    track.add([0x00, 0xC0 | midiChannel, instrumentProgram]);
     var previous = 0;
     for (final event in events) {
       track.add(_vlq(event.tick - previous));

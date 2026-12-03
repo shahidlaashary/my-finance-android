@@ -215,7 +215,7 @@ internal class RvcVoiceConversionEngine(
             val featureType = (synthSession.inputInfo["feats"]?.info as? TensorInfo)?.type
             inputs["feats"] = if (featureType == OnnxJavaType.FLOAT16) {
                 val half = ShortArray(features.size) { Half.toHalf(features[it]) }
-                OnnxTensor.createTensor(environment, ShortBuffer.wrap(half), featureShape, OnnxJavaType.FLOAT16)
+                OnnxTensor.createTensor(OnnxJavaType.FLOAT16, environment.defaultAllocator, ShortBuffer.wrap(half), featureShape)
             } else {
                 floatTensor(features, featureShape)
             }

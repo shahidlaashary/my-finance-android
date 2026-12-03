@@ -458,7 +458,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         label: Text(_generating ? 'Generating song...' : 'Generate offline on this phone'),
       ),
       const SizedBox(height: 8),
-      Text('On Android 11 and newer, AI models are stored separately in Documents/MyFinance/AIModels and can be reused after a fresh install when you grant storage access again. Android 10 uses the phone's private app cache.',
+      Text("On Android 11 and newer, AI models are stored separately in Documents/MyFinance/AIModels and can be reused after a fresh install when you grant storage access again. Android 10 uses the phone's private app cache.",
         style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
     ]);
   }

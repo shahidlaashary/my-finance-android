@@ -21,6 +21,7 @@ import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Base64
+import kotlinx.serialization.json.put
 
 /**
  * Phone-local ACE-Step adapter. The QVAC worker is hosted in its isolated

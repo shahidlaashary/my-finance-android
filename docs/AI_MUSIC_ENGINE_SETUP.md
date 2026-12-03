@@ -19,7 +19,7 @@ Audio fingerprints detect matching or similar recordings; exact-lyrics compariso
 ## Selected no-fee open-source generation engine
 The initial engine is ACE-Step 1.5, self-hosted through its REST API. Its official model card identifies the weights as MIT-licensed and explicitly permits commercial use. The initial model targets are `acestep-v15-turbo`, `acestep-v15-sft` and `acestep-v15-base`. This avoids paid generation APIs and per-song provider fees. The exact model revision and bundled dependencies must still be pinned and license-checked before deployment. See [AI Music open-source model and license policy](AI_MUSIC_OPEN_SOURCE_LICENSES.md).
 
-The model API is asynchronous: submit a task, poll its task ID, then retrieve the completed audio. The mobile app must communicate through an authenticated backend gateway; never put the private engine URL or API key in Flutter. ACE-Step's own API guide documents `/release_task`, `/query_result` and `/v1/audio`.
+The model API is asynchronous: submit a task, poll its task ID, then retrieve the completed audio. The app supports two paths: direct local/LAN communication with the user's own ACE-Step server, or an optional authenticated Firebase gateway. The local URL and optional API key are stored in platform secure storage, not in the AI Music SQLite database. ACE-Step's API documents `/release_task`, `/query_result`, `/v1/models`, `/health` and `/v1/audio`.
 
 ### Self-hosted gateway configuration
 1. Deploy ACE-Step 1.5 on a machine with a compatible GPU and expose its REST API over HTTPS.
@@ -34,9 +34,9 @@ The callable backend validates the installation identity, restricts the model al
 
 **Billing reality:** the model license and per-generation API fee are zero, but Firebase Functions/Storage, a public HTTPS endpoint, GPU hosting, bandwidth and electricity may still have costs. Firebase Functions deployment may require a billing-enabled Firebase plan. Keep usage within free quotas and disable cloud hosting if the project must incur absolutely no monetary charges. A fully zero-cash setup requires running the engine and gateway on hardware/network you already own; availability and speed then depend on that hardware.
 
-**Generation code is integrated, but production generation is not yet deployable from the repository alone.** The Flutter service now calls the authenticated Firebase gateway and polls for a real ACE-Step result; the gateway submits and retrieves ACE-Step tasks. It will only work after the self-hosted ACE-Step API, HTTPS reachability, Firebase secrets, Storage and callable Functions are actually configured. The current app path is therefore online/self-hosted, not offline. The Android app does not yet call a local/LAN engine directly. The current 4 GB RAM laptop is not a suitable full-song host; system RAM is not GPU VRAM, and the Mac Pro specifications must be checked before choosing a local deployment profile.
+**Local/LAN generation adapter is now implemented, but production offline generation is not yet certified.** In AI Music, open the Ethernet/settings icon and enter the ACE-Step computer's private LAN URL (for example `http://192.168.1.20:8001`) and optional API key, then use Save & test. When a local URL is configured, generation goes directly to that host and never silently switches to Firebase. If no local URL is configured, the optional Firebase self-hosted route is used. The local adapter has not yet passed an end-to-end device test, interrupted-job recovery test, or airplane-mode acceptance test. The current 4 GB RAM laptop is not a suitable full-song host; system RAM is not GPU VRAM, and the Mac Pro specifications must be checked before choosing a local deployment profile.
 
-The backend must provide:
+The broader engine roadmap still requires:
 - Prompt/lyrics generation and lyric editing with Saraiki dialect, pronunciation and prosody evaluation.
 - Vocal and instrumental synthesis, authorized voice conditioning and multi-singer output.
 - Audio generation, extend/cover/replace-section and controlled regeneration.

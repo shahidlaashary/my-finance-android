@@ -67,7 +67,7 @@ class AiMusicDawService {
 
   Future<void> updateTrack(String id, Map<String, Object?> values) async {
     const allowed = {'gain', 'pan', 'offset_ms', 'muted', 'solo',
-      'effects_json', 'sort_order', 'display_name'};
+      'effects_json', 'sort_order', 'display_name', 'trim_start_ms', 'trim_end_ms'};
     if (values.isEmpty || values.keys.any((key) => !allowed.contains(key))) {
       throw ArgumentError('Invalid track settings.');
     }

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 
 import '../../application/services/ai_music_daw_service.dart';
+import '../../application/services/ai_music_service.dart';
 
 class AiMusicDawScreen extends StatefulWidget {
   const AiMusicDawScreen({
@@ -24,12 +25,14 @@ class AiMusicDawScreen extends StatefulWidget {
 
 class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   final _daw = AiMusicDawService();
+  final _musicService = AiMusicService();
   final _player = AudioPlayer();
   List<Map<String, Object?>> _tracks = [];
   final Map<String, String> _waveforms = {};
   final List<Map<String, int>> _notes = [];
   bool _loading = true;
   bool _exporting = false;
+  bool _regeneratingSection = false;
   int _midiPitch = 60;
   int _midiStart = 0;
   int _midiLength = 1;
@@ -278,6 +281,59 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     await _load();
   }
 
+  Future<void> _regenerateSection() async {
+    final title = TextEditingController(text: 'Chorus');
+    final lyrics = TextEditingController();
+    final direction = TextEditingController(text: 'Keep the same genre and mood; create a fresh melodic take.');
+    var duration = 30;
+    final request = await showDialog<bool>(context: context, builder: (dialogContext) => StatefulBuilder(
+      builder: (context, setDialogState) => AlertDialog(
+        title: const Text('Generate replacement section'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: title, decoration: const InputDecoration(labelText: 'Section name')),
+          TextField(controller: lyrics, minLines: 3, maxLines: 6,
+            decoration: const InputDecoration(labelText: 'Section lyrics (required for vocal projects)')),
+          TextField(controller: direction, minLines: 2, maxLines: 4,
+            decoration: const InputDecoration(labelText: 'Musical direction')),
+          const SizedBox(height: 8),
+          Row(children: [
+            const Expanded(child: Text('Clip duration')),
+            DropdownButton<int>(value: duration,
+              items: [15, 20, 30, 45, 60, 90, 120].map((v) => DropdownMenuItem(value: v, child: Text('${v}s'))).toList(),
+              onChanged: (value) => setDialogState(() => duration = value ?? 30)),
+          ]),
+          const Text('A new editable clip is added to the timeline. Your original master and existing tracks stay untouched.',
+            style: TextStyle(fontSize: 12)),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Generate clip')),
+        ],
+      ),
+    ));
+    if (request != true) {
+      title.dispose(); lyrics.dispose(); direction.dispose();
+      return;
+    }
+    setState(() => _regeneratingSection = true);
+    try {
+      final result = await _musicService.regenerateSectionClip(
+        projectId: widget.projectId,
+        sectionTitle: title.text,
+        lyrics: lyrics.text,
+        direction: direction.text,
+        durationSeconds: duration,
+      );
+      await _load();
+      _message('New section take added to the timeline: ${result['sectionTitle']}');
+    } catch (error) {
+      _message('Section generation failed: $error');
+    } finally {
+      title.dispose(); lyrics.dispose(); direction.dispose();
+      if (mounted) setState(() => _regeneratingSection = false);
+    }
+  }
+
   Future<void> _exportMix() async {
     if (_exporting) return;
     setState(() => _exporting = true);
@@ -486,8 +542,16 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
                 icon: const Icon(Icons.add), label: const Text('Add track')),
             ]),
             const SizedBox(height: 4),
-            const Text('Import audio, balance tracks, set pan and timing, then export a stereo WAV mix.',
+            const Text('Import audio, drag tracks to reorder, shape volume automation, then export a stereo WAV mix.',
               style: TextStyle(fontSize: 12)),
+            const SizedBox(height: 8),
+            SizedBox(width: double.infinity, child: OutlinedButton.icon(
+              onPressed: _regeneratingSection ? null : _regenerateSection,
+              icon: _regeneratingSection
+                  ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.auto_awesome_motion_rounded),
+              label: Text(_regeneratingSection ? 'Generating replacement take...' : 'Generate replacement section clip'),
+            )),
             const SizedBox(height: 12),
             if (_tracks.isEmpty)
               const Card(child: Padding(padding: EdgeInsets.all(20),

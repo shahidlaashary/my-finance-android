@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:&lutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 
 import '../../application/services/ai_music_daw_service.dart';

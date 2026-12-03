@@ -64,14 +64,6 @@ class MainActivity : FlutterFragmentActivity() {
         aiMusicNativeEngine ?: AiMusicNativeEngine(this) { event ->
             runOnUiThread { aiMusicEventSink?.success(event) }
         }.also { aiMusicNativeEngine = it }
-    override fun onDestroy() {
-        try { stemEngine().cancel() } catch (_: Throwable) {}
-        try { rvcVoiceEngine?.close() } catch (_: Throwable) {}
-        stemActiveJob?.cancel()
-        rvcActiveJob?.cancel()
-        super.onDestroy()
-    }
-
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/ai_music_events")
@@ -676,7 +668,11 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
     override fun onDestroy() {
+        demucsManager?.let { runCatching { it.cancel() } }
+        rvcActiveJob?.cancel()
+        stemActiveJob?.cancel()
         aiMusicActiveJob?.cancel()
+        runCatching { rvcVoiceEngine?.close() }
         aiMusicScope.launch(Dispatchers.IO) {
             try { aiMusicNativeEngine?.close() } catch (_: Throwable) {}
             aiMusicScope.cancel()

@@ -5,7 +5,6 @@ import android.content.Context
 import android.os.Build
 import android.os.StatFs
 import android.os.Environment
-import android.system.Os
 import io.tether.qvac.sdk.QvacClient
 import io.tether.qvac.sdk.QvacProgressEvent
 import io.tether.qvac.sdk.QvacMessage
@@ -184,17 +183,17 @@ internal class AiMusicNativeEngine(
         val cachePath = File(qvacHome, "models")
         check(qvacHome.exists() || qvacHome.mkdirs()) { "Could not prepare QVAC model cache." }
 
-        val linkTarget = runCatching { Os.readlink(cachePath.absolutePath) }.getOrNull()
-        if (linkTarget == sharedModels.absolutePath) return
-        if (linkTarget != null) {
-            Os.unlink(cachePath.absolutePath)
-        } else if (cachePath.exists()) {
+        val linkTarget = runCatching { cachePath.canonicalFile }.getOrNull()
+        if (linkTarget == sharedModels.canonicalFile) return
+        if (cachePath.exists()) {
             check(cachePath.isDirectory) { "QVAC model cache path is not a directory." }
-            check(cachePath.copyRecursively(sharedModels, overwrite = true).exists()) {
+            check(cachePath.copyRecursively(sharedModels, overwrite = true)) {
                 "Could not preserve existing QVAC model files."
             }
             check(cachePath.deleteRecursively()) { "Could not relocate the existing QVAC model cache." }
         }
+        check(cachePath.mkdirs() || cachePath.isDirectory) { "Could not prepare the QVAC model cache link." }
+        check(cachePath.delete()) { "Could not replace the QVAC model cache directory." }
         Os.symlink(sharedModels.absolutePath, cachePath.absolutePath)
         check(cachePath.canonicalFile == sharedModels.canonicalFile) {
             "Persistent AI model folder could not be connected to QVAC."

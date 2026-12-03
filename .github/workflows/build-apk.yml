@@ -265,11 +265,20 @@ jobs:
                   print(f"  {entry.file_size / 1_000_000:8.2f} MB  {entry.filename}")
               if abis != {"arm64-v8a"}:
                   raise SystemExit(f"Unexpected native ABIs in ARM64 release APK: {sorted(abis)}")
-              model_assets = [
-                  entry.filename for entry in entries
-                  if entry.filename.startswith("assets/flutter_assets/")
-                  and any(token in entry.filename.lower() for token in (".gguf", ".onnx", ".safetensors", ".bin"))
-              ]
+              model_assets = []
+              for entry in entries:
+                  name = entry.filename.lower()
+                  if not name.startswith("assets/flutter_assets/"):
+                      continue
+                  # Flutter's AssetManifest.bin is app metadata, not an AI model.
+                  is_model = name.endswith((".gguf", ".onnx", ".safetensors"))
+                  is_model = is_model or (
+                      name.endswith(".bin")
+                      and any(token in name for token in ("/models/", "/model/", "weights", "checkpoint", "model."))
+                      and not name.endswith(("assetmanifest.bin", "fontmanifest.bin"))
+                  )
+                  if is_model:
+                      model_assets.append(entry.filename)
               if model_assets:
                   raise SystemExit("Model-like files were bundled into the APK: " + ", ".join(model_assets))
           PY

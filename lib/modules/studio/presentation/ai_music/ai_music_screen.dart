@@ -1348,16 +1348,19 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: const Text('Retry')),
         ])))
         : TabBarView(controller: _tabs, children: [
-          _createTab(context), _studioTab(context), _libraryTab(context), _voicesTab(context),
+          _homeTab(context), _createTab(context), _studioTab(context), _libraryTab(context), _voicesTab(context), _toolsTab(context),
         ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tabs.index,
         onDestinationSelected: (index) => _tabs.animateTo(index),
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome_rounded), label: 'Create'),
           NavigationDestination(icon: Icon(Icons.multitrack_audio_outlined), selectedIcon: Icon(Icons.multitrack_audio_rounded), label: 'Studio'),
           NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music_rounded), label: 'Library'),
           NavigationDestination(icon: Icon(Icons.record_voice_over_outlined), selectedIcon: Icon(Icons.record_voice_over_rounded), label: 'Voices'),
+          NavigationDestination(icon: Icon(Icons.build_outlined), selectedIcon: Icon(Icons.build_rounded), label: 'Tools'),
         ],
       ),
     ));

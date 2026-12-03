@@ -36,7 +36,7 @@ class AiMusicService {
     return Map<String, Object?>.from(value ?? const {});
   }
 
-  Future<void> cancelGeneration() => _nativeChannel.invokeMethod<void>('cancel');
+  Future<void> cancelGeneration() async {\n    await _nativeChannel.invokeMethod<void>('cancel');\n  }
   AiMusicService({Database? database}) : _providedDatabase = database;
   final Database? _providedDatabase;
   Future<Database> get _database async => _providedDatabase ?? AiMusicDatabaseManager.instance.initialize();

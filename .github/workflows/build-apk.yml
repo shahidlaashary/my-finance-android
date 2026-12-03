@@ -234,7 +234,45 @@ jobs:
       - name: Build APK with increasing version code
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: flutter build apk --release --no-tree-shake-icons --build-number "$GITHUB_RUN_NUMBER" --dart-define=YOUTUBE_API_KEY="$YOUTUBE_API_KEY"
+        run: flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons --build-number "$GITHUB_RUN_NUMBER" --dart-define=YOUTUBE_API_KEY="$YOUTUBE_API_KEY"
+      - name: Audit release APK contents and native ABI footprint
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          from collections import defaultdict
+          from pathlib import Path
+
+          apk = Path("build/app/outputs/flutter-apk/app-release.apk")
+          if not apk.is_file():
+              raise SystemExit("Release APK was not produced")
+          totals = defaultdict(int)
+          compressed = defaultdict(int)
+          with zipfile.ZipFile(apk) as archive:
+              entries = archive.infolist()
+              abis = set()
+              for entry in entries:
+                  parts = entry.filename.split("/")
+                  if len(parts) >= 3 and parts[0] == "lib":
+                      abis.add(parts[1])
+                      totals[parts[1]] += entry.file_size
+                      compressed[parts[1]] += entry.compress_size
+              print(f"APK size: {apk.stat().st_size / 1_000_000:.2f} MB")
+              print("Native library footprint:")
+              for abi in sorted(totals):
+                  print(f"  {abi}: {totals[abi] / 1_000_000:.2f} MB")
+              print("Largest APK entries:")
+              for entry in sorted(entries, key=lambda item: item.file_size, reverse=True)[:20]:
+                  print(f"  {entry.file_size / 1_000_000:8.2f} MB  {entry.filename}")
+              if abis != {"arm64-v8a"}:
+                  raise SystemExit(f"Unexpected native ABIs in ARM64 release APK: {sorted(abis)}")
+              model_assets = [
+                  entry.filename for entry in entries
+                  if entry.filename.startswith("assets/flutter_assets/")
+                  and any(token in entry.filename.lower() for token in (".gguf", ".onnx", ".safetensors", ".bin"))
+              ]
+              if model_assets:
+                  raise SystemExit("Model-like files were bundled into the APK: " + ", ".join(model_assets))
+          PY
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

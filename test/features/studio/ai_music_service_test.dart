@@ -133,6 +133,31 @@ void main() {
     expect(await daw.midiNotes(project.id), notes);
   });
 
+  test('MIDI piano roll renders a playable, bounded PCM WAV preview', () async {
+    final project = await service.createProject(
+      title: 'MIDI preview', prompt: 'Local synth test', lyrics: '',
+      genre: 'Electronic', language: 'English', mood: 'Calm',
+    );
+    final daw = AiMusicDawService(database: database);
+    final wav = daw.buildMidiPreviewWav(
+      notes: [
+        {'pitch': 60, 'start': 0, 'length': 2, 'velocity': 100},
+        {'pitch': 67, 'start': 2, 'length': 1, 'velocity': 90},
+      ],
+      tempoBpm: 110,
+    );
+    expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
+    expect(String.fromCharCodes(wav.sublist(8, 12)), 'WAVE');
+    expect(wav.length, greaterThan(44));
+    expect(wav.sublist(44).any((sample) => sample != 0), isTrue);
+    expect(() => daw.buildMidiPreviewWav(notes: [], tempoBpm: 110), throwsStateError);
+    expect(() => daw.buildMidiPreviewWav(
+      notes: [{'pitch': 60, 'start': 0, 'length': 1, 'velocity': 90}],
+      tempoBpm: 20,
+    ), throwsArgumentError);
+    expect(project.id, isNotEmpty);
+  });
+
   test('DAW trim ranges are persisted and invalid ranges are rejected', () async {
     final project = await service.createProject(
       title: 'Trim editing', prompt: 'Audio edit test', lyrics: '',

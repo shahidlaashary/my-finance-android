@@ -4,6 +4,8 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.StatFs
+import android.os.Environment
+import android.system.Os
 import io.tether.qvac.sdk.QvacClient
 import io.tether.qvac.sdk.QvacProgressEvent
 import io.tether.qvac.sdk.barekit.AndroidServiceTransport
@@ -55,6 +57,8 @@ internal class AiMusicNativeEngine(
     }
 
     suspend fun prepareModel(): Map<String, Any> {
+        configurePersistentModelCache()
+        configurePersistentModelCache()
         val status = deviceStatus()
         check(status["supported"] == true) {
             "On-device AI Music requires Android 10 or newer on an ARM64 phone."
@@ -149,6 +153,48 @@ internal class AiMusicNativeEngine(
         val client = connectedClient
         connectedClient = null
         client?.close()
+    }
+
+    /**
+     * QVAC uses <homeDir>/.qvac/models by default. Keep that SDK path stable,
+     * but symlink it to shared Documents storage so app reinstalls retain models.
+     */
+    private fun configurePersistentModelCache() {
+        val sharedModels = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
+            "MyFinance/AIModels",
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            check(Environment.isExternalStorageManager()) {
+                "Allow My Finance file access in Android Settings, then return and tap Download / prepare AI model again."
+            }
+        } else {
+            check(appContext.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                "Allow storage access for My Finance, then retry AI model setup."
+            }
+        }
+        check(sharedModels.exists() || sharedModels.mkdirs()) {
+            "Could not create Documents/MyFinance/AIModels. Check available shared storage."
+        }
+        val qvacHome = File(appContext.filesDir, ".qvac")
+        val cachePath = File(qvacHome, "models")
+        check(qvacHome.exists() || qvacHome.mkdirs()) { "Could not prepare QVAC model cache." }
+
+        val linkTarget = runCatching { Os.readlink(cachePath.absolutePath) }.getOrNull()
+        if (linkTarget == sharedModels.absolutePath) return
+        if (linkTarget != null) {
+            Os.unlink(cachePath.absolutePath)
+        } else if (cachePath.exists()) {
+            check(cachePath.isDirectory) { "QVAC model cache path is not a directory." }
+            check(cachePath.copyRecursively(sharedModels, overwrite = true).exists()) {
+                "Could not preserve existing QVAC model files."
+            }
+            check(cachePath.deleteRecursively()) { "Could not relocate the existing QVAC model cache." }
+        }
+        Os.symlink(sharedModels.absolutePath, cachePath.absolutePath)
+        check(cachePath.canonicalFile == sharedModels.canonicalFile) {
+            "Persistent AI model folder could not be connected to QVAC."
+        }
     }
 
     private suspend fun client(): QvacClient {

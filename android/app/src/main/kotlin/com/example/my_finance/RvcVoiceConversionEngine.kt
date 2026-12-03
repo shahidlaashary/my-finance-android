@@ -13,7 +13,6 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
-import java.nio.ShortBuffer
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.ln
 import kotlin.math.min
@@ -215,7 +214,9 @@ internal class RvcVoiceConversionEngine(
             val featureType = (synthSession.inputInfo["feats"]?.info as? TensorInfo)?.type
             inputs["feats"] = if (featureType == OnnxJavaType.FLOAT16) {
                 val half = ShortArray(features.size) { Half.toHalf(features[it]) }
-                OnnxTensor.createTensor(environment, ShortBuffer.wrap(half), featureShape, OnnxJavaType.FLOAT16)
+                val halfBuffer = ByteBuffer.allocateDirect(half.size * 2).order(ByteOrder.nativeOrder())
+                halfBuffer.asShortBuffer().put(half)
+                OnnxTensor.createTensor(environment, halfBuffer, featureShape, OnnxJavaType.FLOAT16)
             } else {
                 floatTensor(features, featureShape)
             }

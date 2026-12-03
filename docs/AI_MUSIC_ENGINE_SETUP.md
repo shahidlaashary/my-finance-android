@@ -31,7 +31,7 @@ See [AI Music mobile-only runtime plan](AI_MUSIC_OFFLINE_DEPLOYMENT.md) for impl
 
 ## Not yet implemented / not yet physically verified
 
-- A dedicated model-management screen for pause/resume, explicit cache deletion, model version history and storage cleanup (the QVAC registry currently owns model downloads/cache).
+- A dedicated model-management screen for pause/resume, explicit cache deletion, model version history and storage cleanup (the QVAC registry currently owns model downloads/cache). A read-only cache inventory now shows the selected cache path, file count and total stored bytes; downloaded models are intentionally preserved and cannot be deleted from this screen.
 - A model-specific pre-download `assessModelFit` gate; current checks use RAM-tier heuristics and available-memory headroom, which cannot predict every QVAC worker/model allocation failure.
 - Physical-device verification of offline full-song generation, long-duration stability, GPU/CPU fallback and process-death recovery behavior. Automated recovery records interrupted jobs but cannot resume an interrupted inference stream.
 - Actual custom voice conditioning/training.

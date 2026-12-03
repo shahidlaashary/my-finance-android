@@ -23,11 +23,11 @@ Internet is optional for downloading model packs, receiving updates and user-ena
 - Custom voice consent records exist, but actual on-device voice conditioning and training are not yet integrated.
 - Remote generation has been disabled in the Flutter service while the native phone runtime is being integrated. No generation request should be sent to an external service.
 
-## Candidate native inference runtime
+## Integrated native inference runtime
 
-The leading technical candidate is QVAC AudioGen with ACE-Step 1.5:
+The selected and wired native runtime is QVAC AudioGen with ACE-Step 1.5:
 - QVAC documents Android arm64 support, native CPU inference and Vulkan GPU acceleration.
-- The QVAC Android Media Kotlin SDK provides an Android service-hosted runtime and a typed audio-generation API.
+- The app now includes a Kotlin-to-Flutter bridge using the QVAC Android Media Kotlin SDK, its isolated Android worker service and typed audio-generation API.
 - ACE-Step's mobile Turbo model set is approximately 3.3 GB on first download. Model files are stored on the phone.
 - QVAC's Kotlin SDK is currently preview, is distributed as a versioned Android Maven archive rather than Maven Central, and requires Android API 29+ / arm64-v8a. This must be pinned, checksum-verified and tested before production adoption.
 - QVAC AudioGen package code is Apache-2.0. ACE-Step weights and all encoder/model artifacts require their own license checks; the QVAC package license does not replace model licenses.
@@ -40,14 +40,14 @@ Reference documentation:
 
 ## Mobile runtime implementation sequence
 
-1. Add a native Kotlin Android bridge and keep Flutter as the app UI.
-2. Integrate the QVAC Android Media runtime behind a small native interface; pin the exact release archive and SHA-256.
-3. Implement model download manager: resumable downloads, SHA-256 verification, manifest/version checks, free-space preflight, pause/resume, delete and update.
-4. Implement device capability preflight using Android ABI, API level, available RAM, storage and runtime model-fit checks. Do not load a model that does not fit.
-5. Start with ACE-Step Turbo Q4 as the low-memory full-song profile; offer higher-quality variants only when device-fit checks pass.
-6. Generate on-device, save the PCM master locally, import it into Studio and run the existing fingerprint/originality pipeline.
-7. Persist task state and recover safely after app backgrounding, process death, low-memory termination and phone restart.
-8. Test airplane mode from model loading through completed master and Content ID fingerprint creation.
+1. [x] Add a native Kotlin Android bridge and keep Flutter as the app UI.
+2. [x] Integrate QVAC Android Media v0.25.2; pin the archive and verify its SHA-256 in CI.
+3. [partial] Use the QVAC registry/cache for first-run model downloads and progress; a dedicated pause/resume/delete/version manager remains outstanding.
+4. [partial] Check Android API 29+, ARM64 and 5 GB free storage; pre-download model-fit assessment and RAM-aware policy remain outstanding.
+5. [x] Wire ACE-Step Turbo Q4 as the initial generation profile; higher-quality variants remain gated.
+6. [x] Save the generated PCM master as a local WAV and connect it to Studio Media Library and Content ID fingerprinting.
+7. [ ] Persist generation task state and recover safely after app backgrounding, process death, low-memory termination and phone restart.
+8. [ ] Verify airplane-mode generation, output quality and fingerprinting on supported physical Android phones.
 
 ## Device compatibility
 

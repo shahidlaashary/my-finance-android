@@ -158,10 +158,11 @@ class MainActivity : FlutterFragmentActivity() {
                             val instrumental = call.argument<Boolean>("instrumental") ?: false
                             val vocalLanguage = call.argument<String>("language").orEmpty()
                             val modelKey = call.argument<String>("modelKey") ?: "acestep-v15-turbo"
+                            val referenceAudioPath = call.argument<String>("referenceAudioPath")
                             aiMusicActiveJob = aiMusicScope.launch {
                                 try {
                                     val output = withContext(Dispatchers.IO) {
-                                        musicEngine().generate(caption, lyrics, duration, instrumental, vocalLanguage, modelKey)
+                                        musicEngine().generate(caption, lyrics, duration, instrumental, vocalLanguage, modelKey, referenceAudioPath)
                                     }
                                     result.success(output)
                                 } catch (error: CancellationException) {

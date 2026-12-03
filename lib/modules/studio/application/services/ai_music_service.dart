@@ -13,6 +13,7 @@ import 'media_library_service.dart';
 import 'ai_music_daw_service.dart';
 import 'processing_queue_service.dart';
 import 'audio_match_service.dart';
+import '../../engines/audio_fingerprint/composition_feature_analyzer.dart';
 import '../../domain/entities/ai_music_project.dart';
 import '../../domain/entities/ai_voice_profile.dart';
 import '../../infrastructure/database/ai_music_database_manager.dart';
@@ -328,6 +329,36 @@ class AiMusicService {
     // plagiarism detector; those specialist models are a separate backend task.
     try {
       final scan = await AudioMatchService().scanMatches(id);
+      final analyzer = const CompositionFeatureAnalyzer();
+      final compositionFeatures = await analyzer.analyze(managed.path);
+      final priorChecks = await db.query(
+        'originality_checks',
+        columns: ['project_id', 'report_json', 'checked_at'],
+        where: 'project_id != ?',
+        whereArgs: [projectId],
+        orderBy: 'checked_at DESC',
+        limit: 100,
+      );
+      final compositionComparisons = <Map<String, Object?>>[];
+      for (final prior in priorChecks) {
+        try {
+          final decoded = jsonDecode(prior['report_json']?.toString() ?? '{}');
+          if (decoded is! Map || decoded['compositionFeatures'] is! Map) continue;
+          final comparison = analyzer.compare(
+            compositionFeatures,
+            Map<String, Object?>.from(decoded['compositionFeatures'] as Map),
+          );
+          compositionComparisons.add({
+            'projectId': prior['project_id'],
+            ...comparison,
+          });
+        } catch (_) {
+          // Older reports do not contain musical feature vectors.
+        }
+      }
+      compositionComparisons.sort((a, b) =>
+        (b['combinedHeuristicSimilarity'] as num).compareTo(
+          a['combinedHeuristicSimilarity'] as num));
       final lyricRows = await db.query(
         'ai_music_projects',
         columns: ['id', 'title'],
@@ -342,7 +373,9 @@ class AiMusicService {
         'comparedAudioCount': scan.comparedCount,
         'skippedAudioCount': scan.skippedCount,
         'exactLyricsMatches': lyricRows,
-        'scopeNote': 'Audio fingerprint similarity and exact-lyrics duplicate check only. Melody, rhythm, arrangement and semantic lyric similarity require specialist analysis.',
+        'compositionFeatures': compositionFeatures,
+        'compositionSimilarityChecks': compositionComparisons.take(20).toList(),
+        'scopeNote': 'Includes recording fingerprint matching, exact-lyrics duplicates, and heuristic tempo/rhythm-envelope/pitch-class/energy-shape comparisons against previously analyzed AI Music masters. It is not legal proof of originality; polyphonic melody transcription, stem-wise arrangement and semantic lyric similarity remain outside this analysis.',
       };
       final now = DateTime.now().toUtc().toIso8601String();
       await db.insert('originality_checks', {
@@ -360,6 +393,10 @@ class AiMusicService {
         'originalityStatus': 'partial_check_complete',
         'audioMatchCount': scan.matches.length,
         'exactLyricsMatchCount': lyricRows.length,
+        'compositionComparisons': compositionComparisons.length,
+        'highestCompositionSimilarity': compositionComparisons.isEmpty
+            ? null
+            : compositionComparisons.first['combinedHeuristicSimilarity'],
         'originalityScope': report['scopeNote'],
       };
     } catch (error) {

@@ -222,7 +222,12 @@ AI Music is part of Studio and uses a dedicated local database, separate from th
 - Qwen3 1.7B Q4 connected as the on-device AI lyrics model.
 - AI Lyrics and My Lyrics workflows: generate lyrics from an idea or provide the user's own lyrics.
 - Generated lyrics can be edited before song generation.
-- Local AI Music project and generation workflow records.
+- Local AI Music project and generation workflow records, including persisted job state and live progress.
+- Interrupted queued/running jobs are marked failed on the next AI Music open and can be retried from the Library; mid-song inference does not automatically resume.
+- Adaptive RAM-tier performance profiles select the generation configuration, GPU/CPU path and recommended song-length limit for the device.
+- Low available-memory preflight guard to reduce low-memory worker failures.
+- Weirdness, style influence and saved section order are passed as creative guidance in the generation caption.
+- Saved draft/failed projects can be generated or retried from the Library.
 - Generated PCM audio is written as a local WAV master.
 - Generated audio is handed off to Studio Media Library and its Content ID fingerprint workflow.
 - Local voice-consent records and original vocal-style profile descriptions.
@@ -249,7 +254,7 @@ AI Music is part of Studio and uses a dedicated local database, separate from th
 - Model download and persistent cache behavior across app restarts/reinstall scenarios.
 - Full-song generation on supported physical Android phones.
 - Offline AI lyrics and full-song generation after model download.
-- Runtime memory fit, long-generation stability, cancellation and process-death recovery.
+- Real model-memory fit, long-generation stability, cancellation and process-death recovery on physical devices; job-state recovery is implemented, but interrupted inference cannot resume automatically.
 - Saraiki pronunciation, dialect quality and vocal output quality.
 - End-to-end generated WAV persistence and Content ID fingerprinting on a physical device.
 

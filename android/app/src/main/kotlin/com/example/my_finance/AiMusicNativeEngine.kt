@@ -170,6 +170,9 @@ internal class AiMusicNativeEngine(
         modelKey: String,
     ): Map<String, Any> {
         require(caption.isNotBlank()) { "Add a song description before generation." }
+        require(instrumental || lyrics.isNotBlank()) {
+            "Add your own lyrics or use AI Lyrics before generating a vocal song."
+        }
         require(durationSeconds in 15..480) { "Song duration must be between 15 seconds and 8 minutes." }
         configurePersistentModelCache()
         val status = deviceStatus()

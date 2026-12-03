@@ -92,7 +92,14 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     try {
       final status = await _service.deviceStatus();
       if (!mounted) return;
-      setState(() => _deviceStatus = status);
+      final tier = status['performanceTier']?.toString() ?? 'balanced';
+      final recommended = (status['recommendedMaxDurationSeconds'] as num?)?.toInt() ?? 480;
+      setState(() {
+        _deviceStatus = status;
+        if (tier == 'compatibility' && _duration > recommended) {
+          _duration = recommended;
+        }
+      });
     } catch (_) {
       // Device profiling is advisory; it must never block the local music library.
     }
@@ -576,7 +583,12 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           title: const Text('Advanced controls', style: TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text('Duration, creativity and excluded sounds', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
           children: [
-            _slider('Song length', _duration.toDouble(), 30, 480,
+            _slider(
+                'Song length',
+                _duration.toDouble(),
+                30,
+                ((_deviceStatus['recommendedMaxDurationSeconds'] as num?)?.toDouble() ?? 480).clamp(30.0, 480.0),
+
                 (v) => setState(() => _duration = v.round()),
                 trailing: _duration >= 60
                     ? '${_duration ~/ 60}m ${_duration % 60}s'

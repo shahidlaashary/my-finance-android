@@ -47,12 +47,39 @@ internal class AiMusicNativeEngine(
         val storage = StatFs(appContext.filesDir.absolutePath)
         val arm64 = Build.SUPPORTED_ABIS.any { it == "arm64-v8a" }
         val supportedAndroid = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        val lowRamDevice = manager.isLowRamDevice || memory.totalMem < LOW_RAM_DEVICE_BYTES
+        val vulkanAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+            appContext.packageManager.hasSystemFeature("android.hardware.vulkan.level")
+        val performanceTier = when {
+            lowRamDevice -> "compatibility"
+            memory.totalMem < BALANCED_RAM_DEVICE_BYTES -> "balanced"
+            else -> "performance"
+        }
+        val useGpu = vulkanAvailable && !lowRamDevice
+        val recommendedInferenceSteps = if (lowRamDevice) LOW_RAM_INFERENCE_STEPS else DEFAULT_INFERENCE_STEPS
+        val recommendedMaxDurationSeconds = when (performanceTier) {
+            "compatibility" -> 120
+            "balanced" -> 240
+            else -> 480
+        }
         return mapOf(
             "supported" to (arm64 && supportedAndroid),
             "abi" to Build.SUPPORTED_ABIS.firstOrNull().orEmpty(),
             "androidApi" to Build.VERSION.SDK_INT,
             "totalRamBytes" to memory.totalMem,
             "availableRamBytes" to memory.availMem,
+            "lowRamDevice" to lowRamDevice,
+            "cpuCores" to Runtime.getRuntime().availableProcessors(),
+            "vulkanAvailable" to vulkanAvailable,
+            "gpuAcceleration" to useGpu,
+            "performanceTier" to performanceTier,
+            "recommendedInferenceSteps" to recommendedInferenceSteps,
+            "recommendedMaxDurationSeconds" to recommendedMaxDurationSeconds,
+            "performanceMessage" to when (performanceTier) {
+                "compatibility" -> "Low-memory phone detected. Using the compatibility profile; close other apps before generation."
+                "balanced" -> "Balanced profile selected for this phone's available memory."
+                else -> "Performance profile selected for this phone."
+            },
             "freeStorageBytes" to storage.availableBytes,
             "minimumFreeStorageBytes" to MINIMUM_FREE_STORAGE_BYTES,
             "storageReady" to (storage.availableBytes >= MINIMUM_FREE_STORAGE_BYTES),
@@ -71,7 +98,7 @@ internal class AiMusicNativeEngine(
             "At least 5 GB of free phone storage is required before downloading the AI Music model."
         }
         val client = client()
-        val modelId = loadAceStep(client)
+        val modelId = loadAceStep(client, status)
         try {
             onProgress(mapOf("stage" to "model_cached", "percent" to 80, "message" to "Song generation model is ready. Preparing the offline lyrics model..."))
         } finally {
@@ -154,6 +181,10 @@ internal class AiMusicNativeEngine(
                 "durationSeconds" to actualDurationMs / 1000L,
                 "engine" to "QVAC ACE-Step 1.5",
                 "offline" to true,
+                "performanceTier" to (status["performanceTier"] ?: "balanced"),
+                "gpuAcceleration" to (status["gpuAcceleration"] ?: false),
+                "inferenceSteps" to (status["recommendedInferenceSteps"] ?: DEFAULT_INFERENCE_STEPS),
+                "recommendedMaxDurationSeconds" to (status["recommendedMaxDurationSeconds"] ?: 240),
             )
         } finally {
             client.models.unload(modelId)
@@ -261,16 +292,23 @@ internal class AiMusicNativeEngine(
         return QvacClient(AndroidServiceTransport.connect(appContext)).also { connectedClient = it }
     }
 
-    private suspend fun loadAceStep(client: QvacClient): String {
-        onProgress(mapOf("stage" to "model", "percent" to 0, "message" to "Checking and loading ACE-Step model files..."))
+    private suspend fun loadAceStep(client: QvacClient, status: Map<String, Any>): String {
+        val useGpu = status["gpuAcceleration"] as? Boolean ?: false
+        val inferenceSteps = (status["recommendedInferenceSteps"] as? Number)?.toInt()
+            ?: DEFAULT_INFERENCE_STEPS
+        onProgress(mapOf(
+            "stage" to "model",
+            "percent" to 0,
+            "message" to "Loading ACE-Step with " + (status["performanceTier"] ?: "balanced") + " profile...",
+        ))
         var result: LoadModelResponse? = null
         val config = kotlinx.serialization.json.buildJsonObject {
             put("textEncModelSrc", Models.AUDIOGEN_QWEN3_EMBEDDING_0_6B_Q8_0.src)
             put("lmModelSrc", Models.AUDIOGEN_ACESTEP_5HZ_LM_0_6B_Q8_0.src)
             put("ditModelSrc", Models.AUDIOGEN_ACESTEP_V15_TURBO_Q4_K_M.src)
             put("vaeModelSrc", Models.AUDIOGEN_VAE_BF16.src)
-            put("useGPU", true)
-            put("inferenceSteps", 8)
+            put("useGPU", useGpu)
+            put("inferenceSteps", inferenceSteps)
         }
         client.models.loadWithProgress(
             source = "",
@@ -360,5 +398,9 @@ internal class AiMusicNativeEngine(
 
     private companion object {
         const val MINIMUM_FREE_STORAGE_BYTES = 5L * 1024L * 1024L * 1024L
+        const val LOW_RAM_DEVICE_BYTES = 5L * 1024L * 1024L * 1024L
+        const val BALANCED_RAM_DEVICE_BYTES = 8L * 1024L * 1024L * 1024L
+        const val LOW_RAM_INFERENCE_STEPS = 6
+        const val DEFAULT_INFERENCE_STEPS = 8
     }
 }

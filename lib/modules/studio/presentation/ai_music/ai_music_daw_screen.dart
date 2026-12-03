@@ -226,6 +226,17 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     }
   }
 
+  Future<void> _previewMidi() async {
+    try {
+      final file = await _daw.renderMidiPreview(notes: _notes, tempoBpm: _tempo);
+      if (!mounted) return;
+      await _player.stop();
+      await _player.play(DeviceFileSource(file.path));
+    } catch (error) {
+      _message('MIDI preview failed: $error');
+    }
+  }
+
   Future<void> _exportMidi() async {
     try {
       final file = await _daw.exportMidi(notes: _notes, tempoBpm: _tempo);
@@ -361,6 +372,11 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
               setState(() => _notes.removeAt(entry.key));
               await _daw.saveMidiNotes(widget.projectId, _notes);
             }),
+        )),
+        SizedBox(width: double.infinity, child: FilledButton.icon(
+          onPressed: _notes.isEmpty ? null : _previewMidi,
+          icon: const Icon(Icons.play_arrow_rounded),
+          label: const Text('Play synthesized MIDI preview'),
         )),
         SizedBox(width: double.infinity, child: OutlinedButton.icon(
           onPressed: _notes.isEmpty ? null : _exportMidi,

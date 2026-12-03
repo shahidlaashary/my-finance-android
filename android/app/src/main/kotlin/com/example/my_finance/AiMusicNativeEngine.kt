@@ -424,12 +424,25 @@ internal class AiMusicNativeEngine(
             """.trimIndent()
             val run = client.completion.run(
                 modelId = modelId,
-                history = listOf(QvacMessage.system(system), QvacMessage.user(prompt)),
+                // QVAC completion history accepts user/assistant roles only; a system role is rejected as invalid null input.
+                history = listOf(QvacMessage.user("$system\\n\\n$prompt")),
                 options = QvacCompletionOptions(
                     generation = QvacGenerationOptions(temperature = 0.85, topP = 0.9, predict = 900),
                     stream = true,
                 ),
             )
+            var generatedTokens = 0
+            run.tokens.collect {
+                generatedTokens++
+                if (generatedTokens % 5 == 0) {
+                    val percent = (20 + generatedTokens * 70 / 900).coerceIn(20, 90)
+                    onProgress(mapOf(
+                        "stage" to "lyrics_generation",
+                        "percent" to percent,
+                        "message" to "Writing lyrics with Qwen3: $percent% · $generatedTokens tokens",
+                    ))
+                }
+            }
             val final = run.final.await()
             val lyrics = final.text.trim()
             check(lyrics.length >= 80) { "Lyrics model returned an incomplete result. Please try again with a clearer song idea." }
@@ -511,7 +524,7 @@ internal class AiMusicNativeEngine(
         var result: DownloadAssetResponse? = null
         client.models.downloadWithProgress(model.src).collect { event ->
             when (event) {
-                is QvacProgressEvent.Progress -> publishModelProgress(event.value)
+                is QvacProgressEvent.Progress -> publishModelProgress(event.value, "model_download", "Downloading ${model.name}")
                 is QvacProgressEvent.Result -> result = event.value
             }
         }
@@ -539,7 +552,7 @@ internal class AiMusicNativeEngine(
                         AssessModelFitRequestModelsItem(
                             modelSrc = ditModel.toFitSource(),
                             modelType = AssessModelFitRequestModelsItemModelType.AUDIOGENGGML,
-                            modelConfig = mapOf(
+                            modelConfig = mutableMapOf<String, kotlinx.serialization.json.JsonElement>(
                                 "textEncModelSrc" to kotlinx.serialization.json.JsonPrimitive(Models.AUDIOGEN_QWEN3_EMBEDDING_0_6B_Q8_0.src),
                                 "lmModelSrc" to kotlinx.serialization.json.JsonPrimitive(Models.AUDIOGEN_ACESTEP_5HZ_LM_0_6B_Q8_0.src),
                                 "ditModelSrc" to kotlinx.serialization.json.JsonPrimitive(ditModel.src),
@@ -548,7 +561,14 @@ internal class AiMusicNativeEngine(
                                 "inferenceSteps" to kotlinx.serialization.json.JsonPrimitive(
                                     (status["recommendedInferenceSteps"] as? Number)?.toInt() ?: DEFAULT_INFERENCE_STEPS,
                                 ),
-                            ),
+                            ).apply {
+                                if (status["performanceTier"] == "compatibility") {
+                                    put("backend", kotlinx.serialization.json.JsonPrimitive("cpu"))
+                                    put("lmBackend", kotlinx.serialization.json.JsonPrimitive("cpu"))
+                                    put("nGpuLayers", kotlinx.serialization.json.JsonPrimitive(0))
+                                    put("threads", kotlinx.serialization.json.JsonPrimitive(2))
+                                }
+                            }               ),
                         ),
                     ),
                 ),
@@ -590,7 +610,7 @@ internal class AiMusicNativeEngine(
                             modelSrc = Models.QWEN3_1_7B_INST_Q4.toFitSource(),
                             modelType = AssessModelFitRequestModelsItemModelType.LLAMACPPCOMPLETION,
                             modelConfig = mapOf(
-                                "ctxSize" to kotlinx.serialization.json.JsonPrimitive(4096),
+                                "ctxSize" to kotlinx.serialization.json.JsonPrimitive(2048),
                             ),
                         ),
                     ),
@@ -639,6 +659,12 @@ internal class AiMusicNativeEngine(
             put("ditModelSrc", ditModel.src)
             put("vaeModelSrc", Models.AUDIOGEN_VAE_BF16.src)
             put("useGPU", useGpu)
+            if (status["performanceTier"] == "compatibility") {
+                put("backend", "cpu")
+                put("lmBackend", "cpu")
+                put("nGpuLayers", 0)
+                put("threads", 2)
+            }
             if (modelKey != "acestep-v15-sft-q8") put("inferenceSteps", inferenceSteps)
         }
         client.models.loadWithProgress(
@@ -647,7 +673,7 @@ internal class AiMusicNativeEngine(
             modelConfig = config,
         ).collect { event ->
             when (event) {
-                is QvacProgressEvent.Progress -> publishModelProgress(event.value)
+                is QvacProgressEvent.Progress -> publishModelProgress(event.value, "song_model_load", "Loading ACE-Step song model")
                 is QvacProgressEvent.Result -> result = event.value
             }
         }
@@ -659,17 +685,17 @@ internal class AiMusicNativeEngine(
         var result: LoadModelResponse? = null
         onProgress(mapOf(
             "stage" to "lyrics_model_load",
-            "percent" to 10,
-            "message" to "Starting Qwen3 1.7B offline lyrics model. First load can take several minutes...",
+            "percent" to 1,
+            "message" to "Loading Qwen3 1.7B Q4 offline lyrics model: 1% · first load can take several minutes",
         ))
-        withTimeout(10 * 60 * 1000L) {
+        withTimeout(15 * 60 * 1000L) {
             client.models.loadWithProgress(
                 source = Models.QWEN3_1_7B_INST_Q4.src,
                 modelType = "llm",
-                modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctxSize", 4096) },
+                modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctxSize", 2048) },
             ).collect { event ->
                 when (event) {
-                    is QvacProgressEvent.Progress -> publishModelProgress(event.value)
+                    is QvacProgressEvent.Progress -> publishModelProgress(event.value, "lyrics_model_load", "Loading Qwen3 1.7B Q4 offline lyrics model")
                     is QvacProgressEvent.Result -> result = event.value
                 }
             }
@@ -680,16 +706,19 @@ internal class AiMusicNativeEngine(
         return loaded.modelId ?: error(loaded.error ?: "Lyrics model could not be loaded.")
     }
 
-    private fun publishModelProgress(value: ModelProgressResponse) {
-        onProgress(
-            mapOf(
-                "stage" to "download",
-                "percent" to value.percentage,
-                "message" to "Downloading AI Music models: ${value.percentage.toInt()}%",
-                "downloadedBytes" to value.downloaded,
-                "totalBytes" to value.total,
-            ),
-        )
+    private fun publishModelProgress(
+        value: ModelProgressResponse,
+        stage: String = "model_download",
+        label: String = "Downloading AI Music model",
+    ) {
+        val percent = value.percentage.toDouble().coerceIn(0.0, 100.0)
+        onProgress(mapOf(
+            "stage" to stage,
+            "percent" to percent,
+            "message" to "$label: ${percent.toInt()}%",
+            "downloadedBytes" to value.downloaded,
+            "totalBytes" to value.total,
+        ))
     }
 
     private fun publishGenerationProgress(value: AudioGenStreamResponseProgress) {

@@ -97,6 +97,7 @@ internal class AiMusicNativeEngine(
         check(status["storageReady"] == true) {
             "At least 5 GB of free phone storage is required before downloading the AI Music model."
         }
+        requireMemoryHeadroom(status)
         val client = client()
         val modelId = loadAceStep(client, status)
         try {
@@ -130,6 +131,7 @@ internal class AiMusicNativeEngine(
         check(status["storageReady"] == true) {
             "At least 5 GB of free phone storage is required for AI Music generation."
         }
+        requireMemoryHeadroom(status)
 
         val client = client()
         val modelId = loadAceStep(client, status)
@@ -248,6 +250,8 @@ internal class AiMusicNativeEngine(
     ): Map<String, Any> {
         require(topic.isNotBlank()) { "Describe the song story or topic first." }
         configurePersistentModelCache()
+        val status = deviceStatus()
+        requireMemoryHeadroom(status)
         onProgress(mapOf("stage" to "lyrics", "percent" to 0, "message" to "Loading on-device lyrics writer..."))
         val client = client()
         val modelId = loadLyricsModel(client)
@@ -284,6 +288,13 @@ internal class AiMusicNativeEngine(
             return mapOf("lyrics" to lyrics, "model" to "Qwen3 1.7B Q4", "language" to language)
         } finally {
             client.models.unload(modelId, clearStorage = false)
+        }
+    }
+
+    private fun requireMemoryHeadroom(status: Map<String, Any>) {
+        val availableBytes = (status["availableRamBytes"] as? Number)?.toLong() ?: 0L
+        check(availableBytes >= MINIMUM_AVAILABLE_RAM_BYTES) {
+            "Phone memory is currently low. Close other apps and try AI Music again."
         }
     }
 
@@ -398,6 +409,7 @@ internal class AiMusicNativeEngine(
 
     private companion object {
         const val MINIMUM_FREE_STORAGE_BYTES = 5L * 1024L * 1024L * 1024L
+        const val MINIMUM_AVAILABLE_RAM_BYTES = 768L * 1024L * 1024L
         const val LOW_RAM_DEVICE_BYTES = 5L * 1024L * 1024L * 1024L
         const val BALANCED_RAM_DEVICE_BYTES = 8L * 1024L * 1024L * 1024L
         const val LOW_RAM_INFERENCE_STEPS = 6

@@ -425,7 +425,7 @@ internal class AiMusicNativeEngine(
             val run = client.completion.run(
                 modelId = modelId,
                 // QVAC completion history accepts user/assistant roles only; a system role is rejected as invalid null input.
-                history = listOf(QvacMessage.user("$system\\n\\n$prompt")),
+                history = listOf(QvacMessage.user("$system\n\n$prompt")),
                 options = QvacCompletionOptions(
                     generation = QvacGenerationOptions(temperature = 0.85, topP = 0.9, predict = 900),
                     stream = true,
@@ -600,7 +600,7 @@ internal class AiMusicNativeEngine(
         }
     }
 
-    /** Qwen is loaded separately from ACE-Step, so assess its own 4K-context fit. */
+    /** Qwen is loaded separately from ACE-Step, so assess its own 2K-context fit. */
     private suspend fun assessLyricsModelFit(client: QvacClient): String {
         return try {
             val fit = client.models.assessFit(
@@ -772,7 +772,7 @@ internal class AiMusicNativeEngine(
         const val MINIMUM_AVAILABLE_RAM_BYTES = 768L * 1024L * 1024L
         const val LOW_RAM_DEVICE_BYTES = 5L * 1024L * 1024L * 1024L
         const val BALANCED_RAM_DEVICE_BYTES = 8L * 1024L * 1024L * 1024L
-        const val LOW_RAM_INFERENCE_STEPS = 6
+        const val LOW_RAM_INFERENCE_STEPS = 4
         const val DEFAULT_INFERENCE_STEPS = 8
     }
 }

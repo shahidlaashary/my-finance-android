@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/entities/media_file.dart';
@@ -486,32 +488,79 @@ class AiMusicService {
         'Avoid: ${project['excluded_styles']}.',
     ].where((part) => part.trim().isNotEmpty).toList();
 
-    final jobId = _newId('generation');
+    final requestedSegments = _buildGenerationSegments(
+      caption: promptParts.join(' '),
+      lyrics: project['lyrics']?.toString() ?? '',
+      instrumental: instrumental,
+      totalDurationSeconds: durationSeconds,
+      structureItems: structureItems,
+    );
+    final resumableRows = await db.query(
+      'generation_jobs',
+      where: "project_id = ? AND provider_key = ? AND status IN ('running', 'failed')",
+      whereArgs: [projectId, 'qvac_on_device'],
+      orderBy: 'created_at DESC',
+      limit: 5,
+    );
+    Map<String, Object?>? resumeRow;
+    Map<String, Object?>? resumeRequest;
+    for (final row in resumableRows) {
+      try {
+        final decoded = jsonDecode(row['request_json']?.toString() ?? '{}');
+        if (decoded is Map && decoded['resumable'] == true &&
+            decoded['modelKey'] == modelKey &&
+            decoded['segments'] is List) {
+          resumeRow = row;
+          resumeRequest = Map<String, Object?>.from(decoded);
+          break;
+        }
+      } catch (_) {
+        // Older generation jobs are not resumable section manifests.
+      }
+    }
+    final jobId = resumeRow?['id']?.toString() ?? _newId('generation');
+    final segmentRequests = resumeRequest == null
+        ? requestedSegments
+        : (resumeRequest['segments'] as List)
+            .whereType<Map>()
+            .map((item) => Map<String, Object?>.from(item))
+            .toList(growable: false);
+    if (segmentRequests.isEmpty) throw StateError('No valid song sections were prepared for generation.');
     final createdAt = DateTime.now().toUtc().toIso8601String();
-    await db.transaction((txn) async {
-      await txn.insert('generation_jobs', {
+    final requestManifest = <String, Object?>{
+      'resumable': true,
+      'manifestVersion': 1,
+      'projectId': projectId,
+      'modelKey': modelKey,
+      'durationSeconds': durationSeconds,
+      'instrumental': instrumental,
+      'segments': segmentRequests,
+    };
+    if (resumeRow == null) {
+      await db.insert('generation_jobs', {
         'id': jobId,
         'project_id': projectId,
         'provider_key': 'qvac_on_device',
         'model_key': modelKey,
         'status': 'queued',
-        'request_json': jsonEncode({
-          'projectId': projectId,
-          'modelKey': modelKey,
-          'durationSeconds': durationSeconds,
-          'instrumental': instrumental,
-        }),
+        'request_json': jsonEncode(requestManifest),
         'progress': 0,
         'created_at': createdAt,
         'updated_at': createdAt,
       });
-      await txn.update(
-        'ai_music_projects',
-        {'status': 'generating', 'updated_at': createdAt},
-        where: 'id = ?',
-        whereArgs: [projectId],
-      );
-    });
+    } else {
+      await db.update('generation_jobs', {
+        'status': 'running',
+        'error_message': null,
+        'updated_at': createdAt,
+      }, where: 'id = ?', whereArgs: [jobId]);
+    }
+    await db.update(
+      'ai_music_projects',
+      {'status': 'generating', 'updated_at': createdAt},
+      where: 'id = ?',
+      whereArgs: [projectId],
+    );
     _activeGenerationProjectIds.add(projectId);
 
     final progressSubscription = engineProgress.listen((event) {
@@ -530,7 +579,7 @@ class AiMusicService {
     try {
       await db.update(
         'generation_jobs',
-        {'status': 'running', 'progress': 1, 'updated_at': DateTime.now().toUtc().toIso8601String()},
+        {'status': 'running', 'progress': 0, 'updated_at': DateTime.now().toUtc().toIso8601String()},
         where: 'id = ?',
         whereArgs: [jobId],
       );
@@ -541,51 +590,61 @@ class AiMusicService {
         'instrumental': instrumental,
         'language': project['language']?.toString() ?? 'English',
         'modelKey': modelKey,
+        'recoveryJobId': jobId,
+        'segments': segmentRequests,
         if (referenceAudioPath != null) 'referenceAudioPath': referenceAudioPath,
       });
-      final audioPath = nativeResult?['path']?.toString();
-      if (audioPath == null || audioPath.isEmpty) {
-        throw StateError('The on-device engine finished without returning a local audio file.');
+      final rawSegments = nativeResult?['segments'];
+      if (rawSegments is! List || rawSegments.isEmpty) {
+        throw StateError('The on-device engine returned no completed song sections.');
       }
-
-      late final Map<String, Object?> imported;
-      try {
-        imported = await registerFinalAudioForContentId(
-          projectId: projectId,
-          sourceAudioPath: audioPath,
-          originalName: nativeResult?['fileName']?.toString() ?? 'ai_music_master.wav',
-          durationMs: (nativeResult?['durationMs'] as num?)?.toInt(),
-        );
-      } finally {
-        // Native WAV is staging data; always clean it after Studio import.
-        try {
-          final generatedFile = File(audioPath);
-          if (await generatedFile.exists()) await generatedFile.delete();
-        } catch (_) {
-          // Preserve the primary import/generation result.
+      final segmentPaths = rawSegments.map((item) => item.toString()).toList(growable: false);
+      for (final segmentPath in segmentPaths) {
+        final file = File(segmentPath);
+        if (!await file.exists() || await file.length() <= 44) {
+          throw FileSystemException('A saved recovery section is missing or incomplete.', segmentPath);
         }
       }
-
-      await db.update(
-        'generation_jobs',
-        {
-          'status': 'completed',
-          'progress': 100,
-          'error_message': null,
-          'updated_at': DateTime.now().toUtc().toIso8601String(),
-        },
-        where: 'id = ?',
-        whereArgs: [jobId],
+      final assembled = await StorageManager().allocateMediaFile(
+        id: 'aimusic-recovery-$jobId',
+        extension: '.wav',
+        isVideo: false,
       );
-      return <String, Object?>{
-        ...imported,
-        'generationJobId': jobId,
-        'generationStatus': 'completed',
-        'engine': nativeResult?['engine'] ?? 'QVAC ACE-Step 1.5',
-        'offline': nativeResult?['offline'] ?? true,
-        'performanceTier': nativeResult?['performanceTier'],
-        'modelFit': nativeResult?['modelFit'] ?? 'unknown',
-      };
+      try {
+        await _assembleGeneratedSegments(segmentPaths, assembled);
+        final imported = await registerFinalAudioForContentId(
+          projectId: projectId,
+          sourceAudioPath: assembled.path,
+          originalName: 'ai_music_master.wav',
+          durationMs: (nativeResult?['durationMs'] as num?)?.toInt(),
+        );
+        await db.update(
+          'generation_jobs',
+          {
+            'status': 'completed',
+            'progress': 100,
+            'error_message': null,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          },
+          where: 'id = ?',
+          whereArgs: [jobId],
+        );
+        final recoveryDirectory = Directory(p.dirname(segmentPaths.first));
+        try { if (await recoveryDirectory.exists()) await recoveryDirectory.delete(recursive: true); } catch (_) {}
+        return <String, Object?>{
+          ...imported,
+          'generationJobId': jobId,
+          'generationStatus': 'completed',
+          'resumed': resumeRow != null,
+          'segmentsGenerated': segmentPaths.length,
+          'engine': nativeResult?['engine'] ?? 'QVAC ACE-Step 1.5',
+          'offline': nativeResult?['offline'] ?? true,
+          'performanceTier': nativeResult?['performanceTier'],
+          'modelFit': nativeResult?['modelFit'] ?? 'unknown',
+        };
+      } finally {
+        try { if (await assembled.exists()) await assembled.delete(); } catch (_) {}
+      }
     } catch (error) {
       final cancelled = error is PlatformException && error.code == 'CANCELLED';
       final jobStatus = cancelled ? 'cancelled' : 'failed';
@@ -616,6 +675,91 @@ class AiMusicService {
     }
   }
 
+  List<Map<String, Object?>> _buildGenerationSegments({
+    required String caption,
+    required String lyrics,
+    required bool instrumental,
+    required int totalDurationSeconds,
+    required List<String> structureItems,
+  }) {
+    final segmentCount = ((totalDurationSeconds + 59) ~/ 60)
+        .clamp(1, (totalDurationSeconds ~/ 15).clamp(1, 32))
+        .toInt();
+    final baseDuration = totalDurationSeconds ~/ segmentCount;
+    final remainder = totalDurationSeconds % segmentCount;
+    final lyricParts = instrumental
+        ? List<String>.filled(segmentCount, '[Instrumental]')
+        : _partitionLyrics(lyrics, segmentCount);
+    return List<Map<String, Object?>>.generate(segmentCount, (index) {
+      final sectionDuration = baseDuration + (index < remainder ? 1 : 0);
+      final sectionName = structureItems.isEmpty
+          ? 'song section ${index + 1}'
+          : structureItems[index % structureItems.length];
+      final sectionLyrics = instrumental
+          ? '[Instrumental]'
+          : (lyricParts[index].trim().isEmpty ? lyrics : lyricParts[index].trim());
+      return <String, Object?>{
+        'index': index,
+        'durationSeconds': sectionDuration,
+        'caption': [
+          caption,
+          'This is section ${index + 1} of $segmentCount of one continuous song.',
+          'Section role: $sectionName.',
+          'Keep tempo, key, harmony, sound palette, vocal identity and production coherent with the other sections.',
+          if (index > 0) 'Do not restart with a new intro; continue the musical development naturally.',
+          if (index < segmentCount - 1) 'Leave a natural transition into the next section.',
+        ].join(' '),
+        'lyrics': sectionLyrics,
+      };
+    }, growable: false);
+  }
+
+  List<String> _partitionLyrics(String lyrics, int count) {
+    final sectionBlocks = lyrics
+        .split(RegExp(r'(?=\[(?:Verse|Chorus|Pre-Chorus|Bridge|Outro|Intro|Final Chorus)[^\]]*\])', caseSensitive: false))
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .toList();
+    final source = sectionBlocks.length >= count
+        ? sectionBlocks
+        : lyrics.split(RegExp(r'\r?\n')).map((line) => line.trim()).where((line) => line.isNotEmpty).toList();
+    if (source.isEmpty) return List<String>.filled(count, lyrics);
+    final groups = List<String>.filled(count, '');
+    for (var i = 0; i < source.length; i++) {
+      final group = ((i * count) ~/ source.length).clamp(0, count - 1);
+      groups[group] = groups[group].isEmpty ? source[i] : '${groups[group]}\n${source[i]}';
+    }
+    return groups;
+  }
+
+  Future<void> _assembleGeneratedSegments(List<String> paths, File output) async {
+    if (paths.isEmpty) throw StateError('No generated sections to assemble.');
+    if (paths.length == 1) {
+      await File(paths.single).copy(output.path);
+      return;
+    }
+    final inputs = <String>[];
+    final filters = <String>[];
+    for (var i = 0; i < paths.length; i++) {
+      inputs.add('-i ${_quoteShell(paths[i])}');
+      filters.add('[$i:a]aresample=44100,aformat=channel_layouts=stereo[a$i]');
+    }
+    final labels = List.generate(paths.length, (i) => '[a$i]').join();
+    filters.add('$labels concat=n=${paths.length}:v=0:a=1[out]');
+    final command = [
+      '-y', ...inputs, '-filter_complex', _quoteShell(filters.join(';')),
+      '-map "[out]"', '-c:a pcm_s16le', _quoteShell(output.path),
+    ].join(' ');
+    final session = await FFmpegKit.execute(command);
+    if (!ReturnCode.isSuccess(await session.getReturnCode()) ||
+        !await output.exists() || await output.length() <= 44) {
+      final details = await session.getOutput();
+      try { if (await output.exists()) await output.delete(); } catch (_) {}
+      throw StateError('Could not assemble recovered song sections: ${details ?? 'FFmpeg failed.'}');
+    }
+  }
+
+  String _quoteShell(String value) => "'${value.replaceAll("'", "'\\''")}'";
   /// Generates a replacement section as a new editable DAW clip.
   /// The original master and existing clips are never overwritten.
   Future<Map<String, Object?>> regenerateSectionClip({

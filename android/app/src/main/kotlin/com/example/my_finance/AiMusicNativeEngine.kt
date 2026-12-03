@@ -37,6 +37,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Base64
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.put
 
 /**
@@ -187,6 +189,8 @@ internal class AiMusicNativeEngine(
         vocalLanguage: String,
         modelKey: String,
         referenceAudioPath: String? = null,
+        recoveryJobId: String? = null,
+        segments: List<Map<String, Any?>> = emptyList(),
     ): Map<String, Any> {
         require(caption.isNotBlank()) { "Add a song description before generation." }
         require(instrumental || lyrics.isNotBlank()) {
@@ -231,6 +235,127 @@ internal class AiMusicNativeEngine(
         }
         val modelId = loadAceStep(client, status, modelKey)
         try {
+            if (segments.isNotEmpty()) {
+                val recoveryId = recoveryJobId ?: error("Resumable generation job ID is missing.")
+                require(recoveryId.matches(Regex("[A-Za-z0-9_-]{1,120}"))) {
+                    "Invalid resumable generation job ID."
+                }
+                val recoveryDirectory = File(appContext.filesDir, "ai_music/recovery/$recoveryId")
+                check(recoveryDirectory.exists() || recoveryDirectory.mkdirs()) {
+                    "Could not create the song recovery folder."
+                }
+                val generatedSegments = mutableListOf<String>()
+                var totalDurationMs = 0L
+                segments.forEachIndexed { segmentIndex, segment ->
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    val index = (segment["index"] as? Number)?.toInt() ?: segmentIndex
+                    val segmentDuration = (segment["durationSeconds"] as? Number)?.toInt()
+                        ?: error("Segment $index has no duration.")
+                    require(segmentDuration in 15..120) { "Recovery segment duration must be 15 to 120 seconds." }
+                    val segmentCaption = segment["caption"] as? String ?: caption
+                    val segmentLyrics = segment["lyrics"] as? String ?: lyrics
+                    require(segmentCaption.isNotBlank() && (instrumental || segmentLyrics.isNotBlank())) {
+                        "Recovery segment $index has incomplete song instructions."
+                    }
+                    val fileName = "segment_" + index.toString().padStart(3, '0') + ".wav"
+                    val target = File(recoveryDirectory, fileName)
+                    if (target.isFile && target.length() > 44L &&
+                        target.inputStream().use { input ->
+                            val header = ByteArray(4)
+                            input.read(header) == 4 && String(header, Charsets.US_ASCII) == "RIFF"
+                        }) {
+                        generatedSegments.add(target.absolutePath)
+                        totalDurationMs += segmentDuration * 1000L
+                        onProgress(mapOf(
+                            "stage" to "generation_segment",
+                            "percent" to ((segmentIndex + 1) * 100 / segments.size),
+                            "segmentIndex" to segmentIndex,
+                            "segmentCount" to segments.size,
+                            "message" to "Recovered completed song section ${segmentIndex + 1}/${segments.size}.",
+                        ))
+                        return@forEachIndexed
+                    }
+                    if (target.exists()) target.delete()
+                    val temporary = File(recoveryDirectory, "$fileName.part")
+                    if (temporary.exists()) temporary.delete()
+                    val requestId = qvacRequestId()
+                    val run = client.media.audio(
+                        AudioGenStreamRequest(
+                            modelId = modelId,
+                            requestId = requestId,
+                            caption = segmentCaption,
+                            lyrics = if (instrumental || segmentLyrics.isBlank()) "[Instrumental]" else segmentLyrics,
+                            vocalLanguage = vocalLanguage,
+                            referenceAudio = referenceAudioPath?.let { path ->
+                                AudioGenStreamRequestReferenceAudio.FilePath(
+                                    AudioGenStreamRequestReferenceAudioFilePath(value = path),
+                                )
+                            },
+                            seed = System.currentTimeMillis() + segmentIndex,
+                            duration = segmentDuration.toDouble(),
+                        ),
+                    )
+                    var sampleRate: Long? = null
+                    var channels: Long? = null
+                    var bitsPerSample: Long? = null
+                    run.events.collect { event ->
+                        event.progress?.let { progress ->
+                            val localPercent = if (progress.total > 0) {
+                                (progress.step * 100.0 / progress.total).coerceIn(0.0, 100.0)
+                            } else 0.0
+                            val overall = ((segmentIndex + localPercent / 100.0) * 100.0 / segments.size)
+                                .toInt().coerceIn(0, 100)
+                            onProgress(mapOf(
+                                "stage" to "generation_segment",
+                                "percent" to overall,
+                                "segmentIndex" to segmentIndex,
+                                "segmentCount" to segments.size,
+                                "message" to "Generating song section ${segmentIndex + 1}/${segments.size} · ${progress.stage} · ${progress.step}/${progress.total}",
+                            ))
+                        }
+                        if (event.data != null) {
+                            sampleRate = event.sampleRate
+                            channels = event.channels
+                            bitsPerSample = event.bitsPerSample
+                        }
+                    }
+                    val result = run.final.await()
+                    check(result.stopReason != "cancelled") { "Song generation was cancelled." }
+                    val rate = sampleRate ?: error("The engine did not report a sample rate for section ${segmentIndex + 1}.")
+                    val channelCount = channels ?: error("The engine did not report channels for section ${segmentIndex + 1}.")
+                    val bits = bitsPerSample ?: error("The engine did not report sample width for section ${segmentIndex + 1}.")
+                    check(bits == 16L && channelCount > 0L && result.data.isNotEmpty()) {
+                        "The engine returned an unsupported or empty section audio stream."
+                    }
+                    val pcmBytes = writePcm16WavChunks(temporary, result.data, rate.toInt(), channelCount.toInt())
+                    val actualDurationMs = pcmBytes * 1000L / (rate * channelCount * (bits / 8L))
+                    check(temporary.isFile && temporary.length() > 44L) {
+                        "Generated song section ${segmentIndex + 1} was not saved correctly."
+                    }
+                    check(temporary.renameTo(target)) {
+                        "Could not checkpoint completed song section ${segmentIndex + 1}."
+                    }
+                    generatedSegments.add(target.absolutePath)
+                    totalDurationMs += actualDurationMs
+                }
+                onProgress(mapOf(
+                    "stage" to "complete",
+                    "percent" to 100,
+                    "message" to "All song sections are saved and ready to assemble.",
+                ))
+                return mapOf(
+                    "segments" to generatedSegments,
+                    "recoveryJobId" to recoveryId,
+                    "durationMs" to totalDurationMs,
+                    "engine" to "QVAC ACE-Step 1.5",
+                    "offline" to true,
+                    "performanceTier" to (status["performanceTier"] ?: "balanced"),
+                    "gpuAcceleration" to (status["gpuAcceleration"] ?: false),
+                    "inferenceSteps" to (status["recommendedInferenceSteps"] ?: DEFAULT_INFERENCE_STEPS),
+                    "recommendedMaxDurationSeconds" to (status["recommendedMaxDurationSeconds"] ?: 240),
+                    "modelFit" to fitVerdict,
+                )
+            }
             val requestId = qvacRequestId()
             val run = client.media.audio(
                 AudioGenStreamRequest(

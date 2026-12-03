@@ -565,7 +565,7 @@ internal class AiMusicNativeEngine(
                 "message" to when (normalized) {
                     "fits" -> "QVAC memory check: ACE-Step fits the current available memory."
                     "does-not-fit" -> "QVAC memory check: ACE-Step exceeds the available memory."
-                    else -> "QVAC memory check is inconclusive; using conservative device safeguards.",
+                    else -> "QVAC memory check is inconclusive; using conservative device safeguards."
                 },
             ))
             normalized

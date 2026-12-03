@@ -364,103 +364,204 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
 
   Widget _createTab(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 28), children: [
-      _hero(context),
-      const SizedBox(height: 18),
-      _heading(context, 'Start with an idea', 'Describe the song, write lyrics, or combine both.'),
-      const SizedBox(height: 12),
-      _field('Song title', hint: 'Give your song a name', controller: _title),
-      const SizedBox(height: 10),
-      _field('Song description', hint: 'Describe the sound, story, instruments, energy and vocal delivery...', controller: _prompt, minLines: 3, maxLines: 6),
-      const SizedBox(height: 10),
-      SegmentedButton<bool>(
-        segments: const [
-          ButtonSegment(value: true, label: Text('AI Lyrics'), icon: Icon(Icons.auto_awesome_rounded)),
-          ButtonSegment(value: false, label: Text('My Lyrics'), icon: Icon(Icons.edit_note_rounded)),
-        ],
-        selected: {_aiLyricsMode},
-        onSelectionChanged: _generatingLyrics || _generating ? null : (values) => setState(() => _aiLyricsMode = values.first),
-      ),
-      const SizedBox(height: 8),
-      if (_aiLyricsMode && !_instrumental) ...[
-        OutlinedButton.icon(
-          onPressed: _generatingLyrics || _generating ? null : _generateLyrics,
-          icon: _generatingLyrics ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome_rounded),
-          label: Text(_generatingLyrics ? 'Writing lyrics...' : 'Generate lyrics with AI'),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+      children: [
+        // Prompt-first layout: the song idea is the primary action, with
+        // detailed production settings kept out of the way until needed.
+        _hero(context),
+        const SizedBox(height: 16),
+        _heading(context, 'What should your song sound like?', 'Start with a description. Add lyrics or let AI write them.'),
+        const SizedBox(height: 12),
+        _field('Song title (optional)', hint: 'Name your track', controller: _title),
+        const SizedBox(height: 10),
+        _field(
+          'Describe your song',
+          hint: 'Example: A heartfelt Saraiki folk song with warm dholak, soulful melody and expressive male vocals...',
+          controller: _prompt,
+          minLines: 4,
+          maxLines: 7,
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.lyrics_outlined, size: 19),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('Lyrics', style: TextStyle(fontWeight: FontWeight.w900))),
+              SegmentedButton<bool>(
+                showSelectedIcon: false,
+                style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                segments: const [
+                  ButtonSegment(value: true, label: Text('AI')),
+                  ButtonSegment(value: false, label: Text('My lyrics')),
+                ],
+                selected: {_aiLyricsMode},
+                onSelectionChanged: _generatingLyrics || _generating
+                    ? null
+                    : (values) => setState(() => _aiLyricsMode = values.first),
+              ),
+            ]),
+            if (_aiLyricsMode && !_instrumental) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _generatingLyrics || _generating ? null : _generateLyrics,
+                  icon: _generatingLyrics
+                      ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.auto_awesome_rounded),
+                  label: Text(_generatingLyrics ? 'Writing lyrics...' : 'Write lyrics with AI'),
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            _field(
+              'Song lyrics',
+              hint: _instrumental
+                  ? 'Lyrics are disabled for instrumental tracks.'
+                  : _aiLyricsMode
+                      ? 'AI lyrics will appear here. You can edit them...'
+                      : 'Write or paste your own lyrics...',
+              controller: _lyrics,
+              minLines: 4,
+              maxLines: 9,
+            ),
+          ]),
+        ),
+        const SizedBox(height: 10),
+        ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colors.outlineVariant),
+          ),
+          collapsedShape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colors.outlineVariant),
+          ),
+          leading: const Icon(Icons.tune_rounded),
+          title: const Text('Song settings', style: TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text('Language, genre, mood and vocal profile', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+          children: [
+            Row(children: [
+              Expanded(child: _select('Language', _language, _languages, (v) => setState(() => _language = v ?? _language))),
+              const SizedBox(width: 10),
+              Expanded(child: _select('Genre', _genre, _genres, (v) => setState(() => _genre = v ?? _genre))),
+            ]),
+            const SizedBox(height: 10),
+            _select('Mood', _mood, _moods, (v) => setState(() => _mood = v ?? _mood)),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _voiceId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Vocal profile'),
+              items: [
+                const DropdownMenuItem(value: '', child: Text('Original default voice')),
+                ..._voices.map((voice) => DropdownMenuItem(
+                  value: voice.id,
+                  child: Text(voice.displayName, overflow: TextOverflow.ellipsis),
+                )),
+              ],
+              onChanged: (value) => setState(() => _voiceId = value ?? ''),
+            ),
+            const SizedBox(height: 10),
+            _select('Vocal range', _gender, const ['any', 'male', 'female', 'duet'], (v) => setState(() => _gender = v ?? _gender)),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _instrumental,
+              onChanged: (v) => setState(() { _instrumental = v; if (v) _lyrics.clear(); }),
+              title: const Text('Instrumental only'),
+              subtitle: const Text('Create music without lead vocals'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colors.outlineVariant),
+          ),
+          collapsedShape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colors.outlineVariant),
+          ),
+          leading: const Icon(Icons.settings_suggest_outlined),
+          title: const Text('Advanced controls', style: TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text('Duration, creativity and excluded sounds', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+          children: [
+            _slider('Song length', _duration.toDouble(), 30, 480,
+                (v) => setState(() => _duration = v.round()),
+                trailing: _duration >= 60
+                    ? '${_duration ~/ 60}m ${_duration % 60}s'
+                    : '${_duration}s'),
+            _slider('Weirdness', _weirdness, 0, 1,
+                (v) => setState(() => _weirdness = v),
+                trailing: '${(_weirdness * 100).round()}%'),
+            _slider('Style influence', _styleInfluence, 0, 1,
+                (v) => setState(() => _styleInfluence = v),
+                trailing: '${(_styleInfluence * 100).round()}%'),
+            _field('Exclude styles / sounds',
+                hint: 'e.g. trap drums, heavy autotune, distorted guitars',
+                controller: _excluded),
+            const SizedBox(height: 10),
+            _select('AI model', _model, const ['acestep-v15-turbo'],
+                (v) => setState(() => _model = v ?? _model)),
+          ],
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 54,
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: _generating || _saving || _preparingModel ? null : _generateSong,
+            icon: _generating
+                ? const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.auto_awesome_rounded),
+            label: Text(_generating ? 'Creating your song...' : 'Create song'),
+          ),
         ),
         const SizedBox(height: 8),
-      ],
-      _field('Lyrics', hint: _aiLyricsMode ? 'AI-generated lyrics will appear here. You can edit them...' : 'Apne lyrics yahan likhein ya paste karein...', controller: _lyrics, minLines: 4, maxLines: 9),
-      const SizedBox(height: 18),
-      _heading(context, 'Music direction', 'Choose language, genre and emotional character.'),
-      const SizedBox(height: 10),
-      Row(children: [
-        Expanded(child: _select('Language', _language, _languages, (v) => setState(() => _language = v ?? _language))),
-        const SizedBox(width: 10),
-        Expanded(child: _select('Genre', _genre, _genres, (v) => setState(() => _genre = v ?? _genre))),
-      ]),
-      const SizedBox(height: 10),
-      _select('Mood', _mood, _moods, (v) => setState(() => _mood = v ?? _mood)),
-      const SizedBox(height: 10),
-      _select('Open-source AI model', _model, const ['acestep-v15-turbo'], (v) => setState(() => _model = v ?? _model)),
-      const SizedBox(height: 18),
-      _heading(context, 'Vocal direction', 'Select an original style profile or an authorized voice.'),
-      const SizedBox(height: 10),
-      DropdownButtonFormField<String>(
-        initialValue: _voiceId,
-        isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Vocal profile'),
-        items: [
-          const DropdownMenuItem(value: '', child: Text('Original default voice')),
-          ..._voices.map((voice) => DropdownMenuItem(
-            value: voice.id,
-            child: Text(voice.displayName, overflow: TextOverflow.ellipsis),
+        Row(children: [
+          Expanded(child: OutlinedButton.icon(
+            onPressed: _saving ? null : _saveDraft,
+            icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+            label: Text(_saving ? 'Saving...' : 'Save project'),
           )),
+          const SizedBox(width: 8),
+          Expanded(child: OutlinedButton.icon(
+            onPressed: _preparingModel || _generating ? null : _prepareModel,
+            icon: _preparingModel
+                ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.download_rounded, size: 18),
+            label: Text(_preparingModel ? 'Preparing...' : 'Get AI model'),
+          )),
+        ]),
+        if (_engineProgress.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: LinearProgressIndicator(minHeight: 4, value: null),
+          ),
+          const SizedBox(height: 6),
+          Text(_engineProgress, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
         ],
-        onChanged: (value) => setState(() => _voiceId = value ?? ''),
-      ),
-      const SizedBox(height: 10),
-      _select('Vocal range', _gender, const ['any','male','female','duet'], (v) => setState(() => _gender = v ?? _gender)),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero, value: _instrumental,
-        onChanged: (v) => setState(() { _instrumental = v; if (v) _lyrics.clear(); }),
-        title: const Text('Instrumental only'), subtitle: const Text('Create music without lead vocals'),
-      ),
-      const SizedBox(height: 12),
-      _heading(context, 'Advanced controls', 'Creative direction saved with this project.'),
-      const SizedBox(height: 8),
-      _slider('Song length', _duration.toDouble(), 30, 480, (v) => setState(() => _duration = v.round()),
-        trailing: _duration >= 60 ? (_duration ~/ 60).toString() + 'm ' + (_duration % 60).toString() + 's' : _duration.toString() + 's'),
-      _slider('Weirdness', _weirdness, 0, 1, (v) => setState(() => _weirdness = v), trailing: (_weirdness * 100).round().toString() + '%'),
-      _slider('Style influence', _styleInfluence, 0, 1, (v) => setState(() => _styleInfluence = v), trailing: (_styleInfluence * 100).round().toString() + '%'),
-      const SizedBox(height: 8),
-      _field('Exclude styles / sounds', hint: 'e.g. trap drums, heavy autotune, distorted guitars', controller: _excluded),
-      const SizedBox(height: 18),
-      FilledButton.icon(
-        onPressed: _saving ? null : _saveDraft,
-        icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
-        label: Text(_saving ? 'Saving...' : 'Save song project'),
-      ),
-      const SizedBox(height: 8),
-      OutlinedButton.icon(
-        onPressed: _preparingModel || _generating ? null : _prepareModel,
-        icon: _preparingModel ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_rounded),
-        label: Text(_preparingModel ? 'Preparing model...' : 'Download / prepare AI model'),
-      ),
-      if (_engineProgress.isNotEmpty) ...[
-        const SizedBox(height: 6),
-        Text(_engineProgress, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+        const SizedBox(height: 10),
+        Text(
+          "After the model is downloaded, song generation runs on this phone. On Android 11+, models are stored in Documents/MyFinance/AIModels; Android 10 uses private app storage.",
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4),
+        ),
       ],
-      const SizedBox(height: 10),
-      FilledButton.icon(
-        onPressed: _generating || _saving || _preparingModel ? null : _generateSong,
-        icon: _generating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome_rounded),
-        label: Text(_generating ? 'Generating song...' : 'Generate offline on this phone'),
-      ),
-      const SizedBox(height: 8),
-      Text("On Android 11 and newer, AI models are stored separately in Documents/MyFinance/AIModels and can be reused after a fresh install when you grant storage access again. Android 10 uses the phone's private app cache.",
-        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
-    ]);
+    );
   }
 
   Widget _slider(String label, double value, double min, double max, ValueChanged<double> changed, {required String trailing}) =>

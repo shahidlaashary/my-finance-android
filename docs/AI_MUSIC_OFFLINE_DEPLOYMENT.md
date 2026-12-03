@@ -58,7 +58,7 @@ Low-memory or older phones should still be able to use project writing, lyric ed
 
 ## Mobile DAW and Saraiki roadmap
 
-Full multitrack editing, MIDI/piano roll, instruments, automation, effects, stem separation, section replacement, per-speaker voice training/conversion and Saraiki-specific pronunciation/prosody require separate native modules and model/data work. They are not considered implemented merely because their UI cards exist.
+The DAW currently supports multitrack mixing, effects, trim/split, MIDI note editing/export and a lightweight locally synthesized MIDI preview. A full SoundFont/sample-based instrument engine, waveform drag/drop arrangement, automation, stem separation, section replacement, per-speaker voice training/conversion and Saraiki-specific pronunciation/prosody require separate native modules and model/data work. They are not considered implemented merely because their UI cards exist.
 
 Saraiki model adaptation requires rights-cleared Saraiki lyrics and recordings with dialect, phonetic, pronunciation, prosody and native-speaker review annotations. Famous singers' exact voices must not be cloned without authorization. Built-in profiles should remain original style profiles unless an authorized model is separately trained.
 

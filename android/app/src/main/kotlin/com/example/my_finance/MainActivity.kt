@@ -104,6 +104,13 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                         }
                     }
+                    "modelStorageStatus" -> {
+                        try {
+                            result.success(withContext(Dispatchers.IO) { musicEngine().modelStorageStatus() })
+                        } catch (error: Throwable) {
+                            result.error("MODEL_STORAGE_STATUS_FAILED", error.message, null)
+                        }
+                    }
                     "deviceStatus" -> aiMusicScope.launch {
                         try {
                             result.success(withContext(Dispatchers.IO) { musicEngine().deviceStatus() })

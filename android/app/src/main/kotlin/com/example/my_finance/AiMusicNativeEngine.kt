@@ -734,7 +734,7 @@ internal class AiMusicNativeEngine(
                             modelSrc = Models.QWEN3_1_7B_INST_Q4.toFitSource(),
                             modelType = AssessModelFitRequestModelsItemModelType.LLAMACPPCOMPLETION,
                             modelConfig = mapOf(
-                                "ctxSize" to kotlinx.serialization.json.JsonPrimitive(2048),
+                                "ctx_size" to kotlinx.serialization.json.JsonPrimitive(2048),
                             ),
                         ),
                     ),
@@ -816,7 +816,7 @@ internal class AiMusicNativeEngine(
             client.models.loadWithProgress(
                 source = Models.QWEN3_1_7B_INST_Q4.src,
                 modelType = "llm",
-                modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctxSize", 2048) },
+                modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctx_size", 2048) },
             ).collect { event ->
                 when (event) {
                     is QvacProgressEvent.Progress -> publishModelProgress(event.value, "lyrics_model_load", "Loading Qwen3 1.7B Q4 offline lyrics model")

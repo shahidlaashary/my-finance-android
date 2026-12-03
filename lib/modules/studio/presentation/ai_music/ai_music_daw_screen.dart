@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -230,7 +228,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             IconButton(tooltip: 'Solo', onPressed: () => _toggle(index, 'solo'),
               icon: Icon(Icons.headphones, color: row['solo'] == 1 ? Colors.green : null)),
           ]),
-          Slider(value: gain.clamp(0, 2), min: 0, max: 2,
+          Slider(value: gain.clamp(0, 2).toDouble(), min: 0, max: 2,
             onChanged: (value) => setState(() => _tracks[index]['gain'] = value),
             onChangeEnd: (value) async {
               await _daw.updateTrack(row['id'].toString(), {'gain': value});
@@ -238,7 +236,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             }),
           Row(children: [
             const Text('L', style: TextStyle(fontSize: 11)),
-            Expanded(child: Slider(value: pan.clamp(-1, 1), min: -1, max: 1,
+            Expanded(child: Slider(value: pan.clamp(-1, 1).toDouble(), min: -1, max: 1,
               onChanged: (value) => setState(() => _tracks[index]['pan'] = value),
               onChangeEnd: (value) async {
                 await _daw.updateTrack(row['id'].toString(), {'pan': value});
@@ -248,7 +246,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
           ]),
           Text('Offset: ${row['offset_ms'] ?? 0} ms',
             style: const TextStyle(fontSize: 11)),
-          Slider(value: ((row['offset_ms'] as num?)?.toDouble() ?? 0).clamp(0, 10000),
+          Slider(value: ((row['offset_ms'] as num?)?.toDouble() ?? 0).clamp(0, 10000).toDouble(),
             min: 0, max: 10000,
             onChanged: (value) => setState(() => _tracks[index]['offset_ms'] = value.round()),
             onChangeEnd: (value) async {

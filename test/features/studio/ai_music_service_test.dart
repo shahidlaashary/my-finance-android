@@ -45,6 +45,26 @@ void main() {
     expect((await service.listProjects()).single.title, project.title);
   });
 
+  test('restores the generated audio path for in-library playback', () async {
+    final project = await service.createProject(
+      title: 'Playback test',
+      prompt: 'Short test song',
+      lyrics: '[Chorus] Hello world',
+      genre: 'Pop',
+      language: 'English',
+      mood: 'Happy',
+    );
+    await database.update(
+      'ai_music_projects',
+      {'audio_path': '/test/ai_music_master.wav', 'status': 'completed'},
+      where: 'id = ?',
+      whereArgs: [project.id],
+    );
+    final restored = (await service.listProjects()).single;
+    expect(restored.audioPath, '/test/ai_music_master.wav');
+    expect(restored.status, 'completed');
+  });
+
   test('creates and lists an advanced song project', () async {
     final project = await service.createProject(
       title: 'Saraiki test song',

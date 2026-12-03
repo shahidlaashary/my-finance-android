@@ -40,6 +40,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   List<AiMusicProject> _projects = [];
   List<AiVoiceProfile> _voices = [];
   String? _error;
+  Map<String, Object?> _deviceStatus = const {};
 
   @override
   void initState() {
@@ -53,6 +54,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       setState(() => _engineProgress = event['message']?.toString() ?? '');
     }, onError: (_) {});
     _load();
+    _loadDeviceStatus();
   }
 
   @override
@@ -82,6 +84,16 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       });
     } catch (e) {
       if (mounted) setState(() { _loading = false; _error = e.toString(); });
+    }
+  }
+
+  Future<void> _loadDeviceStatus() async {
+    try {
+      final status = await _service.deviceStatus();
+      if (!mounted) return;
+      setState(() => _deviceStatus = status);
+    } catch (_) {
+      // Device profiling is advisory; it must never block the local music library.
     }
   }
 
@@ -378,6 +390,50 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     );
   }
 
+  Widget _performanceProfileCard(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final tier = _deviceStatus['performanceTier']?.toString() ?? 'balanced';
+    final lowMemory = tier == 'compatibility';
+    final ramBytes = (_deviceStatus['totalRamBytes'] as num?)?.toInt() ?? 0;
+    final ramGb = ramBytes / (1024 * 1024 * 1024);
+    final maxDuration = (_deviceStatus['recommendedMaxDurationSeconds'] as num?)?.toInt() ?? 240;
+    final gpu = _deviceStatus['gpuAcceleration'] == true;
+    final message = _deviceStatus['performanceMessage']?.toString() ??
+        'Performance profile is selected automatically for this phone.';
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(lowMemory ? Icons.speed_outlined : Icons.memory_rounded,
+          color: lowMemory ? colors.tertiary : colors.primary),
+        const SizedBox(width: 10),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+            lowMemory ? 'Compatibility performance mode' :
+                tier == 'balanced' ? 'Balanced performance mode' : 'Performance mode',
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            '${ramGb.toStringAsFixed(1)} GB RAM · ${_deviceStatus['cpuCores'] ?? '?'} CPU cores · ${gpu ? 'GPU enabled' : 'CPU mode'}',
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
+          ),
+          const SizedBox(height: 4),
+          Text(message, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+          if (lowMemory) ...[
+            const SizedBox(height: 4),
+            Text('Suggested maximum song length: ${(maxDuration / 60).round()} minutes. Longer generation may fail or take much longer.',
+              style: TextStyle(color: colors.tertiary, fontSize: 11, fontWeight: FontWeight.w600)),
+          ],
+        ])),
+      ]),
+    );
+  }
+
   Widget _createTab(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return ListView(
@@ -386,6 +442,10 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         // Prompt-first layout: the song idea is the primary action, with
         // detailed production settings kept out of the way until needed.
         _hero(context),
+        if (_deviceStatus.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _performanceProfileCard(context),
+        ],
         const SizedBox(height: 16),
         _heading(context, 'What should your song sound like?', 'Start with a description. Add lyrics or let AI write them.'),
         const SizedBox(height: 12),

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import '../../domain/entities/media_file.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 import 'media_library_service.dart';
+import 'ai_music_daw_service.dart';
 import 'processing_queue_service.dart';
 import 'audio_match_service.dart';
 import '../../domain/entities/ai_music_project.dart';
@@ -575,6 +576,99 @@ class AiMusicService {
     } finally {
       await progressSubscription.cancel();
       _activeGenerationProjectIds.remove(projectId);
+    }
+  }
+
+  /// Generates a replacement section as a new editable DAW clip.
+  /// The original master and existing clips are never overwritten.
+  Future<Map<String, Object?>> regenerateSectionClip({
+    required String projectId,
+    required String sectionTitle,
+    required String lyrics,
+    required String direction,
+    required int durationSeconds,
+  }) async {
+    final title = sectionTitle.trim();
+    if (title.isEmpty) throw ArgumentError('Enter a section name.');
+    if (durationSeconds < 15 || durationSeconds > 120) {
+      throw ArgumentError('A replacement section must be 15 to 120 seconds.');
+    }
+    final db = await _database;
+    final rows = await db.query('ai_music_projects', where: 'id = ?',
+      whereArgs: [projectId], limit: 1);
+    if (rows.isEmpty) throw StateError('Song project not found.');
+    final project = rows.single;
+    final instrumental = (project['instrumental'] as num?)?.toInt() == 1;
+    if (!instrumental && lyrics.trim().isEmpty) {
+      throw ArgumentError('Add the lyrics for this vocal section.');
+    }
+    final modelKey = project['model_key']?.toString() ?? 'acestep-v15-turbo';
+    const allowedModels = {'acestep-v15-turbo', 'acestep-v15-turbo-q8', 'acestep-v15-sft-q8'};
+    if (!allowedModels.contains(modelKey)) throw StateError('The project model profile is not supported.');
+
+    String voiceDescription = '';
+    String? referenceAudioPath;
+    final voiceId = project['voice_profile_id']?.toString();
+    if (voiceId != null && voiceId.isNotEmpty) {
+      final voices = await db.query('ai_voice_profiles', where: 'id = ? AND is_enabled = 1',
+        whereArgs: [voiceId], limit: 1);
+      if (voices.isEmpty) throw StateError('The selected voice profile is no longer available.');
+      final voice = voices.single;
+      if (voice['profile_type'] == 'built_in') {
+        voiceDescription = voice['voice_description']?.toString() ?? '';
+      } else {
+        if ((voice['consent_granted'] as num?)?.toInt() != 1) {
+          throw StateError('Permission for this voice reference has been revoked.');
+        }
+        final path = voice['sample_path']?.toString() ?? '';
+        final sample = File(path);
+        if (path.isEmpty || !await sample.exists() || await sample.length() == 0) {
+          throw FileSystemException('The authorized voice reference is missing.', path);
+        }
+        referenceAudioPath = path;
+      }
+    }
+
+    final caption = [
+      project['prompt']?.toString() ?? '',
+      'Generate only the musical section named $title.',
+      'Genre: ${project['genre']}. Mood: ${project['mood']}. Language: ${project['language']}.',
+      'Vocal direction: ${project['vocal_gender']}.',
+      if (voiceDescription.isNotEmpty) 'Original vocal style: $voiceDescription.',
+      if (direction.trim().isNotEmpty) 'Section direction: ${direction.trim()}.',
+      if (instrumental) 'Instrumental section only; do not generate vocals.',
+      'Make this section musically coherent and suitable for editing into the existing song. Do not claim to reproduce the original recording.',
+    ].where((part) => part.trim().isNotEmpty).join(' ');
+    final native = await _nativeChannel.invokeMapMethod<String, dynamic>('generate', {
+      'caption': caption,
+      'lyrics': instrumental ? '[Instrumental]' : lyrics.trim(),
+      'durationSeconds': durationSeconds,
+      'instrumental': instrumental,
+      'language': project['language']?.toString() ?? 'English',
+      'modelKey': modelKey,
+      if (referenceAudioPath != null) 'referenceAudioPath': referenceAudioPath,
+    });
+    final audioPath = native?['path']?.toString();
+    if (audioPath == null || audioPath.isEmpty) {
+      throw StateError('The on-device engine did not return a section audio file.');
+    }
+    try {
+      final trackId = await AiMusicDawService(database: _providedDatabase).addAudioTrack(
+        projectId: projectId,
+        sourcePath: audioPath,
+        displayName: '$title (replacement take)',
+      );
+      return {
+        'trackId': trackId,
+        'sectionTitle': title,
+        'durationSeconds': native['durationSeconds'] ?? durationSeconds,
+        'offline': native['offline'] ?? true,
+      };
+    } finally {
+      try {
+        final generated = File(audioPath);
+        if (await generated.exists()) await generated.delete();
+      } catch (_) {}
     }
   }
 

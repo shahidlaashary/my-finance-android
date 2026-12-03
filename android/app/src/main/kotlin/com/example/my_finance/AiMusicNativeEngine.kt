@@ -15,7 +15,6 @@ import io.tether.qvac.sdk.generated.schema.ModelProgressResponse
 import io.tether.qvac.sdk.media
 import io.tether.qvac.sdk.models
 import io.tether.qvac.sdk.qvacRequestId
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
@@ -123,19 +122,19 @@ internal class AiMusicNativeEngine(
                 "The engine returned an unsupported or empty PCM audio stream."
             }
 
-            val pcm = ByteArrayOutputStream()
-            result.data.forEach { pcm.write(Base64.getDecoder().decode(it)) }
             val outputDirectory = File(appContext.filesDir, "ai_music/generated")
             check(outputDirectory.exists() || outputDirectory.mkdirs()) { "Could not create the local AI Music output folder." }
             val output = File(outputDirectory, "ai_music_${System.currentTimeMillis()}.wav")
-            writePcm16Wav(output, pcm.toByteArray(), rate.toInt(), channelCount.toInt())
+            val pcmBytes = writePcm16WavChunks(output, result.data, rate.toInt(), channelCount.toInt())
+            val actualDurationMs = pcmBytes * 1000L / (rate * channelCount * (bits / 8L))
             onProgress(mapOf("stage" to "complete", "percent" to 100, "message" to "Song generated on this phone."))
             return mapOf(
                 "path" to output.absolutePath,
                 "fileName" to output.name,
                 "sampleRate" to rate,
                 "channels" to channelCount,
-                "durationSeconds" to durationSeconds,
+                "durationMs" to actualDurationMs,
+                "durationSeconds" to actualDurationMs / 1000L,
                 "engine" to "QVAC ACE-Step 1.5",
                 "offline" to true,
             )
@@ -203,11 +202,20 @@ internal class AiMusicNativeEngine(
         )
     }
 
-    private fun writePcm16Wav(file: File, pcm: ByteArray, sampleRate: Int, channels: Int) {
+    private fun writePcm16WavChunks(file: File, chunks: List<String>, sampleRate: Int, channels: Int): Long {
+        val dataBytes = chunks.sumOf { chunk ->
+            val padding = when {
+                chunk.endsWith("==") -> 2
+                chunk.endsWith("=") -> 1
+                else -> 0
+            }
+            (chunk.length.toLong() * 3L / 4L) - padding
+        }
+        require(dataBytes in 1..(Int.MAX_VALUE.toLong() - 36L)) { "Generated WAV exceeds the supported file size." }
         val byteRate = sampleRate * channels * 2
         val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
         header.put("RIFF".toByteArray(Charsets.US_ASCII))
-        header.putInt(36 + pcm.size)
+        header.putInt(36 + dataBytes.toInt())
         header.put("WAVE".toByteArray(Charsets.US_ASCII))
         header.put("fmt ".toByteArray(Charsets.US_ASCII))
         header.putInt(16)
@@ -218,12 +226,13 @@ internal class AiMusicNativeEngine(
         header.putShort((channels * 2).toShort())
         header.putShort(16)
         header.put("data".toByteArray(Charsets.US_ASCII))
-        header.putInt(pcm.size)
+        header.putInt(dataBytes.toInt())
         FileOutputStream(file).use { stream ->
             stream.write(header.array())
-            stream.write(pcm)
+            chunks.forEach { stream.write(Base64.getDecoder().decode(it)) }
             stream.fd.sync()
         }
+        return dataBytes
     }
 
     private companion object {

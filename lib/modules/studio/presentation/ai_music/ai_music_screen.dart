@@ -287,6 +287,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     setState(() {
       _preparingModel = true;
       _engineProgress = 'Preparing persistent on-device AI Music models...';
+      _engineProgressPercent = 0;
     });
     try {
       final storageAccess = await _service.requestPersistentModelStorageAccess();
@@ -357,7 +358,11 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
 
   Future<void> _generateLyrics() async {
     if (_generatingLyrics || _generating || _preparingModel || _instrumental) return;
-    setState(() { _generatingLyrics = true; _engineProgress = 'Preparing offline AI lyrics writer...'; });
+    setState(() {
+      _generatingLyrics = true;
+      _engineProgress = 'Preparing Qwen3 1.7B offline lyrics writer...';
+      _engineProgressPercent = 1;
+    });
     try {
       final lyrics = await _requestLyrics();
       if (!mounted) return;
@@ -380,7 +385,11 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
 
   Future<void> _generateSong() async {
     if (_saving || _generating || _generatingLyrics || _preparingModel) return;
-    setState(() => _generating = true);
+    setState(() {
+      _generating = true;
+      _engineProgress = 'Preparing on-device song generation...';
+      _engineProgressPercent = 0;
+    });
     try {
       final storageAccess = await _service.requestPersistentModelStorageAccess();
       if (!storageAccess) {
@@ -389,6 +398,8 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       }
       if (!_instrumental && _aiLyricsMode && _lyrics.text.trim().isEmpty) {
         _engineProgress = 'Generating song lyrics first...';
+        _engineProgressPercent = 1;
+        if (mounted) setState(() {});
         final generatedLyrics = await _requestLyrics();
         _lyrics.text = generatedLyrics;
         if (mounted) setState(() {});
@@ -923,17 +934,26 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         ]),
         if (_engineProgress.isNotEmpty) ...[
           const SizedBox(height: 10),
+          Row(children: [
+            Expanded(child: Text(_engineProgress,
+              maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12))),
+            const SizedBox(width: 8),
+            Text(
+              _engineProgressPercent == null ? '...' : '${_engineProgressPercent!.round()}%',
+              style: TextStyle(color: colors.primary, fontSize: 12, fontWeight: FontWeight.w800),
+            ),
+          ]),
+          const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: LinearProgressIndicator(
-              minHeight: 4,
+              minHeight: 6,
               value: _engineProgressPercent == null
                   ? null
                   : (_engineProgressPercent! / 100).clamp(0.0, 1.0),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(_engineProgress, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
         ],
         const SizedBox(height: 10),
         Text(

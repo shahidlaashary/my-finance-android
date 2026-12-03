@@ -36,7 +36,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   static const _moods = ['Emotional','Romantic','Sad','Happy','Energetic','Peaceful','Cinematic','Spiritual','Nostalgic','Other'];
   String _genre = 'Saraiki Folk', _language = 'Saraiki', _mood = 'Emotional';
   String _model = 'acestep-v15-turbo', _gender = 'any', _voiceId = '';
-  int _duration = 240;
+  int _duration = 30;
   double _weirdness = .32, _styleInfluence = .72;
   bool _instrumental = false, _aiLyricsMode = true, _generatingLyrics = false, _loading = true, _saving = false, _importing = false, _generating = false, _preparingModel = false;
   String _engineProgress = '';

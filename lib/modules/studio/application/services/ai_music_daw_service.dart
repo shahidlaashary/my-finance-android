@@ -249,14 +249,18 @@ class AiMusicDawService {
       '-y', ...inputs, '-filter_complex', _quoteDouble(filters.join(';')),
       '-map "[out]"', '-c:a pcm_s16le', '-ar 48000', '-ac 2', _quote(output.path),
     ].join(' ');
-    final session = await FFmpegKit.execute(command);
-    final code = await session.getReturnCode();
-    if (!ReturnCode.isSuccess(code) || !await output.exists() || await output.length() == 0) {
-      final logs = await session.getOutput();
+    try {
+      final session = await FFmpegKit.execute(command);
+      final code = await session.getReturnCode();
+      if (!ReturnCode.isSuccess(code) || !await output.exists() || await output.length() == 0) {
+        final logs = await session.getOutput();
+        throw StateError('Mix export failed: ${logs ?? 'FFmpeg returned an error.'}');
+      }
+      return output;
+    } catch (_) {
       try { if (await output.exists()) await output.delete(); } catch (_) {}
-      throw StateError('Mix export failed: ${logs ?? 'FFmpeg returned an error.'}');
+      rethrow;
     }
-    return output;
   }
 
   /// Writes a Standard MIDI File (format 0, 480 PPQ) from piano-roll notes.
@@ -298,8 +302,13 @@ class AiMusicDawService {
     final output = await _storage.allocateMediaFile(
       id: _id('midi'), extension: '.mid', isVideo: false,
     );
-    await output.writeAsBytes(Uint8List.fromList(header), flush: true);
-    return output;
+    try {
+      await output.writeAsBytes(Uint8List.fromList(header), flush: true);
+      return output;
+    } catch (_) {
+      try { if (await output.exists()) await output.delete(); } catch (_) {}
+      rethrow;
+    }
   }
 
   List<int> _vlq(int value) {

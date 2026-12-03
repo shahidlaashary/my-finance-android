@@ -4,7 +4,6 @@ import android.util.Half
 import ai.onnxruntime.OnnxJavaType
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
-import ai.onnxruntime.OrtException
 import ai.onnxruntime.OrtSession
 import ai.onnxruntime.TensorInfo
 import java.io.BufferedOutputStream
@@ -15,7 +14,6 @@ import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
 import java.nio.ShortBuffer
-import java.util.Collections
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.ln
 import kotlin.math.min
@@ -28,7 +26,6 @@ internal class RvcVoiceConversionEngine(
 ) {
     private val environment = OrtEnvironment.getEnvironment()
     private val cancelled = AtomicBoolean(false)
-    private val activeRuns = Collections.synchronizedSet(mutableSetOf<OrtSession.RunOptions>())
     private var synthesizer: OrtSession? = null
     private var hubert: OrtSession? = null
     private var rmvpe: OrtSession? = null
@@ -72,7 +69,7 @@ internal class RvcVoiceConversionEngine(
             require(parsed.embeddingChannels in 1..2048) { "RVC model embedding size is invalid." }
             hubertOutput = when {
                 parsed.embeddingLayer == 12 && !parsed.finalProjection -> "unit12"
-                parsed.embeddingLayer == 9 && parsed.finalProjection -> "units9"
+                parsed.embeddingLayer == 9 -> "units9"
                 parsed.embeddingLayer == 12 && parsed.finalProjection -> "unit12s"
                 else -> error("Unsupported RVC HuBERT layer configuration.")
             }
@@ -269,17 +266,11 @@ internal class RvcVoiceConversionEngine(
 
     private fun run(session: OrtSession, inputs: Map<String, OnnxTensor>, outputs: Set<String>): OrtSession.Result {
         checkNotCancelled()
-        val options = OrtSession.RunOptions()
-        activeRuns.add(options)
-        try {
-            if (cancelled.get()) options.setTerminate(true)
-            return session.run(inputs, outputs, options)
-        } catch (error: OrtException) {
+        return try {
+            session.run(inputs, outputs)
+        } catch (error: Throwable) {
             if (cancelled.get()) throw java.util.concurrent.CancellationException("RVC conversion cancelled.")
             throw error
-        } finally {
-            activeRuns.remove(options)
-            options.close()
         }
     }
 
@@ -309,9 +300,6 @@ internal class RvcVoiceConversionEngine(
 
     fun cancel() {
         cancelled.set(true)
-        synchronized(activeRuns) {
-            activeRuns.toList().forEach { runCatching { it.setTerminate(true) } }
-        }
     }
 
     @Synchronized

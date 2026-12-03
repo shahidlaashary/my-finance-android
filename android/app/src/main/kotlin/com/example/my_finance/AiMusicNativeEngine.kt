@@ -132,7 +132,7 @@ internal class AiMusicNativeEngine(
         }
 
         val client = client()
-        val modelId = loadAceStep(client)
+        val modelId = loadAceStep(client, status)
         try {
             val requestId = qvacRequestId()
             val run = client.media.audio(

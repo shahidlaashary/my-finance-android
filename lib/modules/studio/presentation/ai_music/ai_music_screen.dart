@@ -208,14 +208,16 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Free online AI music'),
+        title: const Text('Free online AI music — no account'),
         content: const Text(
-          'ACE Music hosts ACE-Step 1.5 XL online, so no model download is needed. '
-          'Sign in, complete the welcome flow if requested, select ACE-Step 1.5 XL, '
-          'generate your song and download the audio. Then return to this app, open '
-          'Library and import the downloaded master to create its Content ID fingerprint. '
-          'This hosted website is separate from the app; your saved song brief is not '
-          'automatically sent to it.',
+          'This opens the public ACE-Step 1.5 demo on Hugging Face. You do not need '
+          'an ACE Music account or a local model download. Enter your prompt and lyrics '
+          'in the demo, generate a short track, then download the audio if the demo '
+          'provides the download option. Return to this app, open Library and import '
+          'the downloaded master to create its Content ID fingerprint. '
+          'The public demo has a small shared free GPU allowance and a queue, so it '
+          'may be slow or temporarily unavailable. Your saved song brief is not '
+          'automatically sent to the demo.',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Not now')),
@@ -225,10 +227,10 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     );
     if (confirmed != true || !mounted) return;
     final opened = await launchUrl(
-      Uri.parse('https://acemusic.ai/ace-step/'),
+      Uri.parse('https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5'),
       mode: LaunchMode.externalApplication,
     );
-    if (!opened) _message('Could not open ACE Music. Check your internet connection and try again.');
+    if (!opened) _message('Could not open the public ACE-Step demo. Check your internet connection and try again.');
   }
 
   Future<void> _importFinalAudio(AiMusicProject project) async {

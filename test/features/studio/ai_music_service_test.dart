@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/ai_music_service.dart';
 import 'package:my_finance/modules/studio/application/services/ai_music_daw_service.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/ai_music_database_schema.dart';
+import 'package:my_finance/modules/studio/infrastructure/storage/storage_manager.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -297,16 +298,25 @@ void main() {
   });
 
   test('MIDI export writes percussion bank and channel 10 when requested', () async {
-    final daw = AiMusicDawService(database: database);
-    final file = await daw.exportMidi(
-      notes: [{'pitch': 36, 'start': 0, 'length': 1, 'velocity': 100}],
-      instrumentProgram: 0,
-      midiChannel: 9,
-      bank: 128,
+    // MIDI export writes a real file. Give the service an isolated test directory
+    // instead of invoking path_provider's Android platform channel in this test.
+    final tempRoot = await Directory.systemTemp.createTemp('ai_music_midi_export_');
+    final daw = AiMusicDawService(
+      database: database,
+      storage: StorageManager(rootDirectory: tempRoot),
     );
-    final bytes = await file.readAsBytes();
-    expect(bytes, containsAll([0xB9, 0x00, 0x01, 0xB9, 0x20, 0x00, 0xC9, 0x90 | 9, 36]));
-    await file.delete();
+    try {
+      final file = await daw.exportMidi(
+        notes: [{'pitch': 36, 'start': 0, 'length': 1, 'velocity': 100}],
+        instrumentProgram: 0,
+        midiChannel: 9,
+        bank: 128,
+      );
+      final bytes = await file.readAsBytes();
+      expect(bytes, containsAll([0xB9, 0x00, 0x01, 0xB9, 0x20, 0x00, 0xC9, 0x90 | 9, 36]));
+    } finally {
+      await tempRoot.delete(recursive: true);
+    }
   });
 
   test('MIDI export rejects invalid channel and bank values', () async {

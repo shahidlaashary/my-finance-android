@@ -332,6 +332,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       if (mounted) _message('AI lyrics generate nahi huay: $e');
     } finally {
       if (mounted) setState(() => _generatingLyrics = false);
+      await _refreshModelStorage();
     }
   }
 

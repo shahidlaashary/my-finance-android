@@ -312,6 +312,7 @@ class AiMusicService {
       'lyrics': project['lyrics']?.toString() ?? '',
       'durationSeconds': (project['target_duration_seconds'] as num?)?.toInt() ?? 180,
       'instrumental': (project['instrumental'] as num?)?.toInt() == 1,
+      'language': project['language']?.toString() ?? 'English',
     });
     final audioPath = nativeResult?['path']?.toString();
     if (audioPath == null || audioPath.isEmpty) {

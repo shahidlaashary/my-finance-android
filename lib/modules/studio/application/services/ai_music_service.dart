@@ -15,8 +15,8 @@ import '../../domain/entities/ai_music_project.dart';
 import '../../domain/entities/ai_voice_profile.dart';
 import '../../infrastructure/database/ai_music_database_manager.dart';
 
-/// AI Music local data boundary. Generation is unavailable until a licensed
-/// self-hosted ACE-Step engine is configured on the secure backend.
+/// AI Music local data boundary. Generation will run through the native
+/// on-device model runtime; remote generation providers are not used.
 class AiMusicService {
   AiMusicService({Database? database}) : _providedDatabase = database;
   final Database? _providedDatabase;

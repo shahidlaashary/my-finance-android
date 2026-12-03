@@ -661,8 +661,8 @@ class AiMusicService {
       return {
         'trackId': trackId,
         'sectionTitle': title,
-        'durationSeconds': native['durationSeconds'] ?? durationSeconds,
-        'offline': native['offline'] ?? true,
+        'durationSeconds': native?['durationSeconds'] ?? durationSeconds,
+        'offline': native?['offline'] ?? true,
       };
     } finally {
       try {

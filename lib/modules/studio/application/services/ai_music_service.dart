@@ -62,8 +62,8 @@ class AiMusicService {
     return lyrics;
   }
 
-  Future<Map<String, Object?>> prepareModel() async {
-    final value = await _nativeChannel.invokeMapMethod<String, dynamic>('prepareModel');
+  Future<Map<String, Object?>> prepareModel({String modelKey = 'acestep-v15-turbo'}) async {
+    final value = await _nativeChannel.invokeMapMethod<String, dynamic>('prepareModel', {'modelKey': modelKey});
     return Map<String, Object?>.from(value ?? const {});
   }
 
@@ -375,8 +375,13 @@ class AiMusicService {
     }
 
     final modelKey = project['model_key']?.toString() ?? 'acestep-v15-turbo';
-    if (modelKey != 'acestep-v15-turbo') {
-      throw StateError('Only the ACE-Step Turbo Q4 mobile model is currently connected.');
+    const supportedModelKeys = {
+      'acestep-v15-turbo',
+      'acestep-v15-turbo-q8',
+      'acestep-v15-sft-q8',
+    };
+    if (!supportedModelKeys.contains(modelKey)) {
+      throw StateError('The selected AI Music model profile is not supported.');
     }
     final durationSeconds = (project['target_duration_seconds'] as num?)?.toInt() ?? 180;
     final instrumental = (project['instrumental'] as num?)?.toInt() == 1;
@@ -460,6 +465,7 @@ class AiMusicService {
         'durationSeconds': durationSeconds,
         'instrumental': instrumental,
         'language': project['language']?.toString() ?? 'English',
+        'modelKey': modelKey,
       });
       final audioPath = nativeResult?['path']?.toString();
       if (audioPath == null || audioPath.isEmpty) {

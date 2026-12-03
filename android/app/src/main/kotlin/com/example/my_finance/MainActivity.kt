@@ -124,7 +124,8 @@ class MainActivity : FlutterFragmentActivity() {
                         } else {
                             aiMusicActiveJob = aiMusicScope.launch {
                                 try {
-                                    result.success(withContext(Dispatchers.IO) { musicEngine().prepareModel() })
+                                    val modelKey = call.argument<String>("modelKey") ?: "acestep-v15-turbo"
+                                    result.success(withContext(Dispatchers.IO) { musicEngine().prepareModel(modelKey) })
                                 } catch (error: CancellationException) {
                                     result.error("CANCELLED", "AI Music model preparation was cancelled.", null)
                                 } catch (error: Throwable) {
@@ -144,10 +145,11 @@ class MainActivity : FlutterFragmentActivity() {
                             val duration = call.argument<Int>("durationSeconds") ?: 180
                             val instrumental = call.argument<Boolean>("instrumental") ?: false
                             val vocalLanguage = call.argument<String>("language").orEmpty()
+                            val modelKey = call.argument<String>("modelKey") ?: "acestep-v15-turbo"
                             aiMusicActiveJob = aiMusicScope.launch {
                                 try {
                                     val output = withContext(Dispatchers.IO) {
-                                        musicEngine().generate(caption, lyrics, duration, instrumental, vocalLanguage)
+                                        musicEngine().generate(caption, lyrics, duration, instrumental, vocalLanguage, modelKey)
                                     }
                                     result.success(output)
                                 } catch (error: CancellationException) {

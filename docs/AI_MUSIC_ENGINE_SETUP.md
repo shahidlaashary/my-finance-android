@@ -6,7 +6,7 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 
 - AI Music uses its own `ai_music.db` database (fresh schema V1).
 - A native Kotlin bridge now connects Flutter to the pinned QVAC Android Media runtime (v0.25.2) through its isolated Android worker service.
-- The connected song-generation path uses ACE-Step 1.5 Turbo Q4. The phone downloads/caches the model components on first preparation; the Create screen has a model-preparation action and progress updates.
+- The connected song-generation path supports ACE-Step 1.5 Turbo Q4 (default), Turbo Q8 (higher precision) and SFT Q8 (quality-focused). The selected profile is downloaded on demand; existing cached model files are retained. Q8 profiles are blocked unless conservative device-memory thresholds are met.
 - AI Lyrics uses a separate on-device Qwen3 1.7B Q4 language model. Users can generate lyrics from a song idea or enter their own lyrics; generated lyrics remain editable before song generation.
 - Generation returns a local PCM-derived WAV master, which is imported into Studio Media Library and sent through the existing Content ID fingerprint workflow.
 - Runtime preflight checks Android 10+, ARM64, at least 5 GB free storage and 768 MB available-memory headroom. A RAM-aware compatibility/balanced/performance profile selects GPU use and inference steps; low-memory devices receive a shorter recommended song-length limit. This is a conservative heuristic, not a guaranteed model-fit assessment.
@@ -20,7 +20,7 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 - Device capability is shown on the Create screen. Low-memory phones use a compatibility profile (CPU path where applicable, fewer inference steps and a shorter duration ceiling); the UI warns users rather than claiming unsupported hardware can run full-length generation.
 - Generation jobs and live progress are persisted in `generation_jobs`. Queued/running jobs left by process termination are marked failed with a retry explanation when AI Music is opened again; generation itself does not automatically resume mid-song.
 - Weirdness, style influence and the saved song-section order are included as explicit creative guidance in the generation caption.
-- Both ACE-Step song and Qwen3 lyrics models are prepared from the same Get AI models action and retained in the QVAC model cache.
+- The selected ACE-Step song profile and Qwen3 lyrics model are prepared from the same Get AI models action and retained in the QVAC model cache. Selecting a different profile adds its model weights without removing previously downloaded variants.
 - No hosted demo, browser-based generator, Suno API, paid generation API, Firebase Function, LAN host or external generation server is used. Prompts, AI lyrics, model inference and generated audio stay on the phone.
 
 ## On-device engine candidate
@@ -32,7 +32,7 @@ See [AI Music mobile-only runtime plan](AI_MUSIC_OFFLINE_DEPLOYMENT.md) for impl
 ## Not yet implemented / not yet physically verified
 
 - A dedicated model-management screen for pause/resume, explicit cache deletion, model version history and storage cleanup (the QVAC registry currently owns model downloads/cache). A read-only cache inventory now shows the selected cache path, file count and total stored bytes; downloaded models are intentionally preserved and cannot be deleted from this screen.
-- A model-specific pre-download `assessModelFit` gate; current checks use RAM-tier heuristics and available-memory headroom, which cannot predict every QVAC worker/model allocation failure.
+- QVAC's full model-specific `assessModelFit` integration; Q8 variants currently use conservative total/available-RAM gates, which cannot predict every worker allocation failure.
 - Physical-device verification of offline full-song generation, long-duration stability, GPU/CPU fallback and process-death recovery behavior. Automated recovery records interrupted jobs but cannot resume an interrupted inference stream.
 - Actual custom voice conditioning/training.
 - Saraiki dialect, phonetic, pronunciation and prosody adaptation.

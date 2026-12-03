@@ -88,7 +88,7 @@ internal class AiMusicNativeEngine(
         )
     }
 
-    suspend fun prepareModel(): Map<String, Any> {
+    suspend fun prepareModel(modelKey: String): Map<String, Any> {
         configurePersistentModelCache()
         val status = deviceStatus()
         check(status["supported"] == true) {
@@ -98,8 +98,9 @@ internal class AiMusicNativeEngine(
             "At least 5 GB of free phone storage is required before downloading the AI Music model."
         }
         requireMemoryHeadroom(status)
+        requireModelVariantMemory(modelKey, status)
         val client = client()
-        val modelId = loadAceStep(client, status)
+        val modelId = loadAceStep(client, status, modelKey)
         try {
             onProgress(mapOf("stage" to "model_cached", "percent" to 80, "message" to "Song generation model is ready. Preparing the offline lyrics model..."))
         } finally {
@@ -120,6 +121,7 @@ internal class AiMusicNativeEngine(
         durationSeconds: Int,
         instrumental: Boolean,
         vocalLanguage: String,
+        modelKey: String,
     ): Map<String, Any> {
         require(caption.isNotBlank()) { "Add a song description before generation." }
         require(durationSeconds in 15..480) { "Song duration must be between 15 seconds and 8 minutes." }
@@ -132,9 +134,10 @@ internal class AiMusicNativeEngine(
             "At least 5 GB of free phone storage is required for AI Music generation."
         }
         requireMemoryHeadroom(status)
+        requireModelVariantMemory(modelKey, status)
 
         val client = client()
-        val modelId = loadAceStep(client, status)
+        val modelId = loadAceStep(client, status, modelKey)
         try {
             val requestId = qvacRequestId()
             val run = client.media.audio(
@@ -337,20 +340,42 @@ internal class AiMusicNativeEngine(
         return QvacClient(AndroidServiceTransport.connect(appContext)).also { connectedClient = it }
     }
 
-    private suspend fun loadAceStep(client: QvacClient, status: Map<String, Any>): String {
+    private fun requireModelVariantMemory(modelKey: String, status: Map<String, Any>) {
+        val totalRam = (status["totalRamBytes"] as? Number)?.toLong() ?: 0L
+        val availableRam = (status["availableRamBytes"] as? Number)?.toLong() ?: 0L
+        val gib = 1024L * 1024L * 1024L
+        when (modelKey) {
+            "acestep-v15-turbo" -> Unit
+            "acestep-v15-turbo-q8" -> check(totalRam >= 8L * gib && availableRam >= 3L * gib) {
+                "ACE-Step Turbo Q8 is a high-memory model. This profile requires at least 8 GB total RAM and 3 GB currently available. Choose Turbo Q4 on this phone."
+            }
+            "acestep-v15-sft-q8" -> check(totalRam >= 12L * gib && availableRam >= 4L * gib) {
+                "ACE-Step SFT Q8 is a high-memory quality model. This profile requires at least 12 GB total RAM and 4 GB currently available. Choose Turbo Q4 on this phone."
+            }
+            else -> throw IllegalArgumentException("Unknown AI Music model profile: $modelKey")
+        }
+    }
+
+    private suspend fun loadAceStep(client: QvacClient, status: Map<String, Any>, modelKey: String): String {
         val useGpu = status["gpuAcceleration"] as? Boolean ?: false
         val inferenceSteps = (status["recommendedInferenceSteps"] as? Number)?.toInt()
             ?: DEFAULT_INFERENCE_STEPS
         onProgress(mapOf(
             "stage" to "model",
             "percent" to 0,
-            "message" to "Loading ACE-Step with " + (status["performanceTier"] ?: "balanced") + " profile...",
+            "message" to "Loading $modelKey with " + (status["performanceTier"] ?: "balanced") + " profile...",
         ))
         var result: LoadModelResponse? = null
+        val ditModel = when (modelKey) {
+            "acestep-v15-turbo" -> Models.AUDIOGEN_ACESTEP_V15_TURBO_Q4_K_M
+            "acestep-v15-turbo-q8" -> Models.AUDIOGEN_ACESTEP_V15_TURBO_Q8_0
+            "acestep-v15-sft-q8" -> Models.AUDIOGEN_ACESTEP_V15_SFT_Q8_0
+            else -> throw IllegalArgumentException("Unknown AI Music model profile: $modelKey")
+        }
         val config = kotlinx.serialization.json.buildJsonObject {
             put("textEncModelSrc", Models.AUDIOGEN_QWEN3_EMBEDDING_0_6B_Q8_0.src)
             put("lmModelSrc", Models.AUDIOGEN_ACESTEP_5HZ_LM_0_6B_Q8_0.src)
-            put("ditModelSrc", Models.AUDIOGEN_ACESTEP_V15_TURBO_Q4_K_M.src)
+            put("ditModelSrc", ditModel.src)
             put("vaeModelSrc", Models.AUDIOGEN_VAE_BF16.src)
             put("useGPU", useGpu)
             put("inferenceSteps", inferenceSteps)

@@ -29,7 +29,7 @@ The selected and wired native runtime is QVAC AudioGen with ACE-Step 1.5:
 - QVAC documents Android arm64 support, native CPU inference and Vulkan GPU acceleration.
 - The app now includes a Kotlin-to-Flutter bridge using the QVAC Android Media Kotlin SDK, its isolated Android worker service and typed audio-generation API.
 - AI Lyrics is wired to a separate Qwen3 1.7B Q4 on-device language model; users can generate editable lyrics or provide their own.
-- ACE-Step's mobile Turbo model set is approximately 3.3 GB on first download. Model files are stored on the phone.
+- ACE-Step's mobile Turbo Q4 model set is approximately 3.3 GB on first download. The app also exposes optional Turbo Q8 and SFT Q8 variants; conservative memory gates keep these high-memory profiles off low-RAM phones. Model files are stored on the phone and variants are downloaded only when selected.
 - QVAC's Kotlin SDK is currently preview, is distributed as a versioned Android Maven archive rather than Maven Central, and requires Android API 29+ / arm64-v8a. This must be pinned, checksum-verified and tested before production adoption.
 - QVAC AudioGen package code is Apache-2.0. ACE-Step weights and all encoder/model artifacts require their own license checks; the QVAC package license does not replace model licenses.
 
@@ -45,7 +45,7 @@ Reference documentation:
 2. [x] Integrate QVAC Android Media v0.25.2; pin the archive and verify its SHA-256 in CI.
 3. [partial] Use the QVAC registry/cache for first-run model downloads and progress; a dedicated pause/resume/delete/version manager remains outstanding.
 4. [partial] Check Android API 29+, ARM64, 5 GB free storage and minimum available-memory headroom. A RAM-aware compatibility/balanced/performance profile selects GPU use, inference steps and a recommended duration; model-specific fit prediction remains outstanding.
-5. [x] Wire ACE-Step Turbo Q4 as the initial generation profile; higher-quality variants remain gated.
+5. [x] Wire ACE-Step Turbo Q4 as the default generation profile and expose optional Turbo Q8 / SFT Q8 variants with conservative device-memory gates.
 6. [x] Save the generated PCM master as a local WAV and connect it to Studio Media Library and Content ID fingerprinting.
 7. [partial] Persist generation job state and live progress; queued/running jobs left after process death are marked failed with a retry message when AI Music opens. Automatic continuation of an interrupted inference stream remains outstanding.
 8. [ ] Verify airplane-mode generation, output quality and fingerprinting on supported physical Android phones.

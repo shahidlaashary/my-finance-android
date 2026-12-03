@@ -232,7 +232,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         _message('Android storage permission screen opened. Allow access, return to AI Music, then tap Get AI models again.');
         return;
       }
-      await _service.prepareModel();
+      await _service.prepareModel(modelKey: _model);
       if (!mounted) return;
       _message('AI Music song and lyrics models are ready on this phone. Both can now be used offline.');
     } catch (e) {
@@ -712,8 +712,25 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
                 hint: 'e.g. trap drums, heavy autotune, distorted guitars',
                 controller: _excluded),
             const SizedBox(height: 10),
-            _select('AI model', _model, const ['acestep-v15-turbo'],
-                (v) => setState(() => _model = v ?? _model)),
+            DropdownButtonFormField<String>(
+              initialValue: _model,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'AI model'),
+              items: const [
+                DropdownMenuItem(value: 'acestep-v15-turbo', child: Text('ACE-Step Turbo Q4 · Fast / Low RAM')),
+                DropdownMenuItem(value: 'acestep-v15-turbo-q8', child: Text('ACE-Step Turbo Q8 · Higher precision')),
+                DropdownMenuItem(value: 'acestep-v15-sft-q8', child: Text('ACE-Step SFT Q8 · Quality profile')),
+              ],
+              onChanged: (value) => setState(() => _model = value ?? _model),
+            ),
+            if (((_deviceStatus['totalRamBytes'] as num?)?.toDouble() ?? 0) < 8 * 1024 * 1024 * 1024)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'This phone is below the recommended memory tier for Q8 models. Keep Turbo Q4 selected on 4 GB devices.',
+                  style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 16),

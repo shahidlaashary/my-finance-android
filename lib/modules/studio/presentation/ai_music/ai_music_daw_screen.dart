@@ -651,10 +651,10 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
         _midiPresets = allPresets
             .where((preset) => preset.bank == 0)
             .toList(growable: false);
-        // GeneralUser GS percussion kits are stored in bank 120 and are
+        // GeneralUser GS percussion kits are stored in SF2 bank 128 and are
         // addressed on MIDI channel 10 (zero-based channel 9).
         _midiDrumKits = allPresets
-            .where((preset) => preset.bank == 120)
+            .where((preset) => preset.bank == 128)
             .toList(growable: false);
         await _midiPro.setReverb(enabled: true, roomSize: 0.45, damping: 0.35, width: 0.8, level: 0.55);
         await _midiPro.setChorus(enabled: true, voiceCount: 3, level: 1.4, speed: 0.3, depth: 7);
@@ -672,7 +672,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
 
   int get _activeMidiProgram => _midiPercussionMode ? _midiDrumKit : _midiInstrument;
   int get _activeMidiChannel => _midiPercussionMode ? 9 : 0;
-  int get _activeMidiBank => _midiPercussionMode ? 120 : 0;
+  int get _activeMidiBank => _midiPercussionMode ? 128 : 0;
 
   Future<void> _previewMidi() async {
     try {

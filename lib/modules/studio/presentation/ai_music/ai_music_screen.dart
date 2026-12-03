@@ -574,32 +574,56 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
 
   Widget _hero(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
           colors: [Color(0xFF10283C), Color(0xFF1F5667), Color(0xFF267B7A)]),
-        boxShadow: [BoxShadow(color: const Color(0xFF174A5A).withValues(alpha: .18), blurRadius: 22, offset: const Offset(0, 8))],
+        boxShadow: [BoxShadow(color: const Color(0xFF174A5A).withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 5))],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(width: 42, height: 42, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
-            child: const Icon(Icons.graphic_eq_rounded, color: Color(0xFF8FE1D1))),
-          const SizedBox(width: 12),
-          const Expanded(child: Text('AI MUSIC STUDIO', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: .6))),
-          const Icon(Icons.auto_awesome_rounded, color: Color(0xFF8FE1D1)),
-        ]),
-        const SizedBox(height: 14),
-        const Text('Create music on your phone', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 5),
-        Text('On-device song and AI lyrics creation with Saraiki-first language support and professional production controls.',
-          style: TextStyle(color: Colors.white.withValues(alpha: .82), height: 1.4)),
-        const SizedBox(height: 14),
-        Wrap(spacing: 7, runSpacing: 7, children: ['AI song creation','AI lyrics writing','Saraiki intelligence'].map((v) =>
-          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .10), borderRadius: BorderRadius.circular(20)),
-            child: Text(v, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)))).toList()),
+      child: Row(children: [
+        Container(width: 42, height: 42,
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
+          child: const Icon(Icons.graphic_eq_rounded, color: Color(0xFF8FE1D1), size: 23)),
+        const SizedBox(width: 12),
+        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text('AI MUSIC STUDIO', style: TextStyle(color: Color(0xFF8FE1D1), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8)),
+          SizedBox(height: 3),
+          Text('Create music on your phone', maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+          SizedBox(height: 2),
+          Text('On-device songs · AI lyrics · Saraiki support', maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: Colors.white70, fontSize: 11)),
+        ])),
+        const SizedBox(width: 8),
+        const Icon(Icons.auto_awesome_rounded, color: Color(0xFF8FE1D1), size: 21),
       ]),
+    );
+  }
+
+  Future<void> _showDeviceModelsSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 16 + MediaQuery.of(sheetContext).viewInsets.bottom),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Device & AI models', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 12),
+                _performanceProfileCard(sheetContext),
+                const SizedBox(height: 10),
+                _modelStorageCard(sheetContext),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -655,12 +679,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         // Prompt-first layout: the song idea is the primary action, with
         // detailed production settings kept out of the way until needed.
         _hero(context),
-        if (_deviceStatus.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          _performanceProfileCard(context),
-          const SizedBox(height: 8),
-          _modelStorageCard(context),
-        ],
         const SizedBox(height: 16),
         _heading(context, 'What should your song sound like?', 'Start with a description. Add lyrics or let AI write them.'),
         const SizedBox(height: 12),
@@ -1088,7 +1106,15 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     return DesignSystem.wrap(context, child: Scaffold(
       appBar: AppBar(
         title: const Text('AI Music'),
-        actions: [IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded))],
+        actions: [
+          if (_tabs.index == 0)
+            IconButton(
+              onPressed: _showDeviceModelsSheet,
+              tooltip: 'Device performance and AI model storage',
+              icon: const Icon(Icons.memory_rounded),
+            ),
+          IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded)),
+        ],
       ),
       body: _loading ? const Center(child: CircularProgressIndicator())
         : _error != null ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [

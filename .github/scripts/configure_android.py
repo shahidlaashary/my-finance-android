@@ -9,7 +9,10 @@ if not gradle.exists():
 text = gradle.read_text()
 text = re.sub(r'namespace\s*=\s*"[^"]+"', f'namespace = "{APP_ID}"', text, count=1)
 text = re.sub(r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{APP_ID}"', text, count=1)
-text = text.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
+text = text.replace("minSdk = flutter.minSdkVersion", "minSdk = 29")
+text = re.sub(r"minSdk\s*=\s*\d+", "minSdk = 29", text)
+text = text.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 36")
+text = text.replace("ndkVersion = flutter.ndkVersion", 'ndkVersion = "29.0.14206865"')
 if "signingConfigs {" not in text:
     signing = """    signingConfigs {
         create("release") {
@@ -30,6 +33,13 @@ if 'create("release")' not in text:
 if f'applicationId = "{APP_ID}"' not in text or f'namespace = "{APP_ID}"' not in text:
     raise SystemExit("Could not enforce stable Android application ID")
 gradle.write_text(text)
+
+if 'io.tether:qvac-sdk-android-media:0.25.2' not in text:
+    text = text.replace(
+        "dependencies {",
+        'dependencies {\n    implementation("io.tether:qvac-sdk-android-media:0.25.2")\n    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")',
+        1,
+    )
 
 # Resolve the package cache before patching dependency Gradle files.
 pub_cache = Path(os.environ.get("PUB_CACHE", str(Path.home() / ".pub-cache")))
@@ -81,6 +91,17 @@ for printing_gradle in printing_gradle_files:
         printing_gradle.write_text(plugin_text)
         print(f"Aligned {printing_gradle.parent.parent.name} with the host Android Gradle Plugin.")
 
+android_build = Path("android/build.gradle.kts")
+if android_build.exists():
+    build_text = android_build.read_text()
+    if 'uri("$rootDir/qvac-maven")' not in build_text:
+        build_text = build_text.replace(
+            "mavenCentral()",
+            'mavenCentral()\n        maven { url = uri("$rootDir/qvac-maven") }\n        maven { url = uri("https://jitpack.io") }',
+            1,
+        )
+        android_build.write_text(build_text)
+
 activities = list(Path("android/app/src/main/kotlin").rglob("MainActivity.kt"))
 if not activities:
     raise SystemExit("Generated MainActivity.kt was not found")
@@ -105,7 +126,7 @@ if wrapper.exists():
 
 ignore = Path(".gitignore")
 lines = ignore.read_text().splitlines() if ignore.exists() else []
-for item in ["build/", ".dart_tool/", ".flutter-plugins", ".flutter-plugins-dependencies", "android/.gradle/", "android/local.properties", "android/key.properties", "android/app/*.jks"]:
+for item in ["build/", ".dart_tool/", ".flutter-plugins", ".flutter-plugins-dependencies", "android/.gradle/", "android/local.properties", "android/key.properties", "android/app/*.jks", "android/qvac-maven/"]:
     if item not in lines:
         lines.append(item)
 ignore.write_text("\n".join(lines).rstrip() + "\n")

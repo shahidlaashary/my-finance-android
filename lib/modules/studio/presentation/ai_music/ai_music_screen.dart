@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../application/services/ai_music_service.dart';
 import '../../domain/entities/ai_music_project.dart';
@@ -167,6 +168,67 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     } finally {
       if (mounted) setState(() => _generating = false);
     }
+  }
+
+
+  /// Opens the hosted, no-model-download ACE-Step experience.
+  /// The hosted website has no public free generation API, so the user
+  /// downloads the finished master there and imports it into this project's
+  /// existing Content ID workflow.
+  Future<void> _openOnlineGenerator() async {
+    final hasSongContent = _prompt.text.trim().isNotEmpty || _lyrics.text.trim().isNotEmpty;
+    if (hasSongContent) {
+      try {
+        await _service.createProject(
+          title: _title.text.trim().isEmpty
+              ? 'Online Song ' + DateTime.now().toString().substring(0, 16)
+              : _title.text.trim(),
+          prompt: _prompt.text,
+          lyrics: _lyrics.text,
+          genre: _genre,
+          language: _language,
+          mood: _mood,
+          voiceProfileId: _voiceId.isEmpty ? null : _voiceId,
+          modelKey: _model,
+          targetDurationSeconds: _duration,
+          instrumental: _instrumental,
+          vocalGender: _gender,
+          weirdness: _weirdness,
+          styleInfluence: _styleInfluence,
+          excludedStyles: _excluded.text,
+          structureJson: '["Intro","Verse 1","Pre-Chorus","Chorus","Verse 2","Bridge","Final Chorus","Outro"]',
+        );
+        await _load();
+      } catch (error) {
+        _message('Could not save this song brief: $error');
+        return;
+      }
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Free online AI music'),
+        content: const Text(
+          'ACE Music hosts ACE-Step 1.5 XL online, so no model download is needed. '
+          'Sign in, complete the welcome flow if requested, select ACE-Step 1.5 XL, '
+          'generate your song and download the audio. Then return to this app, open '
+          'Library and import the downloaded master to create its Content ID fingerprint. '
+          'This hosted website is separate from the app; your saved song brief is not '
+          'automatically sent to it.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Not now')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Continue online')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final opened = await launchUrl(
+      Uri.parse('https://acemusic.ai/ace-step/'),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened) _message('Could not open ACE Music. Check your internet connection and try again.');
   }
 
   Future<void> _importFinalAudio(AiMusicProject project) async {
@@ -384,13 +446,22 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         Text(_engineProgress, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
       ],
       const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: _saving || _generating || _preparingModel ? null : _openOnlineGenerator,
+        icon: const Icon(Icons.cloud_outlined),
+        label: const Text('Generate online — no model download'),
+      ),
+      const SizedBox(height: 5),
+      Text('Opens the hosted ACE-Step 1.5 XL generator. Download the finished audio there, then import it from your Library to create its Content ID fingerprint.',
+        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
+      const SizedBox(height: 10),
       FilledButton.icon(
         onPressed: _generating || _saving || _preparingModel ? null : _generateSong,
         icon: _generating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome_rounded),
-        label: Text(_generating ? 'Generating song...' : 'Generate song'),
+        label: Text(_generating ? 'Generating song...' : 'Generate offline on this phone'),
       ),
       const SizedBox(height: 8),
-      Text('ACE-Step runs on this Android phone. Download the model once; supported phones can then generate songs offline without a paid API or external server.',
+      Text('Offline generation requires downloading the ACE-Step model pack once. After setup, supported phones can generate without an internet connection.',
         style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
     ]);
   }

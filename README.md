@@ -1,8 +1,8 @@
 # My Finance
 
-A local-first personal and business finance manager built with **Flutter**, **Dart** and **SQLite**.
+A local-first personal and business management app built with **Flutter**, **Dart**, **SQLite** and native Android integrations. It combines finance, business modules, personal files, agreements, music production and rights-management tools.
 
-The Android app is the active development and testing target. This README describes the features currently represented by working screens and local services in the repository. A visible screen or configuration option does not necessarily mean that a connected third-party service or production-ready automation is available.
+The Android app is the active development and testing target. This README inventories the functionality represented in the current repository, including the Studio and AI Music work added since the previous README update. Code integration, a visible screen and successful automated tests do not by themselves prove end-to-end operation on a physical device; pending validation is identified separately.
 
 ## Project Status
 
@@ -10,6 +10,7 @@ The Android app is the active development and testing target. This README descri
 - **Primary platform:** Android.
 - **Data model:** Local-first; finance records are stored on the device.
 - **Testing data:** Disposable. The current test app is not a production data-preservation release.
+- **Studio / AI Music:** Core screens, services and native integrations are present in code; full physical-device workflows remain under validation.
 - **Release readiness:** Full regression testing, device validation and production hardening remain outstanding.
 
 ## Main Navigation
@@ -160,6 +161,9 @@ Additional My Space capabilities include:
 - Add supported document attachments.
 - Use the dedicated PDF and EPUB readers.
 - Manage agreement records in the Work area.
+- Browse agreement templates, including music-rights, construction and split-sheet template categories.
+- Manage territory selections using grouped territory data.
+- Preview agreement content and generate PDFs through the agreement PDF service.
 
 File extensions currently listed by the My Space import filters:
 
@@ -171,6 +175,89 @@ File extensions currently listed by the My Space import filters:
 | Videos | MP4, M4V, MOV, MKV, AVI, WEBM, 3GP |
 
 Actual playback or preview may also depend on the Android device and its media/codec support.
+
+
+### Studio — Music Production and Rights Workspace
+
+Studio is a dedicated music production, media and rights-management area. It is separate from My Space's personal Music file section.
+
+**Dashboard and management**
+- Studio dashboard with workspace metrics and management views.
+- Processing queue service, cancellation support, storage-health service and reports.
+- Dedicated Studio media, catalogue and fingerprint data services.
+
+**Recording and media**
+- In-app audio recording workflow.
+- Recording management and handoff into Studio media workflows.
+- Import and manage audio/video media, metadata and media details.
+- Media Library search and filters.
+- Reference Library for comparison source media.
+- Catalogue records, catalogue forms and fingerprint catalogue services.
+
+**Rights and reporting**
+- Rights Management workspace, rights records, forms and navigation.
+- Royalty report presentation and reporting services.
+- Media and rights records can be managed in the Studio workflow.
+
+**Matching and Content ID**
+- Local audio fingerprint engine using spectral-landmark fingerprinting.
+- Audio decoding and PCM normalization, including WAV PCM16 support.
+- Audio Match and media comparison workflows using available reference/catalogue fingerprints.
+- Comparison history service.
+- Separate video fingerprint engine and Visual Match workflow.
+- Content ID screen, fingerprint catalogue and local fingerprint repository.
+- Fingerprinting, comparison, catalogue registration and deletion are distinct operations. A comparison action should not be described as creating a new reference fingerprint unless the media is explicitly finalized/added to the catalogue.
+- A fingerprint match is a technical similarity signal, not legal proof of ownership or a guarantee of composition originality.
+
+Studio screens, services, engines and automated tests exist in the repository. Physical-device validation is still needed for real media imports, long processing jobs, cancellation, deletion/re-indexing, large libraries and matching accuracy.
+
+### AI Music — On-Device Song and Lyrics Generation
+
+AI Music is part of Studio and uses a dedicated local database, separate from the Studio database.
+
+**Integrated in code**
+- Flutter AI Music screen and service layer.
+- Native Kotlin bridge to the QVAC Android Media runtime.
+- ACE-Step 1.5 Turbo Q4 connected as the full-song generation engine.
+- Qwen3 1.7B Q4 connected as the on-device AI lyrics model.
+- AI Lyrics and My Lyrics workflows: generate lyrics from an idea or provide the user's own lyrics.
+- Generated lyrics can be edited before song generation.
+- Local AI Music project and generation workflow records.
+- Generated PCM audio is written as a local WAV master.
+- Generated audio is handed off to Studio Media Library and its Content ID fingerprint workflow.
+- Local voice-consent records and original vocal-style profile descriptions.
+- Saraiki and Urdu language instructions in the lyrics workflow.
+
+**Mobile-first and offline design**
+- Song and lyrics inference are intended to run on the Android phone itself.
+- No Suno API, paid per-song generation API, hosted demo, browser redirect, LAN host or remote generation server is part of the intended generation path.
+- Internet is needed to download model files and app updates. Supported devices are intended to generate offline after the required models are downloaded.
+- Android 11+ shared model-cache target: Documents/MyFinance/AIModels, subject to the required storage permission.
+- Android 10 uses app-private model-cache behavior.
+- The ACE-Step mobile Turbo model set is approximately 3.3 GB on first download; actual storage and memory needs depend on the device and runtime.
+- The QVAC Android Media runtime is pinned in the native integration and its CI dependency is checksum-verified.
+
+**Language and voice boundaries**
+- Saraiki lyrics target natural Saraiki vocabulary and Shahmukhi script.
+- Urdu lyrics target native Urdu/Perso-Arabic script.
+- Built-in vocal profiles currently describe original vocal styles; they are not trained copies of famous singers.
+- Custom voice consent records exist, but actual on-device voice conditioning/training is not yet connected.
+- Dedicated Saraiki dialect fine-tuning, pronunciation/phonetic adaptation and prosody evaluation require further data/model work and native-speaker validation.
+- A real person's voice must not be cloned without explicit authorization.
+
+**Still awaiting physical-device validation**
+- Model download and persistent cache behavior across app restarts/reinstall scenarios.
+- Full-song generation on supported physical Android phones.
+- Offline AI lyrics and full-song generation after model download.
+- Runtime memory fit, long-generation stability, cancellation and process-death recovery.
+- Saraiki pronunciation, dialect quality and vocal output quality.
+- End-to-end generated WAV persistence and Content ID fingerprinting on a physical device.
+
+AI Music is therefore **integrated in code and under device validation**, not yet a fully production-verified generation service. Detailed technical documents:
+- [AI Music engine setup and current status](docs/AI_MUSIC_ENGINE_SETUP.md)
+- [Mobile-only offline deployment](docs/AI_MUSIC_OFFLINE_DEPLOYMENT.md)
+- [Open-source hybrid architecture](docs/AI_MUSIC_OPEN_SOURCE_HYBRID.md)
+- [Model and commercial-use license policy](docs/AI_MUSIC_OPEN_SOURCE_LICENSES.md)
 
 ### 13. Staff Manager
 
@@ -302,12 +389,15 @@ The following areas should not be considered complete production integrations:
 - **Files:** File Picker, Image Picker and Path Provider
 - **PDF:** PDF generation, viewing and printing utilities
 - **Books:** EPUB reader support
-- **Audio/video:** audioplayers and video_player
+- **Audio/video:** audioplayers, record, audio decoding, video_player and FFmpeg integration
+- **AI Music:** QVAC Android Media Kotlin SDK with ACE-Step 1.5 Turbo Q4 and Qwen3 1.7B Q4 integration
+- **Fingerprinting:** local audio spectral-landmark fingerprint engine and video fingerprint/matching components
 
 ## Data and Testing Notes
 
 - Financial records are stored locally on the device.
 - My Space uses its own local content database and app-managed file storage.
+- Studio has a dedicated media/fingerprint data layer; AI Music uses a separate local database.
 - Cloud synchronization is not currently available as a complete feature.
 - Backup and Restore are disabled during testing.
 - Test data is disposable. Uninstalling or resetting the test app may remove local records and files.
@@ -346,7 +436,7 @@ The repository includes focused automated tests for selected application service
 
 ## Platform Status
 
-- **Android:** active development and APK testing target.
+- **Android:** active development and APK testing target. AI Music model download and offline inference still require physical-device acceptance testing.
 - **iOS, Windows, macOS and Linux:** not yet validated as complete supported releases.
 
 ## Repository

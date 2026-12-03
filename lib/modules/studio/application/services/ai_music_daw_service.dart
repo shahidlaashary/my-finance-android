@@ -44,13 +44,14 @@ class AiMusicDawService {
     try {
       await source.copy(target.path);
       final db = await _db;
-      final count = Sqflite.firstIntValue(await db.rawQuery(
-        'SELECT COUNT(*) FROM ai_music_tracks WHERE project_id = ?', [projectId],
+      final nextOrder = Sqflite.firstIntValue(await db.rawQuery(
+        'SELECT COALESCE(MAX(sort_order), -1) + 1 FROM ai_music_tracks WHERE project_id = ?',
+        [projectId],
       )) ?? 0;
       await db.insert('ai_music_tracks', {
         'id': id, 'project_id': projectId, 'display_name': displayName,
         'file_path': target.path, 'gain': 1.0, 'pan': 0.0, 'offset_ms': 0,
-        'muted': 0, 'solo': 0, 'effects_json': '{}', 'sort_order': count,
+        'muted': 0, 'solo': 0, 'effects_json': '{}', 'sort_order': nextOrder,
         'created_at': DateTime.now().toUtc().toIso8601String(),
       });
       return id;

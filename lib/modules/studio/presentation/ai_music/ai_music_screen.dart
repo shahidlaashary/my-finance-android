@@ -408,7 +408,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   ]);
 
   Widget _studioTab(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
-    _heading(context, 'Production workspace', 'Professional editing modules are organized for the phone's native audio engine.'),
+    _heading(context, 'Production workspace', "Professional editing modules are organized for the phone's native audio engine."),
     const SizedBox(height: 12),
     _toolCard(Icons.multitrack_audio_rounded, 'Multitrack timeline', 'Arrange vocals, drums, bass, instruments and generated stems.'),
     _toolCard(Icons.piano_rounded, 'MIDI & piano roll', 'MIDI clips, note editing, chord tools and musical typing.'),

@@ -71,7 +71,7 @@ class LocalAiMusicEngine {
     final response = await request.close().timeout(const Duration(seconds: 90));
     final text = await utf8.decoder.bind(response).join();
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw HttpException('Local ACE-Step returned HTTP ${response.statusCode}: ${text.substring(0, text.length.clamp(0, 400))}', uri: uri);
+      throw HttpException('Local ACE-Step returned HTTP ${response.statusCode}: ${text.substring(0, text.length > 400 ? 400 : text.length)}', uri: uri);
     }
     final decoded = jsonDecode(text);
     if (decoded is! Map<String, dynamic>) {
@@ -100,7 +100,6 @@ class LocalAiMusicEngine {
     required int durationSeconds,
     required bool instrumental,
     required String modelKey,
-    required String outputName,
   }) async {
     final base = await configuredBaseUrl;
     if (base == null || base.isEmpty) throw StateError('No local AI engine is configured.');

@@ -104,6 +104,18 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                         }
                     }
+                    "requiredModelsStatus" -> {
+                        val modelKey = call.argument<String>("modelKey") ?: "acestep-v15-turbo"
+                        aiMusicScope.launch {
+                            try {
+                                result.success(withContext(Dispatchers.IO) {
+                                    musicEngine().requiredModelsStatus(modelKey)
+                                })
+                            } catch (error: Throwable) {
+                                result.error("REQUIRED_MODELS_STATUS_FAILED", error.message, null)
+                            }
+                        }
+                    }
                     "modelStorageStatus" -> {
                         try {
                             result.success(withContext(Dispatchers.IO) { musicEngine().modelStorageStatus() })

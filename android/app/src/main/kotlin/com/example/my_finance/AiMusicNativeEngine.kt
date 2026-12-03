@@ -90,6 +90,31 @@ internal class AiMusicNativeEngine(
         )
     }
 
+    suspend fun requiredModelsStatus(modelKey: String): Map<String, Any> {
+        configurePersistentModelCache()
+        val requiredAssets = aceStepAssets(modelKey) + Models.QWEN3_1_7B_INST_Q4
+        val client = client()
+        val statuses = requiredAssets.map { asset ->
+            val info = client.models.info(asset.name).modelInfo
+            val withinLimit = info.expectedSize.toDouble() in 1.0..MAX_MODEL_ASSET_BYTES.toDouble()
+            mapOf(
+                "name" to asset.name,
+                "cached" to (info.isCached && withinLimit),
+                "expectedBytes" to info.expectedSize,
+                "blocked" to !withinLimit,
+            )
+        }
+        val missing = statuses.filter { it["cached"] != true }
+        return mapOf(
+            "ready" to missing.isEmpty(),
+            "modelKey" to modelKey,
+            "requiredCount" to statuses.size,
+            "cachedCount" to statuses.size - missing.size,
+            "missingModels" to missing.map { it["name"].toString() },
+            "assets" to statuses,
+        )
+    }
+
     suspend fun prepareModel(modelKey: String): Map<String, Any> {
         configurePersistentModelCache()
         val status = deviceStatus()

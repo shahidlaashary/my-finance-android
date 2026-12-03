@@ -44,6 +44,8 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   Map<String, Object?> _deviceStatus = const {};
   Map<String, Object?> _modelStorage = const {};
   bool _loadingModelStorage = false;
+  bool? _requiredModelsReady;
+  bool _checkingRequiredModels = false;
 
   @override
   void initState() {
@@ -65,6 +67,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     _recoverAndLoad();
     _loadDeviceStatus();
     _refreshModelStorage();
+    _refreshRequiredModelsStatus();
   }
 
   @override
@@ -133,6 +136,22 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       if (mounted) _message('Model storage information unavailable: $error');
     } finally {
       if (mounted) setState(() => _loadingModelStorage = false);
+    }
+  }
+
+  Future<void> _refreshRequiredModelsStatus() async {
+    if (_checkingRequiredModels) return;
+    setState(() => _checkingRequiredModels = true);
+    try {
+      final status = await _service.requiredModelsStatus(modelKey: _model);
+      if (mounted) {
+        setState(() => _requiredModelsReady = status['ready'] == true);
+      }
+    } catch (_) {
+      // If status cannot be verified, keep the download/retry action visible.
+      if (mounted) setState(() => _requiredModelsReady = false);
+    } finally {
+      if (mounted) setState(() => _checkingRequiredModels = false);
     }
   }
 
@@ -234,6 +253,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       }
       await _service.prepareModel(modelKey: _model);
       if (!mounted) return;
+      await _refreshRequiredModelsStatus();
       _message('AI Music song and lyrics models are ready on this phone. Both can now be used offline.');
     } catch (e) {
       if (mounted) _message('AI Music models could not be prepared: $e');
@@ -721,7 +741,13 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
                 DropdownMenuItem(value: 'acestep-v15-turbo-q8', child: Text('ACE-Step Turbo Q8 · Higher precision')),
                 DropdownMenuItem(value: 'acestep-v15-sft-q8', child: Text('ACE-Step SFT Q8 · Quality profile')),
               ],
-              onChanged: (value) => setState(() => _model = value ?? _model),
+              onChanged: (value) {
+                setState(() {
+                  _model = value ?? _model;
+                  _requiredModelsReady = null;
+                });
+                _refreshRequiredModelsStatus();
+              },
             ),
             if (((_deviceStatus['totalRamBytes'] as num?)?.toDouble() ?? 0) < 8 * 1024 * 1024 * 1024)
               Padding(
@@ -764,13 +790,20 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             label: Text(_saving ? 'Saving...' : 'Save project'),
           )),
           const SizedBox(width: 8),
-          Expanded(child: OutlinedButton.icon(
-            onPressed: _preparingModel || _generating || _generatingLyrics ? null : _prepareModel,
-            icon: _preparingModel
-                ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.download_rounded, size: 18),
-            label: Text(_preparingModel ? 'Preparing...' : 'Get AI models'),
-          )),
+          if (_requiredModelsReady != true)
+            Expanded(child: OutlinedButton.icon(
+              onPressed: _preparingModel || _generating || _generatingLyrics || _checkingRequiredModels
+                  ? null
+                  : _prepareModel,
+              icon: _preparingModel || _checkingRequiredModels
+                  ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.download_rounded, size: 18),
+              label: Text(_preparingModel
+                  ? 'Preparing...'
+                  : _checkingRequiredModels
+                      ? 'Checking models...'
+                      : 'Get AI models'),
+            )),
         ]),
         if (_engineProgress.isNotEmpty) ...[
           const SizedBox(height: 10),

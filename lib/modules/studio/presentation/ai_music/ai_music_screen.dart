@@ -282,7 +282,8 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       // cached and both runtimes have loaded successfully. Reflect that verified
       // result immediately so the download action does not remain available due
       // to a stale catalog cache-status response.
-      if (prepared['ready'] == true) {
+      await _refreshModelStorage();
+      if (prepared['ready'] == true && mounted) {
         final requiredCount = (_requiredModelsStatus['requiredCount'] as num?)?.toInt() ?? 5;
         setState(() {
           _requiredModelsReady = true;
@@ -293,10 +294,9 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             'requiredCount': requiredCount,
           };
         });
-      } else {
+      } else if (mounted) {
         await _refreshRequiredModelsStatus();
       }
-      await _refreshModelStorage();
       final songFit = prepared['songModelFit']?.toString() ?? 'unknown';
       final lyricsFit = prepared['lyricsModelFit']?.toString() ?? 'unknown';
       final fitMessage = songFit == 'unknown' || lyricsFit == 'unknown'

@@ -23,6 +23,9 @@ android {
     packaging {
         jniLibs {
             pickFirsts += setOf("**/libc++_shared.so")
+            // Compress native .so files inside the APK; Android extracts them at install time.
+            // This reduces download size without removing QVAC, FFmpeg or AI Music capabilities.
+            useLegacyPackaging = true
         }
     }
 

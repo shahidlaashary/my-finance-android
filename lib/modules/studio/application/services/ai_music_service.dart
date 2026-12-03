@@ -321,8 +321,9 @@ class AiMusicService {
       projectId: projectId,
       sourceAudioPath: audioPath,
       originalName: nativeResult?['fileName']?.toString() ?? 'ai_music_master.wav',
-      durationMs: ((nativeResult?['durationSeconds'] as num?)?.toInt() ?? 0) * 1000,
+      durationMs: (nativeResult?['durationMs'] as num?)?.toInt(),
     );
+    await File(audioPath).delete();
     return <String, Object?>{
       ...imported,
       'generationStatus': 'completed',

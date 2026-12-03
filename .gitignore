@@ -58,3 +58,6 @@ firebase/functions/node_modules/
 firebase/functions/lib/
 firebase-debug.log
 .firestore/
+
+# Downloaded, checksum-verified QVAC Maven artifacts
+android/qvac-maven/

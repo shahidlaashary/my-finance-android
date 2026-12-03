@@ -6,14 +6,15 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 
 - AI Music uses its own `ai_music.db` database (fresh schema V1).
 - A native Kotlin bridge now connects Flutter to the pinned QVAC Android Media runtime (v0.25.2) through its isolated Android worker service.
-- The connected generation path uses ACE-Step 1.5 Turbo Q4. The phone downloads/caches the four model components on first preparation; the Create screen has a model-preparation action and progress updates.
+- The connected song-generation path uses ACE-Step 1.5 Turbo Q4. The phone downloads/caches the model components on first preparation; the Create screen has a model-preparation action and progress updates.
+- AI Lyrics uses a separate on-device Qwen3 1.7B Q4 language model. Users can generate lyrics from a song idea or enter their own lyrics; generated lyrics remain editable before song generation.
 - Generation returns a local PCM-derived WAV master, which is imported into Studio Media Library and sent through the existing Content ID fingerprint workflow.
 - Runtime preflight checks Android 10+, ARM64 and at least 5 GB free storage. The engine's actual model-memory fit and generation performance still require physical-device validation.
 - Song projects and voice consent records are stored locally.
 - Original Pakistani/Saraiki-inspired voice-style descriptions are available; these are not trained singer voices.
 - Custom voice sample consent/revocation records are stored, but on-device voice conditioning is not yet connected.
 - Final audio import to Studio Media Library, fingerprinting and first-pass originality reporting are implemented.
-- No Suno API, paid generation API, Firebase Function, LAN host or external generation server is used. Prompts, lyrics, model inference and generated audio stay on the phone.
+- No hosted demo, browser-based generator, Suno API, paid generation API, Firebase Function, LAN host or external generation server is used. Prompts, AI lyrics, model inference and generated audio stay on the phone.
 
 ## On-device engine candidate
 

@@ -543,7 +543,7 @@ internal class AiMusicNativeEngine(
                                 "lmModelSrc" to kotlinx.serialization.json.JsonPrimitive(Models.AUDIOGEN_ACESTEP_5HZ_LM_0_6B_Q8_0.src),
                                 "ditModelSrc" to kotlinx.serialization.json.JsonPrimitive(ditModel.src),
                                 "vaeModelSrc" to kotlinx.serialization.json.JsonPrimitive(Models.AUDIOGEN_VAE_BF16.src),
-                                "useGpu" to kotlinx.serialization.json.JsonPrimitive(useGpu),
+                                "useGPU" to kotlinx.serialization.json.JsonPrimitive(useGpu),
                                 "inferenceSteps" to kotlinx.serialization.json.JsonPrimitive(
                                     (status["recommendedInferenceSteps"] as? Number)?.toInt() ?: DEFAULT_INFERENCE_STEPS,
                                 ),
@@ -637,7 +637,7 @@ internal class AiMusicNativeEngine(
             put("lmModelSrc", Models.AUDIOGEN_ACESTEP_5HZ_LM_0_6B_Q8_0.src)
             put("ditModelSrc", ditModel.src)
             put("vaeModelSrc", Models.AUDIOGEN_VAE_BF16.src)
-            put("useGpu", useGpu)
+            put("useGPU", useGpu)
             if (modelKey != "acestep-v15-sft-q8") put("inferenceSteps", inferenceSteps)
         }
         client.models.loadWithProgress(

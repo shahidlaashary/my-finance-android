@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -32,7 +33,9 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   String _model = 'acestep-v15-turbo', _gender = 'any', _voiceId = '';
   int _duration = 240;
   double _weirdness = .32, _styleInfluence = .72;
-  bool _instrumental = false, _loading = true, _saving = false, _importing = false, _generating = false;
+  bool _instrumental = false, _loading = true, _saving = false, _importing = false, _generating = false, _preparingModel = false;
+  String _engineProgress = '';
+  StreamSubscription<Map<String, dynamic>>? _engineProgressSubscription;
   List<AiMusicProject> _projects = [];
   List<AiVoiceProfile> _voices = [];
   String? _error;
@@ -41,11 +44,16 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   void initState() {
     super.initState();
     _tabs = TabController(length: 4, vsync: this);
+    _engineProgressSubscription = _service.engineProgress.listen((event) {
+      if (!mounted) return;
+      setState(() => _engineProgress = event['message']?.toString() ?? '');
+    }, onError: (_) {});
     _load();
   }
 
   @override
   void dispose() {
+    _engineProgressSubscription?.cancel();
     _tabs.dispose();
     _title.dispose();
     _prompt.dispose();
@@ -105,6 +113,20 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     }
   }
 
+
+  Future<void> _prepareModel() async {
+    if (_preparingModel || _generating) return;
+    setState(() { _preparingModel = true; _engineProgress = 'Preparing on-device AI Music model...'; });
+    try {
+      await _service.prepareModel();
+      if (!mounted) return;
+      _message('ACE-Step model is ready on this phone. It can now be used offline.');
+    } catch (e) {
+      if (mounted) _message('AI Music model could not be prepared: $e');
+    } finally {
+      if (mounted) setState(() => _preparingModel = false);
+    }
+  }
 
   Future<void> _generateSong() async {
     if (_saving || _generating) return;
@@ -312,7 +334,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       const SizedBox(height: 10),
       _select('Mood', _mood, _moods, (v) => setState(() => _mood = v ?? _mood)),
       const SizedBox(height: 10),
-      _select('Open-source AI model', _model, const ['acestep-v15-turbo','acestep-v15-base'], (v) => setState(() => _model = v ?? _model)),
+      _select('Open-source AI model', _model, const ['acestep-v15-turbo'], (v) => setState(() => _model = v ?? _model)),
       const SizedBox(height: 18),
       _heading(context, 'Vocal direction', 'Select an original style profile or an authorized voice.'),
       const SizedBox(height: 10),
@@ -352,13 +374,23 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         label: Text(_saving ? 'Saving...' : 'Save song project'),
       ),
       const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: _preparingModel || _generating ? null : _prepareModel,
+        icon: _preparingModel ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_rounded),
+        label: Text(_preparingModel ? 'Preparing model...' : 'Download / prepare AI model'),
+      ),
+      if (_engineProgress.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(_engineProgress, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+      ],
+      const SizedBox(height: 8),
       FilledButton.icon(
-        onPressed: _generating || _saving ? null : _generateSong,
+        onPressed: _generating || _saving || _preparingModel ? null : _generateSong,
         icon: _generating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome_rounded),
         label: Text(_generating ? 'Generating song...' : 'Generate song'),
       ),
       const SizedBox(height: 8),
-      Text('On-device ACE-Step generation is being integrated. No computer, server or paid generation API will be required.',
+      Text('ACE-Step runs on this Android phone. Download the model once; supported phones can then generate songs offline without a paid API or external server.',
         style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
     ]);
   }

@@ -36,7 +36,7 @@ See [AI Music mobile-only runtime plan](AI_MUSIC_OFFLINE_DEPLOYMENT.md) for impl
 - Physical-device verification of offline full-song generation, long-duration stability, GPU/CPU fallback and process-death recovery behavior. Automated recovery records interrupted jobs but cannot resume an interrupted inference stream.
 - Per-speaker LoRA voice training and exact RVC-style voice conversion.
 - Saraiki dialect, phonetic, pronunciation and prosody adaptation.
-- A complete visual DAW arrangement editor (waveform timeline, touch drag/drop, clip cut/loop/section editing), virtual instruments and MIDI piano-roll playback.
+- A complete visual DAW arrangement editor (waveform timeline, touch drag/drop, clip cut/loop/section editing) and a full SoundFont/sample-based virtual-instrument engine. The MIDI piano roll now has a lightweight local synthesized preview and Standard MIDI export; this is not a full instrument library.
 - True vocal/drums/bass stem separation; the current DAW does not claim to separate stems.
 - Advanced originality analysis beyond the existing audio/lyrics first-pass checks.
 

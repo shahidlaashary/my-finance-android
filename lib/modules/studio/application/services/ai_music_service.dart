@@ -546,6 +546,7 @@ class AiMusicService {
         'engine': nativeResult?['engine'] ?? 'QVAC ACE-Step 1.5',
         'offline': nativeResult?['offline'] ?? true,
         'performanceTier': nativeResult?['performanceTier'],
+        'modelFit': nativeResult?['modelFit'] ?? 'unknown',
       };
     } catch (error) {
       final cancelled = error is PlatformException && error.code == 'CANCELLED';

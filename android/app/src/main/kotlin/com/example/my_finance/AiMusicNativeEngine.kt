@@ -39,6 +39,8 @@ import java.util.Base64
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.put
 
 /**
@@ -52,6 +54,7 @@ internal class AiMusicNativeEngine(
 ) {
     private val appContext = context.applicationContext
     @Volatile private var connectedClient: QvacClient? = null
+    private val clientMutex = Mutex()
 
     suspend fun deviceStatus(): Map<String, Any> {
         val manager = appContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
@@ -585,9 +588,42 @@ internal class AiMusicNativeEngine(
         }
     }
 
-    private suspend fun client(): QvacClient {
-        connectedClient?.let { return it }
-        return QvacClient(AndroidServiceTransport.connect(appContext)).also { connectedClient = it }
+    private suspend fun client(): QvacClient = clientMutex.withLock {
+        val existing = connectedClient
+        if (existing != null) {
+            try {
+                // The isolated :qvac_worker process can be killed independently
+                // under Android memory pressure. Never reuse a stale RPC client.
+                existing.heartbeat()
+                return@withLock existing
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                connectedClient = null
+                try {
+                    existing.close()
+                } catch (_: Exception) {
+                    // The worker may already have exited; continue with a fresh transport.
+                }
+            }
+        }
+
+        val fresh = QvacClient(AndroidServiceTransport.connect(appContext))
+        try {
+            // QVAC's Android connection example uses heartbeat to verify the worker.
+            fresh.heartbeat()
+            connectedClient = fresh
+            fresh
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            try { fresh.close() } catch (_: Exception) {}
+            throw cancelled
+        } catch (error: Exception) {
+            try { fresh.close() } catch (_: Exception) {}
+            throw IllegalStateException(
+                "QVAC worker could not start or reconnect. Close other apps and retry AI Music.",
+                error,
+            )
+        }
     }
 
     private fun requireModelVariantMemory(modelKey: String, status: Map<String, Any>) {

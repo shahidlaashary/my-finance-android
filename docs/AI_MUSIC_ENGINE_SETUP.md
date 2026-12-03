@@ -34,7 +34,7 @@ The callable backend validates the installation identity, restricts the model al
 
 **Billing reality:** the model license and per-generation API fee are zero, but Firebase Functions/Storage, a public HTTPS endpoint, GPU hosting, bandwidth and electricity may still have costs. Firebase Functions deployment may require a billing-enabled Firebase plan. Keep usage within free quotas and disable cloud hosting if the project must incur absolutely no monetary charges. A fully zero-cash setup requires running the engine and gateway on hardware/network you already own; availability and speed then depend on that hardware.
 
-**Generation is not live yet.** The project creation interface currently saves local drafts but does not synthesize audio. The self-hosted ACE-Step runtime and secure gateway still need to be deployed and connected. This uses no paid generation API, but compute, electricity, storage and network costs still exist. Free cloud GPU quotas are not guaranteed. The current 4 GB RAM laptop is not a suitable full-song host; system RAM is not GPU VRAM, and the Mac Pro specifications must be checked before choosing a local deployment profile.
+**Generation code is integrated, but production generation is not yet deployable from the repository alone.** The Flutter service now calls the authenticated Firebase gateway and polls for a real ACE-Step result; the gateway submits and retrieves ACE-Step tasks. It will only work after the self-hosted ACE-Step API, HTTPS reachability, Firebase secrets, Storage and callable Functions are actually configured. The current app path is therefore online/self-hosted, not offline. The Android app does not yet call a local/LAN engine directly. The current 4 GB RAM laptop is not a suitable full-song host; system RAM is not GPU VRAM, and the Mac Pro specifications must be checked before choosing a local deployment profile.
 
 The backend must provide:
 - Prompt/lyrics generation and lyric editing with Saraiki dialect, pronunciation and prosody evaluation.
@@ -49,3 +49,7 @@ Do not mark a generation job completed until the backend returns a real audio as
 
 ## Content ID handoff
 Final audio is copied into Studio-managed storage and registered as an imported audio media item. Studio's existing fingerprint job is then executed. The AI Music project stores the linked Studio media ID and managed audio path. The existing fingerprint matcher is used for a first-pass recording-level comparison with the Studio catalogue; deeper musical-composition similarity remains a separate model integration.
+
+
+## Offline-first requirement
+See [AI Music Offline Deployment and Release Checklist](AI_MUSIC_OFFLINE_DEPLOYMENT.md). The current Firebase callable path is not offline-capable. A direct local-device/LAN engine adapter, local job queue/resume, downloaded model management, and airplane-mode acceptance tests are required before claiming offline generation.

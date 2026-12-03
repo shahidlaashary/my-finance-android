@@ -65,6 +65,30 @@ class AiMusicDawService {
       (await _db).query('ai_music_tracks', where: 'project_id = ?',
           whereArgs: [projectId], orderBy: 'sort_order ASC, created_at ASC');
 
+  /// Creates a small cached waveform thumbnail using the bundled local FFmpeg runtime.
+  /// The thumbnail is temporary UI data; it never modifies the source recording.
+  Future<File?> waveformPreview(String trackId) async {
+    final rows = await (await _db).query('ai_music_tracks', columns: ['file_path'],
+      where: 'id = ?', whereArgs: [trackId], limit: 1);
+    if (rows.isEmpty) return null;
+    final sourcePath = rows.single['file_path']?.toString() ?? '';
+    final source = File(sourcePath);
+    if (sourcePath.isEmpty || !await source.exists()) return null;
+    final safeId = trackId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+    final output = File(p.join(Directory.systemTemp.path, 'ai_music_waveform_$safeId.png'));
+    if (await output.exists() && await output.length() > 0) return output;
+    final command = '-y -i ${_quote(sourcePath)} -filter_complex '
+        '"aformat=channel_layouts=mono,showwavespic=s=720x56:scale=sqrt" '
+        '-frames:v 1 ${_quote(output.path)}';
+    final session = await FFmpegKit.execute(command);
+    if (!ReturnCode.isSuccess(await session.getReturnCode()) ||
+        !await output.exists() || await output.length() == 0) {
+      try { if (await output.exists()) await output.delete(); } catch (_) {}
+      return null;
+    }
+    return output;
+  }
+
   Future<void> updateTrack(String id, Map<String, Object?> values) async {
     const allowed = {'gain', 'pan', 'offset_ms', 'muted', 'solo',
       'effects_json', 'sort_order', 'display_name', 'trim_start_ms', 'trim_end_ms'};

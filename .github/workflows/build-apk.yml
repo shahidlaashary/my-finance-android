@@ -38,7 +38,7 @@ jobs:
           fi
       - name: Apply repository Android configuration
         run: python3 .github/scripts/configure_android.py
-      - name: Download and verify pinned QVAC Android media runtime
+      - name: Download and verify pinned QVAC Android all-capabilities runtime
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/qvac-sdk-android-0.25.2-maven.zip"
@@ -47,11 +47,11 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 \
             "https://github.com/tetherto/qvac/releases/download/sdk-v0.25.2/qvac-sdk-android-0.25.2-maven.zip" \
             --output "$archive"
-          echo "  $archive" | sha256sum --check
+          echo "f225f30adad309d0e23d8dc7e814f54b90c5f4ae0146c8afd83f9545414bfea8  $archive" | sha256sum --check
           unzip -q "$archive" -d "$extracted"
           pom="$(find "$extracted" -path '*/io/tether/qvac-sdk-android/0.25.2/*.pom' -print -quit)"
           if [ -z "$pom" ]; then
-            echo "Pinned QVAC Android media Maven artifact was not found in the verified archive."
+            echo "Pinned QVAC Android runtime Maven artifact was not found in the verified archive."
             exit 1
           fi
           repository_root="${pom%%/io/tether/qvac-sdk-android/*}"

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:flutter/services.dart';
 
 import '../../domain/entities/media_file.dart';
 import '../../infrastructure/storage/storage_manager.dart';
@@ -18,6 +19,24 @@ import '../../infrastructure/database/ai_music_database_manager.dart';
 /// AI Music local data boundary. Generation will run through the native
 /// on-device model runtime; remote generation providers are not used.
 class AiMusicService {
+  static const MethodChannel _nativeChannel = MethodChannel('my_finance/ai_music');
+  static const EventChannel _progressChannel = EventChannel('my_finance/ai_music_events');
+
+  Stream<Map<String, dynamic>> get engineProgress => _progressChannel
+      .receiveBroadcastStream()
+      .map((event) => Map<String, dynamic>.from(event as Map));
+
+  Future<Map<String, Object?>> deviceStatus() async {
+    final value = await _nativeChannel.invokeMapMethod<String, dynamic>('deviceStatus');
+    return Map<String, Object?>.from(value ?? const {});
+  }
+
+  Future<Map<String, Object?>> prepareModel() async {
+    final value = await _nativeChannel.invokeMapMethod<String, dynamic>('prepareModel');
+    return Map<String, Object?>.from(value ?? const {});
+  }
+
+  Future<void> cancelGeneration() => _nativeChannel.invokeMethod<void>('cancel');
   AiMusicService({Database? database}) : _providedDatabase = database;
   final Database? _providedDatabase;
   Future<Database> get _database async => _providedDatabase ?? AiMusicDatabaseManager.instance.initialize();
@@ -253,8 +272,8 @@ class AiMusicService {
   }
 
 
-  /// Runs a real generation job through the authenticated, self-hosted ACE-Step gateway.
-  /// The generated master is imported into Studio and fingerprinted before returning.
+  /// Generates the song on the Android phone, then imports the local WAV master
+  /// into Studio's Content ID fingerprint pipeline. No remote generation API is used.
   Future<Map<String, Object?>> generateProject(String projectId) async {
     final db = await _database;
     final projects = await db.query('ai_music_projects', where: 'id = ?', whereArgs: [projectId], limit: 1);
@@ -272,9 +291,42 @@ class AiMusicService {
       voiceDescription = voice['voice_description'] as String? ?? '';
     }
 
-    throw StateError(
-      'On-device music generation is being integrated. This app does not send generation requests to external servers.',
+    final modelKey = project['model_key']?.toString() ?? 'acestep-v15-turbo';
+    if (modelKey != 'acestep-v15-turbo') {
+      throw StateError('Only the ACE-Step Turbo Q4 mobile model is currently connected.');
+    }
+    final promptParts = <String>[
+      project['prompt']?.toString() ?? '',
+      'Genre: ${project['genre']}.',
+      'Mood: ${project['mood']}.',
+      'Vocal language: ${project['language']}.',
+      'Vocal direction: ${project['vocal_gender']}.',
+      if (voiceDescription.isNotEmpty) 'Original vocal style: $voiceDescription.',
+      if ((project['excluded_styles']?.toString() ?? '').trim().isNotEmpty)
+        'Avoid: ${project['excluded_styles']}.',
+    ].where((part) => part.trim().isNotEmpty).toList();
+    final nativeResult = await _nativeChannel.invokeMapMethod<String, dynamic>('generate', {
+      'caption': promptParts.join(' '),
+      'lyrics': project['lyrics']?.toString() ?? '',
+      'durationSeconds': (project['target_duration_seconds'] as num?)?.toInt() ?? 180,
+      'instrumental': (project['instrumental'] as num?)?.toInt() == 1,
+    });
+    final audioPath = nativeResult?['path']?.toString();
+    if (audioPath == null || audioPath.isEmpty) {
+      throw StateError('The on-device engine finished without returning a local audio file.');
+    }
+    final imported = await registerFinalAudioForContentId(
+      projectId: projectId,
+      sourceAudioPath: audioPath,
+      originalName: nativeResult?['fileName']?.toString() ?? 'ai_music_master.wav',
+      durationMs: ((nativeResult?['durationSeconds'] as num?)?.toInt() ?? 0) * 1000,
     );
+    return <String, Object?>{
+      ...imported,
+      'generationStatus': 'completed',
+      'engine': nativeResult?['engine'] ?? 'QVAC ACE-Step 1.5',
+      'offline': nativeResult?['offline'] ?? true,
+    };
   }
 
   Future<Map<String, Object?>?> latestOriginalityReport(String projectId) async {

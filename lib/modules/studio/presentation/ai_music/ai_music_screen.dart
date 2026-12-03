@@ -36,6 +36,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   double _weirdness = .32, _styleInfluence = .72;
   bool _instrumental = false, _aiLyricsMode = true, _generatingLyrics = false, _loading = true, _saving = false, _importing = false, _generating = false, _preparingModel = false;
   String _engineProgress = '';
+  double? _engineProgressPercent;
   StreamSubscription<Map<String, dynamic>>? _engineProgressSubscription;
   List<AiMusicProject> _projects = [];
   List<AiVoiceProfile> _voices = [];
@@ -51,7 +52,13 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     });
     _engineProgressSubscription = _service.engineProgress.listen((event) {
       if (!mounted) return;
-      setState(() => _engineProgress = event['message']?.toString() ?? '');
+      setState(() {
+        _engineProgress = event['message']?.toString() ?? '';
+        final percent = event['percent'];
+        _engineProgressPercent = percent is num
+            ? percent.toDouble().clamp(0.0, 100.0)
+            : null;
+      });
     }, onError: (_) {});
     _load();
     _loadDeviceStatus();
@@ -255,6 +262,31 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     }
   }
 
+
+  Future<void> _retryProjectGeneration(AiMusicProject project) async {
+    if (_generating || _preparingModel || _generatingLyrics) return;
+    setState(() {
+      _generating = true;
+      _engineProgress = 'Preparing to generate this saved project...';
+      _engineProgressPercent = null;
+    });
+    try {
+      final result = await _service.generateProject(project.id);
+      if (!mounted) return;
+      await _load();
+      _message('Song generated successfully. ' +
+          (result['fingerprintStatus'] == 'completed'
+              ? 'Content ID fingerprint is ready.'
+              : 'Fingerprinting needs attention.'));
+    } catch (error) {
+      if (mounted) {
+        await _load();
+        _message('Song generation failed: $error');
+      }
+    } finally {
+      if (mounted) setState(() => _generating = false);
+    }
+  }
 
   Future<void> _importFinalAudio(AiMusicProject project) async {
     final picked = await FilePicker.platform.pickFiles(type: FileType.audio, allowMultiple: false, withData: false);
@@ -650,7 +682,12 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: LinearProgressIndicator(minHeight: 4, value: null),
+            child: LinearProgressIndicator(
+              minHeight: 4,
+              value: _engineProgressPercent == null
+                  ? null
+                  : (_engineProgressPercent! / 100).clamp(0.0, 1.0),
+            ),
           ),
           const SizedBox(height: 6),
           Text(_engineProgress, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
@@ -777,6 +814,14 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             isThreeLine: true,
             trailing: Chip(label: Text(project.status.toUpperCase())),
           ),
+          if (project.status == 'draft' || project.status == 'failed')
+            SizedBox(width: double.infinity, child: FilledButton.icon(
+              onPressed: _generating || _preparingModel || _generatingLyrics
+                  ? null
+                  : () => _retryProjectGeneration(project),
+              icon: const Icon(Icons.auto_awesome_rounded),
+              label: Text(project.status == 'failed' ? 'Retry song generation' : 'Generate song'),
+            )),
           SizedBox(width: double.infinity, child: OutlinedButton.icon(
             onPressed: _importing ? null : () => _importFinalAudio(project),
             icon: const Icon(Icons.fingerprint_rounded),

@@ -30,6 +30,19 @@ void main() {
     expect(profiles.any((profile) => profile.category == 'Saraiki Folk'), isTrue);
   });
 
+  test('song title is optional and is derived from the prompt', () async {
+    final project = await service.createProject(
+      title: ' ',
+      prompt: 'A soulful Saraiki folk song about home and longing',
+      lyrics: '',
+      genre: 'Saraiki Folk',
+      language: 'Saraiki',
+      mood: 'Emotional',
+    );
+    expect(project.title, 'A soulful Saraiki folk song about home and longing');
+    expect((await service.listProjects()).single.title, project.title);
+  });
+
   test('creates and lists an advanced song project', () async {
     final project = await service.createProject(
       title: 'Saraiki test song',

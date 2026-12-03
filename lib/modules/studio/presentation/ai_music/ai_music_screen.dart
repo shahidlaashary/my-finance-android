@@ -70,6 +70,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
 
   Future<void> _load() async {
     try {
+      await _service.recoverInterruptedGenerationJobs();
       final values = await Future.wait([
         _service.listProjects(),
         _service.listVoiceProfiles(includeBuiltIn: true),

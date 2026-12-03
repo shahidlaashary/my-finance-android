@@ -70,7 +70,7 @@ internal class DemucsModelManager(
         }
         try {
             val code = connection.responseCode
-            if (code == HttpURLConnection.HTTP_REQUESTED_RANGE_NOT_SATISFIABLE &&
+            if (code == 416 &&
                 partial.isFile && sha256(partial) == MODEL_SHA256) {
                 promoteVerified(partial, target)
                 return modelStatus()

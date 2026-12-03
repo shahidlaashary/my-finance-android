@@ -244,6 +244,71 @@ void main() {
     expect((request['reason'] as String), contains('provider is configured'));
   });
 
+  test('DAW volume automation persists with track effects metadata', () async {
+    final project = await service.createProject(
+      title: 'Automation', prompt: 'Volume envelope test', lyrics: '',
+      genre: 'Electronic', language: 'English', mood: 'Calm',
+    );
+    await database.insert('ai_music_tracks', {
+      'id': 'automation-track', 'project_id': project.id,
+      'display_name': 'Automation take.wav', 'file_path': '/tmp/automation.wav',
+      'gain': 1.0, 'pan': 0.0, 'offset_ms': 0, 'muted': 0, 'solo': 0,
+      'effects_json': '{"highpass":120,"compressor":true}',
+      'sort_order': 0, 'created_at': DateTime.now().toUtc().toIso8601String(),
+    });
+    final daw = AiMusicDawService(database: database);
+    final points = [
+      {'time': 0.0, 'gain': 1.0},
+      {'time': 8.0, 'gain': 0.35},
+      {'time': 16.0, 'gain': 1.2},
+    ];
+    await daw.setVolumeAutomation('automation-track', points);
+    expect(await daw.volumeAutomation('automation-track'), points);
+    final row = (await daw.tracks(project.id)).single;
+    expect(row['effects_json'], contains('highpass'));
+    expect(row['effects_json'], contains('volumeAutomation'));
+    await expectLater(
+      daw.setVolumeAutomation('automation-track', [
+        {'time': 2.0, 'gain': 1.0}, {'time': 1.0, 'gain': 0.5},
+      ]),
+      throwsArgumentError,
+    );
+  });
+
+  test('DAW timeline reorder persists the dragged clip order', () async {
+    final project = await service.createProject(
+      title: 'Timeline reorder', prompt: 'Reorder clips', lyrics: '',
+      genre: 'Electronic', language: 'English', mood: 'Calm',
+    );
+    for (var i = 0; i < 3; i++) {
+      await database.insert('ai_music_tracks', {
+        'id': 'track-$i', 'project_id': project.id,
+        'display_name': 'Track $i.wav', 'file_path': '/tmp/track-$i.wav',
+        'gain': 1.0, 'pan': 0.0, 'offset_ms': 0, 'muted': 0, 'solo': 0,
+        'effects_json': '{}', 'sort_order': i,
+        'created_at': DateTime.now().toUtc().add(Duration(microseconds: i)).toIso8601String(),
+      });
+    }
+    final daw = AiMusicDawService(database: database);
+    await daw.reorderTracks(project.id, 0, 3);
+    final rows = await daw.tracks(project.id);
+    expect(rows.map((row) => row['id']).toList(), ['track-1', 'track-2', 'track-0']);
+    expect(rows.map((row) => row['sort_order']).toList(), [0, 1, 2]);
+  });
+
+  test('MIDI preview renders every built-in lightweight instrument preset', () async {
+    final daw = AiMusicDawService(database: database);
+    final notes = [{'pitch': 60, 'start': 0, 'length': 1, 'velocity': 90}];
+    final outputs = [for (var program = 0; program < 6; program++)
+      daw.buildMidiPreviewWav(notes: notes, instrumentProgram: program)];
+    expect(outputs, hasLength(6));
+    for (final wav in outputs) {
+      expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
+      expect(wav.sublist(44).any((sample) => sample != 0), isTrue);
+    }
+    expect(() => daw.buildMidiPreviewWav(notes: notes, instrumentProgram: 6), throwsArgumentError);
+  });
+
   test('rejects a custom voice without an explicit permission scope', () async {
     await expectLater(service.addVoiceProfile(
       displayName: 'Unapproved', ownerName: 'Owner',

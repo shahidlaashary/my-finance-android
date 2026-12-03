@@ -79,6 +79,31 @@ class MainActivity : FlutterFragmentActivity() {
                             result.success(true)
                         }
                     }
+                    "generateLyrics" -> {
+                        if (aiMusicActiveJob?.isActive == true) {
+                            result.error("ENGINE_BUSY", "AI Music is already running.", null)
+                        } else {
+                            val topic = call.argument<String>("topic").orEmpty()
+                            val language = call.argument<String>("language").orEmpty()
+                            val genre = call.argument<String>("genre").orEmpty()
+                            val mood = call.argument<String>("mood").orEmpty()
+                            val gender = call.argument<String>("vocalGender").orEmpty()
+                            val duration = call.argument<Int>("durationSeconds") ?: 180
+                            aiMusicActiveJob = aiMusicScope.launch {
+                                try {
+                                    result.success(withContext(Dispatchers.IO) {
+                                        musicEngine().generateLyrics(topic, language, genre, mood, gender, duration)
+                                    })
+                                } catch (error: CancellationException) {
+                                    result.error("CANCELLED", "Lyrics generation was cancelled.", null)
+                                } catch (error: Throwable) {
+                                    result.error("LYRICS_GENERATION_FAILED", error.message, null)
+                                } finally {
+                                    aiMusicActiveJob = null
+                                }
+                            }
+                        }
+                    }
                     "deviceStatus" -> aiMusicScope.launch {
                         try {
                             result.success(withContext(Dispatchers.IO) { musicEngine().deviceStatus() })

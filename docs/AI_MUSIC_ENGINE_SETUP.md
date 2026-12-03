@@ -14,6 +14,10 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 - Original Pakistani/Saraiki-inspired voice-style descriptions are available; these are not trained singer voices.
 - Custom voice sample consent/revocation records are stored, but on-device voice conditioning is not yet connected.
 - Final audio import to Studio Media Library, fingerprinting and first-pass originality reporting are implemented.
+- The DAW now supports audio-track import, per-track gain/pan/offset, mute/solo, non-destructive trim metadata applied during WAV mixdown, destructive split-to-two-WAV segments, track reordering, effects during mixdown, WAV export and project-persisted Standard MIDI note data/export.
+- DAW import/split/export staging files are cleaned up on failures; MIDI and trim persistence/validation have automated database tests.
+- AI engine actions are mutually exclusive in the Create UI, and the active native coroutine can be cancelled.
+- Both ACE-Step song and Qwen3 lyrics models are prepared from the same Get AI models action and retained in the QVAC model cache.
 - No hosted demo, browser-based generator, Suno API, paid generation API, Firebase Function, LAN host or external generation server is used. Prompts, AI lyrics, model inference and generated audio stay on the phone.
 
 ## On-device engine candidate
@@ -29,6 +33,8 @@ See [AI Music mobile-only runtime plan](AI_MUSIC_OFFLINE_DEPLOYMENT.md) for impl
 - Physical-device verification of offline full-song generation, long-duration stability, GPU/CPU fallback and process-death recovery.
 - Actual custom voice conditioning/training.
 - Saraiki dialect, phonetic, pronunciation and prosody adaptation.
-- Full multitrack DAW, MIDI, synth/effects, stem separation and advanced originality analysis.
+- A complete visual DAW arrangement editor (waveform timeline, touch drag/drop, clip cut/loop/section editing), virtual instruments and MIDI piano-roll playback.
+- True vocal/drums/bass stem separation; the current DAW does not claim to separate stems.
+- Advanced originality analysis beyond the existing audio/lyrics first-pass checks.
 
 Do not describe any on-device generation release as production-verified until a supported physical Android phone has completed model download, airplane-mode generation, local WAV persistence and Content ID fingerprinting.

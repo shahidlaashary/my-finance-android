@@ -296,6 +296,26 @@ void main() {
     expect(rows.map((row) => row['sort_order']).toList(), [0, 1, 2]);
   });
 
+  test('MIDI export writes percussion bank and channel 10 when requested', () async {
+    final daw = AiMusicDawService(database: database);
+    final file = await daw.exportMidi(
+      notes: [{'pitch': 36, 'start': 0, 'length': 1, 'velocity': 100}],
+      instrumentProgram: 0,
+      midiChannel: 9,
+      bank: 120,
+    );
+    final bytes = await file.readAsBytes();
+    expect(bytes, containsAll([0xB9, 0x00, 0x78, 0xB9, 0x20, 0x00, 0xC9, 0x90 | 9, 36]));
+    await file.delete();
+  });
+
+  test('MIDI export rejects invalid channel and bank values', () async {
+    final daw = AiMusicDawService(database: database);
+    final notes = [{'pitch': 36, 'start': 0, 'length': 1, 'velocity': 90}];
+    await expectLater(daw.exportMidi(notes: notes, midiChannel: 16), throwsArgumentError);
+    await expectLater(daw.exportMidi(notes: notes, bank: 16384), throwsArgumentError);
+  });
+
   test('MIDI preview renders every built-in lightweight instrument preset', () async {
     final daw = AiMusicDawService(database: database);
     final notes = [{'pitch': 60, 'start': 0, 'length': 1, 'velocity': 90}];

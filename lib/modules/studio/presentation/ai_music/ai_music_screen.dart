@@ -278,7 +278,25 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       }
       final prepared = await _service.prepareModel(modelKey: _model);
       if (!mounted) return;
-      await _refreshRequiredModelsStatus();
+      // prepareModel returns only after every approved song + lyrics asset is
+      // cached and both runtimes have loaded successfully. Reflect that verified
+      // result immediately so the download action does not remain available due
+      // to a stale catalog cache-status response.
+      if (prepared['ready'] == true) {
+        final requiredCount = (_requiredModelsStatus['requiredCount'] as num?)?.toInt() ?? 5;
+        setState(() {
+          _requiredModelsReady = true;
+          _requiredModelsStatus = {
+            ..._requiredModelsStatus,
+            'ready': true,
+            'cachedCount': requiredCount,
+            'requiredCount': requiredCount,
+          };
+        });
+      } else {
+        await _refreshRequiredModelsStatus();
+      }
+      await _refreshModelStorage();
       final songFit = prepared['songModelFit']?.toString() ?? 'unknown';
       final lyricsFit = prepared['lyricsModelFit']?.toString() ?? 'unknown';
       final fitMessage = songFit == 'unknown' || lyricsFit == 'unknown'
@@ -331,7 +349,13 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     } catch (e) {
       if (mounted) _message('AI lyrics generate nahi huay: $e');
     } finally {
-      if (mounted) setState(() => _generatingLyrics = false);
+      if (mounted) {
+        setState(() {
+          _generatingLyrics = false;
+          _engineProgress = '';
+          _engineProgressPercent = null;
+        });
+      }
       await _refreshModelStorage();
     }
   }

@@ -67,7 +67,7 @@ flutter {
 }
 
 dependencies {
-    implementation("io.tether:qvac-sdk-android-media:0.25.2")
+    implementation("io.tether:qvac-sdk-android:0.25.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

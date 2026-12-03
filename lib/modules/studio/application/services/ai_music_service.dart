@@ -726,7 +726,7 @@ class AiMusicService {
     if (source.isEmpty) return List<String>.filled(count, lyrics);
     final groups = List<String>.filled(count, '');
     for (var i = 0; i < source.length; i++) {
-      final group = ((i * count) ~/ source.length).clamp(0, count - 1);
+      final group = ((i * count) ~/ source.length).clamp(0, count - 1).toInt();
       groups[group] = groups[group].isEmpty ? source[i] : '${groups[group]}\n${source[i]}';
     }
     return groups;

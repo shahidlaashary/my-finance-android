@@ -562,7 +562,7 @@ internal class AiMusicNativeEngine(
     private companion object {
         const val MINIMUM_FREE_STORAGE_BYTES = 5L * 1024L * 1024L * 1024L
         // Strictly below 10 GiB: an asset advertised as 10 GiB or larger is never downloaded.
-        const val MAX_MODEL_ASSET_BYTES = 10L * 1024L * 1024L * 1024L
+        const val MAX_MODEL_ASSET_BYTES = 2L * 1024L * 1024L * 1024L
         const val MINIMUM_AVAILABLE_RAM_BYTES = 768L * 1024L * 1024L
         const val LOW_RAM_DEVICE_BYTES = 5L * 1024L * 1024L * 1024L
         const val BALANCED_RAM_DEVICE_BYTES = 8L * 1024L * 1024L * 1024L

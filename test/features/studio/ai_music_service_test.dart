@@ -35,7 +35,7 @@ void main() {
   test('song title is optional and is derived from the prompt', () async {
     final project = await service.createProject(
       title: ' ',
-      prompt: 'A soulful Saraiki folk song about home and longing\\nWith warm dholak and expressive vocals',
+      prompt: 'A soulful Saraiki folk song about home and longing\nWith warm dholak and expressive vocals',
       lyrics: '',
       genre: 'Saraiki Folk',
       language: 'Saraiki',

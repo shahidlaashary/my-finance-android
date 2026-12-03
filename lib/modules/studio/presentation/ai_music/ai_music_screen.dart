@@ -349,12 +349,12 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           const Icon(Icons.auto_awesome_rounded, color: Color(0xFF8FE1D1)),
         ]),
         const SizedBox(height: 14),
-        const Text('Create music without limits', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+        const Text('Create music on your phone', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
         const SizedBox(height: 5),
-        Text('Full song creation workspace with Saraiki-first language intelligence and professional production controls.',
+        Text('On-device song and AI lyrics creation with Saraiki-first language support and professional production controls.',
           style: TextStyle(color: Colors.white.withValues(alpha: .82), height: 1.4)),
         const SizedBox(height: 14),
-        Wrap(spacing: 7, runSpacing: 7, children: ['Suno-style creation','Saraiki intelligence','Originality workflow'].map((v) =>
+        Wrap(spacing: 7, runSpacing: 7, children: ['AI song creation','AI lyrics writing','Saraiki intelligence'].map((v) =>
           Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: .10), borderRadius: BorderRadius.circular(20)),
             child: Text(v, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)))).toList()),

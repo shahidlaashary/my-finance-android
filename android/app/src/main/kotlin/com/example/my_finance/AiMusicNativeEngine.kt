@@ -642,7 +642,7 @@ internal class AiMusicNativeEngine(
         }
         client.models.loadWithProgress(
             source = "",
-            modelType = "audiogen-ggml",
+            modelType = "audiogen",
             modelConfig = config,
         ).collect { event ->
             when (event) {

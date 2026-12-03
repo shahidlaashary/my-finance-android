@@ -266,10 +266,15 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         _message('Android storage permission screen opened. Allow access, return to AI Music, then tap Get AI models again.');
         return;
       }
-      await _service.prepareModel(modelKey: _model);
+      final prepared = await _service.prepareModel(modelKey: _model);
       if (!mounted) return;
       await _refreshRequiredModelsStatus();
-      _message('AI Music song and lyrics models are ready on this phone. Both can now be used offline.');
+      final songFit = prepared['songModelFit']?.toString() ?? 'unknown';
+      final lyricsFit = prepared['lyricsModelFit']?.toString() ?? 'unknown';
+      final fitMessage = songFit == 'unknown' || lyricsFit == 'unknown'
+          ? ' Memory fit could not be fully measured; keep other apps closed during generation.'
+          : ' QVAC confirmed both models fit the current memory.';
+      _message('AI Music song and lyrics models are ready on this phone.$fitMessage');
     } catch (e) {
       if (mounted) _message('AI Music models could not be prepared: $e');
     } finally {

@@ -7,8 +7,8 @@ The released Android app must remain usable without internet after the user has 
 ## Current repository state
 
 - AI Music projects, voice consent records, generation jobs, and originality reports live in the separate `ai_music.db` database.
-- The Flutter app now has a direct local/LAN ACE-Step adapter. It stores the local engine URL and optional API key in platform secure storage, submits `/release_task`, polls `/query_result`, downloads `/v1/audio`, and imports the master into Studio Content ID without Firebase.
-- The local adapter is selected whenever a local URL is configured. It does not silently fall back to Firebase if that local server is unreachable. With no local URL configured, the app uses the optional Firebase callable route.
+- The Flutter app now has a direct local/device-local ACE-Step adapter. It stores the local engine URL and optional API key in platform secure storage, submits `/release_task`, polls `/query_result`, downloads `/v1/audio`, and imports the master into Studio Content ID without Firebase.
+- The local adapter is selected whenever a local URL is configured. It does not silently fall back to Firebase if that local service is unreachable. With no local URL configured, the app uses the optional Firebase callable route.
 - Firebase Functions call the configured ACE-Step HTTPS endpoint using `ACE_STEP_BASE_URL` and optional `ACE_STEP_API_KEY`.
 - Completed audio is imported into Studio Media Library and sent through the existing Content ID fingerprint queue.
 - The existing originality report is a first-pass recording fingerprint and exact-lyrics check. It does not prove that a melody, rhythm, arrangement, or lyric meaning is original.
@@ -17,14 +17,14 @@ The released Android app must remain usable without internet after the user has 
 
 ## Offline architecture required before release
 
-The first local/LAN adapter is now implemented. Remaining work before offline release includes resumable jobs after process death, model download/checksum management, supported-device detection, and end-to-end airplane-mode tests. The architecture has these adapters:
+The first local/device-local adapter is now implemented. Remaining work before offline release includes resumable jobs after process death, model download/checksum management, supported-device detection, and end-to-end airplane-mode tests. The architecture has these adapters:
 
 1. **Local device engine**: only enabled on devices for which a compatible model runtime and sufficient RAM/storage/compute are detected.
-2. **Local network engine**: optional connection to the user's own computer on the same LAN. The Android device sends requests directly to that host; Firebase must not be in this path.
+2. **Local network engine**: optional connection to the user's own phone on the same device-local. The Android device sends requests directly to that host; Firebase must not be in this path.
 3. **Self-hosted remote engine**: optional authenticated HTTPS endpoint for users who choose remote compute.
 4. **No paid provider adapter**: paid generation APIs are excluded from the product's required execution path.
 
-All generation jobs must be persisted locally and resumable. A network outage must not delete drafts, queued local jobs, downloaded models, recordings, or completed masters. The current LAN adapter records a job before generation, but does not yet resume an interrupted task after app/process termination. When offline, the app must not wait on Firebase callable functions.
+All generation jobs must be persisted locally and resumable. A network outage must not delete drafts, queued local jobs, downloaded models, recordings, or completed masters. The current device-local adapter records a job before generation, but does not yet resume an interrupted task after app/process termination. When offline, the app must not wait on Firebase callable functions.
 
 ## ACE-Step 1.5 engine
 
@@ -42,7 +42,7 @@ uv run acestep-api
 
 The upstream API defaults to port 8001. Download and validate all model assets before disconnecting the machine from the internet. Keep model checkpoints on persistent storage. Do not expose an unauthenticated API to the public internet.
 
-For the low-VRAM tier, upstream documents a 2B Turbo DiT-only path with the language model disabled and CPU offload/quantization. A GPU with 4GB VRAM is not equivalent to a computer with 4GB system RAM. The user's previously mentioned 4GB laptop RAM is not sufficient evidence that local generation will be practical.
+For the low-VRAM tier, upstream documents a 2B Turbo DiT-only path with the language model disabled and CPU offload/quantization. A GPU with 4GB VRAM is not equivalent to a phone with 4GB system RAM. The user's previously mentioned 4GB laptop RAM is not sufficient evidence that local generation will be practical.
 
 ## Licensing and commercial-use gate
 
@@ -105,4 +105,9 @@ Before publishing a track, show the exact scope and limitations of all checks. N
 
 ## Important deployment boundary
 
-Repository changes alone cannot provision the user's computer, install GPU drivers, download multi-gigabyte checkpoints, verify the actual Mac Pro GPU, or keep a local server powered on. Those are machine-specific deployment steps. The app can only be certified as fully offline after the local engine is installed and the airplane-mode acceptance tests above pass.
+Repository changes alone cannot provision the user's phone, install GPU drivers, download multi-gigabyte checkpoints, verify the actual computer Pro GPU, or keep a local service powered on. Those are machine-specific deployment steps. The app can only be certified as fully offline after the local engine is installed and the airplane-mode acceptance tests above pass.
+
+## Mobile runtime research
+
+The QVAC AudioGen native runtime documents ACE-Step support on Android arm64 with CPU and Vulkan GPU backends. Its Android platform package is published separately, and the Kotlin SDK is currently preview; integration must be validated in this Flutter Android project before it is adopted. The QVAC AudioGen package is Apache-2.0; ACE-Step model weights and each encoder's license must be audited independently. The Geode ACE-Step phone conversion is MIT-licensed but uses a different native runtime and model layout; it is a candidate for technical comparison, not yet selected as an app dependency.
+

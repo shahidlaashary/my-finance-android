@@ -49,6 +49,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   Map<String, Object?> _modelStorage = const {};
   bool _loadingModelStorage = false;
   bool? _requiredModelsReady;
+  Map<String, Object?> _requiredModelsStatus = const {};
   bool _checkingRequiredModels = false;
   int _requiredModelsCheckToken = 0;
 
@@ -156,7 +157,10 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     try {
       final status = await _service.requiredModelsStatus(modelKey: modelKey);
       if (mounted && checkToken == _requiredModelsCheckToken && modelKey == _model) {
-        setState(() => _requiredModelsReady = status['ready'] == true);
+        setState(() {
+          _requiredModelsStatus = status;
+          _requiredModelsReady = status['ready'] == true;
+        });
       }
     } catch (_) {
       // If status cannot be verified, keep the download/retry action visible.
@@ -208,6 +212,12 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
               : 'No model cache files found in the selected storage location.',
           style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
         ),
+        const SizedBox(height: 4),
+        if (_requiredModelsStatus.isNotEmpty)
+          Text(
+            '${_requiredModelsStatus['cachedCount'] ?? 0}/${_requiredModelsStatus['requiredCount'] ?? 0} model assets ready · this is separate from the physical file count above',
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
+          ),
         const SizedBox(height: 4),
         Text(
           shared ? 'Persistent location: Documents/MyFinance/AIModels'

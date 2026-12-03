@@ -36,6 +36,19 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   static const _moods = ['Emotional','Romantic','Sad','Happy','Energetic','Peaceful','Cinematic','Spiritual','Nostalgic','Other'];
   String _genre = 'Saraiki Folk', _language = 'Saraiki', _mood = 'Emotional';
   String _model = 'acestep-v15-turbo', _gender = 'any', _voiceId = '';
+  static const _traditionalInstruments = ['Tabla', 'Dholak', 'Harmonium', 'Algoza', 'Sarangi', 'Rubab', 'Chimta'];
+  final Set<String> _selectedTraditionalInstruments = {'Tabla', 'Dholak', 'Harmonium'};
+
+  String _promptWithInstrumentDirection() {
+    final base = _prompt.text.trim();
+    if (_selectedTraditionalInstruments.isEmpty) return base;
+    final names = _selectedTraditionalInstruments.join(', ');
+    return [
+      base,
+      'Traditional Pakistani / Saraiki instrumentation requested: $names.',
+      'Feature the selected instruments audibly in the arrangement where musically appropriate; preserve their recognizable acoustic character, give them complementary melodic and rhythmic roles, and avoid replacing the folk ensemble with generic electronic sounds. This is creative guidance, not a guarantee that every instrument will be rendered distinctly.',
+    ].where((part) => part.trim().isNotEmpty).join('\n\n');
+  }
   int _duration = 30;
   double _weirdness = .32, _styleInfluence = .72;
   bool _instrumental = false, _aiLyricsMode = true, _generatingLyrics = false, _loading = true, _saving = false, _importing = false, _generating = false, _preparingModel = false;
@@ -259,7 +272,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     setState(() => _saving = true);
     try {
       final project = await _service.createProject(
-        title: _title.text, prompt: _prompt.text, lyrics: _lyrics.text,
+        title: _title.text, prompt: _promptWithInstrumentDirection(), lyrics: _lyrics.text,
         genre: _genre, language: _language, mood: _mood,
         voiceProfileId: _voiceId.isEmpty ? null : _voiceId,
         modelKey: _model, targetDurationSeconds: _duration,
@@ -418,7 +431,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       }
       final project = await _service.createProject(
         title: _title.text,
-        prompt: _prompt.text,
+        prompt: _promptWithInstrumentDirection(),
         lyrics: _lyrics.text,
         genre: _genre,
         language: _language,
@@ -808,6 +821,31 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             ]),
             const SizedBox(height: 10),
             _select('Mood', _mood, _moods, (v) => setState(() => _mood = v ?? _mood)),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Traditional Pakistani instruments',
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+            ),
+            const SizedBox(height: 4),
+            Text('Choose the folk instruments you want the song model to emphasize.',
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 7,
+              runSpacing: 0,
+              children: _traditionalInstruments.map((instrument) => FilterChip(
+                label: Text(instrument),
+                selected: _selectedTraditionalInstruments.contains(instrument),
+                onSelected: _generating || _saving ? null : (selected) => setState(() {
+                  if (selected) {
+                    _selectedTraditionalInstruments.add(instrument);
+                  } else {
+                    _selectedTraditionalInstruments.remove(instrument);
+                  }
+                }),
+              )).toList(),
+            ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: _voiceId,

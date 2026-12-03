@@ -10,6 +10,7 @@ import '../../domain/entities/ai_music_project.dart';
 import '../../domain/entities/ai_voice_profile.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 import '../design_system.dart';
+import 'ai_music_daw_screen.dart';
 
 class AiMusicScreen extends StatefulWidget {
   const AiMusicScreen({super.key});
@@ -579,25 +580,61 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
   ]);
 
-  Widget _studioTab(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
-    _heading(context, 'Production workspace', "Professional editing modules are organized for the phone's native audio engine."),
-    const SizedBox(height: 12),
-    _toolCard(Icons.multitrack_audio_rounded, 'Multitrack timeline', 'Arrange vocals, drums, bass, instruments and generated stems.'),
-    _toolCard(Icons.piano_rounded, 'MIDI & piano roll', 'MIDI clips, note editing, chord tools and musical typing.'),
-    _toolCard(Icons.graphic_eq_rounded, 'Synth & sound design', 'Wavetable synthesis, oscillators, filters, envelopes and modulation.'),
-    _toolCard(Icons.tune_rounded, 'Effects & automation', 'EQ, compressor, gate, delay, distortion, convolution and reverb.'),
-    _toolCard(Icons.call_split_rounded, 'Stem separation', 'Separate vocals, drums, bass and instrumental stems.'),
-    _toolCard(Icons.content_cut_rounded, 'Song editor', 'Replace sections, extend, cover, remix and arrange song sections.'),
-    _toolCard(Icons.file_download_outlined, 'Export & mastering', 'Full mix, selected range, multitrack WAV and individual stems.'),
-    const SizedBox(height: 8),
-    const Text('These production controls are shown as the planned workspace; These controls will become active as the on-device generation and DSP engines are integrated.',
-      style: TextStyle(fontSize: 12, height: 1.4)),
-  ]);
-
-  Widget _toolCard(IconData icon, String title, String description) => Card(
-    child: ListTile(leading: CircleAvatar(child: Icon(icon)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-      subtitle: Text(description), trailing: const Icon(Icons.lock_outline_rounded, size: 18)),
-  );
+  Widget _studioTab(BuildContext context) {
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      _heading(context, 'Production workspace',
+          'On-device audio editing tools for your saved song projects.'),
+      const SizedBox(height: 12),
+      if (_projects.isEmpty)
+        Card(child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Create or save a song project first to open its production workspace.'),
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              onPressed: () => _tabs.animateTo(0),
+              icon: const Icon(Icons.add),
+              label: const Text('Create a song project'),
+            ),
+          ]),
+        )),
+      ..._projects.map((project) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(project.title, style: const TextStyle(fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text('${project.genre} • ${project.language} • ${project.status}',
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12)),
+            const SizedBox(height: 10),
+            SizedBox(width: double.infinity, child: FilledButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => AiMusicDawScreen(
+                  projectId: project.id,
+                  projectTitle: project.title,
+                ),
+              )),
+              icon: const Icon(Icons.multitrack_audio_rounded),
+              label: const Text('Open production workspace'),
+            )),
+          ]),
+        ),
+      )),
+      const SizedBox(height: 8),
+      const Card(child: Padding(
+        padding: EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Available in this workspace', style: TextStyle(fontWeight: FontWeight.w900)),
+          SizedBox(height: 6),
+          Text('Multitrack audio import, volume, pan, mute/solo, track offset, EQ filters, delay, reverb, compression, WAV mixdown and Standard MIDI note creation/export.'),
+          SizedBox(height: 10),
+          Text('Stem separation note', style: TextStyle(fontWeight: FontWeight.w800)),
+          SizedBox(height: 4),
+          Text('True vocal / drums / bass AI separation still requires a dedicated offline separation model. The current ACE-Step generation model does not provide stem separation, so this is not presented as an active AI stem tool.'),
+        ]),
+      )),
+    ]);
+  }
 
   Future<void> _showOriginalityReport(AiMusicProject project) async {
     final result = await _service.latestOriginalityReport(project.id);

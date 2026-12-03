@@ -97,7 +97,7 @@ class AiMusicService {
     }
     final suppliedTitle = title.trim();
     final titleSource = normalizedPrompt.isNotEmpty ? normalizedPrompt : normalizedLyrics;
-    final derivedTitle = titleSource.split(RegExp(r'\\r?\\n')).first.trim();
+    final derivedTitle = titleSource.split(RegExp(r'\r?\n')).first.trim();
     final normalizedTitle = suppliedTitle.isNotEmpty
         ? suppliedTitle
         : derivedTitle.isEmpty

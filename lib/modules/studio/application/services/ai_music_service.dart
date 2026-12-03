@@ -343,19 +343,29 @@ class AiMusicService {
     if (audioPath == null || audioPath.isEmpty) {
       throw StateError('The on-device engine finished without returning a local audio file.');
     }
-    final imported = await registerFinalAudioForContentId(
-      projectId: projectId,
-      sourceAudioPath: audioPath,
-      originalName: nativeResult?['fileName']?.toString() ?? 'ai_music_master.wav',
-      durationMs: (nativeResult?['durationMs'] as num?)?.toInt(),
-    );
-    await File(audioPath).delete();
-    return <String, Object?>{
-      ...imported,
-      'generationStatus': 'completed',
-      'engine': nativeResult?['engine'] ?? 'QVAC ACE-Step 1.5',
-      'offline': nativeResult?['offline'] ?? true,
-    };
+    try {
+      final imported = await registerFinalAudioForContentId(
+        projectId: projectId,
+        sourceAudioPath: audioPath,
+        originalName: nativeResult?['fileName']?.toString() ?? 'ai_music_master.wav',
+        durationMs: (nativeResult?['durationMs'] as num?)?.toInt(),
+      );
+      return <String, Object?>{
+        ...imported,
+        'generationStatus': 'completed',
+        'engine': nativeResult?['engine'] ?? 'QVAC ACE-Step 1.5',
+        'offline': nativeResult?['offline'] ?? true,
+      };
+    } finally {
+      // The native WAV is only a staging file. Always remove it, including
+      // when media registration, fingerprinting setup, or database writes fail.
+      try {
+        final generatedFile = File(audioPath);
+        if (await generatedFile.exists()) await generatedFile.delete();
+      } catch (_) {
+        // Keep the original generation/registration error as the primary failure.
+      }
+    }
   }
 
   Future<Map<String, Object?>?> latestOriginalityReport(String projectId) async {

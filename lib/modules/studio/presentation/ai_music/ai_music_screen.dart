@@ -98,7 +98,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'The API key is stored in device secure storage. Leave it blank if the local engine has no API key configured.',
+                  'The API key is stored in device secure storage. Leave blank to keep the saved key unchanged; Disconnect clears the saved URL and key.',
                   style: TextStyle(fontSize: 11),
                 ),
                 if (testing) const Padding(
@@ -115,7 +115,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
               TextButton(
                 onPressed: testing ? null : () async {
                   try {
-                    await engine.saveConfiguration(baseUrl: url.text, apiKey: key.text);
+                    await engine.saveConfiguration(baseUrl: url.text, apiKey: key.text.trim().isEmpty ? null : key.text);
                     setDialogState(() => testing = true);
                     await engine.testConnection();
                     if (!dialogContext.mounted) return;

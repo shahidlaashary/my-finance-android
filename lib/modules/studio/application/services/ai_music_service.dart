@@ -2,9 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cloud_functions/cloud_functions.dart';
-import 'local_ai_music_engine.dart';
-
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
@@ -275,112 +272,9 @@ class AiMusicService {
       voiceDescription = voice['voice_description'] as String? ?? '';
     }
 
-    final requestData = <String, Object?>{
-      'title': project['title'],
-      'prompt': project['prompt'],
-      'lyrics': project['lyrics'],
-      'genre': project['genre'],
-      'language': project['language'],
-      'mood': project['mood'],
-      'durationSeconds': project['target_duration_seconds'],
-      'instrumental': (project['instrumental'] as int? ?? 0) == 1,
-      'modelKey': project['model_key'],
-      'excludedStyles': project['excluded_styles'] ?? '',
-      'voiceDescription': voiceDescription,
-    };
-    final created = await FirebaseFunctions.instance
-        .httpsCallable('createAiMusicGeneration')
-        .call<Map<String, dynamic>>(requestData);
-    final remoteJobId = created.data['jobId'] as String?;
-    if (remoteJobId == null || remoteJobId.isEmpty) {
-      throw StateError('Secure music backend did not return a generation job ID.');
-    }
-
-    final localJobId = _newId('generation');
-    final now = DateTime.now().toUtc().toIso8601String();
-    await db.insert('generation_jobs', {
-      'id': localJobId,
-      'project_id': projectId,
-      'provider_key': 'ace-step-1.5',
-      'model_key': project['model_key'],
-      'status': 'queued',
-      'request_json': jsonEncode(requestData),
-      'provider_job_id': remoteJobId,
-      'progress': 0,
-      'created_at': now,
-      'updated_at': now,
-    });
-    await db.update('ai_music_projects', {'status': 'generating', 'updated_at': now},
-        where: 'id = ?', whereArgs: [projectId]);
-
-    try {
-      for (var attempt = 0; attempt < 180; attempt++) {
-        await Future<void>.delayed(const Duration(seconds: 5));
-        final response = await FirebaseFunctions.instance
-            .httpsCallable('getAiMusicGenerationStatus')
-            .call<Map<String, dynamic>>({'jobId': remoteJobId});
-        final data = response.data;
-        final status = data['status'] as String? ?? 'running';
-        final progress = (data['progress'] as num?)?.toDouble() ?? 0;
-        await db.update('generation_jobs', {
-          'status': status == 'completed' ? 'completed' : status == 'failed' ? 'failed' : 'running',
-          'progress': progress.clamp(0, 100),
-          'error_message': data['error']?.toString(),
-          'updated_at': DateTime.now().toUtc().toIso8601String(),
-        }, where: 'id = ?', whereArgs: [localJobId]);
-
-        if (status == 'failed') {
-          throw StateError(data['error']?.toString() ?? 'AI music generation failed.');
-        }
-        if (status == 'completed') {
-          final audioUrl = data['audioUrl'] as String?;
-          if (audioUrl == null || audioUrl.isEmpty) throw StateError('Generated audio URL is missing.');
-          final storage = StorageManager();
-          final tempId = _newId('ai-master');
-          final outputName = data['fileName'] as String? ?? '${project['title']}.mp3';
-          final outputExtension = p.extension(outputName).isEmpty ? '.mp3' : p.extension(outputName).toLowerCase();
-          final tempFile = await storage.allocateMediaFile(id: tempId, extension: outputExtension, isVideo: false);
-          final client = HttpClient();
-          try {
-            final request = await client.getUrl(Uri.parse(audioUrl));
-            final audioResponse = await request.close();
-            if (audioResponse.statusCode != HttpStatus.ok) {
-              throw HttpException('Could not download generated master (HTTP ${audioResponse.statusCode}).');
-            }
-            await audioResponse.pipe(tempFile.openWrite());
-          } finally {
-            client.close(force: true);
-          }
-          try {
-            final imported = await registerFinalAudioForContentId(
-              projectId: projectId,
-              sourceAudioPath: tempFile.path,
-              originalName: outputName,
-            );
-            await db.update('generation_jobs', {
-              'status': 'completed',
-              'progress': 100,
-              'updated_at': DateTime.now().toUtc().toIso8601String(),
-            }, where: 'id = ?', whereArgs: [localJobId]);
-            return {'jobId': localJobId, 'providerJobId': remoteJobId, ...imported};
-          } finally {
-            try { await storage.deleteManagedFile(tempFile.path); } catch (_) {}
-          }
-        }
-      }
-      throw TimeoutException('Song generation is taking longer than expected. The server job may still be running.');
-    } catch (error) {
-      await db.update('generation_jobs', {
-        'status': 'failed',
-        'error_message': error.toString(),
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }, where: 'id = ?', whereArgs: [localJobId]);
-      await db.update('ai_music_projects', {
-        'status': 'failed',
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }, where: 'id = ?', whereArgs: [projectId]);
-      rethrow;
-    }
+    throw StateError(
+      'On-device music generation is being integrated. This app does not send generation requests to external servers.',
+    );
   }
 
   Future<Map<String, Object?>?> latestOriginalityReport(String projectId) async {

@@ -67,7 +67,7 @@ class CompositionFeatureAnalyzer {
       'pitchClassHistogram': List<int>.generate(12, (i) => pitchClasses.where((v) => v == i).length),
       'energyEnvelope': _normalize(energy, 96),
       'zeroCrossingProfile': _normalize(crossings, 48),
-      'spectralShapeProxy': _normalize(centroid, 48),
+      'waveformShapeProxy': _normalize(centroid, 48),
       'limitations': 'Monophonic pitch estimate and frame-energy rhythm proxies. Full polyphonic melody transcription, stem-wise arrangement comparison and legal originality determination are not provided.',
     };
   }
@@ -108,8 +108,8 @@ class CompositionFeatureAnalyzer {
 
   int? _estimateTempo(List<double> onset, int sampleRate, int hopSize) {
     if (onset.length < 8) return null;
-    final minLag = math.max(1, (60 * sampleRate / (180 * hopSize)).round());
-    final maxLag = math.min(onset.length ~/ 2, (60 * sampleRate / (60 * hopSize)).round());
+    final minLag = math.max(1, (60 * sampleRate / (180 * hopSize)).round()).toInt();
+    final maxLag = math.min(onset.length ~/ 2, (60 * sampleRate / (60 * hopSize)).round()).toInt();
     var bestLag = 0;
     var best = 0.0;
     for (var lag = minLag; lag <= maxLag; lag++) {
@@ -128,7 +128,7 @@ class CompositionFeatureAnalyzer {
 
   List<double> _normalize(List<double> values, int count) {
     if (values.isEmpty) return const [];
-    final maximum = values.fold<double>(0, math.max);
+    final maximum = values.fold<double>(0, (a, b) => math.max(a, b).toDouble());
     return List<double>.generate(count, (i) {
       final index = ((i * values.length) / count).floor().clamp(0, values.length - 1);
       return maximum == 0 ? 0 : (values[index] / maximum).clamp(0, 1);

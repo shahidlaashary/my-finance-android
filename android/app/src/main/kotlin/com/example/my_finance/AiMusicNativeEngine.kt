@@ -17,6 +17,8 @@ import io.tether.qvac.sdk.barekit.AndroidServiceTransport
 import io.tether.qvac.sdk.generated.Models
 import io.tether.qvac.sdk.generated.ModelConstant
 import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequest
+import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequestReferenceAudio
+import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequestReferenceAudioFilePath
 import io.tether.qvac.sdk.generated.schema.AudioGenStreamResponseProgress
 import io.tether.qvac.sdk.generated.schema.DownloadAssetResponse
 import io.tether.qvac.sdk.generated.schema.LoadModelResponse
@@ -168,12 +170,22 @@ internal class AiMusicNativeEngine(
         instrumental: Boolean,
         vocalLanguage: String,
         modelKey: String,
+        referenceAudioPath: String? = null,
     ): Map<String, Any> {
         require(caption.isNotBlank()) { "Add a song description before generation." }
         require(instrumental || lyrics.isNotBlank()) {
             "Add your own lyrics or use AI Lyrics before generating a vocal song."
         }
         require(durationSeconds in 15..480) { "Song duration must be between 15 seconds and 8 minutes." }
+        if (referenceAudioPath != null) {
+            val reference = File(referenceAudioPath)
+            require(reference.isFile && reference.length() > 0L) {
+                "The selected voice reference audio is missing or empty."
+            }
+            require(reference.extension.lowercase() in setOf("wav", "mp3", "m4a", "flac", "aac", "ogg")) {
+                "Voice reference must be WAV, MP3, M4A, FLAC, AAC or OGG."
+            }
+        }
         configurePersistentModelCache()
         val status = deviceStatus()
         check(status["supported"] == true) {
@@ -207,6 +219,11 @@ internal class AiMusicNativeEngine(
                     caption = caption,
                     lyrics = if (instrumental || lyrics.isBlank()) "[Instrumental]" else lyrics,
                     vocalLanguage = vocalLanguage,
+                    referenceAudio = referenceAudioPath?.let { path ->
+                        AudioGenStreamRequestReferenceAudio.FilePath(
+                            AudioGenStreamRequestReferenceAudioFilePath(value = path),
+                        )
+                    },
                     seed = System.currentTimeMillis(),
                     duration = durationSeconds.toDouble(),
                 ),

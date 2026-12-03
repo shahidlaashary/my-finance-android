@@ -434,7 +434,7 @@ class AiMusicService {
         },
         where: 'id = ?',
         whereArgs: [jobId],
-      ));
+      ).then((_) {}));
     });
     try {
       await db.update(

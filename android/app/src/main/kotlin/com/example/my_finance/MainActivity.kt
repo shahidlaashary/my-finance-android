@@ -94,10 +94,11 @@ class MainActivity : FlutterFragmentActivity() {
                             val lyrics = call.argument<String>("lyrics").orEmpty()
                             val duration = call.argument<Int>("durationSeconds") ?: 180
                             val instrumental = call.argument<Boolean>("instrumental") ?: false
+                            val vocalLanguage = call.argument<String>("language").orEmpty()
                             aiMusicActiveJob = aiMusicScope.launch {
                                 try {
                                     val output = withContext(Dispatchers.IO) {
-                                        musicEngine().generate(caption, lyrics, duration, instrumental)
+                                        musicEngine().generate(caption, lyrics, duration, instrumental, vocalLanguage)
                                     }
                                     result.success(output)
                                 } catch (error: CancellationException) {

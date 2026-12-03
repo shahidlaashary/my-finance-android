@@ -44,7 +44,7 @@ The model card identifies the model as MIT-licensed, states commercial use of ge
 
 The selected on-device models have no per-generation provider API fee. This does **not** make device compute, electricity, internet downloads, storage or app distribution free. No paid API, remote GPU server or mandatory paid subscription is allowed in the generation path.
 
-The current i5 laptop with 4 GB system RAM is not a realistic full-song inference host. System RAM is not GPU VRAM. ACE-Step's own guide recommends a GPU-aware configuration; even its low-VRAM mode assumes a compatible GPU and can disable the language-model planner. The Mac Pro model, RAM and GPU must be identified before selecting a local deployment profile.
+Full-song inference compatibility is evaluated on the target Android phone itself. Available RAM, supported ABI, GPU/Vulkan capability, free storage and model working-memory requirements must be checked on-device before generation is offered. Desktop or Mac hardware is not part of the required user workflow.
 
 ## Voice and rights safeguards
 

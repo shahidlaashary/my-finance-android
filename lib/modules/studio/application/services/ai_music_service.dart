@@ -186,13 +186,20 @@ class AiMusicService {
   }) async {
     if (displayName.trim().isEmpty || ownerName.trim().isEmpty) throw ArgumentError('Voice profile and voice owner names are required.');
     if (samplePath.trim().isEmpty || consentScope.trim().isEmpty) throw ArgumentError('A voice sample and explicit permission scope are required.');
+    final sample = File(samplePath);
+    if (!await sample.exists() || await sample.length() == 0) {
+      throw FileSystemException('The selected voice reference sample is missing or empty.', samplePath);
+    }
+    if (!const {'.wav', '.mp3', '.m4a', '.flac', '.aac', '.ogg'}.contains(p.extension(samplePath).toLowerCase())) {
+      throw ArgumentError('Use WAV, MP3, M4A, FLAC, AAC or OGG for a voice reference sample.');
+    }
     final db = await _database;
     final now = DateTime.now().toUtc();
     final profile = AiVoiceProfile(
       id: _newId('voice'), displayName: displayName.trim(), ownerName: ownerName.trim(),
       samplePath: samplePath, consentGranted: true, consentScope: consentScope.trim(),
       createdAt: now, updatedAt: now, profileType: 'custom', category: 'Custom voice',
-      voiceDescription: 'Owner-authorized custom voice sample',
+      voiceDescription: 'Owner-authorized reference audio for vocal timbre conditioning; not a trained voice clone.',
     );
     await db.transaction((txn) async {
       await txn.insert('ai_voice_profiles', {
@@ -378,6 +385,7 @@ class AiMusicService {
     if (projects.isEmpty) throw StateError('Song project not found.');
     final project = projects.single;
     String voiceDescription = '';
+    String? referenceAudioPath;
     final voiceId = project['voice_profile_id'] as String?;
     if (voiceId != null && voiceId.isNotEmpty) {
       final voices = await db.query(
@@ -388,10 +396,19 @@ class AiMusicService {
       );
       if (voices.isEmpty) throw StateError('Selected voice profile is no longer available.');
       final voice = voices.single;
-      if (voice['profile_type'] != 'built_in') {
-        throw StateError('Custom voice conditioning is not connected yet. Choose an original built-in voice profile for this generation.');
+      if (voice['profile_type'] == 'built_in') {
+        voiceDescription = voice['voice_description'] as String? ?? '';
+      } else {
+        if ((voice['consent_granted'] as num?)?.toInt() != 1) {
+          throw StateError('Permission for this voice reference has been revoked.');
+        }
+        final samplePath = voice['sample_path']?.toString() ?? '';
+        final sample = File(samplePath);
+        if (samplePath.isEmpty || !await sample.exists() || await sample.length() == 0) {
+          throw FileSystemException('The saved voice reference sample is missing. Add it again in Vocal profiles.', samplePath);
+        }
+        referenceAudioPath = samplePath;
       }
-      voiceDescription = voice['voice_description'] as String? ?? '';
     }
 
     final modelKey = project['model_key']?.toString() ?? 'acestep-v15-turbo';
@@ -486,6 +503,7 @@ class AiMusicService {
         'instrumental': instrumental,
         'language': project['language']?.toString() ?? 'English',
         'modelKey': modelKey,
+        if (referenceAudioPath != null) 'referenceAudioPath': referenceAudioPath,
       });
       final audioPath = nativeResult?['path']?.toString();
       if (audioPath == null || audioPath.isEmpty) {

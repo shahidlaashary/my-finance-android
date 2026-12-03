@@ -96,7 +96,8 @@ internal class AiMusicNativeEngine(
         val client = client()
         val statuses = requiredAssets.map { asset ->
             val info = client.models.info(asset.name).modelInfo
-            val withinLimit = info.expectedSize.toDouble() in 1.0..MAX_MODEL_ASSET_BYTES.toDouble()
+            val withinLimit = info.expectedSize.toDouble() >= 1.0 &&
+                info.expectedSize.toDouble() < MAX_MODEL_ASSET_BYTES.toDouble()
             mapOf(
                 "name" to asset.name,
                 "cached" to (info.isCached && withinLimit),
@@ -428,7 +429,8 @@ internal class AiMusicNativeEngine(
      */
     private suspend fun ensureCatalogAsset(client: QvacClient, model: ModelConstant): Boolean {
         val info = client.models.info(model.name).modelInfo
-        check(info.expectedSize.toDouble() in 1.0..MAX_MODEL_ASSET_BYTES.toDouble()) {
+        check(info.expectedSize.toDouble() >= 1.0 &&
+            info.expectedSize.toDouble() < MAX_MODEL_ASSET_BYTES.toDouble()) {
             "Blocked model asset ${model.name}: its catalog size is outside the approved mobile limit."
         }
         if (info.isCached) {
@@ -559,6 +561,7 @@ internal class AiMusicNativeEngine(
 
     private companion object {
         const val MINIMUM_FREE_STORAGE_BYTES = 5L * 1024L * 1024L * 1024L
+        // Strictly below 10 GiB: an asset advertised as 10 GiB or larger is never downloaded.
         const val MAX_MODEL_ASSET_BYTES = 10L * 1024L * 1024L * 1024L
         const val MINIMUM_AVAILABLE_RAM_BYTES = 768L * 1024L * 1024L
         const val LOW_RAM_DEVICE_BYTES = 5L * 1024L * 1024L * 1024L

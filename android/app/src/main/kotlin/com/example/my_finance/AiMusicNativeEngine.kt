@@ -378,7 +378,7 @@ internal class AiMusicNativeEngine(
             put("ditModelSrc", ditModel.src)
             put("vaeModelSrc", Models.AUDIOGEN_VAE_BF16.src)
             put("useGPU", useGpu)
-            put("inferenceSteps", inferenceSteps)
+            if (modelKey != "acestep-v15-sft-q8") put("inferenceSteps", inferenceSteps)
         }
         client.models.loadWithProgress(
             source = "",

@@ -95,6 +95,34 @@ void main() {
     expect(await daw.midiNotes(project.id), notes);
   });
 
+  test('DAW trim ranges are persisted and invalid ranges are rejected', () async {
+    final project = await service.createProject(
+      title: 'Trim editing', prompt: 'Audio edit test', lyrics: '',
+      genre: 'Folk', language: 'Saraiki', mood: 'Calm',
+    );
+    await database.insert('ai_music_tracks', {
+      'id': 'trim-track-1',
+      'project_id': project.id,
+      'display_name': 'Imported take.wav',
+      'file_path': '/tmp/not-needed-for-metadata-test.wav',
+      'gain': 1.0, 'pan': 0.0, 'offset_ms': 0,
+      'muted': 0, 'solo': 0, 'effects_json': '{}',
+      'sort_order': 0, 'created_at': DateTime.now().toUtc().toIso8601String(),
+    });
+    final daw = AiMusicDawService(database: database);
+    await daw.setTrackTrim(id: 'trim-track-1', startMs: 1250, endMs: 9800);
+    final row = (await daw.tracks(project.id)).single;
+    expect(row['trim_start_ms'], 1250);
+    expect(row['trim_end_ms'], 9800);
+    await expectLater(
+      daw.setTrackTrim(id: 'trim-track-1', startMs: 9800, endMs: 1250),
+      throwsArgumentError,
+    );
+    final unchanged = (await daw.tracks(project.id)).single;
+    expect(unchanged['trim_start_ms'], 1250);
+    expect(unchanged['trim_end_ms'], 9800);
+  });
+
   test('generation request is transparently blocked when provider is absent', () async {
     final project = await service.createProject(
       title: 'Not generated', prompt: 'A prompt', lyrics: '',

@@ -37,6 +37,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   int _midiStart = 0;
   int _midiLength = 1;
   int _tempo = 110;
+  int _midiInstrument = 0;
 
   @override
   void initState() {
@@ -351,7 +352,9 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
 
   Future<void> _previewMidi() async {
     try {
-      final file = await _daw.renderMidiPreview(notes: _notes, tempoBpm: _tempo);
+      final file = await _daw.renderMidiPreview(
+        notes: _notes, tempoBpm: _tempo, instrumentProgram: _midiInstrument,
+      );
       if (!mounted) return;
       await _player.stop();
       await _player.play(DeviceFileSource(file.path));
@@ -362,7 +365,9 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
 
   Future<void> _exportMidi() async {
     try {
-      final file = await _daw.exportMidi(notes: _notes, tempoBpm: _tempo);
+      final file = await _daw.exportMidi(
+        notes: _notes, tempoBpm: _tempo, instrumentProgram: _midiInstrument,
+      );
       if (!mounted) return;
       _message('MIDI file exported: ${file.path}');
       await OpenFilex.open(file.path);
@@ -484,6 +489,8 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
       padding: const EdgeInsets.all(12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('MIDI piano roll', style: TextStyle(fontWeight: FontWeight.w900)),
+        const SizedBox(height: 4),
+        const Text('Built-in synthesized presets (lightweight; no SoundFont download required).', style: TextStyle(fontSize: 11)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           DropdownButton<int>(value: _midiPitch,
@@ -502,6 +509,16 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             items: [70, 80, 90, 100, 110, 120, 130, 140, 150, 160].map((n) =>
               DropdownMenuItem(value: n, child: Text('$n BPM'))).toList(),
             onChanged: (v) => setState(() => _tempo = v ?? 110)),
+          DropdownButton<int>(value: _midiInstrument,
+            items: const [
+              DropdownMenuItem(value: 0, child: Text('Electric piano')),
+              DropdownMenuItem(value: 1, child: Text('Organ')),
+              DropdownMenuItem(value: 2, child: Text('Synth saw')),
+              DropdownMenuItem(value: 3, child: Text('Square lead')),
+              DropdownMenuItem(value: 4, child: Text('Soft strings')),
+              DropdownMenuItem(value: 5, child: Text('Bell')),
+            ],
+            onChanged: (v) => setState(() => _midiInstrument = v ?? 0)),
         ]),
         FilledButton.icon(onPressed: _addMidiNote,
           icon: const Icon(Icons.add), label: const Text('Add note')),

@@ -105,8 +105,10 @@ internal class AiMusicNativeEngine(
 
     suspend fun requiredModelsStatus(modelKey: String): Map<String, Any> {
         configurePersistentModelCache()
-        val requiredAssets = aceStepAssets(modelKey) + Models.QWEN3_600M_INST_Q4
+        val status = deviceStatus()
         val client = client()
+        val (lyricsModel, lyricsFit) = selectLyricsModel(client, status)
+        val requiredAssets = aceStepAssets(modelKey) + lyricsModel
         val statuses = requiredAssets.map { asset ->
             val info = client.models.info(asset.name).modelInfo
             val withinLimit = info.expectedSize.toDouble() >= 1.0 &&
@@ -122,6 +124,8 @@ internal class AiMusicNativeEngine(
         return mapOf(
             "ready" to missing.isEmpty(),
             "modelKey" to modelKey,
+            "lyricsModel" to lyricsModel.name,
+            "lyricsModelFit" to lyricsFit,
             "requiredCount" to statuses.size,
             "cachedCount" to statuses.size - missing.size,
             "missingModels" to missing.map { it["name"].toString() },
@@ -145,11 +149,11 @@ internal class AiMusicNativeEngine(
         check(fitVerdict != "does-not-fit") {
             "ACE-Step $modelKey is too large for the available memory on this phone. No model files were downloaded. Close other apps or use a device with more RAM."
         }
-        val lyricsFit = assessLyricsModelFit(client)
+        val (lyricsModel, lyricsFit) = selectLyricsModel(client, status)
         check(lyricsFit == "fits") {
-            "QVAC could not confirm that the offline lyrics model fits in available memory. Song-model preparation was stopped safely."
+            "QVAC could not confirm that either offline lyrics model fits in available memory. Song-model preparation was stopped safely."
         }
-        val requiredAssets = aceStepAssets(modelKey) + Models.QWEN3_600M_INST_Q4
+        val requiredAssets = aceStepAssets(modelKey) + lyricsModel
         var downloadedAssets = 0
         requiredAssets.forEachIndexed { index, asset ->
             onProgress(mapOf(
@@ -165,7 +169,7 @@ internal class AiMusicNativeEngine(
         } finally {
             client.models.unload(modelId, clearStorage = false)
         }
-        val lyricsModelId = loadLyricsModel(client)
+        val lyricsModelId = loadLyricsModel(client, lyricsModel)
         try {
             onProgress(mapOf("stage" to "ready", "percent" to 100, "message" to "AI Music song and lyrics models are ready on this phone."))
         } finally {
@@ -173,7 +177,7 @@ internal class AiMusicNativeEngine(
         }
         return mapOf(
             "ready" to true,
-            "engine" to "QVAC ACE-Step 1.5 + Qwen3 600M",
+            "engine" to "QVAC ACE-Step 1.5 + ${lyricsModel.name}",
             "songModelFit" to fitVerdict,
             "lyricsModelFit" to lyricsFit,
             "offlineReady" to true,
@@ -530,17 +534,17 @@ internal class AiMusicNativeEngine(
         failureStage = "connecting to QVAC worker"
         val client = client()
         failureStage = "checking lyrics model memory fit"
-        val lyricsFit = assessLyricsModelFit(client)
+        val (lyricsModel, lyricsFit) = selectLyricsModel(client, status)
         check(lyricsFit == "fits") {
-            "The offline lyrics model does not fit the available memory on this phone."
+            "Neither offline lyrics model is confirmed to fit the available memory on this phone."
         }
-        // Lyrics can be generated directly without pressing Get AI models;
-        // verify/download the Qwen asset through the same strict size gate.
-        failureStage = "checking or downloading Qwen3 model asset"
-        ensureCatalogAsset(client, Models.QWEN3_600M_INST_Q4)
+        // Keep both catalog variants intact. Download only the model selected
+        // for this device; QVAC cache entries for the other variant are untouched.
+        failureStage = "checking or downloading selected Qwen3 model asset"
+        ensureCatalogAsset(client, lyricsModel)
         onProgress(mapOf("stage" to "lyrics", "percent" to 10, "message" to "Loading on-device lyrics writer..."))
         failureStage = "loading Qwen3 lyrics model"
-        val modelId = loadLyricsModel(client)
+        val modelId = loadLyricsModel(client, lyricsModel)
         try {
             onProgress(mapOf("stage" to "lyrics", "percent" to 20, "message" to "Writing song lyrics in $language..."))
             val system = """
@@ -587,7 +591,7 @@ internal class AiMusicNativeEngine(
             val lyrics = final.text.trim()
             check(lyrics.length >= 80) { "Lyrics model returned an incomplete result. Please try again with a clearer song idea." }
             onProgress(mapOf("stage" to "lyrics_complete", "percent" to 100, "message" to "AI lyrics are ready. Review and edit them before generating the song."))
-            return mapOf("lyrics" to lyrics, "model" to "Qwen3 600M Q4", "language" to language)
+            return mapOf("lyrics" to lyrics, "model" to lyricsModel.name, "language" to language)
         } finally {
             failureStage = "unloading Qwen3 lyrics model"
             client.models.unload(modelId, clearStorage = false)
@@ -785,17 +789,39 @@ internal class AiMusicNativeEngine(
         }
     }
 
-    /** Qwen is loaded separately from ACE-Step, so assess its own 2K-context fit. */
-    private suspend fun assessLyricsModelFit(client: QvacClient): String {
+    /**
+     * Keep both Qwen catalog variants available. Use 1.7B only on higher-memory
+     * devices when QVAC explicitly confirms fit; otherwise fall back to 600M.
+     * No unload/delete/clearStorage operation is used for either cached asset.
+     */
+    private suspend fun selectLyricsModel(
+        client: QvacClient,
+        status: Map<String, Any>,
+    ): Pair<ModelConstant, String> {
+        val totalRam = (status["totalRamBytes"] as? Number)?.toLong() ?: 0L
+        if (totalRam >= HIGH_MEMORY_LYRICS_DEVICE_BYTES) {
+            val largeFit = assessLyricsModelFit(client, Models.QWEN3_1_7B_INST_Q4, 2048)
+            if (largeFit == "fits") return Models.QWEN3_1_7B_INST_Q4 to largeFit
+        }
+        val compactFit = assessLyricsModelFit(client, Models.QWEN3_600M_INST_Q4, 1024)
+        return Models.QWEN3_600M_INST_Q4 to compactFit
+    }
+
+    /** Assess each catalog model with its own context size before downloading/loading. */
+    private suspend fun assessLyricsModelFit(
+        client: QvacClient,
+        model: ModelConstant,
+        contextSize: Int,
+    ): String {
         return try {
             val fit = client.models.assessFit(
                 AssessModelFitRequest(
                     models = listOf(
                         AssessModelFitRequestModelsItem(
-                            modelSrc = Models.QWEN3_600M_INST_Q4.toFitSource(),
+                            modelSrc = model.toFitSource(),
                             modelType = AssessModelFitRequestModelsItemModelType.LLAMACPPCOMPLETION,
                             modelConfig = mapOf(
-                                "ctx_size" to kotlinx.serialization.json.JsonPrimitive(1024),
+                                "ctx_size" to kotlinx.serialization.json.JsonPrimitive(contextSize),
                             ),
                         ),
                     ),
@@ -866,22 +892,23 @@ internal class AiMusicNativeEngine(
         return loaded.modelId ?: error(loaded.error ?: "ACE-Step could not load the model on this phone.")
     }
 
-    private suspend fun loadLyricsModel(client: QvacClient): String {
+    private suspend fun loadLyricsModel(client: QvacClient, model: ModelConstant): String {
+        val contextSize = if (model.name == Models.QWEN3_1_7B_INST_Q4.name) 2048 else 1024
         var result: LoadModelResponse? = null
         onProgress(mapOf(
             "stage" to "lyrics_model_load",
             "percent" to 1,
-            "message" to "Loading Qwen3 600M Q4 offline lyrics model: 1% · first load can take several minutes",
+            "message" to "Loading ${model.name} offline lyrics model: 1% · first load can take several minutes",
         ))
         withTimeout(15 * 60 * 1000L) {
             client.models.loadWithProgress(
-                Models.QWEN3_600M_INST_Q4.src,
-                Models.QWEN3_600M_INST_Q4.engine,
-                Models.QWEN3_600M_INST_Q4.name,
-                modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctx_size", 1024) },
+                model.src,
+                model.engine,
+                model.name,
+                modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctx_size", contextSize) },
             ).collect { event ->
                 when (event) {
-                    is QvacProgressEvent.Progress -> publishModelProgress(event.value, "lyrics_model_load", "Loading Qwen3 600M Q4 offline lyrics model")
+                    is QvacProgressEvent.Progress -> publishModelProgress(event.value, "lyrics_model_load", "Loading ${model.name} offline lyrics model")
                     is QvacProgressEvent.Result -> result = event.value
                 }
             }
@@ -957,6 +984,7 @@ internal class AiMusicNativeEngine(
         const val MAX_MODEL_ASSET_BYTES = 2L * 1024L * 1024L * 1024L
         const val MINIMUM_AVAILABLE_RAM_BYTES = 768L * 1024L * 1024L
         const val LOW_RAM_DEVICE_BYTES = 5L * 1024L * 1024L * 1024L
+        const val HIGH_MEMORY_LYRICS_DEVICE_BYTES = 8L * 1024L * 1024L * 1024L
         const val BALANCED_RAM_DEVICE_BYTES = 8L * 1024L * 1024L * 1024L
         const val LOW_RAM_INFERENCE_STEPS = 4
         const val DEFAULT_INFERENCE_STEPS = 8

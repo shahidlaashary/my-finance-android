@@ -335,6 +335,15 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     }
   }
 
+  Future<void> _cancelSectionGeneration() async {
+    try {
+      await _musicService.cancelGeneration();
+      _message('Section generation cancellation requested.');
+    } catch (error) {
+      _message('Could not cancel section generation: $error');
+    }
+  }
+
   Future<void> _exportMix() async {
     if (_exporting) return;
     setState(() => _exporting = true);
@@ -563,11 +572,11 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
               style: TextStyle(fontSize: 12)),
             const SizedBox(height: 8),
             SizedBox(width: double.infinity, child: OutlinedButton.icon(
-              onPressed: _regeneratingSection ? null : _regenerateSection,
+              onPressed: _regeneratingSection ? _cancelSectionGeneration : _regenerateSection,
               icon: _regeneratingSection
-                  ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const Icon(Icons.stop_circle_outlined)
                   : const Icon(Icons.auto_awesome_motion_rounded),
-              label: Text(_regeneratingSection ? 'Generating replacement take...' : 'Generate replacement section clip'),
+              label: Text(_regeneratingSection ? 'Cancel section generation' : 'Generate replacement section clip'),
             )),
             const SizedBox(height: 12),
             if (_tracks.isEmpty)

@@ -31,6 +31,10 @@ class AiMusicService {
     return Map<String, Object?>.from(value ?? const {});
   }
 
+  Future<bool> requestPersistentModelStorageAccess() async {
+    return await _nativeChannel.invokeMethod<bool>('requestPersistentModelStorageAccess') ?? false;
+  }
+
   Future<Map<String, Object?>> prepareModel() async {
     final value = await _nativeChannel.invokeMapMethod<String, dynamic>('prepareModel');
     return Map<String, Object?>.from(value ?? const {});

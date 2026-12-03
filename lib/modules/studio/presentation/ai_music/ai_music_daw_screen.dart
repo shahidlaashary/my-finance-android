@@ -52,6 +52,9 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   String _stemMessage = 'Choose an audio track to extract vocals, drums, bass and other.';
   int? _soundfontId;
   List<SoundfontPreset> _midiPresets = [];
+  List<SoundfontPreset> _midiDrumKits = [];
+  bool _midiPercussionMode = false;
+  int _midiDrumKit = 0;
   bool _soundfontBusy = false;
   double _soundfontDownloadProgress = 0;
   List<Map<String, Object?>> _tracks = [];
@@ -644,14 +647,20 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
       }
       if (_soundfontId == null) {
         _soundfontId = await _midiPro.loadSoundfontFile(filePath: soundfont.path);
-        _midiPresets = (await _midiPro.getPresets(_soundfontId!))
+        final allPresets = await _midiPro.getPresets(_soundfontId!);
+        _midiPresets = allPresets
             .where((preset) => preset.bank == 0)
+            .toList(growable: false);
+        // GeneralUser GS percussion kits are stored in bank 120 and are
+        // addressed on MIDI channel 10 (zero-based channel 9).
+        _midiDrumKits = allPresets
+            .where((preset) => preset.bank == 120)
             .toList(growable: false);
         await _midiPro.setReverb(enabled: true, roomSize: 0.45, damping: 0.35, width: 0.8, level: 0.55);
         await _midiPro.setChorus(enabled: true, voiceCount: 3, level: 1.4, speed: 0.3, depth: 7);
       }
       if (mounted) setState(() {});
-      _message('General MIDI SoundFont ready • ${_midiPresets.length} instruments');
+      _message('General MIDI SoundFont ready • ${_midiPresets.length} instruments • ${_midiDrumKits.length} drum kits');
       return true;
     } catch (error) {
       _message('SoundFont could not be prepared: $error');
@@ -661,11 +670,19 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     }
   }
 
+  int get _activeMidiProgram => _midiPercussionMode ? _midiDrumKit : _midiInstrument;
+  int get _activeMidiChannel => _midiPercussionMode ? 9 : 0;
+  int get _activeMidiBank => _midiPercussionMode ? 120 : 0;
+
   Future<void> _previewMidi() async {
     try {
       if (_soundfontId == null && !await _prepareSoundfont()) return;
       final midiFile = await _daw.exportMidi(
-        notes: _notes, tempoBpm: _tempo, instrumentProgram: _midiInstrument,
+        notes: _notes,
+        tempoBpm: _tempo,
+        instrumentProgram: _activeMidiProgram,
+        midiChannel: _activeMidiChannel,
+        bank: _activeMidiBank,
       );
       try {
         await _player.stop();
@@ -682,7 +699,11 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   Future<void> _exportMidi() async {
     try {
       final file = await _daw.exportMidi(
-        notes: _notes, tempoBpm: _tempo, instrumentProgram: _midiInstrument,
+        notes: _notes,
+        tempoBpm: _tempo,
+        instrumentProgram: _activeMidiProgram,
+        midiChannel: _activeMidiChannel,
+        bank: _activeMidiBank,
       );
       if (!mounted) return;
       _message('MIDI file exported: ${file.path}');
@@ -806,7 +827,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('MIDI piano roll', style: TextStyle(fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        const Text('Full General MIDI sample instruments powered by FluidSynth. The 32 MB SoundFont downloads once and stays stored outside the APK.', style: TextStyle(fontSize: 11)),
+        const Text('General MIDI SoundFont instruments and percussion kits. Reed Organ is a harmonium-like approximation; this SoundFont does not provide verified Tabla or Dholak presets.', style: TextStyle(fontSize: 11)),
         const SizedBox(height: 8),
         SizedBox(width: double.infinity, child: OutlinedButton.icon(
           onPressed: _soundfontBusy ? null : _prepareSoundfont,
@@ -818,10 +839,35 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
               : _soundfontId == null ? 'Download / load full instrument library' : 'SoundFont loaded • ${_midiPresets.length} instruments'),
         )),
         Wrap(spacing: 8, runSpacing: 8, children: [
+          DropdownButton<bool>(
+            value: _midiPercussionMode,
+            items: const [
+              DropdownMenuItem(value: false, child: Text('Melodic instrument')),
+              DropdownMenuItem(value: true, child: Text('Drum kit / percussion')),
+            ],
+            onChanged: (v) => setState(() {
+              _midiPercussionMode = v ?? false;
+              _midiPitch = _midiPercussionMode ? 36 : 60;
+            }),
+          ),
           DropdownButton<int>(value: _midiPitch,
-            items: List.generate(25, (i) => 48 + i).map((n) =>
-              DropdownMenuItem(value: n, child: Text('Note $n'))).toList(),
-            onChanged: (v) => setState(() => _midiPitch = v ?? 60)),
+            items: (_midiPercussionMode
+                ? List.generate(48, (i) => 35 + i)
+                : List.generate(25, (i) => 48 + i)).map((n) =>
+              DropdownMenuItem(value: n, child: Text(_midiPercussionMode
+                  ? switch (n) {
+                      35 => '35 Acoustic Bass Drum',
+                      36 => '36 Bass Drum 1',
+                      38 => '38 Acoustic Snare',
+                      40 => '40 Electric Snare',
+                      42 => '42 Closed Hi-Hat',
+                      46 => '46 Open Hi-Hat',
+                      49 => '49 Crash Cymbal',
+                      51 => '51 Ride Cymbal',
+                      _ => 'Drum note $n',
+                    }
+                  : 'Note $n'))).toList(),
+            onChanged: (v) => setState(() => _midiPitch = v ?? (_midiPercussionMode ? 36 : 60))),
           DropdownButton<int>(value: _midiStart,
             items: List.generate(16, (i) => i).map((n) =>
               DropdownMenuItem(value: n, child: Text('Beat $n'))).toList(),
@@ -834,16 +880,30 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             items: [70, 80, 90, 100, 110, 120, 130, 140, 150, 160].map((n) =>
               DropdownMenuItem(value: n, child: Text('$n BPM'))).toList(),
             onChanged: (v) => setState(() => _tempo = v ?? 110)),
-          DropdownButton<int>(
-            value: _midiPresets.any((preset) => preset.program == _midiInstrument)
-                ? _midiInstrument : 0,
-            hint: const Text('Load SoundFont for instruments'),
-            items: _midiPresets.isEmpty
-                ? List.generate(6, (i) => DropdownMenuItem(value: i, child: Text(const ['Piano','Bright Piano','Electric Piano','Honky-Tonk','Electric Piano 2','Harpsichord'][i])))
-                : _midiPresets.map((preset) => DropdownMenuItem(
-                    value: preset.program, child: Text(preset.name, overflow: TextOverflow.ellipsis),
-                  )).toList(),
-            onChanged: (v) => setState(() => _midiInstrument = v ?? 0)),
+          if (_midiPercussionMode)
+            DropdownButton<int>(
+              value: _midiDrumKits.any((kit) => kit.program == _midiDrumKit)
+                  ? _midiDrumKit : (_midiDrumKits.isEmpty ? 0 : _midiDrumKits.first.program),
+              hint: const Text('Load SoundFont for drum kits'),
+              items: _midiDrumKits.isEmpty
+                  ? const [DropdownMenuItem(value: 0, child: Text('Standard drum kit'))]
+                  : _midiDrumKits.map((kit) => DropdownMenuItem(
+                      value: kit.program, child: Text(kit.name, overflow: TextOverflow.ellipsis),
+                    )).toList(),
+              onChanged: (v) => setState(() => _midiDrumKit = v ?? 0))
+          else
+            DropdownButton<int>(
+              value: _midiPresets.any((preset) => preset.program == _midiInstrument)
+                  ? _midiInstrument : 0,
+              hint: const Text('Load SoundFont for instruments'),
+              items: _midiPresets.isEmpty
+                  ? List.generate(6, (i) => DropdownMenuItem(value: i, child: Text(const ['Piano','Bright Piano','Electric Piano','Honky-Tonk','Electric Piano 2','Harpsichord'][i])))
+                  : _midiPresets.map((preset) => DropdownMenuItem(
+                      value: preset.program,
+                      child: Text(preset.program == 20 ? 'Reed Organ (harmonium-like)' : preset.name,
+                        overflow: TextOverflow.ellipsis),
+                    )).toList(),
+              onChanged: (v) => setState(() => _midiInstrument = v ?? 0)),
         ]),
         FilledButton.icon(onPressed: _addMidiNote,
           icon: const Icon(Icons.add), label: const Text('Add note')),

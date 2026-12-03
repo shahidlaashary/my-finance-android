@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:path_provider/path_provider.dart';
+import 'local_ai_music_engine.dart';
 
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
@@ -273,6 +275,87 @@ class AiMusicService {
       }
       voiceDescription = voice['voice_description'] as String? ?? '';
     }
+
+    final localEngine = LocalAiMusicEngine();
+    final localBaseUrl = await localEngine.configuredBaseUrl;
+    if (localBaseUrl != null && localBaseUrl.isNotEmpty) {
+      final localJobId = _newId('generation');
+      final now = DateTime.now().toUtc().toIso8601String();
+      await db.insert('generation_jobs', {
+        'id': localJobId,
+        'project_id': projectId,
+        'provider_key': 'local-ace-step-lan',
+        'model_key': project['model_key'],
+        'status': 'queued',
+        'request_json': jsonEncode({
+          'projectId': projectId,
+          'engineMode': 'local_lan',
+          'durationSeconds': project['target_duration_seconds'],
+        }),
+        'progress': 0,
+        'created_at': now,
+        'updated_at': now,
+      });
+      await db.update('ai_music_projects',
+          {'status': 'generating', 'updated_at': now},
+          where: 'id = ?', whereArgs: [projectId]);
+      File? generatedFile;
+      try {
+        await db.update('generation_jobs', {
+          'status': 'running',
+          'progress': 5,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        }, where: 'id = ?', whereArgs: [localJobId]);
+        generatedFile = await localEngine.generate(
+          prompt: [
+            project['prompt'] as String? ?? '',
+            'Genre: ${project['genre']}. Language: ${project['language']}. Mood: ${project['mood']}.',
+            voiceDescription.isEmpty ? '' : 'Original vocal direction: $voiceDescription.',
+            (project['excluded_styles'] as String? ?? '').isEmpty
+                ? ''
+                : 'Avoid these styles: ${project['excluded_styles']}.',
+            (project['instrumental'] as int? ?? 0) == 1
+                ? 'Instrumental only. No singing or vocals.'
+                : '',
+            'Create an original composition; do not imitate a named artist or reproduce a known song.',
+          ].where((part) => part.isNotEmpty).join(' '),
+          lyrics: project['lyrics'] as String? ?? '',
+          language: project['language'] as String? ?? 'Saraiki',
+          durationSeconds: project['target_duration_seconds'] as int? ?? 180,
+          instrumental: (project['instrumental'] as int? ?? 0) == 1,
+          modelKey: project['model_key'] as String? ?? 'acestep-v15-turbo',
+          outputName: '${project['title']}.mp3',
+        );
+        final imported = await registerFinalAudioForContentId(
+          projectId: projectId,
+          sourceAudioPath: generatedFile.path,
+          originalName: '${project['title']}.mp3',
+        );
+        await db.update('generation_jobs', {
+          'status': 'completed',
+          'progress': 100,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        }, where: 'id = ?', whereArgs: [localJobId]);
+        return {'jobId': localJobId, 'engineMode': 'local_lan', ...imported};
+      } catch (error) {
+        await db.update('generation_jobs', {
+          'status': 'failed',
+          'error_message': error.toString(),
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        }, where: 'id = ?', whereArgs: [localJobId]);
+        await db.update('ai_music_projects', {
+          'status': 'failed',
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        }, where: 'id = ?', whereArgs: [projectId]);
+        rethrow;
+      } finally {
+        if (generatedFile != null) {
+          try { await generatedFile.delete(); } catch (_) {}
+        }
+        localEngine.dispose();
+      }
+    }
+    localEngine.dispose();
 
     final requestData = <String, Object?>{
       'title': project['title'],

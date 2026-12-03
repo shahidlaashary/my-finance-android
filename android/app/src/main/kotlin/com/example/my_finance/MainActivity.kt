@@ -21,6 +21,15 @@ import java.util.TimeZone
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.EventChannel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -30,8 +39,84 @@ class MainActivity : FlutterFragmentActivity() {
         private val activePcmFiles = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     }
     private val channelName = "my_finance/sound"
+    private val aiMusicScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var aiMusicNativeEngine: AiMusicNativeEngine? = null
+    private var aiMusicEventSink: EventChannel.EventSink? = null
+    private var aiMusicActiveJob: Job? = null
+
+    private fun musicEngine(): AiMusicNativeEngine =
+        aiMusicNativeEngine ?: AiMusicNativeEngine(this) { event ->
+            runOnUiThread { aiMusicEventSink?.success(event) }
+        }.also { aiMusicNativeEngine = it }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/ai_music_events")
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    aiMusicEventSink = events
+                }
+                override fun onCancel(arguments: Any?) {
+                    aiMusicEventSink = null
+                }
+            })
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/ai_music")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "deviceStatus" -> aiMusicScope.launch {
+                        try {
+                            result.success(withContext(Dispatchers.IO) { musicEngine().deviceStatus() })
+                        } catch (error: Throwable) {
+                            result.error("DEVICE_STATUS_FAILED", error.message, null)
+                        }
+                    }
+                    "prepareModel" -> {
+                        if (aiMusicActiveJob?.isActive == true) {
+                            result.error("ENGINE_BUSY", "AI Music is already running.", null)
+                        } else {
+                            aiMusicActiveJob = aiMusicScope.launch {
+                                try {
+                                    result.success(withContext(Dispatchers.IO) { musicEngine().prepareModel() })
+                                } catch (error: CancellationException) {
+                                    result.error("CANCELLED", "AI Music model preparation was cancelled.", null)
+                                } catch (error: Throwable) {
+                                    result.error("MODEL_PREPARATION_FAILED", error.message, null)
+                                } finally {
+                                    aiMusicActiveJob = null
+                                }
+                            }
+                        }
+                    }
+                    "generate" -> {
+                        if (aiMusicActiveJob?.isActive == true) {
+                            result.error("ENGINE_BUSY", "AI Music is already running.", null)
+                        } else {
+                            val caption = call.argument<String>("caption").orEmpty()
+                            val lyrics = call.argument<String>("lyrics").orEmpty()
+                            val duration = call.argument<Int>("durationSeconds") ?: 180
+                            val instrumental = call.argument<Boolean>("instrumental") ?: false
+                            aiMusicActiveJob = aiMusicScope.launch {
+                                try {
+                                    val output = withContext(Dispatchers.IO) {
+                                        musicEngine().generate(caption, lyrics, duration, instrumental)
+                                    }
+                                    result.success(output)
+                                } catch (error: CancellationException) {
+                                    result.error("CANCELLED", "AI Music generation was cancelled.", null)
+                                } catch (error: Throwable) {
+                                    result.error("GENERATION_FAILED", error.message, null)
+                                } finally {
+                                    aiMusicActiveJob = null
+                                }
+                            }
+                        }
+                    }
+                    "cancel" -> {
+                        aiMusicActiveJob?.cancel()
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         // Remove abandoned native PCM scratch files left by process termination,
         // but never delete files belonging to an active decoder in this process.
         cacheDir.listFiles()?.filter { it.name.startsWith("studio_pcm_") && it.name.endsWith(".pcm") }?.forEach { file ->
@@ -380,4 +465,13 @@ class MainActivity : FlutterFragmentActivity() {
             track.release()
         }
     }
+    override fun onDestroy() {
+        aiMusicActiveJob?.cancel()
+        aiMusicScope.launch(Dispatchers.IO) {
+            try { aiMusicNativeEngine?.close() } catch (_: Throwable) {}
+            aiMusicScope.cancel()
+        }
+        super.onDestroy()
+    }
+
 }

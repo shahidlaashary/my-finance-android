@@ -1,0 +1,345 @@
+import 'dart:io';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:&lutter/material.dart';
+import 'package:open_filex/open_filex.dart';
+
+import '../../application/services/ai_music_daw_service.dart';
+
+class AiMusicDawScreen extends StatefulWidget {
+  const AiMusicDawScreen({
+    required this.projectId,
+    required this.projectTitle,
+    super.key,
+  });
+
+  final String projectId;
+  final String projectTitle;
+
+  @override
+  State<AiMusicDawScreen> createState() => _AiMusicDawScreenState();
+}
+
+class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
+  final _daw = AiMusicDawService();
+  final _player = AudioPlayer();
+  List<Map<String, Object?>> _tracks = [];
+  final List<Map<String, int>> _notes = [];
+  bool _loading = true;
+  bool _exporting = false;
+  int _midiPitch = 60;
+  int _midiStart = 0;
+  int _midiLength = 1;
+  int _tempo = 110;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final tracks = await _daw.tracks(widget.projectId);
+      if (mounted) setState(() { _tracks = tracks; _loading = false; });
+    } catch (error) {
+      if (mounted) {
+        setState(() => _loading = false);
+        _message('Could not load tracks: $error');
+      }
+    }
+  }
+
+  void _message(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _addTrack() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.audio, allowMultiple: true, withData: false,
+    );
+    if (!mounted || result == null) return;
+    for (final file in result.files) {
+      final path = file.path;
+      if (path == null || path.isEmpty) continue;
+      try {
+        await _daw.addAudioTrack(
+          projectId: widget.projectId,
+          sourcePath: path,
+          displayName: file.name,
+        );
+      } catch (error) {
+        _message('${file.name}: $error');
+      }
+    }
+    await _load();
+  }
+
+  Future<void> _toggle(int index, String key) async {
+    final row = _tracks[index];
+    final next = row[key] == 1 ? 0 : 1;
+    await _dawupdateTrack(row['id'].toString(), {key: next});
+    await _load();
+  }
+
+  Future<void> _effects(int index) async {
+    final row = _tracks[index];
+    final raw = row['effects_json']?.toString() ?? '{}';
+    final values = <String, dynamic>{};
+    try {
+      final match = RegExp(r'" (highpass|lowpass|delay|reverb)"\s*:\s*(\d+)|"compressor"\s*:\s*(true|false)')
+          .allMatches(raw);
+      for (final item in match) {
+        if (item.group(1) != null) values[item.group(1)!] = int.parse(item.group(2)!);
+        if (item.group(3) != null) values['compressor'] = item.group(3) == 'true';
+      }
+    } catch (_) {}
+    final high = TextEditingController(text: '${values['highpass'] ?? 0}');
+    final low = TextEditingController(text: '${values['lowpass'] ?? 0}');
+    final delay = TextEditingController(text: '${values['delay'] ?? 0}');
+    final reverb = TextEditingController(text: '${values['reverb'] ?? 0}');
+    var compressor = values['compressor'] == true;
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('Effects • ${row['display_name']}'),
+          content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: high, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'High-pass Hz (0 = off)')),
+            TextField(controller: low, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Low-pass Hz (0 = off)')),
+            TextField(controller: delay, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Delay milliseconds (0 = off)')),
+            TextField(controller: reverb, keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Reverb amount 0–100')),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero, value: compressor,
+              title: const Text('Compressor'),
+              onChanged: (value) => setDialogState(() => compressor=value),
+            ),
+            const Text('Effects are rendered destructively into the exported mix; source tracks remain unchanged.',
+              style: TextStyle(fontSize: 12),
+          ])),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Apply')),
+          ],
+        ),
+      ),
+    );
+    if (save == true) {
+      int number(TextEditingController c, int max) =>
+          (int.tryParse(c.text) ?? 0).clamp(0, max);
+      await _daw.updateTrack(row['id'].toString(), {
+        'effects_json': '{"highpass":${number(high, 20000)},'
+            '"lowpass":${number(low, 20000)},'
+            '"delay":${number(delay, 2000)},'
+            '"reverb":${number(reverb, 100)},'
+            '"compressor":$compressor}',
+      });
+      await _load();
+      _message('Track effects saved.');
+    }
+    high.dispose(); low.dispose(); delay.dispose(); reverb.dispose();
+  }
+
+  Future<void> _exportMix() async {
+    if (_exporting) return;
+    setState(() => _exporting = true);
+    try {
+      final file = await _daw.mixdown(widget.projectId);
+      if (!mounted) return;
+      _message('Mix exported as WAV: ${file.path}');
+      await OpenFilex.open(file.path);
+    } catch (error) {
+      _message('Mix export failed: $error');
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Future<void> _exportMidi() async {
+    try {
+      final file = await _daw.exportMidi(notes: _notes, tempoBpm: _tempo);
+      if (!mounted) return;
+      _message('MIDI file exported: ${file.path}');
+      await OpenFilex.open(file.path);
+    } catch (error) {
+      _message('MIDI export failed: $error');
+    }
+  }
+
+  Future<void> _addMidiNote() async {
+    setState(() {
+      _notes.add({
+        'pitch': _midiPitch,
+        'start': _midiStart,
+        'length': _midiLength,
+        'velocity': 90,
+      });
+    });
+  }
+
+  Widget _trackCard(Map<String, Object?> row, int index) {
+    final gain = (row['gain'] as num?)?.toDouble() ?? 1;
+    final pan = (row['pan'] as num?)?.toDouble() ?? 0;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            CircleAvatar(child: Text('${index + 1}')),
+            const SizedBox(width: 10),
+            Expanded(child: Text(row['display_name']?.toString() ?? 'Audio track',
+              maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w800))),
+            IconButton(tooltip: 'Preview track', onPressed: () async {
+              await _player.stop();
+              await _player.play(DeviceFileSource(row['file_path'].toString()));
+            }, icon: const Icon(Icons.play_arrow_rounded)),
+            PopupMenuButton<String>(
+              onSelected: (value) async {
+                if (value == 'effects') await _effects(index);
+                if (value == 'delete') {
+                  await _daw.removeTrack(row['id'].toString());
+                  await _load();
+                }
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'effects', child: Text('Track effects')),
+                PopupMenuItem(value: 'delete', child: Text('Remove track')),
+              ],
+            ),
+          ]),
+          Row(children: [
+            Expanded(child: Text('Volume ${(gain * 100).round()}%',
+              style: const TextStyle(fontSize: 12))),
+            IconButton(tooltip: 'Mute', onPressed: () => _toggle(index, 'muted'),
+              icon: Icon(Icons.volume_off, color: row['muted'] == 1 ? Colors.orange : null)),
+            IconButton(tooltip: 'Solo', onPressed: () => _toggle(index, 'solo'),
+              icon: Icon(Icons.headphones, color: row['solo'] == 1 ? Colors.green : null)),
+          ]),
+          Slider(value: gain.clamp(0, 2), min: 0, max: 2,
+            onChanged: (value) => setState(() => _tracks[index]['gain'] = value),
+            onChangeEnd: (value) async {
+              await _daw.updateTrack(row['id'].toString(), {'gain': value});
+              await _load();
+            }),
+          Row(children: [
+            const Text('L', style: TextStyle(fontSize: 11)),
+            Expanded(child: Slider(value: pan.clamp(-1, 1), min: -1, max: 1,
+              onChanged: (value) => setState(() => _tracks[index]['pan'] = value),
+              onChangeEnd: (value) async {
+                await _daw.updateTrack(row['id'].toString(), {'pan': value});
+                await _load();
+              })),
+            const Text('R', style: TextStyle(fontSize: 11)),
+          ]),
+          Text('Offset: ${row['offset_ms'] ?? 0} ms',
+            style: const TextStyle(fontSize: 11)),
+          Slider(value: ((row['offset_ms'] as num?)?.toDouble() ?? 0).clamp(0, 10000),
+            min: 0, max: 10000,
+            onChanged: (value) => setState(() => _tracks[index]['offset_ms'] = value.round()),
+            onChangeEnd: (value) async {
+              await _daw.updateTrack(row['id'].toString(), {'offset_ms': value.round()});
+              await _load();
+            }),
+        ]),
+      ),
+    );
+  }
+
+  Widget _midiEditor() => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('MIDI piano roll', style: TextStyle(fontWeight: FontWeight.w900)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          DropdownButton<int>(value: _midiPitch,
+            items: List.generate(25, (i) => 48 + i).map((n) =>
+              DropdownMenuItem(value: n, child: Text('Note $n'))).toList(),
+            onChanged: (v) => setState(() => _midiPitch = v ?? 60)),
+          DropdownButton<int>(value: _midiStart,
+            items: List.generate(16, (i) => i).map((n) =>
+              DropdownMenuItem(value: n, child: Text('Beat $n'))).toList(),
+            onChanged: (v) => setState(() => _midiStart = v ?? 0)),
+          DropdownButton<int>(value: _midiLength,
+            items: [1, 2, 3, 4, 6, 8].map((n) =>
+              DropdownMenuItem(value: n, child: Text('$n beat'))).toList(),
+            onChanged: (v) => setState(() => _midiLength = v ?? 1)),
+          DropdownButton<int>(value: _tempo,
+            items: [70, 80, 90, 100, 110, 120, 130, 140, 150, 160].map((n) =>
+              DropdownMenuItem(value: n, child: Text('$n BPM'))).toList(),
+            onChanged: (v) => setState(() => _tempo = v ?? 110)),
+        ]),
+        FilledButton.icon(onPressed: _addMidiNote,
+          icon: const Icon(Icons.add), label: const Text('Add note')),
+        if (_notes.isEmpty) const Text('Choose pitch, beat and length, then add notes.'),
+        ..._notes.asMap().entries.map((entry) => ListTile(
+          dense: true,
+          title: Text('Pitch ${entry.value['pitch']} • Beat ${entry.value['start']} • ${entry.value['length']} beat'),
+          trailing: IconButton(icon: const Icon(Icons.delete_outline),
+            onPressed: () => setState(() => _notes.removeAt(entry.key))),
+        )),
+        SizedBox(width: double.infinity, child: OutlinedButton.icon(
+          onPressed: _notes.isEmpty ? null : _exportMidi,
+          icon: const Icon(Icons.file_download_outlined),
+          label: const Text('Export Standard MIDI (.mid)'),
+        )),
+      ]),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.projectTitle, maxLines: 1, overflow: TextOverflow.ellipsis)),
+    body: _loading
+        ? const Center(child: CircularProgressIndicator())
+        : ListView(padding: const EdgeInsets.all(16), children: [
+            Row(children: [
+              const Expanded(child: Text('Multitrack timeline',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
+              FilledButton.icon(onPressed: _addTrack,
+                icon: const Icon(Icons.add), label: const Text('Add track')),
+            ]),
+            const SizedBox(height: 4),
+            const Text('Import audio, balance tracks, set pan and timing, then export a stereo WAV mix.',
+              style: TextStyle(fontSize: 12)),
+            const SizedBox(height: 12),
+            if (_tracks.isEmpty)
+              const Card(child: Padding(padding: EdgeInsets.all(20),
+                child: Text('No tracks yet. Add vocals, drums, bass or instruments to begin.'))),
+            ..._tracks.asMap().entries.map((entry) => _trackCard(entry.value, entry.key)),
+            const SizedBox(height: 8),
+            SizedBox(width: double.infinity, child: FilledButton.icon(
+              onPressed: _tracks.isEmpty || _exporting ? null : _exportMix,
+              icon: _exporting
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.library_music),
+              label: Text(_exporting ? 'Mixing audio...' : 'Export full mix (WAV)'),
+            )),
+            const SizedBox(height: 20),
+            _midiEditor(),
+            const SizedBox(height: 20),
+            Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, children: const [
+                Text('Stem separation', style: TextStyle(fontWeight: FontWeight.w900)),
+                SizedBox(height: 6),
+                Text('The current offline bundle does not include a licensed source-separation model. This build supports multitrack mixing and stereo processing, but vocal / drums / bass AI stems are not available yet. A dedicated on-device separation model must be added and validated before those outputs can be offered.'),
+              ],
+            ))),
+          ]),
+  );
+}

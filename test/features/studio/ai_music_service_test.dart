@@ -123,6 +123,54 @@ void main() {
     expect(unchanged['trim_end_ms'], 9800);
   });
 
+  test('recovers queued and running generation jobs after app restart', () async {
+    final project = await service.createProject(
+      title: 'Interrupted generation',
+      prompt: 'A Saraiki folk song',
+      lyrics: '',
+      genre: 'Saraiki Folk',
+      language: 'Saraiki',
+      mood: 'Emotional',
+    );
+    final now = DateTime.now().toUtc().toIso8601String();
+    for (final status in ['queued', 'running']) {
+      await database.insert('generation_jobs', {
+        'id': 'job-$status',
+        'project_id': project.id,
+        'provider_key': 'qvac_on_device',
+        'model_key': 'acestep-v15-turbo',
+        'status': status,
+        'request_json': '{"projectId":"${project.id}"}',
+        'progress': status == 'running' ? 35 : 0,
+        'created_at': now,
+        'updated_at': now,
+      });
+    }
+    await database.update(
+      'ai_music_projects',
+      {'status': 'generating'},
+      where: 'id = ?',
+      whereArgs: [project.id],
+    );
+
+    expect(await service.recoverInterruptedGenerationJobs(), 2);
+    final jobs = await database.query(
+      'generation_jobs',
+      where: 'project_id = ?',
+      whereArgs: [project.id],
+      orderBy: 'id',
+    );
+    expect(jobs.map((row) => row['status']), everyElement('failed'));
+    expect(jobs.first['error_message'], contains('app restart'));
+    final recoveredProject = (await database.query(
+      'ai_music_projects',
+      where: 'id = ?',
+      whereArgs: [project.id],
+    )).single;
+    expect(recoveredProject['status'], 'failed');
+    expect(await service.recoverInterruptedGenerationJobs(), 0);
+  });
+
   test('generation request is transparently blocked when provider is absent', () async {
     final project = await service.createProject(
       title: 'Not generated', prompt: 'A prompt', lyrics: '',

@@ -86,7 +86,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   Future<void> _toggle(int index, String key) async {
     final row = _tracks[index];
     final next = row[key] == 1 ? 0 : 1;
-    await _dawupdateTrack(row['id'].toString(), {key: next});
+    await _daw.updateTrack(row['id'].toString(), {key: next});
     await _load();
   }
 
@@ -95,7 +95,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     final raw = row['effects_json']?.toString() ?? '{}';
     final values = <String, dynamic>{};
     try {
-      final match = RegExp(r'" (highpass|lowpass|delay|reverb)"\s*:\s*(\d+)|"compressor"\s*:\s*(true|false)')
+      final match = RegExp(r'"(highpass|lowpass|delay|reverb)"\s*:\s*(\d+)|"compressor"\s*:\s*(true|false)')
           .allMatches(raw);
       for (final item in match) {
         if (item.group(1) != null) values[item.group(1)!] = int.parse(item.group(2)!);
@@ -127,7 +127,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
               onChanged: (value) => setDialogState(() => compressor=value),
             ),
             const Text('Effects are rendered destructively into the exported mix; source tracks remain unchanged.',
-              style: TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: 12)),
           ])),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),

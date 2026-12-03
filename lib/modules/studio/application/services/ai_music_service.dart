@@ -323,7 +323,6 @@ class AiMusicService {
           durationSeconds: project['target_duration_seconds'] as int? ?? 180,
           instrumental: (project['instrumental'] as int? ?? 0) == 1,
           modelKey: project['model_key'] as String? ?? 'acestep-v15-turbo',
-          outputName: '${project['title']}.mp3',
         );
         final imported = await registerFinalAudioForContentId(
           projectId: projectId,

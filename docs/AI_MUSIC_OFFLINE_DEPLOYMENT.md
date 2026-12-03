@@ -20,7 +20,7 @@ Internet is optional for downloading model packs, receiving updates and user-ena
 - Final audio import already connects to Studio Media Library and the Content ID fingerprint pipeline.
 - First-pass originality checks compare audio fingerprints and exact lyric text. They do not yet assess melody, rhythm, arrangement or semantic lyric similarity.
 - Built-in voice profiles currently provide original style descriptions; they are not trained singer models.
-- Custom voice consent records exist, but actual on-device voice conditioning and training are not yet integrated.
+- Authorized custom voice-reference samples are connected to ACE-Step `referenceAudio` timbre conditioning. This is reference-guided generation, not an exact voice clone; per-speaker LoRA training and RVC-style conversion remain outstanding.
 - The Flutter service routes song and lyrics generation through the native on-device runtime only. There is no hosted demo button, external browser redirect, remote generation provider or cloud generation endpoint.
 
 ## Integrated native inference runtime
@@ -58,7 +58,7 @@ Low-memory or older phones should still be able to use project writing, lyric ed
 
 ## Mobile DAW and Saraiki roadmap
 
-Full multitrack editing, MIDI/piano roll, instruments, automation, effects, stem separation, section replacement, voice conditioning and Saraiki-specific pronunciation/prosody require separate native modules and model/data work. They are not considered implemented merely because their UI cards exist.
+Full multitrack editing, MIDI/piano roll, instruments, automation, effects, stem separation, section replacement, per-speaker voice training/conversion and Saraiki-specific pronunciation/prosody require separate native modules and model/data work. They are not considered implemented merely because their UI cards exist.
 
 Saraiki model adaptation requires rights-cleared Saraiki lyrics and recordings with dialect, phonetic, pronunciation, prosody and native-speaker review annotations. Famous singers' exact voices must not be cloned without authorization. Built-in profiles should remain original style profiles unless an authorized model is separately trained.
 

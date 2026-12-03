@@ -42,6 +42,8 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   List<AiVoiceProfile> _voices = [];
   String? _error;
   Map<String, Object?> _deviceStatus = const {};
+  Map<String, Object?> _modelStorage = const {};
+  bool _loadingModelStorage = false;
 
   @override
   void initState() {
@@ -62,6 +64,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     }, onError: (_) {});
     _recoverAndLoad();
     _loadDeviceStatus();
+    _refreshModelStorage();
   }
 
   @override
@@ -118,6 +121,70 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     } catch (_) {
       // Device profiling is advisory; it must never block the local music library.
     }
+  }
+
+  Future<void> _refreshModelStorage() async {
+    if (_loadingModelStorage) return;
+    setState(() => _loadingModelStorage = true);
+    try {
+      final status = await _service.modelStorageStatus();
+      if (mounted) setState(() => _modelStorage = status);
+    } catch (error) {
+      if (mounted) _message('Model storage information unavailable: $error');
+    } finally {
+      if (mounted) setState(() => _loadingModelStorage = false);
+    }
+  }
+
+  String _formatStorageBytes(Object? raw) {
+    final bytes = (raw as num?)?.toDouble() ?? 0;
+    if (bytes >= 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+    if (bytes >= 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(0)} MB';
+    return '${bytes.toStringAsFixed(0)} bytes';
+  }
+
+  Widget _modelStorageCard(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final exists = _modelStorage['cacheExists'] == true;
+    final shared = _modelStorage['persistentSharedStorage'] == true;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.storage_rounded, size: 20),
+          const SizedBox(width: 8),
+          const Expanded(child: Text('Downloaded AI models', style: TextStyle(fontWeight: FontWeight.w800))),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: 'Refresh model storage',
+            onPressed: _loadingModelStorage ? null : _refreshModelStorage,
+            icon: _loadingModelStorage
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.refresh_rounded, size: 19),
+          ),
+        ]),
+        Text(
+          exists
+              ? '${_formatStorageBytes(_modelStorage['totalBytes'])} stored · ${_modelStorage['fileCount'] ?? 0} files'
+              : 'No model cache files found in the selected storage location.',
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          shared ? 'Persistent location: Documents/MyFinance/AIModels'
+              : 'App-private model cache is being used on this Android version or until shared storage access is granted.',
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
+        ),
+        const SizedBox(height: 4),
+        const Text('Downloaded model files are preserved. This screen does not delete them.',
+          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+      ]),
+    );
   }
 
   void _message(String value) {
@@ -493,6 +560,8 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         if (_deviceStatus.isNotEmpty) ...[
           const SizedBox(height: 12),
           _performanceProfileCard(context),
+          const SizedBox(height: 8),
+          _modelStorageCard(context),
         ],
         const SizedBox(height: 16),
         _heading(context, 'What should your song sound like?', 'Start with a description. Add lyrics or let AI write them.'),

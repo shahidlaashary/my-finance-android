@@ -58,7 +58,6 @@ internal class AiMusicNativeEngine(
 
     suspend fun prepareModel(): Map<String, Any> {
         configurePersistentModelCache()
-        configurePersistentModelCache()
         val status = deviceStatus()
         check(status["supported"] == true) {
             "On-device AI Music requires Android 10 or newer on an ARM64 phone."
@@ -85,6 +84,7 @@ internal class AiMusicNativeEngine(
     ): Map<String, Any> {
         require(caption.isNotBlank()) { "Add a song description before generation." }
         require(durationSeconds in 15..480) { "Song duration must be between 15 seconds and 8 minutes." }
+        configurePersistentModelCache()
         val status = deviceStatus()
         check(status["supported"] == true) {
             "On-device AI Music requires Android 10 or newer on an ARM64 phone."

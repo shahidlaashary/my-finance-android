@@ -33,7 +33,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   String _model = 'acestep-v15-turbo', _gender = 'any', _voiceId = '';
   int _duration = 240;
   double _weirdness = .32, _styleInfluence = .72;
-  bool _instrumental = false, _loading = true, _saving = false, _importing = false, _generating = false, _preparingModel = false;
+  bool _instrumental = false, _aiLyricsMode = true, _generatingLyrics = false, _loading = true, _saving = false, _importing = false, _generating = false, _preparingModel = false;
   String _engineProgress = '';
   StreamSubscription<Map<String, dynamic>>? _engineProgressSubscription;
   List<AiMusicProject> _projects = [];
@@ -133,6 +133,40 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     }
   }
 
+  Future<String> _requestLyrics() async {
+    if (_prompt.text.trim().isEmpty) {
+      throw ArgumentError('Pehle Song description mein song ka topic ya kahani likhein.');
+    }
+    final storageAccess = await _service.requestPersistentModelStorageAccess();
+    if (!storageAccess) {
+      throw StateError('Android storage permission allow karein, phir AI Lyrics dobara generate karein.');
+    }
+    return _service.generateLyrics(
+      topic: _prompt.text.trim(),
+      language: _language,
+      genre: _genre,
+      mood: _mood,
+      vocalGender: _gender,
+      durationSeconds: _duration,
+    );
+  }
+
+  Future<void> _generateLyrics() async {
+    if (_generatingLyrics || _generating || _instrumental) return;
+    setState(() { _generatingLyrics = true; _engineProgress = 'Preparing offline AI lyrics writer...'; });
+    try {
+      final lyrics = await _requestLyrics();
+      if (!mounted) return;
+      _lyrics.text = lyrics;
+      setState(() {});
+      _message('AI lyrics tayyar hain. Song generate karne se pehle aap inhein edit bhi kar sakte hain.');
+    } catch (e) {
+      if (mounted) _message('AI lyrics generate nahi huay: $e');
+    } finally {
+      if (mounted) setState(() => _generatingLyrics = false);
+    }
+  }
+
   Future<void> _generateSong() async {
     if (_saving || _generating) return;
     final storageAccess = await _service.requestPersistentModelStorageAccess();
@@ -142,6 +176,12 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     }
     setState(() => _generating = true);
     try {
+      if (!_instrumental && _aiLyricsMode && _lyrics.text.trim().isEmpty) {
+        _engineProgress = 'Generating song lyrics first...';
+        final generatedLyrics = await _requestLyrics();
+        _lyrics.text = generatedLyrics;
+        if (mounted) setState(() {});
+      }
       final project = await _service.createProject(
         title: _title.text,
         prompt: _prompt.text,
@@ -333,7 +373,24 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       const SizedBox(height: 10),
       _field('Song description', hint: 'Describe the sound, story, instruments, energy and vocal delivery...', controller: _prompt, minLines: 3, maxLines: 6),
       const SizedBox(height: 10),
-      _field('Lyrics', hint: 'Write lyrics or leave blank for a lyric-led creation workflow...', controller: _lyrics, minLines: 4, maxLines: 9),
+      SegmentedButton<bool>(
+        segments: const [
+          ButtonSegment(value: true, label: Text('AI Lyrics'), icon: Icon(Icons.auto_awesome_rounded)),
+          ButtonSegment(value: false, label: Text('My Lyrics'), icon: Icon(Icons.edit_note_rounded)),
+        ],
+        selected: {_aiLyricsMode},
+        onSelectionChanged: _generatingLyrics || _generating ? null : (values) => setState(() => _aiLyricsMode = values.first),
+      ),
+      const SizedBox(height: 8),
+      if (_aiLyricsMode && !_instrumental) ...[
+        OutlinedButton.icon(
+          onPressed: _generatingLyrics || _generating || _prompt.text.trim().isEmpty ? null : _generateLyrics,
+          icon: _generatingLyrics ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome_rounded),
+          label: Text(_generatingLyrics ? 'Writing lyrics...' : 'Generate lyrics with AI'),
+        ),
+        const SizedBox(height: 8),
+      ],
+      _field('Lyrics', hint: _aiLyricsMode ? 'AI-generated lyrics will appear here. You can edit them...' : 'Apne lyrics yahan likhein ya paste karein...', controller: _lyrics, minLines: 4, maxLines: 9),
       const SizedBox(height: 18),
       _heading(context, 'Music direction', 'Choose language, genre and emotional character.'),
       const SizedBox(height: 10),
@@ -366,7 +423,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       _select('Vocal range', _gender, const ['any','male','female','duet'], (v) => setState(() => _gender = v ?? _gender)),
       SwitchListTile(
         contentPadding: EdgeInsets.zero, value: _instrumental,
-        onChanged: (v) => setState(() => _instrumental = v),
+        onChanged: (v) => setState(() { _instrumental = v; if (v) _lyrics.clear(); }),
         title: const Text('Instrumental only'), subtitle: const Text('Create music without lead vocals'),
       ),
       const SizedBox(height: 12),

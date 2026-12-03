@@ -74,11 +74,9 @@ class MainActivity : FlutterFragmentActivity() {
                                 startActivity(intent)
                                 result.success(false)
                             }
-                        } else if (checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                            result.success(true)
                         } else {
-                            requestPermissions(arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE), 6102)
-                            result.success(false)
+                            // Android 10 uses QVAC's private cache; shared persistence requires Android 11+.
+                            result.success(true)
                         }
                     }
                     "deviceStatus" -> aiMusicScope.launch {

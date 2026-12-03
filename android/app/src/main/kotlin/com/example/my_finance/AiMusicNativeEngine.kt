@@ -8,6 +8,11 @@ import android.os.Environment
 import android.system.Os
 import io.tether.qvac.sdk.QvacClient
 import io.tether.qvac.sdk.QvacProgressEvent
+import io.tether.qvac.sdk.QvacMessage
+import io.tether.qvac.sdk.QvacCompletionOptions
+import io.tether.qvac.sdk.QvacGenerationOptions
+import io.tether.qvac.sdk.completion
+import io.tether.qvac.sdk.run
 import io.tether.qvac.sdk.barekit.AndroidServiceTransport
 import io.tether.qvac.sdk.generated.Models
 import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequest
@@ -193,6 +198,68 @@ internal class AiMusicNativeEngine(
         Os.symlink(sharedModels.absolutePath, cachePath.absolutePath)
         check(cachePath.canonicalFile == sharedModels.canonicalFile) {
             "Persistent AI model folder could not be connected to QVAC."
+        }
+    }
+
+    suspend fun generateLyrics(
+        topic: String,
+        language: String,
+        genre: String,
+        mood: String,
+        vocalGender: String,
+        durationSeconds: Int,
+    ): Map<String, Any> {
+        require(topic.isNotBlank()) { "Describe the song story or topic first." }
+        configurePersistentModelCache()
+        onProgress(mapOf("stage" to "lyrics", "percent" to 0, "message" to "Loading on-device lyrics writer..."))
+        val client = client()
+        var loaded: LoadModelResponse? = null
+        client.models.loadWithProgress(
+            source = Models.QWEN3_1_7B_INST_Q4.src,
+            modelType = "llm",
+            modelName = Models.QWEN3_1_7B_INST_Q4.name,
+            modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctx_size", 4096) },
+        ).collect { event ->
+            when (event) {
+                is QvacProgressEvent.Progress -> publishModelProgress(event.value)
+                is QvacProgressEvent.Result -> loaded = event.value
+            }
+        }
+        val modelId = checkNotNull(loaded) { "Lyrics model loading ended without a result." }
+            .modelId ?: error(loaded?.error ?: "Lyrics model could not be loaded.")
+        try {
+            onProgress(mapOf("stage" to "lyrics", "percent" to 20, "message" to "Writing song lyrics in $language..."))
+            val system = """
+                You are a professional multilingual songwriter. Write original, singable song lyrics.
+                Output only the lyrics with clear section tags such as [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Final Chorus], [Outro].
+                Follow the requested language and its native script. Never translate the language into Hindi.
+                For Saraiki, use natural Saraiki vocabulary, idiom, grammar and poetic phrasing; do not substitute Punjabi or Urdu.
+                Keep lines concise and rhythmic, create a memorable chorus, avoid clichés and repeated filler.
+                Do not imitate any named living artist or existing song.
+            """.trimIndent()
+            val prompt = """
+                Write a complete original $genre song in $language.
+                Story / topic: $topic
+                Mood: $mood
+                Vocal direction: $vocalGender
+                Target song length: approximately $durationSeconds seconds.
+                Make the chorus memorable and verses tell a coherent story. Return only structured lyrics.
+            """.trimIndent()
+            val run = client.completion.run(
+                modelId = modelId,
+                history = listOf(QvacMessage.system(system), QvacMessage.user(prompt)),
+                options = QvacCompletionOptions(
+                    generation = QvacGenerationOptions(temperature = 0.85, topP = 0.9, predict = 900),
+                    stream = true,
+                ),
+            )
+            val final = run.final.await()
+            val lyrics = final.text.trim()
+            check(lyrics.length >= 80) { "Lyrics model returned an incomplete result. Please try again with a clearer song idea." }
+            onProgress(mapOf("stage" to "lyrics_complete", "percent" to 100, "message" to "AI lyrics are ready. Review and edit them before generating the song."))
+            return mapOf("lyrics" to lyrics, "model" to "Qwen3 1.7B Q4", "language" to language)
+        } finally {
+            client.models.unload(modelId, clearStorage = false)
         }
     }
 

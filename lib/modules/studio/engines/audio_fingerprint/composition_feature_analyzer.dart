@@ -44,7 +44,7 @@ class CompositionFeatureAnalyzer {
     }
     final onsets = <double>[];
     for (var i = 1; i < energy.length; i++) {
-      onsets.add(math.max(0, energy[i] - energy[i - 1]));
+      onsets.add(math.max(0, energy[i] - energy[i - 1]).toDouble());
     }
     final tempo = _estimateTempo(onsets, audio.sampleRate, hopSize);
     final pitchClasses = pitch
@@ -114,8 +114,8 @@ class CompositionFeatureAnalyzer {
   }
 
   double _estimatePitch(DecodedAudio audio, int start, int frameSize) {
-    final minLag = math.max(2, audio.sampleRate ~/ 1000);
-    final maxLag = math.min(frameSize ~/ 2, audio.sampleRate ~/ 55);
+    final minLag = math.max(2, audio.sampleRate ~/ 1000).toInt();
+    final maxLag = math.min(frameSize ~/ 2, audio.sampleRate ~/ 55).toInt();
     var bestLag = 0;
     var best = 0.0;
     for (var lag = minLag; lag <= maxLag; lag += 2) {
@@ -164,7 +164,7 @@ class CompositionFeatureAnalyzer {
     final maximum = values.fold<double>(0, (a, b) => math.max(a, b).toDouble());
     return List<double>.generate(count, (i) {
       final index = ((i * values.length) / count).floor().clamp(0, values.length - 1);
-      return maximum == 0 ? 0 : (values[index] / maximum).clamp(0, 1);
+      return maximum == 0 ? 0.0 : (values[index] / maximum).clamp(0, 1).toDouble();
     });
   }
 }

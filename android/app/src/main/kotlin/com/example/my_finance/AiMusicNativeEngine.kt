@@ -193,6 +193,40 @@ internal class AiMusicNativeEngine(
         }
     }
 
+    /**
+     * Read-only model-cache inventory. Model files are deliberately never
+     * removed by this screen: users asked to keep downloaded models.
+     */
+    fun modelStorageStatus(): Map<String, Any> {
+        val shared = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
+            "MyFinance/AIModels",
+        )
+        val privateCache = File(appContext.filesDir, ".qvac/models")
+        val directory = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            Environment.isExternalStorageManager() && (shared.exists() || shared.mkdirs())) {
+            shared
+        } else {
+            privateCache
+        }
+        val files = if (directory.exists() && directory.isDirectory) {
+            directory.walkTopDown().filter { it.isFile }.toList()
+        } else {
+            emptyList()
+        }
+        val totalBytes = files.sumOf { it.length() }
+        val stat = StatFs(directory.parentFile?.absolutePath ?: appContext.filesDir.absolutePath)
+        return mapOf(
+            "directory" to directory.absolutePath,
+            "fileCount" to files.size,
+            "totalBytes" to totalBytes,
+            "cacheExists" to directory.exists(),
+            "persistentSharedStorage" to (directory.absolutePath == shared.absolutePath),
+            "availableBytes" to stat.availableBytes,
+            "modelsPreserved" to true,
+        )
+    }
+
     suspend fun close() {
         val client = connectedClient
         connectedClient = null

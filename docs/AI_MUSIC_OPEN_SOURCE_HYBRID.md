@@ -34,8 +34,8 @@ There is no per-song provider API charge in the on-device generation path. This 
 
 ## Current implementation boundary
 
-- Implemented in code: native QVAC song-generation bridge; local AI Lyrics bridge; AI Lyrics / My Lyrics UI modes; editable generated lyrics; local project persistence; final-audio import and Content ID fingerprint handoff; direct song preview in the Library; authorized ACE-Step reference-audio timbre conditioning; native model-fit preflight; basic multitrack audio editing/mixdown; MIDI note persistence and Standard MIDI export.
+- Implemented in code: native QVAC song-generation bridge; local AI Lyrics bridge; AI Lyrics / My Lyrics UI modes; editable generated lyrics; local project persistence; final-audio import and Content ID fingerprint handoff; direct song preview in the Library; authorized ACE-Step reference-audio timbre conditioning; native model-fit preflight; basic multitrack audio editing/mixdown; MIDI note persistence, a lightweight local synthesized WAV preview and Standard MIDI export.
 - Pending physical verification: model download, shared-cache persistence across reinstall on Android 11+, Android 10 cache behavior, airplane-mode lyrics/song generation, memory-fit behavior and output quality.
-- Not implemented: trained Saraiki foundation model, dedicated dialect fine-tuning, exact custom-voice cloning/LoRA training, RVC-style conversion, true AI vocal/drums/bass stem separation, visual drag-and-drop waveform arrangement, MIDI instrument playback and composition-level originality analysis.
+- Not implemented: trained Saraiki foundation model, dedicated dialect fine-tuning, exact custom-voice cloning/LoRA training, RVC-style conversion, true AI vocal/drums/bass stem separation, visual drag-and-drop waveform arrangement, a full SoundFont/sample-based MIDI instrument engine and composition-level originality analysis.
 
 Do not describe the engine as production-verified until a supported physical Android phone has passed model download, offline lyrics generation, offline full-song generation, local WAV persistence and Content ID fingerprint tests.

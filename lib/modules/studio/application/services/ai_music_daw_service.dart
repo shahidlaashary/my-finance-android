@@ -498,7 +498,7 @@ class AiMusicDawService {
     int tempoBpm = 110,
     int instrumentProgram = 0,
   }) async {
-    if (instrumentProgram < 0 || instrumentProgram > 5) throw ArgumentError('Invalid MIDI instrument preset.');
+    if (instrumentProgram < 0 || instrumentProgram > 127) throw ArgumentError('Invalid General MIDI instrument program.');
     if (notes.isEmpty) throw StateError('Add at least one piano-roll note first.');
     if (tempoBpm < 40 || tempoBpm > 240) throw ArgumentError('Tempo must be 40–240 BPM.');
     final events = <({int tick, List<int> bytes})>[];

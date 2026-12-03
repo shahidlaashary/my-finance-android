@@ -5,9 +5,11 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
+import 'package:flutter_midi_pro/flutter_midi_pro.dart';
 
 import '../../application/services/ai_music_daw_service.dart';
 import '../../application/services/ai_music_service.dart';
+import '../../application/services/soundfont_manager.dart';
 
 class AiMusicDawScreen extends StatefulWidget {
   const AiMusicDawScreen({
@@ -27,6 +29,12 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   final _daw = AiMusicDawService();
   final _musicService = AiMusicService();
   final _player = AudioPlayer();
+  final _midiPro = MidiPro();
+  final _soundfontManager = SoundFontManager();
+  int? _soundfontId;
+  List<SoundfontPreset> _midiPresets = [];
+  bool _soundfontBusy = false;
+  double _soundfontDownloadProgress = 0;
   List<Map<String, Object?>> _tracks = [];
   final Map<String, String> _waveforms = {};
   final List<Map<String, int>> _notes = [];
@@ -48,6 +56,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   @override
   void dispose() {
     _player.dispose();
+    if (_midiPro.isInitialized) _midiPro.dispose();
     super.dispose();
   }
 
@@ -359,16 +368,54 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     }
   }
 
+  Future<bool> _prepareSoundfont() async {
+    if (_soundfontBusy) return false;
+    setState(() { _soundfontBusy = true; _soundfontDownloadProgress = 0; });
+    try {
+      final soundfont = await _soundfontManager.ensureGeneralUser(
+        onProgress: (received, total) {
+          if (mounted && total > 0) {
+            setState(() => _soundfontDownloadProgress = received / total);
+          }
+        },
+      );
+      if (!_midiPro.isInitialized) {
+        await _midiPro.init(sampleRate: 44100, bufferSize: 128, polyphony: 48);
+      }
+      if (_soundfontId == null) {
+        _soundfontId = await _midiPro.loadSoundfontFile(filePath: soundfont.path);
+        _midiPresets = (await _midiPro.getPresets(_soundfontId!))
+            .where((preset) => preset.bank == 0)
+            .toList(growable: false);
+        await _midiPro.setReverb(enabled: true, roomSize: 0.45, damping: 0.35, width: 0.8, level: 0.55);
+        await _midiPro.setChorus(enabled: true, voiceCount: 3, level: 1.4, speed: 0.3, depth: 7);
+      }
+      if (mounted) setState(() {});
+      _message('General MIDI SoundFont ready • ${_midiPresets.length} instruments');
+      return true;
+    } catch (error) {
+      _message('SoundFont could not be prepared: $error');
+      return false;
+    } finally {
+      if (mounted) setState(() => _soundfontBusy = false);
+    }
+  }
+
   Future<void> _previewMidi() async {
     try {
-      final file = await _daw.renderMidiPreview(
+      if (_soundfontId == null && !await _prepareSoundfont()) return;
+      final midiFile = await _daw.exportMidi(
         notes: _notes, tempoBpm: _tempo, instrumentProgram: _midiInstrument,
       );
-      if (!mounted) return;
-      await _player.stop();
-      await _player.play(DeviceFileSource(file.path));
+      try {
+        await _player.stop();
+        await _midiPro.loadMidiFile(filePath: midiFile.path, sfId: _soundfontId!);
+        await _midiPro.playMidi();
+      } finally {
+        try { if (await midiFile.exists()) await midiFile.delete(); } catch (_) {}
+      }
     } catch (error) {
-      _message('MIDI preview failed: $error');
+      _message('SoundFont MIDI preview failed: $error');
     }
   }
 
@@ -499,8 +546,17 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('MIDI piano roll', style: TextStyle(fontWeight: FontWeight.w900)),
         const SizedBox(height: 4),
-        const Text('Built-in synthesized presets (lightweight; no SoundFont download required).', style: TextStyle(fontSize: 11)),
+        const Text('Full General MIDI sample instruments powered by FluidSynth. The 32 MB SoundFont downloads once and stays stored outside the APK.', style: TextStyle(fontSize: 11)),
         const SizedBox(height: 8),
+        SizedBox(width: double.infinity, child: OutlinedButton.icon(
+          onPressed: _soundfontBusy ? null : _prepareSoundfont,
+          icon: _soundfontBusy
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.library_music_outlined),
+          label: Text(_soundfontBusy
+              ? 'Downloading SoundFont ${(_soundfontDownloadProgress * 100).round()}%'
+              : _soundfontId == null ? 'Download / load full instrument library' : 'SoundFont loaded • ${_midiPresets.length} instruments'),
+        )),
         Wrap(spacing: 8, runSpacing: 8, children: [
           DropdownButton<int>(value: _midiPitch,
             items: List.generate(25, (i) => 48 + i).map((n) =>
@@ -518,15 +574,15 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             items: [70, 80, 90, 100, 110, 120, 130, 140, 150, 160].map((n) =>
               DropdownMenuItem(value: n, child: Text('$n BPM'))).toList(),
             onChanged: (v) => setState(() => _tempo = v ?? 110)),
-          DropdownButton<int>(value: _midiInstrument,
-            items: const [
-              DropdownMenuItem(value: 0, child: Text('Electric piano')),
-              DropdownMenuItem(value: 1, child: Text('Organ')),
-              DropdownMenuItem(value: 2, child: Text('Synth saw')),
-              DropdownMenuItem(value: 3, child: Text('Square lead')),
-              DropdownMenuItem(value: 4, child: Text('Soft strings')),
-              DropdownMenuItem(value: 5, child: Text('Bell')),
-            ],
+          DropdownButton<int>(
+            value: _midiPresets.any((preset) => preset.program == _midiInstrument)
+                ? _midiInstrument : 0,
+            hint: const Text('Load SoundFont for instruments'),
+            items: _midiPresets.isEmpty
+                ? List.generate(6, (i) => DropdownMenuItem(value: i, child: Text(const ['Piano','Bright Piano','Electric Piano','Honky-Tonk','Electric Piano 2','Harpsichord'][i])))
+                : _midiPresets.map((preset) => DropdownMenuItem(
+                    value: preset.program, child: Text(preset.name, overflow: TextOverflow.ellipsis),
+                  )).toList(),
             onChanged: (v) => setState(() => _midiInstrument = v ?? 0)),
         ]),
         FilledButton.icon(onPressed: _addMidiNote,
@@ -544,7 +600,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
         SizedBox(width: double.infinity, child: FilledButton.icon(
           onPressed: _notes.isEmpty ? null : _previewMidi,
           icon: const Icon(Icons.play_arrow_rounded),
-          label: const Text('Play synthesized MIDI preview'),
+          label: const Text('Play sample-based SoundFont preview'),
         )),
         SizedBox(width: double.infinity, child: OutlinedButton.icon(
           onPressed: _notes.isEmpty ? null : _exportMidi,

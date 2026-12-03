@@ -31,17 +31,18 @@ The model card identifies the model as MIT-licensed, states commercial use of ge
 - Stable Audio Open: its Community License is conditional and has a revenue threshold/registration requirements; it is not part of the initial no-fee permissive stack.
 - Hosted generation websites or APIs: not used as the app's generation backend. A free website plan is not equivalent to an open-source, self-hostable API.
 
-## Hybrid architecture
+## On-device architecture
 
-1. ACE-Step 1.5 provides the base text/lyrics-to-song generation engine, self-hosted on hardware we control.
-2. My Finance / Studio keeps the user-facing creation workflow, project database, consent records, job history, media catalogue and Content ID fingerprint handoff.
-3. A secure backend gateway submits jobs to the self-hosted ACE-Step REST API. Model credentials and the private engine URL must never be embedded in the Flutter app.
-4. Saraiki intelligence is developed as our own layer: dialect-aware lyric drafting, phonetic normalization, pronunciation evaluation, prosody checks, Saraiki folk/Sufi style conditioning and feedback from rights-cleared recordings.
-5. Additional open-source tools may be added for stems, MIDI, mastering and analysis only after their code, weights, datasets and commercial terms pass the same review.
+1. QVAC AudioGen with ACE-Step 1.5 Turbo Q4 runs through the native Android runtime on the user's phone.
+2. Qwen3 1.7B Q4 provides on-device AI lyrics drafting; users can also write or paste their own lyrics.
+3. My Finance / Studio keeps the creation workflow, separate AI Music database, consent records, job history, media catalogue and Content ID fingerprint handoff.
+4. Saraiki intelligence is developed as an on-device prompt and language layer: dialect-aware lyric drafting, Shahmukhi script, phonetic normalization, pronunciation evaluation, prosody checks and feedback from rights-cleared recordings.
+5. Additional on-device open-source tools may be added for stems, MIDI, mastering and analysis only after their code, weights, datasets and commercial terms pass the same review.
+6. No cloud generation gateway, remote inference server, hosted demo website or external browser generation flow is part of the product architecture.
 
 ## Cost boundary
 
-The selected model has no per-generation license fee under its MIT license. This does **not** make compute, electricity, internet, storage, backups or server hosting free. The first deployment should use hardware we own or a genuinely free compute resource where its terms permit this use. No paid API or mandatory paid subscription is allowed in the generation path. Free cloud GPU quotas are temporary and must never be treated as guaranteed production capacity.
+The selected on-device models have no per-generation provider API fee. This does **not** make device compute, electricity, internet downloads, storage or app distribution free. No paid API, remote GPU server or mandatory paid subscription is allowed in the generation path.
 
 The current i5 laptop with 4 GB system RAM is not a realistic full-song inference host. System RAM is not GPU VRAM. ACE-Step's own guide recommends a GPU-aware configuration; even its low-VRAM mode assumes a compatible GPU and can disable the language-model planner. The Mac Pro model, RAM and GPU must be identified before selecting a local deployment profile.
 

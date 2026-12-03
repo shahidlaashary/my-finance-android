@@ -568,8 +568,7 @@ internal class AiMusicNativeEngine(
                                     put("nGpuLayers", kotlinx.serialization.json.JsonPrimitive(0))
                                     put("threads", kotlinx.serialization.json.JsonPrimitive(2))
                                 }
-                            }               ),
-                        ),
+                            }),
                     ),
                 ),
             )

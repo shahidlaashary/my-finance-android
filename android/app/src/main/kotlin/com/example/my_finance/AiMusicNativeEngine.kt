@@ -73,11 +73,17 @@ internal class AiMusicNativeEngine(
         val client = client()
         val modelId = loadAceStep(client)
         try {
-            onProgress(mapOf("stage" to "ready", "percent" to 100, "message" to "ACE-Step model pack is ready on this phone."))
+            onProgress(mapOf("stage" to "model_cached", "percent" to 80, "message" to "Song generation model is ready. Preparing the offline lyrics model..."))
         } finally {
-            client.models.unload(modelId)
+            client.models.unload(modelId, clearStorage = false)
         }
-        return mapOf("ready" to true, "engine" to "QVAC ACE-Step 1.5", "offlineReady" to true)
+        val lyricsModelId = loadLyricsModel(client)
+        try {
+            onProgress(mapOf("stage" to "ready", "percent" to 100, "message" to "AI Music song and lyrics models are ready on this phone."))
+        } finally {
+            client.models.unload(lyricsModelId, clearStorage = false)
+        }
+        return mapOf("ready" to true, "engine" to "QVAC ACE-Step 1.5 + Qwen3 1.7B", "offlineReady" to true)
     }
 
     suspend fun generate(
@@ -213,19 +219,7 @@ internal class AiMusicNativeEngine(
         configurePersistentModelCache()
         onProgress(mapOf("stage" to "lyrics", "percent" to 0, "message" to "Loading on-device lyrics writer..."))
         val client = client()
-        var loaded: LoadModelResponse? = null
-        client.models.loadWithProgress(
-            source = Models.QWEN3_1_7B_INST_Q4.src,
-            modelType = "llm",
-            modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctx_size", 4096) },
-        ).collect { event ->
-            when (event) {
-                is QvacProgressEvent.Progress -> publishModelProgress(event.value)
-                is QvacProgressEvent.Result -> loaded = event.value
-            }
-        }
-        val modelId = checkNotNull(loaded) { "Lyrics model loading ended without a result." }
-            .modelId ?: error(loaded?.error ?: "Lyrics model could not be loaded.")
+        val modelId = loadLyricsModel(client)
         try {
             onProgress(mapOf("stage" to "lyrics", "percent" to 20, "message" to "Writing song lyrics in $language..."))
             val system = """
@@ -290,6 +284,22 @@ internal class AiMusicNativeEngine(
         }
         val loaded = checkNotNull(result) { "ACE-Step model loading ended without a result." }
         return loaded.modelId ?: error(loaded.error ?: "ACE-Step could not load the model on this phone.")
+    }
+
+    private suspend fun loadLyricsModel(client: QvacClient): String {
+        var result: LoadModelResponse? = null
+        client.models.loadWithProgress(
+            source = Models.QWEN3_1_7B_INST_Q4.src,
+            modelType = "llm",
+            modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctx_size", 4096) },
+        ).collect { event ->
+            when (event) {
+                is QvacProgressEvent.Progress -> publishModelProgress(event.value)
+                is QvacProgressEvent.Result -> result = event.value
+            }
+        }
+        val loaded = checkNotNull(result) { "Lyrics model loading ended without a result." }
+        return loaded.modelId ?: error(loaded.error ?: "Lyrics model could not be loaded.")
     }
 
     private fun publishModelProgress(value: ModelProgressResponse) {

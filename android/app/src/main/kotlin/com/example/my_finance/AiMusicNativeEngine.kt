@@ -1,0 +1,231 @@
+package com.example.my_finance
+
+import android.app.ActivityManager
+import android.content.Context
+import android.os.Build
+import android.os.StatFs
+import io.tether.qvac.sdk.QvacClient
+import io.tether.qvac.sdk.QvacProgressEvent
+import io.tether.qvac.sdk.barekit.AndroidServiceTransport
+import io.tether.qvac.sdk.generated.Models
+import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequest
+import io.tether.qvac.sdk.generated.schema.AudioGenStreamResponseProgress
+import io.tether.qvac.sdk.generated.schema.LoadModelResponse
+import io.tether.qvac.sdk.generated.schema.ModelProgressResponse
+import io.tether.qvac.sdk.media
+import io.tether.qvac.sdk.models
+import io.tether.qvac.sdk.qvacRequestId
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
+
+/**
+ * Phone-local ACE-Step adapter. The QVAC worker is hosted in its isolated
+ * :qvac_worker Android process; no prompt, lyrics, model inference or audio
+ * generation is sent to a remote service.
+ */
+internal class AiMusicNativeEngine(
+    context: Context,
+    private val onProgress: (Map<String, Any>) -> Unit,
+) {
+    private val appContext = context.applicationContext
+    @Volatile private var connectedClient: QvacClient? = null
+
+    suspend fun deviceStatus(): Map<String, Any> {
+        val manager = appContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+        val storage = StatFs(appContext.filesDir.absolutePath)
+        val arm64 = Build.SUPPORTED_ABIS.any { it == "arm64-v8a" }
+        val supportedAndroid = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        return mapOf(
+            "supported" to (arm64 && supportedAndroid),
+            "abi" to Build.SUPPORTED_ABIS.firstOrNull().orEmpty(),
+            "androidApi" to Build.VERSION.SDK_INT,
+            "totalRamBytes" to memory.totalMem,
+            "availableRamBytes" to memory.availMem,
+            "freeStorageBytes" to storage.availableBytes,
+            "minimumFreeStorageBytes" to MINIMUM_FREE_STORAGE_BYTES,
+            "storageReady" to (storage.availableBytes >= MINIMUM_FREE_STORAGE_BYTES),
+            "engine" to "QVAC ACE-Step 1.5",
+            "generationMode" to "on-device",
+        )
+    }
+
+    suspend fun prepareModel(): Map<String, Any> {
+        val status = deviceStatus()
+        check(status["supported"] == true) {
+            "On-device AI Music requires Android 10 or newer on an ARM64 phone."
+        }
+        check(status["storageReady"] == true) {
+            "At least 5 GB of free phone storage is required before downloading the AI Music model."
+        }
+        val client = client()
+        val modelId = loadAceStep(client)
+        try {
+            onProgress(mapOf("stage" to "ready", "percent" to 100, "message" to "ACE-Step model pack is ready on this phone."))
+        } finally {
+            client.models.unload(modelId)
+        }
+        return mapOf("ready" to true, "engine" to "QVAC ACE-Step 1.5", "offlineReady" to true)
+    }
+
+    suspend fun generate(
+        caption: String,
+        lyrics: String,
+        durationSeconds: Int,
+        instrumental: Boolean,
+    ): Map<String, Any> {
+        require(caption.isNotBlank()) { "Add a song description before generation." }
+        require(durationSeconds in 15..480) { "Song duration must be between 15 seconds and 8 minutes." }
+        val status = deviceStatus()
+        check(status["supported"] == true) {
+            "On-device AI Music requires Android 10 or newer on an ARM64 phone."
+        }
+        check(status["storageReady"] == true) {
+            "At least 5 GB of free phone storage is required for AI Music generation."
+        }
+
+        val client = client()
+        val modelId = loadAceStep(client)
+        try {
+            val requestId = qvacRequestId()
+            val run = client.media.audio(
+                AudioGenStreamRequest(
+                    modelId = modelId,
+                    requestId = requestId,
+                    caption = caption,
+                    lyrics = if (instrumental || lyrics.isBlank()) "[Instrumental]" else lyrics,
+                    seed = System.currentTimeMillis(),
+                    duration = durationSeconds.toDouble(),
+                ),
+            )
+            var sampleRate: Long? = null
+            var channels: Long? = null
+            var bitsPerSample: Long? = null
+            run.events.collect { event ->
+                event.progress?.let(::publishGenerationProgress)
+                if (event.data != null) {
+                    sampleRate = event.sampleRate
+                    channels = event.channels
+                    bitsPerSample = event.bitsPerSample
+                }
+            }
+            val result = run.final.await()
+            check(result.stopReason != "cancelled") { "Song generation was cancelled." }
+            val rate = sampleRate ?: error("The engine did not report an audio sample rate.")
+            val channelCount = channels ?: error("The engine did not report an audio channel count.")
+            val bits = bitsPerSample ?: error("The engine did not report the audio sample width.")
+            check(bits == 16L && channelCount > 0L && result.data.isNotEmpty()) {
+                "The engine returned an unsupported or empty PCM audio stream."
+            }
+
+            val pcm = ByteArrayOutputStream()
+            result.data.forEach { pcm.write(Base64.getDecoder().decode(it)) }
+            val outputDirectory = File(appContext.filesDir, "ai_music/generated")
+            check(outputDirectory.exists() || outputDirectory.mkdirs()) { "Could not create the local AI Music output folder." }
+            val output = File(outputDirectory, "ai_music_${System.currentTimeMillis()}.wav")
+            writePcm16Wav(output, pcm.toByteArray(), rate.toInt(), channelCount.toInt())
+            onProgress(mapOf("stage" to "complete", "percent" to 100, "message" to "Song generated on this phone."))
+            return mapOf(
+                "path" to output.absolutePath,
+                "fileName" to output.name,
+                "sampleRate" to rate,
+                "channels" to channelCount,
+                "durationSeconds" to durationSeconds,
+                "engine" to "QVAC ACE-Step 1.5",
+                "offline" to true,
+            )
+        } finally {
+            client.models.unload(modelId)
+        }
+    }
+
+    suspend fun close() {
+        val client = connectedClient
+        connectedClient = null
+        client?.close()
+    }
+
+    private suspend fun client(): QvacClient {
+        connectedClient?.let { return it }
+        return QvacClient(AndroidServiceTransport.connect(appContext)).also { connectedClient = it }
+    }
+
+    private suspend fun loadAceStep(client: QvacClient): String {
+        onProgress(mapOf("stage" to "model", "percent" to 0, "message" to "Checking and loading ACE-Step model files..."))
+        var result: LoadModelResponse? = null
+        val config = kotlinx.serialization.json.buildJsonObject {
+            put("textEncModelSrc", Models.AUDIOGEN_QWEN3_EMBEDDING_0_6B_Q8_0.src)
+            put("lmModelSrc", Models.AUDIOGEN_ACESTEP_5HZ_LM_0_6B_Q8_0.src)
+            put("ditModelSrc", Models.AUDIOGEN_ACESTEP_V15_TURBO_Q4_K_M.src)
+            put("vaeModelSrc", Models.AUDIOGEN_VAE_BF16.src)
+            put("useGPU", true)
+            put("inferenceSteps", 8)
+        }
+        client.models.loadWithProgress(
+            source = "",
+            modelType = "audiogen-ggml",
+            modelConfig = config,
+        ).collect { event ->
+            when (event) {
+                is QvacProgressEvent.Progress -> publishModelProgress(event.value)
+                is QvacProgressEvent.Result -> result = event.value
+            }
+        }
+        val loaded = checkNotNull(result) { "ACE-Step model loading ended without a result." }
+        return loaded.modelId ?: error(loaded.error ?: "ACE-Step could not load the model on this phone.")
+    }
+
+    private fun publishModelProgress(value: ModelProgressResponse) {
+        onProgress(
+            mapOf(
+                "stage" to "download",
+                "percent" to value.percentage,
+                "message" to "Downloading AI Music models: ${value.percentage.toInt()}%",
+                "downloadedBytes" to value.downloaded,
+                "totalBytes" to value.total,
+            ),
+        )
+    }
+
+    private fun publishGenerationProgress(value: AudioGenStreamResponseProgress) {
+        val percent = if (value.total > 0) (value.step * 100.0 / value.total).toInt().coerceIn(0, 100) else 0
+        onProgress(
+            mapOf(
+                "stage" to value.stage,
+                "percent" to percent,
+                "message" to "Generating song · ${value.stage} · ${value.step}/${value.total}",
+            ),
+        )
+    }
+
+    private fun writePcm16Wav(file: File, pcm: ByteArray, sampleRate: Int, channels: Int) {
+        val byteRate = sampleRate * channels * 2
+        val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
+        header.put("RIFF".toByteArray(Charsets.US_ASCII))
+        header.putInt(36 + pcm.size)
+        header.put("WAVE".toByteArray(Charsets.US_ASCII))
+        header.put("fmt ".toByteArray(Charsets.US_ASCII))
+        header.putInt(16)
+        header.putShort(1)
+        header.putShort(channels.toShort())
+        header.putInt(sampleRate)
+        header.putInt(byteRate)
+        header.putShort((channels * 2).toShort())
+        header.putShort(16)
+        header.put("data".toByteArray(Charsets.US_ASCII))
+        header.putInt(pcm.size)
+        FileOutputStream(file).use { stream ->
+            stream.write(header.array())
+            stream.write(pcm)
+            stream.fd.sync()
+        }
+    }
+
+    private companion object {
+        const val MINIMUM_FREE_STORAGE_BYTES = 5L * 1024L * 1024L * 1024L
+    }
+}

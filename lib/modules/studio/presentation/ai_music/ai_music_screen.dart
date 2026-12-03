@@ -69,7 +69,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 4, vsync: this);
+    _tabs = TabController(length: 6, vsync: this);
     _tabs.addListener(() {
       if (mounted) setState(() {});
     });
@@ -722,6 +722,140 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           ],
         ])),
       ]),
+    );
+  }
+
+  Widget _homeTab(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final recent = _projects.take(3).toList();
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _hero(context),
+        const SizedBox(height: 16),
+        _heading(context, 'Welcome to AI Music', 'Your on-device music creation workspace.'),
+        const SizedBox(height: 12),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          childAspectRatio: 1.65,
+          children: [
+            _homeActionCard(context, icon: Icons.auto_awesome_rounded, title: 'Create song',
+              subtitle: 'Start a new track', onTap: () => _tabs.animateTo(1)),
+            _homeActionCard(context, icon: Icons.multitrack_audio_rounded, title: 'Studio',
+              subtitle: 'Edit and mix projects', onTap: () => _tabs.animateTo(2)),
+            _homeActionCard(context, icon: Icons.library_music_rounded, title: 'Library',
+              subtitle: '${_projects.length} saved projects', onTap: () => _tabs.animateTo(3)),
+            _homeActionCard(context, icon: Icons.build_circle_outlined, title: 'Tools',
+              subtitle: 'Audio and AI utilities', onTap: () => _tabs.animateTo(5)),
+          ],
+        ),
+        const SizedBox(height: 18),
+        Row(children: [
+          Expanded(child: _heading(context, 'Recent projects', 'Continue where you left off.')),
+          TextButton(onPressed: () => _tabs.animateTo(3), child: const Text('View all')),
+        ]),
+        if (recent.isEmpty)
+          Card(child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(children: [
+              Icon(Icons.music_note_rounded, color: colors.onSurfaceVariant),
+              const SizedBox(width: 10),
+              const Expanded(child: Text('No projects yet. Create your first song to see it here.')),
+              IconButton(onPressed: () => _tabs.animateTo(1), icon: const Icon(Icons.add_circle_outline_rounded)),
+            ]),
+          ))
+        else
+          ...recent.map((project) => Card(
+            child: ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.music_note_rounded)),
+              title: Text(project.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text('${project.genre} · ${project.language} · ${project.status}'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => _tabs.animateTo(3),
+            ),
+          )),
+      ],
+    );
+  }
+
+  Widget _homeActionCard(BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, color: colors.primary, size: 25),
+            const SizedBox(height: 8),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 2),
+            Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _toolsTab(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _heading(context, 'Music tools', 'Open the utilities already available in AI Music.'),
+        const SizedBox(height: 12),
+        Card(child: ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.memory_rounded)),
+          title: const Text('AI models & downloads'),
+          subtitle: const Text('Device performance, model storage and download controls'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: _showDeviceModelsSheet,
+        )),
+        Card(child: ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.multitrack_audio_rounded)),
+          title: const Text('Audio editor & production'),
+          subtitle: const Text('Multitrack editing, effects, mixing and MIDI workspace'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => _tabs.animateTo(2),
+        )),
+        Card(child: ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.fingerprint_rounded)),
+          title: const Text('Content ID & originality'),
+          subtitle: const Text('Import a finished master, create its fingerprint and review reports'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => _tabs.animateTo(3),
+        )),
+        Card(child: ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.record_voice_over_rounded)),
+          title: const Text('Voice profiles'),
+          subtitle: const Text('Browse built-in profiles and manage authorized voice references'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => _tabs.animateTo(4),
+        )),
+        const SizedBox(height: 8),
+        _heading(context, 'More audio tools', 'These are not available yet and are not shown as working features.'),
+        const SizedBox(height: 8),
+        Card(child: const ListTile(
+          leading: Icon(Icons.graphic_eq_rounded),
+          title: Text('AI stem separation'),
+          subtitle: Text('Vocal, drums, bass and instrument separation — pending implementation'),
+        )),
+        Card(child: const ListTile(
+          leading: Icon(Icons.tune_rounded),
+          title: Text('Pitch, tempo & mastering tools'),
+          subtitle: Text('Dedicated standalone utilities — pending implementation'),
+        )),
+      ],
     );
   }
 

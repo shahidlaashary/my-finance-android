@@ -12,7 +12,7 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 - Runtime preflight checks Android 10+, ARM64, at least 5 GB free storage and 768 MB available-memory headroom. A RAM-aware compatibility/balanced/performance profile selects GPU use and inference steps; low-memory devices receive a shorter recommended song-length limit. This is a conservative heuristic, not a guaranteed model-fit assessment.
 - Song projects and voice consent records are stored locally.
 - Original Pakistani/Saraiki-inspired voice-style descriptions are available; these are not trained singer voices.
-- Custom voice sample consent/revocation records are stored, but on-device voice conditioning is not yet connected.
+- Authorized custom voice-reference recordings are saved with consent/revocation records and passed to ACE-Step `referenceAudio` for timbre conditioning during generation. This guides vocal timbre/style; it is not exact voice cloning or per-speaker LoRA training.
 - Final audio import to Studio Media Library, fingerprinting and first-pass originality reporting are implemented.
 - The DAW now supports audio-track import, per-track gain/pan/offset, mute/solo, non-destructive trim metadata applied during WAV mixdown, destructive split-to-two-WAV segments, track reordering, effects during mixdown, WAV export and project-persisted Standard MIDI note data/export.
 - DAW import/split/export staging files are cleaned up on failures; MIDI and trim persistence/validation have automated database tests.
@@ -34,7 +34,7 @@ See [AI Music mobile-only runtime plan](AI_MUSIC_OFFLINE_DEPLOYMENT.md) for impl
 - A dedicated model-management screen for pause/resume, explicit cache deletion, model version history and storage cleanup (the QVAC registry currently owns model downloads/cache). A read-only cache inventory now shows the selected cache path, file count and total stored bytes; downloaded models are intentionally preserved and cannot be deleted from this screen.
 - QVAC's full model-specific `assessModelFit` integration; Q8 variants currently use conservative total/available-RAM gates, which cannot predict every worker allocation failure.
 - Physical-device verification of offline full-song generation, long-duration stability, GPU/CPU fallback and process-death recovery behavior. Automated recovery records interrupted jobs but cannot resume an interrupted inference stream.
-- Actual custom voice conditioning/training.
+- Per-speaker LoRA voice training and exact RVC-style voice conversion.
 - Saraiki dialect, phonetic, pronunciation and prosody adaptation.
 - A complete visual DAW arrangement editor (waveform timeline, touch drag/drop, clip cut/loop/section editing), virtual instruments and MIDI piano-roll playback.
 - True vocal/drums/bass stem separation; the current DAW does not claim to separate stems.

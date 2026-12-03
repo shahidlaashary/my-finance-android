@@ -21,13 +21,14 @@ Internet is optional for downloading model packs, receiving updates and user-ena
 - First-pass originality checks compare audio fingerprints and exact lyric text. They do not yet assess melody, rhythm, arrangement or semantic lyric similarity.
 - Built-in voice profiles currently provide original style descriptions; they are not trained singer models.
 - Custom voice consent records exist, but actual on-device voice conditioning and training are not yet integrated.
-- Remote generation has been disabled in the Flutter service while the native phone runtime is being integrated. No generation request should be sent to an external service.
+- The Flutter service routes song and lyrics generation through the native on-device runtime only. There is no hosted demo button, external browser redirect, remote generation provider or cloud generation endpoint.
 
 ## Integrated native inference runtime
 
 The selected and wired native runtime is QVAC AudioGen with ACE-Step 1.5:
 - QVAC documents Android arm64 support, native CPU inference and Vulkan GPU acceleration.
 - The app now includes a Kotlin-to-Flutter bridge using the QVAC Android Media Kotlin SDK, its isolated Android worker service and typed audio-generation API.
+- AI Lyrics is wired to a separate Qwen3 1.7B Q4 on-device language model; users can generate editable lyrics or provide their own.
 - ACE-Step's mobile Turbo model set is approximately 3.3 GB on first download. Model files are stored on the phone.
 - QVAC's Kotlin SDK is currently preview, is distributed as a versioned Android Maven archive rather than Maven Central, and requires Android API 29+ / arm64-v8a. This must be pinned, checksum-verified and tested before production adoption.
 - QVAC AudioGen package code is Apache-2.0. ACE-Step weights and all encoder/model artifacts require their own license checks; the QVAC package license does not replace model licenses.
@@ -63,7 +64,7 @@ Saraiki model adaptation requires rights-cleared Saraiki lyrics and recordings w
 
 ## Release acceptance
 
-- [ ] No external generation endpoint is called.
+- [x] No external generation endpoint or browser-based generator is part of the app generation flow.
 - [ ] Model download can resume and every file is SHA-256 verified.
 - [ ] Runtime refuses a model when the device-fit check fails.
 - [ ] Generation works in airplane mode after model download.

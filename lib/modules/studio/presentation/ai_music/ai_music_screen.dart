@@ -429,7 +429,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: _generatingLyrics || _generating ? null : _generateLyrics,
+                  onPressed: _generatingLyrics || _generating || _preparingModel ? null : _generateLyrics,
                   icon: _generatingLyrics
                       ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.auto_awesome_rounded),
@@ -539,7 +539,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           height: 54,
           width: double.infinity,
           child: FilledButton.icon(
-            onPressed: _generating || _saving || _preparingModel ? null : _generateSong,
+            onPressed: _generating || _saving || _preparingModel || _generatingLyrics ? null : _generateSong,
             icon: _generating
                 ? const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.auto_awesome_rounded),
@@ -566,7 +566,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           )),
           const SizedBox(width: 8),
           Expanded(child: OutlinedButton.icon(
-            onPressed: _preparingModel || _generating ? null : _prepareModel,
+            onPressed: _preparingModel || _generating || _generatingLyrics ? null : _prepareModel,
             icon: _preparingModel
                 ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.download_rounded, size: 18),

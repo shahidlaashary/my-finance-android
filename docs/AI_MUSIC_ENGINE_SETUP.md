@@ -53,3 +53,5 @@ Final audio is copied into Studio-managed storage and registered as an imported 
 
 ## Offline-first requirement
 See [AI Music Offline Deployment and Release Checklist](AI_MUSIC_OFFLINE_DEPLOYMENT.md). The current Firebase callable path is not offline-capable. A direct local-device/LAN engine adapter, local job queue/resume, downloaded model management, and airplane-mode acceptance tests are required before claiming offline generation.
+
+The current Flutter generation gateway must not be treated as the final architecture. It remains legacy optional online code until the mobile-native inference runtime is integrated and tested. The mobile-only release must disable remote generation by default and must not silently fall back to a remote service.

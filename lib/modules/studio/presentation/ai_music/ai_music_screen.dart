@@ -60,7 +60,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             : null;
       });
     }, onError: (_) {});
-    _load();
+    _recoverAndLoad();
     _loadDeviceStatus();
   }
 
@@ -75,9 +75,17 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _recoverAndLoad() async {
     try {
       await _service.recoverInterruptedGenerationJobs();
+    } catch (_) {
+      // Recovery is best-effort; it must not prevent saved projects from opening.
+    }
+    await _load();
+  }
+
+  Future<void> _load() async {
+    try {
       final values = await Future.wait([
         _service.listProjects(),
         _service.listVoiceProfiles(includeBuiltIn: true),

@@ -90,9 +90,21 @@ class AiMusicService {
     bool instrumental = false, String vocalGender = 'any', double weirdness = 0.35,
     double styleInfluence = 0.65, String excludedStyles = '', String structureJson = '[]',
   }) async {
-    final normalizedTitle = title.trim();
-    if (normalizedTitle.isEmpty) throw ArgumentError('A song project title is required.');
-    if (prompt.trim().isEmpty && lyrics.trim().isEmpty) throw ArgumentError('Add a song description or lyrics before saving.');
+    final normalizedPrompt = prompt.trim();
+    final normalizedLyrics = lyrics.trim();
+    if (normalizedPrompt.isEmpty && normalizedLyrics.isEmpty) {
+      throw ArgumentError('Add a song description or lyrics before saving.');
+    }
+    final suppliedTitle = title.trim();
+    final titleSource = normalizedPrompt.isNotEmpty ? normalizedPrompt : normalizedLyrics;
+    final derivedTitle = titleSource.split(RegExp(r'\\r?\\n')).first.trim();
+    final normalizedTitle = suppliedTitle.isNotEmpty
+        ? suppliedTitle
+        : derivedTitle.isEmpty
+            ? 'Untitled song'
+            : derivedTitle.length > 60
+                ? derivedTitle.substring(0, 60).trimRight()
+                : derivedTitle;
     if (targetDurationSeconds < 15 || targetDurationSeconds > 480) throw ArgumentError('Song duration must be between 15 seconds and 8 minutes.');
     if (weirdness < 0 || weirdness > 1 || styleInfluence < 0 || styleInfluence > 1) throw ArgumentError('Creative controls must be between 0 and 1.');
     final db = await _database;
@@ -112,7 +124,7 @@ class AiMusicService {
       excludedStyles: excludedStyles.trim(), structureJson: structureJson,
     );
     await db.insert('ai_music_projects', {
-      'id': project.id, 'title': project.title, 'prompt': project.prompt, 'lyrics': project.lyrics,
+      'id': project.id, 'title': project.title, 'prompt': normalizedPrompt, 'lyrics': normalizedLyrics,
       'genre': project.genre, 'language': project.language, 'mood': project.mood,
       'voice_profile_id': project.voiceProfileId, 'model_key': modelKey,
       'target_duration_seconds': targetDurationSeconds, 'instrumental': instrumental ? 1 : 0,

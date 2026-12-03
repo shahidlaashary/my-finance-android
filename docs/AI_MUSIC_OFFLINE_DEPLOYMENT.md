@@ -44,15 +44,15 @@ Reference documentation:
 1. [x] Add a native Kotlin Android bridge and keep Flutter as the app UI.
 2. [x] Integrate QVAC Android Media v0.25.2; pin the archive and verify its SHA-256 in CI.
 3. [partial] Use the QVAC registry/cache for first-run model downloads and progress; a dedicated pause/resume/delete/version manager remains outstanding.
-4. [partial] Check Android API 29+, ARM64 and 5 GB free storage; pre-download model-fit assessment and RAM-aware policy remain outstanding.
+4. [partial] Check Android API 29+, ARM64, 5 GB free storage and minimum available-memory headroom. A RAM-aware compatibility/balanced/performance profile selects GPU use, inference steps and a recommended duration; model-specific fit prediction remains outstanding.
 5. [x] Wire ACE-Step Turbo Q4 as the initial generation profile; higher-quality variants remain gated.
 6. [x] Save the generated PCM master as a local WAV and connect it to Studio Media Library and Content ID fingerprinting.
-7. [ ] Persist generation task state and recover safely after app backgrounding, process death, low-memory termination and phone restart.
+7. [partial] Persist generation job state and live progress; queued/running jobs left after process death are marked failed with a retry message when AI Music opens. Automatic continuation of an interrupted inference stream remains outstanding.
 8. [ ] Verify airplane-mode generation, output quality and fingerprinting on supported physical Android phones.
 
 ## Device compatibility
 
-The native candidate currently targets physical Android arm64 devices on Android 10 / API 29 or newer. This is not a promise that every phone can run full-song generation. The model set is multi-gigabyte and peak working memory varies by model, song duration and backend. The app must use a real runtime fit check and explain unsupported hardware clearly.
+The native candidate currently targets physical Android arm64 devices on Android 10 / API 29 or newer. This is not a promise that every phone can run full-song generation. The model set is multi-gigabyte and peak working memory varies by model, song duration and backend. The app now applies a conservative RAM-tier profile, a minimum available-memory guard and a shorter recommended duration on low-memory devices; these heuristics are not a substitute for a model-specific fit assessment or physical-device validation.
 
 Low-memory or older phones should still be able to use project writing, lyric editing, recordings, manual editing, library, fingerprinting and other non-generation Studio workflows. They must not be offered an on-device generation mode that is likely to crash.
 
@@ -70,5 +70,6 @@ Saraiki model adaptation requires rights-cleared Saraiki lyrics and recordings w
 - [ ] Generation works in airplane mode after model download.
 - [ ] Generated master is saved locally and survives app restart.
 - [ ] Content ID fingerprint is created from the local master without network access.
-- [ ] Backgrounding, process death, cancellation and low storage are handled safely.
+- [partial] Generation cancellation is wired; queued/running jobs are recovered as failed after app restart and can be retried from the Library. Automatic mid-song resume after process death, low-memory termination and phone restart is not implemented.
+- [ ] Validate backgrounding, low-storage and repeated long-generation behavior on supported physical devices.
 - [ ] Every shipped model, encoder, runtime and dataset has a documented commercial-use license.

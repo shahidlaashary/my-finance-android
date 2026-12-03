@@ -77,6 +77,7 @@ internal class AiMusicNativeEngine(
         lyrics: String,
         durationSeconds: Int,
         instrumental: Boolean,
+        vocalLanguage: String,
     ): Map<String, Any> {
         require(caption.isNotBlank()) { "Add a song description before generation." }
         require(durationSeconds in 15..480) { "Song duration must be between 15 seconds and 8 minutes." }
@@ -98,6 +99,7 @@ internal class AiMusicNativeEngine(
                     requestId = requestId,
                     caption = caption,
                     lyrics = if (instrumental || lyrics.isBlank()) "[Instrumental]" else lyrics,
+                    vocalLanguage = vocalLanguage,
                     seed = System.currentTimeMillis(),
                     duration = durationSeconds.toDouble(),
                 ),

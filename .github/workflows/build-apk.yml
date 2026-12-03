@@ -257,9 +257,9 @@ jobs:
                       totals[parts[1]] += entry.file_size
                       compressed[parts[1]] += entry.compress_size
               print(f"APK size: {apk.stat().st_size / 1_000_000:.2f} MB")
-              print("Native library footprint:")
+              print("Native library footprint (uncompressed -> stored in APK):")
               for abi in sorted(totals):
-                  print(f"  {abi}: {totals[abi] / 1_000_000:.2f} MB")
+                  print(f"  {abi}: {totals[abi] / 1_000_000:.2f} -> {compressed[abi] / 1_000_000:.2f} MB")
               print("Largest APK entries:")
               for entry in sorted(entries, key=lambda item: item.file_size, reverse=True)[:20]:
                   print(f"  {entry.file_size / 1_000_000:8.2f} MB  {entry.filename}")

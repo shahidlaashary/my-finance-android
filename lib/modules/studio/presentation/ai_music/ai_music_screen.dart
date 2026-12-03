@@ -219,6 +219,24 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
           ),
         const SizedBox(height: 4),
+        if (_requiredModelsStatus['assets'] is List)
+          ...(_requiredModelsStatus['assets'] as List).whereType<Map>().map((asset) {
+            final cached = asset['cached'] == true;
+            final blocked = asset['blocked'] == true;
+            return Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Row(children: [
+                Icon(blocked ? Icons.block_rounded : cached ? Icons.check_circle_rounded : Icons.download_for_offline_outlined,
+                  size: 15, color: blocked ? colors.error : cached ? colors.primary : colors.onSurfaceVariant),
+                const SizedBox(width: 7),
+                Expanded(child: Text(asset['name']?.toString() ?? 'Model asset',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10))),
+                Text(_formatStorageBytes(asset['expectedBytes']),
+                  style: TextStyle(fontSize: 10, color: colors.onSurfaceVariant)),
+              ]),
+            );
+          }),
+        const SizedBox(height: 4),
         Text(
           shared ? 'Persistent location: Documents/MyFinance/AIModels'
               : 'App-private model cache is being used on this Android version or until shared storage access is granted.',
@@ -874,7 +892,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             child: TextButton.icon(
               onPressed: _cancelEngineTask,
               icon: const Icon(Icons.stop_circle_outlined, size: 18),
-              label: const Text('Cancel current task'),
+              label: Text(_preparingModel ? 'Pause model download' : 'Cancel current task'),
             ),
           ),
         ],
@@ -898,7 +916,9 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
                   ? 'Preparing...'
                   : _checkingRequiredModels
                       ? 'Checking models...'
-                      : 'Get AI models'),
+                      : ((_requiredModelsStatus['cachedCount'] as num?)?.toInt() ?? 0) > 0
+                  ? 'Resume / get remaining models'
+                  : 'Get AI models'),
             )),
         ]),
         if (_engineProgress.isNotEmpty) ...[

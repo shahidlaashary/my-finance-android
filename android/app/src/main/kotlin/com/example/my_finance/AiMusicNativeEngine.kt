@@ -36,6 +36,7 @@ import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Base64
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.put
 
 /**
@@ -656,17 +657,26 @@ internal class AiMusicNativeEngine(
 
     private suspend fun loadLyricsModel(client: QvacClient): String {
         var result: LoadModelResponse? = null
-        client.models.loadWithProgress(
-            source = Models.QWEN3_1_7B_INST_Q4.src,
-            modelType = "llm",
-            modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctxSize", 4096) },
-        ).collect { event ->
-            when (event) {
-                is QvacProgressEvent.Progress -> publishModelProgress(event.value)
-                is QvacProgressEvent.Result -> result = event.value
+        onProgress(mapOf(
+            "stage" to "lyrics_model_load",
+            "percent" to 10,
+            "message" to "Starting Qwen3 1.7B offline lyrics model. First load can take several minutes...",
+        ))
+        withTimeout(10 * 60 * 1000L) {
+            client.models.loadWithProgress(
+                source = Models.QWEN3_1_7B_INST_Q4.src,
+                modelType = "llm",
+                modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctxSize", 4096) },
+            ).collect { event ->
+                when (event) {
+                    is QvacProgressEvent.Progress -> publishModelProgress(event.value)
+                    is QvacProgressEvent.Result -> result = event.value
+                }
             }
         }
-        val loaded = checkNotNull(result) { "Lyrics model loading ended without a result." }
+        val loaded = checkNotNull(result) {
+            "Qwen3 lyrics model did not finish loading. Please retry; downloaded model files have been kept."
+        }
         return loaded.modelId ?: error(loaded.error ?: "Lyrics model could not be loaded.")
     }
 

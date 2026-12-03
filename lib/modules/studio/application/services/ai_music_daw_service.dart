@@ -263,6 +263,100 @@ class AiMusicDawService {
     }
   }
 
+  /// Builds a small, self-contained PCM preview for the MIDI piano roll.
+  /// This is a lightweight synthesized electric-piano-like voice, not a SoundFont.
+  Uint8List buildMidiPreviewWav({
+    required List<Map<String, int>> notes,
+    int tempoBpm = 110,
+  }) {
+    if (notes.isEmpty) throw StateError('Add at least one piano-roll note first.');
+    if (tempoBpm < 40 || tempoBpm > 240) {
+      throw ArgumentError('Tempo must be 40–240 BPM.');
+    }
+    if (notes.length > 256) throw ArgumentError('Preview supports up to 256 notes at a time.');
+    const sampleRate = 22050;
+    final secondsPerBeat = 60 / tempoBpm;
+    var durationSeconds = 0.0;
+    for (final note in notes) {
+      final pitch = note['pitch'] ?? 60;
+      final start = note['start'] ?? 0;
+      final length = note['length'] ?? 1;
+      final velocity = note['velocity'] ?? 90;
+      if (pitch < 0 || pitch > 127 || start < 0 || length < 1 ||
+          length > 64 || velocity < 1 || velocity > 127) {
+        throw ArgumentError('MIDI note values are outside the supported range.');
+      }
+      final end = (start + length) * secondsPerBeat + 0.25;
+      if (end > durationSeconds) durationSeconds = end;
+    }
+    durationSeconds = durationSeconds.clamp(0.1, 30.0);
+    final frameCount = (durationSeconds * sampleRate).ceil();
+    final mix = Float64List(frameCount);
+    for (final note in notes) {
+      final startFrame = ((note['start'] ?? 0) * secondsPerBeat * sampleRate).round();
+      final noteFrames = ((note['length'] ?? 1) * secondsPerBeat * sampleRate).round();
+      final endFrame = (startFrame + noteFrames).clamp(0, frameCount);
+      final frequency = 440 * pow(2, ((note['pitch'] ?? 60) - 69) / 12);
+      final velocity = (note['velocity'] ?? 90) / 127;
+      for (var frame = startFrame.clamp(0, frameCount); frame < endFrame; frame++) {
+        final elapsed = (frame - startFrame) / sampleRate;
+        final remaining = (endFrame - frame) / sampleRate;
+        final attack = (elapsed / 0.012).clamp(0.0, 1.0);
+        final release = (remaining / 0.09).clamp(0.0, 1.0);
+        final decay = 0.72 + 0.28 * exp(-elapsed * 2.4);
+        final phase = 2 * pi * frequency * elapsed;
+        final tone = sin(phase) + 0.32 * sin(phase * 2) + 0.11 * sin(phase * 3);
+        mix[frame] += tone * attack * release * decay * velocity * 0.22;
+      }
+    }
+    var peak = 0.0;
+    for (final sample in mix) {
+      final magnitude = sample.abs();
+      if (magnitude > peak) peak = magnitude;
+    }
+    final pcmBytes = frameCount * 2;
+    final header = ByteData(44)
+      ..setUint32(0, 0x46464952, Endian.little)
+      ..setUint32(4, 36 + pcmBytes, Endian.little)
+      ..setUint32(8, 0x45564157, Endian.little)
+      ..setUint32(12, 0x20746d66, Endian.little)
+      ..setUint32(16, 16, Endian.little)
+      ..setUint16(20, 1, Endian.little)
+      ..setUint16(22, 1, Endian.little)
+      ..setUint32(24, sampleRate, Endian.little)
+      ..setUint32(28, sampleRate * 2, Endian.little)
+      ..setUint16(32, 2, Endian.little)
+      ..setUint16(34, 16, Endian.little)
+      ..setUint32(36, 0x61746164, Endian.little)
+      ..setUint32(40, pcmBytes, Endian.little);
+    final output = BytesBuilder(copy: false)..add(header.buffer.asUint8List());
+    final pcm = ByteData(pcmBytes);
+    final normalization = peak > 0 ? 0.82 / peak : 0.0;
+    for (var i = 0; i < frameCount; i++) {
+      final value = (mix[i] * normalization * 32767).round().clamp(-32768, 32767);
+      pcm.setInt16(i * 2, value, Endian.little);
+    }
+    output.add(pcm.buffer.asUint8List());
+    return output.takeBytes();
+  }
+
+  Future<File> renderMidiPreview({
+    required List<Map<String, int>> notes,
+    int tempoBpm = 110,
+  }) async {
+    final bytes = buildMidiPreviewWav(notes: notes, tempoBpm: tempoBpm);
+    final output = await _storage.allocateMediaFile(
+      id: _id('midi-preview'), extension: '.wav', isVideo: false,
+    );
+    try {
+      await output.writeAsBytes(bytes, flush: true);
+      return output;
+    } catch (_) {
+      try { if (await output.exists()) await output.delete(); } catch (_) {}
+      rethrow;
+    }
+  }
+
   /// Writes a Standard MIDI File (format 0, 480 PPQ) from piano-roll notes.
   Future<File> exportMidi({
     required List<Map<String, int>> notes,

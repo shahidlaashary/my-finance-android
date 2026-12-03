@@ -370,12 +370,27 @@ class AiMusicService {
     }
     final durationSeconds = (project['target_duration_seconds'] as num?)?.toInt() ?? 180;
     final instrumental = (project['instrumental'] as num?)?.toInt() == 1;
+    final weirdness = ((project['weirdness'] as num?)?.toDouble() ?? 0.35).clamp(0.0, 1.0);
+    final styleInfluence = ((project['style_influence'] as num?)?.toDouble() ?? 0.65).clamp(0.0, 1.0);
+    final structureItems = <String>[];
+    try {
+      final decoded = jsonDecode(project['structure_json']?.toString() ?? '[]');
+      if (decoded is List) {
+        structureItems.addAll(decoded.map((item) => item.toString().trim()).where((item) => item.isNotEmpty));
+      }
+    } catch (_) {
+      // Invalid optional structure metadata must not block song generation.
+    }
     final promptParts = <String>[
       project['prompt']?.toString() ?? '',
       'Genre: ${project['genre']}.',
       'Mood: ${project['mood']}.',
       'Vocal language: ${project['language']}.',
       'Vocal direction: ${project['vocal_gender']}.',
+      if (instrumental) 'Create instrumental music only; do not include vocals.',
+      if (structureItems.isNotEmpty) 'Song structure: ${structureItems.join(' → ')}.',
+      'Creative variation target: ${(weirdness * 100).round()} out of 100; higher values allow more unexpected musical ideas.',
+      'Style adherence target: ${(styleInfluence * 100).round()} out of 100; higher values should follow the requested style more closely.',
       if (voiceDescription.isNotEmpty) 'Original vocal style: $voiceDescription.',
       if ((project['excluded_styles']?.toString() ?? '').trim().isNotEmpty)
         'Avoid: ${project['excluded_styles']}.',
@@ -408,6 +423,19 @@ class AiMusicService {
       );
     });
 
+    final progressSubscription = engineProgress.listen((event) {
+      final percent = (event['percent'] as num?)?.toDouble();
+      if (percent == null) return;
+      unawaited(db.update(
+        'generation_jobs',
+        {
+          'progress': percent.clamp(0.0, 100.0),
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: [jobId],
+      ));
+    });
     try {
       await db.update(
         'generation_jobs',
@@ -488,6 +516,8 @@ class AiMusicService {
         whereArgs: [projectId],
       );
       rethrow;
+    } finally {
+      await progressSubscription.cancel();
     }
   }
 

@@ -55,12 +55,17 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("release")
+            // R8 removes unreachable Java/Kotlin bytecode and Android resources.
+            // Keep rules retain Flutter plugin registration and QVAC/FFmpeg JNI/reflection.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
-    }
-}
+    }}
 
 kotlin {
     compilerOptions {

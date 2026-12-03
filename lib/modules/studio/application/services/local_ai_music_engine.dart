@@ -25,7 +25,7 @@ class LocalAiMusicEngine {
 
   Future<void> saveConfiguration({
     required String baseUrl,
-    String apiKey = '',
+    String? apiKey,
   }) async {
     final uri = Uri.tryParse(baseUrl.trim());
     if (uri == null ||
@@ -42,10 +42,12 @@ class LocalAiMusicEngine {
     }
     final normalized = baseUrl.trim().replaceFirst(RegExp(r'/+$'), '');
     await _storage.write(key: _urlKey, value: normalized);
-    if (apiKey.trim().isEmpty) {
-      await _storage.delete(key: _apiKeyKey);
-    } else {
-      await _storage.write(key: _apiKeyKey, value: apiKey.trim());
+    if (apiKey != null) {
+      if (apiKey.trim().isEmpty) {
+        await _storage.delete(key: _apiKeyKey);
+      } else {
+        await _storage.write(key: _apiKeyKey, value: apiKey.trim());
+      }
     }
   }
 

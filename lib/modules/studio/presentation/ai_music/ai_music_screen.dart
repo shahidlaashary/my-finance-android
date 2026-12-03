@@ -28,7 +28,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   late final TabController _tabs;
 
   static const _genres = ['Pop','Rock','Classical','Qawwali','Folk','Saraiki Folk','Saraiki Sufi','Ghazal','Hip-hop','Electronic','Acoustic','Cinematic','Other'];
-  static const _languages = ['Saraiki','Urdu','Punjabi','English','Arabic','Hindi','Other'];
+  static const _languages = ['Saraiki','Urdu','Punjabi','English','Arabic','Other'];
   static const _moods = ['Emotional','Romantic','Sad','Happy','Energetic','Peaceful','Cinematic','Spiritual','Nostalgic','Other'];
   String _genre = 'Saraiki Folk', _language = 'Saraiki', _mood = 'Emotional';
   String _model = 'acestep-v15-turbo', _gender = 'any', _voiceId = '';

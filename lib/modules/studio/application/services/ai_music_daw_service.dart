@@ -382,10 +382,14 @@ class AiMusicDawService {
   Uint8List buildMidiPreviewWav({
     required List<Map<String, int>> notes,
     int tempoBpm = 110,
+    int instrumentProgram = 0,
   }) {
     if (notes.isEmpty) throw StateError('Add at least one piano-roll note first.');
     if (tempoBpm < 40 || tempoBpm > 240) {
       throw ArgumentError('Tempo must be 40–240 BPM.');
+    }
+    if (instrumentProgram < 0 || instrumentProgram > 5) {
+      throw ArgumentError('Choose one of the six built-in MIDI instrument presets.');
     }
     if (notes.length > 256) throw ArgumentError('Preview supports up to 256 notes at a time.');
     const sampleRate = 22050;
@@ -415,12 +419,26 @@ class AiMusicDawService {
       for (var frame = startFrame.clamp(0, frameCount).toInt(); frame < endFrame; frame++) {
         final elapsed = (frame - startFrame) / sampleRate;
         final remaining = (endFrame - frame) / sampleRate;
-        final attack = (elapsed / 0.012).clamp(0.0, 1.0);
-        final release = (remaining / 0.09).clamp(0.0, 1.0);
-        final decay = 0.72 + 0.28 * exp(-elapsed * 2.4);
         final phase = 2 * pi * frequency * elapsed;
-        final tone = sin(phase) + 0.32 * sin(phase * 2) + 0.11 * sin(phase * 3);
-        mix[frame] += tone * attack * release * decay * velocity * 0.22;
+        final fundamental = sin(phase);
+        final tone = switch (instrumentProgram) {
+          1 => fundamental + 0.18 * sin(phase * 2) + 0.08 * sin(phase * 3),
+          2 => 2 * ((phase / (2 * pi)) - ((phase / (2 * pi) + 0.5).floor())),
+          3 => fundamental >= 0 ? 1.0 : -1.0,
+          4 => (2 / pi) * asin(fundamental),
+          5 => fundamental + 0.42 * sin(phase * 2.01) + 0.18 * sin(phase * 4.03),
+          _ => fundamental + 0.32 * sin(phase * 2) + 0.11 * sin(phase * 3),
+        };
+        final attackSeconds = instrumentProgram == 4 ? 0.18 : 0.012;
+        final attack = (elapsed / attackSeconds).clamp(0.0, 1.0);
+        final release = (remaining / (instrumentProgram == 1 ? 0.035 : 0.09)).clamp(0.0, 1.0);
+        final decay = switch (instrumentProgram) {
+          1 => 1.0,
+          4 => 0.9 + 0.1 * exp(-elapsed * 0.3),
+          5 => exp(-elapsed * 3.8),
+          _ => 0.72 + 0.28 * exp(-elapsed * 2.4),
+        };
+        mix[frame] += tone * attack * release * decay * velocity * 0.18;
       }
     }
     var peak = 0.0;
@@ -457,8 +475,11 @@ class AiMusicDawService {
   Future<File> renderMidiPreview({
     required List<Map<String, int>> notes,
     int tempoBpm = 110,
+    int instrumentProgram = 0,
   }) async {
-    final bytes = buildMidiPreviewWav(notes: notes, tempoBpm: tempoBpm);
+    final bytes = buildMidiPreviewWav(
+      notes: notes, tempoBpm: tempoBpm, instrumentProgram: instrumentProgram,
+    );
     final output = await _storage.allocateMediaFile(
       id: _id('midi-preview'), extension: '.wav', isVideo: false,
     );
@@ -475,7 +496,9 @@ class AiMusicDawService {
   Future<File> exportMidi({
     required List<Map<String, int>> notes,
     int tempoBpm = 110,
+    int instrumentProgram = 0,
   }) async {
+    if (instrumentProgram < 0 || instrumentProgram > 5) throw ArgumentError('Invalid MIDI instrument preset.');
     if (notes.isEmpty) throw StateError('Add at least one piano-roll note first.');
     if (tempoBpm < 40 || tempoBpm > 240) throw ArgumentError('Tempo must be 40–240 BPM.');
     final events = <({int tick, List<int> bytes})>[];
@@ -493,6 +516,8 @@ class AiMusicDawService {
     final micros = (60000000 / tempoBpm).round();
     track.add([0x00, 0xFF, 0x51, 0x03,
       (micros >> 16) & 255, (micros >> 8) & 255, micros & 255]);
+    // General MIDI program change: 0-based program number on channel 1.
+    track.add([0x00, 0xC0, instrumentProgram]);
     var previous = 0;
     for (final event in events) {
       track.add(_vlq(event.tick - previous));

@@ -20,6 +20,13 @@ class SoundFontManager {
     final documents = await getApplicationDocumentsDirectory();
     final directory = Directory(p.join(documents.path, 'MyFinance', 'SoundFonts'));
     await directory.create(recursive: true);
+    final license = File(p.join(directory.path, 'LICENSE-GeneralUser-GS.txt'));
+    if (!await license.exists()) {
+      await license.writeAsString(
+        await rootBundle.loadString('assets/licenses/GeneralUser-GS-LICENSE.txt'),
+        flush: true,
+      );
+    }
     final target = File(p.join(directory.path, 'GeneralUser-GS.sf2'));
     if (await _isValid(target)) return target;
 

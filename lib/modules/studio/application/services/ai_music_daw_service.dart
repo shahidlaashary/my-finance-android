@@ -149,10 +149,10 @@ class AiMusicDawService {
     if (tempoBpm < 40 || tempoBpm > 240) throw ArgumentError('Tempo must be 40–240 BPM.');
     final events = <({int tick, List<int> bytes})>[];
     for (final note in notes) {
-      final pitch = (note['pitch'] ?? 60).clamp(0, 127);
-      final velocity = (note['velocity'] ?? 90).clamp(1, 127);
-      final start = (note['start'] ?? 0).clamp(0, 65535) * 120;
-      final length = (note['length'] ?? 1).clamp(1, 64) * 120;
+      final pitch = (note['pitch'] ?? 60).clamp(0, 127).toInt();
+      final velocity = (note['velocity'] ?? 90).clamp(1, 127).toInt();
+      final start = (note['start'] ?? 0).clamp(0, 65535).toInt() * 120;
+      final length = (note['length'] ?? 1).clamp(1, 64).toInt() * 120;
       events
         ..add((tick: start, bytes: [0x90, pitch, velocity]))
         ..add((tick: start + length, bytes: [0x80, pitch, 0]));

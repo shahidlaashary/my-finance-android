@@ -160,6 +160,9 @@ internal class AiMusicNativeEngine(
      * but symlink it to shared Documents storage so app reinstalls retain models.
      */
     private fun configurePersistentModelCache() {
+        // Android 10 cannot expose a stable shared filesystem path under scoped storage.
+        // Keep generation available there using QVAC's private cache; Android 11+ persists it.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val sharedModels = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
             "MyFinance/AIModels",
@@ -167,10 +170,6 @@ internal class AiMusicNativeEngine(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             check(Environment.isExternalStorageManager()) {
                 "Allow My Finance file access in Android Settings, then return and tap Download / prepare AI model again."
-            }
-        } else {
-            check(appContext.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                "Allow storage access for My Finance, then retry AI model setup."
             }
         }
         check(sharedModels.exists() || sharedModels.mkdirs()) {

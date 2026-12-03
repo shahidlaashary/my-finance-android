@@ -183,6 +183,17 @@ internal class AiMusicNativeEngine(
         requireModelVariantMemory(modelKey, status)
 
         val client = client()
+        // Enforce the same per-asset size ceiling on the direct Generate path,
+        // not only on the explicit Get AI models preparation path.
+        val requiredAssets = aceStepAssets(modelKey)
+        requiredAssets.forEachIndexed { index, asset ->
+            onProgress(mapOf(
+                "stage" to "checking_cache",
+                "percent" to (index * 20 / requiredAssets.size),
+                "message" to "Checking approved model asset ${asset.name}...",
+            ))
+            ensureCatalogAsset(client, asset)
+        }
         val modelId = loadAceStep(client, status, modelKey)
         try {
             val requestId = qvacRequestId()
@@ -334,9 +345,19 @@ internal class AiMusicNativeEngine(
         require(topic.isNotBlank()) { "Describe the song story or topic first." }
         configurePersistentModelCache()
         val status = deviceStatus()
+        check(status["supported"] == true) {
+            "On-device AI lyrics requires Android 10 or newer on an ARM64 phone."
+        }
+        check(status["storageReady"] == true) {
+            "At least 5 GB of free phone storage is required for AI Music models."
+        }
         requireMemoryHeadroom(status)
-        onProgress(mapOf("stage" to "lyrics", "percent" to 0, "message" to "Loading on-device lyrics writer..."))
+        onProgress(mapOf("stage" to "lyrics", "percent" to 0, "message" to "Checking the approved offline lyrics model..."))
         val client = client()
+        // Lyrics can be generated directly without pressing Get AI models;
+        // verify/download the Qwen asset through the same strict size gate.
+        ensureCatalogAsset(client, Models.QWEN3_1_7B_INST_Q4)
+        onProgress(mapOf("stage" to "lyrics", "percent" to 10, "message" to "Loading on-device lyrics writer..."))
         val modelId = loadLyricsModel(client)
         try {
             onProgress(mapOf("stage" to "lyrics", "percent" to 20, "message" to "Writing song lyrics in $language..."))

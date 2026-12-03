@@ -44,6 +44,9 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   void initState() {
     super.initState();
     _tabs = TabController(length: 4, vsync: this);
+    _tabs.addListener(() {
+      if (mounted) setState(() {});
+    });
     _engineProgressSubscription = _service.engineProgress.listen((event) {
       if (!mounted) return;
       setState(() => _engineProgress = event['message']?.toString() ?? '');
@@ -697,12 +700,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       appBar: AppBar(
         title: const Text('AI Music'),
         actions: [IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded))],
-        bottom: TabBar(controller: _tabs, isScrollable: true, tabs: const [
-          Tab(icon: Icon(Icons.auto_awesome_rounded), text: 'Create'),
-          Tab(icon: Icon(Icons.multitrack_audio_rounded), text: 'Studio'),
-          Tab(icon: Icon(Icons.library_music_outlined), text: 'Library'),
-          Tab(icon: Icon(Icons.record_voice_over_outlined), text: 'Voices'),
-        ]),
       ),
       body: _loading ? const Center(child: CircularProgressIndicator())
         : _error != null ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -712,6 +709,16 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         : TabBarView(controller: _tabs, children: [
           _createTab(context), _studioTab(context), _libraryTab(context), _voicesTab(context),
         ]),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tabs.index,
+        onDestinationSelected: (index) => _tabs.animateTo(index),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome_rounded), label: 'Create'),
+          NavigationDestination(icon: Icon(Icons.multitrack_audio_outlined), selectedIcon: Icon(Icons.multitrack_audio_rounded), label: 'Studio'),
+          NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music_rounded), label: 'Library'),
+          NavigationDestination(icon: Icon(Icons.record_voice_over_outlined), selectedIcon: Icon(Icons.record_voice_over_rounded), label: 'Voices'),
+        ],
+      ),
     ));
   }
 }

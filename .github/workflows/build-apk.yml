@@ -19,6 +19,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           persist-credentials: true
+          submodules: recursive
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
@@ -113,6 +114,10 @@ jobs:
             echo "Incomplete Android signing secrets: configure all four secrets together, or remove all four for temporary test signing."
             exit 1
           fi
+      - name: Install Android NDK and CMake for offline Demucs engine
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "ndk;29.0.14206865" "cmake;3.22.1"
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v6
         with:

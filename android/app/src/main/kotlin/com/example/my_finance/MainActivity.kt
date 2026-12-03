@@ -43,11 +43,25 @@ class MainActivity : FlutterFragmentActivity() {
     private var aiMusicNativeEngine: AiMusicNativeEngine? = null
     private var aiMusicEventSink: EventChannel.EventSink? = null
     private var aiMusicActiveJob: Job? = null
+    private var stemEventSink: EventChannel.EventSink? = null
+    private var stemActiveJob: Job? = null
+    private var demucsManager: DemucsModelManager? = null
+
+    private fun stemEngine(): DemucsModelManager =
+        demucsManager ?: DemucsModelManager(this) { event ->
+            runOnUiThread { stemEventSink?.success(event) }
+        }.also { demucsManager = it }
 
     private fun musicEngine(): AiMusicNativeEngine =
         aiMusicNativeEngine ?: AiMusicNativeEngine(this) { event ->
             runOnUiThread { aiMusicEventSink?.success(event) }
         }.also { aiMusicNativeEngine = it }
+    override fun onDestroy() {
+        try { stemEngine().cancel() } catch (_: Throwable) {}
+        stemActiveJob?.cancel()
+        super.onDestroy()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/ai_music_events")
@@ -57,6 +71,15 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 override fun onCancel(arguments: Any?) {
                     aiMusicEventSink = null
+                }
+            })
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/stem_events")
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    stemEventSink = events
+                }
+                override fun onCancel(arguments: Any?) {
+                    stemEventSink = null
                 }
             })
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/ai_music")
@@ -179,6 +202,55 @@ class MainActivity : FlutterFragmentActivity() {
                                 }
                             }
                         }
+                    }
+                    "stemModelStatus" -> try {
+                        result.success(stemEngine().modelStatus())
+                    } catch (error: Throwable) {
+                        result.error("STEM_MODEL_STATUS_FAILED", error.message, null)
+                    }
+                    "downloadStemModel" -> {
+                        if (stemActiveJob?.isActive == true || aiMusicActiveJob?.isActive == true) {
+                            result.error("ENGINE_BUSY", "Another AI audio task is already running.", null)
+                        } else {
+                            stemActiveJob = aiMusicScope.launch {
+                                try {
+                                    result.success(withContext(Dispatchers.IO) { stemEngine().downloadModel() })
+                                } catch (error: CancellationException) {
+                                    result.error("CANCELLED", "Stem model download was cancelled.", null)
+                                } catch (error: Throwable) {
+                                    result.error("STEM_MODEL_DOWNLOAD_FAILED", error.message, null)
+                                } finally { stemActiveJob = null }
+                            }
+                        }
+                    }
+                    "separateStems" -> {
+                        if (stemActiveJob?.isActive == true || aiMusicActiveJob?.isActive == true) {
+                            result.error("ENGINE_BUSY", "Another AI audio task is already running.", null)
+                        } else {
+                            val inputPath = call.argument<String>("inputPath").orEmpty()
+                            val outputDir = call.argument<String>("outputDir").orEmpty()
+                            val sampleRate = call.argument<Int>("sampleRate") ?: 48000
+                            val channels = call.argument<Int>("channels") ?: 2
+                            val selected = call.argument<List<String>>("selectedSources")?.toSet()
+                                ?: setOf("vocals", "drums", "bass", "other")
+                            stemActiveJob = aiMusicScope.launch {
+                                try {
+                                    result.success(withContext(Dispatchers.IO) {
+                                        stemEngine().separate(inputPath, outputDir, sampleRate, channels, selected)
+                                    })
+                                } catch (error: CancellationException) {
+                                    stemEngine().cancel()
+                                    result.error("CANCELLED", "Stem separation was cancelled.", null)
+                                } catch (error: Throwable) {
+                                    result.error("STEM_SEPARATION_FAILED", error.message, null)
+                                } finally { stemActiveJob = null }
+                            }
+                        }
+                    }
+                    "cancelStemSeparation" -> {
+                        stemEngine().cancel()
+                        stemActiveJob?.cancel()
+                        result.success(true)
                     }
                     "cancel" -> {
                         aiMusicActiveJob?.cancel()

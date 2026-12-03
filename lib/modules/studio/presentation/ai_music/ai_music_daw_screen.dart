@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:ffmpeg_kit_flutter_new_full/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new_full/return_code.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
@@ -10,6 +13,7 @@ import 'package:flutter_midi_pro/flutter_midi_pro.dart';
 import '../../application/services/ai_music_daw_service.dart';
 import '../../application/services/ai_music_service.dart';
 import '../../application/services/soundfont_manager.dart';
+import '../../application/services/stem_separation_service.dart';
 
 class AiMusicDawScreen extends StatefulWidget {
   const AiMusicDawScreen({
@@ -31,6 +35,12 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   final _player = AudioPlayer();
   final _midiPro = MidiPro();
   final _soundfontManager = SoundFontManager();
+  final _stemService = StemSeparationService();
+  StreamSubscription<Map<String, dynamic>>? _stemProgressSubscription;
+  String? _stemSourceTrackId;
+  bool _stemBusy = false;
+  double _stemProgress = 0;
+  String _stemMessage = 'Choose an audio track to extract vocals, drums, bass and other.';
   int? _soundfontId;
   List<SoundfontPreset> _midiPresets = [];
   bool _soundfontBusy = false;
@@ -50,12 +60,22 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   @override
   void initState() {
     super.initState();
+    _stemProgressSubscription = _stemService.progress.listen((event) {
+      if (!mounted) return;
+      setState(() {
+        _stemProgress = ((event['percent'] as num?)?.toDouble() ?? 0).clamp(0, 100).toDouble();
+        _stemMessage = event['message']?.toString() ?? _stemMessage;
+      });
+    }, onError: (Object error) {
+      if (mounted) setState(() => _stemMessage = 'Stem engine progress unavailable: $error');
+    });
     _load();
   }
 
   @override
   void dispose() {
     _player.dispose();
+    _stemProgressSubscription?.cancel();
     if (_midiPro.isInitialized) _midiPro.dispose();
     super.dispose();
   }
@@ -64,7 +84,14 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     try {
       final tracks = await _daw.tracks(widget.projectId);
       final notes = await _daw.midiNotes(widget.projectId);
-      if (mounted) setState(() { _tracks = tracks; _notes..clear()..addAll(notes); _loading = false; });
+      if (mounted) setState(() {
+        _tracks = tracks;
+        if (_stemSourceTrackId == null || !tracks.any((row) => row['id'] == _stemSourceTrackId)) {
+          _stemSourceTrackId = tracks.isEmpty ? null : tracks.first['id']?.toString();
+        }
+        _notes..clear()..addAll(notes);
+        _loading = false;
+      });
       _loadWaveforms(tracks);
     } catch (error) {
       if (mounted) {
@@ -92,6 +119,79 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  String _quoteFfmpeg(String value) => "'${value.replaceAll("'", "'\\''")}'";
+
+  Future<void> _separateStems() async {
+    if (_stemBusy) return;
+    final matches = _tracks.where((row) => row['id']?.toString() == _stemSourceTrackId);
+    final source = matches.isEmpty ? null : matches.first;
+    if (source == null) {
+      _message('Add an audio track and select it before stem separation.');
+      return;
+    }
+    final sourcePath = source['file_path']?.toString() ?? '';
+    if (sourcePath.isEmpty || !await File(sourcePath).exists()) {
+      _message('The selected audio track file is missing.');
+      return;
+    }
+    final runDirectory = Directory('${Directory.systemTemp.path}/ai_music_stems_${DateTime.now().microsecondsSinceEpoch}');
+    setState(() { _stemBusy = true; _stemProgress = 0; _stemMessage = 'Checking the offline Demucs model...'; });
+    try {
+      final status = await _stemService.modelStatus();
+      if (status['downloaded'] != true) {
+        _message('Downloading the 55 MB Demucs model. It will be kept in Documents/MyFinance/AIModels.');
+        await _stemService.downloadModel();
+      }
+      await runDirectory.create(recursive: true);
+      final rawInput = File('${runDirectory.path}/input_48000_stereo.f32le');
+      final decode = await FFmpegKit.execute(
+        '-y -i ${_quoteFfmpeg(sourcePath)} -vn -ac 2 -ar 48000 -f f32le -acodec pcm_f32le ${_quoteFfmpeg(rawInput.path)}',
+      );
+      if (!ReturnCode.isSuccess(await decode.getReturnCode()) ||
+          !await rawInput.exists() || await rawInput.length() == 0) {
+        throw StateError('Could not decode the selected track for stem separation.');
+      }
+      final separated = await _stemService.separate(
+        inputPath: rawInput.path,
+        outputDirectory: runDirectory.path,
+        sampleRate: 48000,
+        channels: 2,
+        selectedSources: const ['vocals', 'drums', 'bass', 'other'],
+      );
+      final rawPaths = separated['paths'];
+      if (rawPaths is! Map) throw StateError('Demucs returned no stem file list.');
+      const names = ['vocals', 'drums', 'bass', 'other'];
+      for (final name in names) {
+        final path = rawPaths[name]?.toString() ?? '';
+        if (path.isEmpty || !await File(path).exists()) {
+          throw FileSystemException('The $name stem was not created.', path);
+        }
+        final label = name[0].toUpperCase() + name.substring(1);
+        await _daw.addAudioTrack(
+          projectId: widget.projectId,
+          sourcePath: path,
+          displayName: '${source['display_name'] ?? 'Audio'} • $label',
+        );
+      }
+      await _load();
+      _message('Four AI stems were added to the DAW tracks. ${separated['computeInfo'] ?? ''}');
+    } catch (error) {
+      _message('Stem separation failed: $error');
+    } finally {
+      try { if (await runDirectory.exists()) await runDirectory.delete(recursive: true); } catch (_) {}
+      if (mounted) setState(() { _stemBusy = false; _stemProgress = 0; });
+    }
+  }
+
+  Future<void> _cancelStemSeparation() async {
+    try {
+      await _stemService.cancel();
+      if (mounted) _message('Stem separation cancellation requested.');
+    } catch (error) {
+      _message('Could not cancel stem separation: $error');
+    }
   }
 
   Future<void> _addTrack() async {
@@ -665,10 +765,34 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             _midiEditor(),
             const SizedBox(height: 20),
             Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start, children: const [
-                Text('Stem separation', style: TextStyle(fontWeight: FontWeight.w900)),
-                SizedBox(height: 6),
-                Text('The current offline bundle does not include a licensed source-separation model. This build supports multitrack mixing and stereo processing, but vocal / drums / bass AI stems are not available yet. A dedicated on-device separation model must be added and validated before those outputs can be offered.'),
+              crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('AI stem separation • Demucs v4.1', style: TextStyle(fontWeight: FontWeight.w900)),
+                const SizedBox(height: 6),
+                const Text('Separates a selected recording into real vocals, drums, bass and other stems entirely on this phone. First use downloads a verified 55 MB model; it stays in Documents/MyFinance/AIModels and is not bundled into the APK.', style: TextStyle(fontSize: 12)),
+                const SizedBox(height: 10),
+                DropdownButton<String>(
+                  isExpanded: true,
+                  value: _tracks.any((row) => row['id']?.toString() == _stemSourceTrackId)
+                      ? _stemSourceTrackId : null,
+                  hint: const Text('Select source audio track'),
+                  items: _tracks.map((row) => DropdownMenuItem<String>(
+                    value: row['id']?.toString(),
+                    child: Text(row['display_name']?.toString() ?? 'Audio track', overflow: TextOverflow.ellipsis),
+                  )).toList(),
+                  onChanged: _stemBusy ? null : (value) => setState(() => _stemSourceTrackId = value),
+                ),
+                if (_stemBusy) ...[
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(value: _stemProgress > 0 ? _stemProgress / 100 : null),
+                ],
+                const SizedBox(height: 6),
+                Text(_stemMessage, style: const TextStyle(fontSize: 11)),
+                const SizedBox(height: 10),
+                SizedBox(width: double.infinity, child: FilledButton.icon(
+                  onPressed: _tracks.isEmpty ? null : (_stemBusy ? _cancelStemSeparation : _separateStems),
+                  icon: _stemBusy ? const Icon(Icons.stop_circle_outlined) : const Icon(Icons.call_split_rounded),
+                  label: Text(_stemBusy ? 'Cancel stem separation' : 'Separate vocals / drums / bass / other'),
+                )),
               ],
             ))),
           ]),

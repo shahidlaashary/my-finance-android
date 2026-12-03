@@ -77,6 +77,7 @@ flutter:
     - assets/data/global_card_catalog.json
     - assets/data/card_verification_report.json
     - assets/licenses/GeneralUser-GS-LICENSE.txt
+    - assets/licenses/AI-STEM-SEPARATION-LICENSES.txt
   fonts:
     - family: JameelNooriNastaleeq
       fonts:

@@ -66,6 +66,13 @@ void main() {
     expect((await service.listProjects()).single.voiceProfileId, isNull);
   });
 
+  test('AI Music schema includes trim metadata and persistent MIDI notes', () async {
+    final tables = await database.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'");
+    expect(tables.map((row) => row['name']), contains('ai_music_midi_notes'));
+    final columns = await database.rawQuery('PRAGMA table_info(ai_music_tracks)');
+    expect(columns.map((row) => row['name']), containsAll(['trim_start_ms', 'trim_end_ms']));
+  });
+
   test('generation request is transparently blocked when provider is absent', () async {
     final project = await service.createProject(
       title: 'Not generated', prompt: 'A prompt', lyrics: '',

@@ -52,6 +52,8 @@ class AiMusicDatabaseSchema {
         gain REAL NOT NULL DEFAULT 1.0 CHECK (gain >= 0 AND gain <= 2),
         pan REAL NOT NULL DEFAULT 0.0 CHECK (pan >= -1 AND pan <= 1),
         offset_ms INTEGER NOT NULL DEFAULT 0 CHECK (offset_ms >= 0),
+        trim_start_ms INTEGER NOT NULL DEFAULT 0 CHECK (trim_start_ms >= 0),
+        trim_end_ms INTEGER NOT NULL DEFAULT 0 CHECK (trim_end_ms >= 0),
         muted INTEGER NOT NULL DEFAULT 0 CHECK (muted IN (0, 1)),
         solo INTEGER NOT NULL DEFAULT 0 CHECK (solo IN (0, 1)),
         effects_json TEXT NOT NULL DEFAULT '{}',
@@ -62,6 +64,20 @@ class AiMusicDatabaseSchema {
     ''');
 
     await db.execute('CREATE INDEX idx_ai_music_tracks_project ON ai_music_tracks(project_id, sort_order)');
+
+    await db.execute('''
+      CREATE TABLE ai_music_midi_notes (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL,
+        pitch INTEGER NOT NULL CHECK (pitch BETWEEN 0 AND 127),
+        start_beat INTEGER NOT NULL CHECK (start_beat >= 0),
+        length_beats INTEGER NOT NULL CHECK (length_beats BETWEEN 1 AND 64),
+        velocity INTEGER NOT NULL CHECK (velocity BETWEEN 1 AND 127),
+        position INTEGER NOT NULL,
+        FOREIGN KEY (project_id) REFERENCES ai_music_projects(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('CREATE INDEX idx_ai_music_midi_project ON ai_music_midi_notes(project_id, position)');
 
     await db.execute('''
       CREATE TABLE ai_voice_profiles (

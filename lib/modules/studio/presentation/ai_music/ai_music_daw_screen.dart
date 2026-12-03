@@ -46,7 +46,8 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   Future<void> _load() async {
     try {
       final tracks = await _daw.tracks(widget.projectId);
-      if (mounted) setState(() { _tracks = tracks; _loading = false; });
+      final notes = await _daw.midiNotes(widget.projectId);
+      if (mounted) setState(() { _tracks = tracks; _notes..clear()..addAll(notes); _loading = false; });
     } catch (error) {
       if (mounted) {
         setState(() => _loading = false);
@@ -152,6 +153,64 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     high.dispose(); low.dispose(); delay.dispose(); reverb.dispose();
   }
 
+  Future<void> _trimTrack(int index) async {
+    final row = _tracks[index];
+    final start = TextEditingController(text: '${row['trim_start_ms'] ?? 0}');
+    final end = TextEditingController(text: '${row['trim_end_ms'] ?? 0}');
+    final save = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+      title: Text('Trim • ${row['display_name']}'),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(controller: start, keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Start (milliseconds)')),
+        TextField(controller: end, keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'End (milliseconds, 0 = full tail)')),
+        const SizedBox(height: 8),
+        const Text('Non-destructive: original audio remains unchanged.', style: TextStyle(fontSize: 12)),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save trim')),
+      ],
+    ));
+    if (save == true) {
+      try {
+        await _daw.setTrackTrim(id: row['id'].toString(),
+          startMs: int.tryParse(start.text) ?? 0, endMs: int.tryParse(end.text) ?? 0);
+        await _load();
+        _message('Trim range saved for mixdown.');
+      } catch (error) { _message('Trim failed: $error'); }
+    }
+    start.dispose(); end.dispose();
+  }
+
+  Future<void> _splitTrack(int index) async {
+    final row = _tracks[index];
+    final controller = TextEditingController(text: '30000');
+    final split = await showDialog<int>(context: context, builder: (dialogContext) => AlertDialog(
+      title: Text('Split • ${row['display_name']}'),
+      content: TextField(controller: controller, keyboardType: TextInputType.number,
+        decoration: const InputDecoration(labelText: 'Split position (milliseconds)')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, int.tryParse(controller.text)),
+          child: const Text('Split track')),
+      ],
+    ));
+    controller.dispose();
+    if (split == null) return;
+    try {
+      await _daw.splitTrack(id: row['id'].toString(), splitAtMs: split);
+      await _load();
+      _message('Track split into two editable WAV tracks.');
+    } catch (error) { _message('Split failed: $error'); }
+  }
+
+  Future<void> _moveTrack(int index, int direction) async {
+    final row = _tracks[index];
+    await _daw.moveTrack(widget.projectId, row['id'].toString(), direction);
+    await _load();
+  }
+
   Future<void> _exportMix() async {
     if (_exporting) return;
     setState(() => _exporting = true);
@@ -187,6 +246,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
         'velocity': 90,
       });
     });
+    await _daw.saveMidiNotes(widget.projectId, _notes);
   }
 
   Widget _trackCard(Map<String, Object?> row, int index) {
@@ -209,6 +269,10 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             PopupMenuButton<String>(
               onSelected: (value) async {
                 if (value == 'effects') await _effects(index);
+                if (value == 'trim') await _trimTrack(index);
+                if (value == 'split') await _splitTrack(index);
+                if (value == 'up') await _moveTrack(index, -1);
+                if (value == 'down') await _moveTrack(index, 1);
                 if (value == 'delete') {
                   await _daw.removeTrack(row['id'].toString());
                   await _load();
@@ -216,6 +280,10 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
               },
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'effects', child: Text('Track effects')),
+                PopupMenuItem(value: 'trim', child: Text('Trim region')),
+                PopupMenuItem(value: 'split', child: Text('Split at position')),
+                PopupMenuItem(value: 'up', child: Text('Move up')),
+                PopupMenuItem(value: 'down', child: Text('Move down')),
                 PopupMenuItem(value: 'delete', child: Text('Remove track')),
               ],
             ),
@@ -289,7 +357,10 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
           dense: true,
           title: Text('Pitch ${entry.value['pitch']} • Beat ${entry.value['start']} • ${entry.value['length']} beat'),
           trailing: IconButton(icon: const Icon(Icons.delete_outline),
-            onPressed: () => setState(() => _notes.removeAt(entry.key))),
+            onPressed: () async {
+              setState(() => _notes.removeAt(entry.key));
+              await _daw.saveMidiNotes(widget.projectId, _notes);
+            }),
         )),
         SizedBox(width: double.infinity, child: OutlinedButton.icon(
           onPressed: _notes.isEmpty ? null : _exportMidi,

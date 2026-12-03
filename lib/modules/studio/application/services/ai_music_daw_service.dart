@@ -73,6 +73,116 @@ class AiMusicDawService {
     await (await _db).update('ai_music_tracks', values, where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<void> setTrackTrim({required String id, required int startMs, required int endMs}) async {
+    if (startMs < 0 || endMs < 0 || (endMs > 0 && endMs <= startMs)) {
+      throw ArgumentError('Trim end must be greater than trim start, or 0 for the full tail.');
+    }
+    await updateTrack(id, {'trim_start_ms': startMs, 'trim_end_ms': endMs});
+  }
+
+  Future<List<String>> splitTrack({required String id, required int splitAtMs}) async {
+    if (splitAtMs < 100) throw ArgumentError('Split point must be at least 100 ms.');
+    final db = await _db;
+    final rows = await db.query('ai_music_tracks', where: 'id = ?', whereArgs: [id], limit: 1);
+    if (rows.isEmpty) throw StateError('Track not found.');
+    final row = rows.single;
+    final sourcePath = row['file_path']?.toString() ?? '';
+    if (sourcePath.isEmpty || !await File(sourcePath).exists()) {
+      throw FileSystemException('Track source file is missing.', sourcePath);
+    }
+    final first = await _storage.allocateMediaFile(id: _id('dawsplit-a'), extension: '.wav', isVideo: false);
+    final second = await _storage.allocateMediaFile(id: _id('dawsplit-b'), extension: '.wav', isVideo: false);
+    try {
+      final point = (splitAtMs / 1000).toStringAsFixed(3);
+      final commands = [
+        '-y -i ${_quote(sourcePath)} -filter_complex "[0:a]atrim=start=0:end=$point,asetpts=PTS-STARTPTS[a]" -map "[a]" -c:a pcm_s16le ${_quote(first.path)}',
+        '-y -i ${_quote(sourcePath)} -filter_complex "[0:a]atrim=start=$point,asetpts=PTS-STARTPTS[a]" -map "[a]" -c:a pcm_s16le ${_quote(second.path)}',
+      ];
+      for (var i = 0; i < commands.length; i++) {
+        final session = await FFmpegKit.execute(commands[i]);
+        final output = i == 0 ? first : second;
+        if (!ReturnCode.isSuccess(await session.getReturnCode()) || !await output.exists() || await output.length() == 0) {
+          throw StateError('Track split failed: ${await session.getOutput() ?? 'FFmpeg could not render the segment.'}');
+        }
+      }
+      final firstId = _id('dawtrack');
+      final secondId = _id('dawtrack');
+      final order = (row['sort_order'] as num?)?.toInt() ?? 0;
+      final now = DateTime.now().toUtc().toIso8601String();
+      await db.transaction((txn) async {
+        await txn.update('ai_music_tracks', {'sort_order': order + 2},
+          where: 'project_id = ? AND sort_order > ?', whereArgs: [row['project_id'], order]);
+        final common = {
+          'project_id': row['project_id'], 'gain': row['gain'] ?? 1.0, 'pan': row['pan'] ?? 0.0,
+          'offset_ms': row['offset_ms'] ?? 0, 'trim_start_ms': 0, 'trim_end_ms': 0,
+          'muted': row['muted'] ?? 0, 'solo': row['solo'] ?? 0,
+          'effects_json': row['effects_json'] ?? '{}', 'created_at': now,
+        };
+        await txn.insert('ai_music_tracks', {...common, 'id': firstId,
+          'display_name': '${row['display_name']} (Part 1)', 'file_path': first.path, 'sort_order': order});
+        await txn.insert('ai_music_tracks', {...common, 'id': secondId,
+          'display_name': '${row['display_name']} (Part 2)', 'file_path': second.path, 'sort_order': order + 1});
+        await txn.delete('ai_music_tracks', where: 'id = ?', whereArgs: [id]);
+      });
+      try { await _storage.deleteManagedFile(sourcePath); } catch (_) {}
+      return [firstId, secondId];
+    } catch (_) {
+      try { if (await first.exists()) await _storage.deleteManagedFile(first.path); } catch (_) {}
+      try { if (await second.exists()) await _storage.deleteManagedFile(second.path); } catch (_) {}
+      rethrow;
+    }
+  }
+
+  Future<void> moveTrack(String projectId, String id, int direction) async {
+    if (direction != -1 && direction != 1) throw ArgumentError('Direction must be -1 or 1.');
+    final db = await _db;
+    await db.transaction((txn) async {
+      final rows = await txn.query('ai_music_tracks', where: 'project_id = ?',
+        whereArgs: [projectId], orderBy: 'sort_order ASC, created_at ASC');
+      final index = rows.indexWhere((row) => row['id'] == id);
+      final target = index + direction;
+      if (index < 0 || target < 0 || target >= rows.length) return;
+      final current = rows[index], other = rows[target];
+      final currentOrder = (current['sort_order'] as num?)?.toInt() ?? index;
+      final otherOrder = (other['sort_order'] as num?)?.toInt() ?? target;
+      await txn.update('ai_music_tracks', {'sort_order': otherOrder}, where: 'id = ?', whereArgs: [id]);
+      await txn.update('ai_music_tracks', {'sort_order': currentOrder}, where: 'id = ?', whereArgs: [other['id']]);
+    });
+  }
+
+  Future<List<Map<String, int>>> midiNotes(String projectId) async {
+    final rows = await (await _db).query('ai_music_midi_notes',
+      where: 'project_id = ?', whereArgs: [projectId], orderBy: 'position ASC');
+    return rows.map((row) => <String, int>{
+      'pitch': (row['pitch'] as num).toInt(), 'start': (row['start_beat'] as num).toInt(),
+      'length': (row['length_beats'] as num).toInt(), 'velocity': (row['velocity'] as num).toInt(),
+    }).toList(growable: true);
+  }
+
+  Future<void> saveMidiNotes(String projectId, List<Map<String, int>> notes) async {
+    for (final note in notes) {
+      final pitch = note['pitch'] ?? 60, start = note['start'] ?? 0;
+      final length = note['length'] ?? 1, velocity = note['velocity'] ?? 90;
+      if (pitch < 0 || pitch > 127 || start < 0 || length < 1 || length > 64 || velocity < 1 || velocity > 127) {
+        throw ArgumentError('MIDI note values are outside the supported range.');
+      }
+    }
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.delete('ai_music_midi_notes', where: 'project_id = ?', whereArgs: [projectId]);
+      final batch = txn.batch();
+      for (var i = 0; i < notes.length; i++) {
+        final note = notes[i];
+        batch.insert('ai_music_midi_notes', {
+          'id': _id('midinote'), 'project_id': projectId, 'pitch': note['pitch'] ?? 60,
+          'start_beat': note['start'] ?? 0, 'length_beats': note['length'] ?? 1,
+          'velocity': note['velocity'] ?? 90, 'position': i,
+        });
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
   Future<void> removeTrack(String id) async {
     final db = await _db;
     final rows = await db.query('ai_music_tracks', where: 'id = ?', whereArgs: [id], limit: 1);
@@ -103,11 +213,17 @@ class AiMusicDawService {
       final gain = ((row['gain'] as num?)?.toDouble() ?? 1).clamp(0.0, 2.0);
       final pan = ((row['pan'] as num?)?.toDouble() ?? 0).clamp(-1.0, 1.0);
       final delay = ((row['offset_ms'] as num?)?.toInt() ?? 0).clamp(0, 600000);
+      final trimStart = ((row['trim_start_ms'] as num?)?.toInt() ?? 0).clamp(0, 3600000);
+      final trimEnd = ((row['trim_end_ms'] as num?)?.toInt() ?? 0).clamp(0, 3600000);
+      if (trimEnd > 0 && trimEnd <= trimStart) throw StateError('Track trim range is invalid.');
       final rawEffects = row['effects_json']?.toString() ?? '{}';
       final effects = jsonDecode(rawEffects) is Map
           ? Map<String, dynamic>.from(jsonDecode(rawEffects) as Map) : <String, dynamic>{};
       final chain = <String>[
         'aresample=48000', 'aformat=sample_fmts=fltp:channel_layouts=stereo',
+        if (trimEnd > 0) 'atrim=start=${(trimStart / 1000).toStringAsFixed(3)}:end=${(trimEnd / 1000).toStringAsFixed(3)}',
+        if (trimEnd == 0 && trimStart > 0) 'atrim=start=${(trimStart / 1000).toStringAsFixed(3)}',
+        if (trimStart > 0 || trimEnd > 0) 'asetpts=PTS-STARTPTS',
         if (delay > 0) 'adelay=$delay|$delay',
         'volume=${gain.toStringAsFixed(3)}',
         'pan=stereo|c0=${(1 - pan).toStringAsFixed(3)}*c0|c1=${(1 + pan).toStringAsFixed(3)}*c1',

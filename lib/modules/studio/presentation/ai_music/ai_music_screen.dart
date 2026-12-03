@@ -46,6 +46,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   bool _loadingModelStorage = false;
   bool? _requiredModelsReady;
   bool _checkingRequiredModels = false;
+  int _requiredModelsCheckToken = 0;
 
   @override
   void initState() {
@@ -67,7 +68,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     _recoverAndLoad();
     _loadDeviceStatus();
     _refreshModelStorage();
-    _refreshRequiredModelsStatus();
   }
 
   @override
@@ -132,6 +132,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     try {
       final status = await _service.modelStorageStatus();
       if (mounted) setState(() => _modelStorage = status);
+      await _refreshRequiredModelsStatus();
     } catch (error) {
       if (mounted) _message('Model storage information unavailable: $error');
     } finally {
@@ -140,18 +141,23 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   }
 
   Future<void> _refreshRequiredModelsStatus() async {
-    if (_checkingRequiredModels) return;
+    final modelKey = _model;
+    final checkToken = ++_requiredModelsCheckToken;
     setState(() => _checkingRequiredModels = true);
     try {
-      final status = await _service.requiredModelsStatus(modelKey: _model);
-      if (mounted) {
+      final status = await _service.requiredModelsStatus(modelKey: modelKey);
+      if (mounted && checkToken == _requiredModelsCheckToken && modelKey == _model) {
         setState(() => _requiredModelsReady = status['ready'] == true);
       }
     } catch (_) {
       // If status cannot be verified, keep the download/retry action visible.
-      if (mounted) setState(() => _requiredModelsReady = false);
+      if (mounted && checkToken == _requiredModelsCheckToken && modelKey == _model) {
+        setState(() => _requiredModelsReady = false);
+      }
     } finally {
-      if (mounted) setState(() => _checkingRequiredModels = false);
+      if (mounted && checkToken == _requiredModelsCheckToken) {
+        setState(() => _checkingRequiredModels = false);
+      }
     }
   }
 

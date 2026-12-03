@@ -62,6 +62,25 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/ai_music")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "requestPersistentModelStorageAccess" -> {
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                            if (android.os.Environment.isExternalStorageManager()) {
+                                result.success(true)
+                            } else {
+                                val intent = android.content.Intent(
+                                    android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                    android.net.Uri.parse("package:$packageName"),
+                                )
+                                startActivity(intent)
+                                result.success(false)
+                            }
+                        } else if (checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            result.success(true)
+                        } else {
+                            requestPermissions(arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE), 6102)
+                            result.success(false)
+                        }
+                    }
                     "deviceStatus" -> aiMusicScope.launch {
                         try {
                             result.success(withContext(Dispatchers.IO) { musicEngine().deviceStatus() })

@@ -32,10 +32,10 @@ if 'create("release")' not in text:
     raise SystemExit("Release signing configuration is missing")
 if f'applicationId = "{APP_ID}"' not in text or f'namespace = "{APP_ID}"' not in text:
     raise SystemExit("Could not enforce stable Android application ID")
-if 'io.tether:qvac-sdk-android-media:0.25.2' not in text:
+if 'io.tether:qvac-sdk-android:0.25.2' not in text:
     text = text.replace(
         "dependencies {",
-        'dependencies {\n    implementation("io.tether:qvac-sdk-android-media:0.25.2")\n    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")',
+        'dependencies {\n    implementation("io.tether:qvac-sdk-android:0.25.2")\n    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")',
         1,
     )
 

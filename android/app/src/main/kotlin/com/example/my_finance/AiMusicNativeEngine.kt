@@ -217,7 +217,6 @@ internal class AiMusicNativeEngine(
         client.models.loadWithProgress(
             source = Models.QWEN3_1_7B_INST_Q4.src,
             modelType = "llm",
-            modelName = Models.QWEN3_1_7B_INST_Q4.name,
             modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctx_size", 4096) },
         ).collect { event ->
             when (event) {

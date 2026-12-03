@@ -102,7 +102,7 @@ class AiMusicDawService {
       ];
       for (var i = 0; i < commands.length; i++) {
         final session = await FFmpegKit.execute(commands[i]);
-        final output = i == 0 ? first : second;
+        final output = i == 0 ? first : secondFile;
         if (!ReturnCode.isSuccess(await session.getReturnCode()) || !await output.exists() || await output.length() == 0) {
           throw StateError('Track split failed: ${await session.getOutput() ?? 'FFmpeg could not render the segment.'}');
         }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
@@ -21,6 +22,9 @@ class AiMusicScreen extends StatefulWidget {
 class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProviderStateMixin {
   final _service = AiMusicService();
   final _storage = StorageManager();
+  final _previewPlayer = AudioPlayer();
+  StreamSubscription<void>? _previewCompleteSubscription;
+  String? _playingProjectId;
   final _title = TextEditingController();
   final _prompt = TextEditingController();
   final _lyrics = TextEditingController();
@@ -55,6 +59,9 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     _tabs.addListener(() {
       if (mounted) setState(() {});
     });
+    _previewCompleteSubscription = _previewPlayer.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _playingProjectId = null);
+    });
     _engineProgressSubscription = _service.engineProgress.listen((event) {
       if (!mounted) return;
       setState(() {
@@ -73,6 +80,8 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   @override
   void dispose() {
     _engineProgressSubscription?.cancel();
+    _previewCompleteSubscription?.cancel();
+    unawaited(_previewPlayer.dispose());
     _tabs.dispose();
     _title.dispose();
     _prompt.dispose();
@@ -386,6 +395,29 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       }
     } finally {
       if (mounted) setState(() => _generating = false);
+    }
+  }
+
+  Future<void> _toggleProjectPlayback(AiMusicProject project) async {
+    final path = project.audioPath;
+    if (path == null || path.isEmpty || !await File(path).exists()) {
+      _message('No saved song audio is available for this project yet.');
+      return;
+    }
+    try {
+      if (_playingProjectId == project.id) {
+        await _previewPlayer.stop();
+        if (mounted) setState(() => _playingProjectId = null);
+        return;
+      }
+      await _previewPlayer.stop();
+      await _previewPlayer.play(DeviceFileSource(path));
+      if (mounted) setState(() => _playingProjectId = project.id);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _playingProjectId = null);
+        _message('Could not play this song: $error');
+      }
     }
   }
 
@@ -947,6 +979,12 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             isThreeLine: true,
             trailing: Chip(label: Text(project.status.toUpperCase())),
           ),
+          if (project.audioPath != null && project.audioPath!.isNotEmpty)
+            SizedBox(width: double.infinity, child: OutlinedButton.icon(
+              onPressed: () => _toggleProjectPlayback(project),
+              icon: Icon(_playingProjectId == project.id ? Icons.stop_circle_outlined : Icons.play_circle_fill_rounded),
+              label: Text(_playingProjectId == project.id ? 'Stop song preview' : 'Play generated song'),
+            )),
           if (project.status == 'draft' || project.status == 'failed')
             SizedBox(width: double.infinity, child: FilledButton.icon(
               onPressed: _generating || _preparingModel || _generatingLyrics

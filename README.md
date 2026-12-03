@@ -239,7 +239,7 @@ AI Music is part of Studio and uses a dedicated local database, separate from th
 - Internet is needed to download model files and app updates. Supported devices are intended to generate offline after the required models are downloaded.
 - Android 11+ shared model-cache target: Documents/MyFinance/AIModels, subject to the required storage permission.
 - Android 10 uses app-private model-cache behavior.
-- The ACE-Step mobile Turbo model set is approximately 3.3 GB on first download; actual storage and memory needs depend on the device and runtime.
+- The ACE-Step mobile Turbo model set is approximately 3.3 GB in total across separate assets. AI Music blocks any individual model asset at or above 2 GiB; the aggregate pack size can therefore exceed 2 GiB. Actual storage and memory needs depend on the device and runtime.
 - The QVAC Android Media runtime is pinned in the native integration and its CI dependency is checksum-verified.
 
 **Language and voice boundaries**

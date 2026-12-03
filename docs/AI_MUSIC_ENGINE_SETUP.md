@@ -9,7 +9,7 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 - The connected song-generation path supports ACE-Step 1.5 Turbo Q4 (default), Turbo Q8 (higher precision) and SFT Q8 (quality-focused). Only the selected profile's catalog assets are checked/downloaded. Existing cached model files are retained; Q8 profiles are blocked unless conservative device-memory thresholds are met. No 22 GB model is offered or downloaded.
 - AI Lyrics uses a separate on-device Qwen3 1.7B Q4 language model. Users can generate lyrics from a song idea or enter their own lyrics; generated lyrics remain editable before song generation.
 - Generation returns a local PCM-derived WAV master, which is imported into Studio Media Library and sent through the existing Content ID fingerprint workflow.
-- Runtime preflight checks Android 10+, ARM64, at least 5 GB free storage and 768 MB available-memory headroom. A RAM-aware compatibility/balanced/performance profile selects GPU use and inference steps; low-memory devices receive a shorter recommended song-length limit. This is a conservative heuristic, not a guaranteed model-fit assessment.
+- Runtime preflight checks Android 10+, ARM64, at least 5 GB free storage and 768 MB available-memory headroom. A RAM-aware compatibility/balanced/performance profile selects GPU use and inference steps; low-memory devices receive a shorter recommended song-length limit. QVAC's native AudioGen and llama.cpp model-fit assessments now run before downloads; a measured does-not-fit verdict blocks download, while unknown remains explicitly inconclusive.
 - Song projects and voice consent records are stored locally.
 - Original Pakistani/Saraiki-inspired voice-style descriptions are available; these are not trained singer voices.
 - Authorized custom voice-reference recordings are saved with consent/revocation records and passed to ACE-Step `referenceAudio` for timbre conditioning during generation. This guides vocal timbre/style; it is not exact voice cloning or per-speaker LoRA training.
@@ -32,7 +32,7 @@ See [AI Music mobile-only runtime plan](AI_MUSIC_OFFLINE_DEPLOYMENT.md) for impl
 ## Not yet implemented / not yet physically verified
 
 - A dedicated model-management screen for pause/resume, explicit cache deletion, model version history and storage cleanup (the QVAC registry currently owns model downloads/cache). A read-only cache inventory now shows the selected cache path, file count and total stored bytes; downloaded models are intentionally preserved and cannot be deleted from this screen.
-- QVAC's full model-specific `assessModelFit` integration; Q8 variants currently use conservative total/available-RAM gates, which cannot predict every worker allocation failure.
+- Physical-device calibration of QVAC `assessModelFit` verdicts and generation stability; the native fitter is advisory and cannot guarantee speed or prevent every runtime allocation failure.
 - Physical-device verification of offline full-song generation, long-duration stability, GPU/CPU fallback and process-death recovery behavior. Automated recovery records interrupted jobs but cannot resume an interrupted inference stream.
 - Per-speaker LoRA voice training and exact RVC-style voice conversion.
 - Saraiki dialect, phonetic, pronunciation and prosody adaptation.

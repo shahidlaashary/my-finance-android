@@ -114,6 +114,42 @@ class AiMusicService {
     return rows.map(AiMusicProject.fromMap).toList(growable: false);
   }
 
+  Future<int> recoverInterruptedGenerationJobs() async {
+    final db = await _database;
+    final rows = await db.query(
+      'generation_jobs',
+      columns: ['id', 'project_id'],
+      where: "status IN ('queued', 'running')",
+    );
+    if (rows.isEmpty) return 0;
+    final now = DateTime.now().toUtc().toIso8601String();
+    await db.transaction((txn) async {
+      for (final row in rows) {
+        final jobId = row['id']?.toString();
+        final projectId = row['project_id']?.toString();
+        if (jobId == null || projectId == null) continue;
+        await txn.update(
+          'generation_jobs',
+          {
+            'status': 'failed',
+            'error_message': 'Generation was interrupted by an app restart. Retry this song.',
+            'updated_at': now,
+          },
+          where: 'id = ?',
+          whereArgs: [jobId],
+        );
+        await txn.update(
+          'ai_music_projects',
+          {'status': 'failed', 'updated_at': now},
+          where: 'id = ? AND status = ?',
+          whereArgs: [projectId, 'generating'],
+        );
+      }
+    });
+    return rows.length;
+  }
+
+
   Future<AiVoiceProfile> addVoiceProfile({
     required String displayName, required String ownerName, required String samplePath,
     required String consentScope,
@@ -299,17 +335,27 @@ class AiMusicService {
   }
 
 
-  /// Generates the song on the Android phone, then imports the local WAV master
-  /// into Studio's Content ID fingerprint pipeline. No remote generation API is used.
+  /// Generates a song on-device and persists the task so interrupted jobs
+  /// can be identified and safely retried after the app is restarted.
   Future<Map<String, Object?>> generateProject(String projectId) async {
     final db = await _database;
-    final projects = await db.query('ai_music_projects', where: 'id = ?', whereArgs: [projectId], limit: 1);
+    final projects = await db.query(
+      'ai_music_projects',
+      where: 'id = ?',
+      whereArgs: [projectId],
+      limit: 1,
+    );
     if (projects.isEmpty) throw StateError('Song project not found.');
     final project = projects.single;
     String voiceDescription = '';
     final voiceId = project['voice_profile_id'] as String?;
     if (voiceId != null && voiceId.isNotEmpty) {
-      final voices = await db.query('ai_voice_profiles', where: 'id = ? AND is_enabled = 1', whereArgs: [voiceId], limit: 1);
+      final voices = await db.query(
+        'ai_voice_profiles',
+        where: 'id = ? AND is_enabled = 1',
+        whereArgs: [voiceId],
+        limit: 1,
+      );
       if (voices.isEmpty) throw StateError('Selected voice profile is no longer available.');
       final voice = voices.single;
       if (voice['profile_type'] != 'built_in') {
@@ -322,6 +368,8 @@ class AiMusicService {
     if (modelKey != 'acestep-v15-turbo') {
       throw StateError('Only the ACE-Step Turbo Q4 mobile model is currently connected.');
     }
+    final durationSeconds = (project['target_duration_seconds'] as num?)?.toInt() ?? 180;
+    final instrumental = (project['instrumental'] as num?)?.toInt() == 1;
     final promptParts = <String>[
       project['prompt']?.toString() ?? '',
       'Genre: ${project['genre']}.',
@@ -332,39 +380,114 @@ class AiMusicService {
       if ((project['excluded_styles']?.toString() ?? '').trim().isNotEmpty)
         'Avoid: ${project['excluded_styles']}.',
     ].where((part) => part.trim().isNotEmpty).toList();
-    final nativeResult = await _nativeChannel.invokeMapMethod<String, dynamic>('generate', {
-      'caption': promptParts.join(' '),
-      'lyrics': project['lyrics']?.toString() ?? '',
-      'durationSeconds': (project['target_duration_seconds'] as num?)?.toInt() ?? 180,
-      'instrumental': (project['instrumental'] as num?)?.toInt() == 1,
-      'language': project['language']?.toString() ?? 'English',
+
+    final jobId = _newId('generation');
+    final createdAt = DateTime.now().toUtc().toIso8601String();
+    await db.transaction((txn) async {
+      await txn.insert('generation_jobs', {
+        'id': jobId,
+        'project_id': projectId,
+        'provider_key': 'qvac_on_device',
+        'model_key': modelKey,
+        'status': 'queued',
+        'request_json': jsonEncode({
+          'projectId': projectId,
+          'modelKey': modelKey,
+          'durationSeconds': durationSeconds,
+          'instrumental': instrumental,
+        }),
+        'progress': 0,
+        'created_at': createdAt,
+        'updated_at': createdAt,
+      });
+      await txn.update(
+        'ai_music_projects',
+        {'status': 'generating', 'updated_at': createdAt},
+        where: 'id = ?',
+        whereArgs: [projectId],
+      );
     });
-    final audioPath = nativeResult?['path']?.toString();
-    if (audioPath == null || audioPath.isEmpty) {
-      throw StateError('The on-device engine finished without returning a local audio file.');
-    }
+
     try {
-      final imported = await registerFinalAudioForContentId(
-        projectId: projectId,
-        sourceAudioPath: audioPath,
-        originalName: nativeResult?['fileName']?.toString() ?? 'ai_music_master.wav',
-        durationMs: (nativeResult?['durationMs'] as num?)?.toInt(),
+      await db.update(
+        'generation_jobs',
+        {'status': 'running', 'progress': 1, 'updated_at': DateTime.now().toUtc().toIso8601String()},
+        where: 'id = ?',
+        whereArgs: [jobId],
+      );
+      final nativeResult = await _nativeChannel.invokeMapMethod<String, dynamic>('generate', {
+        'caption': promptParts.join(' '),
+        'lyrics': project['lyrics']?.toString() ?? '',
+        'durationSeconds': durationSeconds,
+        'instrumental': instrumental,
+        'language': project['language']?.toString() ?? 'English',
+      });
+      final audioPath = nativeResult?['path']?.toString();
+      if (audioPath == null || audioPath.isEmpty) {
+        throw StateError('The on-device engine finished without returning a local audio file.');
+      }
+
+      late final Map<String, Object?> imported;
+      try {
+        imported = await registerFinalAudioForContentId(
+          projectId: projectId,
+          sourceAudioPath: audioPath,
+          originalName: nativeResult?['fileName']?.toString() ?? 'ai_music_master.wav',
+          durationMs: (nativeResult?['durationMs'] as num?)?.toInt(),
+        );
+      } finally {
+        // Native WAV is staging data; always clean it after Studio import.
+        try {
+          final generatedFile = File(audioPath);
+          if (await generatedFile.exists()) await generatedFile.delete();
+        } catch (_) {
+          // Preserve the primary import/generation result.
+        }
+      }
+
+      await db.update(
+        'generation_jobs',
+        {
+          'status': 'completed',
+          'progress': 100,
+          'error_message': null,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: [jobId],
       );
       return <String, Object?>{
         ...imported,
+        'generationJobId': jobId,
         'generationStatus': 'completed',
         'engine': nativeResult?['engine'] ?? 'QVAC ACE-Step 1.5',
         'offline': nativeResult?['offline'] ?? true,
+        'performanceTier': nativeResult?['performanceTier'],
       };
-    } finally {
-      // The native WAV is only a staging file. Always remove it, including
-      // when media registration, fingerprinting setup, or database writes fail.
-      try {
-        final generatedFile = File(audioPath);
-        if (await generatedFile.exists()) await generatedFile.delete();
-      } catch (_) {
-        // Keep the original generation/registration error as the primary failure.
-      }
+    } catch (error) {
+      final cancelled = error is PlatformException && error.code == 'CANCELLED';
+      final jobStatus = cancelled ? 'cancelled' : 'failed';
+      final errorText = error.toString();
+      await db.update(
+        'generation_jobs',
+        {
+          'status': jobStatus,
+          'error_message': errorText.length > 1000 ? errorText.substring(0, 1000) : errorText,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: [jobId],
+      );
+      await db.update(
+        'ai_music_projects',
+        {
+          'status': cancelled ? 'draft' : 'failed',
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: [projectId],
+      );
+      rethrow;
     }
   }
 

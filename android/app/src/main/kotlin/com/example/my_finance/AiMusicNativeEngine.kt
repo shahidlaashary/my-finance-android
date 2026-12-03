@@ -16,6 +16,11 @@ import io.tether.qvac.sdk.run
 import io.tether.qvac.sdk.barekit.AndroidServiceTransport
 import io.tether.qvac.sdk.generated.Models
 import io.tether.qvac.sdk.generated.ModelConstant
+import io.tether.qvac.sdk.generated.schema.AssessModelFitRequest
+import io.tether.qvac.sdk.generated.schema.AssessModelFitRequestModelsItem
+import io.tether.qvac.sdk.generated.schema.AssessModelFitRequestModelsItemModelSrc
+import io.tether.qvac.sdk.generated.schema.AssessModelFitRequestModelsItemModelSrc1E6973DC
+import io.tether.qvac.sdk.generated.schema.AssessModelFitRequestModelsItemModelType
 import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequest
 import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequestReferenceAudio
 import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequestReferenceAudioFilePath
@@ -130,6 +135,14 @@ internal class AiMusicNativeEngine(
         requireMemoryHeadroom(status)
         requireModelVariantMemory(modelKey, status)
         val client = client()
+        val fitVerdict = assessAceStepFit(client, modelKey, status)
+        check(fitVerdict != "does-not-fit") {
+            "ACE-Step $modelKey is too large for the available memory on this phone. No model files were downloaded. Close other apps or use a device with more RAM."
+        }
+        val lyricsFit = assessLyricsModelFit(client)
+        check(lyricsFit != "does-not-fit") {
+            "The offline lyrics model does not fit in the available phone memory. Song-model downloads were stopped."
+        }
         val requiredAssets = aceStepAssets(modelKey) + Models.QWEN3_1_7B_INST_Q4
         var downloadedAssets = 0
         requiredAssets.forEachIndexed { index, asset ->
@@ -155,6 +168,8 @@ internal class AiMusicNativeEngine(
         return mapOf(
             "ready" to true,
             "engine" to "QVAC ACE-Step 1.5 + Qwen3 1.7B",
+            "songModelFit" to fitVerdict,
+            "lyricsModelFit" to lyricsFit,
             "offlineReady" to true,
             "newlyDownloadedAssets" to downloadedAssets,
             "existingAssetsRedownloaded" to 0,
@@ -198,6 +213,10 @@ internal class AiMusicNativeEngine(
         requireModelVariantMemory(modelKey, status)
 
         val client = client()
+        val fitVerdict = assessAceStepFit(client, modelKey, status)
+        check(fitVerdict != "does-not-fit") {
+            "ACE-Step $modelKey does not fit the available memory on this phone. No model download was started."
+        }
         // Enforce the same per-asset size ceiling on the direct Generate path,
         // not only on the explicit Get AI models preparation path.
         val requiredAssets = aceStepAssets(modelKey)
@@ -267,6 +286,7 @@ internal class AiMusicNativeEngine(
                 "gpuAcceleration" to (status["gpuAcceleration"] ?: false),
                 "inferenceSteps" to (status["recommendedInferenceSteps"] ?: DEFAULT_INFERENCE_STEPS),
                 "recommendedMaxDurationSeconds" to (status["recommendedMaxDurationSeconds"] ?: 240),
+                "modelFit" to fitVerdict,
             )
         } finally {
             client.models.unload(modelId)
@@ -374,6 +394,10 @@ internal class AiMusicNativeEngine(
         requireMemoryHeadroom(status)
         onProgress(mapOf("stage" to "lyrics", "percent" to 0, "message" to "Checking the approved offline lyrics model..."))
         val client = client()
+        val lyricsFit = assessLyricsModelFit(client)
+        check(lyricsFit != "does-not-fit") {
+            "The offline lyrics model does not fit the available memory on this phone."
+        }
         // Lyrics can be generated directly without pressing Get AI models;
         // verify/download the Qwen asset through the same strict size gate.
         ensureCatalogAsset(client, Models.QWEN3_1_7B_INST_Q4)
@@ -495,6 +519,108 @@ internal class AiMusicNativeEngine(
         return true
     }
 
+    /**
+     * Ask QVAC's native AudioGen fitter whether the complete four-stage ACE-Step
+     * pipeline fits before any weights are downloaded. "unknown" remains advisory;
+     * only a measured does-not-fit verdict blocks the load.
+     */
+    private suspend fun assessAceStepFit(
+        client: QvacClient,
+        modelKey: String,
+        status: Map<String, Any>,
+    ): String {
+        return try {
+            val ditModel = aceStepAssets(modelKey)[2]
+            val useGpu = status["gpuAcceleration"] as? Boolean ?: false
+            val fit = client.models.assessFit(
+                AssessModelFitRequest(
+                    models = listOf(
+                        AssessModelFitRequestModelsItem(
+                            modelSrc = ditModel.toFitSource(),
+                            modelType = AssessModelFitRequestModelsItemModelType.AUDIOGENGGML,
+                            modelConfig = mapOf(
+                                "textEncModelSrc" to kotlinx.serialization.json.JsonPrimitive(Models.AUDIOGEN_QWEN3_EMBEDDING_0_6B_Q8_0.src),
+                                "lmModelSrc" to kotlinx.serialization.json.JsonPrimitive(Models.AUDIOGEN_ACESTEP_5HZ_LM_0_6B_Q8_0.src),
+                                "ditModelSrc" to kotlinx.serialization.json.JsonPrimitive(ditModel.src),
+                                "vaeModelSrc" to kotlinx.serialization.json.JsonPrimitive(Models.AUDIOGEN_VAE_BF16.src),
+                                "useGpu" to kotlinx.serialization.json.JsonPrimitive(useGpu),
+                                "inferenceSteps" to kotlinx.serialization.json.JsonPrimitive(
+                                    (status["recommendedInferenceSteps"] as? Number)?.toInt() ?: DEFAULT_INFERENCE_STEPS,
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            )
+            val verdict = fit.verdict.toString().lowercase()
+            val modelVerdict = fit.models.firstOrNull()?.status?.toString()?.lowercase().orEmpty()
+            val doesNotFit = verdict.contains("doesnotfit") || verdict.contains("does-not-fit") ||
+                modelVerdict.contains("doesnotfit") || modelVerdict.contains("does-not-fit")
+            val normalized = if (doesNotFit) "does-not-fit" else if (
+                verdict.contains("unknown") || modelVerdict.contains("unknown")
+            ) "unknown" else "fits"
+            onProgress(mapOf(
+                "stage" to "memory_preflight",
+                "percent" to 0,
+                "message" to when (normalized) {
+                    "fits" -> "QVAC memory check: ACE-Step fits the current available memory."
+                    "does-not-fit" -> "QVAC memory check: ACE-Step exceeds the available memory."
+                    else -> "QVAC memory check is inconclusive; using conservative device safeguards.",
+                },
+            ))
+            normalized
+        } catch (error: Throwable) {
+            onProgress(mapOf(
+                "stage" to "memory_preflight",
+                "percent" to 0,
+                "message" to "QVAC memory check is unavailable; using conservative device safeguards.",
+            ))
+            "unknown"
+        }
+    }
+
+    /** Qwen is loaded separately from ACE-Step, so assess its own 4K-context fit. */
+    private suspend fun assessLyricsModelFit(client: QvacClient): String {
+        return try {
+            val fit = client.models.assessFit(
+                AssessModelFitRequest(
+                    models = listOf(
+                        AssessModelFitRequestModelsItem(
+                            modelSrc = Models.QWEN3_1_7B_INST_Q4.toFitSource(),
+                            modelType = AssessModelFitRequestModelsItemModelType.LLAMACPPCOMPLETION,
+                            modelConfig = mapOf(
+                                "ctxSize" to kotlinx.serialization.json.JsonPrimitive(4096),
+                            ),
+                        ),
+                    ),
+                ),
+            )
+            val verdict = fit.verdict.toString().lowercase()
+            val modelVerdict = fit.models.firstOrNull()?.status?.toString()?.lowercase().orEmpty()
+            if (verdict.contains("doesnotfit") || verdict.contains("does-not-fit") ||
+                modelVerdict.contains("doesnotfit") || modelVerdict.contains("does-not-fit")
+            ) "does-not-fit" else if (verdict.contains("unknown") || modelVerdict.contains("unknown")) "unknown" else "fits"
+        } catch (_: Throwable) {
+            "unknown"
+        }
+    }
+
+    /** Full catalog descriptor required by QVAC's typed model-fit request. */
+    private fun ModelConstant.toFitSource(): AssessModelFitRequestModelsItemModelSrc =
+        AssessModelFitRequestModelsItemModelSrc.Value1E6973DC(
+            AssessModelFitRequestModelsItemModelSrc1E6973DC(
+                src = src,
+                name = name,
+                modelId = modelId,
+                registryPath = registryPath,
+                registrySource = registrySource,
+                blobCoreKey = blobCoreKey,
+                engine = engine,
+                expectedSize = expectedSize.toDouble(),
+                sha256Checksum = sha256Checksum,
+            ),
+        )
+
     private suspend fun loadAceStep(client: QvacClient, status: Map<String, Any>, modelKey: String): String {
         val useGpu = status["gpuAcceleration"] as? Boolean ?: false
         val inferenceSteps = (status["recommendedInferenceSteps"] as? Number)?.toInt()
@@ -511,7 +637,7 @@ internal class AiMusicNativeEngine(
             put("lmModelSrc", Models.AUDIOGEN_ACESTEP_5HZ_LM_0_6B_Q8_0.src)
             put("ditModelSrc", ditModel.src)
             put("vaeModelSrc", Models.AUDIOGEN_VAE_BF16.src)
-            put("useGPU", useGpu)
+            put("useGpu", useGpu)
             if (modelKey != "acestep-v15-sft-q8") put("inferenceSteps", inferenceSteps)
         }
         client.models.loadWithProgress(
@@ -533,7 +659,7 @@ internal class AiMusicNativeEngine(
         client.models.loadWithProgress(
             source = Models.QWEN3_1_7B_INST_Q4.src,
             modelType = "llm",
-            modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctx_size", 4096) },
+            modelConfig = kotlinx.serialization.json.buildJsonObject { put("ctxSize", 4096) },
         ).collect { event ->
             when (event) {
                 is QvacProgressEvent.Progress -> publishModelProgress(event.value)

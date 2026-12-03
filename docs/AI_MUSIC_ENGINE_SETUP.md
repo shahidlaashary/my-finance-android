@@ -5,25 +5,29 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 ## Current implementation
 
 - AI Music uses its own `ai_music.db` database (fresh schema V1).
+- A native Kotlin bridge now connects Flutter to the pinned QVAC Android Media runtime (v0.25.2) through its isolated Android worker service.
+- The connected generation path uses ACE-Step 1.5 Turbo Q4. The phone downloads/caches the four model components on first preparation; the Create screen has a model-preparation action and progress updates.
+- Generation returns a local PCM-derived WAV master, which is imported into Studio Media Library and sent through the existing Content ID fingerprint workflow.
+- Runtime preflight checks Android 10+, ARM64 and at least 5 GB free storage. The engine's actual model-memory fit and generation performance still require physical-device validation.
 - Song projects and voice consent records are stored locally.
 - Original Pakistani/Saraiki-inspired voice-style descriptions are available; these are not trained singer voices.
 - Custom voice sample consent/revocation records are stored, but on-device voice conditioning is not yet connected.
 - Final audio import to Studio Media Library, fingerprinting and first-pass originality reporting are implemented.
-- Remote generation calls have been disabled. The generation button will remain unavailable until the native on-device runtime is integrated; it must not send prompts or lyrics to a remote generation service.
+- No Suno API, paid generation API, Firebase Function, LAN host or external generation server is used. Prompts, lyrics, model inference and generated audio stay on the phone.
 
 ## On-device engine candidate
 
-QVAC AudioGen with ACE-Step 1.5 is the current candidate because its documentation describes Android arm64 support, CPU inference and Vulkan GPU acceleration. The mobile Turbo model set is about 3.3 GB on first download. The QVAC Kotlin SDK is in preview and distributed through versioned Maven archives, so the exact release, checksum, API 29+ requirement and Android integration must be verified in CI and on physical phones before release.
+QVAC AudioGen with ACE-Step 1.5 is the current candidate because its documentation describes Android arm64 support, CPU inference and Vulkan GPU acceleration. The mobile Turbo model set is about 3.3 GB on first download. The QVAC Kotlin SDK is in preview and distributed through versioned Maven archives. CI downloads the pinned v0.25.2 Android Media archive and verifies SHA-256 before Gradle resolves it. Its Android runtime requires API 29+ and ARM64. CI compilation and real-phone inference are separate acceptance gates.
 
 See [AI Music mobile-only runtime plan](AI_MUSIC_OFFLINE_DEPLOYMENT.md) for implementation and acceptance requirements.
 
-## Not yet implemented
+## Not yet implemented / not yet physically verified
 
-- Native Android inference bridge and on-device model manager.
-- Resumable model downloads, checksum validation and memory-fit checks.
-- Offline full-song generation and process-death recovery.
+- A dedicated model-management screen for pause/resume, explicit cache deletion, model version history and storage cleanup (the QVAC registry currently owns model downloads/cache).
+- A pre-download ACE-Step `assessModelFit` gate; current checks cover Android API, ABI and free storage, while the runtime can still reject a model that does not fit memory.
+- Physical-device verification of offline full-song generation, long-duration stability, GPU/CPU fallback and process-death recovery.
 - Actual custom voice conditioning/training.
 - Saraiki dialect, phonetic, pronunciation and prosody adaptation.
 - Full multitrack DAW, MIDI, synth/effects, stem separation and advanced originality analysis.
 
-Do not describe these roadmap items as completed until they are implemented and tested on physical Android devices.
+Do not describe any on-device generation release as production-verified until a supported physical Android phone has completed model download, airplane-mode generation, local WAV persistence and Content ID fingerprinting.

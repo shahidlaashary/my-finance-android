@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
 import '../../application/services/ai_music_service.dart';
+import '../../application/services/local_ai_music_engine.dart';
 import '../../domain/entities/ai_music_project.dart';
 import '../../domain/entities/ai_voice_profile.dart';
 import '../../infrastructure/storage/storage_manager.dart';
@@ -52,6 +53,102 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     _lyrics.dispose();
     _excluded.dispose();
     super.dispose();
+  }
+
+  Future<void> _configureLocalEngine() async {
+    final engine = LocalAiMusicEngine();
+    final url = TextEditingController(text: await engine.configuredBaseUrl ?? '');
+    final key = TextEditingController();
+    var testing = false;
+    var showKey = false;
+    try {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('Local / LAN AI engine'),
+            content: SingleChildScrollView(child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Connect directly to ACE-Step running on your own computer or local network. Example: http://192.168.1.20:8001',
+                  style: TextStyle(fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: url,
+                  keyboardType: TextInputType.url,
+                  decoration: const InputDecoration(
+                    labelText: 'Engine URL',
+                    hintText: 'http://192.168.1.20:8001',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: key,
+                  obscureText: !showKey,
+                  decoration: InputDecoration(
+                    labelText: 'API key (optional)',
+                    suffixIcon: IconButton(
+                      onPressed: () => setDialogState(() => showKey = !showKey),
+                      icon: Icon(showKey ? Icons.visibility_off : Icons.visibility),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'The API key is stored in device secure storage. Leave it blank if the local engine has no API key configured.',
+                  style: TextStyle(fontSize: 11),
+                ),
+                if (testing) const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: LinearProgressIndicator(),
+                ),
+              ],
+            )),
+            actions: [
+              TextButton(
+                onPressed: testing ? null : () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: testing ? null : () async {
+                  try {
+                    await engine.saveConfiguration(baseUrl: url.text, apiKey: key.text);
+                    setDialogState(() => testing = true);
+                    await engine.testConnection();
+                    if (!dialogContext.mounted) return;
+                    Navigator.pop(dialogContext);
+                    _message('Local ACE-Step engine connection verified.');
+                  } catch (error) {
+                    setDialogState(() => testing = false);
+                    if (dialogContext.mounted) {
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        SnackBar(content: Text('Connection failed: $error')),
+                      );
+                    }
+                  }
+                },
+                child: const Text('Save & test'),
+              ),
+              TextButton(
+                onPressed: testing ? null : () async {
+                  await engine.clearConfiguration();
+                  if (dialogContext.mounted) Navigator.pop(dialogContext);
+                  _message('Local engine disconnected. Online self-hosted mode will be used.');
+                },
+                child: const Text('Disconnect'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } finally {
+      url.dispose();
+      key.dispose();
+      engine.dispose();
+    }
   }
 
   Future<void> _load() async {
@@ -358,7 +455,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         label: Text(_generating ? 'Generating song...' : 'Generate song'),
       ),
       const SizedBox(height: 8),
-      Text('Uses the self-hosted ACE-Step open-source engine. The secure server must be configured before generation can run.',
+      Text('Uses your configured local/LAN ACE-Step engine when available; otherwise uses the optional secure self-hosted online engine. No paid generation API is used.',
         style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
     ]);
   }
@@ -495,7 +592,10 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     return DesignSystem.wrap(context, child: Scaffold(
       appBar: AppBar(
         title: const Text('AI Music'),
-        actions: [IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded))],
+        actions: [
+          IconButton(onPressed: _configureLocalEngine, tooltip: 'Local / LAN engine settings', icon: const Icon(Icons.settings_ethernet_rounded)),
+          IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded)),
+        ],
         bottom: TabBar(controller: _tabs, isScrollable: true, tabs: const [
           Tab(icon: Icon(Icons.auto_awesome_rounded), text: 'Create'),
           Tab(icon: Icon(Icons.multitrack_audio_rounded), text: 'Studio'),

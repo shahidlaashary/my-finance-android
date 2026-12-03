@@ -137,6 +137,15 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     }
   }
 
+  Future<void> _cancelEngineTask() async {
+    try {
+      await _service.cancelGeneration();
+      _message('Cancellation requested. The current AI Music task is stopping...');
+    } catch (error) {
+      _message('Could not cancel the AI Music task: $error');
+    }
+  }
+
   Future<String> _requestLyrics() async {
     if (_prompt.text.trim().isEmpty) {
       throw ArgumentError('Pehle Song description mein song ka topic ya kahani likhein.');
@@ -534,6 +543,17 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             label: Text(_generating ? 'Creating your song...' : 'Create song'),
           ),
         ),
+        if (_generating || _generatingLyrics || _preparingModel) ...[
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _cancelEngineTask,
+              icon: const Icon(Icons.stop_circle_outlined, size: 18),
+              label: const Text('Cancel current task'),
+            ),
+          ),
+        ],
         const SizedBox(height: 8),
         Row(children: [
           Expanded(child: OutlinedButton.icon(

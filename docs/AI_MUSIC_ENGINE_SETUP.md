@@ -6,7 +6,7 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 
 - AI Music uses its own `ai_music.db` database (fresh schema V1).
 - A native Kotlin bridge now connects Flutter to the pinned QVAC Android Media runtime (v0.25.2) through its isolated Android worker service.
-- The connected song-generation path supports ACE-Step 1.5 Turbo Q4 (default), Turbo Q8 (higher precision) and SFT Q8 (quality-focused). The selected profile is downloaded on demand; existing cached model files are retained. Q8 profiles are blocked unless conservative device-memory thresholds are met.
+- The connected song-generation path supports ACE-Step 1.5 Turbo Q4 (default), Turbo Q8 (higher precision) and SFT Q8 (quality-focused). Only the selected profile's catalog assets are checked/downloaded. Existing cached model files are retained; Q8 profiles are blocked unless conservative device-memory thresholds are met. No 22 GB model is offered or downloaded.
 - AI Lyrics uses a separate on-device Qwen3 1.7B Q4 language model. Users can generate lyrics from a song idea or enter their own lyrics; generated lyrics remain editable before song generation.
 - Generation returns a local PCM-derived WAV master, which is imported into Studio Media Library and sent through the existing Content ID fingerprint workflow.
 - Runtime preflight checks Android 10+, ARM64, at least 5 GB free storage and 768 MB available-memory headroom. A RAM-aware compatibility/balanced/performance profile selects GPU use and inference steps; low-memory devices receive a shorter recommended song-length limit. This is a conservative heuristic, not a guaranteed model-fit assessment.
@@ -20,7 +20,7 @@ AI Music is being built as a mobile-only, offline-capable Android product. The p
 - Device capability is shown on the Create screen. Low-memory phones use a compatibility profile (CPU path where applicable, fewer inference steps and a shorter duration ceiling); the UI warns users rather than claiming unsupported hardware can run full-length generation.
 - Generation jobs and live progress are persisted in `generation_jobs`. Queued/running jobs left by process termination are marked failed with a retry explanation when AI Music is opened again; generation itself does not automatically resume mid-song.
 - Weirdness, style influence and the saved song-section order are included as explicit creative guidance in the generation caption.
-- The selected ACE-Step song profile and Qwen3 lyrics model are prepared from the same Get AI models action and retained in the QVAC model cache. Selecting a different profile adds its model weights without removing previously downloaded variants.
+- Get AI models checks QVAC catalog cache metadata for every required ACE-Step component and the Qwen3 lyrics model. Fully cached assets are skipped; only missing or incomplete assets are downloaded (QVAC resumes partial downloads). No cache delete/replace operation is used. Only the three allowlisted ACE-Step profiles are accepted; 22 GB-class models such as MiniMax Music 3 are excluded, with a 10 GB per-asset safety ceiling.
 - No hosted demo, browser-based generator, Suno API, paid generation API, Firebase Function, LAN host or external generation server is used. Prompts, AI lyrics, model inference and generated audio stay on the phone.
 
 ## On-device engine candidate

@@ -15,8 +15,10 @@ import io.tether.qvac.sdk.completion
 import io.tether.qvac.sdk.run
 import io.tether.qvac.sdk.barekit.AndroidServiceTransport
 import io.tether.qvac.sdk.generated.Models
+import io.tether.qvac.sdk.generated.ModelConstant
 import io.tether.qvac.sdk.generated.schema.AudioGenStreamRequest
 import io.tether.qvac.sdk.generated.schema.AudioGenStreamResponseProgress
+import io.tether.qvac.sdk.generated.schema.DownloadAssetResponse
 import io.tether.qvac.sdk.generated.schema.LoadModelResponse
 import io.tether.qvac.sdk.generated.schema.ModelProgressResponse
 import io.tether.qvac.sdk.media
@@ -100,9 +102,19 @@ internal class AiMusicNativeEngine(
         requireMemoryHeadroom(status)
         requireModelVariantMemory(modelKey, status)
         val client = client()
+        val requiredAssets = aceStepAssets(modelKey) + Models.QWEN3_1_7B_INST_Q4
+        var downloadedAssets = 0
+        requiredAssets.forEachIndexed { index, asset ->
+            onProgress(mapOf(
+                "stage" to "checking_cache",
+                "percent" to (index * 70 / requiredAssets.size),
+                "message" to "Checking ${asset.name} on this phone...",
+            ))
+            if (ensureCatalogAsset(client, asset)) downloadedAssets++
+        }
         val modelId = loadAceStep(client, status, modelKey)
         try {
-            onProgress(mapOf("stage" to "model_cached", "percent" to 80, "message" to "Song generation model is ready. Preparing the offline lyrics model..."))
+            onProgress(mapOf("stage" to "model_cached", "percent" to 80, "message" to "Song model is ready. Preparing offline lyrics..."))
         } finally {
             client.models.unload(modelId, clearStorage = false)
         }
@@ -112,7 +124,15 @@ internal class AiMusicNativeEngine(
         } finally {
             client.models.unload(lyricsModelId, clearStorage = false)
         }
-        return mapOf("ready" to true, "engine" to "QVAC ACE-Step 1.5 + Qwen3 1.7B", "offlineReady" to true)
+        return mapOf(
+            "ready" to true,
+            "engine" to "QVAC ACE-Step 1.5 + Qwen3 1.7B",
+            "offlineReady" to true,
+            "newlyDownloadedAssets" to downloadedAssets,
+            "existingAssetsRedownloaded" to 0,
+            "existingAssetsReplaced" to 0,
+            "blockedLargeModels" to true,
+        )
     }
 
     suspend fun generate(
@@ -356,6 +376,57 @@ internal class AiMusicNativeEngine(
         }
     }
 
+    /**
+     * Only explicitly supported ACE-Step profiles are permitted here.
+     * Large 22 GB-class models (including MiniMax Music 3) are not catalogued
+     * by this app and cannot enter the download path.
+     */
+    private fun aceStepAssets(modelKey: String): List<ModelConstant> {
+        val ditModel = when (modelKey) {
+            "acestep-v15-turbo" -> Models.AUDIOGEN_ACESTEP_V15_TURBO_Q4_K_M
+            "acestep-v15-turbo-q8" -> Models.AUDIOGEN_ACESTEP_V15_TURBO_Q8_0
+            "acestep-v15-sft-q8" -> Models.AUDIOGEN_ACESTEP_V15_SFT_Q8_0
+            else -> throw IllegalArgumentException("This AI Music model is not approved for download.")
+        }
+        return listOf(
+            Models.AUDIOGEN_QWEN3_EMBEDDING_0_6B_Q8_0,
+            Models.AUDIOGEN_ACESTEP_5HZ_LM_0_6B_Q8_0,
+            ditModel,
+            Models.AUDIOGEN_VAE_BF16,
+        )
+    }
+
+    /**
+     * Check QVAC's catalog cache before every asset download. Fully cached
+     * assets are skipped; missing/partial assets use QVAC's resumable downloader.
+     * No cache delete or replace operation is called.
+     */
+    private suspend fun ensureCatalogAsset(client: QvacClient, model: ModelConstant): Boolean {
+        val info = client.models.info(model.name).modelInfo
+        check(info.expectedSize in 1L..MAX_MODEL_ASSET_BYTES) {
+            "Blocked model asset ${model.name}: its catalog size is outside the approved mobile limit."
+        }
+        if (info.isCached) {
+            onProgress(mapOf(
+                "stage" to "cache_hit",
+                "percent" to 100,
+                "message" to "${model.name} already downloaded — keeping existing files.",
+            ))
+            return false
+        }
+
+        var result: DownloadAssetResponse? = null
+        client.models.downloadWithProgress(model.src).collect { event ->
+            when (event) {
+                is QvacProgressEvent.Progress -> publishModelProgress(event.value)
+                is QvacProgressEvent.Result -> result = event.value
+            }
+        }
+        val downloaded = checkNotNull(result) { "Download ended without a result for ${model.name}." }
+        check(downloaded.success) { downloaded.error ?: "Could not download missing model asset ${model.name}." }
+        return true
+    }
+
     private suspend fun loadAceStep(client: QvacClient, status: Map<String, Any>, modelKey: String): String {
         val useGpu = status["gpuAcceleration"] as? Boolean ?: false
         val inferenceSteps = (status["recommendedInferenceSteps"] as? Number)?.toInt()
@@ -366,12 +437,7 @@ internal class AiMusicNativeEngine(
             "message" to "Loading $modelKey with " + (status["performanceTier"] ?: "balanced") + " profile...",
         ))
         var result: LoadModelResponse? = null
-        val ditModel = when (modelKey) {
-            "acestep-v15-turbo" -> Models.AUDIOGEN_ACESTEP_V15_TURBO_Q4_K_M
-            "acestep-v15-turbo-q8" -> Models.AUDIOGEN_ACESTEP_V15_TURBO_Q8_0
-            "acestep-v15-sft-q8" -> Models.AUDIOGEN_ACESTEP_V15_SFT_Q8_0
-            else -> throw IllegalArgumentException("Unknown AI Music model profile: $modelKey")
-        }
+        val ditModel = aceStepAssets(modelKey)[2]
         val config = kotlinx.serialization.json.buildJsonObject {
             put("textEncModelSrc", Models.AUDIOGEN_QWEN3_EMBEDDING_0_6B_Q8_0.src)
             put("lmModelSrc", Models.AUDIOGEN_ACESTEP_5HZ_LM_0_6B_Q8_0.src)
@@ -468,6 +534,7 @@ internal class AiMusicNativeEngine(
 
     private companion object {
         const val MINIMUM_FREE_STORAGE_BYTES = 5L * 1024L * 1024L * 1024L
+        const val MAX_MODEL_ASSET_BYTES = 10L * 1024L * 1024L * 1024L
         const val MINIMUM_AVAILABLE_RAM_BYTES = 768L * 1024L * 1024L
         const val LOW_RAM_DEVICE_BYTES = 5L * 1024L * 1024L * 1024L
         const val BALANCED_RAM_DEVICE_BYTES = 8L * 1024L * 1024L * 1024L

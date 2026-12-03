@@ -177,7 +177,7 @@ File extensions currently listed by the My Space import filters:
 Actual playback or preview may also depend on the Android device and its media/codec support.
 
 
-### Studio — Music Production and Rights Workspace
+### 13. Studio — Music Production and Rights Workspace
 
 Studio is a dedicated music production, media and rights-management area. It is separate from My Space's personal Music file section.
 
@@ -211,7 +211,7 @@ Studio is a dedicated music production, media and rights-management area. It is 
 
 Studio screens, services, engines and automated tests exist in the repository. Physical-device validation is still needed for real media imports, long processing jobs, cancellation, deletion/re-indexing, large libraries and matching accuracy.
 
-### AI Music — On-Device Song and Lyrics Generation
+### 14. AI Music — On-Device Song and Lyrics Generation
 
 AI Music is part of Studio and uses a dedicated local database, separate from the Studio database.
 
@@ -259,21 +259,21 @@ AI Music is therefore **integrated in code and under device validation**, not ye
 - [Open-source hybrid architecture](docs/AI_MUSIC_OPEN_SOURCE_HYBRID.md)
 - [Model and commercial-use license policy](docs/AI_MUSIC_OPEN_SOURCE_LICENSES.md)
 
-### 13. Staff Manager
+### 15. Staff Manager
 
 - Create and manage staff profiles.
 - Store contact, job, joining-date and salary details.
 - Record salary payments.
 - Track attendance.
 
-### 14. Stock Manager
+### 16. Stock Manager
 
 - Create and manage stock items.
 - Store item identifiers, categories, units and pricing.
 - Record stock movements and quantity adjustments.
 - Review item movement history and low-stock information.
 
-### 15. Vehicle Manager
+### 17. Vehicle Manager
 
 - Manage vehicle profiles and details.
 - Record fuel logs, odometer readings and vehicle expenses.
@@ -281,14 +281,14 @@ AI Music is therefore **integrated in code and under device validation**, not ye
 - View running costs and cost-per-distance summaries.
 - Export supported vehicle reports.
 
-### 16. Installment Manager
+### 18. Installment Manager
 
 - Create installment contracts for supported directions.
 - Record payments and payment history.
 - Track contract and payment progress.
 - Link supported payments to wallets.
 
-### 17. Committee Manager
+### 19. Committee Manager
 
 - Create committees with daily, weekly or monthly cycles.
 - Add members and manage turn order.
@@ -296,14 +296,14 @@ AI Music is therefore **integrated in code and under device validation**, not ye
 - View schedules, balances, history and member ledgers.
 - Optionally link supported installments or payouts to a wallet.
 
-### 18. My Partners
+### 20. My Partners
 
 - Create and manage partner profiles.
 - Link wallets with a partner.
 - Record partner-related transactions.
 - Review supported partner transaction history and summaries.
 
-### 19. Properties Manager
+### 21. Properties Manager
 
 - Manage property records and owner information.
 - Maintain tenant records.
@@ -312,20 +312,20 @@ AI Music is therefore **integrated in code and under device validation**, not ye
 - Track property maintenance items.
 - Review property-related reports and summaries.
 
-### 20. Global Search
+### 22. Global Search
 
 - Search supported records across the application.
 - Filter results by record type.
 - Open matching records and supported details.
 
-### 21. Reminders and Notifications
+### 23. Reminders and Notifications
 
 - Create and manage personal reminders.
 - Schedule local device notifications for reminder dates and times.
 - Delete reminders and cancel their scheduled notifications.
 - Vehicle-related reminders are available in Vehicle Manager.
 
-### 22. Settings, Appearance and Sound
+### 24. Settings, Appearance and Sound
 
 - Configure display name and general app preferences.
 - Configure date, week-start and number formats.
@@ -336,7 +336,7 @@ AI Music is therefore **integrated in code and under device validation**, not ye
 - Configure delete confirmation and haptic feedback.
 - Control app sound effects and the app-launch sound through Sound Settings.
 
-### 23. App Lock
+### 25. App Lock
 
 - Optional PIN-based app lock.
 - PIN secret handling using secure storage and salted hashing.
@@ -344,7 +344,7 @@ AI Music is therefore **integrated in code and under device validation**, not ye
 - Configurable automatic lock timeout.
 - Temporary lockout after repeated failed PIN attempts.
 
-### 24. Recycle Bin
+### 26. Recycle Bin
 
 - Move supported deleted records into the Recycle Bin.
 - Review archived record details.

@@ -246,7 +246,7 @@ AI Music is part of Studio and uses a dedicated local database, separate from th
 - Saraiki lyrics target natural Saraiki vocabulary and Shahmukhi script.
 - Urdu lyrics target native Urdu/Perso-Arabic script.
 - Built-in vocal profiles currently describe original vocal styles; they are not trained copies of famous singers.
-- Custom voice consent records exist, but actual on-device voice conditioning/training is not yet connected.
+- Authorized voice-reference samples can guide ACE-Step vocal timbre during generation with explicit, revocable consent; exact voice cloning, per-speaker LoRA training and RVC-style conversion are not included.
 - Dedicated Saraiki dialect fine-tuning, pronunciation/phonetic adaptation and prosody evaluation require further data/model work and native-speaker validation.
 - A real person's voice must not be cloned without explicit authorization.
 

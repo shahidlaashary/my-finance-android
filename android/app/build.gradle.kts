@@ -65,7 +65,8 @@ android {
                 "proguard-rules.pro"
             )
         }
-    }}
+    }
+}
 
 kotlin {
     compilerOptions {

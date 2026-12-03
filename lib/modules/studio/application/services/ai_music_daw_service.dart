@@ -289,7 +289,7 @@ class AiMusicDawService {
       final end = (start + length) * secondsPerBeat + 0.25;
       if (end > durationSeconds) durationSeconds = end;
     }
-    durationSeconds = durationSeconds.clamp(0.1, 30.0);
+    durationSeconds = durationSeconds.clamp(0.1, 30.0).toDouble();
     final frameCount = (durationSeconds * sampleRate).ceil();
     final mix = Float64List(frameCount);
     for (final note in notes) {
@@ -333,7 +333,7 @@ class AiMusicDawService {
     final pcm = ByteData(pcmBytes);
     final normalization = peak > 0 ? 0.82 / peak : 0.0;
     for (var i = 0; i < frameCount; i++) {
-      final value = (mix[i] * normalization * 32767).round().clamp(-32768, 32767);
+      final value = (mix[i] * normalization * 32767).round().clamp(-32768, 32767).toInt();
       pcm.setInt16(i * 2, value, Endian.little);
     }
     output.add(pcm.buffer.asUint8List());

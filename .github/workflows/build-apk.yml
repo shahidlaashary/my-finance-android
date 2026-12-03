@@ -115,9 +115,11 @@ jobs:
             exit 1
           fi
       - name: Install Android NDK and CMake for offline Demucs engine
-        run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "ndk;29.0.14206865" "cmake;3.22.1"
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            ndk;29.0.14206865
+            cmake;3.22.1
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v6
         with:

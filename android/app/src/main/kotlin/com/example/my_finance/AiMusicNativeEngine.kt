@@ -403,7 +403,7 @@ internal class AiMusicNativeEngine(
      */
     private suspend fun ensureCatalogAsset(client: QvacClient, model: ModelConstant): Boolean {
         val info = client.models.info(model.name).modelInfo
-        check(info.expectedSize in 1L..MAX_MODEL_ASSET_BYTES) {
+        check(info.expectedSize.toDouble() in 1.0..MAX_MODEL_ASSET_BYTES.toDouble()) {
             "Blocked model asset ${model.name}: its catalog size is outside the approved mobile limit."
         }
         if (info.isCached) {

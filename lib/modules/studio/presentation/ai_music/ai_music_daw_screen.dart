@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
@@ -25,6 +26,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
   final _daw = AiMusicDawService();
   final _player = AudioPlayer();
   List<Map<String, Object?>> _tracks = [];
+  final Map<String, String> _waveforms = {};
   final List<Map<String, int>> _notes = [];
   bool _loading = true;
   bool _exporting = false;
@@ -50,10 +52,24 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
       final tracks = await _daw.tracks(widget.projectId);
       final notes = await _daw.midiNotes(widget.projectId);
       if (mounted) setState(() { _tracks = tracks; _notes..clear()..addAll(notes); _loading = false; });
+      _loadWaveforms(tracks);
     } catch (error) {
       if (mounted) {
         setState(() => _loading = false);
         _message('Could not load tracks: $error');
+      }
+    }
+  }
+
+  Future<void> _loadWaveforms(List<Map<String, Object?>> tracks) async {
+    for (final track in tracks) {
+      final id = track['id']?.toString() ?? '';
+      if (id.isEmpty || _waveforms.containsKey(id)) continue;
+      try {
+        final file = await _daw.waveformPreview(id);
+        if (file != null && mounted) setState(() => _waveforms[id] = file.path);
+      } catch (_) {
+        // Waveform thumbnails are optional; they must not block track editing.
       }
     }
   }
@@ -352,6 +368,23 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
               ],
             ),
           ]),
+          Container(
+            height: 52,
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 4, bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: _waveforms[row['id']?.toString()] != null
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: Image.file(File(_waveforms[row['id']!.toString()]!),
+                      fit: BoxFit.fill, gaplessPlayback: true),
+                  )
+                : const Center(child: Text('Waveform preview loading...', style: TextStyle(fontSize: 11))),
+          ),
           Row(children: [
             Expanded(child: Text('Volume ${(gain * 100).round()}%',
               style: const TextStyle(fontSize: 12))),

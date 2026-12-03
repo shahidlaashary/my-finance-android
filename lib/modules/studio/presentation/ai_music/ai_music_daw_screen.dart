@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -140,17 +142,66 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
     if (save == true) {
       int number(TextEditingController c, int max) =>
           (int.tryParse(c.text) ?? 0).clamp(0, max);
+      final automation = await _daw.volumeAutomation(row['id'].toString());
       await _daw.updateTrack(row['id'].toString(), {
-        'effects_json': '{"highpass":${number(high, 20000)},'
-            '"lowpass":${number(low, 20000)},'
-            '"delay":${number(delay, 2000)},'
-            '"reverb":${number(reverb, 100)},'
-            '"compressor":$compressor}',
+        'effects_json': jsonEncode({
+          'highpass': number(high, 20000),
+          'lowpass': number(low, 20000),
+          'delay': number(delay, 2000),
+          'reverb': number(reverb, 100),
+          'compressor': compressor,
+          if (automation.isNotEmpty) 'volumeAutomation': automation,
+        }),
       });
       await _load();
       _message('Track effects saved.');
     }
     high.dispose(); low.dispose(); delay.dispose(); reverb.dispose();
+  }
+
+  Future<void> _automation(int index) async {
+    final row = _tracks[index];
+    final trackId = row['id'].toString();
+    final existing = await _daw.volumeAutomation(trackId);
+    final controller = TextEditingController(
+      text: existing.isEmpty
+          ? '0,1.0\\n10,1.0'
+          : existing.map((point) => '${point['time']},${point['gain']}').join('\\n'),
+    );
+    final save = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+      title: Text('Volume automation • ${row['display_name']}'),
+      content: SizedBox(width: 360, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('One time,gain pair per line. Gain: 0 = silent, 1 = normal, 2 = double. The first point must start at 0 seconds.'),
+        const SizedBox(height: 10),
+        TextField(controller: controller, minLines: 3, maxLines: 8,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: false),
+          decoration: const InputDecoration(border: OutlineInputBorder(), hintText: '0,1.0\\n10,0.5\\n20,1.0')),
+      ])),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save automation')),
+      ],
+    ));
+    if (save == true) {
+      try {
+        final points = <Map<String, double>>[];
+        for (final line in controller.text.split(RegExp(r'\\r?\\n'))) {
+          if (line.trim().isEmpty) continue;
+          final pair = line.split(',');
+          if (pair.length != 2) throw const FormatException('Use time,gain on each line.');
+          final time = double.tryParse(pair[0].trim());
+          final gain = double.tryParse(pair[1].trim());
+          if (time == null || gain == null) throw const FormatException('Time and gain must be numbers.');
+          points.add({'time': time, 'gain': gain});
+        }
+        await _daw.setVolumeAutomation(trackId, points);
+        await _load();
+        _message('Volume automation saved and will be rendered in the WAV mix.');
+      } catch (error) {
+        _message('Automation was not saved: $error');
+      }
+    }
+    controller.dispose();
   }
 
   Future<void> _trimTrack(int index) async {
@@ -280,6 +331,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             PopupMenuButton<String>(
               onSelected: (value) async {
                 if (value == 'effects') await _effects(index);
+                if (value == 'automation') await _automation(index);
                 if (value == 'trim') await _trimTrack(index);
                 if (value == 'split') await _splitTrack(index);
                 if (value == 'up') await _moveTrack(index, -1);
@@ -291,6 +343,7 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
               },
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'effects', child: Text('Track effects')),
+                PopupMenuItem(value: 'automation', child: Text('Volume automation')),
                 PopupMenuItem(value: 'trim', child: Text('Trim region')),
                 PopupMenuItem(value: 'split', child: Text('Split at position')),
                 PopupMenuItem(value: 'up', child: Text('Move up')),
@@ -406,7 +459,21 @@ class _AiMusicDawScreenState extends State<AiMusicDawScreen> {
             if (_tracks.isEmpty)
               const Card(child: Padding(padding: EdgeInsets.all(20),
                 child: Text('No tracks yet. Add vocals, drums, bass or instruments to begin.'))),
-            ..._tracks.asMap().entries.map((entry) => _trackCard(entry.value, entry.key)),
+            if (_tracks.isNotEmpty)
+              ReorderableListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                buildDefaultDragHandles: true,
+                itemCount: _tracks.length,
+                onReorder: (oldIndex, newIndex) async {
+                  await _daw.reorderTracks(widget.projectId, oldIndex, newIndex);
+                  await _load();
+                },
+                itemBuilder: (context, index) => KeyedSubtree(
+                  key: ValueKey(_tracks[index]['id']),
+                  child: _trackCard(_tracks[index], index),
+                ),
+              ),
             const SizedBox(height: 8),
             SizedBox(width: double.infinity, child: FilledButton.icon(
               onPressed: _tracks.isEmpty || _exporting ? null : _exportMix,

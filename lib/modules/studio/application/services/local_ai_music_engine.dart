@@ -37,6 +37,9 @@ class LocalAiMusicEngine {
         uri.fragment.isNotEmpty) {
       throw ArgumentError('Enter a valid local engine URL, for example http://192.168.1.10:8001');
     }
+    if (uri.scheme == 'http' && !_isPrivateNetworkHost(uri.host)) {
+      throw ArgumentError('Unencrypted HTTP is allowed only for a private LAN address or .local host. Use HTTPS for remote engines.');
+    }
     final normalized = baseUrl.trim().replaceFirst(RegExp(r'/+$'), '');
     await _storage.write(key: _urlKey, value: normalized);
     if (apiKey.trim().isEmpty) {
@@ -44,6 +47,22 @@ class LocalAiMusicEngine {
     } else {
       await _storage.write(key: _apiKeyKey, value: apiKey.trim());
     }
+  }
+
+  bool _isPrivateNetworkHost(String host) {
+    if (host == 'localhost' || host.endsWith('.local')) return true;
+    final address = InternetAddress.tryParse(host);
+    if (address == null) return false;
+    if (address.type == InternetAddressType.IPv4) {
+      final b = address.rawAddress;
+      return b[0] == 10 ||
+          b[0] == 127 ||
+          (b[0] == 192 && b[1] == 168) ||
+          (b[0] == 172 && b[1] >= 16 && b[1] <= 31) ||
+          (b[0] == 169 && b[1] == 254);
+    }
+    final first = address.rawAddress.first;
+    return (first & 0xfe) == 0xfc || (first == 0xfe && (address.rawAddress[1] & 0xc0) == 0x80);
   }
 
   Future<void> clearConfiguration() async {

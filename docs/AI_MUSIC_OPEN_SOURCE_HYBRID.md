@@ -12,7 +12,7 @@ Internet is used only when the user downloads model files or app updates. After 
 2. **AI lyrics:** Qwen3 1.7B Q4 is the separate on-device language model for original lyrics. Users can choose AI Lyrics or My Lyrics; generated lyrics are editable before song generation.
 3. **Saraiki intelligence:** Prompts enforce native Saraiki vocabulary and Shahmukhi script. Urdu uses its native Perso-Arabic script. Further dialect, pronunciation, phonetic and prosody adaptation requires rights-cleared data and native-speaker evaluation.
 4. **Content ID:** Generated local masters are imported into Studio and passed through the existing local fingerprint workflow.
-5. **Voice profiles:** Built-in profiles are original vocal-style descriptions, not trained celebrity voices. Custom voice conditioning is not yet connected and requires explicit, revocable consent.
+5. **Voice profiles:** Built-in profiles are original vocal-style descriptions, not trained celebrity voices. Authorized custom reference recordings are passed to ACE-Step reference-audio timbre conditioning with revocable consent; this does not guarantee an exact voice clone. Per-speaker LoRA training and RVC-style conversion remain out of scope.
 
 ## Model storage and network behavior
 

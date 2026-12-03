@@ -119,19 +119,22 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
 
 
   Future<void> _prepareModel() async {
-    if (_preparingModel || _generating) return;
-    final storageAccess = await _service.requestPersistentModelStorageAccess();
-    if (!storageAccess) {
-      _message('Android storage permission screen opened. Allow access, return to AI Music, then tap Download / prepare AI model again.');
-      return;
-    }
-    setState(() { _preparingModel = true; _engineProgress = 'Preparing persistent on-device AI Music model...'; });
+    if (_preparingModel || _generating || _generatingLyrics) return;
+    setState(() {
+      _preparingModel = true;
+      _engineProgress = 'Preparing persistent on-device AI Music models...';
+    });
     try {
+      final storageAccess = await _service.requestPersistentModelStorageAccess();
+      if (!storageAccess) {
+        _message('Android storage permission screen opened. Allow access, return to AI Music, then tap Get AI models again.');
+        return;
+      }
       await _service.prepareModel();
       if (!mounted) return;
       _message('AI Music song and lyrics models are ready on this phone. Both can now be used offline.');
     } catch (e) {
-      if (mounted) _message('AI Music model could not be prepared: $e');
+      if (mounted) _message('AI Music models could not be prepared: $e');
     } finally {
       if (mounted) setState(() => _preparingModel = false);
     }
@@ -165,7 +168,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   }
 
   Future<void> _generateLyrics() async {
-    if (_generatingLyrics || _generating || _instrumental) return;
+    if (_generatingLyrics || _generating || _preparingModel || _instrumental) return;
     setState(() { _generatingLyrics = true; _engineProgress = 'Preparing offline AI lyrics writer...'; });
     try {
       final lyrics = await _requestLyrics();
@@ -181,14 +184,14 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   }
 
   Future<void> _generateSong() async {
-    if (_saving || _generating) return;
-    final storageAccess = await _service.requestPersistentModelStorageAccess();
-    if (!storageAccess) {
-      _message('Android storage permission screen opened. Allow access, return to AI Music, then tap Generate again.');
-      return;
-    }
+    if (_saving || _generating || _generatingLyrics || _preparingModel) return;
     setState(() => _generating = true);
     try {
+      final storageAccess = await _service.requestPersistentModelStorageAccess();
+      if (!storageAccess) {
+        _message('Android storage permission screen opened. Allow access, return to AI Music, then tap Generate again.');
+        return;
+      }
       if (!_instrumental && _aiLyricsMode && _lyrics.text.trim().isEmpty) {
         _engineProgress = 'Generating song lyrics first...';
         final generatedLyrics = await _requestLyrics();

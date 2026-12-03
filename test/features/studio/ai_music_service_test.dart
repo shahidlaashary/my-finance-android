@@ -302,10 +302,10 @@ void main() {
       notes: [{'pitch': 36, 'start': 0, 'length': 1, 'velocity': 100}],
       instrumentProgram: 0,
       midiChannel: 9,
-      bank: 120,
+      bank: 128,
     );
     final bytes = await file.readAsBytes();
-    expect(bytes, containsAll([0xB9, 0x00, 0x78, 0xB9, 0x20, 0x00, 0xC9, 0x90 | 9, 36]));
+    expect(bytes, containsAll([0xB9, 0x00, 0x01, 0xB9, 0x20, 0x00, 0xC9, 0x90 | 9, 36]));
     await file.delete();
   });
 

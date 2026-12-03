@@ -41,8 +41,8 @@ class AiMusicDawService {
     }
     final id = _id('dawtrack');
     final target = await _storage.allocateMediaFile(id: id, extension: ext, isVideo: false);
-    await source.copy(target.path);
     try {
+      await source.copy(target.path);
       final db = await _db;
       final count = Sqflite.firstIntValue(await db.rawQuery(
         'SELECT COUNT(*) FROM ai_music_tracks WHERE project_id = ?', [projectId],
@@ -91,12 +91,14 @@ class AiMusicDawService {
       throw FileSystemException('Track source file is missing.', sourcePath);
     }
     final first = await _storage.allocateMediaFile(id: _id('dawsplit-a'), extension: '.wav', isVideo: false);
-    final second = await _storage.allocateMediaFile(id: _id('dawsplit-b'), extension: '.wav', isVideo: false);
+    File? second;
     try {
+      final secondFile = await _storage.allocateMediaFile(id: _id('dawsplit-b'), extension: '.wav', isVideo: false);
+      second = secondFile;
       final point = (splitAtMs / 1000).toStringAsFixed(3);
       final commands = [
         '-y -i ${_quote(sourcePath)} -filter_complex "[0:a]atrim=start=0:end=$point,asetpts=PTS-STARTPTS[a]" -map "[a]" -c:a pcm_s16le ${_quote(first.path)}',
-        '-y -i ${_quote(sourcePath)} -filter_complex "[0:a]atrim=start=$point,asetpts=PTS-STARTPTS[a]" -map "[a]" -c:a pcm_s16le ${_quote(second.path)}',
+        '-y -i ${_quote(sourcePath)} -filter_complex "[0:a]atrim=start=$point,asetpts=PTS-STARTPTS[a]" -map "[a]" -c:a pcm_s16le ${_quote(secondFile.path)}',
       ];
       for (var i = 0; i < commands.length; i++) {
         final session = await FFmpegKit.execute(commands[i]);
@@ -121,14 +123,14 @@ class AiMusicDawService {
         await txn.insert('ai_music_tracks', {...common, 'id': firstId,
           'display_name': '${row['display_name']} (Part 1)', 'file_path': first.path, 'sort_order': order});
         await txn.insert('ai_music_tracks', {...common, 'id': secondId,
-          'display_name': '${row['display_name']} (Part 2)', 'file_path': second.path, 'sort_order': order + 1});
+          'display_name': '${row['display_name']} (Part 2)', 'file_path': secondFile.path, 'sort_order': order + 1});
         await txn.delete('ai_music_tracks', where: 'id = ?', whereArgs: [id]);
       });
       try { await _storage.deleteManagedFile(sourcePath); } catch (_) {}
       return [firstId, secondId];
     } catch (_) {
       try { if (await first.exists()) await _storage.deleteManagedFile(first.path); } catch (_) {}
-      try { if (await second.exists()) await _storage.deleteManagedFile(second.path); } catch (_) {}
+      try { if (second != null && await second.exists()) await _storage.deleteManagedFile(second.path); } catch (_) {}
       rethrow;
     }
   }

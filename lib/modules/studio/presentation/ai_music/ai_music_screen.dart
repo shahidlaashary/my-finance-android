@@ -56,7 +56,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         _engineProgress = event['message']?.toString() ?? '';
         final percent = event['percent'];
         _engineProgressPercent = percent is num
-            ? percent.toDouble().clamp(0.0, 100.0)
+            ? percent.toDouble().clamp(0.0, 100.0).toDouble()
             : null;
       });
     }, onError: (_) {});
@@ -619,7 +619,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
                 'Song length',
                 _duration.toDouble(),
                 30,
-                ((_deviceStatus['recommendedMaxDurationSeconds'] as num?)?.toDouble() ?? 480).clamp(30.0, 480.0),
+                (((_deviceStatus['recommendedMaxDurationSeconds'] as num?)?.toDouble() ?? 480).clamp(30.0, 480.0)).toDouble(),
 
                 (v) => setState(() => _duration = v.round()),
                 trailing: _duration >= 60

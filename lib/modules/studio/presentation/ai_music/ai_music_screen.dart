@@ -430,7 +430,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
-        title: const Text('Add authorized voice'),
+        title: const Text('Add authorized voice reference'),
         content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: name, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(labelText: 'Voice profile name')),
           const SizedBox(height: 10),
@@ -440,9 +440,9 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             contentPadding: EdgeInsets.zero, value: consent,
             onChanged: (v) => setDialogState(() => consent = v ?? false),
             controlAffinity: ListTileControlAffinity.leading,
-            title: const Text('I own this voice or have explicit permission from its owner for AI singing use.', style: TextStyle(fontSize: 13)),
+            title: const Text('I own this recording or have explicit permission to use it as an AI singing reference.', style: TextStyle(fontSize: 13)),
           ),
-          const Text('Unlicensed celebrity voice cloning is not supported. Permission can be revoked later.', style: TextStyle(fontSize: 12)),
+          const Text('The sample guides generated vocal timbre and style; it does not train an exact voice clone. Use only recordings you are authorized to use. Permission can be revoked later.', style: TextStyle(fontSize: 12)),
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
@@ -462,7 +462,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         consentScope: 'Explicit owner permission for AI singing generation; recorded in AI Music database',
       );
       await _load();
-      _message('Authorized voice profile added.');
+      _message('Authorized voice reference saved. It can now guide vocal timbre during song generation.');
     } catch (e) {
       _message('Voice profile could not be saved: ' + e.toString());
     } finally {
@@ -681,7 +681,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             DropdownButtonFormField<String>(
               initialValue: _voiceId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Vocal profile'),
+              decoration: const InputDecoration(labelText: 'Vocal profile / voice reference'),
               items: [
                 const DropdownMenuItem(value: '', child: Text('Original default voice')),
                 ..._voices.map((voice) => DropdownMenuItem(
@@ -975,8 +975,8 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     final custom = _voices.where((v) => !v.isBuiltIn).toList();
     return ListView(padding: const EdgeInsets.all(16), children: [
       Row(children: [
-        Expanded(child: _heading(context, 'Vocal profiles', 'Original Pakistani and Saraiki style profiles, plus consented custom voices.')),
-        IconButton(onPressed: _addVoiceProfile, icon: const Icon(Icons.add_circle_outline_rounded), tooltip: 'Add authorized voice'),
+        Expanded(child: _heading(context, 'Vocal profiles', 'Original Pakistani and Saraiki style profiles, plus authorized reference recordings.')),
+        IconButton(onPressed: _addVoiceProfile, icon: const Icon(Icons.add_circle_outline_rounded), tooltip: 'Add authorized voice reference'),
       ]),
       const SizedBox(height: 10),
       Text('PAKISTANI & SARAIKI STYLE LIBRARY', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: .7)),
@@ -984,10 +984,10 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       ...builtIn.map((v) => _voiceCard(v)),
       const SizedBox(height: 18),
       Row(children: [
-        Expanded(child: Text('AUTHORIZED CUSTOM VOICES', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: .7))),
+        Expanded(child: Text('AUTHORIZED VOICE REFERENCES', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: .7))),
         TextButton.icon(onPressed: _addVoiceProfile, icon: const Icon(Icons.add, size: 17), label: const Text('Add')),
       ]),
-      if (custom.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('No custom voice profiles yet. Add a voice only when you own it or have explicit permission from its owner.'))),
+      if (custom.isEmpty) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('No voice references yet. Add a recording only when you own it or have explicit permission from its owner.'))),
       ...custom.map((v) => _voiceCard(v)),
     ]);
   }

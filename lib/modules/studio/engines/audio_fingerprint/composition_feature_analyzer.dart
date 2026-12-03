@@ -72,6 +72,39 @@ class CompositionFeatureAnalyzer {
     };
   }
 
+  Map<String, double> compare(Map<String, Object?> a, Map<String, Object?> b) {
+    double cosine(Object? left, Object? right) {
+      if (left is! List || right is! List || left.isEmpty || right.isEmpty) return 0;
+      final count = math.min(left.length, right.length);
+      var dot = 0.0, aa = 0.0, bb = 0.0;
+      for (var i = 0; i < count; i++) {
+        final x = (left[i] as num).toDouble();
+        final y = (right[i] as num).toDouble();
+        dot += x * y;
+        aa += x * x;
+        bb += y * y;
+      }
+      if (aa == 0 || bb == 0) return 0;
+      return (dot / math.sqrt(aa * bb)).clamp(0, 1).toDouble();
+    }
+
+    final rhythm = cosine(a['rhythmEnvelope'], b['rhythmEnvelope']);
+    final energy = cosine(a['energyEnvelope'], b['energyEnvelope']);
+    final pitch = cosine(a['pitchClassHistogram'], b['pitchClassHistogram']);
+    final leftTempo = a['estimatedTempoBpm'] as num?;
+    final rightTempo = b['estimatedTempoBpm'] as num?;
+    final tempo = leftTempo == null || rightTempo == null
+        ? 0.0
+        : (1 - ((leftTempo - rightTempo).abs() / math.max(leftTempo, rightTempo))).clamp(0, 1).toDouble();
+    return {
+      'rhythmSimilarity': rhythm,
+      'energyShapeSimilarity': energy,
+      'pitchClassSimilarity': pitch,
+      'tempoSimilarity': tempo,
+      'combinedHeuristicSimilarity': (rhythm * 0.35 + energy * 0.15 + pitch * 0.30 + tempo * 0.20).clamp(0, 1).toDouble(),
+    };
+  }
+
   double _mono(DecodedAudio audio, int frame) {
     var sum = 0.0;
     for (var c = 0; c < audio.channels; c++) {

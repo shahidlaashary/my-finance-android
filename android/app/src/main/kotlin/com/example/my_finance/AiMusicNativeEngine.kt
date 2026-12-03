@@ -512,7 +512,11 @@ internal class AiMusicNativeEngine(
         durationSeconds: Int,
     ): Map<String, Any> {
         require(topic.isNotBlank()) { "Describe the song story or topic first." }
+        var failureStage = "preparing model cache"
+        try {
+        failureStage = "preparing model cache"
         configurePersistentModelCache()
+        failureStage = "checking device compatibility and memory"
         val status = deviceStatus()
         check(status["supported"] == true) {
             "On-device AI lyrics requires Android 10 or newer on an ARM64 phone."
@@ -520,17 +524,22 @@ internal class AiMusicNativeEngine(
         check(status["storageReady"] == true) {
             "At least 5 GB of free phone storage is required for AI Music models."
         }
+        failureStage = "checking available memory"
         requireMemoryHeadroom(status)
         onProgress(mapOf("stage" to "lyrics", "percent" to 0, "message" to "Checking the approved offline lyrics model..."))
+        failureStage = "connecting to QVAC worker"
         val client = client()
+        failureStage = "checking lyrics model memory fit"
         val lyricsFit = assessLyricsModelFit(client)
         check(lyricsFit != "does-not-fit") {
             "The offline lyrics model does not fit the available memory on this phone."
         }
         // Lyrics can be generated directly without pressing Get AI models;
         // verify/download the Qwen asset through the same strict size gate.
+        failureStage = "checking or downloading Qwen3 model asset"
         ensureCatalogAsset(client, Models.QWEN3_1_7B_INST_Q4)
         onProgress(mapOf("stage" to "lyrics", "percent" to 10, "message" to "Loading on-device lyrics writer..."))
+        failureStage = "loading Qwen3 lyrics model"
         val modelId = loadLyricsModel(client)
         try {
             onProgress(mapOf("stage" to "lyrics", "percent" to 20, "message" to "Writing song lyrics in $language..."))
@@ -550,6 +559,7 @@ internal class AiMusicNativeEngine(
                 Target song length: approximately $durationSeconds seconds.
                 Make the chorus memorable and verses tell a coherent story. Return only structured lyrics.
             """.trimIndent()
+            failureStage = "starting QVAC text completion"
             val run = client.completion.run(
                 modelId = modelId,
                 // QVAC completion history accepts user/assistant roles only; a system role is rejected as invalid null input.
@@ -560,6 +570,7 @@ internal class AiMusicNativeEngine(
                 ),
             )
             var generatedTokens = 0
+            failureStage = "streaming generated lyrics tokens"
             run.tokens.collect {
                 generatedTokens++
                 if (generatedTokens % 5 == 0) {
@@ -571,13 +582,27 @@ internal class AiMusicNativeEngine(
                     ))
                 }
             }
+            failureStage = "waiting for final lyrics result"
             val final = run.final.await()
             val lyrics = final.text.trim()
             check(lyrics.length >= 80) { "Lyrics model returned an incomplete result. Please try again with a clearer song idea." }
             onProgress(mapOf("stage" to "lyrics_complete", "percent" to 100, "message" to "AI lyrics are ready. Review and edit them before generating the song."))
             return mapOf("lyrics" to lyrics, "model" to "Qwen3 1.7B Q4", "language" to language)
         } finally {
+            failureStage = "unloading Qwen3 lyrics model"
             client.models.unload(modelId, clearStorage = false)
+        }
+        } catch (error: Throwable) {
+            android.util.Log.e(
+                "AiMusicNativeEngine",
+                "AI lyrics failed at stage='$failureStage' (${error.javaClass.name}): ${error.message}",
+                error,
+            )
+            if (error is kotlinx.coroutines.CancellationException) throw error
+            throw IllegalStateException(
+                "AI lyrics failed at stage '$failureStage' (${error.javaClass.simpleName}): ${error.message ?: "No error message"}",
+                error,
+            )
         }
     }
 

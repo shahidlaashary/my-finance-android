@@ -19,6 +19,7 @@ import '../../infrastructure/database/ai_music_database_manager.dart';
 /// AI Music local data boundary. Generation will run through the native
 /// on-device model runtime; remote generation providers are not used.
 class AiMusicService {
+  static final Set<String> _activeGenerationProjectIds = <String>{};
   static const MethodChannel _nativeChannel = MethodChannel('my_finance/ai_music');
   static const EventChannel _progressChannel = EventChannel('my_finance/ai_music_events');
 
@@ -121,10 +122,14 @@ class AiMusicService {
       columns: ['id', 'project_id'],
       where: "status IN ('queued', 'running')",
     );
-    if (rows.isEmpty) return 0;
+    final staleRows = rows.where((row) {
+      final projectId = row['project_id']?.toString();
+      return projectId == null || !_activeGenerationProjectIds.contains(projectId);
+    }).toList(growable: false);
+    if (staleRows.isEmpty) return 0;
     final now = DateTime.now().toUtc().toIso8601String();
     await db.transaction((txn) async {
-      for (final row in rows) {
+      for (final row in staleRows) {
         final jobId = row['id']?.toString();
         final projectId = row['project_id']?.toString();
         if (jobId == null || projectId == null) continue;
@@ -146,7 +151,7 @@ class AiMusicService {
         );
       }
     });
-    return rows.length;
+    return staleRows.length;
   }
 
 
@@ -422,6 +427,7 @@ class AiMusicService {
         whereArgs: [projectId],
       );
     });
+    _activeGenerationProjectIds.add(projectId);
 
     final progressSubscription = engineProgress.listen((event) {
       final percent = (event['percent'] as num?)?.toDouble();
@@ -518,6 +524,7 @@ class AiMusicService {
       rethrow;
     } finally {
       await progressSubscription.cancel();
+      _activeGenerationProjectIds.remove(projectId);
     }
   }
 

@@ -18,6 +18,14 @@ android {
     compileSdk = 36
     ndkVersion = "29.0.14206865"
 
+    // QVAC Media and FFmpeg both package the Android C++ shared runtime.
+    // Keep one ABI-compatible copy in the APK instead of failing mergeReleaseNativeLibs.
+    packaging {
+        jniLibs {
+            pickFirsts += setOf("**/libc++_shared.so")
+        }
+    }
+
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17

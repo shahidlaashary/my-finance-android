@@ -569,7 +569,11 @@ internal class AiMusicNativeEngine(
                 // QVAC completion history accepts user/assistant roles only; a system role is rejected as invalid null input.
                 history = listOf(QvacMessage.user("$system\n\n$prompt")),
                 options = QvacCompletionOptions(
-                    generation = QvacGenerationOptions(temperature = 0.85, topP = 0.9, predict = 900),
+                    generation = QvacGenerationOptions(
+                        temperature = 0.85,
+                        topP = 0.9,
+                        predict = if ((status["lowRamDevice"] as? Boolean) == true) 600 else 900,
+                    ),
                     stream = true,
                 ),
             )
@@ -803,7 +807,10 @@ internal class AiMusicNativeEngine(
             val largeFit = assessLyricsModelFit(client, Models.QWEN3_1_7B_INST_Q4, 2048)
             if (largeFit == "fits") return Models.QWEN3_1_7B_INST_Q4 to largeFit
         }
-        val compactFit = assessLyricsModelFit(client, Models.QWEN3_600M_INST_Q4, 1024)
+        // 4–5 GB devices need a smaller KV cache: the model weights still
+        // remain Q4/600M, while a 512-token context reduces worker peak RAM.
+        val compactContext = if (totalRam < LOW_RAM_DEVICE_BYTES) 512 else 1024
+        val compactFit = assessLyricsModelFit(client, Models.QWEN3_600M_INST_Q4, compactContext)
         return Models.QWEN3_600M_INST_Q4 to compactFit
     }
 
@@ -893,7 +900,12 @@ internal class AiMusicNativeEngine(
     }
 
     private suspend fun loadLyricsModel(client: QvacClient, model: ModelConstant): String {
-        val contextSize = if (model.name == Models.QWEN3_1_7B_INST_Q4.name) 2048 else 1024
+        val totalRam = (deviceStatus()["totalRamBytes"] as? Number)?.toLong() ?: 0L
+        val contextSize = when {
+            model.name == Models.QWEN3_1_7B_INST_Q4.name -> 2048
+            totalRam < LOW_RAM_DEVICE_BYTES -> 512
+            else -> 1024
+        }
         var result: LoadModelResponse? = null
         onProgress(mapOf(
             "stage" to "lyrics_model_load",

@@ -27,13 +27,10 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
 
   Future<void> _edit([Map<String, Object?>? template]) async {
     final title = TextEditingController(text: template?['title']?.toString() ?? '');
-    final isEStampTemplate = template?['agreement_type']?.toString() == 'E-Stamp' ||
-        template?['title']?.toString() == 'E-Stamp Agreement';
-    final savedReason = template?['agreement_type']?.toString() ?? 'Music Rights Agreement';
-    final agreementType = TextEditingController(
-      text: isEStampTemplate ? 'E-Stamp' :
-          (savedReason == 'Music Rights' ? 'Music Rights Agreement' :
-            (reasonOptions.contains(savedReason) ? savedReason : reasonOptions.first)),
+    final isEStampTemplate = template?['template_kind']?.toString() == 'e_stamp';
+    final savedReason = template?['reason']?.toString() ?? 'Music Rights Agreement';
+    final reason = TextEditingController(
+      text: reasonOptions.contains(savedReason) ? savedReason : reasonOptions.first,
     );
     final body = TextEditingController(text: template?['body']?.toString() ?? AgreementTemplateService.builtInClauses);
     final key = GlobalKey<FormState>();
@@ -48,12 +45,12 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
             )
           else
             DropdownButtonFormField<String>(
-              value: reasonOptions.contains(agreementType.text) ? agreementType.text : reasonOptions.first,
+              value: reasonOptions.contains(reason.text) ? reason.text : reasonOptions.first,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder()),
               items: reasonOptions.map((reason) =>
                 DropdownMenuItem(value: reason, child: Text(reason))).toList(),
-              onChanged: (value) => agreementType.text = value ?? reasonOptions.first,
+              onChanged: (value) => reason.text = value ?? reasonOptions.first,
             ),
           const SizedBox(height: 12),
           TextFormField(controller: title, decoration: const InputDecoration(labelText: 'Template Title', border: OutlineInputBorder()),
@@ -77,10 +74,11 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
     if (saved == true) {
       await AgreementTemplateService.instance.saveTemplate(
         id: template?['id'] as int?, title: title.text,
-        agreementType: isEStampTemplate ? 'E-Stamp' : agreementType.text, body: body.text);
+        reason: isEStampTemplate ? '' : reason.text,
+        templateKind: isEStampTemplate ? 'e_stamp' : 'standard', body: body.text);
       _refresh();
     }
-    title.dispose(); agreementType.dispose(); body.dispose();
+    title.dispose(); reason.dispose(); body.dispose();
   }
 
   @override
@@ -103,7 +101,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
             return Card(child: ListTile(
               leading: const CircleAvatar(child: Icon(Icons.description_outlined)),
               title: Text(row['title']?.toString() ?? ''),
-              subtitle: Text('${row['agreement_type'] == 'E-Stamp' ? 'All Reasons (E-Stamp)' : (row['agreement_type'] == 'Music Rights' ? 'Music Rights Agreement' : row['agreement_type'] ?? 'General')} • ${isDefault ? 'Built-in template' : 'Custom template'}'),
+              subtitle: Text('${row['template_kind'] == 'e_stamp' ? 'All Reasons (E-Stamp)' : row['reason'] ?? 'Unassigned'} • ${isDefault ? 'Built-in template' : 'Custom template'}'),
               trailing: PopupMenuButton<String>(
                 onSelected: (action) async {
                   try {

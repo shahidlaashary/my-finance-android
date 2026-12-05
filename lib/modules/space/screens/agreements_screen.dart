@@ -310,6 +310,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   late final TextEditingController _title, _category, _partyOne, _partyTwo, _end, _description, _notes;
   late String _status;
   bool _saving = false;
+  bool _previewing = false;
   String _signatureData = '';
   String _signatureDataTwo = '';
   bool _isTerminated = false;
@@ -871,37 +872,54 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     );
 
   Future<void> _previewAgreement() async {
-    final data = <String, Object?>{
-      'title': _isEStamp ? 'E-Stamp Agreement' : _title.text,
-      'category': _isEStamp ? 'E-Stamp' : _category.text,
-      'stamp_id': _stampId,
-      'stamp_type': _stampType.text, 'stamp_amount': _stampAmount.text, 'stamp_description': _stampDescription.text,
-      'stamp_applicant': _stampApplicant.text, 'stamp_father': _stampFather.text, 'stamp_agent': _stampAgent.text,
-      'stamp_issue_date': _stampIssueDate.text, 'stamp_validity': _stampValidity.text,
-      'stamp_amount_words': _stampAmountWords.text, 'stamp_reason': _stampReason.text, 'stamp_vendor': _stampVendor.text,
-      'party_one': _partyOne.text,
-      'party_two': _partyTwo.text,
-      'status': _effectiveStatus,
-      'end_date': _end.text,
-      'description': _description.text,
-      'notes': _notes.text,
-      'signature_data': _signatureData,
-      'signature_data_two': _signatureDataTwo,
-      'signing_date': _signingDate.text,
-      'termination_date': _terminationDate.text,
-      'termination_reason': _terminationReason.text,
-      'template_id': _templateId,
-      'template_title_snapshot': _templateTitleSnapshot,
-      'template_body_snapshot': _templateBodySnapshot,
-      'label_name': _labelName.text,
-      'address': _address.text,
-      'territory': _territory.text,
-      'term_years': _termYears.text,
-      'track_details': _tracks.text,
-      'designation': _designation.text,
-      'witness_name': _witnessName.text,
-    };
-    await AgreementPdfService.instance.printAgreement(data);
+    if (_previewing) return;
+    setState(() => _previewing = true);
+    try {
+      final data = <String, Object?>{
+        'title': _isEStamp ? 'E-Stamp Agreement' : _title.text,
+        'category': _isEStamp ? 'E-Stamp' : _category.text,
+        'stamp_id': _stampId,
+        'stamp_type': _stampType.text, 'stamp_amount': _stampAmount.text, 'stamp_description': _stampDescription.text,
+        'stamp_applicant': _stampApplicant.text, 'stamp_father': _stampFather.text, 'stamp_agent': _stampAgent.text,
+        'stamp_issue_date': _stampIssueDate.text, 'stamp_validity': _stampValidity.text,
+        'stamp_amount_words': _stampAmountWords.text, 'stamp_reason': _stampReason.text, 'stamp_vendor': _stampVendor.text,
+        'party_one': _partyOne.text,
+        'party_two': _partyTwo.text,
+        'status': _effectiveStatus,
+        'end_date': _end.text,
+        'description': _description.text,
+        'notes': _notes.text,
+        'signature_data': _signatureData,
+        'signature_data_two': _signatureDataTwo,
+        'signing_date': _signingDate.text,
+        'termination_date': _terminationDate.text,
+        'termination_reason': _terminationReason.text,
+        'template_id': _templateId,
+        'template_title_snapshot': _templateTitleSnapshot,
+        'template_body_snapshot': _templateBodySnapshot,
+        'label_name': _labelName.text,
+        'address': _address.text,
+        'territory': _territory.text,
+        'term_years': _termYears.text,
+        'track_details': _tracks.text,
+        'designation': _designation.text,
+        'witness_name': _witnessName.text,
+      };
+      await AgreementPdfService.instance.printAgreement(data);
+    } catch (error, stackTrace) {
+      debugPrint('Agreement PDF preview failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: Text('Unable to preview agreement: $error'),
+            duration: const Duration(seconds: 8),
+          ));
+      }
+    } finally {
+      if (mounted) setState(() => _previewing = false);
+    }
   }
 
   @override
@@ -1187,9 +1205,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         const SizedBox(height: 12),
         Row(children: [
           Expanded(child: OutlinedButton.icon(
-            onPressed: _previewAgreement,
-            icon: const Icon(Icons.visibility_outlined),
-            label: const Text('Preview'),
+            onPressed: _previewing ? null : _previewAgreement,
+            icon: _previewing
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.visibility_outlined),
+            label: Text(_previewing ? 'Preparing...' : 'Preview'),
           )),
           const SizedBox(width: 12),
           Expanded(child: FilledButton.icon(

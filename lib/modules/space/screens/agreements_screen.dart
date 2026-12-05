@@ -1251,7 +1251,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             String templateReason(Map<String, Object?> template) =>
                 template['reason']?.toString().trim() ?? '';
             final matchingTemplates = selectedReason == null
-                ? <Map<String, Object?>>[]
+                ? allTemplates
                 : allTemplates.where((template) =>
                     isEStampTemplate(template) || templateReason(template) == selectedReason).toList();
             final selectedTemplateExists = matchingTemplates.any((t) => t['id'] == _templateId);
@@ -1266,60 +1266,62 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
                     ),
                   ),
-                Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: DropdownButtonFormField<String>(
-                value: selectedReason,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
-                items: _reasonOptions.map((reason) =>
-                  DropdownMenuItem(value: reason, child: Text(reason, overflow: TextOverflow.ellipsis))).toList(),
-                onChanged: (reason) => setState(() {
-                  _reason.text = reason ?? '';
-                  _templateId = null;
-                  _stampId = '';
-                  _templateTitleSnapshot = '';
-                  _templateBodySnapshot = '';
-                  _category.text = '';
-                }),
-              )),
-              const SizedBox(width: 10),
-              Expanded(child: DropdownButtonFormField<int>(
-                value: selectedTemplateExists ? _templateId : null,
-                decoration: const InputDecoration(labelText: 'Agreement Template', border: OutlineInputBorder(), isDense: true),
-                hint: Text(selectedReason == null ? 'Select reason first' : 'Select template'),
-                items: matchingTemplates.map((t) => DropdownMenuItem<int>(value: t['id'] as int, child: Text(t['title'].toString(), overflow: TextOverflow.ellipsis))).toList(),
-                onChanged: selectedReason == null ? null : (id) {
-                  if (id == null) return;
-                  final selected = matchingTemplates.firstWhere((t) => t['id'] == id);
-                  final isEStamp = isEStampTemplate(selected);
-                  setState(() {
-                    _templateId = id;
-                    _stampId = isEStamp ? _stampId : '';
-                    _templateTitleSnapshot = selected['title'].toString();
-                    _templateBodySnapshot = selected['body'].toString();
-                    _category.text = _reason.text;
-                    if (!_pageSizeManuallySelected) _pageSize = isEStamp ? 'Legal' : 'A4';
-                    _title.text = _templateTitleSnapshot;
-                  });
-                },
-              )),
-                ])),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(
+                      flex: 3,
+                      child: DropdownButtonFormField<int>(
+                        value: selectedTemplateExists ? _templateId : null,
+                        isExpanded: true,
+                        decoration: const InputDecoration(labelText: 'Agreement Template', border: OutlineInputBorder(), isDense: true),
+                        hint: const Text('Select template'),
+                        items: matchingTemplates.map((t) => DropdownMenuItem<int>(
+                          value: t['id'] as int,
+                          child: Text(t['title'].toString(), overflow: TextOverflow.ellipsis),
+                        )).toList(),
+                        onChanged: (id) {
+                          if (id == null) return;
+                          final selected = matchingTemplates.firstWhere((t) => t['id'] == id);
+                          final isEStamp = isEStampTemplate(selected);
+                          final linkedReason = isEStamp ? selectedReason : templateReason(selected);
+                          setState(() {
+                            _templateId = id;
+                            if (linkedReason != null && _reasonOptions.contains(linkedReason)) {
+                              _reason.text = linkedReason;
+                            }
+                            _stampId = isEStamp ? _stampId : '';
+                            _templateTitleSnapshot = selected['title'].toString();
+                            _templateBodySnapshot = selected['body'].toString();
+                            _category.text = _reason.text;
+                            if (!_pageSizeManuallySelected) _pageSize = isEStamp ? 'Legal' : 'A4';
+                            _title.text = _templateTitleSnapshot;
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 1,
+                      child: DropdownButtonFormField<String>(
+                        value: _pageSizes.contains(_pageSize) ? _pageSize : 'A4',
+                        isExpanded: true,
+                        decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
+                        items: _pageSizes.map((size) => DropdownMenuItem<String>(value: size, child: Text(size))).toList(),
+                        onChanged: _saving ? null : (value) {
+                          if (value != null) setState(() {
+                            _pageSize = value;
+                            _pageSizeManuallySelected = true;
+                          });
+                        },
+                      ),
+                    ),
+                  ]),
+                ),
               ],
             );
           },
         ),
-        Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
-          value: _pageSizes.contains(_pageSize) ? _pageSize : 'A4',
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
-          items: _pageSizes.map((size) => DropdownMenuItem<String>(value: size, child: Text(size))).toList(),
-          onChanged: _saving ? null : (value) {
-            if (value != null) setState(() {
-              _pageSize = value;
-              _pageSizeManuallySelected = true;
-            });
-          },
-        )),
         if (_templateId == null)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -1397,6 +1399,18 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ]),
           ),
           _field(_stampAmountWords, 'Amount in Words'),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
+            value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
+            items: _reasonOptions.map((reason) => DropdownMenuItem<String>(
+              value: reason, child: Text(reason, overflow: TextOverflow.ellipsis),
+            )).toList(),
+            onChanged: _saving ? null : (reason) => setState(() {
+              _reason.text = reason ?? '';
+              _category.text = _reason.text;
+            }),
+          )),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: FutureBuilder<List<Map<String, Object?>>>(
               future: _stampVendorOptions,
@@ -1439,6 +1453,21 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             decoration: const InputDecoration(labelText: 'Unique Agreement ID', border: OutlineInputBorder(), isDense: true),
             child: SelectableText(_stampId))),
         ] else ...[
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
+          value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
+          items: _reasonOptions.map((reason) => DropdownMenuItem<String>(
+            value: reason, child: Text(reason, overflow: TextOverflow.ellipsis),
+          )).toList(),
+          onChanged: _saving ? null : (reason) => setState(() {
+            _reason.text = reason ?? '';
+            _category.text = _reason.text;
+            _templateId = null;
+            _templateTitleSnapshot = '';
+            _templateBodySnapshot = '';
+          }),
+        )),
         _field(_title, 'Agreement Title', required: true),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),

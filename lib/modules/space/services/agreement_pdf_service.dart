@@ -186,15 +186,18 @@ class AgreementPdfService {
             pw.SvgImage(svg: qr, width: 64, height: 64),
           ]),
           pw.SizedBox(height: 5),
-          ...fields.map((e) => pw.Padding(
-            padding: const pw.EdgeInsets.only(bottom: 1.5),
-            child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              pw.SizedBox(width: 132, child: pw.Text('${e[0]} :',
-                style: const pw.TextStyle(fontSize: 8.5))),
-              pw.Expanded(child: pw.Text(e[1],
-                style: const pw.TextStyle(fontSize: 8.5))),
-            ]),
-          )),
+          ...fields.asMap().entries.expand((entry) => <pw.Widget>[
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 1.5),
+              child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                pw.SizedBox(width: 132, child: pw.Text('${entry.value[0]} :',
+                  style: const pw.TextStyle(fontSize: 8.5))),
+                pw.Expanded(child: pw.Text(entry.value[1],
+                  style: const pw.TextStyle(fontSize: 8.5))),
+              ]),
+            ),
+            if (entry.key == 2) pw.SizedBox(height: 8),
+          ]),
         ],
       ),
     ));

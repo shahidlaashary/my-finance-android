@@ -1135,6 +1135,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           trailing: IconButton(icon: const Icon(Icons.close_rounded, size: 18),
             onPressed: () => setState(() => _selectedAttachments.removeAt(entry.key))),
         )),
+        ],
         const SizedBox(height: 12),
         Row(children: [
           Expanded(child: OutlinedButton.icon(
@@ -1149,7 +1150,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             label: Text(_saving ? 'Saving...' : 'Save'),
           )),
         ]),
-        ],
         ],
       ])),
     );

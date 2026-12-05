@@ -845,19 +845,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         )],
       ),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [
-        OutlinedButton.icon(
-          onPressed: _saving ? null : () => setState(() {
-            _category.text = 'E-Stamp';
-            _templateId = -1;
-            _stampId = _stampId.isEmpty ? _newStampId() : _stampId;
-            _templateTitleSnapshot = 'E-Stamp Agreement';
-            _templateBodySnapshot = 'E-STAMP';
-            _title.text = 'E-Stamp Agreement';
-          }),
-          icon: const Icon(Icons.qr_code_2_outlined),
-          label: const Text('Use E-Stamp Agreement'),
-        ),
-        const SizedBox(height: 8),
         FutureBuilder<List<Map<String, Object?>>>(
           future: _templateOptions,
           builder: (context, snapshot) {

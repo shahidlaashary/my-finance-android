@@ -6,7 +6,6 @@ import 'package:barcode/barcode.dart' as barcode;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 
 /// Saved agreement snapshot aur selected page size se PDF banata hai.
 /// User ka saved document template library ki baad wali tabdeeli se dobara render nahi hota.
@@ -247,29 +246,6 @@ class AgreementPdfService {
             fontWeight: index <= 2 ? pw.FontWeight.bold : pw.FontWeight.normal))),
       ]),
     );
-    // Use the exact built-in Music Rights clauses below the E-Stamp note.
-    // E-Stamp form values populate the relevant placeholders for preview;
-    // fields not collected by this form retain clear sample defaults.
-    final clauseData = <String, Object?>{
-      ...data,
-      'template_body_snapshot': AgreementTemplateService.builtInClauses,
-      'party_one': _value(data, 'stamp_applicant', '[First Party]'),
-      'address': _value(data, 'address', '[Address]'),
-      'label_name': _value(data, 'label_name', 'PTV Digital'),
-      'territory': _value(data, 'territory', 'Worldwide'),
-      'term_years': _value(data, 'term_years', '10'),
-      'signing_date': _value(data, 'stamp_issue_date', '[Signing Date]'),
-    };
-    final clauses = renderClauses(clauseData);
-    final clauseItems = clauses
-        .split(RegExp(r'(?=\d+\.\s)'))
-        .where((clause) => clause.trim().isNotEmpty)
-        .map((clause) => pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 9),
-          child: pw.Text(clause.trim(), textAlign: pw.TextAlign.justify,
-            style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)),
-        ))
-        .toList();
 
     document.addPage(pw.MultiPage(
       pageFormat: pageFormat,
@@ -340,10 +316,6 @@ class AgreementPdfService {
             pw.SizedBox(height: 14),
           ],
         ),
-        pw.Text('Terms and Conditions',
-          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
-        pw.SizedBox(height: 8),
-        ...clauseItems,
       ],
     ));
     return document.save();

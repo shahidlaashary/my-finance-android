@@ -152,7 +152,8 @@ class AgreementPdfService {
     if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = _value(data, 'stamp_id', v('id', 'PB-DGK-B428A25B637F5254'));
-    final bar = barcode.Barcode.code128().toSvg(stampId, width: 220, height: 36, drawText: false);
+    const barcodeWidth = 170.0; // Ends at the PB-DGK-B4 point in the ID value below.
+    final bar = barcode.Barcode.code128().toSvg(stampId, width: barcodeWidth, height: 36, drawText: false);
 
     // Keep the first three data rows at their existing font and padding.
     // QR dimensions follow the rendered height of barcode + ID + Type + Amount.
@@ -224,7 +225,7 @@ class AgreementPdfService {
             pw.Expanded(child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.SvgImage(svg: bar, width: 220, height: barcodeHeight),
+                pw.SvgImage(svg: bar, width: barcodeWidth, height: barcodeHeight),
                 pw.SizedBox(height: barcodeFieldGap),
                 ...fields.take(3).toList().asMap().entries
                   .map((entry) => fieldRow(entry.value, entry.key)),

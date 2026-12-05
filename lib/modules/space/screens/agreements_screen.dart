@@ -323,7 +323,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   String _stampId = '';
   late final TextEditingController _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _stampReason, _stampVendor;
-  bool get _isEStamp => _templateId == -1;
+  bool get _isEStamp => _category.text == 'E-Stamp' || _templateTitleSnapshot == 'E-Stamp Agreement';
   String _newStampId() {
     final random = math.Random.secure();
     final suffix = List.generate(10, (_) => random.nextInt(16).toRadixString(16)).join().toUpperCase();
@@ -915,9 +915,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   final selected = matchingTemplates.firstWhere((t) => t['id'] == id);
                   setState(() {
                     _templateId = id;
-                    _stampId = id == -1 ? (_stampId.isEmpty ? _newStampId() : _stampId) : '';
+                    _stampId = selected['agreement_type']?.toString() == 'E-Stamp' ? (_stampId.isEmpty ? _newStampId() : _stampId) : '';
                     _templateTitleSnapshot = selected['title'].toString();
                     _templateBodySnapshot = selected['body'].toString();
+                    _category.text = selected['agreement_type']?.toString() ?? '';
                     _title.text = _templateTitleSnapshot;
                   });
                 },

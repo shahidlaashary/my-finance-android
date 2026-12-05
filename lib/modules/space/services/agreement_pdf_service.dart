@@ -223,7 +223,7 @@ class AgreementPdfService {
     };
     final clauses = renderClauses(clauseData);
     final clauseItems = clauses
-        .split(RegExp(r'(?=\\d+\\.\\s)'))
+        .split(RegExp(r'(?=\d+\.\s)'))
         .where((clause) => clause.trim().isNotEmpty)
         .map((clause) => pw.Padding(
           padding: const pw.EdgeInsets.only(bottom: 9),

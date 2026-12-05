@@ -314,6 +314,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _pageSize = 'A4';
   bool _pageSizeManuallySelected = false;
   static const List<String> _pageSizes = ['Legal', 'A4', 'Letter'];
+  static const List<String> _stampDescriptions = [
+    'Affidavit', 'Agreement', 'Undertaking', 'Declaration',
+    'Power of Attorney', 'Lease / Rent Deed', 'Other',
+  ];
+  static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
   String _signatureData = '';
   String _signatureDataTwo = '';
   bool _isTerminated = false;
@@ -373,10 +378,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _terminationReason = TextEditingController(text: r['termination_reason']?.toString() ?? '');
     _stampType = TextEditingController(text: stampMeta['type']?.toString() ?? 'Low Denomination');
     _stampAmount = TextEditingController(text: stampMeta['amount']?.toString() ?? 'Rs 100/-');
-    _stampDescription = TextEditingController(text: stampMeta['description']?.toString() ?? 'AFFIDAVIT-4');
+    final savedStampDescription = stampMeta['description']?.toString() ?? 'Affidavit';
+    _stampDescription = TextEditingController(
+      text: _stampDescriptions.contains(savedStampDescription) ? savedStampDescription : 'Affidavit',
+    );
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? '');
     _stampFather = TextEditingController(text: stampMeta['father']?.toString() ?? '');
-    _stampAgent = TextEditingController(text: stampMeta['agent']?.toString() ?? '');
+    final savedStampAgent = stampMeta['agent']?.toString() ?? 'Self';
+    _stampAgent = TextEditingController(
+      text: _stampAgentOptions.contains(savedStampAgent) ? savedStampAgent : 'Self',
+    );
     _stampIssueDate = TextEditingController(text: stampMeta['issue_date']?.toString() ?? '');
     _stampValidity = TextEditingController(text: stampMeta['validity']?.toString() ?? '');
     _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? '');
@@ -1060,8 +1071,22 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ]))
         else ...[
         if (_isEStamp) ...[
-          _field(_stampType, 'Type'), _field(_stampAmount, 'Amount'), _field(_stampDescription, 'Description'),
-          _field(_stampApplicant, 'Applicant', required: true), _field(_stampFather, 'S/O'), _field(_stampAgent, 'Agent'),
+          _field(_stampType, 'Type'), _field(_stampAmount, 'Amount'),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
+            value: _stampDescriptions.contains(_stampDescription.text) ? _stampDescription.text : 'Affidavit',
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder(), isDense: true),
+            items: _stampDescriptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
+            onChanged: _saving ? null : (value) => setState(() => _stampDescription.text = value ?? 'Affidavit'),
+          )),
+          _field(_stampApplicant, 'Applicant', required: true), _field(_stampFather, 'S/O'),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
+            value: _stampAgentOptions.contains(_stampAgent.text) ? _stampAgent.text : 'Self',
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Agent', border: OutlineInputBorder(), isDense: true),
+            items: _stampAgentOptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
+            onChanged: _saving ? null : (value) => setState(() => _stampAgent.text = value ?? 'Self'),
+          )),
           _field(_address, 'Address', lines: 2),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
             controller: _stampIssueDate, readOnly: true,

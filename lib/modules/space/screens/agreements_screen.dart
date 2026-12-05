@@ -347,7 +347,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   int? _stampSerial;
   late Future<List<Map<String, Object?>>> _stampVendorOptions;
   static const Map<String, String> _stampProvinceCodes = {
-    'Punjab': 'PB', 'Sindh': 'SD', 'Khyber Pakhtunkhwa': 'KP',
+    'Punjab': 'PB', 'Sindh': 'SD', 'Khyber Pakhtunkhwa': 'KPK',
     'Balochistan': 'BL', 'Islamabad Capital Territory': 'ICT',
     'Gilgit-Baltistan': 'GB', 'Azad Jammu & Kashmir': 'AJK',
   };

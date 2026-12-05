@@ -151,7 +151,7 @@ class AgreementPdfService {
     Map<String, dynamic> meta = {};
     if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
-    final stampId = _value(data, 'stamp_id', v('id', 'PREVIEW-SAMPLE'));
+    final stampId = _value(data, 'stamp_id', v('id', 'PB-DGK-B428A25B637F5254'));
     final bar = barcode.Barcode.code128().toSvg(stampId, width: 220, height: 36, drawText: false);
     final qr = barcode.Barcode.qrCode().toSvg(stampId, width: 72, height: 72);
     final fields = <List<String>>[
@@ -193,7 +193,8 @@ class AgreementPdfService {
                 pw.SizedBox(width: 132, child: pw.Text('${entry.value[0]} :',
                   style: const pw.TextStyle(fontSize: 8.5))),
                 pw.Expanded(child: pw.Text(entry.value[1],
-                  style: const pw.TextStyle(fontSize: 8.5))),
+                  style: pw.TextStyle(fontSize: 8.5,
+                    fontWeight: entry.key == 0 ? pw.FontWeight.bold : pw.FontWeight.normal))),
               ]),
             ),
             if (entry.key == 2) pw.SizedBox(height: 8),

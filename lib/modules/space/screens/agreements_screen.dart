@@ -848,17 +848,50 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         FutureBuilder<List<Map<String, Object?>>>(
           future: _templateOptions,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Padding(padding: EdgeInsets.only(bottom: 12), child: LinearProgressIndicator());
-            }
-            final allTemplates = snapshot.data ?? [];
+            // Keep the selectors usable even if the local template query is
+            // still loading or fails. The built-in Music Rights and E-Stamp
+            // templates are available as a safe fallback for a new agreement.
+            final fallbackTemplates = <Map<String, Object?>>[
+              {
+                'id': -2,
+                'title': AgreementTemplateService.defaultTitle,
+                'agreement_type': 'Music Rights',
+                'body': AgreementTemplateService.builtInClauses,
+                'is_default': 1,
+                'created_at': '',
+                'updated_at': '',
+              },
+              {
+                'id': -1,
+                'title': 'E-Stamp Agreement',
+                'agreement_type': 'E-Stamp',
+                'body': 'E-STAMP',
+                'is_default': 1,
+                'created_at': '',
+                'updated_at': '',
+              },
+            ];
+            final allTemplates = snapshot.data?.isNotEmpty == true
+                ? snapshot.data!
+                : fallbackTemplates;
             final types = allTemplates.map((t) => (t['agreement_type']?.toString().trim().isNotEmpty ?? false)
                 ? t['agreement_type'].toString().trim() : 'General').toSet().toList()..sort();
             final selectedType = types.contains(_category.text) ? _category.text : null;
             final matchingTemplates = selectedType == null ? <Map<String, Object?>>[] : allTemplates.where((t) =>
               ((t['agreement_type']?.toString().trim().isNotEmpty ?? false) ? t['agreement_type'].toString().trim() : 'General') == selectedType).toList();
             final selectedTemplateExists = matchingTemplates.any((t) => t['id'] == _templateId);
-            return Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (snapshot.hasError)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      'Using built-in templates because saved templates could not be loaded.',
+                      style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+                    ),
+                  ),
+                Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: DropdownButtonFormField<String>(
                 value: selectedType,
                 decoration: const InputDecoration(labelText: 'Agreement Type', border: OutlineInputBorder(), isDense: true),
@@ -889,7 +922,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   });
                 },
               )),
-            ]));
+                ])),
+              ],
+            );
           },
         ),
         if (_templateId == null)

@@ -147,7 +147,7 @@ class AgreementPdfService {
   Future<Uint8List> _buildEStamp(Map<String, Object?> data) async {
     final document = pw.Document();
     final rawNotes = _value(data, 'notes');
-    final match = RegExp(r'\\[\\[ESTAMP_DATA:([^\\]]+)\\]\\]').firstMatch(rawNotes);
+    final match = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> meta = {};
     if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;

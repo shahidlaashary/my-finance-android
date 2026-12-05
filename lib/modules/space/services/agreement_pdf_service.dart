@@ -236,9 +236,9 @@ class AgreementPdfService {
       // One-inch outer margins on every side. The E-Stamp block remains first.
       margin: const pw.EdgeInsets.all(72),
       build: (_) => [
-        pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
+        // Keep the E-Stamp block as individual MultiPage children so the
+        // PDF paginator can lay out the following clauses without treating
+        // the complete stamp section as one unbreakable Column.
             pw.Container(
               width: double.infinity,
               alignment: pw.Alignment.center,
@@ -296,8 +296,6 @@ class AgreementPdfService {
                 ),
               ),
             ),
-          ],
-        ),
         pw.SizedBox(height: 8),
         pw.Container(
           width: double.infinity,

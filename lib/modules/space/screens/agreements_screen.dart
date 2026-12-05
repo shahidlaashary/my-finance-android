@@ -342,6 +342,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _category = TextEditingController(text: r['category']?.toString() ?? '');
     final savedPageSize = r['page_size']?.toString() ?? '';
     _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : (_category.text == 'E-Stamp' ? 'Legal' : 'A4');
+    _pageSizeManuallySelected = widget.record != null;
     _partyOne = TextEditingController(text: r['party_one']?.toString() ?? '');
     _partyTwo = TextEditingController(text: r['party_two']?.toString() ?? '');
     _end = TextEditingController(text: r['end_date']?.toString() ?? '');

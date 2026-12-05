@@ -51,7 +51,7 @@ class AgreementPdfService {
           style: TextStyle(fontFamily: 'JameelNooriNastaleeq', fontSize: 11, height: 1.2),
         ),
         TextSpan(
-          text: '\\nتمام شرائط و ضوابط پڑھ کر سمجھنے کے بعد قبول کی گئی ہیں۔',
+          text: '\nتمام شرائط و ضوابط پڑھ کر سمجھنے کے بعد قبول کی گئی ہیں۔',
           style: TextStyle(fontFamily: 'JameelNooriNastaleeq', fontSize: 11, height: 1.2),
         ),
       ]),

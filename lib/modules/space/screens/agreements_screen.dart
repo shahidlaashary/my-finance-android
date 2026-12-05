@@ -1313,7 +1313,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ? _stampType.text
                 : 'Low Denomination',
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Type', border: OutlineInputBorder(), isDense: true),
+            decoration: const InputDecoration(labelText: 'Stamp Paper Value', border: OutlineInputBorder(), isDense: true),
             items: const ['Low Denomination', 'Medium Denomination', 'High Denomination']
                 .map((value) => DropdownMenuItem<String>(value: value, child: Text(value)))
                 .toList(),

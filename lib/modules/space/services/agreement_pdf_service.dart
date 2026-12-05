@@ -191,6 +191,19 @@ class AgreementPdfService {
       ['Reason', _value(data, 'stamp_reason', v('reason', 'AFFIDAVIT-4'))],
       ['Vender Information', _value(data, 'stamp_vendor', v('vendor', '[Vendor Information]'))],
     ];
+    final qrSize = qrSizeFor(fields);
+    final qr = barcode.Barcode.qrCode().toSvg(
+      stampId, width: qrSize, height: qrSize);
+    pw.Widget fieldRow(List<String> row, int index) => pw.Padding(
+      padding: const pw.EdgeInsets.only(bottom: fieldBottomPadding),
+      child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.SizedBox(width: labelWidth, child: pw.Text('${row[0]} :',
+          style: const pw.TextStyle(fontSize: fieldFontSize))),
+        pw.Expanded(child: pw.Text(row[1],
+          style: pw.TextStyle(fontSize: fieldFontSize,
+            fontWeight: index == 0 ? pw.FontWeight.bold : pw.FontWeight.normal))),
+      ]),
+    );
     document.addPage(pw.Page(
       pageFormat: PdfPageFormat.legal,
       // One-inch outer margins on every side. The first 4.5 inches of the
@@ -203,38 +216,23 @@ class AgreementPdfService {
             style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold,
               decoration: pw.TextDecoration.underline))),
           pw.SizedBox(height: 6),
-          Builder(builder: (context) {
-            final qrSize = qrSizeFor(fields);
-            final qr = barcode.Barcode.qrCode().toSvg(
-              stampId, width: qrSize, height: qrSize);
-            pw.Widget fieldRow(List<String> row, int index) => pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: fieldBottomPadding),
-              child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                pw.SizedBox(width: labelWidth, child: pw.Text('${row[0]} :',
-                  style: const pw.TextStyle(fontSize: fieldFontSize))),
-                pw.Expanded(child: pw.Text(row[1],
-                  style: pw.TextStyle(fontSize: fieldFontSize,
-                    fontWeight: index == 0 ? pw.FontWeight.bold : pw.FontWeight.normal))),
-              ]),
-            );
-            return pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              pw.Expanded(child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.SvgImage(svg: bar, width: 220, height: barcodeHeight),
-                  pw.SizedBox(height: barcodeFieldGap),
-                  ...fields.take(3).toList().asMap().entries
-                    .map((entry) => fieldRow(entry.value, entry.key)),
-                  // Preserve the existing one-line gap after Amount.
-                  pw.SizedBox(height: 8),
-                  ...fields.skip(3).toList().asMap().entries
-                    .map((entry) => fieldRow(entry.value, entry.key + 3)),
-                ],
-              )),
-              pw.SizedBox(width: 12),
-              pw.SvgImage(svg: qr, width: qrSize, height: qrSize),
-            ]);
-          }),
+          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Expanded(child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.SvgImage(svg: bar, width: 220, height: barcodeHeight),
+                pw.SizedBox(height: barcodeFieldGap),
+                ...fields.take(3).toList().asMap().entries
+                  .map((entry) => fieldRow(entry.value, entry.key)),
+                // Preserve the existing one-line gap after Amount.
+                pw.SizedBox(height: 8),
+                ...fields.skip(3).toList().asMap().entries
+                  .map((entry) => fieldRow(entry.value, entry.key + 3)),
+              ],
+            )),
+            pw.SizedBox(width: 12),
+            pw.SvgImage(svg: qr, width: qrSize, height: qrSize),
+          ]),
         ],
       ),
     ));

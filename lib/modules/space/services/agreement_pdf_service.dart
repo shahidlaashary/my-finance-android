@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:barcode/barcode.dart' as barcode;
 
 import 'package:pdf/pdf.dart';
@@ -172,7 +171,6 @@ class AgreementPdfService {
 
   Future<Uint8List> _buildEStamp(Map<String, Object?> data) async {
     final document = pw.Document();
-    final urduFont = pw.Font.ttf(await rootBundle.load('assets/fonts/JameelNooriNastaleeq.ttf'));
     final rawNotes = _value(data, 'notes');
     final match = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> meta = {};
@@ -307,19 +305,10 @@ class AgreementPdfService {
               padding: const pw.EdgeInsets.all(8),
               decoration: pw.BoxDecoration(
                 border: pw.Border.all(color: PdfColors.black, width: 1)),
-              child: pw.Directionality(
-                textDirection: pw.TextDirection.rtl,
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-                  children: [
-                    pw.Text('یہ معاہدہ فریقین کی باہمی رضامندی سے تیار کیا گیا ہے۔',
-                      textAlign: pw.TextAlign.right,
-                      style: pw.TextStyle(font: urduFont, fontSize: 11)),
-                    pw.Text('تمام شرائط و ضوابط پڑھ کر سمجھنے کے بعد قبول کی گئی ہیں۔',
-                      textAlign: pw.TextAlign.right,
-                      style: pw.TextStyle(font: urduFont, fontSize: 11)),
-                  ],
-                ),
+              child: pw.Text(
+                'Yeh agreement dono fareeqain ki razamandi se tayar kiya gaya hai. Tamam sharaait parhne aur samajhne ke baad qabool ki gayi hain.',
+                textAlign: pw.TextAlign.justify,
+                style: const pw.TextStyle(fontSize: 11, lineSpacing: 3),
               ),
             ),
             pw.SizedBox(height: 8),

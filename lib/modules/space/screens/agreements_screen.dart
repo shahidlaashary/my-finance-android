@@ -1346,7 +1346,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 },
               )),
               const SizedBox(width: 10),
-              Expanded(child: _field(_stampAmount, 'Amount')),
+              Expanded(child: TextFormField(
+                controller: _stampAmount,
+                onChanged: (_) { if (mounted) setState(() {}); },
+                decoration: const InputDecoration(labelText: 'Amount', border: OutlineInputBorder(), isDense: true),
+              )),
             ]),
           ),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
@@ -1377,7 +1381,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
               )),
               const SizedBox(width: 10),
-              Expanded(child: _field(_stampValidity, 'Delisted On/Validity')),
+              Expanded(child: TextFormField(
+                controller: _stampValidity,
+                onChanged: (_) { if (mounted) setState(() {}); },
+                decoration: const InputDecoration(labelText: 'Delisted On/Validity', border: OutlineInputBorder(), isDense: true),
+              )),
             ]),
           ),
           _field(_stampAmountWords, 'Amount in Words'),

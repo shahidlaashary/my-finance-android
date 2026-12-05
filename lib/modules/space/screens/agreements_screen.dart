@@ -440,12 +440,22 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmountWords.text = '${_stampNumberWords(amount)} Rupees Only';
   }
 
-  String _formatStampDateTime(DateTime value) {
+  String _formatStampDate(DateTime value) {
     const months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
     ];
     return '${value.day.toString().padLeft(2, '0')} ${months[value.month - 1]} ${value.year}';
+  }
+
+  String _formatStampDateTime(DateTime value) {
+    final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
+    final minute = value.minute.toString().padLeft(2, '0');
+    final second = value.second.toString().padLeft(2, '0');
+    final day = value.day.toString().padLeft(2, '0');
+    final month = value.month.toString().padLeft(2, '0');
+    final period = value.hour >= 12 ? 'PM' : 'AM';
+    return '$day/$month/${value.year} ${hour.toString().padLeft(2, '0')}:$minute:$second $period';
   }
 
   Future<void> _pickStampIssueDate() async {
@@ -461,7 +471,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final validity = selected.add(const Duration(days: 7));
     setState(() {
       _stampIssueDate.text = _formatStampDateTime(selected);
-      _stampValidity.text = _formatStampDateTime(validity);
+      _stampValidity.text = _formatStampDate(validity);
     });
   }
 

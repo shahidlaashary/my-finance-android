@@ -343,6 +343,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   String _stampId = '';
   late final TextEditingController _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _stampReason, _stampVendor;
+  int? _stampVendorCityId;
+  int? _stampSerial;
+  late Future<List<Map<String, Object?>>> _stampVendorOptions;
+  static const Map<String, String> _stampProvinceCodes = {
+    'Punjab': 'PB', 'Sindh': 'SD', 'Khyber Pakhtunkhwa': 'KP',
+    'Balochistan': 'BL', 'Islamabad Capital Territory': 'ICT',
+    'Gilgit-Baltistan': 'GB', 'Azad Jammu & Kashmir': 'AJK',
+  };
   bool get _isEStamp => _category.text == 'E-Stamp' || _templateTitleSnapshot == 'E-Stamp Agreement';
   String _newStampId() {
     final random = math.Random.secure();
@@ -408,8 +416,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampReason = TextEditingController(
       text: _stampReasonOptions.contains(savedStampReason) ? savedStampReason : 'Music Rights Agreement',
     );
-    _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? 'Ahmad Ali | PB-DGK-Endst No. ADC(Rev)/DRA/1192 | District Courts, Dera Ghazi Khan');
+    _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? '');
+    _stampVendorCityId = (stampMeta['vendor_city_id'] as num?)?.toInt();
+    _stampSerial = (stampMeta['vendor_serial'] as num?)?.toInt();
     _templateOptions = AgreementTemplateService.instance.getTemplates();
+    _refreshStampVendorOptions();
   }
 
   @override
@@ -418,6 +429,208 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
       _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _stampReason, _stampVendor]) { c.dispose(); }
     super.dispose();
+  }
+
+
+  String _stampVendorInformation(Map<String, Object?> row, int serial) =>
+      '${row['vendor_name']} | ${row['province_code']}-${row['city_code']}-$serial | District Courts, ${row['city']}';
+
+  void _refreshStampVendorOptions() {
+    _stampVendorOptions = MySpaceService.instance.getEStampVendorCities();
+    _stampVendorOptions.then((rows) {
+      if (!mounted || rows.isEmpty) return;
+      Map<String, Object?>? selected;
+      if (_stampVendorCityId != null) {
+        for (final row in rows) {
+          if (row['id'] == _stampVendorCityId) { selected = row; break; }
+        }
+      }
+      if (selected == null && _stampVendor.text.trim().isNotEmpty) {
+        final oldVendor = _stampVendor.text.split('|').first.trim().toLowerCase();
+        for (final row in rows) {
+          if (row['vendor_name'].toString().toLowerCase() == oldVendor) {
+            selected = row;
+            break;
+          }
+        }
+      }
+      selected ??= rows.first;
+      _stampVendorCityId = selected['id'] as int;
+      _stampVendor.text = _stampVendorInformation(
+        selected, _stampSerial ?? selected['next_serial'] as int);
+      setState(() {});
+    });
+  }
+
+  String _stampCityCode(String city) {
+    final words = city.trim().split(RegExp(r'\\s+')).where((v) => v.isNotEmpty).toList();
+    if (words.length > 1) return words.take(3).map((v) => v[0]).join().toUpperCase();
+    return words.isEmpty ? '' : words.first.substring(0, words.first.length < 3 ? words.first.length : 3).toUpperCase();
+  }
+
+  Future<void> _editStampVendorCity({Map<String, Object?>? existing}) async {
+    final cityController = TextEditingController(text: existing?['city']?.toString() ?? '');
+    final vendorController = TextEditingController(text: existing?['vendor_name']?.toString() ?? '');
+    var province = existing?['province']?.toString() ?? 'Punjab';
+    final formKey = GlobalKey<FormState>();
+    try {
+      final result = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: Text(existing == null ? 'Add City & Vendor' : 'Edit City & Vendor'),
+            content: SizedBox(
+              width: 420,
+              child: Form(
+                key: formKey,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  DropdownButtonFormField<String>(
+                    value: _stampProvinceCodes.containsKey(province) ? province : 'Punjab',
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder()),
+                    items: _stampProvinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                    onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: cityController,
+                    decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder()),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: vendorController,
+                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder()),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
+                  ),
+                  const SizedBox(height: 8),
+                  Text('City code: ${_stampCityCode(cityController.text)}',
+                    style: Theme.of(dialogContext).textTheme.bodySmall),
+                ]),
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+              FilledButton(
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) return;
+                  try {
+                    final provinceCode = _stampProvinceCodes[province]!;
+                    final values = {
+                      'province': province, 'provinceCode': provinceCode,
+                      'city': cityController.text.trim(), 'cityCode': _stampCityCode(cityController.text),
+                      'vendorName': vendorController.text.trim(),
+                    };
+                    if (existing == null) {
+                      await MySpaceService.instance.addEStampVendorCity(
+                        province: values['province']!, provinceCode: values['provinceCode']!,
+                        city: values['city']!, cityCode: values['cityCode']!, vendorName: values['vendorName']!);
+                    } else {
+                      await MySpaceService.instance.updateEStampVendorCity(
+                        id: existing['id'] as int, province: values['province']!,
+                        provinceCode: values['provinceCode']!, city: values['city']!,
+                        cityCode: values['cityCode']!, vendorName: values['vendorName']!);
+                    }
+                    if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+                  } catch (error) {
+                    if (dialogContext.mounted) {
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        SnackBar(content: Text('Unable to save city/vendor: $error')));
+                    }
+                  }
+                },
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (result == true && mounted) {
+        _stampSerial = null;
+        _refreshStampVendorOptions();
+      }
+    } finally {
+      cityController.dispose();
+      vendorController.dispose();
+    }
+  }
+
+  Future<void> _manageStampVendors() async {
+    var rows = await MySpaceService.instance.getEStampVendorCities();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Manage Vendors & Cities'),
+          content: SizedBox(
+            width: 460,
+            height: 480,
+            child: Column(children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.icon(
+                  onPressed: () async {
+                    await _editStampVendorCity();
+                    rows = await MySpaceService.instance.getEStampVendorCities();
+                    setDialogState(() {});
+                  },
+                  icon: const Icon(Icons.add), label: const Text('Add City & Vendor'),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Expanded(child: ListView.separated(
+                itemCount: rows.length,
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final row = rows[index];
+                  return ListTile(
+                    dense: true,
+                    title: Text(row['city'].toString()),
+                    subtitle: Text('${row['province_code']}-${row['city_code']} • ${row['vendor_name']}'),
+                    trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(
+                        tooltip: 'Edit',
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () async {
+                          await _editStampVendorCity(existing: row);
+                          rows = await MySpaceService.instance.getEStampVendorCities();
+                          setDialogState(() {});
+                        },
+                      ),
+                      IconButton(
+                        tooltip: 'Delete',
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () async {
+                          final confirmed = await showDialog<bool>(
+                            context: dialogContext,
+                            builder: (ctx) => AlertDialog(
+                              title: const Text('Delete city/vendor?'),
+                              content: Text('Remove ${row['city']} and its vendor ${row['vendor_name']} from the selection list?'),
+                              actions: [
+                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+                              ],
+                            ),
+                          );
+                          if (confirmed == true) {
+                            await MySpaceService.instance.deleteEStampVendorCity(row['id'] as int);
+                            rows = await MySpaceService.instance.getEStampVendorCities();
+                            setDialogState(() {});
+                          }
+                        },
+                      ),
+                    ]),
+                  );
+                },
+              )),
+            ]),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Done'))],
+        ),
+      ),
+    );
+    if (mounted) _refreshStampVendorOptions();
   }
 
   static const List<String> _stampOnes = [
@@ -828,6 +1041,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     setState(() => _saving = true);
     try {
+      if (_isEStamp) {
+        final cityVendorId = _stampVendorCityId;
+        if (cityVendorId == null) throw const FormatException('Please select a Vendor Information city.');
+        _stampSerial ??= await MySpaceService.instance.allocateEStampSerial(cityVendorId);
+        final vendorRows = await MySpaceService.instance.getEStampVendorCities();
+        final selectedVendor = vendorRows.firstWhere((row) => row['id'] == cityVendorId);
+        _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
+      }
       final id = await MySpaceService.instance.saveAgreement({
         'id': widget.record?['id'], 'title': _isEStamp ? 'E-Stamp Agreement' : _title.text, 'category': _isEStamp ? 'E-Stamp' : _category.text,
         'party_one': _partyOne.text, 'party_two': _partyTwo.text, 'status': _effectiveStatus,
@@ -851,6 +1072,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           'applicant': _stampApplicant.text, 'father': _stampFather.text, 'agent': _stampAgent.text,
           'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
           'reason': _stampReason.text, 'vendor': _stampVendor.text,
+          'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
         })))}]]'.trim() : _notes.text,
       });
       var failures = 0;
@@ -1119,7 +1341,43 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             items: _stampReasonOptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
             onChanged: _saving ? null : (value) => setState(() => _stampReason.text = value ?? 'Music Rights Agreement'),
           )),
-          _field(_stampVendor, 'Vender Information', lines: 2),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: FutureBuilder<List<Map<String, Object?>>>(
+              future: _stampVendorOptions,
+              builder: (context, snapshot) {
+                final vendors = snapshot.data ?? [];
+                final selectedExists = vendors.any((row) => row['id'] == _stampVendorCityId);
+                return DropdownButtonFormField<int>(
+                  value: selectedExists ? _stampVendorCityId : null,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Vendor Information', border: OutlineInputBorder(), isDense: true),
+                  hint: Text(snapshot.connectionState == ConnectionState.waiting ? 'Loading vendors...' : 'Select vendor'),
+                  items: vendors.map((row) => DropdownMenuItem<int>(
+                    value: row['id'] as int,
+                    child: Text('${row['vendor_name']} • ${row['city']}', overflow: TextOverflow.ellipsis),
+                  )).toList(),
+                  onChanged: _saving ? null : (id) {
+                    if (id == null) return;
+                    final selected = vendors.firstWhere((row) => row['id'] == id);
+                    setState(() {
+                      _stampVendorCityId = id;
+                      _stampSerial = null;
+                      _stampVendor.text = _stampVendorInformation(selected, selected['next_serial'] as int);
+                    });
+                  },
+                );
+              },
+            )),
+            IconButton(
+              tooltip: 'Manage Vendors & Cities',
+              onPressed: _saving ? null : _manageStampVendors,
+              icon: const Icon(Icons.manage_accounts_outlined),
+            ),
+          ])),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
+            decoration: const InputDecoration(labelText: 'Generated Vendor Information', border: OutlineInputBorder(), isDense: true),
+            child: Text(_stampVendor.text.isEmpty ? 'Select a vendor to generate information' : _stampVendor.text),
+          )),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
             decoration: const InputDecoration(labelText: 'Unique Agreement ID', border: OutlineInputBorder(), isDense: true),
             child: SelectableText(_stampId))),

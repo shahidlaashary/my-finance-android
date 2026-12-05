@@ -396,7 +396,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _terminationDate = TextEditingController(text: r['termination_date']?.toString() ?? '');
     _terminationReason = TextEditingController(text: r['termination_reason']?.toString() ?? '');
     _stampType = TextEditingController(text: stampMeta['type']?.toString() ?? 'Low Denomination');
-    _stampAmount = TextEditingController(text: stampMeta['amount']?.toString() ?? 'Rs 100/-');
+    _stampAmount = TextEditingController(text: stampMeta['amount']?.toString() ?? 'Rs 500/-');
     final savedStampDescription = stampMeta['description']?.toString() ?? 'Affidavit';
     _stampDescription = TextEditingController(
       text: _stampDescriptions.contains(savedStampDescription) ? savedStampDescription : 'Affidavit',
@@ -1308,7 +1308,29 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ]))
         else ...[
         if (_isEStamp) ...[
-          _field(_stampType, 'Type'), _field(_stampAmount, 'Amount'),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
+            value: const ['Low Denomination', 'Medium Denomination', 'High Denomination'].contains(_stampType.text)
+                ? _stampType.text
+                : 'Low Denomination',
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Type', border: OutlineInputBorder(), isDense: true),
+            items: const ['Low Denomination', 'Medium Denomination', 'High Denomination']
+                .map((value) => DropdownMenuItem<String>(value: value, child: Text(value)))
+                .toList(),
+            onChanged: _saving ? null : (value) {
+              if (value == null) return;
+              const amounts = {
+                'Low Denomination': 'Rs 500/-',
+                'Medium Denomination': 'Rs 1,000/-',
+                'High Denomination': 'Rs 2,500/-',
+              };
+              setState(() {
+                _stampType.text = value;
+                _stampAmount.text = amounts[value]!;
+              });
+            },
+          )),
+          _field(_stampAmount, 'Amount'),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
             value: _stampDescriptions.contains(_stampDescription.text) ? _stampDescription.text : 'Affidavit',
             isExpanded: true,

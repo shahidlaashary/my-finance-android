@@ -471,7 +471,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final validity = selected.add(const Duration(days: 7));
     setState(() {
       _stampIssueDate.text = _formatStampDateTime(selected);
-      _stampValidity.text = _formatStampDate(validity);
+      _stampValidity.text = _formatStampDateTime(validity);
     });
   }
 

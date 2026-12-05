@@ -358,7 +358,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   void _syncStampIdPrefix(Map<String, Object?> vendor) {
-    final suffix = RegExp(r'([A-F0-9]{16})
+    final suffix = RegExp(r'([A-F0-9]{16})$').firstMatch(_stampId)?.group(1);
+    final generated = suffix ?? _newStampId(vendor).split('-').skip(2).join('-');
+    _stampId = '${vendor['province_code']}-${vendor['city_code']}-$generated';
+  }
+
   @override
   void initState() {
     super.initState();

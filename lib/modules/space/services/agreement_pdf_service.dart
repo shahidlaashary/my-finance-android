@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:barcode/barcode.dart' as barcode;
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -40,6 +41,7 @@ class AgreementPdfService {
   }
 
   Future<Uint8List> build(Map<String, Object?> data) async {
+    if (_value(data, 'category') == 'E-Stamp') return _buildEStamp(data);
     final document = pw.Document();
     final title = _value(data, 'title', _value(data, 'template_title_snapshot', 'Music Rights Agreement'));
     final clauses = renderClauses(data);
@@ -139,6 +141,49 @@ class AgreementPdfService {
 
       ],
     ));
+    return document.save();
+  }
+
+  Future<Uint8List> _buildEStamp(Map<String, Object?> data) async {
+    final document = pw.Document();
+    final rawNotes = _value(data, 'notes');
+    final match = RegExp(r'\\[\\[ESTAMP_DATA:([^\\]]+)\\]\\]').firstMatch(rawNotes);
+    Map<String, dynamic> meta = {};
+    if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
+    String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
+    final stampId = _value(data, 'stamp_id', v('id', 'PREVIEW-SAMPLE'));
+    final bar = barcode.Barcode.code128().toSvg(stampId, width: 250, height: 42, drawText: false);
+    final qr = barcode.Barcode.qrCode().toSvg(stampId, width: 110, height: 110);
+    final fields = <List<String>>[
+      ['ID', stampId], ['Type', _value(data, 'stamp_type', v('type', 'Low Denomination'))],
+      ['Amount', _value(data, 'stamp_amount', v('amount', 'Rs 100/-'))],
+      ['Description', _value(data, 'stamp_description', v('description', 'AFFIDAVIT-4'))],
+      ['Applicant', _value(data, 'stamp_applicant', v('applicant', '[Applicant Name]'))],
+      ['S/O', _value(data, 'stamp_father', v('father', '[Father Name]'))],
+      ['Agent', _value(data, 'stamp_agent', v('agent', 'Self'))],
+      ['Address', _value(data, 'address', '[Address]')],
+      ['Issue Date', _value(data, 'stamp_issue_date', v('issue_date', ''))],
+      ['Delisted On/Validity', _value(data, 'stamp_validity', v('validity', ''))],
+      ['Amount in Words', _value(data, 'stamp_amount_words', v('amount_words', 'One Hundred Rupees Only'))],
+      ['Reason', _value(data, 'stamp_reason', v('reason', 'AFFIDAVIT-4'))],
+      ['Vender Information', _value(data, 'stamp_vendor', v('vendor', '[Vendor Information]'))],
+    ];
+    document.addPage(pw.Page(pageFormat: PdfPageFormat.legal,
+      margin: const pw.EdgeInsets.fromLTRB(48, 42, 48, 42),
+      build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.Center(child: pw.Text('E-STAMP', style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, decoration: pw.TextDecoration.underline))),
+        pw.SizedBox(height: 18),
+        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Expanded(child: pw.SvgImage(svg: bar, width: 250, height: 42)),
+          pw.SizedBox(width: 18), pw.SvgImage(svg: qr, width: 100, height: 100),
+        ]),
+        pw.SizedBox(height: 24),
+        ...fields.map((e) => pw.Padding(padding: const pw.EdgeInsets.only(bottom: 5),
+          child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.SizedBox(width: 145, child: pw.Text('${e[0]} :')), pw.Expanded(child: pw.Text(e[1])),
+          ]))),
+        pw.Spacer(),
+      ])));
     return document.save();
   }
 

@@ -230,7 +230,7 @@ class AgreementPdfService {
       ['Agent', _value(data, 'stamp_agent', v('agent', 'Self'))],
       ['Address', _value(data, 'address', '[Address]')],
       ['Issue Date', _formatEStampIssueDate(_value(data, 'stamp_issue_date', v('issue_date', '')))],
-      ['Delisted On/Validity', _formatEStampDate(_value(data, 'stamp_validity', v('validity', '')))],
+      ['Delisted On/Validity', _formatEStampIssueDate(_value(data, 'stamp_validity', v('validity', '')))],
       ['Amount in Words', _value(data, 'stamp_amount_words', v('amount_words', 'One Hundred Rupees Only'))],
       ['Reason', _value(data, 'stamp_reason', v('reason', 'AFFIDAVIT-4'))],
       ['Vender Information', _value(data, 'stamp_vendor', v('vendor', '[Vendor Information]'))],

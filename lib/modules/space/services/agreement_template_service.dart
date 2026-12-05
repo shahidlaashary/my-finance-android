@@ -17,7 +17,8 @@ class AgreementTemplateService {
   Future<int> saveTemplate({
     int? id,
     required String title,
-    required String agreementType,
+    required String reason,
+    String templateKind = 'standard',
     required String body,
   }) async {
     final cleanTitle = title.trim();
@@ -29,7 +30,8 @@ class AgreementTemplateService {
     if (id == null) {
       return db.insert('space_agreement_templates', {
         'title': cleanTitle,
-        'agreement_type': agreementType.trim(),
+        'reason': reason.trim(),
+        'template_kind': templateKind,
         'body': cleanBody,
         'is_default': 0,
         'created_at': now,
@@ -38,7 +40,8 @@ class AgreementTemplateService {
     }
     await db.update('space_agreement_templates', {
       'title': cleanTitle,
-      'agreement_type': agreementType.trim(),
+      'reason': reason.trim(),
+      'template_kind': templateKind,
       'body': cleanBody,
       'updated_at': now,
     }, where: 'id = ?', whereArgs: [id]);
@@ -53,7 +56,8 @@ class AgreementTemplateService {
     final title = '${source['title']} (Copy)';
     return db.insert('space_agreement_templates', {
       'title': title,
-      'agreement_type': source['agreement_type'] ?? 'General',
+      'reason': source['reason'] ?? '',
+      'template_kind': source['template_kind'] ?? 'standard',
       'body': source['body'],
       'is_default': 0,
       'created_at': DateTime.now().toIso8601String(),

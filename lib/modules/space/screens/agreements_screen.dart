@@ -278,7 +278,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
             ]),
             const SizedBox(height: 12),
             for (final field in <String, String>{
-              'Type': 'category', 'First Party': 'party_one', 'Second Party': 'party_two',
+              'Reason': 'category', 'First Party': 'party_one', 'Second Party': 'party_two',
               'Status': 'status', 'Signing Date': 'signing_date', 'End / Expiry Date': 'end_date',
               'Termination Date': 'termination_date', 'Termination Reason': 'termination_reason',
               'Details': 'description', 'Notes': 'notes',
@@ -319,7 +319,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Power of Attorney', 'Lease / Rent Deed', 'Other',
   ];
   static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
-  static const List<String> _stampReasonOptions = [
+  static const List<String> _reasonOptions = [
     'Copyright Authorization',
     'Music Distribution Agreement',
     'Music Rights Agreement',
@@ -342,7 +342,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   final List<Map<String, String>> _selectedAttachments = [];
   final ImagePicker _imagePicker = ImagePicker();
   String _stampId = '';
-  late final TextEditingController _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _stampReason, _stampVendor;
+  late final TextEditingController _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor;
   int? _stampVendorCityId;
   int? _stampSerial;
   late Future<List<Map<String, Object?>>> _stampVendorOptions;
@@ -412,11 +412,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? '');
     _stampAmount.addListener(_syncStampAmountWords);
     if (_stampAmountWords.text.trim().isEmpty) _syncStampAmountWords();
-    final savedStampReason = _stampReasonOptions.contains(_category.text)
+    final savedStampReason = _reasonOptions.contains(_category.text)
         ? _category.text
         : 'Music Rights Agreement';
-    _stampReason = TextEditingController(
-      text: _stampReasonOptions.contains(savedStampReason) ? savedStampReason : 'Music Rights Agreement',
+    _reason = TextEditingController(
+      text: _reasonOptions.contains(savedStampReason) ? savedStampReason : 'Music Rights Agreement',
     );
     _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? '');
     _stampVendorCityId = (stampMeta['vendor_city_id'] as num?)?.toInt();
@@ -429,7 +429,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   void dispose() {
     _stampAmount.removeListener(_syncStampAmountWords);
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
-      _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _stampReason, _stampVendor]) { c.dispose(); }
+      _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
   }
 
@@ -1053,7 +1053,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
       }
       final id = await MySpaceService.instance.saveAgreement({
-        'id': widget.record?['id'], 'title': _isEStamp ? 'E-Stamp Agreement' : _title.text, 'category': _stampReason.text,
+        'id': widget.record?['id'], 'title': _isEStamp ? 'E-Stamp Agreement' : _title.text, 'category': _reason.text,
         'party_one': _partyOne.text, 'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text,
         'description': _description.text, 'notes': _notes.text,
@@ -1143,8 +1143,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       final data = <String, Object?>{
         'title': _isEStamp ? 'E-Stamp Agreement' : _title.text,
         'template_title_snapshot': _templateTitleSnapshot,
-        'category': _stampReason.text,
-        'stamp_reason': _stampReason.text,
+        'category': _reason.text,
+        'stamp_reason': _reason.text,
         'stamp_id': _stampId,
         'stamp_type': _stampType.text, 'stamp_amount': _stampAmount.text, 'stamp_description': _stampDescription.text,
         'stamp_applicant': _stampApplicant.text, 'stamp_father': _stampFather.text, 'stamp_agent': _stampAgent.text,
@@ -1237,7 +1237,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             final allTemplates = snapshot.data?.isNotEmpty == true
                 ? snapshot.data!
                 : fallbackTemplates;
-            final selectedReason = _stampReasonOptions.contains(_stampReason.text) ? _stampReason.text : null;
+            final selectedReason = _reasonOptions.contains(_reason.text) ? _reason.text : null;
             bool isEStampTemplate(Map<String, Object?> template) =>
                 template['template_kind']?.toString() == 'e_stamp';
             String templateReason(Map<String, Object?> template) =>
@@ -1263,10 +1263,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 value: selectedReason,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
-                items: _stampReasonOptions.map((reason) =>
+                items: _reasonOptions.map((reason) =>
                   DropdownMenuItem(value: reason, child: Text(reason, overflow: TextOverflow.ellipsis))).toList(),
                 onChanged: (reason) => setState(() {
-                  _stampReason.text = reason ?? '';
+                  _reason.text = reason ?? '';
                   _templateId = null;
                   _stampId = '';
                   _templateTitleSnapshot = '';
@@ -1289,7 +1289,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     _stampId = isEStamp ? (_stampId.isEmpty ? _newStampId() : _stampId) : '';
                     _templateTitleSnapshot = selected['title'].toString();
                     _templateBodySnapshot = selected['body'].toString();
-                    _category.text = _stampReason.text;
+                    _category.text = _reason.text;
                     if (!_pageSizeManuallySelected) _pageSize = isEStamp ? 'Legal' : 'A4';
                     _title.text = _templateTitleSnapshot;
                   });

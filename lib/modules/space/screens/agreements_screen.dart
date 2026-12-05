@@ -341,11 +341,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _end = TextEditingController(text: r['end_date']?.toString() ?? '');
     _description = TextEditingController(text: r['description']?.toString() ?? '');
     final rawNotes = r['notes']?.toString() ?? '';
-    final stampMatch = RegExp(r'\\[\\[ESTAMP_DATA:([^\\]]+)\\]\\]').firstMatch(rawNotes);
+    final stampMatch = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> stampMeta = {};
     if (stampMatch != null) { try { stampMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(stampMatch.group(1)!)))); } catch (_) {} }
     _stampId = stampMeta['id']?.toString() ?? '';
-    _notes = TextEditingController(text: rawNotes.replaceAll(RegExp(r'\\n?\\[\\[ESTAMP_DATA:[^\\]]+\\]\\]'), '').trim());
+    _notes = TextEditingController(text: rawNotes.replaceAll(RegExp(r'\n?\[\[ESTAMP_DATA:[^\]]+\]\]'), '').trim());
     _status = r['status']?.toString() ?? 'Draft';
     _signatureData = r['signature_data']?.toString() ?? '';
     _signatureDataTwo = r['signature_data_two']?.toString() ?? '';

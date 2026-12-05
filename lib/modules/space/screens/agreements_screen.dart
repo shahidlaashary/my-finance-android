@@ -412,7 +412,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? '');
     _stampAmount.addListener(_syncStampAmountWords);
     if (_stampAmountWords.text.trim().isEmpty) _syncStampAmountWords();
-    final savedStampReason = stampMeta['reason']?.toString() ?? 'Music Rights Agreement';
+    final savedStampReason = stampMeta['reason']?.toString() ??
+        (_stampReasonOptions.contains(_category.text) ? _category.text :
+          (_category.text == 'Music Rights' ? 'Music Rights Agreement' : 'Music Rights Agreement'));
     _stampReason = TextEditingController(
       text: _stampReasonOptions.contains(savedStampReason) ? savedStampReason : 'Music Rights Agreement',
     );
@@ -1212,7 +1214,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               {
                 'id': -2,
                 'title': AgreementTemplateService.defaultTitle,
-                'agreement_type': 'Music Rights',
+                'agreement_type': 'Music Rights Agreement',
                 'body': AgreementTemplateService.builtInClauses,
                 'is_default': 1,
                 'created_at': '',
@@ -1231,11 +1233,19 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             final allTemplates = snapshot.data?.isNotEmpty == true
                 ? snapshot.data!
                 : fallbackTemplates;
-            final types = allTemplates.map((t) => (t['agreement_type']?.toString().trim().isNotEmpty ?? false)
-                ? t['agreement_type'].toString().trim() : 'General').toSet().toList()..sort();
-            final selectedType = types.contains(_category.text) ? _category.text : null;
-            final matchingTemplates = selectedType == null ? <Map<String, Object?>>[] : allTemplates.where((t) =>
-              ((t['agreement_type']?.toString().trim().isNotEmpty ?? false) ? t['agreement_type'].toString().trim() : 'General') == selectedType).toList();
+            final selectedReason = _stampReasonOptions.contains(_stampReason.text) ? _stampReason.text : null;
+            bool isEStampTemplate(Map<String, Object?> template) =>
+                template['agreement_type']?.toString() == 'E-Stamp' ||
+                template['title']?.toString() == 'E-Stamp Agreement' ||
+                template['body']?.toString() == 'E-STAMP';
+            String templateReason(Map<String, Object?> template) {
+              final value = template['agreement_type']?.toString().trim() ?? '';
+              return value == 'Music Rights' ? 'Music Rights Agreement' : value;
+            }
+            final matchingTemplates = selectedReason == null
+                ? <Map<String, Object?>>[]
+                : allTemplates.where((template) =>
+                    isEStampTemplate(template) || templateReason(template) == selectedReason).toList();
             final selectedTemplateExists = matchingTemplates.any((t) => t['id'] == _templateId);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1250,35 +1260,37 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   ),
                 Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: DropdownButtonFormField<String>(
-                value: selectedType,
-                decoration: const InputDecoration(labelText: 'Agreement Type', border: OutlineInputBorder(), isDense: true),
-                items: types.map((type) => DropdownMenuItem(value: type, child: Text(type, overflow: TextOverflow.ellipsis))).toList(),
-                onChanged: (type) => setState(() {
-                  _category.text = type ?? '';
-                  if (!_pageSizeManuallySelected) {
-                    _pageSize = type == 'E-Stamp' ? 'Legal' : 'A4';
-                  }
+                value: selectedReason,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
+                items: _stampReasonOptions.map((reason) =>
+                  DropdownMenuItem(value: reason, child: Text(reason, overflow: TextOverflow.ellipsis))).toList(),
+                onChanged: (reason) => setState(() {
+                  _stampReason.text = reason ?? '';
                   _templateId = null;
                   _stampId = '';
                   _templateTitleSnapshot = '';
                   _templateBodySnapshot = '';
+                  _category.text = '';
                 }),
               )),
               const SizedBox(width: 10),
               Expanded(child: DropdownButtonFormField<int>(
                 value: selectedTemplateExists ? _templateId : null,
                 decoration: const InputDecoration(labelText: 'Agreement Template', border: OutlineInputBorder(), isDense: true),
-                hint: Text(selectedType == null ? 'Select type first' : 'Select template'),
+                hint: Text(selectedReason == null ? 'Select reason first' : 'Select template'),
                 items: matchingTemplates.map((t) => DropdownMenuItem<int>(value: t['id'] as int, child: Text(t['title'].toString(), overflow: TextOverflow.ellipsis))).toList(),
-                onChanged: selectedType == null ? null : (id) {
+                onChanged: selectedReason == null ? null : (id) {
                   if (id == null) return;
                   final selected = matchingTemplates.firstWhere((t) => t['id'] == id);
+                  final isEStamp = isEStampTemplate(selected);
                   setState(() {
                     _templateId = id;
-                    _stampId = selected['agreement_type']?.toString() == 'E-Stamp' ? (_stampId.isEmpty ? _newStampId() : _stampId) : '';
+                    _stampId = isEStamp ? (_stampId.isEmpty ? _newStampId() : _stampId) : '';
                     _templateTitleSnapshot = selected['title'].toString();
                     _templateBodySnapshot = selected['body'].toString();
-                    _category.text = selected['agreement_type']?.toString() ?? '';
+                    _category.text = isEStamp ? 'E-Stamp' : _stampReason.text;
+                    if (!_pageSizeManuallySelected) _pageSize = isEStamp ? 'Legal' : 'A4';
                     _title.text = _templateTitleSnapshot;
                   });
                 },
@@ -1304,7 +1316,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 10),
-            const Text('Select Agreement Type and Agreement Template to open its form.', textAlign: TextAlign.center),
+            const Text('Select a Reason and Agreement Template to open its form.', textAlign: TextAlign.center),
           ]))
         else ...[
         if (_isEStamp) ...[
@@ -1357,13 +1369,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           )),
           _field(_stampValidity, 'Delisted On/Validity'),
           _field(_stampAmountWords, 'Amount in Words'),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
-            value: _stampReasonOptions.contains(_stampReason.text) ? _stampReason.text : 'Music Rights Agreement',
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
-            items: _stampReasonOptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
-            onChanged: _saving ? null : (value) => setState(() => _stampReason.text = value ?? 'Music Rights Agreement'),
-          )),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: FutureBuilder<List<Map<String, Object?>>>(
               future: _stampVendorOptions,

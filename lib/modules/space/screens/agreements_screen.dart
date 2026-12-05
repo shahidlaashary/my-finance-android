@@ -730,7 +730,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'territory': _territory.text, 'term_years': _termYears.text,
         'track_details': _tracks.text, 'designation': _designation.text,
         'witness_name': _witnessName.text,
-        'notes': _isEStamp ? '${_notes.text.trim()}\\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
+        'notes': _isEStamp ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
           'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
           'applicant': _stampApplicant.text, 'father': _stampFather.text, 'agent': _stampAgent.text,
           'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,

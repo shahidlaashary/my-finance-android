@@ -1142,7 +1142,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     try {
       final data = <String, Object?>{
         'title': _isEStamp ? 'E-Stamp Agreement' : _title.text,
+        'template_title_snapshot': _templateTitleSnapshot,
         'category': _stampReason.text,
+        'stamp_reason': _stampReason.text,
         'stamp_id': _stampId,
         'stamp_type': _stampType.text, 'stamp_amount': _stampAmount.text, 'stamp_description': _stampDescription.text,
         'stamp_applicant': _stampApplicant.text, 'stamp_father': _stampFather.text, 'stamp_agent': _stampAgent.text,

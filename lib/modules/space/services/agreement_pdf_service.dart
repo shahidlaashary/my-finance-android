@@ -19,6 +19,28 @@ class AgreementPdfService {
     return value.isEmpty ? fallback : value;
   }
 
+  String _formatEStampDate(String value) {
+    final raw = value.trim();
+    if (raw.isEmpty) return raw;
+
+    DateTime? date;
+    final dayFirst = RegExp(r'^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})').firstMatch(raw);
+    if (dayFirst != null) {
+      date = DateTime.tryParse(
+        '${dayFirst.group(3)}-${dayFirst.group(2)!.padLeft(2, '0')}-${dayFirst.group(1)!.padLeft(2, '0')}',
+      );
+    } else {
+      date = DateTime.tryParse(raw);
+    }
+    if (date == null) return raw;
+
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
   String renderClauses(Map<String, Object?> data) {
     var body = _value(data, 'template_body_snapshot',
         'Agreement terms have not been added.');
@@ -189,8 +211,8 @@ class AgreementPdfService {
       ['S/O', _value(data, 'stamp_father', v('father', '[Father Name]'))],
       ['Agent', _value(data, 'stamp_agent', v('agent', 'Self'))],
       ['Address', _value(data, 'address', '[Address]')],
-      ['Issue Date', _value(data, 'stamp_issue_date', v('issue_date', ''))],
-      ['Delisted On/Validity', _value(data, 'stamp_validity', v('validity', ''))],
+      ['Issue Date', _formatEStampDate(_value(data, 'stamp_issue_date', v('issue_date', '')))],
+      ['Delisted On/Validity', _formatEStampDate(_value(data, 'stamp_validity', v('validity', '')))],
       ['Amount in Words', _value(data, 'stamp_amount_words', v('amount_words', 'One Hundred Rupees Only'))],
       ['Reason', _value(data, 'stamp_reason', v('reason', 'AFFIDAVIT-4'))],
       ['Vender Information', _value(data, 'stamp_vendor', v('vendor', '[Vendor Information]'))],

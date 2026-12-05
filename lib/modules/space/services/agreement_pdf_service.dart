@@ -51,6 +51,14 @@ class AgreementPdfService {
   }
 
 
+  String _formatEStampIssueDate(String value) {
+    final date = _formatEStampDate(value);
+    if (date.isEmpty) return date;
+    final time = RegExp(r'(\\d{1,2}:\\d{2}:\\d{2}\\s*(?:AM|PM))', caseSensitive: false)
+        .firstMatch(value.trim());
+    return time == null ? date : '$date ${time.group(1)}';
+  }
+
   String renderClauses(Map<String, Object?> data) {
     var body = _value(data, 'template_body_snapshot',
         'Agreement terms have not been added.');
@@ -221,7 +229,7 @@ class AgreementPdfService {
       ['S/O', _value(data, 'stamp_father', v('father', '[Father Name]'))],
       ['Agent', _value(data, 'stamp_agent', v('agent', 'Self'))],
       ['Address', _value(data, 'address', '[Address]')],
-      ['Issue Date', _formatEStampDate(_value(data, 'stamp_issue_date', v('issue_date', '')))],
+      ['Issue Date', _formatEStampIssueDate(_value(data, 'stamp_issue_date', v('issue_date', '')))],
       ['Delisted On/Validity', _formatEStampDate(_value(data, 'stamp_validity', v('validity', '')))],
       ['Amount in Words', _value(data, 'stamp_amount_words', v('amount_words', 'One Hundred Rupees Only'))],
       ['Reason', _value(data, 'stamp_reason', v('reason', 'AFFIDAVIT-4'))],

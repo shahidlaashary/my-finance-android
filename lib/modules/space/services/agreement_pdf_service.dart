@@ -189,7 +189,7 @@ class AgreementPdfService {
           ...fields.map((e) => pw.Padding(
             padding: const pw.EdgeInsets.only(bottom: 1.5),
             child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              pw.SizedBox(width: 132, child: pw.Text('\${e[0]} :',
+              pw.SizedBox(width: 132, child: pw.Text('${e[0]} :',
                 style: const pw.TextStyle(fontSize: 8.5))),
               pw.Expanded(child: pw.Text(e[1],
                 style: const pw.TextStyle(fontSize: 8.5))),

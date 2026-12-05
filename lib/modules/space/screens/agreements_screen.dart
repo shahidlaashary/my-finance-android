@@ -320,8 +320,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   ];
   static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
   static const List<String> _stampReasonOptions = [
-    'AGREEMENT', 'AFFIDAVIT', 'UNDERTAKING', 'DECLARATION',
-    'POWER OF ATTORNEY', 'LEASE / RENT', 'SALE / TRANSFER', 'GIFT', 'OTHER',
+    'Music Rights Agreement',
+    'Exclusive Music Rights',
+    'Digital Distribution Agreement',
+    'Music Licensing Agreement',
+    'Copyright Authorization',
+    'Other',
   ];
   String _signatureData = '';
   String _signatureDataTwo = '';
@@ -397,9 +401,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? '');
     _stampAmount.addListener(_syncStampAmountWords);
     if (_stampAmountWords.text.trim().isEmpty) _syncStampAmountWords();
-    final savedStampReason = stampMeta['reason']?.toString() ?? 'AGREEMENT';
+    final savedStampReason = stampMeta['reason']?.toString() ?? 'Music Rights Agreement';
     _stampReason = TextEditingController(
-      text: _stampReasonOptions.contains(savedStampReason) ? savedStampReason : 'AGREEMENT',
+      text: _stampReasonOptions.contains(savedStampReason) ? savedStampReason : 'Music Rights Agreement',
     );
     _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? 'Ahmad Ali | PB-DGK-Endst No. ADC(Rev)/DRA/1192 | District Courts, Dera Ghazi Khan');
     _templateOptions = AgreementTemplateService.instance.getTemplates();
@@ -1106,11 +1110,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           _field(_stampValidity, 'Delisted On/Validity'),
           _field(_stampAmountWords, 'Amount in Words'),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
-            value: _stampReasonOptions.contains(_stampReason.text) ? _stampReason.text : 'AGREEMENT',
+            value: _stampReasonOptions.contains(_stampReason.text) ? _stampReason.text : 'Music Rights Agreement',
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
             items: _stampReasonOptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
-            onChanged: _saving ? null : (value) => setState(() => _stampReason.text = value ?? 'AGREEMENT'),
+            onChanged: _saving ? null : (value) => setState(() => _stampReason.text = value ?? 'Music Rights Agreement'),
           )),
           _field(_stampVendor, 'Vender Information', lines: 2),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(

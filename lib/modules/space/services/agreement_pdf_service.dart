@@ -153,7 +153,30 @@ class AgreementPdfService {
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = _value(data, 'stamp_id', v('id', 'PB-DGK-B428A25B637F5254'));
     final bar = barcode.Barcode.code128().toSvg(stampId, width: 220, height: 36, drawText: false);
-    final qr = barcode.Barcode.qrCode().toSvg(stampId, width: 72, height: 72);
+
+    // Keep the first three data rows at their existing font and padding.
+    // QR dimensions follow the rendered height of barcode + ID + Type + Amount.
+    // Values that wrap onto another line are included in the height calculation.
+    const fieldFontSize = 8.5;
+    const fieldLineHeight = fieldFontSize * 1.2;
+    const fieldBottomPadding = 1.5;
+    const barcodeHeight = 36.0;
+    const barcodeFieldGap = 5.0;
+    const labelWidth = 132.0;
+    // Legal page width (612pt) minus 1-inch margins, QR gap, and QR itself.
+    // The first three values normally fit on one line; this estimate also
+    // accounts for longer database values so the QR remains aligned to the block.
+    double qrSizeFor(List<List<String>> rows) {
+      var height = barcodeHeight + barcodeFieldGap;
+      final availableValueWidth = 612.0 - 144.0 - 12.0 - 76.0 - labelWidth;
+      for (final row in rows.take(3)) {
+        final valueLines = (row[1].length / (availableValueWidth / (fieldFontSize * 0.52))).ceil().clamp(1, 100);
+        final labelLines = (row[0].length / (labelWidth / (fieldFontSize * 0.52))).ceil().clamp(1, 100);
+        final lines = valueLines > labelLines ? valueLines : labelLines;
+        height += lines * fieldLineHeight + fieldBottomPadding;
+      }
+      return height;
+    }
     final fields = <List<String>>[
       ['ID', stampId], ['Type', _value(data, 'stamp_type', v('type', 'Low Denomination'))],
       ['Amount', _value(data, 'stamp_amount', v('amount', 'Rs 100/-'))],
@@ -180,30 +203,38 @@ class AgreementPdfService {
             style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold,
               decoration: pw.TextDecoration.underline))),
           pw.SizedBox(height: 6),
-          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Expanded(child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.SvgImage(svg: bar, width: 220, height: 36),
-                pw.SizedBox(height: 5),
-                ...fields.asMap().entries.expand((entry) => <pw.Widget>[
-                  pw.Padding(
-                    padding: const pw.EdgeInsets.only(bottom: 1.5),
-                    child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                      pw.SizedBox(width: 132, child: pw.Text('${entry.value[0]} :',
-                        style: const pw.TextStyle(fontSize: 8.5))),
-                      pw.Expanded(child: pw.Text(entry.value[1],
-                        style: pw.TextStyle(fontSize: 8.5,
-                          fontWeight: entry.key == 0 ? pw.FontWeight.bold : pw.FontWeight.normal))),
-                    ]),
-                  ),
-                  if (entry.key == 2) pw.SizedBox(height: 8),
-                ]),
-              ],
-            )),
-            pw.SizedBox(width: 12),
-            pw.SvgImage(svg: qr, width: 64, height: 64),
-          ]),
+          Builder(builder: (context) {
+            final qrSize = qrSizeFor(fields);
+            final qr = barcode.Barcode.qrCode().toSvg(
+              stampId, width: qrSize, height: qrSize);
+            pw.Widget fieldRow(List<String> row, int index) => pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: fieldBottomPadding),
+              child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                pw.SizedBox(width: labelWidth, child: pw.Text('${row[0]} :',
+                  style: const pw.TextStyle(fontSize: fieldFontSize))),
+                pw.Expanded(child: pw.Text(row[1],
+                  style: pw.TextStyle(fontSize: fieldFontSize,
+                    fontWeight: index == 0 ? pw.FontWeight.bold : pw.FontWeight.normal))),
+              ]),
+            );
+            return pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              pw.Expanded(child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.SvgImage(svg: bar, width: 220, height: barcodeHeight),
+                  pw.SizedBox(height: barcodeFieldGap),
+                  ...fields.take(3).toList().asMap().entries
+                    .map((entry) => fieldRow(entry.value, entry.key)),
+                  // Preserve the existing one-line gap after Amount.
+                  pw.SizedBox(height: 8),
+                  ...fields.skip(3).toList().asMap().entries
+                    .map((entry) => fieldRow(entry.value, entry.key + 3)),
+                ],
+              )),
+              pw.SizedBox(width: 12),
+              pw.SvgImage(svg: qr, width: qrSize, height: qrSize),
+            ]);
+          }),
         ],
       ),
     ));

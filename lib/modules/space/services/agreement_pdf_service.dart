@@ -333,8 +333,14 @@ class AgreementPdfService {
 
   Future<void> printAgreement(Map<String, Object?> data) async {
     final bytes = await build(data);
-    await Printing.layoutPdf(onLayout: (_) async => bytes,
-      name: '${_value(data, 'title', 'Music Rights Agreement')}.pdf');
+    final isEStamp = _value(data, 'category') == 'E-Stamp';
+    await Printing.layoutPdf(
+      onLayout: (_) async => bytes,
+      name: '${_value(data, 'title', 'Music Rights Agreement')}.pdf',
+      format: isEStamp ? PdfPageFormat.legal : PdfPageFormat.a4,
+      dynamicLayout: false,
+      usePrinterSettings: false,
+    );
   }
 
   Future<void> shareAgreement(Map<String, Object?> data) async {

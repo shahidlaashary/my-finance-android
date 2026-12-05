@@ -32,6 +32,7 @@ dependencies:
   # Date and Currency Formatting
   intl: ^0.20.2
   pdf: ^3.11.3
+  barcode: ^2.2.8
   printing: ^5.14.2
 
   # Images and Attachments

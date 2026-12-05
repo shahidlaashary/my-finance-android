@@ -9,6 +9,17 @@ class AgreementTemplatesScreen extends StatefulWidget {
 }
 
 class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
+  static const List<String> reasonOptions = [
+    'Copyright Authorization',
+    'Music Distribution Agreement',
+    'Music Rights Agreement',
+    'Music Licensing Agreement',
+    'No Objections Certificate (NOC)',
+    'Rent Agreement',
+    'Partnership Deed',
+    'Sale Deed',
+    'Other',
+  ];
   Future<List<Map<String, Object?>>>? _templates;
   @override
   void initState() { super.initState(); _refresh(); }
@@ -16,15 +27,34 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
 
   Future<void> _edit([Map<String, Object?>? template]) async {
     final title = TextEditingController(text: template?['title']?.toString() ?? '');
-    final agreementType = TextEditingController(text: template?['agreement_type']?.toString() ?? 'General');
+    final isEStampTemplate = template?['agreement_type']?.toString() == 'E-Stamp' ||
+        template?['title']?.toString() == 'E-Stamp Agreement';
+    final savedReason = template?['agreement_type']?.toString() ?? 'Music Rights Agreement';
+    final agreementType = TextEditingController(
+      text: isEStampTemplate ? 'E-Stamp' :
+          (savedReason == 'Music Rights' ? 'Music Rights Agreement' :
+            (reasonOptions.contains(savedReason) ? savedReason : reasonOptions.first)),
+    );
     final body = TextEditingController(text: template?['body']?.toString() ?? AgreementTemplateService.builtInClauses);
     final key = GlobalKey<FormState>();
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: Text(template == null ? 'Create Template' : 'Edit Template'),
       content: SizedBox(width: 520, child: Form(key: key, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min, children: [
-          TextFormField(controller: agreementType, decoration: const InputDecoration(labelText: 'Agreement Type', border: OutlineInputBorder()),
-            validator: (v) => v == null || v.trim().isEmpty ? 'Agreement type is required' : null),
+          if (isEStampTemplate)
+            const InputDecorator(
+              decoration: InputDecoration(labelText: 'Reason', border: OutlineInputBorder()),
+              child: Text('Available for all Reason options (E-Stamp)'),
+            )
+          else
+            DropdownButtonFormField<String>(
+              value: reasonOptions.contains(agreementType.text) ? agreementType.text : reasonOptions.first,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder()),
+              items: reasonOptions.map((reason) =>
+                DropdownMenuItem(value: reason, child: Text(reason))).toList(),
+              onChanged: (value) => agreementType.text = value ?? reasonOptions.first,
+            ),
           const SizedBox(height: 12),
           TextFormField(controller: title, decoration: const InputDecoration(labelText: 'Template Title', border: OutlineInputBorder()),
             validator: (v) => v == null || v.trim().isEmpty ? 'Title is required' : null),
@@ -46,7 +76,8 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
     ));
     if (saved == true) {
       await AgreementTemplateService.instance.saveTemplate(
-        id: template?['id'] as int?, title: title.text, agreementType: agreementType.text, body: body.text);
+        id: template?['id'] as int?, title: title.text,
+        agreementType: isEStampTemplate ? 'E-Stamp' : agreementType.text, body: body.text);
       _refresh();
     }
     title.dispose(); agreementType.dispose(); body.dispose();
@@ -72,7 +103,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
             return Card(child: ListTile(
               leading: const CircleAvatar(child: Icon(Icons.description_outlined)),
               title: Text(row['title']?.toString() ?? ''),
-              subtitle: Text('${row['agreement_type'] ?? 'General'} • ${isDefault ? 'Built-in template' : 'Custom template'}'),
+              subtitle: Text('${row['agreement_type'] == 'E-Stamp' ? 'All Reasons (E-Stamp)' : (row['agreement_type'] == 'Music Rights' ? 'Music Rights Agreement' : row['agreement_type'] ?? 'General')} • ${isDefault ? 'Built-in template' : 'Custom template'}'),
               trailing: PopupMenuButton<String>(
                 onSelected: (action) async {
                   try {

@@ -589,7 +589,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     dense: true,
                     title: Text(row['city'].toString()),
                     subtitle: Text('${row['province_code']}-${row['city_code']} • ${row['vendor_name']}'),
-                    trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       IconButton(
                         tooltip: 'Edit',
                         icon: const Icon(Icons.edit_outlined),

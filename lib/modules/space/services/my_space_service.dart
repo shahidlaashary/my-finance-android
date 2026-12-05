@@ -194,6 +194,29 @@ class MySpaceService {
     ''');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_agreement_labels_company ON space_agreement_labels(company_id)');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS space_estamp_city_vendors (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        province TEXT NOT NULL,
+        province_code TEXT NOT NULL,
+        city TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        city_code TEXT NOT NULL,
+        vendor_name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        next_serial INTEGER NOT NULL
+      )
+    ''');
+    final vendorCityCount = Sqflite.firstIntValue(
+      await db.rawQuery('SELECT COUNT(*) FROM space_estamp_city_vendors')) ?? 0;
+    if (vendorCityCount == 0) {
+      const defaults = [["Punjab","PB","Dera Ghazi Khan","DGK","Ahmad Ali",1001],["Punjab","PB","Lahore","LHR","Muhammad Usman",2001],["Punjab","PB","Multan","MUL","Ali Hassan",3001],["Punjab","PB","Faisalabad","FSD","Muhammad Ahmed",4001],["Punjab","PB","Rawalpindi","RWP","Usman Tariq",5001],["Punjab","PB","Bahawalpur","BWP","Bilal Hussain",6001],["Punjab","PB","Gujranwala","GRW","Imran Abbas",7001],["Punjab","PB","Sialkot","SKT","Ahsan Raza",8001],["Punjab","PB","Sargodha","SGD","Salman Malik",9001],["Sindh","SD","Karachi","KHI","Hamza Iqbal",10001],["Sindh","SD","Hyderabad","HYD","Shahid Mehmood",11001],["Sindh","SD","Sukkur","SKR","Faisal Ahmed",12001],["Sindh","SD","Larkana","LRK","Naveed Akhtar",13001],["Sindh","SD","Mirpur Khas","MPK","Zeeshan Ali",14001],["Khyber Pakhtunkhwa","KP","Peshawar","PEW","Waqas Ahmed",15001],["Khyber Pakhtunkhwa","KP","Mardan","MRD","Kashif Hussain",16001],["Khyber Pakhtunkhwa","KP","Abbottabad","ATD","Tariq Mehmood",17001],["Khyber Pakhtunkhwa","KP","Swat","SWT","Asad Khan",18001],["Khyber Pakhtunkhwa","KP","Kohat","KHT","Rizwan Ali",19001],["Balochistan","BL","Quetta","UET","Noman Shah",20001],["Balochistan","BL","Gwadar","GWD","Arslan Ahmed",21001],["Balochistan","BL","Khuzdar","KZD","Junaid Iqbal",22001],["Balochistan","BL","Turbat","TBT","Sajid Hussain",23001],["Islamabad Capital Territory","ICT","Islamabad","ISB","Muneeb Ahmed",24001],["Gilgit-Baltistan","GB","Gilgit","GLT","Irfan Ali",25001],["Gilgit-Baltistan","GB","Skardu","SKD","Danish Khan",26001],["Azad Jammu & Kashmir","AJK","Muzaffarabad","MZD","Shahbaz Ahmed",27001],["Azad Jammu & Kashmir","AJK","Mirpur","MPR","Rashid Mehmood",28001],["Azad Jammu & Kashmir","AJK","Kotli","KTL","Adeel Hussain",29001]];
+      for (final item in defaults) {
+        await db.insert('space_estamp_city_vendors', {
+          'province': item[0], 'province_code': item[1], 'city': item[2],
+          'city_code': item[3], 'vendor_name': item[4], 'next_serial': item[5],
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+    }
+
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS space_artists (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -378,6 +401,68 @@ class MySpaceService {
     if (clean.isEmpty) throw const FormatException('Label name is required.');
     await (await database).update('space_agreement_labels',
       {'company_id': companyId, 'name': clean}, where: 'id = ?', whereArgs: [id]);
+  }
+
+
+  Future<List<Map<String, Object?>>> getEStampVendorCities() async =>
+      (await database).query('space_estamp_city_vendors', orderBy: 'province COLLATE NOCASE, city COLLATE NOCASE');
+
+  Future<int> addEStampVendorCity({
+    required String province,
+    required String provinceCode,
+    required String city,
+    required String cityCode,
+    required String vendorName,
+  }) async {
+    final cleanCity = city.trim();
+    final cleanVendor = vendorName.trim();
+    if (cleanCity.isEmpty || cleanVendor.isEmpty) {
+      throw const FormatException('City and vendor name are required.');
+    }
+    final db = await database;
+    final maxRows = await db.rawQuery('SELECT MAX(next_serial) AS maximum FROM space_estamp_city_vendors');
+    final maximum = (maxRows.first['maximum'] as int?) ?? 1;
+    return db.insert('space_estamp_city_vendors', {
+      'province': province.trim(), 'province_code': provinceCode.trim().toUpperCase(),
+      'city': cleanCity, 'city_code': cityCode.trim().toUpperCase(),
+      'vendor_name': cleanVendor, 'next_serial': maximum + 1000,
+    });
+  }
+
+  Future<void> updateEStampVendorCity({
+    required int id,
+    required String province,
+    required String provinceCode,
+    required String city,
+    required String cityCode,
+    required String vendorName,
+  }) async {
+    final cleanCity = city.trim();
+    final cleanVendor = vendorName.trim();
+    if (cleanCity.isEmpty || cleanVendor.isEmpty) {
+      throw const FormatException('City and vendor name are required.');
+    }
+    await (await database).update('space_estamp_city_vendors', {
+      'province': province.trim(), 'province_code': provinceCode.trim().toUpperCase(),
+      'city': cleanCity, 'city_code': cityCode.trim().toUpperCase(),
+      'vendor_name': cleanVendor,
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteEStampVendorCity(int id) async =>
+      (await database).delete('space_estamp_city_vendors', where: 'id = ?', whereArgs: [id]);
+
+  Future<int> allocateEStampSerial(int cityVendorId) async {
+    final db = await database;
+    return db.transaction((txn) async {
+      final rows = await txn.query('space_estamp_city_vendors',
+        columns: ['next_serial'], where: 'id = ?', whereArgs: [cityVendorId], limit: 1);
+      if (rows.isEmpty) throw StateError('Selected city/vendor could not be found.');
+      final serial = rows.first['next_serial'] as int;
+      await txn.update('space_estamp_city_vendors', {'next_serial': serial + 1},
+        where: 'id = ?', whereArgs: [cityVendorId]);
+      return serial;
+    });
   }
 
   Future<List<Map<String, Object?>>> getArtists() async =>

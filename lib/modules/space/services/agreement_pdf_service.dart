@@ -201,7 +201,7 @@ class AgreementPdfService {
           style: const pw.TextStyle(fontSize: fieldFontSize))),
         pw.Expanded(child: pw.Text(row[1],
           style: pw.TextStyle(fontSize: fieldFontSize,
-            fontWeight: index == 0 ? pw.FontWeight.bold : pw.FontWeight.normal))),
+            fontWeight: index <= 2 ? pw.FontWeight.bold : pw.FontWeight.normal))),
       ]),
     );
     document.addPage(pw.Page(

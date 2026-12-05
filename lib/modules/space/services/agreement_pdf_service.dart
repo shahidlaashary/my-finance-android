@@ -5,6 +5,7 @@ import 'package:barcode/barcode.dart' as barcode;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 /// Saved template snapshot se print ke liye Legal-size agreement PDF banata hai.
@@ -207,64 +208,100 @@ class AgreementPdfService {
             fontWeight: index <= 2 ? pw.FontWeight.bold : pw.FontWeight.normal))),
       ]),
     );
-    document.addPage(pw.Page(
+    // Use the exact built-in Music Rights clauses below the E-Stamp note.
+    // E-Stamp form values populate the relevant placeholders for preview;
+    // fields not collected by this form retain clear sample defaults.
+    final clauseData = <String, Object?>{
+      ...data,
+      'template_body_snapshot': AgreementTemplateService.builtInClauses,
+      'party_one': _value(data, 'stamp_applicant', '[First Party]'),
+      'address': _value(data, 'address', '[Address]'),
+      'label_name': _value(data, 'label_name', 'PTV Digital'),
+      'territory': _value(data, 'territory', 'Worldwide'),
+      'term_years': _value(data, 'term_years', '10'),
+      'signing_date': _value(data, 'stamp_issue_date', '[Signing Date]'),
+    };
+    final clauses = renderClauses(clauseData);
+    final clauseItems = clauses
+        .split(RegExp(r'(?=\\d+\\.\\s)'))
+        .where((clause) => clause.trim().isNotEmpty)
+        .map((clause) => pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 9),
+          child: pw.Text(clause.trim(), textAlign: pw.TextAlign.justify,
+            style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)),
+        ))
+        .toList();
+
+    document.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.legal,
-      // One-inch outer margins on every side. The first 4.5 inches of the
-      // page are reserved for the complete E-Stamp block.
+      // One-inch outer margins on every side. The E-Stamp block remains first.
       margin: const pw.EdgeInsets.all(72),
-      build: (_) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Container(
-            width: double.infinity,
-            alignment: pw.Alignment.center,
-            child: pw.Text('E-STAMP',
-              textAlign: pw.TextAlign.center,
-              style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold,
-                decoration: pw.TextDecoration.underline))),
-          pw.SizedBox(height: 6),
-          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Expanded(child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.SvgImage(svg: bar, width: barcodeWidth, height: barcodeHeight),
-                pw.SizedBox(height: barcodeFieldGap),
-                ...fields.take(3).toList().asMap().entries
-                  .map((entry) => fieldRow(entry.value, entry.key)),
-              ],
-            )),
-            pw.SizedBox(width: 12),
-            pw.SvgImage(svg: qr, width: qrSize, height: qrSize),
-          ]),
-          // Keep the existing gap after Amount. Remaining fields use the
-          // full page content width so long values such as Vendor Information
-          // stay on one line without reducing their font size.
-          pw.SizedBox(height: 8),
-          ...fields.skip(3).toList().asMap().entries
-            .map((entry) => fieldRow(entry.value, entry.key + 3)),
-          pw.SizedBox(height: 8),
-          pw.Container(
-            width: double.infinity,
-            padding: const pw.EdgeInsets.all(8),
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.black, width: 1)),
-            child: pw.Directionality(
-              textDirection: pw.TextDirection.rtl,
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      build: (_) => [
+        pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Container(
+              width: double.infinity,
+              alignment: pw.Alignment.center,
+              child: pw.Text('E-STAMP',
+                textAlign: pw.TextAlign.center,
+                style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold,
+                  decoration: pw.TextDecoration.underline))),
+            pw.SizedBox(height: 6),
+            pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              pw.Expanded(child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text('یہ معاہدہ فریقین کی باہمی رضامندی سے تیار کیا گیا ہے۔',
-                    textAlign: pw.TextAlign.right,
-                    style: pw.TextStyle(font: urduFont, fontSize: 11)),
-                  pw.Text('تمام شرائط و ضوابط پڑھ کر سمجھنے کے بعد قبول کی گئی ہیں۔',
-                    textAlign: pw.TextAlign.right,
-                    style: pw.TextStyle(font: urduFont, fontSize: 11)),
+                  pw.SvgImage(svg: bar, width: barcodeWidth, height: barcodeHeight),
+                  pw.SizedBox(height: barcodeFieldGap),
+                  ...fields.take(3).toList().asMap().entries
+                    .map((entry) => fieldRow(entry.value, entry.key)),
                 ],
+              )),
+              pw.SizedBox(width: 12),
+              pw.SvgImage(svg: qr, width: qrSize, height: qrSize),
+            ]),
+            // Keep the existing gap after Amount and all E-Stamp field sizing.
+            pw.SizedBox(height: 8),
+            ...fields.skip(3).toList().asMap().entries
+              .map((entry) => fieldRow(entry.value, entry.key + 3)),
+            pw.SizedBox(height: 8),
+            pw.Container(
+              width: double.infinity,
+              padding: const pw.EdgeInsets.all(8),
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.black, width: 1)),
+              child: pw.Directionality(
+                textDirection: pw.TextDirection.rtl,
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                  children: [
+                    pw.Text('یہ معاہدہ فریقین کی باہمی رضامندی سے تیار کیا گیا ہے۔',
+                      textAlign: pw.TextAlign.right,
+                      style: pw.TextStyle(font: urduFont, fontSize: 11)),
+                    pw.Text('تمام شرائط و ضوابط پڑھ کر سمجھنے کے بعد قبول کی گئی ہیں۔',
+                      textAlign: pw.TextAlign.right,
+                      style: pw.TextStyle(font: urduFont, fontSize: 11)),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+        pw.SizedBox(height: 8),
+        pw.Container(
+          width: double.infinity,
+          alignment: pw.Alignment.center,
+          child: pw.Text('EXCLUSIVE MUSIC RIGHTS AGREEMENT',
+            textAlign: pw.TextAlign.center,
+            style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
+        ),
+        pw.SizedBox(height: 14),
+        pw.Text('Terms and Conditions',
+          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
+        pw.SizedBox(height: 8),
+        ...clauseItems,
+      ],
     ));
     return document.save();
   }

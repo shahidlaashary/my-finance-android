@@ -212,9 +212,13 @@ class AgreementPdfService {
       build: (_) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Center(child: pw.Text('E-STAMP',
-            style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold,
-              decoration: pw.TextDecoration.underline))),
+          pw.Container(
+            width: double.infinity,
+            alignment: pw.Alignment.center,
+            child: pw.Text('E-STAMP',
+              textAlign: pw.TextAlign.center,
+              style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold,
+                decoration: pw.TextDecoration.underline))),
           pw.SizedBox(height: 6),
           pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             pw.Expanded(child: pw.Column(
@@ -224,15 +228,17 @@ class AgreementPdfService {
                 pw.SizedBox(height: barcodeFieldGap),
                 ...fields.take(3).toList().asMap().entries
                   .map((entry) => fieldRow(entry.value, entry.key)),
-                // Preserve the existing one-line gap after Amount.
-                pw.SizedBox(height: 8),
-                ...fields.skip(3).toList().asMap().entries
-                  .map((entry) => fieldRow(entry.value, entry.key + 3)),
               ],
             )),
             pw.SizedBox(width: 12),
             pw.SvgImage(svg: qr, width: qrSize, height: qrSize),
           ]),
+          // Keep the existing gap after Amount. Remaining fields use the
+          // full page content width so long values such as Vendor Information
+          // stay on one line without reducing their font size.
+          pw.SizedBox(height: 8),
+          ...fields.skip(3).toList().asMap().entries
+            .map((entry) => fieldRow(entry.value, entry.key + 3)),
         ],
       ),
     ));

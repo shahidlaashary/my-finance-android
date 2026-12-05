@@ -19,6 +19,15 @@ class AgreementPdfService {
     return value.isEmpty ? fallback : value;
   }
 
+  PdfPageFormat _pageFormat(Map<String, Object?> data) {
+    switch (_value(data, 'page_size', _value(data, 'category') == 'E-Stamp' ? 'Legal' : 'A4')) {
+      case 'Legal': return PdfPageFormat.legal;
+      case 'Letter': return PdfPageFormat.letter;
+      case 'A4':
+      default: return PdfPageFormat.a4;
+    }
+  }
+
   String _formatEStampDate(String value) {
     final raw = value.trim();
     if (raw.isEmpty) return raw;
@@ -103,7 +112,7 @@ class AgreementPdfService {
     );
 
     document.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.legal,
+      pageFormat: _pageFormat(data),
       margin: const pw.EdgeInsets.fromLTRB(48, 48, 48, 48),
       theme: pw.ThemeData.withFont(
         base: pw.Font.helvetica(),
@@ -177,6 +186,7 @@ class AgreementPdfService {
     if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = _value(data, 'stamp_id', v('id', 'PB-DGK-B428A25B637F5254'));
+    final pageFormat = _pageFormat(data);
     const barcodeWidth = 170.0; // Ends at the PB-DGK-B4 point in the ID value below.
     final stampBarcode = barcode.Barcode.code128();
 
@@ -194,7 +204,7 @@ class AgreementPdfService {
     // accounts for longer database values so the QR remains aligned to the block.
     double qrSizeFor(List<List<String>> rows) {
       var height = barcodeHeight + barcodeFieldGap;
-      final availableValueWidth = 612.0 - 72.0 - 54.0 - 12.0 - 76.0 - labelWidth;
+      final availableValueWidth = pageFormat.width - 72.0 - 54.0 - 12.0 - 76.0 - labelWidth;
       for (final row in rows.take(3)) {
         final valueLines = (row[1].length / (availableValueWidth / (fieldFontSize * 0.52))).ceil().clamp(1, 100);
         final labelLines = (row[0].length / (labelWidth / (fieldFontSize * 0.52))).ceil().clamp(1, 100);
@@ -254,7 +264,7 @@ class AgreementPdfService {
         .toList();
 
     document.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.legal,
+      pageFormat: pageFormat,
       // E-Stamp page margins: top/bottom/right 0.75 inch, left 1 inch.
       margin: const pw.EdgeInsets.fromLTRB(72, 54, 54, 54),
       build: (_) => [
@@ -333,11 +343,10 @@ class AgreementPdfService {
 
   Future<void> printAgreement(Map<String, Object?> data) async {
     final bytes = await build(data);
-    final isEStamp = _value(data, 'category') == 'E-Stamp';
     await Printing.layoutPdf(
       onLayout: (_) async => bytes,
       name: '${_value(data, 'title', 'Music Rights Agreement')}.pdf',
-      format: isEStamp ? PdfPageFormat.legal : PdfPageFormat.a4,
+      format: _pageFormat(data),
       dynamicLayout: false,
       usePrinterSettings: false,
     );

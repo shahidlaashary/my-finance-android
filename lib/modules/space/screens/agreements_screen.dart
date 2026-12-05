@@ -320,11 +320,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   ];
   static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
   static const List<String> _stampReasonOptions = [
-    'Music Rights Agreement',
-    'Exclusive Music Rights',
-    'Digital Distribution Agreement',
-    'Music Licensing Agreement',
     'Copyright Authorization',
+    'Music Distribution Agreement',
+    'Music Rights Agreement',
+    'Music Licensing Agreement',
+    'No Objections Certificate (NOC)',
+    'Rent Agreement',
+    'Partnership Deed',
+    'Sale Deed',
     'Other',
   ];
   String _signatureData = '';

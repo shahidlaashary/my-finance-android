@@ -8,7 +8,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 
-/// Saved template snapshot se print ke liye Legal-size agreement PDF banata hai.
+/// Saved agreement snapshot aur selected page size se PDF banata hai.
 /// User ka saved document template library ki baad wali tabdeeli se dobara render nahi hota.
 class AgreementPdfService {
   AgreementPdfService._();

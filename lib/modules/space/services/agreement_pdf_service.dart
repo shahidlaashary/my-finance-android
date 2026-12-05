@@ -152,8 +152,8 @@ class AgreementPdfService {
     if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = _value(data, 'stamp_id', v('id', 'PREVIEW-SAMPLE'));
-    final bar = barcode.Barcode.code128().toSvg(stampId, width: 250, height: 42, drawText: false);
-    final qr = barcode.Barcode.qrCode().toSvg(stampId, width: 110, height: 110);
+    final bar = barcode.Barcode.code128().toSvg(stampId, width: 220, height: 36, drawText: false);
+    final qr = barcode.Barcode.qrCode().toSvg(stampId, width: 72, height: 72);
     final fields = <List<String>>[
       ['ID', stampId], ['Type', _value(data, 'stamp_type', v('type', 'Low Denomination'))],
       ['Amount', _value(data, 'stamp_amount', v('amount', 'Rs 100/-'))],
@@ -168,22 +168,36 @@ class AgreementPdfService {
       ['Reason', _value(data, 'stamp_reason', v('reason', 'AFFIDAVIT-4'))],
       ['Vender Information', _value(data, 'stamp_vendor', v('vendor', '[Vendor Information]'))],
     ];
-    document.addPage(pw.Page(pageFormat: PdfPageFormat.legal,
-      margin: const pw.EdgeInsets.fromLTRB(48, 42, 48, 42),
-      build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        pw.Center(child: pw.Text('E-STAMP', style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, decoration: pw.TextDecoration.underline))),
-        pw.SizedBox(height: 18),
-        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          pw.Expanded(child: pw.SvgImage(svg: bar, width: 250, height: 42)),
-          pw.SizedBox(width: 18), pw.SvgImage(svg: qr, width: 100, height: 100),
-        ]),
-        pw.SizedBox(height: 24),
-        ...fields.map((e) => pw.Padding(padding: const pw.EdgeInsets.only(bottom: 5),
-          child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.SizedBox(width: 145, child: pw.Text('${e[0]} :')), pw.Expanded(child: pw.Text(e[1])),
-          ]))),
-        pw.Spacer(),
-      ])));
+    document.addPage(pw.Page(
+      pageFormat: PdfPageFormat.legal,
+      // One-inch outer margins on every side. The first 4.5 inches of the
+      // page are reserved for the complete E-Stamp block.
+      margin: const pw.EdgeInsets.all(72),
+      build: (_) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Center(child: pw.Text('E-STAMP',
+            style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold,
+              decoration: pw.TextDecoration.underline))),
+          pw.SizedBox(height: 6),
+          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Expanded(child: pw.SvgImage(svg: bar, width: 220, height: 36)),
+            pw.SizedBox(width: 12),
+            pw.SvgImage(svg: qr, width: 64, height: 64),
+          ]),
+          pw.SizedBox(height: 5),
+          ...fields.map((e) => pw.Padding(
+            padding: const pw.EdgeInsets.only(bottom: 1.5),
+            child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              pw.SizedBox(width: 132, child: pw.Text('\${e[0]} :',
+                style: const pw.TextStyle(fontSize: 8.5))),
+              pw.Expanded(child: pw.Text(e[1],
+                style: const pw.TextStyle(fontSize: 8.5))),
+            ]),
+          )),
+        ],
+      ),
+    ));
     return document.save();
   }
 

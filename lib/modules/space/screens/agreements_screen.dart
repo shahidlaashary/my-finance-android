@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
+import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
@@ -320,6 +321,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason;
   final List<Map<String, String>> _selectedAttachments = [];
   final ImagePicker _imagePicker = ImagePicker();
+  String _stampId = '';
+  late final TextEditingController _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _stampReason, _stampVendor;
+  bool get _isEStamp => _templateId == -1;
+  String _newStampId() {
+    final random = math.Random.secure();
+    final suffix = List.generate(10, (_) => random.nextInt(16).toRadixString(16)).join().toUpperCase();
+    return 'PB-${DateTime.now().microsecondsSinceEpoch.toRadixString(16).toUpperCase()}-$suffix';
+  }
 
   @override
   void initState() {
@@ -331,7 +340,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _partyTwo = TextEditingController(text: r['party_two']?.toString() ?? '');
     _end = TextEditingController(text: r['end_date']?.toString() ?? '');
     _description = TextEditingController(text: r['description']?.toString() ?? '');
-    _notes = TextEditingController(text: r['notes']?.toString() ?? '');
+    final rawNotes = r['notes']?.toString() ?? '';
+    final stampMatch = RegExp(r'\\[\\[ESTAMP_DATA:([^\\]]+)\\]\\]').firstMatch(rawNotes);
+    Map<String, dynamic> stampMeta = {};
+    if (stampMatch != null) { try { stampMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(stampMatch.group(1)!)))); } catch (_) {} }
+    _stampId = stampMeta['id']?.toString() ?? '';
+    _notes = TextEditingController(text: rawNotes.replaceAll(RegExp(r'\\n?\\[\\[ESTAMP_DATA:[^\\]]+\\]\\]'), '').trim());
     _status = r['status']?.toString() ?? 'Draft';
     _signatureData = r['signature_data']?.toString() ?? '';
     _signatureDataTwo = r['signature_data_two']?.toString() ?? '';
@@ -350,13 +364,24 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _witnessName = TextEditingController(text: r['witness_name']?.toString() ?? '');
     _terminationDate = TextEditingController(text: r['termination_date']?.toString() ?? '');
     _terminationReason = TextEditingController(text: r['termination_reason']?.toString() ?? '');
+    _stampType = TextEditingController(text: stampMeta['type']?.toString() ?? 'Low Denomination');
+    _stampAmount = TextEditingController(text: stampMeta['amount']?.toString() ?? 'Rs 100/-');
+    _stampDescription = TextEditingController(text: stampMeta['description']?.toString() ?? 'AFFIDAVIT-4');
+    _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? '');
+    _stampFather = TextEditingController(text: stampMeta['father']?.toString() ?? '');
+    _stampAgent = TextEditingController(text: stampMeta['agent']?.toString() ?? 'Self');
+    _stampIssueDate = TextEditingController(text: stampMeta['issue_date']?.toString() ?? '');
+    _stampValidity = TextEditingController(text: stampMeta['validity']?.toString() ?? '');
+    _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? 'One Hundred Rupees Only');
+    _stampReason = TextEditingController(text: stampMeta['reason']?.toString() ?? 'AFFIDAVIT-4');
+    _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? '');
     _templateOptions = AgreementTemplateService.instance.getTemplates();
   }
 
   @override
   void dispose() {
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
-      _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason]) { c.dispose(); }
+      _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _stampReason, _stampVendor]) { c.dispose(); }
     super.dispose();
   }
 
@@ -689,7 +714,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     setState(() => _saving = true);
     try {
       final id = await MySpaceService.instance.saveAgreement({
-        'id': widget.record?['id'], 'title': _title.text, 'category': _category.text,
+        'id': widget.record?['id'], 'title': _isEStamp ? 'E-Stamp Agreement' : _title.text, 'category': _isEStamp ? 'E-Stamp' : _category.text,
         'party_one': _partyOne.text, 'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text,
         'description': _description.text, 'notes': _notes.text,
@@ -705,6 +730,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'territory': _territory.text, 'term_years': _termYears.text,
         'track_details': _tracks.text, 'designation': _designation.text,
         'witness_name': _witnessName.text,
+        'notes': _isEStamp ? '${_notes.text.trim()}\\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
+          'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
+          'applicant': _stampApplicant.text, 'father': _stampFather.text, 'agent': _stampAgent.text,
+          'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
+          'reason': _stampReason.text, 'vendor': _stampVendor.text,
+        })))}]]'.trim() : _notes.text,
       });
       var failures = 0;
       for (final file in _selectedAttachments) {
@@ -766,8 +797,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _previewAgreement() async {
     final data = <String, Object?>{
-      'title': _title.text,
-      'category': _category.text,
+      'title': _isEStamp ? 'E-Stamp Agreement' : _title.text,
+      'category': _isEStamp ? 'E-Stamp' : _category.text,
+      'stamp_id': _stampId,
+      'stamp_type': _stampType.text, 'stamp_amount': _stampAmount.text, 'stamp_description': _stampDescription.text,
+      'stamp_applicant': _stampApplicant.text, 'stamp_father': _stampFather.text, 'stamp_agent': _stampAgent.text,
+      'stamp_issue_date': _stampIssueDate.text, 'stamp_validity': _stampValidity.text,
+      'stamp_amount_words': _stampAmountWords.text, 'stamp_reason': _stampReason.text, 'stamp_vendor': _stampVendor.text,
       'party_one': _partyOne.text,
       'party_two': _partyTwo.text,
       'status': _effectiveStatus,
@@ -830,6 +866,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 onChanged: (type) => setState(() {
                   _category.text = type ?? '';
                   _templateId = null;
+                  _stampId = '';
                   _templateTitleSnapshot = '';
                   _templateBodySnapshot = '';
                 }),
@@ -845,6 +882,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   final selected = matchingTemplates.firstWhere((t) => t['id'] == id);
                   setState(() {
                     _templateId = id;
+                    _stampId = id == -1 ? (_stampId.isEmpty ? _newStampId() : _stampId) : '';
                     _templateTitleSnapshot = selected['title'].toString();
                     _templateBodySnapshot = selected['body'].toString();
                     _title.text = _templateTitleSnapshot;
@@ -861,6 +899,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             const Text('Select Agreement Type and Agreement Template to open its form.', textAlign: TextAlign.center),
           ]))
         else ...[
+        if (_isEStamp) ...[
+          _field(_stampType, 'Type'), _field(_stampAmount, 'Amount'), _field(_stampDescription, 'Description'),
+          _field(_stampApplicant, 'Applicant', required: true), _field(_stampFather, 'S/O'), _field(_stampAgent, 'Agent'),
+          _field(_address, 'Address', lines: 2), _field(_stampIssueDate, 'Issue Date'),
+          _field(_stampValidity, 'Delisted On/Validity'), _field(_stampAmountWords, 'Amount in Words'),
+          _field(_stampReason, 'Reason'), _field(_stampVendor, 'Vender Information', lines: 2),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
+            decoration: const InputDecoration(labelText: 'Unique Agreement ID', border: OutlineInputBorder(), isDense: true),
+            child: SelectableText(_stampId))),
+        ] else ...[
         _field(_title, 'Agreement Title', required: true),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -1029,6 +1077,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             label: Text(_saving ? 'Saving...' : 'Save'),
           )),
         ]),
+        ],
         ],
       ])),
     );

@@ -156,7 +156,7 @@ class AgreementPdfService {
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = _value(data, 'stamp_id', v('id', 'PB-DGK-B428A25B637F5254'));
     const barcodeWidth = 170.0; // Ends at the PB-DGK-B4 point in the ID value below.
-    final bar = barcode.Barcode.code128().toSvg(stampId, width: barcodeWidth, height: 36, drawText: false);
+    final stampBarcode = barcode.Barcode.code128();
 
     // Keep the first three data rows at their existing font and padding.
     // QR dimensions follow the rendered height of barcode + ID + Type + Amount.
@@ -196,8 +196,7 @@ class AgreementPdfService {
       ['Vender Information', _value(data, 'stamp_vendor', v('vendor', '[Vendor Information]'))],
     ];
     final qrSize = qrSizeFor(fields);
-    final qr = barcode.Barcode.qrCode().toSvg(
-      stampId, width: qrSize, height: qrSize);
+    final stampQr = barcode.Barcode.qrCode();
     pw.Widget fieldRow(List<String> row, int index) => pw.Padding(
       padding: const pw.EdgeInsets.only(bottom: fieldBottomPadding),
       child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -252,14 +251,25 @@ class AgreementPdfService {
               pw.Expanded(child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.SvgImage(svg: bar, width: barcodeWidth, height: barcodeHeight),
+                  pw.BarcodeWidget(
+                    barcode: stampBarcode,
+                    data: stampId,
+                    width: barcodeWidth,
+                    height: barcodeHeight,
+                    drawText: false,
+                  ),
                   pw.SizedBox(height: barcodeFieldGap),
                   ...fields.take(3).toList().asMap().entries
                     .map((entry) => fieldRow(entry.value, entry.key)),
                 ],
               )),
               pw.SizedBox(width: 12),
-              pw.SvgImage(svg: qr, width: qrSize, height: qrSize),
+              pw.BarcodeWidget(
+                barcode: stampQr,
+                data: stampId,
+                width: qrSize,
+                height: qrSize,
+              ),
             ]),
             // Keep the existing gap after Amount and all E-Stamp field sizing.
             pw.SizedBox(height: 8),

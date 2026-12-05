@@ -266,7 +266,7 @@ class AgreementPdfService {
     document.addPage(pw.MultiPage(
       pageFormat: pageFormat,
       // E-Stamp page margins: top/bottom/right 0.75 inch, left 1 inch.
-      margin: const pw.EdgeInsets.fromLTRB(72, 54, 54, 54),
+      margin: const pw.EdgeInsets.fromLTRB(54, 54, 54, 54),
       build: (_) => [
         // Keep the complete E-Stamp header (including the Urdu note and
         // agreement heading) together on page one. Let clauses paginate

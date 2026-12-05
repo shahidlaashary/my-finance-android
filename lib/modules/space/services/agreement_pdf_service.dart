@@ -55,8 +55,8 @@ class AgreementPdfService {
           style: TextStyle(fontFamily: 'JameelNooriNastaleeq', fontSize: 11, height: 1.2),
         ),
       ]),
-      textDirection: TextDirection.rtl,
-      textAlign: TextAlign.right,
+      textDirection: ui.TextDirection.rtl,
+      textAlign: ui.TextAlign.right,
     );
     painter.layout(maxWidth: width);
     final height = painter.height.ceilToDouble();

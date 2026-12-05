@@ -276,7 +276,7 @@ class AgreementPdfService {
       // E-Stamp page margins: top/bottom/right 0.75 inch, left 1 inch.
       margin: const pw.EdgeInsets.fromLTRB(54, 54, 54, 54),
       build: (_) => [
-        // Keep the complete E-Stamp header (including the Urdu note and
+        // Keep the complete E-Stamp header (including the agreement note and
         // agreement heading) together on page one. Let clauses paginate
         // independently after this fixed block.
         pw.Column(
@@ -324,7 +324,7 @@ class AgreementPdfService {
               decoration: pw.BoxDecoration(
                 border: pw.Border.all(color: PdfColors.black, width: 1)),
               child: pw.Text(
-                'Yeh agreement dono fareeqain ki razamandi se tayar kiya gaya hai. Tamam sharaait parhne aur samajhne ke baad qabool ki gayi hain.',
+                'This agreement has been prepared with the consent of both parties. All terms and conditions have been accepted after being read and understood.',
                 textAlign: pw.TextAlign.justify,
                 style: const pw.TextStyle(fontSize: 11, lineSpacing: 3),
               ),

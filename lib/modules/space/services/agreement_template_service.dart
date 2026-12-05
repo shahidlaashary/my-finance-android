@@ -10,7 +10,9 @@ class AgreementTemplateService {
 
   Future<List<Map<String, Object?>>> getTemplates() async {
     final db = await MySpaceService.instance.database;
-    return db.query('space_agreement_templates', orderBy: 'is_default DESC, title COLLATE NOCASE');
+    final rows = await db.query('space_agreement_templates', orderBy: 'is_default DESC, title COLLATE NOCASE');
+    rows.add({'id': -1, 'title': 'E-Stamp Agreement', 'agreement_type': 'E-Stamp', 'body': 'E-STAMP', 'is_default': 1, 'created_at': '', 'updated_at': ''});
+    return rows;
   }
 
   Future<int> saveTemplate({

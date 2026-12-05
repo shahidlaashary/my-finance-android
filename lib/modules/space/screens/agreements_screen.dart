@@ -444,6 +444,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         for (final row in rows) {
           if (row['id'] == _stampVendorCityId) { selected = row; break; }
         }
+        if (selected == null) _stampSerial = null;
       }
       if (selected == null && _stampVendor.text.trim().isNotEmpty) {
         final oldVendor = _stampVendor.text.split('|').first.trim().toLowerCase();
@@ -547,7 +548,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ),
       );
       if (result == true && mounted) {
-        _stampSerial = null;
         _refreshStampVendorOptions();
       }
     } finally {

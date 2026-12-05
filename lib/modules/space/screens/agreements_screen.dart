@@ -312,6 +312,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _saving = false;
   bool _previewing = false;
   String _pageSize = 'A4';
+  bool _pageSizeManuallySelected = false;
   static const List<String> _pageSizes = ['Legal', 'A4', 'Letter'];
   String _signatureData = '';
   String _signatureDataTwo = '';
@@ -995,7 +996,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 items: types.map((type) => DropdownMenuItem(value: type, child: Text(type, overflow: TextOverflow.ellipsis))).toList(),
                 onChanged: (type) => setState(() {
                   _category.text = type ?? '';
-                  _pageSize = type == 'E-Stamp' ? 'Legal' : 'A4';
+                  if (!_pageSizeManuallySelected) {
+                    _pageSize = type == 'E-Stamp' ? 'Legal' : 'A4';
+                  }
                   _templateId = null;
                   _stampId = '';
                   _templateTitleSnapshot = '';
@@ -1031,7 +1034,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
           items: _pageSizes.map((size) => DropdownMenuItem<String>(value: size, child: Text(size))).toList(),
-          onChanged: _saving ? null : (value) { if (value != null) setState(() => _pageSize = value); },
+          onChanged: _saving ? null : (value) {
+            if (value != null) setState(() {
+              _pageSize = value;
+              _pageSizeManuallySelected = true;
+            });
+          },
         )),
         if (_templateId == null)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [

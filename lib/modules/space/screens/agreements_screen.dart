@@ -369,12 +369,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampDescription = TextEditingController(text: stampMeta['description']?.toString() ?? 'AFFIDAVIT-4');
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? '');
     _stampFather = TextEditingController(text: stampMeta['father']?.toString() ?? '');
-    _stampAgent = TextEditingController(text: stampMeta['agent']?.toString() ?? 'Self');
+    _stampAgent = TextEditingController(text: stampMeta['agent']?.toString() ?? '');
     _stampIssueDate = TextEditingController(text: stampMeta['issue_date']?.toString() ?? '');
     _stampValidity = TextEditingController(text: stampMeta['validity']?.toString() ?? '');
-    _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? 'One Hundred Rupees Only');
-    _stampReason = TextEditingController(text: stampMeta['reason']?.toString() ?? 'AFFIDAVIT-4');
-    _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? '');
+    _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? '');
+    _stampReason = TextEditingController(text: stampMeta['reason']?.toString() ?? 'AGREEMENT');
+    _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? 'Ahmad Ali | PB-DGK-Endst No. ADC(Rev)/DRA/1192 | District Courts, Dera Ghazi Khan');
     _templateOptions = AgreementTemplateService.instance.getTemplates();
   }
 
@@ -383,6 +383,33 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
       _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _stampReason, _stampVendor]) { c.dispose(); }
     super.dispose();
+  }
+
+  String _formatStampDateTime(DateTime value) {
+    final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
+    final minute = value.minute.toString().padLeft(2, '0');
+    final second = value.second.toString().padLeft(2, '0');
+    final day = value.day.toString().padLeft(2, '0');
+    final month = value.month.toString().padLeft(2, '0');
+    final period = value.hour >= 12 ? 'PM' : 'AM';
+    return '$day/$month/${value.year} ${hour.toString().padLeft(2, '0')}:$minute:$second $period';
+  }
+
+  Future<void> _pickStampIssueDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(now.year, now.month, now.day),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) return;
+    final selected = DateTime(picked.year, picked.month, picked.day, now.hour, now.minute, now.second);
+    final validity = selected.add(const Duration(days: 7));
+    setState(() {
+      _stampIssueDate.text = _formatStampDateTime(selected);
+      _stampValidity.text = _formatStampDateTime(validity);
+    });
   }
 
   Future<void> _addAttachment(String path, String name) async {
@@ -938,8 +965,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (_isEStamp) ...[
           _field(_stampType, 'Type'), _field(_stampAmount, 'Amount'), _field(_stampDescription, 'Description'),
           _field(_stampApplicant, 'Applicant', required: true), _field(_stampFather, 'S/O'), _field(_stampAgent, 'Agent'),
-          _field(_address, 'Address', lines: 2), _field(_stampIssueDate, 'Issue Date'),
-          _field(_stampValidity, 'Delisted On/Validity'), _field(_stampAmountWords, 'Amount in Words'),
+          _field(_address, 'Address', lines: 2),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
+            controller: _stampIssueDate, readOnly: true,
+            onTap: _saving ? null : _pickStampIssueDate,
+            decoration: const InputDecoration(
+              labelText: 'Issue Date', border: OutlineInputBorder(), isDense: true,
+              suffixIcon: Icon(Icons.calendar_today_outlined),
+            ),
+          )),
+          _field(_stampValidity, 'Delisted On/Validity'),
+          _field(_stampAmountWords, 'Amount in Words'),
           _field(_stampReason, 'Reason'), _field(_stampVendor, 'Vender Information', lines: 2),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
             decoration: const InputDecoration(labelText: 'Unique Agreement ID', border: OutlineInputBorder(), isDense: true),

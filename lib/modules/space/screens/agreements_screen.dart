@@ -1320,29 +1320,35 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ]))
         else ...[
         if (_isEStamp) ...[
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
-            value: const ['Low Denomination', 'Medium Denomination', 'High Denomination'].contains(_stampType.text)
-                ? _stampType.text
-                : 'Low Denomination',
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Stamp Paper Value', border: OutlineInputBorder(), isDense: true),
-            items: const ['Low Denomination', 'Medium Denomination', 'High Denomination']
-                .map((value) => DropdownMenuItem<String>(value: value, child: Text(value)))
-                .toList(),
-            onChanged: _saving ? null : (value) {
-              if (value == null) return;
-              const amounts = {
-                'Low Denomination': 'Rs 500/-',
-                'Medium Denomination': 'Rs 1,000/-',
-                'High Denomination': 'Rs 2,500/-',
-              };
-              setState(() {
-                _stampType.text = value;
-                _stampAmount.text = amounts[value]!;
-              });
-            },
-          )),
-          _field(_stampAmount, 'Amount'),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: DropdownButtonFormField<String>(
+                value: const ['Low Denomination', 'Medium Denomination', 'High Denomination'].contains(_stampType.text)
+                    ? _stampType.text
+                    : 'Low Denomination',
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Stamp Paper Value', border: OutlineInputBorder(), isDense: true),
+                items: const ['Low Denomination', 'Medium Denomination', 'High Denomination']
+                    .map((value) => DropdownMenuItem<String>(value: value, child: Text(value)))
+                    .toList(),
+                onChanged: _saving ? null : (value) {
+                  if (value == null) return;
+                  const amounts = {
+                    'Low Denomination': 'Rs 500/-',
+                    'Medium Denomination': 'Rs 1,000/-',
+                    'High Denomination': 'Rs 2,500/-',
+                  };
+                  setState(() {
+                    _stampType.text = value;
+                    _stampAmount.text = amounts[value]!;
+                  });
+                },
+              )),
+              const SizedBox(width: 10),
+              Expanded(child: _field(_stampAmount, 'Amount')),
+            ]),
+          ),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
             value: _stampDescriptions.contains(_stampDescription.text) ? _stampDescription.text : 'Affidavit',
             isExpanded: true,
@@ -1359,15 +1365,21 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             onChanged: _saving ? null : (value) => setState(() => _stampAgent.text = value ?? 'Self'),
           )),
           _field(_address, 'Address', lines: 2),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
-            controller: _stampIssueDate, readOnly: true,
-            onTap: _saving ? null : _pickStampIssueDate,
-            decoration: const InputDecoration(
-              labelText: 'Issue Date', border: OutlineInputBorder(), isDense: true,
-              suffixIcon: Icon(Icons.calendar_today_outlined),
-            ),
-          )),
-          _field(_stampValidity, 'Delisted On/Validity'),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: TextFormField(
+                controller: _stampIssueDate, readOnly: true,
+                onTap: _saving ? null : _pickStampIssueDate,
+                decoration: const InputDecoration(
+                  labelText: 'Issue Date', border: OutlineInputBorder(), isDense: true,
+                  suffixIcon: Icon(Icons.calendar_today_outlined),
+                ),
+              )),
+              const SizedBox(width: 10),
+              Expanded(child: _field(_stampValidity, 'Delisted On/Validity')),
+            ]),
+          ),
           _field(_stampAmountWords, 'Amount in Words'),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: FutureBuilder<List<Map<String, Object?>>>(

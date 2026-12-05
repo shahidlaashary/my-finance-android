@@ -20,7 +20,7 @@ class AgreementPdfService {
   }
 
   PdfPageFormat _pageFormat(Map<String, Object?> data) {
-    switch (_value(data, 'page_size', _value(data, 'category') == 'E-Stamp' ? 'Legal' : 'A4')) {
+    switch (_value(data, 'page_size', _value(data, 'template_title_snapshot', _value(data, 'title')) == 'E-Stamp Agreement' ? 'Legal' : 'A4')) {
       case 'Legal': return PdfPageFormat.legal;
       case 'Letter': return PdfPageFormat.letter;
       case 'A4':
@@ -83,7 +83,7 @@ class AgreementPdfService {
   }
 
   Future<Uint8List> build(Map<String, Object?> data) async {
-    if (_value(data, 'category') == 'E-Stamp') return _buildEStamp(data);
+    if (_value(data, 'template_title_snapshot', _value(data, 'title')) == 'E-Stamp Agreement') return _buildEStamp(data);
     final document = pw.Document();
     final title = _value(data, 'title', _value(data, 'template_title_snapshot', 'Music Rights Agreement'));
     final clauses = renderClauses(data);
@@ -232,7 +232,7 @@ class AgreementPdfService {
       ['Issue Date', _formatEStampIssueDate(_value(data, 'stamp_issue_date', v('issue_date', '')))],
       ['Delisted On/Validity', _formatEStampIssueDate(_value(data, 'stamp_validity', v('validity', '')))],
       ['Amount in Words', _value(data, 'stamp_amount_words', v('amount_words', 'One Hundred Rupees Only'))],
-      ['Reason', _value(data, 'stamp_reason', v('reason', 'AFFIDAVIT-4'))],
+      ['Reason', _value(data, 'stamp_reason', v('reason', _value(data, 'category')))],
       ['Vender Information', _value(data, 'stamp_vendor', v('vendor', '[Vendor Information]'))],
     ];
     final qrSize = qrSizeFor(fields);

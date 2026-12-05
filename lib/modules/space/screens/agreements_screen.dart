@@ -463,7 +463,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   String _stampCityCode(String city) {
-    final words = city.trim().split(RegExp(r'\\s+')).where((v) => v.isNotEmpty).toList();
+    final words = city.trim().split(RegExp(r'\s+')).where((v) => v.isNotEmpty).toList();
     if (words.length > 1) return words.take(3).map((v) => v[0]).join().toUpperCase();
     return words.isEmpty ? '' : words.first.substring(0, words.first.length < 3 ? words.first.length : 3).toUpperCase();
   }
@@ -494,6 +494,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: cityController,
+                    onChanged: (_) => setDialogState(() {}),
                     decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder()),
                     validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
                   ),

@@ -181,23 +181,28 @@ class AgreementPdfService {
               decoration: pw.TextDecoration.underline))),
           pw.SizedBox(height: 6),
           pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Expanded(child: pw.SvgImage(svg: bar, width: 220, height: 36)),
+            pw.Expanded(child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.SvgImage(svg: bar, width: 220, height: 36),
+                pw.SizedBox(height: 5),
+                ...fields.asMap().entries.expand((entry) => <pw.Widget>[
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.only(bottom: 1.5),
+                    child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                      pw.SizedBox(width: 132, child: pw.Text('${entry.value[0]} :',
+                        style: const pw.TextStyle(fontSize: 8.5))),
+                      pw.Expanded(child: pw.Text(entry.value[1],
+                        style: pw.TextStyle(fontSize: 8.5,
+                          fontWeight: entry.key == 0 ? pw.FontWeight.bold : pw.FontWeight.normal))),
+                    ]),
+                  ),
+                  if (entry.key == 2) pw.SizedBox(height: 8),
+                ]),
+              ],
+            )),
             pw.SizedBox(width: 12),
             pw.SvgImage(svg: qr, width: 64, height: 64),
-          ]),
-          pw.SizedBox(height: 5),
-          ...fields.asMap().entries.expand((entry) => <pw.Widget>[
-            pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 1.5),
-              child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                pw.SizedBox(width: 132, child: pw.Text('${entry.value[0]} :',
-                  style: const pw.TextStyle(fontSize: 8.5))),
-                pw.Expanded(child: pw.Text(entry.value[1],
-                  style: pw.TextStyle(fontSize: 8.5,
-                    fontWeight: entry.key == 0 ? pw.FontWeight.bold : pw.FontWeight.normal))),
-              ]),
-            ),
-            if (entry.key == 2) pw.SizedBox(height: 8),
           ]),
         ],
       ),

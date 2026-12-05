@@ -351,7 +351,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Balochistan': 'BL', 'Islamabad Capital Territory': 'ICT',
     'Gilgit-Baltistan': 'GB', 'Azad Jammu & Kashmir': 'AJK',
   };
-  bool get _isEStamp => _category.text == 'E-Stamp' || _templateTitleSnapshot == 'E-Stamp Agreement';
+  bool get _isEStamp => _templateTitleSnapshot == 'E-Stamp Agreement';
   String _newStampId() {
     final random = math.Random.secure();
     final suffix = List.generate(16, (_) => random.nextInt(16).toRadixString(16)).join().toUpperCase();
@@ -365,7 +365,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _title = TextEditingController(text: r['title']?.toString() ?? '');
     _category = TextEditingController(text: r['category']?.toString() ?? '');
     final savedPageSize = r['page_size']?.toString() ?? '';
-    _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : (_category.text == 'E-Stamp' ? 'Legal' : 'A4');
+    _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : (r['template_title_snapshot']?.toString() == 'E-Stamp Agreement' ? 'Legal' : 'A4');
     _pageSizeManuallySelected = widget.record != null;
     _partyOne = TextEditingController(text: r['party_one']?.toString() ?? '');
     _partyTwo = TextEditingController(text: r['party_two']?.toString() ?? '');
@@ -412,9 +412,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? '');
     _stampAmount.addListener(_syncStampAmountWords);
     if (_stampAmountWords.text.trim().isEmpty) _syncStampAmountWords();
-    final savedStampReason = stampMeta['reason']?.toString() ??
-        (_stampReasonOptions.contains(_category.text) ? _category.text :
-          (_category.text == 'Music Rights' ? 'Music Rights Agreement' : 'Music Rights Agreement'));
+    final savedStampReason = _stampReasonOptions.contains(_category.text)
+        ? _category.text
+        : 'Music Rights Agreement';
     _stampReason = TextEditingController(
       text: _stampReasonOptions.contains(savedStampReason) ? savedStampReason : 'Music Rights Agreement',
     );
@@ -1053,7 +1053,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
       }
       final id = await MySpaceService.instance.saveAgreement({
-        'id': widget.record?['id'], 'title': _isEStamp ? 'E-Stamp Agreement' : _title.text, 'category': _isEStamp ? 'E-Stamp' : _category.text,
+        'id': widget.record?['id'], 'title': _isEStamp ? 'E-Stamp Agreement' : _title.text, 'category': _stampReason.text,
         'party_one': _partyOne.text, 'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text,
         'description': _description.text, 'notes': _notes.text,
@@ -1074,7 +1074,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
           'applicant': _stampApplicant.text, 'father': _stampFather.text, 'agent': _stampAgent.text,
           'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
-          'reason': _stampReason.text, 'vendor': _stampVendor.text,
+          'vendor': _stampVendor.text,
           'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
         })))}]]'.trim() : _notes.text,
       });
@@ -1142,12 +1142,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     try {
       final data = <String, Object?>{
         'title': _isEStamp ? 'E-Stamp Agreement' : _title.text,
-        'category': _isEStamp ? 'E-Stamp' : _category.text,
+        'category': _stampReason.text,
         'stamp_id': _stampId,
         'stamp_type': _stampType.text, 'stamp_amount': _stampAmount.text, 'stamp_description': _stampDescription.text,
         'stamp_applicant': _stampApplicant.text, 'stamp_father': _stampFather.text, 'stamp_agent': _stampAgent.text,
         'stamp_issue_date': _stampIssueDate.text, 'stamp_validity': _stampValidity.text,
-        'stamp_amount_words': _stampAmountWords.text, 'stamp_reason': _stampReason.text, 'stamp_vendor': _stampVendor.text,
+        'stamp_amount_words': _stampAmountWords.text, 'stamp_vendor': _stampVendor.text,
         'party_one': _partyOne.text,
         'party_two': _partyTwo.text,
         'status': _effectiveStatus,
@@ -1208,13 +1208,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           future: _templateOptions,
           builder: (context, snapshot) {
             // Keep the selectors usable even if the local template query is
-            // still loading or fails. The built-in Music Rights and E-Stamp
-            // templates are available as a safe fallback for a new agreement.
+            // still loading or fails. Built-in templates remain available
+            // as a safe fallback for a new agreement.
             final fallbackTemplates = <Map<String, Object?>>[
               {
                 'id': -2,
                 'title': AgreementTemplateService.defaultTitle,
-                'agreement_type': 'Music Rights Agreement',
+                'reason': 'Music Rights Agreement',
+                'template_kind': 'standard',
                 'body': AgreementTemplateService.builtInClauses,
                 'is_default': 1,
                 'created_at': '',
@@ -1223,7 +1224,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               {
                 'id': -1,
                 'title': 'E-Stamp Agreement',
-                'agreement_type': 'E-Stamp',
+                'reason': '',
+                'template_kind': 'e_stamp',
                 'body': 'E-STAMP',
                 'is_default': 1,
                 'created_at': '',
@@ -1235,13 +1237,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 : fallbackTemplates;
             final selectedReason = _stampReasonOptions.contains(_stampReason.text) ? _stampReason.text : null;
             bool isEStampTemplate(Map<String, Object?> template) =>
-                template['agreement_type']?.toString() == 'E-Stamp' ||
-                template['title']?.toString() == 'E-Stamp Agreement' ||
-                template['body']?.toString() == 'E-STAMP';
-            String templateReason(Map<String, Object?> template) {
-              final value = template['agreement_type']?.toString().trim() ?? '';
-              return value == 'Music Rights' ? 'Music Rights Agreement' : value;
-            }
+                template['template_kind']?.toString() == 'e_stamp';
+            String templateReason(Map<String, Object?> template) =>
+                template['reason']?.toString().trim() ?? '';
             final matchingTemplates = selectedReason == null
                 ? <Map<String, Object?>>[]
                 : allTemplates.where((template) =>
@@ -1289,7 +1287,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     _stampId = isEStamp ? (_stampId.isEmpty ? _newStampId() : _stampId) : '';
                     _templateTitleSnapshot = selected['title'].toString();
                     _templateBodySnapshot = selected['body'].toString();
-                    _category.text = isEStamp ? 'E-Stamp' : _stampReason.text;
+                    _category.text = _stampReason.text;
                     if (!_pageSizeManuallySelected) _pageSize = isEStamp ? 'Legal' : 'A4';
                     _title.text = _templateTitleSnapshot;
                   });

@@ -373,6 +373,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampIssueDate = TextEditingController(text: stampMeta['issue_date']?.toString() ?? '');
     _stampValidity = TextEditingController(text: stampMeta['validity']?.toString() ?? '');
     _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? '');
+    _stampAmount.addListener(_syncStampAmountWords);
+    if (_stampAmountWords.text.trim().isEmpty) _syncStampAmountWords();
     _stampReason = TextEditingController(text: stampMeta['reason']?.toString() ?? 'AGREEMENT');
     _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? 'Ahmad Ali | PB-DGK-Endst No. ADC(Rev)/DRA/1192 | District Courts, Dera Ghazi Khan');
     _templateOptions = AgreementTemplateService.instance.getTemplates();
@@ -380,9 +382,55 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   @override
   void dispose() {
+    _stampAmount.removeListener(_syncStampAmountWords);
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
       _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _stampReason, _stampVendor]) { c.dispose(); }
     super.dispose();
+  }
+
+  static const List<String> _stampOnes = [
+    'Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+    'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+    'Seventeen', 'Eighteen', 'Nineteen',
+  ];
+  static const List<String> _stampTens = [
+    '', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety',
+  ];
+
+  String _stampNumberWords(int value) {
+    if (value < 20) return _stampOnes[value];
+    if (value < 100) {
+      final remainder = value % 10;
+      return '${_stampTens[value ~/ 10]}${remainder == 0 ? '' : ' ${_stampOnes[remainder]}'}';
+    }
+    if (value < 1000) {
+      final remainder = value % 100;
+      return '${_stampOnes[value ~/ 100]} Hundred${remainder == 0 ? '' : ' ${_stampNumberWords(remainder)}'}';
+    }
+    for (final unit in <(int, String)>[
+      (10000000, 'Crore'), (100000, 'Lakh'), (1000, 'Thousand'),
+    ]) {
+      if (value >= unit.$1) {
+        final quotient = value ~/ unit.$1;
+        final remainder = value % unit.$1;
+        return '${_stampNumberWords(quotient)} ${unit.$2}${remainder == 0 ? '' : ' ${_stampNumberWords(remainder)}'}';
+      }
+    }
+    return '';
+  }
+
+  void _syncStampAmountWords() {
+    final match = RegExp(r'\d[\d,]*').firstMatch(_stampAmount.text);
+    if (match == null) {
+      _stampAmountWords.clear();
+      return;
+    }
+    final amount = int.tryParse(match.group(0)!.replaceAll(',', ''));
+    if (amount == null || amount < 0 || amount > 999999999) {
+      _stampAmountWords.clear();
+      return;
+    }
+    _stampAmountWords.text = '${_stampNumberWords(amount)} Rupees Only';
   }
 
   String _formatStampDateTime(DateTime value) {

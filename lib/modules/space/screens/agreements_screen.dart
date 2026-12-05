@@ -1250,10 +1250,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 template['template_kind']?.toString() == 'e_stamp';
             String templateReason(Map<String, Object?> template) =>
                 template['reason']?.toString().trim() ?? '';
-            final matchingTemplates = selectedReason == null
-                ? allTemplates
-                : allTemplates.where((template) =>
-                    isEStampTemplate(template) || templateReason(template) == selectedReason).toList();
+            final matchingTemplates = allTemplates;
             final selectedTemplateExists = matchingTemplates.any((t) => t['id'] == _templateId);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

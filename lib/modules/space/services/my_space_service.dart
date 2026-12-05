@@ -232,6 +232,24 @@ class MySpaceService {
         'updated_at': DateTime.now().toIso8601String(),
       });
     }
+    // E-Stamp is a real built-in database template, seeded independently so
+    // it is present even when Music Rights or user templates already exist.
+    final eStampRows = await db.query(
+      'space_agreement_templates',
+      where: 'title = ? AND agreement_type = ?',
+      whereArgs: ['E-Stamp Agreement', 'E-Stamp'],
+      limit: 1,
+    );
+    if (eStampRows.isEmpty) {
+      await db.insert('space_agreement_templates', {
+        'title': 'E-Stamp Agreement',
+        'agreement_type': 'E-Stamp',
+        'body': 'E-STAMP',
+        'is_default': 1,
+        'created_at': DateTime.now().toIso8601String(),
+        'updated_at': DateTime.now().toIso8601String(),
+      });
+    }
   }
 
   Future<List<Map<String, Object?>>> getAgreements() async {

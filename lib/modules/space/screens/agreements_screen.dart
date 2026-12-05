@@ -1295,6 +1295,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     if (!_pageSizeManuallySelected) _pageSize = isEStamp ? 'Legal' : 'A4';
                     _title.text = _templateTitleSnapshot;
                   });
+                  if (isEStamp) _refreshStampVendorOptions();
                 },
               )),
                 ])),
@@ -2601,7 +2602,7 @@ class _AgreementSignaturePainter extends CustomPainter {
                   final isEStamp = isEStampTemplate(selected);
                   setState(() {
                     _templateId = id;
-                    _stampId = isEStamp ? (_stampId.isEmpty ? _newStampId() : _stampId) : '';
+                    _stampId = isEStamp ? _stampId : '';
                     _templateTitleSnapshot = selected['title'].toString();
                     _templateBodySnapshot = selected['body'].toString();
                     _category.text = _reason.text;

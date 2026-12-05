@@ -24,7 +24,7 @@ class AgreementPdfService {
     if (raw.isEmpty) return raw;
 
     DateTime? date;
-    final dayFirst = RegExp(r'^(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})').firstMatch(raw);
+    final dayFirst = RegExp(r'^(\d{1,2})[/-](\d{1,2})[/-](\d{4})').firstMatch(raw);
     if (dayFirst != null) {
       date = DateTime.tryParse(
         '${dayFirst.group(3)}-${dayFirst.group(2)!.padLeft(2, '0')}-${dayFirst.group(1)!.padLeft(2, '0')}',

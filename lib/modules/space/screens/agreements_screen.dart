@@ -439,7 +439,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
     ];
-    return '${value.day} ${months[value.month - 1]} ${value.year}';
+    return '${value.day.toString().padLeft(2, '0')} ${months[value.month - 1]} ${value.year}';
   }
 
   Future<void> _pickStampIssueDate() async {

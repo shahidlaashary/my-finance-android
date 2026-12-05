@@ -260,9 +260,12 @@ class AgreementPdfService {
       // One-inch outer margins on every side. The E-Stamp block remains first.
       margin: const pw.EdgeInsets.all(72),
       build: (_) => [
-        // Keep the E-Stamp block as individual MultiPage children so the
-        // PDF paginator can lay out the following clauses without treating
-        // the complete stamp section as one unbreakable Column.
+        // Keep the complete E-Stamp header (including the Urdu note and
+        // agreement heading) together on page one. Let clauses paginate
+        // independently after this fixed block.
+        pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
             pw.Container(
               width: double.infinity,
               alignment: pw.Alignment.center,
@@ -295,7 +298,6 @@ class AgreementPdfService {
                 height: qrSize,
               ),
             ]),
-            // Keep the existing gap after Amount and all E-Stamp field sizing.
             pw.SizedBox(height: 8),
             ...fields.skip(3).toList().asMap().entries
               .map((entry) => fieldRow(entry.value, entry.key + 3)),
@@ -320,15 +322,17 @@ class AgreementPdfService {
                 ),
               ),
             ),
-        pw.SizedBox(height: 8),
-        pw.Container(
-          width: double.infinity,
-          alignment: pw.Alignment.center,
-          child: pw.Text('EXCLUSIVE MUSIC RIGHTS AGREEMENT',
-            textAlign: pw.TextAlign.center,
-            style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 8),
+            pw.Container(
+              width: double.infinity,
+              alignment: pw.Alignment.center,
+              child: pw.Text('EXCLUSIVE MUSIC RIGHTS AGREEMENT',
+                textAlign: pw.TextAlign.center,
+                style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
+            ),
+            pw.SizedBox(height: 14),
+          ],
         ),
-        pw.SizedBox(height: 14),
         pw.Text('Terms and Conditions',
           style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
         pw.SizedBox(height: 8),

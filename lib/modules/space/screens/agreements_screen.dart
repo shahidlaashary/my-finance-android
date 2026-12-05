@@ -326,8 +326,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool get _isEStamp => _category.text == 'E-Stamp' || _templateTitleSnapshot == 'E-Stamp Agreement';
   String _newStampId() {
     final random = math.Random.secure();
-    final suffix = List.generate(10, (_) => random.nextInt(16).toRadixString(16)).join().toUpperCase();
-    return 'PB-${DateTime.now().microsecondsSinceEpoch.toRadixString(16).toUpperCase()}-$suffix';
+    final suffix = List.generate(16, (_) => random.nextInt(16).toRadixString(16)).join().toUpperCase();
+    return 'PB-DGK-$suffix';
   }
 
   @override

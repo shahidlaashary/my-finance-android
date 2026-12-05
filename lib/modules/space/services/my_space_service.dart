@@ -237,7 +237,7 @@ class MySpaceService {
     if (templateCount == 0) {
       await db.insert('space_agreement_templates', {
         'title': 'Music Rights Agreement',
-        'agreement_type': 'Music Rights',
+        'agreement_type': 'Music Rights Agreement',
         'body': '''1. This is to certify that I, {{first_party}}, residing at {{address}}, and duly authorized signatory for the content listed in this agreement, authorize {{label_name}} as a Digital Content Partner to distribute and administer the content on national and international platforms for the territories stated below.
 
 2. I am the Artist, producer and copyright owner of the content and the track(s) listed in this agreement. The listed material is my own copyrighted material.

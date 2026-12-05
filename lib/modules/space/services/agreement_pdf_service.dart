@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:barcode/barcode.dart' as barcode;
 
 import 'package:pdf/pdf.dart';
@@ -42,37 +42,6 @@ class AgreementPdfService {
     return '${date.day.toString().padLeft(2, '0')} ${months[date.month - 1]} ${date.year}';
   }
 
-  Future<({Uint8List bytes, double height})> _renderUrduNote() async {
-    const width = 452.0; // Legal page content width minus the note box padding.
-    final painter = TextPainter(
-      text: const TextSpan(children: [
-        TextSpan(
-          text: 'یہ معاہدہ فریقین کی باہمی رضامندی سے تیار کیا گیا ہے۔',
-          style: TextStyle(fontFamily: 'JameelNooriNastaleeq', fontSize: 11, height: 1.2),
-        ),
-        TextSpan(
-          text: '\nتمام شرائط و ضوابط پڑھ کر سمجھنے کے بعد قبول کی گئی ہیں۔',
-          style: TextStyle(fontFamily: 'JameelNooriNastaleeq', fontSize: 11, height: 1.2),
-        ),
-      ]),
-      textDirection: ui.TextDirection.rtl,
-      textAlign: ui.TextAlign.right,
-    );
-    painter.layout(maxWidth: width);
-    final height = painter.height.ceilToDouble();
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder, ui.Rect.fromLTWH(0, 0, width, height));
-    painter.paint(canvas, ui.Offset.zero);
-    final picture = recorder.endRecording();
-    final image = await picture.toImage(width.ceil(), height.ceil());
-    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    picture.dispose();
-    if (byteData == null) {
-      throw StateError('Unable to render the Urdu agreement note.');
-    }
-    return (bytes: byteData.buffer.asUint8List(), height: height);
-  }
 
   String renderClauses(Map<String, Object?> data) {
     var body = _value(data, 'template_body_snapshot',
@@ -203,7 +172,7 @@ class AgreementPdfService {
 
   Future<Uint8List> _buildEStamp(Map<String, Object?> data) async {
     final document = pw.Document();
-    final urduNote = await _renderUrduNote();
+    final urduFont = pw.Font.ttf(await rootBundle.load('assets/fonts/JameelNooriNastaleeq.ttf'));
     final rawNotes = _value(data, 'notes');
     final match = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> meta = {};
@@ -336,10 +305,19 @@ class AgreementPdfService {
               padding: const pw.EdgeInsets.all(8),
               decoration: pw.BoxDecoration(
                 border: pw.Border.all(color: PdfColors.black, width: 1)),
-              child: pw.Image(
-                pw.MemoryImage(urduNote.bytes),
-                width: 452,
-                height: urduNote.height,
+              child: pw.Directionality(
+                textDirection: pw.TextDirection.rtl,
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                  children: [
+                    pw.Text('یہ معاہدہ فریقین کی باہمی رضامندی سے تیار کیا گیا ہے۔',
+                      textAlign: pw.TextAlign.right,
+                      style: pw.TextStyle(font: urduFont, fontSize: 11)),
+                    pw.Text('تمام شرائط و ضوابط پڑھ کر سمجھنے کے بعد قبول کی گئی ہیں۔',
+                      textAlign: pw.TextAlign.right,
+                      style: pw.TextStyle(font: urduFont, fontSize: 11)),
+                  ],
+                ),
               ),
             ),
         pw.SizedBox(height: 8),

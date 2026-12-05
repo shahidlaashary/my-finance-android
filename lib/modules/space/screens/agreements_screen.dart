@@ -311,6 +311,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   late String _status;
   bool _saving = false;
   bool _previewing = false;
+  String _pageSize = 'A4';
+  static const List<String> _pageSizes = ['Legal', 'A4', 'Letter'];
   String _signatureData = '';
   String _signatureDataTwo = '';
   bool _isTerminated = false;
@@ -337,6 +339,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final r = widget.record ?? {};
     _title = TextEditingController(text: r['title']?.toString() ?? '');
     _category = TextEditingController(text: r['category']?.toString() ?? '');
+    final savedPageSize = r['page_size']?.toString() ?? '';
+    _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : (_category.text == 'E-Stamp' ? 'Legal' : 'A4');
     _partyOne = TextEditingController(text: r['party_one']?.toString() ?? '');
     _partyTwo = TextEditingController(text: r['party_two']?.toString() ?? '');
     _end = TextEditingController(text: r['end_date']?.toString() ?? '');
@@ -798,6 +802,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,
         'template_id': _templateId,
+        'page_size': _pageSize,
         'template_title_snapshot': _templateTitleSnapshot,
         'template_body_snapshot': _templateBodySnapshot,
         'label_name': _labelName.text, 'label_id': _selectedLabelId, 'address': _address.text,
@@ -893,6 +898,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,
         'template_id': _templateId,
+        'page_size': _pageSize,
         'template_title_snapshot': _templateTitleSnapshot,
         'template_body_snapshot': _templateBodySnapshot,
         'label_name': _labelName.text,
@@ -989,6 +995,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 items: types.map((type) => DropdownMenuItem(value: type, child: Text(type, overflow: TextOverflow.ellipsis))).toList(),
                 onChanged: (type) => setState(() {
                   _category.text = type ?? '';
+                  _pageSize = type == 'E-Stamp' ? 'Legal' : 'A4';
                   _templateId = null;
                   _stampId = '';
                   _templateTitleSnapshot = '';
@@ -1019,6 +1026,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             );
           },
         ),
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
+          value: _pageSizes.contains(_pageSize) ? _pageSize : 'A4',
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
+          items: _pageSizes.map((size) => DropdownMenuItem<String>(value: size, child: Text(size))).toList(),
+          onChanged: _saving ? null : (value) { if (value != null) setState(() => _pageSize = value); },
+        )),
         if (_templateId == null)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),

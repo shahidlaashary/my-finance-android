@@ -54,7 +54,7 @@ class AgreementPdfService {
   String _formatEStampIssueDate(String value) {
     final date = _formatEStampDate(value);
     if (date.isEmpty) return date;
-    final time = RegExp(r'(\\d{1,2}:\\d{2}:\\d{2}\\s*(?:AM|PM))', caseSensitive: false)
+    final time = RegExp(r'(\d{1,2}:\d{2}:\d{2}\\s*(?:AM|PM))', caseSensitive: false)
         .firstMatch(value.trim());
     return time == null ? date : '$date ${time.group(1)}';
   }

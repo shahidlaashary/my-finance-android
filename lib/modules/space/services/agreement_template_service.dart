@@ -98,7 +98,7 @@ I hereby authorize {{label_name}} to distribute, release and administer all righ
 5. Rights Granted & Distribution
 I hereby grant {{label_name}} the exclusive rights to distribute, monetize, administer and exploit the content listed in this agreement across Audio/Visual platforms, FM Radio, Cable Networks, Television Channel Broadcasting, Publishing, Physical and Digital Formats, Mobile Ring Back Tones (CRBTs) and any future formats or platforms worldwide during the term of this agreement.
 
-No other service provider, party, or person shall be authorized to distribute, sell, monetize, offer, or claim any rights in the above content during the term of this exclusive authorization, except with my written consent.
+No other service provider, party or person shall be authorized to distribute, sell, monetize, offer, or claim any rights in the above content during the term of this exclusive authorization, except with my written consent.
 
 6. Responsibility & Indemnification
 I acknowledge and accept that I shall be solely responsible for any copyright infringement, rights violation, ownership dispute, or legal claim arising from the content or the rights granted under this agreement, and for any legal or financial consequences resulting from such matters.

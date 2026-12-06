@@ -1333,6 +1333,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                             if (!_pageSizeManuallySelected) _pageSize = isEStamp ? 'Legal' : 'A4';
                             _title.text = _templateTitleSnapshot;
                           });
+                          if (isEStamp) _loadReasonTemplate();
                         },
                       ),
                     ),

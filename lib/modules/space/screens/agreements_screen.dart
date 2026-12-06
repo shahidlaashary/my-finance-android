@@ -470,7 +470,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
     } catch (_) {
       // Older records stored one free-text track per line; retain each as a title.
-      for (final line in raw.split('\\n').map((value) => value.trim()).where((value) => value.isNotEmpty)) {
+      for (final line in raw.split('\n').map((value) => value.trim()).where((value) => value.isNotEmpty)) {
         _eStampTrackRows.add({
           'track_title': TextEditingController(text: line),
           'artist': TextEditingController(),

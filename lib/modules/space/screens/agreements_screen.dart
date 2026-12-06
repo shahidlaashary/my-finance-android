@@ -1353,6 +1353,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: _isEStamp && _stageTwo
+            ? IconButton(
+                tooltip: 'Back to E-Stamp Details',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => setState(() => _stageTwo = false),
+              )
+            : null,
         title: Text(_isEStamp ? (_stageTwo ? 'Agreement Details' : 'E-Stamp Details') : '${widget.record == null ? 'Add' : 'Edit'} Agreement'),
         actions: [IconButton(
           tooltip: 'Manage Templates',
@@ -1777,7 +1784,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           Expanded(child: FilledButton.icon(
             onPressed: _saving ? null : _save,
             icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
-            label: Text(_saving ? 'Saving...' : (_isEStamp && !_stageTwo ? 'Save & Continue' : 'Save Agreement')),
+            label: Text(_saving ? 'Saving...' : (_isEStamp && !_stageTwo ? 'Save & Next' : 'Save')),
           )),
         ]),
         ],

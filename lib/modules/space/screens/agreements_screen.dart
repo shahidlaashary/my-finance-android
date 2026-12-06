@@ -1176,11 +1176,18 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (mounted) setState(() {});
   }
 
+  bool _validateStageTwoSigningDate() {
+    if (_signingDate.text.trim().isNotEmpty) return true;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Signing Date is required.')),
+    );
+    return false;
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final isEStampStageTwo = _isEStamp && _stageTwo;
-    final isRegularAgreement = !_isEStamp;
-    if ((isEStampStageTwo || isRegularAgreement) && _signingDate.text.trim().isEmpty) {
+    if (_isEStamp && _stageTwo && !_validateStageTwoSigningDate()) return;
+    if (!_isEStamp && _signingDate.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Signing Date is required.')));
       return;
     }

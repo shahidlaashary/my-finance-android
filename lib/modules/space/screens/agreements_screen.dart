@@ -315,7 +315,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _previewing = false;
   bool _stageTwo = false;
   int? _recordId;
-  String _pageSize = 'A4';
+  String _pageSize = 'Legal';
   bool _pageSizeManuallySelected = false;
   static const List<String> _pageSizes = ['Legal', 'A4', 'Letter'];
   static const List<String> _firstPartyRoleOptions = ['Owner / Rights Holder', 'Authorized Representative'];
@@ -371,7 +371,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _title = TextEditingController(text: r['title']?.toString() ?? '');
     _category = TextEditingController(text: r['category']?.toString() ?? '');
     final savedPageSize = r['page_size']?.toString() ?? '';
-    _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : (r['template_title_snapshot']?.toString() == 'E-Stamp' ? 'Legal' : 'A4');
+    _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : 'Legal';
     _pageSizeManuallySelected = widget.record != null;
     _partyOne = TextEditingController(text: r['party_one']?.toString() ?? '');
     _partyTwo = TextEditingController(text: r['party_two']?.toString() ?? '');
@@ -1458,14 +1458,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   setState(() {
                     _agreementFormat = format;
                     _stampId = format == 'E-Stamp' ? _stampId : '';
-                    if (!_pageSizeManuallySelected) _pageSize = format == 'E-Stamp' ? 'Legal' : 'A4';
+                    if (!_pageSizeManuallySelected) _pageSize = 'Legal';
                   });
                   _loadReasonClauses();
                 },
               )),
               const SizedBox(width: 10),
-              Expanded(flex: 3, child: DropdownButtonFormField<String>(
-                value: _pageSizes.contains(_pageSize) ? _pageSize : 'A4',
+              Expanded(flex: 2, child: DropdownButtonFormField<String>(
+                value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
                 items: _pageSizes.map((size) => DropdownMenuItem<String>(value: size, child: Text(size))).toList(),

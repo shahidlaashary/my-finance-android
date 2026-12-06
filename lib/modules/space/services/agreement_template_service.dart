@@ -81,19 +81,28 @@ class AgreementTemplateService {
     return rows.isEmpty ? null : rows.first;
   }
 
-  static const builtInClauses = '''1. This is to certify that I, {{first_party}}, residing at {{address}}, and duly authorized signatory for the content listed in this agreement, authorize {{label_name}} as a Digital Content Partner to distribute and administer the content on national and international platforms for the territories stated below.
+  static const builtInClauses = '''1. Rights Holder & Authorization
+This is to certify that I, {{first_party}}, residing at {{address}}, and duly authorized signatory for the content listed in this agreement, authorize {{label_name}} as a Digital Content Partner to distribute and administer the content on national and international platforms for the territories stated below.
 
-2. I am the Artist, producer and copyright owner of the content and the track(s) listed in this agreement. The listed material is my own copyrighted material.
+2. Ownership Declaration
+I am the Artist, producer and copyright owner of the content and the track(s) listed in this agreement. The listed material is my own copyrighted material.
 
-3. No other service provider or party is authorized to sell or offer this content to any platform or claim any rights for the content.
+3. Exclusive Authorization
+No other service provider or party is authorized to sell or offer this content to any platform or claim any rights for the content.
 
-4. I authorize the rights for the track(s) listed below to be distributed and released worldwide.
+4. Authorized Tracks
+I authorize the rights for the track(s) listed below to be distributed and released worldwide.
 
-5. All rights of this content, including Audio/Visual, FM Radio, Cable Network, Television Channel Broadcasting, Publishing, Physical/Digital Formats, Mobile Ring Back Tones (CRBTs) and future formats worldwide, are granted to the Label. No other service provider or party is authorized to sell or offer the content to any platform or claim any rights.
+{{track_details_table}}
 
-6. I accept that if any rights violations or online disputes are found, I will be responsible for the legal and financial consequences arising from the same.
+5. Rights Granted & Distribution
+All rights of this content, including Audio/Visual, FM Radio, Cable Network, Television Channel Broadcasting, Publishing, Physical/Digital Formats, Mobile Ring Back Tones (CRBTs) and future formats worldwide, are granted to the Label. No other service provider or party is authorized to sell or offer the content to any platform or claim any rights.
 
-7. This agreement is valid for {{term_years}} years from the Agreement Date ({{agreement_date}}).''';
+6. Responsibility & Indemnification
+I accept that if any rights violations or online disputes are found, I will be responsible for the legal and financial consequences arising from the same.
+
+7. Agreement Term
+This agreement is valid for {{term_years}} years from the Agreement Date ({{agreement_date}}).''';
 
   static const placeholders = [
     '{{first_party}}', '{{second_party}}', '{{address}}', '{{label_name}}',

@@ -215,15 +215,31 @@ class AgreementPdfService {
 
   Future<Uint8List> _buildGeneral(Map<String, Object?> data) async {
     final document = pw.Document();
+    final generalData = Map<String, Object?>.from(data);
+    final rawNotes = _value(data, 'notes');
+    final metadataMatch = RegExp(r'\\[\\[AGREEMENT_DATA:([^\\]]+)\\]\\]').firstMatch(rawNotes);
+    if (metadataMatch != null) {
+      try {
+        final metadata = Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(base64Decode(metadataMatch.group(1)!))),
+        );
+        generalData['stamp_applicant'] = _value(generalData, 'stamp_applicant', metadata['applicant']?.toString() ?? '');
+        generalData['stamp_father'] = _value(generalData, 'stamp_father', metadata['father']?.toString() ?? '');
+      } catch (_) {
+        // Keep PDF generation available if optional applicant metadata is malformed.
+      }
+    }
+    generalData['agreement_heading'] = _value(
+      generalData, 'agreement_heading', _value(generalData, 'category', 'Agreement'));
     final detailValues = <List<String>>[
-      ['Applicant', _value(data, 'stamp_applicant', _value(data, 'party_one'))],
-      ['S/O', _value(data, 'stamp_father')],
-      ['Address', _value(data, 'address')],
-      ['Label Name', _value(data, 'label_name')],
-      ['Territory', _value(data, 'territory', 'Worldwide')],
-      ['Agreement Date', _formatEStampDate(_value(data, 'agreement_date'))],
-      ['Agreement Term', _value(data, 'term_years').isEmpty ? '' : '${_value(data, 'term_years')} Years'],
-      ['End / Expiry Date', _formatEStampDate(_value(data, 'end_date'))],
+      ['Applicant', _value(generalData, 'stamp_applicant', _value(generalData, 'party_one'))],
+      ['S/O', _value(generalData, 'stamp_father')],
+      ['Address', _value(generalData, 'address')],
+      ['Label Name', _value(generalData, 'label_name')],
+      ['Territory', _value(generalData, 'territory', 'Worldwide')],
+      ['Agreement Date', _formatEStampDate(_value(generalData, 'agreement_date'))],
+      ['Agreement Term', _value(generalData, 'term_years').isEmpty ? '' : '${_value(generalData, 'term_years')} Years'],
+      ['End / Expiry Date', _formatEStampDate(_value(generalData, 'end_date'))],
     ];
     final details = <pw.Widget>[
       pw.Text('Agreement Details',
@@ -253,7 +269,7 @@ class AgreementPdfService {
         italic: pw.Font.helveticaOblique(),
         boldItalic: pw.Font.helveticaBoldOblique(),
       ),
-      build: (_) => _buildEStampAgreementSection(data, beforeClauses: details),
+      build: (_) => _buildEStampAgreementSection(generalData, beforeClauses: details),
     ));
     return document.save();
   }

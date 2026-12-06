@@ -10,4 +10,3 @@
 - FFmpeg project: https://ffmpeg.org/
 - LGPL v3.0 text: https://www.gnu.org/licenses/lgpl-3.0.html
 
-The package is used by Studio Art Tracks to encode locally generated 1920x1080 MP4 videos. The exact dependency version and resolved native library notices are supplied by the package distribution and should be retained with release materials.

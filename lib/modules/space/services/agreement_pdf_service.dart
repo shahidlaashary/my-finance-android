@@ -63,6 +63,7 @@ class AgreementPdfService {
     final territory = _value(data, 'territory', 'Worldwide');
     final replacements = <String, String>{
       '{{first_party}}': _value(data, 'party_one', '[First Party]'),
+      '{{father_name}}': _value(data, 'stamp_father', '[Father Name]'),
       '{{second_party}}': _value(data, 'party_two', '[Second Party]'),
       '{{address}}': _value(data, 'address', '[Address]'),
       '{{label_name}}': _value(data, 'label_name', '[Label]'),
@@ -223,45 +224,22 @@ class AgreementPdfService {
         final metadata = Map<String, dynamic>.from(
           jsonDecode(utf8.decode(base64Decode(metadataMatch.group(1)!))),
         );
-        generalData['stamp_applicant'] = _value(generalData, 'stamp_applicant', metadata['applicant']?.toString() ?? '');
-        generalData['stamp_father'] = _value(generalData, 'stamp_father', metadata['father']?.toString() ?? '');
+        generalData['stamp_applicant'] = _value(
+          generalData, 'stamp_applicant', metadata['applicant']?.toString() ?? '');
+        generalData['stamp_father'] = _value(
+          generalData, 'stamp_father', metadata['father']?.toString() ?? '');
       } catch (_) {
-        // Keep PDF generation available if optional applicant metadata is malformed.
+        // Optional applicant metadata must not prevent PDF generation.
       }
     }
+    generalData['party_one'] = _value(
+      generalData, 'party_one', _value(generalData, 'stamp_applicant'));
     generalData['agreement_heading'] = _value(
       generalData, 'agreement_heading', _value(generalData, 'category', 'Agreement'));
-    final detailValues = <List<String>>[
-      ['Applicant', _value(generalData, 'stamp_applicant', _value(generalData, 'party_one'))],
-      ['S/O', _value(generalData, 'stamp_father')],
-      ['Address', _value(generalData, 'address')],
-      ['Label Name', _value(generalData, 'label_name')],
-      ['Territory', _value(generalData, 'territory', 'Worldwide')],
-      ['Agreement Date', _formatEStampDate(_value(generalData, 'agreement_date'))],
-      ['Agreement Term', _value(generalData, 'term_years').isEmpty ? '' : '${_value(generalData, 'term_years')} Years'],
-      ['End / Expiry Date', _formatEStampDate(_value(generalData, 'end_date'))],
-    ];
-    final details = <pw.Widget>[
-      pw.Text('Agreement Details',
-        style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
-      pw.SizedBox(height: 5),
-      ...detailValues.where((row) => row[1].trim().isNotEmpty).map((row) =>
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 3),
-          child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.SizedBox(width: 105,
-              child: pw.Text('${row[0]}:',
-                style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold))),
-            pw.Expanded(child: pw.Text(row[1],
-              style: const pw.TextStyle(fontSize: 9.5))),
-          ]),
-        )),
-      pw.SizedBox(height: 12),
-    ];
 
     document.addPage(pw.MultiPage(
       pageFormat: _pageFormat(data),
-      // General starts with the agreement heading and has no E-Stamp header or stamp section.
+      // General PDF begins directly with the agreement heading, without E-Stamp artwork.
       margin: const pw.EdgeInsets.fromLTRB(57.6, 21.6, 57.6, 18),
       theme: pw.ThemeData.withFont(
         base: pw.Font.helvetica(),
@@ -269,13 +247,12 @@ class AgreementPdfService {
         italic: pw.Font.helveticaOblique(),
         boldItalic: pw.Font.helveticaBoldOblique(),
       ),
-      build: (_) => _buildEStampAgreementSection(generalData, beforeClauses: details),
+      build: (_) => _buildEStampAgreementSection(generalData),
     ));
     return document.save();
   }
 
-  List<pw.Widget> _buildEStampAgreementSection(
-    Map<String, Object?> data, {List<pw.Widget> beforeClauses = const []}) {
+  List<pw.Widget> _buildEStampAgreementSection(Map<String, Object?> data) {
     final clauseData = Map<String, Object?>.from(data)
       ..['party_one'] = _value(data, 'party_one', _value(data, 'stamp_applicant'))
       ..['template_body_snapshot'] = _value(data, 'agreement_clauses',
@@ -465,7 +442,6 @@ class AgreementPdfService {
         ),
       ),
       pw.SizedBox(height: 6),
-      ...beforeClauses,
       ...clauseWidgets,
       pw.SizedBox(height: 18),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [

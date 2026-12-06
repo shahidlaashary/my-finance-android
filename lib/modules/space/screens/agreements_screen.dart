@@ -7,7 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/services/agreement_clause_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
@@ -458,7 +458,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     // Reason options now own their clauses directly. Only Music Rights has
     // built-in clauses at this stage; other Reasons start with an empty body.
     _agreementClauses.text = _reason.text.trim() == 'Music Rights Agreement'
-        ? AgreementTemplateService.builtInClauses
+        ? AgreementClauseService.builtInClauses
         : '';
     if (mounted) setState(() {});
   }
@@ -1589,7 +1589,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             _reason.text = reason ?? '';
             _category.text = _reason.text;
             _clauseBodySnapshot = _reason.text == 'Music Rights Agreement'
-                ? AgreementTemplateService.builtInClauses
+                ? AgreementClauseService.builtInClauses
                 : '';
           }),
         )),

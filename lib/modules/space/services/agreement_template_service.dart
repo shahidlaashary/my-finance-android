@@ -1,3 +1,4 @@
+import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 /// Manages editable agreement templates. A template title is also its Reason.

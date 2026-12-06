@@ -128,10 +128,29 @@ class AgreementPdfService {
         pw.Text('Terms and Conditions', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
         pw.SizedBox(height: 8),
         ...clauseParts.asMap().entries.expand((part) => <pw.Widget>[
-          ...part.value.split(RegExp(r'(?=\d+\.\s)')).where((s) => s.trim().isNotEmpty).map((clause) =>
-            pw.Padding(padding: const pw.EdgeInsets.only(bottom: 9),
-              child: pw.Text(clause.trim(), textAlign: pw.TextAlign.justify,
-                style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)))),
+          ...part.value.split(RegExp(r'(?=\\d+\\.\\s)')).where((s) => s.trim().isNotEmpty).map((clause) {
+            final text = clause.trim();
+            final lineBreak = text.indexOf('\\n');
+            final heading = lineBreak > 0 ? text.substring(0, lineBreak).trim() : '';
+            final body = lineBreak > 0 ? text.substring(lineBreak + 1).trim() : text;
+            final hasHeading = RegExp(r'^\\d+\\.\\s+.+$').hasMatch(heading);
+            return pw.Padding(
+              padding: const pw.EdgeInsets.only(bottom: 9),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  if (hasHeading)
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.only(bottom: 4),
+                      child: pw.Text(heading,
+                        style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+                    ),
+                  pw.Text(hasHeading ? body : text, textAlign: pw.TextAlign.justify,
+                    style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)),
+                ],
+              ),
+            );
+          }),
           if (part.key < clauseParts.length - 1 && trackRows.isNotEmpty) trackTable,
         ]),
         pw.SizedBox(height: 28),

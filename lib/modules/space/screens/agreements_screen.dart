@@ -1471,7 +1471,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(
-                      flex: 3,
+                      flex: 7,
                       child: DropdownButtonFormField<int>(
                         value: selectedTemplateExists ? _templateId : null,
                         isExpanded: true,
@@ -1506,7 +1506,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      flex: 1,
+                      flex: 3,
                       child: DropdownButtonFormField<String>(
                         value: _pageSizes.contains(_pageSize) ? _pageSize : 'A4',
                         isExpanded: true,

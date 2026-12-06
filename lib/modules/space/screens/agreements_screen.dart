@@ -237,7 +237,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Reinstate Agreement?'),
-        content: Text('“${row['title']}” will be restored from Terminated status. Its active status will be recalculated using its signing and expiry dates.'),
+        content: Text('“${row['title']}” will be restored from Terminated status. Its active status will be recalculated using its Agreement Date and expiry dates.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton.icon(
@@ -1076,8 +1076,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (signed == null) return 'Draft';
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final signingDay = DateTime(signed.year, signed.month, signed.day);
-    if (today.isBefore(signingDay)) return 'Draft';
+    final agreementDay = DateTime(signed.year, signed.month, signed.day);
+    if (today.isBefore(agreementDay)) return 'Draft';
     final expiry = _calculatedExpiryDate;
     if (expiry != null && !today.isBefore(expiry)) return 'Expired';
     return 'Active';

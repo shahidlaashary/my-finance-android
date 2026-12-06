@@ -279,9 +279,9 @@ class AgreementPdfService {
       required String name,
       required String role,
       required String signature,
-      required String signedAt,
+      required String signingDate,
     }) {
-      final date = partyDate(signedAt);
+      final date = partyDate(signingDate);
       return pw.Expanded(
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -289,16 +289,16 @@ class AgreementPdfService {
             partyLabel('Name', name, underlineValue: true),
             partyLabel('Role', role),
             pw.Text('Signature:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-            pw.SizedBox(height: 4),
+            pw.SizedBox(height: 2),
             pw.Container(
-              height: 48,
+              height: 34,
               alignment: pw.Alignment.centerLeft,
               child: signature.isEmpty
                   ? pw.SizedBox()
-                  : pw.Image(pw.MemoryImage(base64Decode(signature)), width: 145, height: 48, fit: pw.BoxFit.contain),
+                  : pw.Image(pw.MemoryImage(base64Decode(signature)), width: 145, height: 34, fit: pw.BoxFit.contain),
             ),
             pw.Container(width: double.infinity, height: 1, color: PdfColors.black),
-            pw.SizedBox(height: 6),
+            pw.SizedBox(height: 4),
             partyLabel('Date', date),
           ],
         ),
@@ -326,14 +326,14 @@ class AgreementPdfService {
           name: _value(data, 'stamp_applicant', _value(data, 'party_one')),
           role: _value(data, 'first_party_role', _value(data, 'designation', 'Owner / Rights Holder')),
           signature: _value(data, 'signature_data'),
-          signedAt: _value(data, 'first_party_signed_at'),
+          signingDate: _value(data, 'signing_date'),
         ),
         pw.SizedBox(width: 24),
         partyBlock(
           name: _value(data, 'party_two'),
           role: _value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee')),
           signature: _value(data, 'signature_data_two'),
-          signedAt: _value(data, 'second_party_signed_at'),
+          signingDate: _value(data, 'signing_date'),
         ),
       ]),
       if (witnessName.isNotEmpty) ...[

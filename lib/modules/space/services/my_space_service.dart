@@ -156,10 +156,12 @@ class MySpaceService {
           term_years TEXT NOT NULL DEFAULT '10',
           track_details TEXT NOT NULL DEFAULT '',
           designation TEXT NOT NULL DEFAULT '',
-          signing_date TEXT NOT NULL DEFAULT '',
+          agreement_date TEXT NOT NULL DEFAULT '',
           witness_name TEXT NOT NULL DEFAULT '',
           signature_data TEXT NOT NULL DEFAULT '',
           signature_data_two TEXT NOT NULL DEFAULT '',
+          first_party_signed_at TEXT NOT NULL DEFAULT '',
+          second_party_signed_at TEXT NOT NULL DEFAULT '',
           termination_date TEXT NOT NULL DEFAULT '',
           termination_reason TEXT NOT NULL DEFAULT '',
           created_at TEXT NOT NULL,
@@ -257,7 +259,7 @@ class MySpaceService {
 
 6. I accept that if any rights violations or online disputes are found, I will be responsible for the legal and financial consequences arising from the same.
 
-7. This agreement is valid for {{term_years}} years from the Signing Date ({{signing_date}}).''',
+7. This agreement is valid for {{term_years}} years from the Agreement Date ({{agreement_date}}).''',
         'is_default': 1,
         'created_at': DateTime.now().toIso8601String(),
         'updated_at': DateTime.now().toIso8601String(),
@@ -290,18 +292,18 @@ class MySpaceService {
     final today = DateTime(now.year, now.month, now.day);
     for (final row in rows) {
       final id = row['id'] as int;
-      final signingDate = DateTime.tryParse(row['signing_date']?.toString() ?? '');
+      final agreementDate = DateTime.tryParse(row['agreement_date']?.toString() ?? '');
       final explicitEndDate = DateTime.tryParse(row['end_date']?.toString() ?? '');
       final years = int.tryParse(row['term_years']?.toString() ?? '') ?? 10;
       var status = 'Draft';
       if (row['termination_date']?.toString().trim().isNotEmpty == true ||
           row['status']?.toString() == 'Terminated') {
         status = 'Terminated';
-      } else if (signingDate != null) {
-        final signedDay = DateTime(signingDate.year, signingDate.month, signingDate.day);
+      } else if (agreementDate != null) {
+        final signedDay = DateTime(agreementDate.year, agreementDate.month, agreementDate.day);
         final expiry = explicitEndDate != null
             ? DateTime(explicitEndDate.year, explicitEndDate.month, explicitEndDate.day)
-            : DateTime(signingDate.year + years, signingDate.month, signingDate.day);
+            : DateTime(agreementDate.year + years, agreementDate.month, agreementDate.day);
         if (today.isBefore(signedDay)) {
           status = 'Draft';
         } else if (!today.isBefore(expiry)) {
@@ -348,7 +350,9 @@ class MySpaceService {
       'term_years': (record['term_years'] ?? '10').toString().trim(),
       'track_details': (record['track_details'] ?? '').toString().trim(),
       'designation': (record['designation'] ?? '').toString().trim(),
-      'signing_date': (record['signing_date'] ?? '').toString().trim(),
+      'agreement_date': (record['agreement_date'] ?? '').toString().trim(),
+      'first_party_signed_at': (record['first_party_signed_at'] ?? '').toString().trim(),
+      'second_party_signed_at': (record['second_party_signed_at'] ?? '').toString().trim(),
       'witness_name': (record['witness_name'] ?? '').toString().trim(),
       'signature_data': (record['signature_data'] ?? '').toString(),
       'signature_data_two': (record['signature_data_two'] ?? '').toString(),
@@ -545,15 +549,15 @@ class MySpaceService {
     final row = rows.first;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final signingDate = DateTime.tryParse(row['signing_date']?.toString() ?? '');
+    final agreementDate = DateTime.tryParse(row['agreement_date']?.toString() ?? '');
     final explicitEndDate = DateTime.tryParse(row['end_date']?.toString() ?? '');
     final years = int.tryParse(row['term_years']?.toString() ?? '') ?? 10;
     var status = 'Draft';
-    if (signingDate != null) {
-      final signedDay = DateTime(signingDate.year, signingDate.month, signingDate.day);
+    if (agreementDate != null) {
+      final signedDay = DateTime(agreementDate.year, agreementDate.month, agreementDate.day);
       final expiry = explicitEndDate != null
           ? DateTime(explicitEndDate.year, explicitEndDate.month, explicitEndDate.day)
-          : DateTime(signingDate.year + years, signingDate.month, signingDate.day);
+          : DateTime(agreementDate.year + years, agreementDate.month, agreementDate.day);
       if (today.isBefore(signedDay)) {
         status = 'Draft';
       } else if (!today.isBefore(expiry)) {

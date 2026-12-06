@@ -357,7 +357,7 @@ class AgreementPdfService {
                 pw.SizedBox(
                   width: 100,
                   child: pw.SizedBox(
-                    height: 32,
+                    height: 28,
                     child: pw.Stack(
                       children: [
                         pw.Positioned(
@@ -373,7 +373,7 @@ class AgreementPdfService {
                             child: pw.Image(
                               pw.MemoryImage(base64Decode(signature)),
                               width: 145,
-                              height: 30,
+                              height: 26,
                               fit: pw.BoxFit.contain,
                             ),
                           ),

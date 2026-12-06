@@ -434,7 +434,7 @@ class AgreementPdfService {
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = _value(data, 'stamp_id', v('id', 'PB-DGK-B428A25B637F5254'));
     final pageFormat = _pageFormat(data);
-    const barcodeWidth = 170.0; // Ends at the PB-DGK-B4 point in the ID value below.
+    const barcodeWidth = 160.0; // Ends at the PB-DGK-B4 point in the ID value below.
     final stampBarcode = barcode.Barcode.code128();
 
     // Keep the first three data rows at their existing font and padding.

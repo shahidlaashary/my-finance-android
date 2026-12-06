@@ -1393,7 +1393,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   @override
   Widget build(BuildContext context) {
     const terms = ['2', '5', '10', '15', '20'];
-    const designations = ['Owner', 'Authorized'];
     final selectedTerm = terms.contains(_termYears.text) ? _termYears.text : '10';
 
     return Scaffold(
@@ -1636,8 +1635,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ])),
             const SizedBox(width: 10),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyTwo, _isEStampFormat ? 'Second Party Name' : 'Second Party'),
-              if (_isEStampFormat && _stageTwo) ...[
+              _field(_partyTwo, 'Second Party Name'),
+              if (_stageTwo) ...[
                 DropdownButtonFormField<String>(
                   value: _secondPartyRoleOptions.contains(_secondPartyRole.text) ? _secondPartyRole.text : _secondPartyRoleOptions.first,
                   isExpanded: true,
@@ -1648,7 +1647,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 const SizedBox(height: 8),
 
               ],
-              if ((_isEStampFormat && _stageTwo) || !_isEStampFormat) ...[
+              if (_stageTwo) ...[
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureSignature(secondParty: true),
                   icon: const Icon(Icons.draw_outlined),
@@ -1724,7 +1723,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
           ]),
         ),
-        if (_isEStampFormat) _buildEStampTrackEditor() else _field(_tracks, 'Track Details (one track per line)', lines: 4),
+        _buildEStampTrackEditor(),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

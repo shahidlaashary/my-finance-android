@@ -1083,7 +1083,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'id': _recordId ?? widget.record?['id'], 'title': _isEStamp ? 'E-Stamp Agreement' : _title.text, 'category': _reason.text,
         'party_one': _partyOne.text, 'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text,
-        'description': _description.text, 'notes': _notes.text,
+        'description': _description.text,
         'signature_data': _signatureData,
         'signature_data_two': _signatureDataTwo,
         'signing_date': _signingDate.text,

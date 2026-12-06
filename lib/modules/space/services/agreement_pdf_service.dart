@@ -348,7 +348,7 @@ class AgreementPdfService {
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             partyLabel('Name', name, underlineValue: true),
-            partyLabel('Role', role, bottomPadding: 2),
+            partyLabel('Role', role, bottomPadding: 4),
             pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
@@ -357,7 +357,7 @@ class AgreementPdfService {
                 pw.SizedBox(
                   width: 100,
                   child: pw.SizedBox(
-                    height: 36,
+                    height: 32,
                     child: pw.Stack(
                       children: [
                         pw.Positioned(
@@ -373,7 +373,7 @@ class AgreementPdfService {
                             child: pw.Image(
                               pw.MemoryImage(base64Decode(signature)),
                               width: 145,
-                              height: 34,
+                              height: 30,
                               fit: pw.BoxFit.contain,
                             ),
                           ),

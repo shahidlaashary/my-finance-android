@@ -4,11 +4,9 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
-import 'package:my_finance/modules/space/screens/space_audio_player_screen.dart';
 import 'package:my_finance/modules/space/screens/space_pdf_reader_screen.dart';
 import 'package:my_finance/modules/space/screens/space_epub_reader_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
-import 'package:my_finance/modules/space/screens/space_video_player_screen.dart';
 import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
 import 'package:my_finance/modules/space/screens/work_screen.dart';
 import 'package:my_finance/modules/space/screens/agreements_screen.dart';
@@ -35,9 +33,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _workKey = GlobalKey<WorkScreenState>();
   late Future<List<Map<String, Object?>>> _allItems;
   late Future<List<Map<String, Object?>>> _bookItems;
-  late Future<List<Map<String, Object?>>> _audioItems;
-  late Future<List<Map<String, Object?>>> _photosItems;
-  late Future<List<Map<String, Object?>>> _videosItems;
   int _selectedTabIndex = 0;
 
   @override
@@ -49,14 +44,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   void _refresh() {
     _allItems = _space.getItems();
     _bookItems = _space.getItems(fileType: 'book');
-    _audioItems = _space.getItems(fileType: 'audio');
-    _photosItems = _space.getItems(fileType: 'photos');
-    _videosItems = _space.getItems(fileType: 'videos');
   }
 
   Future<void> _openAgreementForm() async {
     if (!mounted) return;
-    setState(() => _selectedTabIndex = 7);
+    setState(() => _selectedTabIndex = 4);
     await Navigator.push(context, MaterialPageRoute(
       builder: (_) => const AgreementFormScreen(),
     ));
@@ -77,16 +69,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  Future<void> _addFile({String? mediaType}) async {
-    const bookExts = ['pdf', 'epub'];
-    const musicExts = ['mp3', 'm4a', 'wav', 'flac'];
-    const photosExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'];
-    const videosExts = ['mp4', 'm4v', 'mov', 'mkv', 'avi', 'webm', '3gp'];
-    final allowed = mediaType == 'book' ? bookExts
-        : mediaType == 'audio' ? musicExts
-        : mediaType == 'photos' ? photosExts
-        : mediaType == 'videos' ? videosExts
-        : [...bookExts, ...musicExts, ...photosExts, ...videosExts];
+  Future<void> _addFile() async {
+    const allowed = ['pdf', 'epub'];
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -120,18 +104,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This space file is missing.')));
       return;
     }
-
     final extension = p.extension(path).toLowerCase();
-    if (item['file_type'] == 'audio') {
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => SpaceAudioPlayerScreen(item: item)));
-    } else if (item['file_type'] == 'videos') {
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => SpaceVideoPlayerScreen(item: item)));
-    } else if (item['file_type'] == 'photos') {
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
-        appBar: AppBar(title: Text(item['title'] as String)),
-        body: Center(child: InteractiveViewer(minScale: 0.5, maxScale: 5, child: Image.file(File(path), fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Text('Unable to display this photo.')))),
-      )));
-    } else if (extension == '.pdf') {
+    if (extension == '.pdf') {
       await Navigator.push(context, MaterialPageRoute(builder: (_) => SpacePdfReaderScreen(item: item)));
     } else if (extension == '.epub') {
       await Navigator.push(context, MaterialPageRoute(builder: (_) => SpaceEpubReaderScreen(item: item)));
@@ -226,25 +200,18 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           separatorBuilder: (_, __) => const SizedBox(height: 8),
           itemBuilder: (context, index) {
             final item = items[index];
-            final type = item['file_type'] as String;
-            final isAudio = type == 'audio';
-            final isPhoto = type == 'photos';
-            final isVideo = type == 'videos';
             final size = (item['file_size'] as int) / (1024 * 1024);
-            final progress = isAudio
-                ? ((item['last_position_ms'] as int? ?? 0) > 0 ? ' • Resume available' : '')
-                : type == 'book' ? ((item['last_page'] as int? ?? 1) > 1 ? ' • Page ${item['last_page']}' : '') : '';
+            final progress = (item['last_page'] as int? ?? 1) > 1
+                ? ' • Page ${item['last_page']}' : '';
             return Card(
               child: ListTile(
                 onTap: () => _openItem(item),
                 leading: CircleAvatar(
                   backgroundColor: colors.primaryContainer,
-                  child: isPhoto
-                      ? ClipOval(child: Image.file(File(item['file_path'] as String), width: 44, height: 44, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Icon(Icons.broken_image_outlined, color: colors.onPrimaryContainer)))
-                      : Icon(isAudio ? Icons.headphones_rounded : isVideo ? Icons.video_library_outlined : Icons.menu_book_rounded, color: colors.onPrimaryContainer),
+                  child: Icon(Icons.menu_book_rounded, color: colors.onPrimaryContainer),
                 ),
                 title: Text(item['title'] as String, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text('${isAudio ? 'Music' : isPhoto ? 'Photo' : isVideo ? 'Video' : 'Book'} • ${size.toStringAsFixed(1)} MB$progress', maxLines: 2),
+                subtitle: Text('Book • ${size.toStringAsFixed(1)} MB$progress', maxLines: 2),
                 trailing: PopupMenuButton<String>(
                   onSelected: (value) {
                     if (value == 'open') _openItem(item);
@@ -277,11 +244,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         actions: [
           IconButton(tooltip: 'Search My Space', icon: const Icon(Icons.search_rounded), onPressed: _openSpaceSearch),
           IconButton(
-            tooltip: 'Manage companies, labels, artists, templates and My Space trash',
+            tooltip: 'Manage Agreement Templates',
             icon: const Icon(Icons.manage_accounts_outlined),
             onPressed: _openManagement,
           ),
-          IconButton(tooltip: 'Playlists, folders and storage', icon: const Icon(Icons.tune_rounded), onPressed: () async { await Navigator.push(context, MaterialPageRoute(builder: (_) => const SpaceToolsScreen())); if (mounted) setState(_refresh); }),
+          IconButton(tooltip: 'Folders and storage', icon: const Icon(Icons.tune_rounded), onPressed: () async { await Navigator.push(context, MaterialPageRoute(builder: (_) => const SpaceToolsScreen())); if (mounted) setState(_refresh); }),
         ],
       ),
       bottomNavigationBar: Container(
@@ -298,7 +265,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 _navItem(0, books_space_outlined, 'All'),
                 _navItem(1, Icons.menu_book_outlined, 'Books'),
                 _navItem(2, Icons.description_outlined, 'Docs'),
-                _navItem(3, Icons.headphones_outlined, 'Music'),
                 Expanded(
                   child: PopupMenuButton<String>(
                     tooltip: 'Add to My Space',
@@ -335,18 +301,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     itemBuilder: (_) => [
                       _addMenuItem('book', Icons.menu_book_outlined, 'Add Book'),
                       _addMenuItem('deal', Icons.handshake_outlined, 'Add Deal'),
-                      _addMenuItem('audio', Icons.music_note_outlined, 'Add Music'),
                       _addMenuItem('document', Icons.description_outlined, 'Add Doc'),
-                      _addMenuItem('photos', Icons.photo_outlined, 'Add Photo'),
-                      _addMenuItem('videos', Icons.video_library_outlined, 'Add Video'),
                       _addMenuItem('agreement', Icons.handshake_outlined, 'Add Agmt'),
                     ],
                   ),
                 ),
-                _navItem(4, Icons.photo_outlined, 'Photos'),
-                _navItem(5, Icons.fingerprint, 'Studio'),
-                _navItem(6, Icons.video_library_outlined, 'Videos'),
-                _navItem(7, Icons.work_outline_rounded, 'Work'),
+                _navItem(3, Icons.fingerprint, 'Studio'),
+                _navItem(4, Icons.work_outline_rounded, 'Work'),
               ],
             ),
           ),
@@ -355,13 +316,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       body: IndexedStack(
         index: _selectedTabIndex,
         children: [
-          _buildItems(_allItems, 'Your space is empty', 'Add books, agreements, docs, music, photos and videos.'),
+          _buildItems(_allItems, 'Your space is empty', 'Add books, documents and agreements.'),
           _buildItems(_bookItems, 'No books yet', 'Add PDF or EPUB books to your space.'),
           SpaceDocumentsScreen(key: _documentsKey),
-          _buildItems(_audioItems, 'No music yet', 'Add audio files to your space.'),
-          _buildItems(_photosItems, 'No photos yet', 'Add JPG, PNG, WEBP, GIF or BMP photos.'),
           const DashboardScreen(),
-          _buildItems(_videosItems, 'No videos yet', 'Add MP4, MOV, MKV, AVI or WEBM videos.'),
           WorkScreen(key: _workKey),
         ],
       ),
@@ -436,8 +394,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   String? _error;
   int _request = 0;
   static const _types = <String, String>{
-    'All': 'All', 'book': 'Books', 'document': 'Docs', 'audio': 'Music',
-    'photos': 'Photos', 'videos': 'Videos', 'agreements': 'Agreements',
+    'All': 'All', 'book': 'Books', 'document': 'Docs', 'agreements': 'Agreements',
   };
   static const _categories = [
     'All', 'Personal', 'Vehicle', 'Education', 'Property',
@@ -473,14 +430,12 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
     setState(() { _loading = true; _error = null; });
     try {
       final results = <_SpaceSearchResult>[];
-      if (_type == 'All' || ['book', 'audio', 'photos', 'videos'].contains(_type)) {
-        final items = await widget.space.getItems();
+      if (_type == 'All' || _type == 'book') {
+        final items = await widget.space.getItems(fileType: 'book');
         for (final item in items) {
-          final type = item['file_type']?.toString() ?? '';
-          if (_type != 'All' && type != _type) continue;
-          final searchable = [item['title'], item['original_name'], item['file_name'], item['file_path']]
+          final searchable = [item['title'], item['file_name'], item['file_path']]
               .whereType<Object>().join(' ');
-          if (_containsAllTerms(searchable, q)) results.add(_SpaceSearchResult.media(item));
+          if (_containsAllTerms(searchable, q)) results.add(_SpaceSearchResult.book(item));
         }
       }
       if (_type == 'All' || _type == 'document') {
@@ -626,16 +581,10 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
       );
     }
     final item = result.item!;
-    final type = item['file_type']?.toString() ?? '';
-    final icon = type == 'audio' ? Icons.headphones_rounded
-        : type == 'photos' ? Icons.image_rounded
-        : type == 'videos' ? Icons.video_library_rounded : Icons.menu_book_rounded;
-    final label = type == 'audio' ? 'Music' : type == 'photos' ? 'Photo'
-        : type == 'videos' ? 'Video' : 'Book';
     return ListTile(
-      leading: CircleAvatar(child: Icon(icon)),
+      leading: const CircleAvatar(child: Icon(Icons.menu_book_rounded)),
       title: Text(item['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(label),
+      subtitle: const Text('Book'),
       onTap: () { Navigator.pop(context); widget.onOpen(item); },
     );
   }
@@ -709,7 +658,7 @@ class _SpaceSearchResult {
   final Map<String, Object?>? record;
   final String? section;
   const _SpaceSearchResult._({this.item, this.document, this.record, this.section});
-  factory _SpaceSearchResult.media(Map<String, Object?> item) => _SpaceSearchResult._(item: item);
+  factory _SpaceSearchResult.book(Map<String, Object?> item) => _SpaceSearchResult._(item: item);
   factory _SpaceSearchResult.document(SpaceDocumentModel document) => _SpaceSearchResult._(document: document);
   factory _SpaceSearchResult.record(Map<String, Object?> record, String section) =>
       _SpaceSearchResult._(record: record, section: section);

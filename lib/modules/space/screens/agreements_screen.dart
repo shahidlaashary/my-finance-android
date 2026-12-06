@@ -75,8 +75,13 @@ class AgreementsScreenState extends State<AgreementsScreen> {
           final cardTitle = (row['template_title_snapshot']?.toString().trim().isNotEmpty ?? false)
               ? row['template_title_snapshot'].toString()
               : (row['title']?.toString() ?? '');
-          final subtitle = [row['category'], row['party_one'], row['party_two'], row['status']]
-            .where((v) => v != null && v.toString().trim().isNotEmpty).join(' • ');
+          final reason = row['category']?.toString().trim() ?? '';
+          final subtitle = [
+            if (reason.isNotEmpty) 'Reason: $reason',
+            row['party_one'],
+            row['party_two'],
+            row['status'],
+          ].where((v) => v != null && v.toString().trim().isNotEmpty).join(' • ');
           return Card(child: ListTile(
             leading: CircleAvatar(
               backgroundColor: Theme.of(context).colorScheme.primaryContainer,

@@ -169,6 +169,7 @@ class MySpaceService {
         )
       ''');
     }
+    await db.execute('CREATE TABLE IF NOT EXISTS agreement_template_exclusions (title TEXT PRIMARY KEY COLLATE NOCASE)');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS agreement_templates (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

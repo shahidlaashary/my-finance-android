@@ -20,7 +20,7 @@ class MediaLibraryScreen extends StatefulWidget {
       _StudioMediaLibraryScreenState();
 }
 
-enum _MediaFilter { all, audio, video, image, artTracks }
+enum _MediaFilter { all, audio, video, image }
 
 class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
   final _searchController = TextEditingController();
@@ -82,12 +82,11 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
       final type = switch (_filter) {
         _MediaFilter.all => null,
         _MediaFilter.audio => MediaType.audio,
-        _MediaFilter.video || _MediaFilter.artTracks => MediaType.video,
+        _MediaFilter.video => MediaType.video,
         _MediaFilter.image => MediaType.image,
       };
       final status = switch (_filter) {
         _MediaFilter.all => null,
-        _MediaFilter.artTracks => MediaImportStatus.generated,
         _MediaFilter.audio || _MediaFilter.video || _MediaFilter.image => MediaImportStatus.imported,
       };
       // Load every matching media item in stable pages. The former
@@ -354,7 +353,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search media and Art Tracks',
+                hintText: 'Search media',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
@@ -386,7 +385,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            const ['All', 'Audio', 'Video', 'Image', 'Art Tracks'][index],
+                            const ['All', 'Audio', 'Video', 'Image'][index],
                             maxLines: 1,
                             style: const TextStyle(fontSize: 11),
                           ),

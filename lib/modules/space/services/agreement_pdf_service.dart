@@ -102,7 +102,9 @@ class AgreementPdfService {
   }
 
   Future<Uint8List> build(Map<String, Object?> data) async {
-    if (_value(data, 'template_title_snapshot') == 'E-Stamp') return _buildEStamp(data);
+    final format = _value(data, 'template_title_snapshot');
+    if (format == 'E-Stamp') return _buildEStamp(data);
+    if (format == 'General') return _buildGeneral(data);
     final document = pw.Document();
     final title = _value(data, 'title', _value(data, 'template_title_snapshot', 'Music Rights Agreement'));
     final clauses = renderClauses(data);
@@ -211,7 +213,53 @@ class AgreementPdfService {
     return document.save();
   }
 
-  List<pw.Widget> _buildEStampAgreementSection(Map<String, Object?> data) {
+  Future<Uint8List> _buildGeneral(Map<String, Object?> data) async {
+    final document = pw.Document();
+    final detailValues = <List<String>>[
+      ['Applicant', _value(data, 'stamp_applicant', _value(data, 'party_one'))],
+      ['S/O', _value(data, 'stamp_father')],
+      ['Address', _value(data, 'address')],
+      ['Label Name', _value(data, 'label_name')],
+      ['Territory', _value(data, 'territory', 'Worldwide')],
+      ['Agreement Date', _formatEStampDate(_value(data, 'agreement_date'))],
+      ['Agreement Term', _value(data, 'term_years').isEmpty ? '' : '${_value(data, 'term_years')} Years'],
+      ['End / Expiry Date', _formatEStampDate(_value(data, 'end_date'))],
+    ];
+    final details = <pw.Widget>[
+      pw.Text('Agreement Details',
+        style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+      pw.SizedBox(height: 5),
+      ...detailValues.where((row) => row[1].trim().isNotEmpty).map((row) =>
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 3),
+          child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.SizedBox(width: 105,
+              child: pw.Text('${row[0]}:',
+                style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold))),
+            pw.Expanded(child: pw.Text(row[1],
+              style: const pw.TextStyle(fontSize: 9.5))),
+          ]),
+        )),
+      pw.SizedBox(height: 12),
+    ];
+
+    document.addPage(pw.MultiPage(
+      pageFormat: _pageFormat(data),
+      // General starts with the agreement heading and has no E-Stamp header or stamp section.
+      margin: const pw.EdgeInsets.fromLTRB(57.6, 21.6, 57.6, 18),
+      theme: pw.ThemeData.withFont(
+        base: pw.Font.helvetica(),
+        bold: pw.Font.helveticaBold(),
+        italic: pw.Font.helveticaOblique(),
+        boldItalic: pw.Font.helveticaBoldOblique(),
+      ),
+      build: (_) => _buildEStampAgreementSection(data, beforeClauses: details),
+    ));
+    return document.save();
+  }
+
+  List<pw.Widget> _buildEStampAgreementSection(
+    Map<String, Object?> data, {List<pw.Widget> beforeClauses = const []}) {
     final clauseData = Map<String, Object?>.from(data)
       ..['party_one'] = _value(data, 'party_one', _value(data, 'stamp_applicant'))
       ..['template_body_snapshot'] = _value(data, 'agreement_clauses',
@@ -401,6 +449,7 @@ class AgreementPdfService {
         ),
       ),
       pw.SizedBox(height: 6),
+      ...beforeClauses,
       ...clauseWidgets,
       pw.SizedBox(height: 18),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [

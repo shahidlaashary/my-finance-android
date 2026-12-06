@@ -325,17 +325,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Lease / Rent Deed', 'Power of Attorney', 'Other', 'Undertaking',
   ];
   static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
-  static const List<String> _reasonOptions = [
-    'Copyright Authorization',
-    'Music Distribution Agreement',
-    'Music Rights Agreement',
-    'Music Licensing Agreement',
-    'No Objections Certificate (NOC)',
-    'Partnership Deed',
-    'Rent Agreement',
-    'Sale Deed',
-    'Other',
-  ];
+  static const List<String> _reasonOptions = AgreementClauseService.reasons;
   String _signatureData = '';
   String _signatureDataTwo = '';
   String _firstPartySignedAt = '';

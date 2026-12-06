@@ -6,84 +6,55 @@ class AgreementClauseService {
   static final instance = AgreementClauseService._();
 
   static const defaultTitle = 'Music Rights Agreement';
+  static const reasons = [
+    'Copyright Authorization',
+    'Music Distribution Agreement',
+    'Music Rights Agreement',
+    'Music Licensing Agreement',
+    'No Objections Certificate (NOC)',
+    'Partnership Deed',
+    'Rent Agreement',
+    'Sale Deed',
+    'Other',
+  ];
 
-  Future<List<Map<String, Object?>>> getTemplates() async {
-    final db = await MySpaceService.instance.database;
-    final rows = await db.query('space_agreement_clause_templates', orderBy: 'is_default DESC, title COLLATE NOCASE');
-    return rows;
+  Future<List<Map<String, Object?>>> getReasonClauses() async {
+    final rows = await (await MySpaceService.instance.database).query(
+      'space_agreement_clause_templates', orderBy: 'title COLLATE NOCASE');
+    final byReason = {for (final row in rows) row['title'].toString(): row};
+    return reasons.map((reason) => byReason[reason] ?? {
+      'title': reason, 'body': '', 'is_default': 0,
+    }).toList();
   }
 
-  Future<int> saveTemplate({
-    int? id,
-    required String title,
-    required String body,
-  }) async {
-    final cleanTitle = title.trim();
+  Future<String> getClausesForReason(String reason) async {
+    final rows = await (await MySpaceService.instance.database).query(
+      'space_agreement_clause_templates', columns: ['body'],
+      where: 'title = ?', whereArgs: [reason], limit: 1);
+    if (rows.isEmpty) return '';
+    final body = rows.first['body']?.toString() ?? '';
+    return body.trim().isEmpty && reason == defaultTitle ? builtInClauses : body;
+  }
+
+  Future<void> saveReasonClauses({required String reason, required String body}) async {
+    if (!reasons.contains(reason)) throw const FormatException('Unknown agreement reason.');
     final cleanBody = body.trim();
-    if (cleanTitle.isEmpty) throw const FormatException('Template title is required.');
-    if (cleanBody.isEmpty) throw const FormatException('Template clauses are required.');
+    if (cleanBody.isEmpty) throw const FormatException('Agreement clauses are required.');
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
-    if (id == null) {
-      return db.insert('space_agreement_clause_templates', {
-        'title': cleanTitle,
-        'body': cleanBody,
-        'is_default': 0,
-        'created_at': now,
-        'updated_at': now,
+    final rows = await db.query('space_agreement_clause_templates',
+      columns: ['id'], where: 'title = ?', whereArgs: [reason], limit: 1);
+    if (rows.isEmpty) {
+      await db.insert('space_agreement_clause_templates', {
+        'title': reason, 'body': cleanBody,
+        'is_default': reason == defaultTitle ? 1 : 0,
+        'created_at': now, 'updated_at': now,
       });
+    } else {
+      await db.update('space_agreement_clause_templates', {
+        'body': cleanBody, 'updated_at': now,
+      }, where: 'id = ?', whereArgs: [rows.first['id']]);
     }
-    await db.update('space_agreement_clause_templates', {
-      'title': cleanTitle,
-      'body': cleanBody,
-      'updated_at': now,
-    }, where: 'id = ?', whereArgs: [id]);
-    return id;
-  }
-
-  Future<int> duplicateTemplate(int id) async {
-    final db = await MySpaceService.instance.database;
-    final rows = await db.query('space_agreement_clause_templates', where: 'id = ?', whereArgs: [id], limit: 1);
-    if (rows.isEmpty) throw StateError('Template not found.');
-    final source = rows.first;
-    final title = '${source['title']} (Copy)';
-    return db.insert('space_agreement_clause_templates', {
-      'title': title,
-      'body': source['body'],
-      'is_default': 0,
-      'created_at': DateTime.now().toIso8601String(),
-      'updated_at': DateTime.now().toIso8601String(),
-    });
-  }
-
-  Future<void> deleteTemplate(int id) async {
-    final db = await MySpaceService.instance.database;
-    final rows = await db.query('space_agreement_clause_templates', where: 'id = ?', whereArgs: [id], limit: 1);
-    if (rows.isEmpty) return;
-    if ((rows.first['is_default'] as int? ?? 0) == 1) {
-      throw StateError('The built-in template cannot be deleted.');
-    }
-    await db.delete('space_agreement_clause_templates', where: 'id = ?', whereArgs: [id]);
-  }
-
-  Future<Map<String, Object?>?> getTemplate(int id) async {
-    final rows = await (await MySpaceService.instance.database).query(
-      'space_agreement_clause_templates', where: 'id = ?', whereArgs: [id], limit: 1);
-    return rows.isEmpty ? null : rows.first;
-  }
-
-  /// Returns the editable built-in clause body used for new Music Rights Agreements.
-  Future<String> getDefaultTemplateBody() async {
-    final rows = await (await MySpaceService.instance.database).query(
-      'space_agreement_clause_templates',
-      columns: ['body'],
-      where: 'is_default = ?',
-      whereArgs: [1],
-      orderBy: 'id ASC',
-      limit: 1,
-    );
-    final body = rows.isEmpty ? null : rows.first['body']?.toString();
-    return body == null || body.trim().isEmpty ? builtInClauses : body;
   }
 
   static const builtInClauses = '''1. Rights Holder & Authorization

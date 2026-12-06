@@ -13,10 +13,7 @@ import 'widgets/royalty_report.dart';
 
 import '../application/services/catalogue_service.dart';
 import '../application/services/composition_service.dart';
-import '../application/services/art_track_service.dart';
 import '../application/services/media_library_service.dart';
-import '../domain/entities/media_file.dart';
-import 'package:video_player/video_player.dart';
 
 /// The new Studio music catalogue. Independent from Content ID and Media Library.
 class CatalogueScreen extends StatefulWidget {
@@ -31,7 +28,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   final _service = CatalogueService();
   final _compositionService = CompositionService();
   final _mediaLibrary = MediaLibraryService();
-  final _artTracks = ArtTrackService();
   late final TabController _tabs;
   bool _loading = true;
   bool _overviewSearchOpen = false;
@@ -50,7 +46,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
   int _releaseTracksMissingIsrc = 0;
   List<Map<String, Object?>> _compositions = [];
   List<Map<String, Object?>> _audioFiles = [];
-  final Set<String> _artTrackBusy = {};
   List<Map<String, Object?>> _artists = [];
   List<Map<String, Object?>> _labels = [];
   List<Map<String, Object?>> _companies = [];
@@ -474,7 +469,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                     title: Text(track['title'].toString()),
                     subtitle: Text('ISRC: ${track['isrc'] ?? 'Not assigned'}'),
                   ),
-                  _artTrackAction('release_track', track),
                 ]),
               )),
               const SizedBox(height: 8),
@@ -848,86 +842,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
       await _loadRecords();
       _showMessage('CSV import complete: $imported added, $skipped skipped. Import releases before related records.');
     } catch (error) { _showMessage('CSV import failed: $error'); }
-  }
-
-  Widget _artTrackAction(String targetType, Map<String, Object?> row) {
-    final id = row['id'].toString();
-    final key = '$targetType:$id';
-    final isRelease = targetType == 'release';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      child: SizedBox(
-        width: double.infinity,
-        child: FutureBuilder<MediaFile?>(
-          future: _artTracks.existingMedia(targetType: targetType, targetId: id),
-          builder: (context, snapshot) {
-            final existing = snapshot.data;
-            final busy = _artTrackBusy.contains(key);
-            return OutlinedButton.icon(
-              onPressed: busy || snapshot.connectionState == ConnectionState.waiting
-                  ? null
-                  : () => _createOrViewArtTrack(targetType, row, existing),
-              icon: busy
-                  ? const SizedBox(width: 17, height: 17,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : Icon(existing == null ? Icons.auto_awesome_outlined : Icons.play_circle_outline),
-              label: Text(busy
-                  ? 'Generating Art Track…'
-                  : existing == null
-                      ? (isRelease ? 'Create Full Release Art Track' : 'Create Art Track')
-                      : (isRelease ? 'View Full Release Art Track' : 'View Art Track')),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Future<void> _createOrViewArtTrack(
-    String targetType,
-    Map<String, Object?> row,
-    MediaFile? existing,
-  ) async {
-    final id = row['id'].toString();
-    final key = '$targetType:$id';
-    if (existing != null) {
-      await _viewArtTrack(existing);
-      return;
-    }
-    setState(() => _artTrackBusy.add(key));
-    try {
-      final generated = targetType == 'release'
-          ? await _artTracks.createReleaseArt(releaseId: id)
-          : await _artTracks.createTrackArt(trackId: id);
-      if (!mounted) return;
-      _showMessage('Art Track successfully generated and saved to Media Library.');
-      await _loadRecords();
-      if (mounted) await _viewArtTrack(generated);
-    } catch (error) {
-      _showMessage('Art Track could not be generated: $error');
-    } finally {
-      if (mounted) setState(() => _artTrackBusy.remove(key));
-    }
-  }
-
-  Future<void> _viewArtTrack(MediaFile media) async {
-    final controller = VideoPlayerController.file(File(media.storagePath));
-    try {
-      await controller.initialize();
-      if (!mounted) {
-        await controller.dispose();
-        return;
-      }
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => _ArtTrackPlaybackScreen(
-          title: media.originalName,
-          controller: controller,
-        ),
-      ));
-    } catch (error) {
-      await controller.dispose();
-      if (mounted) _showMessage('Could not open Art Track video: $error');
-    }
   }
 
   Widget _recordCard({
@@ -1807,7 +1721,6 @@ class _CatalogueScreenState extends State<CatalogueScreen>
                           subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
                           onTap: () => _showRelease(release),
                         ),
-                        _artTrackAction('release', release),
                       ],
                     ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined,
                       tabName: 'Releases', addLabel: 'Add Release', onAdd: () => _openEmptyEntry('Release')),
@@ -1832,55 +1745,4 @@ class _CatalogueScreenState extends State<CatalogueScreen>
     );
   }
 
-}
-
-class _ArtTrackPlaybackScreen extends StatefulWidget {
-  const _ArtTrackPlaybackScreen({
-    required this.title,
-    required this.controller,
-  });
-
-  final String title;
-  final VideoPlayerController controller;
-
-  @override
-  State<_ArtTrackPlaybackScreen> createState() => _ArtTrackPlaybackScreenState();
-}
-
-class _ArtTrackPlaybackScreenState extends State<_ArtTrackPlaybackScreen> {
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.play();
-  }
-
-  @override
-  void dispose() {
-    widget.controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
-    body: Center(
-      child: AspectRatio(
-        aspectRatio: widget.controller.value.aspectRatio,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            VideoPlayer(widget.controller),
-            IconButton.filledTonal(
-              onPressed: () => setState(() {
-                widget.controller.value.isPlaying
-                    ? widget.controller.pause()
-                    : widget.controller.play();
-              }),
-              icon: Icon(widget.controller.value.isPlaying ? Icons.pause : Icons.play_arrow),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

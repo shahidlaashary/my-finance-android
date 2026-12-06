@@ -1269,7 +1269,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               'applicant': _stampApplicant.text, 'father': _stampFather.text,
             })))}]]'.trim();
       final id = await MySpaceService.instance.saveAgreement({
-        'id': _recordId ?? widget.record?['id'], 'title': _isEStampFormat ? 'E-Stamp Agreement' : (_title.text.trim().isEmpty ? _reason.text : _title.text), 'category': _reason.text,
+        'id': _recordId ?? widget.record?['id'], 'title': _isEStampFormat ? 'E-Stamp' : (_title.text.trim().isEmpty ? _reason.text : _title.text), 'category': _reason.text,
         'party_one': _partyOne.text, 'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text,
         'description': _description.text,
@@ -1371,7 +1371,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     setState(() => _previewing = true);
     try {
       final data = <String, Object?>{
-        'title': _isEStampFormat ? 'E-Stamp Agreement' : _title.text,
+        'title': _isEStampFormat ? 'E-Stamp' : _title.text,
         'template_title_snapshot': _agreementFormat,
         'agreement_heading': _reason.text,
         'category': _reason.text,

@@ -101,7 +101,7 @@ I hereby grant {{label_name}} the exclusive rights to distribute, monetize, admi
 No other service provider, party or person shall be authorized to distribute, sell, monetize, offer or claim any rights in the above content during the term of this exclusive authorization, except with my written consent.
 
 6. Responsibility & Indemnification
-I acknowledge and accept that I shall be solely responsible for any copyright infringement, rights violation, ownership dispute, or legal claim arising from the content or the rights granted under this agreement, and for any legal or financial consequences resulting from such matters.
+I acknowledge and accept that I shall be solely responsible for any copyright infringement, rights violation, ownership dispute or legal claim arising from the content or the rights granted under this agreement, and for any legal or financial consequences resulting from such matters.
 
 7. Agreement Term
 This agreement is valid for {{term_years}} years from the Agreement Date ({{agreement_date}}).''';

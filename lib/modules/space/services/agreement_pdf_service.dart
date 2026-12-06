@@ -254,16 +254,58 @@ class AgreementPdfService {
         ...trackTable,
     ]);
 
-    pw.Widget field(String label, String value) => pw.Padding(
-      padding: const pw.EdgeInsets.only(bottom: 7),
-      child: pw.RichText(text: pw.TextSpan(children: [
-        pw.TextSpan(
-          text: '$label: ',
-          style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+    String partyDate(String raw) {
+      final parsed = DateTime.tryParse(raw);
+      if (parsed == null) return '';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return '${parsed.day.toString().padLeft(2, '0')} ${months[parsed.month - 1]} ${parsed.year}';
+    }
+
+    pw.Widget partyLabel(String label, String value, {bool underlineValue = false}) =>
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 7),
+          child: pw.RichText(text: pw.TextSpan(children: [
+            pw.TextSpan(text: '$label: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+            pw.TextSpan(
+              text: value,
+              style: pw.TextStyle(
+                decoration: underlineValue ? pw.TextDecoration.underline : pw.TextDecoration.none,
+              ),
+            ),
+          ])),
+        );
+
+    pw.Widget partyBlock({
+      required String name,
+      required String role,
+      required String signature,
+      required String signedAt,
+    }) {
+      final date = partyDate(signedAt);
+      return pw.Expanded(
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            partyLabel('Name', name, underlineValue: true),
+            partyLabel('Role', role),
+            pw.Text('Signature:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 4),
+            pw.Container(
+              height: 48,
+              alignment: pw.Alignment.centerLeft,
+              child: signature.isEmpty
+                  ? pw.SizedBox()
+                  : pw.Image(pw.MemoryImage(base64Decode(signature)), width: 145, height: 48, fit: pw.BoxFit.contain),
+            ),
+            pw.Container(width: double.infinity, height: 1, color: PdfColors.black),
+            pw.SizedBox(height: 6),
+            partyLabel('Date', date),
+          ],
         ),
-        pw.TextSpan(text: value.isEmpty ? '—' : value),
-      ])),
-    );
+      );
+    }
+
+    final witnessName = _value(data, 'witness_name').trim();
 
     return <pw.Widget>[
       pw.Center(
@@ -280,57 +322,24 @@ class AgreementPdfService {
       ...clauseWidgets,
       pw.SizedBox(height: 18),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        pw.Expanded(child: pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            field('Signing Date', _value(data, 'signing_date')),
-            pw.SizedBox(height: 14),
-            pw.Text('Name: ${_value(data, 'stamp_applicant', _value(data, 'party_one'))}'),
-            pw.SizedBox(height: 3),
-            pw.Container(width: 180, height: 1, color: PdfColors.black),
-            pw.SizedBox(height: 8),
-            pw.Text('Role: ${_value(data, 'first_party_role', _value(data, 'designation', 'Owner / Rights Holder'))}'),
-            pw.SizedBox(height: 14),
-            if (_value(data, 'signature_data').isNotEmpty)
-              pw.Image(
-                pw.MemoryImage(base64Decode(_value(data, 'signature_data'))),
-                width: 145,
-                height: 48,
-                fit: pw.BoxFit.contain,
-              ),
-            pw.SizedBox(height: 3),
-            pw.Container(width: 180, height: 1, color: PdfColors.black),
-            pw.Text('Signature', style: const pw.TextStyle(fontSize: 9)),
-          ],
-        )),
+        partyBlock(
+          name: _value(data, 'stamp_applicant', _value(data, 'party_one')),
+          role: _value(data, 'first_party_role', _value(data, 'designation', 'Owner / Rights Holder')),
+          signature: _value(data, 'signature_data'),
+          signedAt: _value(data, 'first_party_signed_at'),
+        ),
         pw.SizedBox(width: 24),
-        pw.Expanded(child: pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.SizedBox(height: 42),
-            pw.Text('Name: ${_value(data, 'party_two')}'),
-            pw.SizedBox(height: 3),
-            pw.Container(width: 180, height: 1, color: PdfColors.black),
-            pw.SizedBox(height: 8),
-            pw.Text('Role: ${_value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee'))}'),
-            pw.SizedBox(height: 14),
-            if (_value(data, 'signature_data_two').isNotEmpty)
-              pw.Image(
-                pw.MemoryImage(base64Decode(_value(data, 'signature_data_two'))),
-                width: 145,
-                height: 48,
-                fit: pw.BoxFit.contain,
-              ),
-            pw.SizedBox(height: 3),
-            pw.Container(width: 180, height: 1, color: PdfColors.black),
-            pw.Text('Signature', style: const pw.TextStyle(fontSize: 9)),
-          ],
-        )),
+        partyBlock(
+          name: _value(data, 'party_two'),
+          role: _value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee')),
+          signature: _value(data, 'signature_data_two'),
+          signedAt: _value(data, 'second_party_signed_at'),
+        ),
       ]),
-      pw.SizedBox(height: 20),
-      pw.Text(
-        'Witness: ${_value(data, 'witness_name', '____________________________')}',
-      ),
+      if (witnessName.isNotEmpty) ...[
+        pw.SizedBox(height: 20),
+        partyLabel('Witness', witnessName),
+      ],
     ];
   }
 

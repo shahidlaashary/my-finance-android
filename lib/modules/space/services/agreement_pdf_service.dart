@@ -417,7 +417,7 @@ class AgreementPdfService {
     const fieldFontSize = 8.5;
     const fieldLineHeight = fieldFontSize * 1.2;
     const fieldBottomPadding = 1.5;
-    const barcodeHeight = 30.0;
+    const barcodeHeight = 26.0;
     const barcodeFieldGap = 5.0;
     const labelWidth = 100.0;
     // Page width minus 0.70-inch left/right margins, QR gap, and QR itself.
@@ -463,8 +463,8 @@ class AgreementPdfService {
 
     document.addPage(pw.MultiPage(
       pageFormat: pageFormat,
-      // E-Stamp PDF page margins for both stages: 0.75 inch left/right and 0.25 inch top/bottom.
-      margin: const pw.EdgeInsets.fromLTRB(54, 18, 54, 18),
+      // E-Stamp PDF page margins for both stages: 0.50 inch left/right, 0.30 inch top, and 0.25 inch bottom.
+      margin: const pw.EdgeInsets.fromLTRB(36, 21.6, 36, 18),
       build: (_) => [
         // Keep the complete E-Stamp header (including the agreement note and
         // agreement heading) together on page one. Let clauses paginate
@@ -477,9 +477,9 @@ class AgreementPdfService {
               alignment: pw.Alignment.center,
               child: pw.Text('E-STAMP',
                 textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold,
+                style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold,
                   decoration: pw.TextDecoration.underline))),
-            pw.SizedBox(height: 6),
+            pw.SizedBox(height: 10),
             pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
               pw.Expanded(child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,

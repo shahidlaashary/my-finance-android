@@ -401,7 +401,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _territory = TextEditingController(text: r['territory']?.toString() ?? 'Worldwide');
     _termYears = TextEditingController(text: r['term_years']?.toString() ?? '10');
     _tracks = TextEditingController(text: r['track_details']?.toString() ?? '');
-    _loadEStampTrackRows(_tracks.text);
     _designation = TextEditingController(text: r['designation']?.toString() ?? '');
     _signingDate = TextEditingController(text: r['signing_date']?.toString() ?? '');
     _witnessName = TextEditingController(text: r['witness_name']?.toString() ?? '');
@@ -416,6 +415,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       text: _stampDescriptions.contains(savedStampDescription) ? savedStampDescription : 'Affidavit',
     );
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? '');
+    _loadEStampTrackRows(_tracks.text);
     for (final row in _eStampTrackRows) {
       if (row['artist']!.text.trim().isEmpty) row['artist']!.text = _stampApplicant.text;
     }

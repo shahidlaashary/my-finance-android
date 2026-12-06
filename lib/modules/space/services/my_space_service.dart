@@ -300,11 +300,11 @@ class MySpaceService {
           row['status']?.toString() == 'Terminated') {
         status = 'Terminated';
       } else if (agreementDate != null) {
-        final signedDay = DateTime(agreementDate.year, agreementDate.month, agreementDate.day);
+        final agreementDay = DateTime(agreementDate.year, agreementDate.month, agreementDate.day);
         final expiry = explicitEndDate != null
             ? DateTime(explicitEndDate.year, explicitEndDate.month, explicitEndDate.day)
             : DateTime(agreementDate.year + years, agreementDate.month, agreementDate.day);
-        if (today.isBefore(signedDay)) {
+        if (today.isBefore(agreementDay)) {
           status = 'Draft';
         } else if (!today.isBefore(expiry)) {
           status = 'Expired';
@@ -554,11 +554,11 @@ class MySpaceService {
     final years = int.tryParse(row['term_years']?.toString() ?? '') ?? 10;
     var status = 'Draft';
     if (agreementDate != null) {
-      final signedDay = DateTime(agreementDate.year, agreementDate.month, agreementDate.day);
+      final agreementDay = DateTime(agreementDate.year, agreementDate.month, agreementDate.day);
       final expiry = explicitEndDate != null
           ? DateTime(explicitEndDate.year, explicitEndDate.month, explicitEndDate.day)
           : DateTime(agreementDate.year + years, agreementDate.month, agreementDate.day);
-      if (today.isBefore(signedDay)) {
+      if (today.isBefore(agreementDay)) {
         status = 'Draft';
       } else if (!today.isBefore(expiry)) {
         status = 'Expired';

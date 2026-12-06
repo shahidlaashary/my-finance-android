@@ -463,8 +463,8 @@ class AgreementPdfService {
 
     document.addPage(pw.MultiPage(
       pageFormat: pageFormat,
-      // E-Stamp PDF page margins for both stages: 0.50 inch left/right, 0.30 inch top, and 0.25 inch bottom.
-      margin: const pw.EdgeInsets.fromLTRB(36, 21.6, 36, 18),
+      // E-Stamp PDF page margins for both stages: 0.85 inch left/right, 0.30 inch top, and 0.25 inch bottom.
+      margin: const pw.EdgeInsets.fromLTRB(61.2, 21.6, 61.2, 18),
       build: (_) => [
         // Keep the complete E-Stamp header (including the agreement note and
         // agreement heading) together on page one. Let clauses paginate

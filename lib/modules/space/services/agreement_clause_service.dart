@@ -22,7 +22,7 @@ class AgreementClauseService {
     final rows = await (await MySpaceService.instance.database).query(
       'space_agreement_clause_templates', orderBy: 'title COLLATE NOCASE');
     final byReason = {for (final row in rows) row['title'].toString(): row};
-    return reasons.map((reason) => byReason[reason] ?? {
+    return reasons.map<Map<String, Object?>>((reason) => byReason[reason] ?? <String, Object?>{
       'title': reason, 'body': '', 'is_default': 0,
     }).toList();
   }

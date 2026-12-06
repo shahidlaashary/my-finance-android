@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/services/agreement_clause_service.dart';
 
 /// My Space agreements ke reusable templates manage karne ki screen.
 class AgreementTemplatesScreen extends StatefulWidget {
@@ -12,15 +12,14 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   Future<List<Map<String, Object?>>>? _templates;
   @override
   void initState() { super.initState(); _refresh(); }
-  void _refresh() => setState(() => _templates = AgreementTemplateService.instance.getTemplates());
+  void _refresh() => setState(() => _templates = AgreementClauseService.instance.getTemplates());
 
   Future<void> _edit([Map<String, Object?>? template]) async {
     final title = TextEditingController(text: template?['title']?.toString() ?? '');
-    final isEStampTemplate = template?['template_kind']?.toString() == 'e_stamp';
-    final body = TextEditingController(text: template?['body']?.toString() ?? AgreementTemplateService.builtInClauses);
+    final body = TextEditingController(text: template?['body']?.toString() ?? AgreementClauseService.builtInClauses);
     final key = GlobalKey<FormState>();
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(template == null ? 'Create Template' : 'Edit Template'),
+      title: Text(template == null ? 'Create Clause Template' : 'Edit Clause Template'),
       content: SizedBox(width: 520, child: Form(key: key, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min, children: [
           TextFormField(controller: title, decoration: const InputDecoration(labelText: 'Template Title', border: OutlineInputBorder()),
@@ -30,7 +29,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
             decoration: const InputDecoration(labelText: 'Agreement Clauses', alignLabelWithHint: true, border: OutlineInputBorder()),
             validator: (v) => v == null || v.trim().isEmpty ? 'Clauses are required' : null),
           const SizedBox(height: 8),
-          const Text('Placeholders: {{first_party}}, {{second_party}}, {{address}}, {{label_name}}, {{territory}}, {{term_years}}, {{agreement_date}}, {{agreement_date}}',
+          const Text('Placeholders: {{first_party}}, {{second_party}}, {{address}}, {{label_name}}, {{territory}}, {{term_years}}, {{agreement_date}}',
             style: TextStyle(fontSize: 11)),
         ],
       )))),
@@ -42,9 +41,9 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
       ],
     ));
     if (saved == true) {
-      await AgreementTemplateService.instance.saveTemplate(
+      await AgreementClauseService.instance.saveTemplate(
         id: template?['id'] as int?, title: title.text,
-        templateKind: isEStampTemplate ? 'e_stamp' : 'standard', body: body.text);
+        body: body.text);
       _refresh();
     }
     title.dispose(); body.dispose();
@@ -53,7 +52,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     floatingActionButton: FloatingActionButton.extended(
-      onPressed: () => _edit(), icon: const Icon(Icons.add), label: const Text('New Template')),
+      onPressed: () => _edit(), icon: const Icon(Icons.add), label: const Text('New Clause Template')),
     body: FutureBuilder<List<Map<String, Object?>>>(
       future: _templates,
       builder: (context, snapshot) {
@@ -70,17 +69,17 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
             return Card(child: ListTile(
               leading: const CircleAvatar(child: Icon(Icons.description_outlined)),
               title: Text(row['title']?.toString() ?? ''),
-              subtitle: Text('${row['template_kind'] == 'e_stamp' ? 'E-Stamp format' : 'Clause template'} • ${isDefault ? 'Built-in template' : 'Custom template'}'),
+              subtitle: Text('${isDefault ? 'Built-in clause template' : 'Custom clause template'}'),
               trailing: PopupMenuButton<String>(
                 onSelected: (action) async {
                   try {
                     if (action == 'edit') await _edit(row);
                     if (action == 'duplicate') {
-                      await AgreementTemplateService.instance.duplicateTemplate(row['id'] as int);
+                      await AgreementClauseService.instance.duplicateTemplate(row['id'] as int);
                       _refresh();
                     }
                     if (action == 'delete') {
-                      await AgreementTemplateService.instance.deleteTemplate(row['id'] as int);
+                      await AgreementClauseService.instance.deleteTemplate(row['id'] as int);
                       _refresh();
                     }
                   } catch (error) {

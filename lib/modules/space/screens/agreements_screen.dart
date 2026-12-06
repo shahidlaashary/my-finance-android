@@ -391,7 +391,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _isTerminated = r['status']?.toString() == 'Terminated';
     final savedFormat = r['template_title_snapshot']?.toString() ?? '';
     _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
-    _clauseBodySnapshot = r['template_body_snapshot']?.toString() ?? '';
+    _clauseBodySnapshot = '';
     _labelName = TextEditingController(text: r['label_name']?.toString() ?? '');
     _selectedLabelId = r['label_id'] as int?;
     _address = TextEditingController(text: r['address']?.toString() ?? '');
@@ -404,7 +404,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _agreementDate = TextEditingController(text: r['agreement_date']?.toString() ?? '');
     _witnessName = TextEditingController(text: r['witness_name']?.toString() ?? '');
     _signatureLabel = TextEditingController(text: r['signature_label']?.toString() ?? '');
-    _agreementClauses = TextEditingController(text: r['agreement_clauses']?.toString() ?? '');
+    _agreementClauses = TextEditingController();
     _terminationDate = TextEditingController(text: r['termination_date']?.toString() ?? '');
     _terminationReason = TextEditingController(text: r['termination_reason']?.toString() ?? '');
     _stampType = TextEditingController(text: stampMeta['type']?.toString() ?? 'Low Denomination');
@@ -440,8 +440,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? '');
     _stampVendorCityId = (stampMeta['vendor_city_id'] as num?)?.toInt();
     _stampSerial = (stampMeta['vendor_serial'] as num?)?.toInt();
-    if (_agreementFormat.isNotEmpty && _agreementClauses.text.trim().isEmpty &&
-        (_isEStampFormat || _clauseBodySnapshot.trim().isEmpty)) {
+    if (_agreementFormat.isNotEmpty) {
       _loadReasonClauses();
     }
     _refreshStampVendorOptions();

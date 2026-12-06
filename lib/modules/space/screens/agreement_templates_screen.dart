@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 
 /// Manage every agreement template. Each template title is its Agreement Reason.
 class AgreementTemplatesScreen extends StatefulWidget {
@@ -164,6 +165,14 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
           tooltip: 'Add Agreement Template',
           icon: const Icon(Icons.add),
           onPressed: () => _edit(null),
+        ),
+        IconButton(
+          tooltip: 'Space Tools',
+          icon: const Icon(Icons.tune_rounded),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SpaceToolsScreen()),
+          ),
         ),
       ],
     ),

@@ -336,6 +336,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   ];
   String _signatureData = '';
   String _signatureDataTwo = '';
+  String _firstPartySignedAt = '';
+  String _secondPartySignedAt = '';
   bool _isTerminated = false;
   int? _templateId;
   int? _selectedLabelId;
@@ -393,6 +395,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _status = r['status']?.toString() ?? 'Draft';
     _signatureData = r['signature_data']?.toString() ?? '';
     _signatureDataTwo = r['signature_data_two']?.toString() ?? '';
+    _firstPartySignedAt = r['first_party_signed_at']?.toString() ?? '';
+    _secondPartySignedAt = r['second_party_signed_at']?.toString() ?? '';
     _isTerminated = r['status']?.toString() == 'Terminated';
     _templateId = r['template_id'] as int?;
     _templateTitleSnapshot = r['template_title_snapshot']?.toString() ?? '';
@@ -1044,7 +1048,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       builder: (_) => const _AgreementSignatureDialog(),
     );
     if (result != null && mounted) setState(() {
-      if (secondParty) { _signatureDataTwo = result; } else { _signatureData = result; }
+      final signedAt = DateTime.now().toIso8601String();
+      if (secondParty) {
+        _signatureDataTwo = result;
+        _secondPartySignedAt = signedAt;
+      } else {
+        _signatureData = result;
+        _firstPartySignedAt = signedAt;
+      }
     });
   }
 
@@ -1200,6 +1211,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'description': _description.text,
         'signature_data': _signatureData,
         'signature_data_two': _signatureDataTwo,
+        if (_isEStamp) 'first_party_signed_at': _firstPartySignedAt,
+        if (_isEStamp) 'second_party_signed_at': _secondPartySignedAt,
         'signing_date': _signingDate.text,
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,
@@ -1316,6 +1329,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'notes': _notes.text,
         'signature_data': _signatureData,
         'signature_data_two': _signatureDataTwo,
+        'first_party_signed_at': _firstPartySignedAt,
+        'second_party_signed_at': _secondPartySignedAt,
         'signing_date': _signingDate.text,
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,

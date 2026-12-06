@@ -453,22 +453,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampVendorCityId = (stampMeta['vendor_city_id'] as num?)?.toInt();
     _stampSerial = (stampMeta['vendor_serial'] as num?)?.toInt();
     _templateOptions = AgreementTemplateService.instance.getTemplates();
-    if (_isEStamp && _agreementClauses.text.trim().isEmpty) _loadReasonTemplate();
+    if (_isEStamp && _agreementClauses.text.trim().isEmpty) _loadReasonClauses();
     _refreshStampVendorOptions();
   }
 
-  Future<void> _loadReasonTemplate() async {
-    final templates = await AgreementTemplateService.instance.getTemplates();
-    final reason = _reason.text.trim();
-    Map<String, Object?>? selected;
-    for (final template in templates) {
-      if (template['template_kind']?.toString() == 'e_stamp') continue;
-      if (template['reason']?.toString().trim() == reason) { selected = template; break; }
-    }
-    final isBuiltInTemplate = (selected?['is_default'] as int? ?? 0) == 1;
-    _agreementClauses.text = selected == null || isBuiltInTemplate
+  void _loadReasonClauses() {
+    // Reason options now own their clauses directly. Only Music Rights has
+    // built-in clauses at this stage; other Reasons start with an empty body.
+    _agreementClauses.text = _reason.text.trim() == 'Music Rights Agreement'
         ? AgreementTemplateService.builtInClauses
-        : selected['body']?.toString() ?? AgreementTemplateService.builtInClauses;
+        : '';
     if (mounted) setState(() {});
   }
 
@@ -1449,11 +1443,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             final allTemplates = snapshot.data?.isNotEmpty == true
                 ? snapshot.data!
                 : fallbackTemplates;
-            final selectedReason = _reasonOptions.contains(_reason.text) ? _reason.text : null;
             bool isEStampTemplate(Map<String, Object?> template) =>
                 template['template_kind']?.toString() == 'e_stamp';
-            String templateReason(Map<String, Object?> template) =>
-                template['reason']?.toString().trim() ?? '';
             final matchingTemplates = allTemplates;
             final selectedTemplateExists = matchingTemplates.any((t) => t['id'] == _templateId);
             return Column(
@@ -1485,12 +1476,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           if (id == null) return;
                           final selected = matchingTemplates.firstWhere((t) => t['id'] == id);
                           final isEStamp = isEStampTemplate(selected);
-                          final linkedReason = isEStamp ? selectedReason : templateReason(selected);
                           setState(() {
                             _templateId = id;
-                            if (linkedReason != null && _reasonOptions.contains(linkedReason)) {
-                              _reason.text = linkedReason;
-                            }
                             _stampId = isEStamp ? _stampId : '';
                             _templateTitleSnapshot = selected['title'].toString();
                             _templateBodySnapshot = !isEStamp && (selected['is_default'] as int? ?? 0) == 1
@@ -1500,7 +1487,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                             if (!_pageSizeManuallySelected) _pageSize = isEStamp ? 'Legal' : 'A4';
                             _title.text = _templateTitleSnapshot;
                           });
-                          if (isEStamp) _loadReasonTemplate();
+                          if (isEStamp) _loadReasonClauses();
                         },
                       ),
                     ),
@@ -1620,7 +1607,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 _reason.text = reason ?? '';
                 _category.text = _reason.text;
               });
-              _loadReasonTemplate();
+              _loadReasonClauses();
             },
           )),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1671,7 +1658,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             _category.text = _reason.text;
             _templateId = null;
             _templateTitleSnapshot = '';
-            _templateBodySnapshot = '';
+            _templateBodySnapshot = _reason.text == 'Music Rights Agreement'
+                ? AgreementTemplateService.builtInClauses
+                : '';
           }),
         )),
         _field(_title, 'Agreement Title', required: true),

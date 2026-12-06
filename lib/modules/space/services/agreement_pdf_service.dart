@@ -424,7 +424,7 @@ class AgreementPdfService {
     const fieldBottomPadding = 1.5;
     const barcodeHeight = 36.0;
     const barcodeFieldGap = 5.0;
-    const labelWidth = 120.0;
+    const labelWidth = 100.0;
     // Page width minus 0.70-inch left/right margins, QR gap, and QR itself.
     // The first three values normally fit on one line; this estimate also
     // accounts for longer database values so the QR remains aligned to the block.

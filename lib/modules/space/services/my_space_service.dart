@@ -13,8 +13,6 @@ class MySpaceService {
 
   static const _databaseName = 'space.db';
   static const _tableName = 'space_items';
-  static const _playlistsTable = 'space_playlists';
-  static const _playlistItemsTable = 'space_playlist_items';
   static const _collectionsTable = 'space_collections';
   static const _collectionItemsTable = 'space_collection_items';
 
@@ -66,7 +64,6 @@ class MySpaceService {
             file_size INTEGER NOT NULL,
             added_at TEXT NOT NULL,
             last_page INTEGER NOT NULL DEFAULT 1,
-            last_position_ms INTEGER NOT NULL DEFAULT 0,
             last_epub_cfi TEXT
           )
         ''');
@@ -74,20 +71,17 @@ class MySpaceService {
       onConfigure: (db) async => db.execute('PRAGMA foreign_keys = ON'),
     );
     // Idempotent add-on tables; no change to the existing Space schema.
-    await _ensureAddOnTables(db);
+    await _ensureCollectionTables(db);
     await _ensureSectionTables(db);
     _database = db;
     return db;
   }
 
 
-  Future<void> _ensureAddOnTables(Database db) async {
-    await db.execute('CREATE TABLE IF NOT EXISTS $_playlistsTable (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL)');
-    await db.execute('CREATE TABLE IF NOT EXISTS $_playlistItemsTable (playlist_id INTEGER NOT NULL, item_id INTEGER NOT NULL, added_at TEXT NOT NULL, PRIMARY KEY (playlist_id, item_id), FOREIGN KEY (playlist_id) REFERENCES $_playlistsTable(id) ON DELETE CASCADE, FOREIGN KEY (item_id) REFERENCES $_tableName(id) ON DELETE CASCADE)');
+  Future<void> _ensureCollectionTables(Database db) async {
     await db.execute('CREATE TABLE IF NOT EXISTS $_collectionsTable (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL)');
     await db.execute('CREATE TABLE IF NOT EXISTS $_collectionItemsTable (collection_id INTEGER NOT NULL, item_id INTEGER NOT NULL UNIQUE, added_at TEXT NOT NULL, PRIMARY KEY (collection_id, item_id), FOREIGN KEY (collection_id) REFERENCES $_collectionsTable(id) ON DELETE CASCADE, FOREIGN KEY (item_id) REFERENCES $_tableName(id) ON DELETE CASCADE)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_space_collection_items_collection ON $_collectionItemsTable(collection_id)');
-    await db.execute('DROP TABLE IF EXISTS space_youtube_videos');
   }
 
   Future<void> _ensureSectionTables(Database db) async {
@@ -435,15 +429,9 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
   Future<void> addFile(File source, String originalName) async {
     final extension = p.extension(originalName).toLowerCase();
-    const audioExtensions = {'.mp3', '.m4a', '.wav', '.flac'};
     const bookExtensions = {'.pdf', '.epub'};
-    const photoExtensions = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'};
-    const videoExtensions = {'.mp4', '.m4v', '.mov', '.mkv', '.avi', '.webm', '.3gp'};
-    if (!audioExtensions.contains(extension) &&
-        !bookExtensions.contains(extension) &&
-        !photoExtensions.contains(extension) &&
-        !videoExtensions.contains(extension)) {
-      throw const FormatException('Supported formats: PDF, EPUB, audio, JPG, PNG, WEBP, GIF, BMP, MP4, MOV, MKV, AVI and WEBM.');
+    if (!bookExtensions.contains(extension)) {
+      throw const FormatException('Supported formats: PDF and EPUB.');
     }
     if (!await source.exists()) throw Exception('Selected file could not be found.');
 
@@ -459,55 +447,15 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'title': p.basenameWithoutExtension(originalName),
         'file_name': originalName,
         'file_path': copied.path,
-        'file_type': audioExtensions.contains(extension) ? 'audio' : bookExtensions.contains(extension) ? 'book' : photoExtensions.contains(extension) ? 'photos' : 'videos',
+        'file_type': 'book',
         'file_size': fileSize,
         'added_at': DateTime.now().toIso8601String(),
         'last_page': 1,
-        'last_position_ms': 0,
       });
     } catch (_) {
       if (await destination.exists()) await destination.delete();
       rethrow;
     }
-  }
-
-  Future<List<Map<String, Object?>>> getPlaylists() async =>
-      (await database).query(_playlistsTable, orderBy: 'name COLLATE NOCASE');
-
-  Future<int> createPlaylist(String name) async {
-    final clean = name.trim();
-    if (clean.isEmpty) throw const FormatException('Playlist name is required.');
-    return (await database).insert(_playlistsTable, {'name': clean, 'created_at': DateTime.now().toIso8601String()});
-  }
-
-  Future<void> deletePlaylist(int id) async {
-    final db = await database;
-    final rows = await db.query(_playlistsTable, where: 'id = ?', whereArgs: [id], limit: 1);
-    if (rows.isEmpty) return;
-    final record = Map<String,dynamic>.from(rows.first);
-    final links = await db.query(_playlistItemsTable, where: 'playlist_id = ?', whereArgs: [id]);
-    await RecycleBinService.archive(
-      type: 'Space Playlist', title: record['name']?.toString() ?? 'Playlist',
-      table: 'space_playlists', id: id, record: record,
-      related: links.map((e) => Map<String,dynamic>.from(e)).toList(),
-    );
-    await db.transaction((txn) async {
-      await txn.delete(_playlistItemsTable, where: 'playlist_id = ?', whereArgs: [id]);
-      await txn.delete(_playlistsTable, where: 'id = ?', whereArgs: [id]);
-    });
-  }
-
-  Future<void> addItemToPlaylist(int playlistId, int itemId) async {
-    await (await database).insert(_playlistItemsTable, {
-      'playlist_id': playlistId, 'item_id': itemId, 'added_at': DateTime.now().toIso8601String(),
-    }, conflictAlgorithm: ConflictAlgorithm.ignore);
-  }
-
-  Future<List<Map<String, Object?>>> getPlaylistItems(int playlistId) async =>
-      (await database).rawQuery('SELECT i.* FROM $_tableName i INNER JOIN $_playlistItemsTable pi ON pi.item_id = i.id WHERE pi.playlist_id = ? ORDER BY pi.added_at DESC', [playlistId]);
-
-  Future<void> removeItemFromPlaylist(int playlistId, int itemId) async {
-    await (await database).delete(_playlistItemsTable, where: 'playlist_id = ? AND item_id = ?', whereArgs: [playlistId, itemId]);
   }
 
   Future<List<Map<String, Object?>>> getCollections() async =>
@@ -542,19 +490,16 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     });
   }
 
-  Future<void> restoreArchivedSpaceGroup(
-    String table, Map<String,dynamic> record, List<Map<String,dynamic>> related,
+  Future<void> restoreArchivedSpaceCollection(
+    Map<String, dynamic> record, List<Map<String, dynamic>> related,
   ) async {
     final db = await database;
-    final isPlaylist = table == 'space_playlists';
-    final parentTable = isPlaylist ? _playlistsTable : _collectionsTable;
-    final linkTable = isPlaylist ? _playlistItemsTable : _collectionItemsTable;
     await db.transaction((txn) async {
-      final existing = await txn.query(parentTable, where: 'id = ?', whereArgs: [record['id']], limit: 1);
-      if (existing.isNotEmpty) throw StateError('This Space group already exists.');
-      await txn.insert(parentTable, record);
+      final existing = await txn.query(_collectionsTable, where: 'id = ?', whereArgs: [record['id']], limit: 1);
+      if (existing.isNotEmpty) throw StateError('This Space folder already exists.');
+      await txn.insert(_collectionsTable, record);
       for (final link in related) {
-        await txn.insert(linkTable, link);
+        await txn.insert(_collectionItemsTable, link);
       }
     });
   }
@@ -580,15 +525,12 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       );
 
   Future<Map<String, Object>> getStorageInformation() async {
-    final row = await (await database).rawQuery("SELECT COUNT(*) AS total_count, COALESCE(SUM(file_size), 0) AS total_bytes, SUM(CASE WHEN file_type = 'book' THEN 1 ELSE 0 END) AS book_count, SUM(CASE WHEN file_type = 'audio' THEN 1 ELSE 0 END) AS audio_count, SUM(CASE WHEN file_type = 'photos' THEN 1 ELSE 0 END) AS photos_count, SUM(CASE WHEN file_type = 'videos' THEN 1 ELSE 0 END) AS videos_count FROM $_tableName");
+    final row = await (await database).rawQuery("SELECT COUNT(*) AS total_count, COALESCE(SUM(file_size), 0) AS total_bytes, COUNT(*) AS book_count FROM $_tableName WHERE file_type = 'book'");
     final value = row.first;
     return {
       'total_count': (value['total_count'] as int?) ?? 0,
       'total_bytes': (value['total_bytes'] as int?) ?? 0,
       'book_count': (value['book_count'] as int?) ?? 0,
-      'audio_count': (value['audio_count'] as int?) ?? 0,
-      'photos_count': (value['photos_count'] as int?) ?? 0,
-      'videos_count': (value['videos_count'] as int?) ?? 0,
     };
   }
 
@@ -607,16 +549,6 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     await db.update(
       _tableName,
       {'last_epub_cfi': cfi},
-      where: 'id = ?',
-      whereArgs: [id],
-    );
-  }
-
-  Future<void> saveAudioPosition(int id, Duration position) async {
-    final db = await database;
-    await db.update(
-      _tableName,
-      {'last_position_ms': position.inMilliseconds < 0 ? 0 : position.inMilliseconds},
       where: 'id = ?',
       whereArgs: [id],
     );

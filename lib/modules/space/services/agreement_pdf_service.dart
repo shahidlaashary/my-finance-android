@@ -156,7 +156,6 @@ class AgreementPdfService {
             if (_value(data, 'signature_data_two').isNotEmpty)
               pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data_two'))), width: 145, height: 48, fit: pw.BoxFit.contain),
             pw.SizedBox(height: 8),
-            pw.SizedBox(height: 8),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of Second Party', style: const pw.TextStyle(fontSize: 9)),
             pw.SizedBox(height: 4),

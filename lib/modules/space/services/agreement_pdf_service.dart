@@ -290,16 +290,39 @@ class AgreementPdfService {
           children: [
             partyLabel('Name', name, underlineValue: true),
             partyLabel('Role', role),
-            pw.Text('Signature:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-            pw.SizedBox(height: 2),
-            pw.Container(
-              height: 34,
-              alignment: pw.Alignment.centerLeft,
-              child: signature.isEmpty
-                  ? pw.SizedBox()
-                  : pw.Image(pw.MemoryImage(base64Decode(signature)), width: 145, height: 34, fit: pw.BoxFit.contain),
+            pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              children: [
+                pw.Text('Signature:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                pw.SizedBox(width: 4),
+                pw.Expanded(
+                  child: pw.SizedBox(
+                    height: 36,
+                    child: pw.Stack(
+                      children: [
+                        pw.Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: pw.Container(height: 1, color: PdfColors.black),
+                        ),
+                        if (signature.isNotEmpty)
+                          pw.Positioned(
+                            left: 0,
+                            bottom: 1,
+                            child: pw.Image(
+                              pw.MemoryImage(base64Decode(signature)),
+                              width: 145,
+                              height: 34,
+                              fit: pw.BoxFit.contain,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-            pw.Container(width: double.infinity, height: 1, color: PdfColors.black),
             pw.SizedBox(height: 4),
             partyLabel('Date', date),
           ],

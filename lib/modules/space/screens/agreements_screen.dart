@@ -316,6 +316,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _pageSize = 'A4';
   bool _pageSizeManuallySelected = false;
   static const List<String> _pageSizes = ['Legal', 'A4', 'Letter'];
+  static const List<String> _firstPartyRoleOptions = ['Owner / Rights Holder', 'Authorized Representative'];
+  static const List<String> _secondPartyRoleOptions = ['Exclusive Rights Licensee', 'Authorized Representative'];
   static const List<String> _stampDescriptions = [
     'Affidavit', 'Agreement', 'Undertaking', 'Declaration',
     'Power of Attorney', 'Lease / Rent Deed', 'Other',
@@ -340,7 +342,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _templateTitleSnapshot = '';
   String _templateBodySnapshot = '';
   late Future<List<Map<String, Object?>>> _templateOptions;
-  late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
+  late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _signingDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
   final List<Map<String, TextEditingController>> _eStampTrackRows = [];
   final List<Map<String, String>> _selectedAttachments = [];
   final ImagePicker _imagePicker = ImagePicker();
@@ -402,6 +404,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _termYears = TextEditingController(text: r['term_years']?.toString() ?? '10');
     _tracks = TextEditingController(text: r['track_details']?.toString() ?? '');
     _designation = TextEditingController(text: r['designation']?.toString() ?? '');
+    _firstPartyRole = TextEditingController(text: r['first_party_role']?.toString() ?? _firstPartyRoleOptions.first);
+    _secondPartyRole = TextEditingController(text: r['second_party_role']?.toString() ?? _secondPartyRoleOptions.first);
     _signingDate = TextEditingController(text: r['signing_date']?.toString() ?? '');
     _witnessName = TextEditingController(text: r['witness_name']?.toString() ?? '');
     _signatureLabel = TextEditingController(text: r['signature_label']?.toString() ?? '');
@@ -564,7 +568,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmount.removeListener(_syncStampAmountWords);
     for (final row in _eStampTrackRows) { for (final controller in row.values) { controller.dispose(); } }
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
-      _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
+      _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _signingDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
   }
 
@@ -1209,6 +1213,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'label_name': _labelName.text, 'label_id': _selectedLabelId, 'address': _address.text,
         'territory': _territory.text, 'term_years': _termYears.text,
         'track_details': _isEStamp ? _eStampTrackDetailsJson() : _tracks.text, 'designation': _designation.text,
+        if (_isEStamp) 'first_party_role': _firstPartyRole.text,
+        if (_isEStamp) 'second_party_role': _secondPartyRole.text,
         'witness_name': _witnessName.text,
         'notes': _isEStamp ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
           'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
@@ -1326,6 +1332,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'term_years': _termYears.text,
         'track_details': _isEStamp ? _eStampTrackDetailsJson() : _tracks.text,
         'designation': _designation.text,
+        'first_party_role': _firstPartyRole.text,
+        'second_party_role': _secondPartyRole.text,
         'witness_name': _witnessName.text,
       };
       await AgreementPdfService.instance.printAgreement(data);
@@ -1623,8 +1631,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyOne, 'First Party'),
+              _field(_partyOne, _isEStamp ? 'First Party Name' : 'First Party'),
               if (_isEStamp && _stageTwo) ...[
+                DropdownButtonFormField<String>(
+                  value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'First Party Role', border: OutlineInputBorder(), isDense: true),
+                  items: _firstPartyRoleOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
+                  onChanged: _saving ? null : (v) => setState(() => _firstPartyRole.text = v ?? _firstPartyRoleOptions.first),
+                ),
+                const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureSignature(secondParty: false),
                   icon: const Icon(Icons.draw_outlined),
@@ -1636,8 +1652,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ])),
             const SizedBox(width: 10),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyTwo, 'Second Party'),
+              _field(_partyTwo, _isEStamp ? 'Second Party Name' : 'Second Party'),
               if (_isEStamp && _stageTwo) ...[
+                DropdownButtonFormField<String>(
+                  value: _secondPartyRoleOptions.contains(_secondPartyRole.text) ? _secondPartyRole.text : _secondPartyRoleOptions.first,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Second Party Role', border: OutlineInputBorder(), isDense: true),
+                  items: _secondPartyRoleOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
+                  onChanged: _saving ? null : (v) => setState(() => _secondPartyRole.text = v ?? _secondPartyRoleOptions.first),
+                ),
+                const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureSignature(secondParty: true),
                   icon: const Icon(Icons.draw_outlined),
@@ -1678,7 +1702,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ))),
             IconButton(tooltip: 'Manage Companies & Labels', onPressed: _manageLabels, icon: const Icon(Icons.add_business_outlined)),
             const SizedBox(width: 4),
-            Expanded(child: DropdownButtonFormField<String>(
+            if (!_isEStamp) Expanded(child: DropdownButtonFormField<String>(
               value: designations.contains(_designation.text) ? _designation.text : null,
               decoration: const InputDecoration(labelText: 'Designation', border: OutlineInputBorder(), isDense: true),
               items: designations.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),

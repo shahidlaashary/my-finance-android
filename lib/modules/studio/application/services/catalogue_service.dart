@@ -365,9 +365,6 @@ class CatalogueService {
       final removedIds = existingIds.difference(retainedIds).toList();
       if (removedIds.isNotEmpty) {
         final marks = List.filled(removedIds.length, '?').join(',');
-        await txn.delete('art_tracks',
-          where: "target_type = 'release_track' AND target_id IN ($marks)",
-          whereArgs: removedIds);
         await txn.delete('release_tracks', where: 'id IN ($marks)', whereArgs: removedIds);
       }
       await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
@@ -596,12 +593,7 @@ class CatalogueService {
           final trackIds = tracks.map((row) => row['id'].toString()).toList();
           if (trackIds.isNotEmpty) {
             final marks = List.filled(trackIds.length, '?').join(',');
-            await txn.delete('art_tracks',
-              where: "target_type = 'release_track' AND target_id IN ($marks)",
-              whereArgs: trackIds);
           }
-          await txn.delete('art_tracks',
-            where: "target_type = 'release' AND target_id = ?", whereArgs: [id]);
           if (trackIds.isNotEmpty) {
             final marks = List.filled(trackIds.length, '?').join(',');
             await txn.delete('release_track_artists',
@@ -649,12 +641,7 @@ class CatalogueService {
             final trackIds = tracks.map((row) => row['id'].toString()).toList();
             if (trackIds.isNotEmpty) {
               final trackMarks = List.filled(trackIds.length, '?').join(',');
-              await txn.delete('art_tracks',
-                where: "target_type = 'release_track' AND target_id IN ($trackMarks)",
-                whereArgs: trackIds);
             }
-            await txn.delete('art_tracks',
-              where: "target_type = 'release' AND target_id IN ($marks)", whereArgs: ids);
             await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
             await txn.delete('release_artists', where: 'release_id IN ($marks)', whereArgs: ids);
             await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);

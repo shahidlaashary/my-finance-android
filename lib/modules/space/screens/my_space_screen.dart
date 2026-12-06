@@ -13,7 +13,6 @@ import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
 import 'package:my_finance/modules/space/screens/work_screen.dart';
 import 'package:my_finance/modules/space/screens/agreements_screen.dart';
 import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
-import 'package:my_finance/modules/space/screens/youtube_explore_screen.dart';
 import 'package:my_finance/modules/studio/presentation/dashboard/dashboard_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/space_documents_service.dart';
@@ -282,7 +281,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             icon: const Icon(Icons.manage_accounts_outlined),
             onPressed: _openManagement,
           ),
-          IconButton(tooltip: 'Explore videos', icon: const Icon(Icons.ondemand_video_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const YouTubeExploreScreen()))),
           IconButton(tooltip: 'Playlists, folders and storage', icon: const Icon(Icons.tune_rounded), onPressed: () async { await Navigator.push(context, MaterialPageRoute(builder: (_) => const SpaceToolsScreen())); if (mounted) setState(_refresh); }),
         ],
       ),

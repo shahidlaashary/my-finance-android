@@ -454,13 +454,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _refreshStampVendorOptions();
   }
 
-  void _loadReasonClauses() {
-    // Reason options now own their clauses directly. Only Music Rights has
-    // built-in clauses at this stage; other Reasons start with an empty body.
-    _agreementClauses.text = _reason.text.trim() == 'Music Rights Agreement'
-        ? AgreementClauseService.builtInClauses
+  Future<void> _loadReasonClauses() async {
+    final selectedReason = _reason.text.trim();
+    final clauses = selectedReason == AgreementClauseService.defaultTitle
+        ? await AgreementClauseService.instance.getDefaultTemplateBody()
         : '';
-    if (mounted) setState(() {});
+    if (!mounted || _reason.text.trim() != selectedReason) return;
+    _agreementClauses.text = clauses;
+    setState(() {});
   }
 
   void _syncApplicantToTrackArtists() {

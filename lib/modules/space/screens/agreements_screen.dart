@@ -1415,7 +1415,32 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             items: _stampAgentOptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
             onChanged: _saving ? null : (value) => setState(() => _stampAgent.text = value ?? 'Self'),
           )),
-          _field(_address, 'Address', lines: 2),
+          Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              OutlinedButton.icon(
+                onPressed: _saving ? null : () => _captureSignature(secondParty: false),
+                icon: const Icon(Icons.draw_outlined),
+                label: Text(_signatureData.isEmpty ? 'First Party Signature' : 'Update First Signature'),
+              ),
+              if (_signatureData.isNotEmpty)
+                const Text('Signature captured.', style: TextStyle(fontSize: 12)),
+            ])),
+            const SizedBox(width: 10),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              OutlinedButton.icon(
+                onPressed: _saving ? null : () => _captureSignature(secondParty: true),
+                icon: const Icon(Icons.draw_outlined),
+                label: Text(_signatureDataTwo.isEmpty ? 'Second Party Signature' : 'Update Second Signature'),
+              ),
+              if (_signatureDataTwo.isNotEmpty)
+                const Text('Signature captured.', style: TextStyle(fontSize: 12)),
+            ])),
+          ]),
+        ),
+        _field(_signatureLabel, 'Signature Label'),
+        _field(_address, 'Address', lines: 2),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

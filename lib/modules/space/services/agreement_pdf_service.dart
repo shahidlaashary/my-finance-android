@@ -309,7 +309,7 @@ class AgreementPdfService {
                         if (signature.isNotEmpty)
                           pw.Positioned(
                             left: 0,
-                            bottom: 1,
+                            bottom: 7,
                             child: pw.Image(
                               pw.MemoryImage(base64Decode(signature)),
                               width: 145,

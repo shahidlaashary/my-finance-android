@@ -456,11 +456,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _loadReasonClauses() async {
     final selectedReason = _reason.text.trim();
-    final clauses = selectedReason == AgreementClauseService.defaultTitle
-        ? await AgreementClauseService.instance.getDefaultTemplateBody()
-        : '';
+    final clauses = await AgreementClauseService.instance.getClausesForReason(selectedReason);
     if (!mounted || _reason.text.trim() != selectedReason) return;
     _agreementClauses.text = clauses;
+    _clauseBodySnapshot = clauses;
     setState(() {});
   }
 
@@ -1428,7 +1427,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     _stampId = format == 'E-Stamp' ? _stampId : '';
                     if (!_pageSizeManuallySelected) _pageSize = format == 'E-Stamp' ? 'Legal' : 'A4';
                   });
-                  if (format == 'E-Stamp') _loadReasonClauses();
+                  _loadReasonClauses();
                 },
               )),
               const SizedBox(width: 10),
@@ -1586,13 +1585,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           items: _reasonOptions.map((reason) => DropdownMenuItem<String>(
             value: reason, child: Text(reason, overflow: TextOverflow.ellipsis),
           )).toList(),
-          onChanged: _saving ? null : (reason) => setState(() {
-            _reason.text = reason ?? '';
-            _category.text = _reason.text;
-            _clauseBodySnapshot = _reason.text == 'Music Rights Agreement'
-                ? AgreementClauseService.builtInClauses
-                : '';
-          }),
+          onChanged: _saving ? null : (reason) {
+            setState(() {
+              _reason.text = reason ?? '';
+              _category.text = _reason.text;
+              _clauseBodySnapshot = '';
+            });
+            _loadReasonClauses();
+          },
         )),
         _field(_title, 'Agreement Title', required: true),
         ],

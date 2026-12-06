@@ -42,7 +42,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   void _refresh() {
-    _allItems = _space.getItems();
+    _allItems = _space.getItems(fileType: 'book');
     _bookItems = _space.getItems(fileType: 'book');
   }
 

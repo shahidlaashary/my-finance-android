@@ -1065,18 +1065,18 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   DateTime? get _calculatedExpiryDate {
     final enteredExpiry = DateTime.tryParse(_end.text);
     if (enteredExpiry != null) return enteredExpiry;
-    final signed = _agreementDateValue;
-    if (signed == null) return null;
+    final agreementDate = _agreementDateValue;
+    if (agreementDate == null) return null;
     final years = int.tryParse(_termYears.text) ?? 10;
-    return DateTime(signed.year + years, signed.month, signed.day);
+    return DateTime(agreementDate.year + years, agreementDate.month, agreementDate.day);
   }
   String get _effectiveStatus {
     if (_isTerminated) return 'Terminated';
-    final signed = _agreementDateValue;
-    if (signed == null) return 'Draft';
+    final agreementDate = _agreementDateValue;
+    if (agreementDate == null) return 'Draft';
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final agreementDay = DateTime(signed.year, signed.month, signed.day);
+    final agreementDay = DateTime(agreementDate.year, agreementDate.month, agreementDate.day);
     if (today.isBefore(agreementDay)) return 'Draft';
     final expiry = _calculatedExpiryDate;
     if (expiry != null && !today.isBefore(expiry)) return 'Expired';

@@ -192,7 +192,7 @@ class AgreementPdfService {
     final heading = _value(data, 'agreement_heading', _value(data, 'category', 'Agreement'));
     final clauses = renderClauses(clauseData);
     final tracks = _value(data, 'track_details');
-    final trackRows = tracks.split('\\n').map((line) => line.trim())
+    final trackRows = tracks.split('\n').map((line) => line.trim())
         .where((line) => line.isNotEmpty).toList();
     final clauseParts = clauses.split('{{track_details_table}}');
     pw.Widget field(String label, String value) => pw.Padding(
@@ -220,14 +220,14 @@ class AgreementPdfService {
         ],
       ),
       pw.SizedBox(height: 16),
-    ];
-    return [
-      pw.SizedBox(height: 24),
-      pw.Center(child: pw.Text(heading,
-        textAlign: pw.TextAlign.center,
-        style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold,
-          decoration: pw.TextDecoration.underline))),
-      pw.SizedBox(height: 16),
+      ...clauseParts.asMap().entries.expand((part) => <pw.Widget>[
+        ...part.value.split(RegExp(r'(?=\d+\.\s)')).where((v) => v.trim().isNotEmpty).map((clause) =>
+          pw.Padding(padding: const pw.EdgeInsets.only(bottom: 9),
+            child: pw.Text(clause.trim(), textAlign: pw.TextAlign.justify,
+              style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)))),
+        if (part.key < clauseParts.length - 1 && trackRows.isNotEmpty) ...trackTable,
+      ]),
+      pw.SizedBox(height: 12),
       field('First Party', _value(data, 'party_one')),
       field('Second Party', _value(data, 'party_two')),
       field('Signature Label', _value(data, 'signature_label')),
@@ -239,14 +239,6 @@ class AgreementPdfService {
       if (_value(data, 'end_date').isNotEmpty) field('End / Expiry Date', _value(data, 'end_date')),
       field('Agreement Status', _value(data, 'status', 'Draft')),
       if (_value(data, 'witness_name').isNotEmpty) field('Witness', _value(data, 'witness_name')),
-      pw.SizedBox(height: 12),
-      ...clauseParts.asMap().entries.expand((part) => <pw.Widget>[
-        ...part.value.split(RegExp(r'(?=\\d+\\.\\s)')).where((v) => v.trim().isNotEmpty).map((clause) =>
-          pw.Padding(padding: const pw.EdgeInsets.only(bottom: 9),
-            child: pw.Text(clause.trim(), textAlign: pw.TextAlign.justify,
-              style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)))),
-        if (part.key < clauseParts.length - 1 && trackRows.isNotEmpty) ...trackTable,
-      ]),
       pw.SizedBox(height: 24),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
         pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [

@@ -55,7 +55,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Available placeholders: {{first_party}}, {{second_party}}, {{address}}, {{label_name}}, {{territory}}, {{term_years}}, {{agreement_date}}, {{track_details_table}}',
+                    'Available placeholders: {{first_party}}, {{second_party}}, {{father_name}} (S/O), {{address}}, {{label_name}}, {{territory}}, {{term_years}}, {{agreement_date}}, {{track_details_table}}',
                     style: TextStyle(fontSize: 11),
                   ),
                 ],

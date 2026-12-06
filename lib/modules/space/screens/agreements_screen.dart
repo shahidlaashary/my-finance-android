@@ -325,7 +325,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Lease / Rent Deed', 'Power of Attorney', 'Other', 'Undertaking',
   ];
   static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
-  static const List<String> _reasonOptions = AgreementTemplateService.reasons;
+  List<String> _reasonOptions = List<String>.from(AgreementTemplateService.reasons);
   String _signatureData = '';
   String _signatureDataTwo = '';
   String _firstPartySignedAt = '';
@@ -436,12 +436,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmountWords = TextEditingController(text: stampMeta['amount_words']?.toString() ?? '');
     _stampAmount.addListener(_syncStampAmountWords);
     if (_stampAmountWords.text.trim().isEmpty) _syncStampAmountWords();
-    final savedStampReason = _reasonOptions.contains(_category.text)
-        ? _category.text
+    final savedStampReason = _category.text.trim().isNotEmpty
+        ? _category.text.trim()
         : 'Music Rights Agreement';
-    _reason = TextEditingController(
-      text: _reasonOptions.contains(savedStampReason) ? savedStampReason : 'Music Rights Agreement',
-    );
+    _reason = TextEditingController(text: savedStampReason);
+    _refreshReasonOptions();
     _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? '');
     _stampVendorCityId = (stampMeta['vendor_city_id'] as num?)?.toInt();
     _stampSerial = (stampMeta['vendor_serial'] as num?)?.toInt();
@@ -450,6 +449,26 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _loadReasonClauses();
     }
     _refreshStampVendorOptions();
+  }
+
+  Future<void> _refreshReasonOptions() async {
+    final titles = await AgreementTemplateService.instance.getReasonTitles();
+    final selected = _reason.text.trim();
+    if (_recordId != null && selected.isNotEmpty && !titles.contains(selected)) {
+      // Keep a deleted/renamed Reason visible only while editing its existing agreement.
+      titles.add(selected);
+    }
+    if ((selected.isEmpty || !titles.contains(selected)) && titles.isNotEmpty) {
+      _reason.text = titles.contains('Music Rights Agreement')
+          ? 'Music Rights Agreement'
+          : titles.first;
+      _category.text = _reason.text;
+    }
+    if (!mounted) return;
+    setState(() => _reasonOptions = titles);
+    if (_reason.text.trim() != selected && _agreementFormat.isNotEmpty) {
+      await _loadReasonClauses();
+    }
   }
 
   Future<void> _loadReasonClauses() async {
@@ -1410,7 +1429,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         actions: [IconButton(
           tooltip: 'Agreement Templates',
           icon: const Icon(Icons.library_books_outlined),
-          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgreementTemplatesScreen())),
+          onPressed: () async {
+            await Navigator.push(context, MaterialPageRoute(builder: (_) => const AgreementTemplatesScreen()));
+            if (mounted) await _refreshReasonOptions();
+          },
         )],
       ),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [

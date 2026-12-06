@@ -1621,10 +1621,32 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ],
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Row(children: [
-            Expanded(child: _field(_partyOne, 'First Party')),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              _field(_partyOne, 'First Party'),
+              if (_isEStamp && _stageTwo) ...[
+                OutlinedButton.icon(
+                  onPressed: _saving ? null : () => _captureSignature(secondParty: false),
+                  icon: const Icon(Icons.draw_outlined),
+                  label: Text(_signatureData.isEmpty ? 'First Party Signature' : 'Update First Signature'),
+                ),
+                if (_signatureData.isNotEmpty)
+                  const Text('Signature captured.', style: TextStyle(fontSize: 12)),
+              ],
+            ])),
             const SizedBox(width: 10),
-            Expanded(child: _field(_partyTwo, 'Second Party')),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              _field(_partyTwo, 'Second Party'),
+              if (_isEStamp && _stageTwo) ...[
+                OutlinedButton.icon(
+                  onPressed: _saving ? null : () => _captureSignature(secondParty: true),
+                  icon: const Icon(Icons.draw_outlined),
+                  label: Text(_signatureDataTwo.isEmpty ? 'Second Party Signature' : 'Update Second Signature'),
+                ),
+                if (_signatureDataTwo.isNotEmpty)
+                  const Text('Signature captured.', style: TextStyle(fontSize: 12)),
+              ],
+            ])),
           ]),
         ),
         _field(_address, 'Address', lines: 2),
@@ -1715,31 +1737,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           _field(_terminationReason, 'Termination Reason (optional)', lines: 2),
         ],
         _field(_witnessName, 'Witness Name (optional)'),
-        if (_isEStamp && _stageTwo)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                OutlinedButton.icon(
-                  onPressed: _saving ? null : () => _captureSignature(secondParty: false),
-                  icon: const Icon(Icons.draw_outlined),
-                  label: Text(_signatureData.isEmpty ? 'First Party Signature' : 'Update First Signature'),
-                ),
-                if (_signatureData.isNotEmpty)
-                  const Text('Signature captured.', style: TextStyle(fontSize: 12)),
-              ])),
-              const SizedBox(width: 10),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                OutlinedButton.icon(
-                  onPressed: _saving ? null : () => _captureSignature(secondParty: true),
-                  icon: const Icon(Icons.draw_outlined),
-                  label: Text(_signatureDataTwo.isEmpty ? 'Second Party Signature' : 'Update Second Signature'),
-                ),
-                if (_signatureDataTwo.isNotEmpty)
-                  const Text('Signature captured.', style: TextStyle(fontSize: 12)),
-              ])),
-            ]),
-          ),
+
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: TextFormField(

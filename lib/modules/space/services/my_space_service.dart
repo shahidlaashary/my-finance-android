@@ -142,24 +142,6 @@ class MySpaceService {
       )
     ''');
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS space_agreement_companies (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL COLLATE NOCASE UNIQUE,
-        created_at TEXT NOT NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS space_agreement_labels (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        company_id INTEGER NOT NULL,
-        name TEXT NOT NULL COLLATE NOCASE,
-        created_at TEXT NOT NULL,
-        UNIQUE(company_id, name),
-        FOREIGN KEY(company_id) REFERENCES space_agreement_companies(id) ON DELETE CASCADE
-      )
-    ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_agreement_labels_company ON space_agreement_labels(company_id)');
-    await db.execute('''
       CREATE TABLE IF NOT EXISTS space_estamp_city_vendors (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         province TEXT NOT NULL,
@@ -183,20 +165,6 @@ class MySpaceService {
     }
     await db.update('space_estamp_city_vendors', {'province_code': 'KPK'},
       where: 'province = ?', whereArgs: ['Khyber Pakhtunkhwa']);
-
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS space_artists (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        stage_name TEXT NOT NULL DEFAULT '',
-        phone TEXT NOT NULL DEFAULT '',
-        email TEXT NOT NULL DEFAULT '',
-        genre TEXT NOT NULL DEFAULT '',
-        notes TEXT NOT NULL DEFAULT '',
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      )
-    ''');
 
     final templateCount = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM agreement_templates')) ?? 0;
@@ -323,50 +291,6 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   }
 
 
-  Future<List<Map<String, Object?>>> getAgreementLabels() async =>
-      (await database).rawQuery('''
-        SELECT l.id, l.name, l.company_id, c.name AS company_name
-        FROM space_agreement_labels l
-        INNER JOIN space_agreement_companies c ON c.id = l.company_id
-        ORDER BY c.name COLLATE NOCASE, l.name COLLATE NOCASE
-      ''');
-
-  Future<List<Map<String, Object?>>> getAgreementCompanies() async =>
-      (await database).query('space_agreement_companies', orderBy: 'name COLLATE NOCASE');
-
-  Future<int> createAgreementCompany(String name) async {
-    final clean = name.trim();
-    if (clean.isEmpty) throw const FormatException('Company name is required.');
-    return (await database).insert('space_agreement_companies', {
-      'name': clean, 'created_at': DateTime.now().toIso8601String(),
-    }, conflictAlgorithm: ConflictAlgorithm.ignore);
-  }
-
-  Future<int> createAgreementLabel({required int companyId, required String name}) async {
-    final clean = name.trim();
-    if (clean.isEmpty) throw const FormatException('Label name is required.');
-    return (await database).insert('space_agreement_labels', {
-      'company_id': companyId, 'name': clean,
-      'created_at': DateTime.now().toIso8601String(),
-    }, conflictAlgorithm: ConflictAlgorithm.abort);
-  }
-
-
-  Future<void> updateAgreementCompany(int id, String name) async {
-    final clean = name.trim();
-    if (clean.isEmpty) throw const FormatException('Company name is required.');
-    await (await database).update('space_agreement_companies', {'name': clean},
-      where: 'id = ?', whereArgs: [id]);
-  }
-
-  Future<void> updateAgreementLabel({required int id, required int companyId, required String name}) async {
-    final clean = name.trim();
-    if (clean.isEmpty) throw const FormatException('Label name is required.');
-    await (await database).update('space_agreement_labels',
-      {'company_id': companyId, 'name': clean}, where: 'id = ?', whereArgs: [id]);
-  }
-
-
   Future<List<Map<String, Object?>>> getEStampVendorCities() async =>
       (await database).query('space_estamp_city_vendors', orderBy: 'province COLLATE NOCASE, city COLLATE NOCASE');
 
@@ -427,39 +351,6 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       return serial;
     });
   }
-
-  Future<List<Map<String, Object?>>> getArtists() async =>
-      (await database).query('space_artists', orderBy: 'name COLLATE NOCASE');
-
-  Future<int> saveArtist(Map<String, Object?> artist) async {
-    final name = (artist['name'] ?? '').toString().trim();
-    if (name.isEmpty) throw const FormatException('Artist name is required.');
-    final values = <String, Object?>{
-      'name': name,
-      'stage_name': (artist['stage_name'] ?? '').toString().trim(),
-      'phone': (artist['phone'] ?? '').toString().trim(),
-      'email': (artist['email'] ?? '').toString().trim(),
-      'genre': (artist['genre'] ?? '').toString().trim(),
-      'notes': (artist['notes'] ?? '').toString().trim(),
-      'updated_at': DateTime.now().toIso8601String(),
-    };
-    final id = artist['id'] as int?;
-    if (id == null) {
-      values['created_at'] = DateTime.now().toIso8601String();
-      return (await database).insert('space_artists', values);
-    }
-    await (await database).update('space_artists', values, where: 'id = ?', whereArgs: [id]);
-    return id;
-  }
-
-  Future<void> deleteArtist(int id) async =>
-      (await database).delete('space_artists', where: 'id = ?', whereArgs: [id]);
-
-  Future<void> deleteAgreementLabel(int id) async =>
-      (await database).delete('space_agreement_labels', where: 'id = ?', whereArgs: [id]);
-
-  Future<void> deleteAgreementCompany(int id) async =>
-      (await database).delete('space_agreement_companies', where: 'id = ?', whereArgs: [id]);
 
   Future<void> terminateAgreement(
     int id, {

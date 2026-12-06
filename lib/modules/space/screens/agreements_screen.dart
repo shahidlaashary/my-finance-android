@@ -348,6 +348,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   late Future<List<Map<String, Object?>>> _templateOptions;
   late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
   final List<Map<String, TextEditingController>> _eStampTrackRows = [];
+  String _lastSyncedStampApplicant = '';
   final List<Map<String, String>> _selectedAttachments = [];
   final ImagePicker _imagePicker = ImagePicker();
   String _stampId = '';
@@ -427,8 +428,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? '');
     _loadEStampTrackRows(_tracks.text);
     for (final row in _eStampTrackRows) {
-      if (row['artist']!.text.trim().isEmpty) row['artist']!.text = _stampApplicant.text;
+      if (row['artist']!.text.trim().isEmpty) row['artist']!.text = _stampApplicant.text.trim();
     }
+    _lastSyncedStampApplicant = _stampApplicant.text.trim();
+    _stampApplicant.addListener(_syncApplicantToTrackArtists);
     if (_partyOne.text.trim().isEmpty) _partyOne.text = _stampApplicant.text;
     _stampFather = TextEditingController(text: stampMeta['father']?.toString() ?? '');
     final savedStampAgent = stampMeta['agent']?.toString() ?? 'Self';
@@ -464,6 +467,21 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     _agreementClauses.text = selected?['body']?.toString() ?? AgreementTemplateService.builtInClauses;
     if (mounted) setState(() {});
+  }
+
+  void _syncApplicantToTrackArtists() {
+    final applicant = _stampApplicant.text.trim();
+    final previousApplicant = _lastSyncedStampApplicant;
+    if (applicant == previousApplicant) return;
+
+    for (final row in _eStampTrackRows) {
+      final artist = row['artist']!;
+      final currentArtist = artist.text.trim();
+      if (currentArtist.isEmpty || currentArtist == previousApplicant) {
+        artist.text = applicant;
+      }
+    }
+    _lastSyncedStampApplicant = applicant;
   }
 
   void _loadEStampTrackRows(String raw) {
@@ -572,6 +590,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   @override
   void dispose() {
     _stampAmount.removeListener(_syncStampAmountWords);
+    _stampApplicant.removeListener(_syncApplicantToTrackArtists);
     for (final row in _eStampTrackRows) { for (final controller in row.values) { controller.dispose(); } }
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
       _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }

@@ -35,7 +35,18 @@ class AgreementTemplateService {
         });
       }
     }
-    return db.query('agreement_templates', orderBy: 'title COLLATE NOCASE');
+    final rows = await db.query('agreement_templates');
+    rows.sort((a, b) {
+      final titleA = a['title'].toString();
+      final titleB = b['title'].toString();
+      final indexA = reasons.indexOf(titleA);
+      final indexB = reasons.indexOf(titleB);
+      if (indexA >= 0 && indexB >= 0) return indexA.compareTo(indexB);
+      if (indexA >= 0) return -1;
+      if (indexB >= 0) return 1;
+      return titleA.toLowerCase().compareTo(titleB.toLowerCase());
+    });
+    return rows;
   }
 
   Future<List<String>> getReasonTitles() async {

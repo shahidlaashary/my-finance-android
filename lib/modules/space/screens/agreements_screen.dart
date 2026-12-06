@@ -453,6 +453,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _refreshReasonOptions() async {
     final titles = await AgreementTemplateService.instance.getReasonTitles();
+    if (!mounted) return;
     final selected = _reason.text.trim();
     if (_recordId != null && selected.isNotEmpty && !titles.contains(selected)) {
       // Keep a deleted/renamed Reason visible only while editing its existing agreement.
@@ -464,7 +465,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           : titles.first;
       _category.text = _reason.text;
     }
-    if (!mounted) return;
     setState(() => _reasonOptions = titles);
     if (_reason.text.trim() != selected && _agreementFormat.isNotEmpty) {
       await _loadReasonClauses();

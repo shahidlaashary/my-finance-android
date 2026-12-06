@@ -200,10 +200,10 @@ class RecycleBinService {
         await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
         return;
       }
-      if (table == 'space_playlists' || table == 'space_collections') {
+      if (table == 'space_collections') {
         final related = (jsonDecode(item['related_payload']?.toString() ?? '[]') as List)
           .whereType<Map>().map((e) => Map<String,dynamic>.from(e)).toList();
-        await MySpaceService.instance.restoreArchivedSpaceGroup(table, record, related);
+        await MySpaceService.instance.restoreArchivedSpaceCollection(record, related);
         await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
         return;
       }

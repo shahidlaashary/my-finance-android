@@ -341,11 +341,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _firstPartySignedAt = '';
   String _secondPartySignedAt = '';
   bool _isTerminated = false;
-  int? _templateId;
   int? _selectedLabelId;
-  String _templateTitleSnapshot = '';
+  String _agreementFormat = '';
   String _templateBodySnapshot = '';
-  late Future<List<Map<String, Object?>>> _templateOptions;
   late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
   final List<Map<String, TextEditingController>> _eStampTrackRows = [];
   String _lastSyncedStampApplicant = '';
@@ -361,7 +359,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Balochistan': 'BL', 'Islamabad Capital Territory': 'ICT',
     'Gilgit-Baltistan': 'GB', 'Azad Jammu & Kashmir': 'AJK',
   };
-  bool get _isEStamp => _templateTitleSnapshot == 'E-Stamp Agreement';
+  bool get _isEStamp => _agreementFormat == 'E-Stamp';
   String _newStampId(Map<String, Object?> vendor) {
     final random = math.Random.secure();
     final suffix = List.generate(16, (_) => random.nextInt(16).toRadixString(16)).join().toUpperCase();
@@ -401,8 +399,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _firstPartySignedAt = r['first_party_signed_at']?.toString() ?? '';
     _secondPartySignedAt = r['second_party_signed_at']?.toString() ?? '';
     _isTerminated = r['status']?.toString() == 'Terminated';
-    _templateId = r['template_id'] as int?;
-    _templateTitleSnapshot = r['template_title_snapshot']?.toString() ?? '';
+    final savedFormat = r['template_title_snapshot']?.toString() ?? '';
+    _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'E-Stamp Agreement'
+        ? 'E-Stamp'
+        : (savedFormat.isNotEmpty ? 'General' : '');
     _templateBodySnapshot = r['template_body_snapshot']?.toString() ?? '';
     _labelName = TextEditingController(text: r['label_name']?.toString() ?? '');
     _selectedLabelId = r['label_id'] as int?;
@@ -452,8 +452,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? '');
     _stampVendorCityId = (stampMeta['vendor_city_id'] as num?)?.toInt();
     _stampSerial = (stampMeta['vendor_serial'] as num?)?.toInt();
-    _templateOptions = AgreementTemplateService.instance.getTemplates();
-    if (_isEStamp && _agreementClauses.text.trim().isEmpty) _loadReasonClauses();
+    if (_agreementFormat.isNotEmpty && _agreementClauses.text.trim().isEmpty) _loadReasonClauses();
     _refreshStampVendorOptions();
   }
 
@@ -1236,9 +1235,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'agreement_date': _agreementDate.text,
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,
-        'template_id': _templateId,
+        'template_id': null,
         'page_size': _pageSize,
-        'template_title_snapshot': _templateTitleSnapshot,
+        'template_title_snapshot': _agreementFormat,
         'template_body_snapshot': _isEStamp ? 'E-STAMP' : _templateBodySnapshot,
         'agreement_stage': _isEStamp ? (_stageTwo ? 2 : 1) : 2,
         'agreement_clauses': _agreementClauses.text,
@@ -1332,7 +1331,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     try {
       final data = <String, Object?>{
         'title': _isEStamp ? 'E-Stamp Agreement' : _title.text,
-        'template_title_snapshot': _templateTitleSnapshot,
+        'template_title_snapshot': _agreementFormat,
         'agreement_heading': _reason.text,
         'category': _reason.text,
         'stamp_reason': _reason.text,
@@ -1354,9 +1353,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'agreement_date': _agreementDate.text,
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,
-        'template_id': _templateId,
+        'template_id': null,
         'page_size': _pageSize,
-        'template_title_snapshot': _templateTitleSnapshot,
+        'template_title_snapshot': _agreementFormat,
         'template_body_snapshot': _isEStamp ? 'E-STAMP' : _templateBodySnapshot,
         'agreement_stage': _isEStamp ? (_stageTwo ? 2 : 1) : 2,
         'agreement_clauses': _agreementClauses.text,
@@ -1412,112 +1411,47 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       ),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [
         if (!_stageTwo)
-          FutureBuilder<List<Map<String, Object?>>>(
-            future: _templateOptions,
-          builder: (context, snapshot) {
-            // Keep the selectors usable even if the local template query is
-            // still loading or fails. Built-in templates remain available
-            // as a safe fallback for a new agreement.
-            final fallbackTemplates = <Map<String, Object?>>[
-              {
-                'id': -2,
-                'title': AgreementTemplateService.defaultTitle,
-                'reason': 'Music Rights Agreement',
-                'template_kind': 'standard',
-                'body': AgreementTemplateService.builtInClauses,
-                'is_default': 1,
-                'created_at': '',
-                'updated_at': '',
-              },
-              {
-                'id': -1,
-                'title': 'E-Stamp Agreement',
-                'reason': '',
-                'template_kind': 'e_stamp',
-                'body': 'E-STAMP',
-                'is_default': 1,
-                'created_at': '',
-                'updated_at': '',
-              },
-            ];
-            final allTemplates = snapshot.data?.isNotEmpty == true
-                ? snapshot.data!
-                : fallbackTemplates;
-            bool isEStampTemplate(Map<String, Object?> template) =>
-                template['template_kind']?.toString() == 'e_stamp';
-            final matchingTemplates = allTemplates;
-            final selectedTemplateExists = matchingTemplates.any((t) => t['id'] == _templateId);
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (snapshot.hasError)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      'Using built-in templates because saved templates could not be loaded.',
-                      style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
-                    ),
-                  ),
-                Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(
-                      flex: 7,
-                      child: DropdownButtonFormField<int>(
-                        value: selectedTemplateExists ? _templateId : null,
-                        isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Agreement Template', border: OutlineInputBorder(), isDense: true),
-                        hint: const Text('Select template'),
-                        items: matchingTemplates.map((t) => DropdownMenuItem<int>(
-                          value: t['id'] as int,
-                          child: Text(t['title'].toString(), overflow: TextOverflow.ellipsis),
-                        )).toList(),
-                        onChanged: _stageTwo ? null : (id) {
-                          if (id == null) return;
-                          final selected = matchingTemplates.firstWhere((t) => t['id'] == id);
-                          final isEStamp = isEStampTemplate(selected);
-                          setState(() {
-                            _templateId = id;
-                            _stampId = isEStamp ? _stampId : '';
-                            _templateTitleSnapshot = selected['title'].toString();
-                            _templateBodySnapshot = !isEStamp && (selected['is_default'] as int? ?? 0) == 1
-                                ? AgreementTemplateService.builtInClauses
-                                : selected['body'].toString();
-                            _category.text = _reason.text;
-                            if (!_pageSizeManuallySelected) _pageSize = isEStamp ? 'Legal' : 'A4';
-                            _title.text = _templateTitleSnapshot;
-                          });
-                          if (isEStamp) _loadReasonClauses();
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      flex: 3,
-                      child: DropdownButtonFormField<String>(
-                        value: _pageSizes.contains(_pageSize) ? _pageSize : 'A4',
-                        isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
-                        items: _pageSizes.map((size) => DropdownMenuItem<String>(value: size, child: Text(size))).toList(),
-                        onChanged: _saving ? null : (value) {
-                          if (value != null) setState(() {
-                            _pageSize = value;
-                            _pageSizeManuallySelected = true;
-                          });
-                        },
-                      ),
-                    ),
-                  ]),
-                  ),
-              ],
-            );
-          },
-        ),
-        if (_templateId == null && !_stageTwo)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(flex: 7, child: DropdownButtonFormField<String>(
+                value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true),
+                hint: const Text('Select format'),
+                items: const ['E-Stamp', 'General'].map((format) => DropdownMenuItem<String>(
+                  value: format, child: Text(format, overflow: TextOverflow.ellipsis),
+                )).toList(),
+                onChanged: _saving ? null : (format) {
+                  if (format == null) return;
+                  setState(() {
+                    _agreementFormat = format;
+                    _stampId = format == 'E-Stamp' ? _stampId : '';
+                    if (!_pageSizeManuallySelected) _pageSize = format == 'E-Stamp' ? 'Legal' : 'A4';
+                  });
+                  if (format == 'E-Stamp') _loadReasonClauses();
+                },
+              )),
+              const SizedBox(width: 10),
+              Expanded(flex: 3, child: DropdownButtonFormField<String>(
+                value: _pageSizes.contains(_pageSize) ? _pageSize : 'A4',
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
+                items: _pageSizes.map((size) => DropdownMenuItem<String>(value: size, child: Text(size))).toList(),
+                onChanged: _saving ? null : (value) {
+                  if (value != null) setState(() {
+                    _pageSize = value;
+                    _pageSizeManuallySelected = true;
+                  });
+                },
+              )),
+            ]),
+          ),
+        if (_agreementFormat.isEmpty && !_stageTwo)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 10),
-            const Text('Select a Reason and Agreement Template to open its form.', textAlign: TextAlign.center),
+            const Text('Select a Format to open its form.', textAlign: TextAlign.center),
           ]))
         else ...[
         if (_isEStamp && !_stageTwo) ...[
@@ -1656,8 +1590,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           onChanged: _saving ? null : (reason) => setState(() {
             _reason.text = reason ?? '';
             _category.text = _reason.text;
-            _templateId = null;
-            _templateTitleSnapshot = '';
             _templateBodySnapshot = _reason.text == 'Music Rights Agreement'
                 ? AgreementTemplateService.builtInClauses
                 : '';
@@ -1805,7 +1737,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: TextFormField(
-            key: ValueKey('clauses-${_isEStamp ? _reason.text : _templateId}'),
+            key: ValueKey('clauses-${_isEStamp ? _reason.text : _agreementFormat}-${_reason.text}'),
             initialValue: _isEStamp ? _agreementClauses.text : _templateBodySnapshot,
             minLines: 8,
             maxLines: null,

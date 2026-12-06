@@ -303,7 +303,7 @@ class AgreementPdfService {
                         pw.Positioned(
                           left: 0,
                           right: 0,
-                          bottom: 0,
+                          bottom: 6,
                           child: pw.Container(height: 1, color: PdfColors.black),
                         ),
                         if (signature.isNotEmpty)
@@ -323,7 +323,7 @@ class AgreementPdfService {
                 ),
               ],
             ),
-            pw.SizedBox(height: 4),
+            pw.SizedBox(height: 0),
             partyLabel('Date', date),
           ],
         ),
@@ -353,7 +353,7 @@ class AgreementPdfService {
           signature: _value(data, 'signature_data'),
           signedAt: _value(data, 'first_party_signed_at'),
         ),
-        pw.SizedBox(width: 24),
+        pw.SizedBox(width: 32),
         partyBlock(
           name: _value(data, 'party_two'),
           role: _value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee')),

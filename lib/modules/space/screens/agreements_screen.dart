@@ -331,8 +331,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Music Rights Agreement',
     'Music Licensing Agreement',
     'No Objections Certificate (NOC)',
-    'Rent Agreement',
     'Partnership Deed',
+    'Rent Agreement',
     'Sale Deed',
     'Other',
   ];

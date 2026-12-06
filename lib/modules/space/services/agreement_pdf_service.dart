@@ -217,7 +217,7 @@ class AgreementPdfService {
     final document = pw.Document();
     final generalData = Map<String, Object?>.from(data);
     final rawNotes = _value(data, 'notes');
-    final metadataMatch = RegExp(r'\\[\\[AGREEMENT_DATA:([^\\]]+)\\]\\]').firstMatch(rawNotes);
+    final metadataMatch = RegExp(r'\[\[AGREEMENT_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     if (metadataMatch != null) {
       try {
         final metadata = Map<String, dynamic>.from(

@@ -1178,7 +1178,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if ((!_isEStamp || _stageTwo) && _signingDate.text.trim().isEmpty) {
+    final isEStampStageTwo = _isEStamp && _stageTwo;
+    final isRegularAgreement = !_isEStamp;
+    if ((isEStampStageTwo || isRegularAgreement) && _signingDate.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Signing Date is required.')));
       return;
     }

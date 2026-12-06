@@ -1544,7 +1544,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               )),
             ]),
           ),
-          _field(_stampAmountWords, 'Amount in Words'),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
             value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
             isExpanded: true,
@@ -1594,13 +1593,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               icon: const Icon(Icons.manage_accounts_outlined),
             ),
           ])),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
-            decoration: const InputDecoration(labelText: 'Generated Vendor Information', border: OutlineInputBorder(), isDense: true),
-            child: Text(_stampVendor.text.isEmpty ? 'Select a vendor to generate information' : _stampVendor.text),
-          )),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
-            decoration: const InputDecoration(labelText: 'Unique Agreement ID', border: OutlineInputBorder(), isDense: true),
-            child: SelectableText(_stampId))),
         ] else ...[
         if (!_isEStamp) ...[
         Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(

@@ -1,6 +1,6 @@
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
-/// Manages reusable agreement clause templates stored in My Space.
+/// Manages the clause text assigned to each agreement Reason in My Space.
 class AgreementClauseService {
   AgreementClauseService._();
   static final instance = AgreementClauseService._();

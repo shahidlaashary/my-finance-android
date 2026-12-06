@@ -1853,16 +1853,26 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     content: SizedBox(width: 420, child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Text('Sign inside the box using your finger or stylus.'),
       const SizedBox(height: 10),
-      RepaintBoundary(key: _key, child: GestureDetector(
-        onPanStart: (d) => setState(() => _points.add(d.localPosition)),
-        onPanUpdate: (d) => setState(() => _points.add(d.localPosition)),
-        onPanEnd: (_) => setState(() => _points.add(null)),
-        child: Container(
-          height: 170, width: double.infinity,
-          decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey)),
-          child: CustomPaint(painter: _AgreementSignaturePainter(_points)),
+      Container(
+        height: 170,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Colors.grey),
         ),
-      )),
+        child: GestureDetector(
+          onPanStart: (d) => setState(() => _points.add(d.localPosition)),
+          onPanUpdate: (d) => setState(() => _points.add(d.localPosition)),
+          onPanEnd: (_) => setState(() => _points.add(null)),
+          child: RepaintBoundary(
+            key: _key,
+            child: CustomPaint(
+              painter: _AgreementSignaturePainter(_points),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
       Align(alignment: Alignment.centerRight, child: TextButton.icon(
         onPressed: () => setState(_points.clear),
         icon: const Icon(Icons.refresh), label: const Text('Clear')),

@@ -285,7 +285,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       } else if (type == 'agreement') {
                         _openAgreementForm();
                       } else {
-                        _addFile(mediaType: type);
+                        _addFile();
                       }
                     },
                     position: PopupMenuPosition.under,

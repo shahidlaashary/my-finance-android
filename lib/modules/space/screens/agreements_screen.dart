@@ -341,6 +341,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _templateBodySnapshot = '';
   late Future<List<Map<String, Object?>>> _templateOptions;
   late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
+  final List<Map<String, TextEditingController>> _eStampTrackRows = [];
   final List<Map<String, String>> _selectedAttachments = [];
   final ImagePicker _imagePicker = ImagePicker();
   String _stampId = '';
@@ -400,6 +401,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _territory = TextEditingController(text: r['territory']?.toString() ?? 'Worldwide');
     _termYears = TextEditingController(text: r['term_years']?.toString() ?? '10');
     _tracks = TextEditingController(text: r['track_details']?.toString() ?? '');
+    _loadEStampTrackRows(_tracks.text);
     _designation = TextEditingController(text: r['designation']?.toString() ?? '');
     _signingDate = TextEditingController(text: r['signing_date']?.toString() ?? '');
     _witnessName = TextEditingController(text: r['witness_name']?.toString() ?? '');
@@ -451,9 +453,113 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (mounted) setState(() {});
   }
 
+  void _loadEStampTrackRows(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        for (final item in decoded) {
+          if (item is Map) {
+            _eStampTrackRows.add({
+              'track_title': TextEditingController(text: item['track_title']?.toString() ?? ''),
+              'artist': TextEditingController(text: item['artist']?.toString() ?? ''),
+              'lyricist': TextEditingController(text: item['lyricist']?.toString() ?? ''),
+              'composer': TextEditingController(text: item['composer']?.toString() ?? ''),
+            });
+          }
+        }
+      }
+    } catch (_) {
+      // Older records stored one free-text track per line; retain each as a title.
+      for (final line in raw.split('\\n').map((value) => value.trim()).where((value) => value.isNotEmpty)) {
+        _eStampTrackRows.add({
+          'track_title': TextEditingController(text: line),
+          'artist': TextEditingController(),
+          'lyricist': TextEditingController(),
+          'composer': TextEditingController(),
+        });
+      }
+    }
+    if (_eStampTrackRows.isEmpty) _addEStampTrackRow(notify: false);
+  }
+
+  void _addEStampTrackRow({bool notify = true}) {
+    _eStampTrackRows.add({
+      'track_title': TextEditingController(),
+      'artist': TextEditingController(),
+      'lyricist': TextEditingController(),
+      'composer': TextEditingController(),
+    });
+    if (notify && mounted) setState(() {});
+  }
+
+  void _removeEStampTrackRow(int index) {
+    final row = _eStampTrackRows.removeAt(index);
+    for (final controller in row.values) { controller.dispose(); }
+    if (_eStampTrackRows.isEmpty) _addEStampTrackRow(notify: false);
+    setState(() {});
+  }
+
+  String _eStampTrackDetailsJson() => jsonEncode(_eStampTrackRows.map((row) => {
+    for (final entry in row.entries) entry.key: entry.value.text.trim(),
+  }).where((row) => row.values.any((value) => value.isNotEmpty)).toList());
+
+  Widget _buildEStampTrackEditor() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Padding(
+        padding: EdgeInsets.only(bottom: 8),
+        child: Text('Track Details', style: TextStyle(fontWeight: FontWeight.w600)),
+      ),
+      ..._eStampTrackRows.asMap().entries.map((entry) {
+        final index = entry.key;
+        final row = entry.value;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              border: Border.all(color: Theme.of(context).dividerColor),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(children: [
+              Row(children: [
+                Expanded(child: Text('Track ${index + 1}', style: const TextStyle(fontWeight: FontWeight.w600))),
+                if (_eStampTrackRows.length > 1)
+                  IconButton(
+                    tooltip: 'Remove track',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _saving ? null : () => _removeEStampTrackRow(index),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+              ]),
+              TextFormField(controller: row['track_title'], decoration: const InputDecoration(labelText: 'Track Title', border: OutlineInputBorder(), isDense: true)),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: TextFormField(controller: row['artist'], decoration: const InputDecoration(labelText: 'Artist', border: OutlineInputBorder(), isDense: true))),
+                const SizedBox(width: 8),
+                Expanded(child: TextFormField(controller: row['lyricist'], decoration: const InputDecoration(labelText: 'Lyricist', border: OutlineInputBorder(), isDense: true))),
+              ]),
+              const SizedBox(height: 8),
+              TextFormField(controller: row['composer'], decoration: const InputDecoration(labelText: 'Composer', border: OutlineInputBorder(), isDense: true)),
+            ]),
+          ),
+        );
+      }),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          onPressed: _saving ? null : () => _addEStampTrackRow(),
+          icon: const Icon(Icons.add),
+          label: const Text('Add Track'),
+        ),
+      ),
+    ],
+  );
+
   @override
   void dispose() {
     _stampAmount.removeListener(_syncStampAmountWords);
+    for (final row in _eStampTrackRows) { for (final controller in row.values) { controller.dispose(); } }
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
       _labelName, _address, _territory, _termYears, _tracks, _designation, _signingDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
@@ -1099,7 +1205,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'signature_label': _signatureLabel.text,
         'label_name': _labelName.text, 'label_id': _selectedLabelId, 'address': _address.text,
         'territory': _territory.text, 'term_years': _termYears.text,
-        'track_details': _tracks.text, 'designation': _designation.text,
+        'track_details': _isEStamp ? _eStampTrackDetailsJson() : _tracks.text, 'designation': _designation.text,
         'witness_name': _witnessName.text,
         'notes': _isEStamp ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
           'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
@@ -1215,7 +1321,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'address': _address.text,
         'territory': _territory.text,
         'term_years': _termYears.text,
-        'track_details': _tracks.text,
+        'track_details': _isEStamp ? _eStampTrackDetailsJson() : _tracks.text,
         'designation': _designation.text,
         'witness_name': _witnessName.text,
       };
@@ -1613,7 +1719,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
           ]),
         ),
-        _field(_tracks, 'Track Details (one track per line)', lines: 4),
+        if (_isEStamp) _buildEStampTrackEditor() else _field(_tracks, 'Track Details (one track per line)', lines: 4),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

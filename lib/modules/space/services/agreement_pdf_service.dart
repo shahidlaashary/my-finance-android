@@ -389,12 +389,12 @@ class AgreementPdfService {
     const barcodeHeight = 36.0;
     const barcodeFieldGap = 5.0;
     const labelWidth = 120.0;
-    // Page width minus 0.75-inch left/right margins, QR gap, and QR itself.
+    // Page width minus 0.70-inch left/right margins, QR gap, and QR itself.
     // The first three values normally fit on one line; this estimate also
     // accounts for longer database values so the QR remains aligned to the block.
     double qrSizeFor(List<List<String>> rows) {
       var height = barcodeHeight + barcodeFieldGap;
-      final availableValueWidth = pageFormat.width - 54.0 - 54.0 - 12.0 - 76.0 - labelWidth;
+      final availableValueWidth = pageFormat.width - 50.4 - 50.4 - 12.0 - 76.0 - labelWidth;
       for (final row in rows.take(3)) {
         final valueLines = (row[1].length / (availableValueWidth / (fieldFontSize * 0.52))).ceil().clamp(1, 100);
         final labelLines = (row[0].length / (labelWidth / (fieldFontSize * 0.52))).ceil().clamp(1, 100);
@@ -432,8 +432,8 @@ class AgreementPdfService {
 
     document.addPage(pw.MultiPage(
       pageFormat: pageFormat,
-      // E-Stamp PDF page margins: 0.75 inch on all four sides (54 pt).
-      margin: const pw.EdgeInsets.fromLTRB(54, 54, 54, 54),
+      // E-Stamp PDF page margins for both stages: 0.70 inch left/right and 0.65 inch top/bottom.
+      margin: const pw.EdgeInsets.fromLTRB(50.4, 46.8, 50.4, 46.8),
       build: (_) => [
         // Keep the complete E-Stamp header (including the agreement note and
         // agreement heading) together on page one. Let clauses paginate

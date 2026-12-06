@@ -9,7 +9,7 @@ class AgreementClauseService {
 
   Future<List<Map<String, Object?>>> getTemplates() async {
     final db = await MySpaceService.instance.database;
-    final rows = await db.query('space_agreement_templates', orderBy: 'is_default DESC, title COLLATE NOCASE');
+    final rows = await db.query('space_agreement_clause_templates', orderBy: 'is_default DESC, title COLLATE NOCASE');
     return rows;
   }
 
@@ -25,7 +25,7 @@ class AgreementClauseService {
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
     if (id == null) {
-      return db.insert('space_agreement_templates', {
+      return db.insert('space_agreement_clause_templates', {
         'title': cleanTitle,
         'body': cleanBody,
         'is_default': 0,
@@ -33,7 +33,7 @@ class AgreementClauseService {
         'updated_at': now,
       });
     }
-    await db.update('space_agreement_templates', {
+    await db.update('space_agreement_clause_templates', {
       'title': cleanTitle,
       'body': cleanBody,
       'updated_at': now,
@@ -43,11 +43,11 @@ class AgreementClauseService {
 
   Future<int> duplicateTemplate(int id) async {
     final db = await MySpaceService.instance.database;
-    final rows = await db.query('space_agreement_templates', where: 'id = ?', whereArgs: [id], limit: 1);
+    final rows = await db.query('space_agreement_clause_templates', where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) throw StateError('Template not found.');
     final source = rows.first;
     final title = '${source['title']} (Copy)';
-    return db.insert('space_agreement_templates', {
+    return db.insert('space_agreement_clause_templates', {
       'title': title,
       'body': source['body'],
       'is_default': 0,
@@ -58,17 +58,17 @@ class AgreementClauseService {
 
   Future<void> deleteTemplate(int id) async {
     final db = await MySpaceService.instance.database;
-    final rows = await db.query('space_agreement_templates', where: 'id = ?', whereArgs: [id], limit: 1);
+    final rows = await db.query('space_agreement_clause_templates', where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) return;
     if ((rows.first['is_default'] as int? ?? 0) == 1) {
       throw StateError('The built-in template cannot be deleted.');
     }
-    await db.delete('space_agreement_templates', where: 'id = ?', whereArgs: [id]);
+    await db.delete('space_agreement_clause_templates', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<Map<String, Object?>?> getTemplate(int id) async {
     final rows = await (await MySpaceService.instance.database).query(
-      'space_agreement_templates', where: 'id = ?', whereArgs: [id], limit: 1);
+      'space_agreement_clause_templates', where: 'id = ?', whereArgs: [id], limit: 1);
     return rows.isEmpty ? null : rows.first;
   }
 

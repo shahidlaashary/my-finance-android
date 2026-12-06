@@ -84,6 +84,6 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
   static const placeholders = [
     '{{first_party}}', '{{second_party}}', '{{address}}', '{{label_name}}',
-    '{{territory}}', '{{term_years}}', '{{agreement_date}}',
+    '{{territory}}', '{{term_years}}', '{{agreement_date}}', '{{track_details_table}}',
   ];
 }

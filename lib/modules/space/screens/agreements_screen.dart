@@ -72,13 +72,16 @@ class AgreementsScreenState extends State<AgreementsScreen> {
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (context, index) {
           final row = rows[index];
+          final cardTitle = (row['template_title_snapshot']?.toString().trim().isNotEmpty ?? false)
+              ? row['template_title_snapshot'].toString()
+              : (row['title']?.toString() ?? '');
           final subtitle = [row['category'], row['party_one'], row['party_two'], row['status']]
             .where((v) => v != null && v.toString().trim().isNotEmpty).join(' • ');
           return Card(child: ListTile(
             leading: CircleAvatar(
               backgroundColor: Theme.of(context).colorScheme.primaryContainer,
               child: Icon(Icons.handshake_outlined, color: Theme.of(context).colorScheme.onPrimaryContainer)),
-            title: Text(row['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
+            title: Text(cardTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
             subtitle: Text(subtitle.isEmpty ? (row['description']?.toString() ?? '') : subtitle,
               maxLines: 2, overflow: TextOverflow.ellipsis),
             onTap: () => _showDetails(context, row),

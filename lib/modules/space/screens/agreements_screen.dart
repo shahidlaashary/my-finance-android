@@ -465,7 +465,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       if (template['template_kind']?.toString() == 'e_stamp') continue;
       if (template['reason']?.toString().trim() == reason) { selected = template; break; }
     }
-    _agreementClauses.text = selected?['body']?.toString() ?? AgreementTemplateService.builtInClauses;
+    final isBuiltInTemplate = (selected?['is_default'] as int? ?? 0) == 1;
+    _agreementClauses.text = selected == null || isBuiltInTemplate
+        ? AgreementTemplateService.builtInClauses
+        : selected['body']?.toString() ?? AgreementTemplateService.builtInClauses;
     if (mounted) setState(() {});
   }
 

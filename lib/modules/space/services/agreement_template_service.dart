@@ -1,6 +1,6 @@
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
-/// Manages the template text assigned to each agreement Reason in My Space.
+/// Manages editable agreement templates. A template title is also its Reason.
 class AgreementTemplateService {
   AgreementTemplateService._();
   static final instance = AgreementTemplateService._();
@@ -19,42 +19,77 @@ class AgreementTemplateService {
   ];
 
   Future<List<Map<String, Object?>>> getReasonTemplates() async {
-    final rows = await (await MySpaceService.instance.database).query(
-      'agreement_templates', orderBy: 'title COLLATE NOCASE');
-    final byReason = {for (final row in rows) row['title'].toString(): row};
-    return reasons.map<Map<String, Object?>>((reason) => byReason[reason] ?? <String, Object?>{
-      'title': reason, 'body': '', 'is_default': 0,
-    }).toList();
+    final db = await MySpaceService.instance.database;
+    final now = DateTime.now().toIso8601String();
+    for (final title in reasons) {
+      final existing = await db.query('agreement_templates',
+        columns: ['id'], where: 'title = ? COLLATE NOCASE', whereArgs: [title], limit: 1);
+      if (existing.isEmpty) {
+        await db.insert('agreement_templates', {
+          'title': title, 'body': '', 'is_default': 1,
+          'created_at': now, 'updated_at': now,
+        });
+      }
+    }
+    return db.query('agreement_templates', orderBy: 'title COLLATE NOCASE');
+  }
+
+  Future<List<String>> getReasonTitles() async {
+    final rows = await getReasonTemplates();
+    return rows.map((row) => row['title'].toString()).toList();
   }
 
   Future<String> getTemplateForReason(String reason) async {
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates', columns: ['body'],
-      where: 'title = ?', whereArgs: [reason], limit: 1);
+      where: 'title = ? COLLATE NOCASE', whereArgs: [reason], limit: 1);
     if (rows.isEmpty) return '';
     final body = rows.first['body']?.toString() ?? '';
     return body.trim().isEmpty && reason == defaultTitle ? builtInClauses : body;
   }
 
   Future<void> saveReasonTemplate({required String reason, required String body}) async {
-    if (!reasons.contains(reason)) throw const FormatException('Unknown agreement reason.');
+    final rows = await (await MySpaceService.instance.database).query(
+      'agreement_templates', columns: ['id'],
+      where: 'title = ? COLLATE NOCASE', whereArgs: [reason], limit: 1);
+    if (rows.isEmpty) {
+      await saveTemplate(title: reason, body: body);
+    } else {
+      await saveTemplate(id: rows.first['id'] as int, title: reason, body: body);
+    }
+  }
+
+  Future<int> saveTemplate({int? id, required String title, required String body}) async {
+    final cleanTitle = title.trim();
     final cleanBody = body.trim();
+    if (cleanTitle.isEmpty) throw const FormatException('Template title is required.');
     if (cleanBody.isEmpty) throw const FormatException('Template content is required.');
     final db = await MySpaceService.instance.database;
+    final duplicateWhere = id == null
+        ? 'title = ? COLLATE NOCASE'
+        : 'title = ? COLLATE NOCASE AND id != ?';
+    final duplicateArgs = id == null ? [cleanTitle] : [cleanTitle, id];
+    final duplicate = await db.query('agreement_templates',
+      columns: ['id'], where: duplicateWhere, whereArgs: duplicateArgs, limit: 1);
+    if (duplicate.isNotEmpty) {
+      throw const FormatException('A template with this title already exists.');
+    }
     final now = DateTime.now().toIso8601String();
-    final rows = await db.query('agreement_templates',
-      columns: ['id'], where: 'title = ?', whereArgs: [reason], limit: 1);
-    if (rows.isEmpty) {
-      await db.insert('agreement_templates', {
-        'title': reason, 'body': cleanBody,
-        'is_default': reason == defaultTitle ? 1 : 0,
+    if (id == null) {
+      return db.insert('agreement_templates', {
+        'title': cleanTitle, 'body': cleanBody, 'is_default': 0,
         'created_at': now, 'updated_at': now,
       });
-    } else {
-      await db.update('agreement_templates', {
-        'body': cleanBody, 'updated_at': now,
-      }, where: 'id = ?', whereArgs: [rows.first['id']]);
     }
+    await db.update('agreement_templates', {
+      'title': cleanTitle, 'body': cleanBody, 'updated_at': now,
+    }, where: 'id = ?', whereArgs: [id]);
+    return id;
+  }
+
+  Future<void> deleteTemplate(int id) async {
+    await (await MySpaceService.instance.database).delete(
+      'agreement_templates', where: 'id = ?', whereArgs: [id]);
   }
 
   static const builtInClauses = '''1. Rights Holder & Authorization

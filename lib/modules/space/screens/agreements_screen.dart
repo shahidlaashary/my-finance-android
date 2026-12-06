@@ -416,6 +416,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       text: _stampDescriptions.contains(savedStampDescription) ? savedStampDescription : 'Affidavit',
     );
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? '');
+    for (final row in _eStampTrackRows) {
+      if (row['artist']!.text.trim().isEmpty) row['artist']!.text = _stampApplicant.text;
+    }
     if (_partyOne.text.trim().isEmpty) _partyOne.text = _stampApplicant.text;
     _stampFather = TextEditingController(text: stampMeta['father']?.toString() ?? '');
     final savedStampAgent = stampMeta['agent']?.toString() ?? 'Self';
@@ -485,7 +488,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   void _addEStampTrackRow({bool notify = true}) {
     _eStampTrackRows.add({
       'track_title': TextEditingController(),
-      'artist': TextEditingController(),
+      'artist': TextEditingController(text: _stampApplicant.text.trim()),
       'lyricist': TextEditingController(),
       'composer': TextEditingController(),
     });

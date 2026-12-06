@@ -18,7 +18,7 @@ class AgreementPdfService {
   }
 
   PdfPageFormat _pageFormat(Map<String, Object?> data) {
-    switch (_value(data, 'page_size', const ['E-Stamp', 'E-Stamp Agreement'].contains(_value(data, 'template_title_snapshot', _value(data, 'title'))) ? 'Legal' : 'A4')) {
+    switch (_value(data, 'page_size', _value(data, 'template_title_snapshot') == 'E-Stamp' ? 'Legal' : 'A4')) {
       case 'Legal': return PdfPageFormat.legal;
       case 'Letter': return PdfPageFormat.letter;
       case 'A4':
@@ -102,7 +102,7 @@ class AgreementPdfService {
   }
 
   Future<Uint8List> build(Map<String, Object?> data) async {
-    if (const ['E-Stamp', 'E-Stamp Agreement'].contains(_value(data, 'template_title_snapshot', _value(data, 'title')))) return _buildEStamp(data);
+    if (_value(data, 'template_title_snapshot') == 'E-Stamp') return _buildEStamp(data);
     final document = pw.Document();
     final title = _value(data, 'title', _value(data, 'template_title_snapshot', 'Music Rights Agreement'));
     final clauses = renderClauses(data);

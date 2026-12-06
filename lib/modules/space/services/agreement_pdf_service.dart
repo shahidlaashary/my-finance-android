@@ -490,8 +490,10 @@ class AgreementPdfService {
             ),
           ],
         ),
-        if ((data['agreement_stage'] as num?)?.toInt() == 2)
+        if ((data['agreement_stage'] as num?)?.toInt() == 2) ...[
+          pw.SizedBox(height: 20),
           ..._buildEStampAgreementSection(data),
+        ],
       ],
     ));
     return document.save();

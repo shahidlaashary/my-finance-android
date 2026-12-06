@@ -125,8 +125,6 @@ class AgreementPdfService {
             decoration: pw.TextDecoration.underline))),
         pw.SizedBox(height: 20),
         pw.SizedBox(height: 12),
-        pw.Text('Terms and Conditions', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
-        pw.SizedBox(height: 8),
         ...clauseParts.asMap().entries.expand((part) => <pw.Widget>[
           ...part.value.split(RegExp(r'(?=\d+\.\s)')).where((s) => s.trim().isNotEmpty).map((clause) {
             final text = clause.trim();
@@ -377,9 +375,6 @@ class AgreementPdfService {
         ),
       ),
       pw.SizedBox(height: 14),
-      pw.Text('Terms and Conditions',
-          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
-      pw.SizedBox(height: 8),
       ...clauseWidgets,
       pw.SizedBox(height: 18),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [

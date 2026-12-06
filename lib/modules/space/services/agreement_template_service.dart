@@ -21,7 +21,10 @@ class AgreementTemplateService {
   Future<List<Map<String, Object?>>> getReasonTemplates() async {
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
+    final excludedRows = await db.query('agreement_template_exclusions', columns: ['title']);
+    final excluded = excludedRows.map((row) => row['title'].toString().toLowerCase()).toSet();
     for (final title in reasons) {
+      if (excluded.contains(title.toLowerCase())) continue;
       final existing = await db.query('agreement_templates',
         columns: ['id'], where: 'title = ? COLLATE NOCASE', whereArgs: [title], limit: 1);
       if (existing.isEmpty) {
@@ -76,11 +79,20 @@ class AgreementTemplateService {
     }
     final now = DateTime.now().toIso8601String();
     if (id == null) {
+      await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
       return db.insert('agreement_templates', {
         'title': cleanTitle, 'body': cleanBody, 'is_default': 0,
         'created_at': now, 'updated_at': now,
       });
     }
+    final existingRows = await db.query('agreement_templates', columns: ['title', 'is_default'], where: 'id = ?', whereArgs: [id], limit: 1);
+    if (existingRows.isNotEmpty && (existingRows.first['is_default'] as int? ?? 0) == 1) {
+      final oldTitle = existingRows.first['title'].toString();
+      if (oldTitle.toLowerCase() != cleanTitle.toLowerCase()) {
+        await db.insert('agreement_template_exclusions', {'title': oldTitle}, conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+    }
+    await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
     await db.update('agreement_templates', {
       'title': cleanTitle, 'body': cleanBody, 'updated_at': now,
     }, where: 'id = ?', whereArgs: [id]);
@@ -88,8 +100,15 @@ class AgreementTemplateService {
   }
 
   Future<void> deleteTemplate(int id) async {
-    await (await MySpaceService.instance.database).delete(
-      'agreement_templates', where: 'id = ?', whereArgs: [id]);
+    final db = await MySpaceService.instance.database;
+    final rows = await db.query('agreement_templates', columns: ['title', 'is_default'], where: 'id = ?', whereArgs: [id], limit: 1);
+    if (rows.isEmpty) return;
+    await db.transaction((txn) async {
+      if ((rows.first['is_default'] as int? ?? 0) == 1) {
+        await txn.insert('agreement_template_exclusions', {'title': rows.first['title'].toString()}, conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+      await txn.delete('agreement_templates', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   static const builtInClauses = '''1. Rights Holder & Authorization

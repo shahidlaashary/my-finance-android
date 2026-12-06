@@ -1252,8 +1252,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         )],
       ),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [
-        FutureBuilder<List<Map<String, Object?>>>(
-          future: _templateOptions,
+        if (!_stageTwo)
+          FutureBuilder<List<Map<String, Object?>>>(
+            future: _templateOptions,
           builder: (context, snapshot) {
             // Keep the selectors usable even if the local template query is
             // still loading or fails. Built-in templates remain available
@@ -1293,7 +1294,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!_stageTwo && snapshot.hasError)
+                if (snapshot.hasError)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
@@ -1301,8 +1302,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
                     ),
                   ),
-                if (!_stageTwo)
-                  Padding(
+                Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(
@@ -1439,7 +1439,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ])),
           ]),
         ),
-        _field(_signatureLabel, 'Signature Label'),
         _field(_address, 'Address', lines: 2),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

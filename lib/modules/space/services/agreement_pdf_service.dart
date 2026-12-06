@@ -93,7 +93,8 @@ class AgreementPdfService {
       text: pw.TextSpan(children: [
         pw.TextSpan(text: body.substring(0, nameIndex)),
         pw.TextSpan(text: name,
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+            style: pw.TextStyle(font: pw.Font.helveticaBold(),
+                fontWeight: pw.FontWeight.bold)),
         pw.TextSpan(text: body.substring(nameIndex + name.length)),
       ]),
     );
@@ -211,6 +212,7 @@ class AgreementPdfService {
 
   List<pw.Widget> _buildEStampAgreementSection(Map<String, Object?> data) {
     final clauseData = Map<String, Object?>.from(data)
+      ..['party_one'] = _value(data, 'party_one', _value(data, 'stamp_applicant'))
       ..['template_body_snapshot'] = _value(data, 'agreement_clauses',
           'Agreement clauses have not been added.');
     final heading = _value(data, 'agreement_heading',
@@ -297,9 +299,13 @@ class AgreementPdfService {
                       child: pw.Text(clauseHeading,
                         style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
                     ),
-                  pw.Text(hasHeading ? clauseBody : text,
-                    textAlign: pw.TextAlign.justify,
-                    style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)),
+                  if (hasHeading && clauseHeading == '1. Rights Holder & Authorization')
+                    _clauseOneBody(clauseBody,
+                        _value(clauseData, 'party_one', '[First Party]'))
+                  else
+                    pw.Text(hasHeading ? clauseBody : text,
+                      textAlign: pw.TextAlign.justify,
+                      style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)),
                 ],
               ),
             );
@@ -343,7 +349,7 @@ class AgreementPdfService {
             partyLabel('Name', name, underlineValue: true),
             partyLabel('Role', role),
             pw.Row(
-              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
                 pw.Text('Signature:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(width: 4),
@@ -356,13 +362,13 @@ class AgreementPdfService {
                         pw.Positioned(
                           left: 0,
                           right: 0,
-                          bottom: 9,
+                          bottom: 0,
                           child: pw.Container(height: 1, color: PdfColors.black),
                         ),
                         if (signature.isNotEmpty)
                           pw.Positioned(
                             left: 0,
-                            bottom: 10,
+                            bottom: 1,
                             child: pw.Image(
                               pw.MemoryImage(base64Decode(signature)),
                               width: 145,

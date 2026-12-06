@@ -133,7 +133,7 @@ class AgreementPdfService {
             final lineBreak = text.indexOf('\n');
             final heading = lineBreak > 0 ? text.substring(0, lineBreak).trim() : '';
             final body = lineBreak > 0 ? text.substring(lineBreak + 1).trim() : text;
-            final hasHeading = RegExp(r'^\d+\.\s+.+.hasMatch(heading);
+            final hasHeading = RegExp(r'^\d+\.\s+.+$').hasMatch(heading);
             return pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 9),
               child: pw.Column(

@@ -443,7 +443,7 @@ class AgreementPdfService {
     const fieldFontSize = 8.5;
     const fieldLineHeight = fieldFontSize * 1.2;
     const fieldBottomPadding = 1.5;
-    const barcodeHeight = 24.0;
+    const barcodeHeight = 22.0;
     const barcodeFieldGap = 6.0;
     const labelWidth = 110.0;
     // Page width minus 0.70-inch left/right margins, QR gap, and QR itself.
@@ -503,7 +503,7 @@ class AgreementPdfService {
               alignment: pw.Alignment.center,
               child: pw.Text('E-STAMP',
                 textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold,
+                style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold,
                   decoration: pw.TextDecoration.underline))),
             pw.SizedBox(height: 12),
             pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [

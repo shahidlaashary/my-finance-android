@@ -1649,7 +1649,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ])),
           ]),
         ),
-        _field(_address, 'Address', lines: 2),
+
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

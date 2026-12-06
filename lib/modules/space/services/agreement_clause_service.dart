@@ -83,7 +83,7 @@ I acknowledge and accept that I shall be solely responsible for any copyright in
 This agreement is valid for {{term_years}} years from the Agreement Date ({{agreement_date}}).''';
 
   static const placeholders = [
-    '{{first_party}}', '{{second_party}}', '{{address}}', '{{label_name}}',
+    '{{first_party}}', '{{second_party}}', '{{father_name}}', '{{address}}', '{{label_name}}',
     '{{territory}}', '{{term_years}}', '{{agreement_date}}', '{{track_details_table}}',
   ];
 }

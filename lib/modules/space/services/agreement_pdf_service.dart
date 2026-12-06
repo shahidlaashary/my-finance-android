@@ -193,7 +193,7 @@ class AgreementPdfService {
       }
     } catch (_) {
       // Keep compatibility with existing E-Stamp records containing plain-text lines.
-      for (final line in rawTrackDetails.split('\\n').map((value) => value.trim()).where((value) => value.isNotEmpty)) {
+      for (final line in rawTrackDetails.split('\n').map((value) => value.trim()).where((value) => value.isNotEmpty)) {
         trackRows.add({'track_title': line, 'artist': '', 'lyricist': '', 'composer': ''});
       }
     }

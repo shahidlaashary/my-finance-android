@@ -98,7 +98,7 @@ class AgreementTemplateService {
       });
     }
     final existingRows = await db.query('agreement_templates', columns: ['title', 'is_default'], where: 'id = ?', whereArgs: [id], limit: 1);
-    if (existingRows.isNotEmpty && (existingRows.first['is_default'] as int? ?? 0) == 1) {
+    if (existingRows.isNotEmpty && ((existingRows.first['is_default'] as int? ?? 0) == 1 || reasons.contains(existingRows.first['title'].toString()))) {
       final oldTitle = existingRows.first['title'].toString();
       if (oldTitle.toLowerCase() != cleanTitle.toLowerCase()) {
         await db.insert('agreement_template_exclusions', {'title': oldTitle}, conflictAlgorithm: ConflictAlgorithm.ignore);
@@ -116,7 +116,7 @@ class AgreementTemplateService {
     final rows = await db.query('agreement_templates', columns: ['title', 'is_default'], where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) return;
     await db.transaction((txn) async {
-      if ((rows.first['is_default'] as int? ?? 0) == 1) {
+      if ((rows.first['is_default'] as int? ?? 0) == 1 || reasons.contains(rows.first['title'].toString())) {
         await txn.insert('agreement_template_exclusions', {'title': rows.first['title'].toString()}, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
       await txn.delete('agreement_templates', where: 'id = ?', whereArgs: [id]);

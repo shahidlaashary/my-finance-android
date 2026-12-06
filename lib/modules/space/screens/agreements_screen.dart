@@ -381,8 +381,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final stampMatch = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> stampMeta = {};
     if (stampMatch != null) { try { stampMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(stampMatch.group(1)!)))); } catch (_) {} }
+    final agreementMetaMatch = RegExp(r'\[\[AGREEMENT_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
+    Map<String, dynamic> agreementMeta = {};
+    if (agreementMetaMatch != null) { try { agreementMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(agreementMetaMatch.group(1)!)))); } catch (_) {} }
     _stampId = stampMeta['id']?.toString() ?? '';
-    _notes = TextEditingController(text: rawNotes.replaceAll(RegExp(r'\n?\[\[ESTAMP_DATA:[^\]]+\]\]'), '').trim());
+    _notes = TextEditingController(text: rawNotes
+      .replaceAll(RegExp(r'\n?\[\[ESTAMP_DATA:[^\]]+\]\]'), '')
+      .replaceAll(RegExp(r'\n?\[\[AGREEMENT_DATA:[^\]]+\]\]'), '').trim());
     _status = r['status']?.toString() ?? 'Draft';
     _signatureData = r['signature_data']?.toString() ?? '';
     _signatureDataTwo = r['signature_data_two']?.toString() ?? '';
@@ -413,7 +418,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampDescription = TextEditingController(
       text: _stampDescriptions.contains(savedStampDescription) ? savedStampDescription : 'Affidavit',
     );
-    _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? '');
+    _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? agreementMeta['applicant']?.toString() ?? r['party_one']?.toString() ?? '');
     _loadEStampTrackRows(_tracks.text);
     for (final row in _eStampTrackRows) {
       if (row['artist']!.text.trim().isEmpty) row['artist']!.text = _stampApplicant.text.trim();
@@ -421,7 +426,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _lastSyncedStampApplicant = _stampApplicant.text.trim();
     _stampApplicant.addListener(_syncApplicantToTrackArtists);
     if (_partyOne.text.trim().isEmpty) _partyOne.text = _stampApplicant.text;
-    _stampFather = TextEditingController(text: stampMeta['father']?.toString() ?? '');
+    _stampFather = TextEditingController(text: stampMeta['father']?.toString() ?? agreementMeta['father']?.toString() ?? '');
     final savedStampAgent = stampMeta['agent']?.toString() ?? 'Self';
     _stampAgent = TextEditingController(
       text: _stampAgentOptions.contains(savedStampAgent) ? savedStampAgent : 'Self',
@@ -440,6 +445,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? '');
     _stampVendorCityId = (stampMeta['vendor_city_id'] as num?)?.toInt();
     _stampSerial = (stampMeta['vendor_serial'] as num?)?.toInt();
+    if (!_isEStampFormat && _title.text.trim().isEmpty) _title.text = _reason.text;
     if (_agreementFormat.isNotEmpty) {
       _loadReasonClauses();
     }
@@ -1193,8 +1199,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final isEStampStageTwo = _isEStampFormat && _stageTwo;
-    final isRegularAgreement = !_isEStampFormat;
-    if ((isEStampStageTwo || isRegularAgreement) && _agreementDate.text.trim().isEmpty) {
+    final isRegularAgreementStageTwo = !_isEStampFormat && _stageTwo;
+    if ((isEStampStageTwo || isRegularAgreementStageTwo) && _agreementDate.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Agreement Date is required.')));
       return;
     }
@@ -1213,8 +1219,19 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
         _syncStampIdPrefix(selectedVendor);
       }
+      final agreementNotes = _isEStampFormat
+          ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
+              'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
+              'applicant': _stampApplicant.text, 'father': _stampFather.text, 'agent': _stampAgent.text,
+              'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
+              'vendor': _stampVendor.text,
+              'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
+            })))}]]'.trim()
+          : '${_notes.text.trim()}\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
+              'applicant': _stampApplicant.text, 'father': _stampFather.text,
+            })))}]]'.trim();
       final id = await MySpaceService.instance.saveAgreement({
-        'id': _recordId ?? widget.record?['id'], 'title': _isEStampFormat ? 'E-Stamp Agreement' : _title.text, 'category': _reason.text,
+        'id': _recordId ?? widget.record?['id'], 'title': _isEStampFormat ? 'E-Stamp Agreement' : (_title.text.trim().isEmpty ? _reason.text : _title.text), 'category': _reason.text,
         'party_one': _partyOne.text, 'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text,
         'description': _description.text,
@@ -1229,7 +1246,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'page_size': _pageSize,
         'template_title_snapshot': _agreementFormat,
         'template_body_snapshot': _isEStampFormat ? 'E-STAMP' : _clauseBodySnapshot,
-        'agreement_stage': _isEStampFormat ? (_stageTwo ? 2 : 1) : 2,
+        'agreement_stage': _stageTwo ? 2 : 1,
         'agreement_clauses': _agreementClauses.text,
         'signature_label': _signatureLabel.text,
         'label_name': _labelName.text, 'label_id': _selectedLabelId, 'address': _address.text,
@@ -1238,13 +1255,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (_isEStampFormat) 'first_party_role': _firstPartyRole.text,
         if (_isEStampFormat) 'second_party_role': _secondPartyRole.text,
         'witness_name': _witnessName.text,
-        'notes': _isEStampFormat ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
-          'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
-          'applicant': _stampApplicant.text, 'father': _stampFather.text, 'agent': _stampAgent.text,
-          'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
-          'vendor': _stampVendor.text,
-          'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
-        })))}]]'.trim() : _notes.text,
+        'notes': agreementNotes,
       });
       var failures = 0;
       for (final file in _selectedAttachments) {
@@ -1256,15 +1267,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         } catch (_) { failures++; }
       }
       if (!mounted) return;
-      if (_isEStampFormat && !_stageTwo) {
+      if (!_stageTwo) {
         _partyOne.text = _stampApplicant.text.trim();
         _recordId = id;
         _stageTwo = true;
         _selectedAttachments.clear();
         setState(() {});
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('E-Stamp saved. Continue with the agreement details.')),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(_isEStampFormat
+              ? 'E-Stamp saved. Continue with the agreement details.'
+              : 'General details saved. Continue with the agreement details.'),
+        ));
         return;
       }
       if (failures > 0) {
@@ -1385,14 +1398,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: _isEStampFormat && _stageTwo
+        leading: _stageTwo
             ? IconButton(
-                tooltip: 'Back to E-Stamp Details',
+                tooltip: _isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details',
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () => setState(() => _stageTwo = false),
               )
             : null,
-        title: Text(_isEStampFormat ? (_stageTwo ? 'Agreement Details' : 'E-Stamp Details') : '${widget.record == null ? 'Add' : 'Edit'} Agreement'),
+        title: Text(_stageTwo
+            ? 'Agreement Details'
+            : _isEStampFormat ? 'E-Stamp Details' : 'General Details'),
         actions: [IconButton(
           tooltip: 'Agreement Clauses',
           icon: const Icon(Icons.library_books_outlined),
@@ -1568,26 +1583,32 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               icon: const Icon(Icons.manage_accounts_outlined),
             ),
           ])),
+        ] else if (!_stageTwo) ...[
+          _field(_stampApplicant, 'Applicant', required: true),
+          _field(_stampFather, 'S/O'),
+          _field(_address, 'Address', lines: 2),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
+            value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
+            items: _reasonOptions.map((reason) => DropdownMenuItem<String>(
+              value: reason, child: Text(reason, overflow: TextOverflow.ellipsis),
+            )).toList(),
+            onChanged: _saving ? null : (reason) {
+              final previousReason = _reason.text;
+              setState(() {
+                _reason.text = reason ?? '';
+                _category.text = _reason.text;
+                _clauseBodySnapshot = '';
+                if (_title.text.trim().isEmpty || _title.text.trim() == previousReason) {
+                  _title.text = _reason.text;
+                }
+              });
+              _loadReasonClauses();
+            },
+          )),
         ] else ...[
-        if (!_isEStampFormat) ...[
-        Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
-          value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
-          items: _reasonOptions.map((reason) => DropdownMenuItem<String>(
-            value: reason, child: Text(reason, overflow: TextOverflow.ellipsis),
-          )).toList(),
-          onChanged: _saving ? null : (reason) {
-            setState(() {
-              _reason.text = reason ?? '';
-              _category.text = _reason.text;
-              _clauseBodySnapshot = '';
-            });
-            _loadReasonClauses();
-          },
-        )),
-        _field(_title, 'Agreement Title', required: true),
-        ],
+        if (!_isEStampFormat) _field(_title, 'Agreement Title', required: true),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1769,7 +1790,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           Expanded(child: FilledButton.icon(
             onPressed: _saving ? null : _save,
             icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
-            label: Text(_saving ? 'Saving...' : (_isEStampFormat && !_stageTwo ? 'Next' : 'Save')),
+            label: Text(_saving ? 'Saving...' : (!_stageTwo ? 'Next' : 'Save')),
           )),
         ]),
         ],

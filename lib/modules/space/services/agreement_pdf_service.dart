@@ -68,7 +68,7 @@ class AgreementPdfService {
       '{{label_name}}': _value(data, 'label_name', '[Label]'),
       '{{territory}}': territory,
       '{{term_years}}': _value(data, 'term_years', '10'),
-      '{{agreement_date}}': _value(data, 'agreement_date', '[Agreement Date]'),
+      '{{agreement_date}}': _formatEStampDate(_value(data, 'agreement_date', '[Agreement Date]')),
     };
     replacements.forEach((key, value) => body = body.replaceAll(key, value));
     // Older saved template snapshots may contain a literal "worldwide"
@@ -78,6 +78,25 @@ class AgreementPdfService {
       body = body.replaceAll(RegExp(r'\bworldwide\b', caseSensitive: false), 'in ' + territory);
     }
     return body;
+  }
+
+  pw.Widget _clauseOneBody(String body, String applicantName) {
+    final name = applicantName.trim();
+    final nameIndex = name.isEmpty ? -1 : body.indexOf(name);
+    if (nameIndex < 0) {
+      return pw.Text(body, textAlign: pw.TextAlign.justify,
+          style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3));
+    }
+    return pw.RichText(
+      textAlign: pw.TextAlign.justify,
+      style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3),
+      text: pw.TextSpan(children: [
+        pw.TextSpan(text: body.substring(0, nameIndex)),
+        pw.TextSpan(text: name,
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+        pw.TextSpan(text: body.substring(nameIndex + name.length)),
+      ]),
+    );
   }
 
   Future<Uint8List> build(Map<String, Object?> data) async {
@@ -143,8 +162,11 @@ class AgreementPdfService {
                       child: pw.Text(heading,
                         style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
                     ),
-                  pw.Text(hasHeading ? body : text, textAlign: pw.TextAlign.justify,
-                    style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)),
+                  if (hasHeading && heading == '1. Rights Holder & Authorization')
+                    _clauseOneBody(body, _value(data, 'party_one', '[First Party]'))
+                  else
+                    pw.Text(hasHeading ? body : text, textAlign: pw.TextAlign.justify,
+                      style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)),
                 ],
               ),
             );

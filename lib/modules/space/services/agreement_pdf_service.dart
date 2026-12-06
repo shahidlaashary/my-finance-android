@@ -133,7 +133,7 @@ class AgreementPdfService {
     document.addPage(pw.MultiPage(
       pageFormat: _pageFormat(data),
       // Agreement PDF page margins: 0.75 inch on all four sides (54 pt).
-      margin: const pw.EdgeInsets.fromLTRB(54, 54, 54, 54),
+      margin: const pw.EdgeInsets.fromLTRB(57.6, 21.6, 57.6, 18),
       theme: pw.ThemeData.withFont(
         base: pw.Font.helvetica(),
         bold: pw.Font.helveticaBold(),

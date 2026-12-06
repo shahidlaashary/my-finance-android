@@ -185,6 +185,97 @@ class AgreementPdfService {
     return document.save();
   }
 
+  List<pw.Widget> _buildEStampAgreementSection(Map<String, Object?> data) {
+    final clauseData = Map<String, Object?>.from(data)
+      ..['template_body_snapshot'] = _value(data, 'agreement_clauses',
+          'Agreement clauses have not been added.');
+    final heading = _value(data, 'agreement_heading', _value(data, 'category', 'Agreement'));
+    final clauses = renderClauses(clauseData);
+    final tracks = _value(data, 'track_details');
+    final trackRows = tracks.split('\\n').map((line) => line.trim())
+        .where((line) => line.isNotEmpty).toList();
+    final clauseParts = clauses.split('{{track_details_table}}');
+    pw.Widget field(String label, String value) => pw.Padding(
+      padding: const pw.EdgeInsets.only(bottom: 7),
+      child: pw.RichText(text: pw.TextSpan(children: [
+        pw.TextSpan(text: '$label: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+        pw.TextSpan(text: value.isEmpty ? '—' : value),
+      ])),
+    );
+    final trackTable = <pw.Widget>[
+      pw.Text('Track Details', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
+      pw.SizedBox(height: 6),
+      pw.Table(
+        border: pw.TableBorder.all(color: PdfColors.grey700, width: .6),
+        columnWidths: {0: const pw.FlexColumnWidth(1), 1: const pw.FlexColumnWidth(4)},
+        children: [
+          pw.TableRow(decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+            children: ['Sr.', 'Track Details'].map((v) =>
+              pw.Padding(padding: const pw.EdgeInsets.all(6),
+                child: pw.Text(v, style: pw.TextStyle(fontWeight: pw.FontWeight.bold)))).toList()),
+          ...trackRows.asMap().entries.map((entry) => pw.TableRow(children: [
+            pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text('${entry.key + 1}')),
+            pw.Padding(padding: const pw.EdgeInsets.all(6), child: pw.Text(entry.value)),
+          ])),
+        ],
+      ),
+      pw.SizedBox(height: 16),
+    ];
+    return [
+      pw.SizedBox(height: 24),
+      pw.Center(child: pw.Text(heading,
+        textAlign: pw.TextAlign.center,
+        style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold,
+          decoration: pw.TextDecoration.underline))),
+      pw.SizedBox(height: 16),
+      field('First Party', _value(data, 'party_one')),
+      field('Second Party', _value(data, 'party_two')),
+      field('Signature Label', _value(data, 'signature_label')),
+      field('Designation', _value(data, 'designation')),
+      field('Label Name', _value(data, 'label_name')),
+      field('Territory', _value(data, 'territory', 'Worldwide')),
+      field('Agreement Term', '${_value(data, 'term_years', '10')} years'),
+      field('Signing Date', _value(data, 'signing_date')),
+      if (_value(data, 'end_date').isNotEmpty) field('End / Expiry Date', _value(data, 'end_date')),
+      field('Agreement Status', _value(data, 'status', 'Draft')),
+      if (_value(data, 'witness_name').isNotEmpty) field('Witness', _value(data, 'witness_name')),
+      pw.SizedBox(height: 12),
+      ...clauseParts.asMap().entries.expand((part) => <pw.Widget>[
+        ...part.value.split(RegExp(r'(?=\\d+\\.\\s)')).where((v) => v.trim().isNotEmpty).map((clause) =>
+          pw.Padding(padding: const pw.EdgeInsets.only(bottom: 9),
+            child: pw.Text(clause.trim(), textAlign: pw.TextAlign.justify,
+              style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)))),
+        if (part.key < clauseParts.length - 1 && trackRows.isNotEmpty) ...trackTable,
+      ]),
+      pw.SizedBox(height: 24),
+      pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+        pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Text('Name: ${_value(data, 'party_one')}'),
+          pw.SizedBox(height: 8),
+          if (_value(data, 'signature_data').isNotEmpty)
+            pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data'))), width: 145, height: 48, fit: pw.BoxFit.contain),
+          pw.SizedBox(height: 8),
+          pw.Text('Designation: ${_value(data, 'designation')}'),
+          pw.SizedBox(height: 28),
+          pw.Container(width: 180, height: 1, color: PdfColors.black),
+          pw.Text(_value(data, 'signature_label', 'Signature of First Party'), style: const pw.TextStyle(fontSize: 9)),
+        ])),
+        pw.SizedBox(width: 24),
+        pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+          pw.Text('Name: ${_value(data, 'party_two')}'),
+          pw.SizedBox(height: 8),
+          if (_value(data, 'signature_data_two').isNotEmpty)
+            pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data_two'))), width: 145, height: 48, fit: pw.BoxFit.contain),
+          pw.SizedBox(height: 28),
+          pw.Container(width: 180, height: 1, color: PdfColors.black),
+          pw.Text('Signature of Second Party', style: const pw.TextStyle(fontSize: 9)),
+        ])),
+      ]),
+      pw.SizedBox(height: 20),
+      pw.Text('Witness: ${_value(data, 'witness_name', '____________________________')}'),
+    ];
+  }
+
   Future<Uint8List> _buildEStamp(Map<String, Object?> data) async {
     final document = pw.Document();
     final rawNotes = _value(data, 'notes');
@@ -307,6 +398,8 @@ class AgreementPdfService {
             ),
           ],
         ),
+        if ((data['agreement_stage'] as num?)?.toInt() == 2)
+          ..._buildEStampAgreementSection(data),
       ],
     ));
     return document.save();

@@ -321,8 +321,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   static const List<String> _firstPartyRoleOptions = ['Owner / Rights Holder', 'Authorized Representative'];
   static const List<String> _secondPartyRoleOptions = ['Exclusive Rights Licensee', 'Authorized Representative'];
   static const List<String> _stampDescriptions = [
-    'Affidavit', 'Agreement', 'Undertaking', 'Declaration',
-    'Power of Attorney', 'Lease / Rent Deed', 'Other',
+    'Affidavit', 'Agreement', 'Declaration',
+    'Lease / Rent Deed', 'Power of Attorney', 'Other', 'Undertaking',
   ];
   static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
   static const List<String> _reasonOptions = [

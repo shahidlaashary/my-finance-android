@@ -276,7 +276,7 @@ class AgreementPdfService {
           ])),
         ],
       ),
-      pw.SizedBox(height: 16),
+      pw.SizedBox(height: 13),
     ];
 
     final clauseWidgets = clauseParts.asMap().entries.expand((part) => <pw.Widget>[

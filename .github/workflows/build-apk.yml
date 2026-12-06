@@ -242,7 +242,6 @@ jobs:
             echo "::endgroup::"
           done
       - name: Build APK with increasing version code
-        env:
         run: flutter build apk --release --target-platform android-arm64 --split-per-abi --no-tree-shake-icons --build-number "$GITHUB_RUN_NUMBER"
       - name: Audit release APK contents and native ABI footprint
         run: |

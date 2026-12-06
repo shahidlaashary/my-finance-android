@@ -255,19 +255,7 @@ class AgreementPdfService {
       pw.SizedBox(height: 8),
       ...clauseWidgets,
       pw.SizedBox(height: 12),
-      field('First Party', _value(data, 'party_one')),
-      field('Second Party', _value(data, 'party_two')),
-      field('Signature Label', _value(data, 'signature_label')),
-      field('Designation', _value(data, 'designation')),
-      field('Label Name', _value(data, 'label_name')),
-      field('Territory', _value(data, 'territory', 'Worldwide')),
-      field('Agreement Term', '${_value(data, 'term_years', '10')} years'),
       field('Signing Date', _value(data, 'signing_date')),
-      if (_value(data, 'end_date').isNotEmpty)
-        field('End / Expiry Date', _value(data, 'end_date')),
-      field('Agreement Status', _value(data, 'status', 'Draft')),
-      if (_value(data, 'witness_name').isNotEmpty)
-        field('Witness', _value(data, 'witness_name')),
       pw.SizedBox(height: 24),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
         pw.Expanded(child: pw.Column(
@@ -283,11 +271,10 @@ class AgreementPdfService {
                 fit: pw.BoxFit.contain,
               ),
             pw.SizedBox(height: 8),
-            pw.Text('Designation: ${_value(data, 'designation')}'),
             pw.SizedBox(height: 28),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text(
-              _value(data, 'signature_label', 'Signature of First Party'),
+              'Signature of First Party',
               style: const pw.TextStyle(fontSize: 9),
             ),
           ],

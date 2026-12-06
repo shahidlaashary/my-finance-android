@@ -1445,7 +1445,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(flex: 7, child: DropdownButtonFormField<String>(
+              Expanded(flex: 6, child: DropdownButtonFormField<String>(
                 value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true),
@@ -1464,7 +1464,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 },
               )),
               const SizedBox(width: 10),
-              Expanded(flex: 2, child: DropdownButtonFormField<String>(
+              Expanded(flex: 4, child: DropdownButtonFormField<String>(
                 value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),

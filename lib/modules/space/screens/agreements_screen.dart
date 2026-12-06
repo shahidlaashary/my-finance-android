@@ -339,7 +339,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _firstPartySignedAt = '';
   String _secondPartySignedAt = '';
   bool _isTerminated = false;
-  int? _selectedLabelId;
   String _agreementFormat = '';
   String _clauseBodySnapshot = '';
   late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
@@ -406,7 +405,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
     _clauseBodySnapshot = '';
     _labelName = TextEditingController(text: r['label_name']?.toString() ?? '');
-    _selectedLabelId = r['label_id'] as int?;
     _address = TextEditingController(text: r['address']?.toString() ?? '');
     _territory = TextEditingController(text: r['territory']?.toString() ?? 'Worldwide');
     _termYears = TextEditingController(text: r['term_years']?.toString() ?? '10');
@@ -1158,89 +1156,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     });
   }
 
-  Future<void> _manageLabels() async {
-    final service = MySpaceService.instance;
-    var companies = await service.getAgreementCompanies();
-    var labels = await service.getAgreementLabels();
-    if (!mounted) return;
-    final labelController = TextEditingController();
-    int? companyId = companies.isEmpty ? null : companies.first['id'] as int;
-    await showDialog<void>(context: context, builder: (dialogContext) => StatefulBuilder(
-      builder: (context, setDialogState) => AlertDialog(
-        title: const Text('Manage Companies & Labels'),
-        content: SizedBox(width: 440, child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            Expanded(child: DropdownButtonFormField<int>(
-              value: companies.any((e) => e['id'] == companyId) ? companyId : null,
-              decoration: const InputDecoration(labelText: 'Company', border: OutlineInputBorder(), isDense: true),
-              items: companies.map((e) => DropdownMenuItem<int>(value: e['id'] as int, child: Text(e['name'].toString()))).toList(),
-              onChanged: (v) => setDialogState(() => companyId = v),
-            )),
-            IconButton(tooltip: 'Create Company', icon: const Icon(Icons.add_business_outlined),
-              onPressed: () async {
-                final name = await showDialog<String>(context: dialogContext, builder: (ctx) {
-                  final controller = TextEditingController();
-                  return AlertDialog(title: const Text('Create Company'),
-                    content: TextField(controller: controller, decoration: const InputDecoration(labelText: 'Company Name')),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-                      FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Create')),
-                    ]);
-                });
-                if (name != null && name.trim().isNotEmpty) {
-                  await service.createAgreementCompany(name);
-                  companies = await service.getAgreementCompanies();
-                  for (final company in companies) {
-                    if (company['name'].toString().toLowerCase() == name.toLowerCase()) companyId = company['id'] as int;
-                  }
-                  setDialogState(() {});
-                }
-              }),
-          ]),
-          const SizedBox(height: 10),
-          TextField(controller: labelController, onChanged: (_) => setDialogState(() {}),
-            decoration: const InputDecoration(labelText: 'New Label Name', border: OutlineInputBorder(), isDense: true)),
-          Align(alignment: Alignment.centerRight, child: FilledButton.icon(
-            onPressed: companyId == null || labelController.text.trim().isEmpty ? null : () async {
-              try {
-                await service.createAgreementLabel(companyId: companyId!, name: labelController.text);
-                labelController.clear();
-                labels = await service.getAgreementLabels();
-                setDialogState(() {});
-              } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Unable to add label: $e')));
-              }
-            },
-            icon: const Icon(Icons.add), label: const Text('Add Label'),
-          )),
-          const Divider(),
-          Align(alignment: Alignment.centerLeft, child: Text('Companies', style: Theme.of(context).textTheme.titleSmall)),
-          SizedBox(height: 90, child: ListView(shrinkWrap: true, children: companies.map((company) => ListTile(
-            dense: true, title: Text(company['name'].toString()),
-            trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () async {
-              await service.deleteAgreementCompany(company['id'] as int);
-              companies = await service.getAgreementCompanies();
-              labels = await service.getAgreementLabels();
-              companyId = companies.isEmpty ? null : companies.first['id'] as int;
-              setDialogState(() {});
-            }),
-          )).toList())),
-          Align(alignment: Alignment.centerLeft, child: Text('Labels', style: Theme.of(context).textTheme.titleSmall)),
-          SizedBox(height: 180, child: ListView(shrinkWrap: true, children: labels.map((label) => ListTile(
-            dense: true, title: Text(label['name'].toString()), subtitle: Text(label['company_name'].toString()),
-            trailing: IconButton(icon: const Icon(Icons.delete_outline), onPressed: () async {
-              await service.deleteAgreementLabel(label['id'] as int);
-              labels = await service.getAgreementLabels();
-              setDialogState(() {});
-            }),
-          )).toList())),
-        ])),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Done'))],
-      ),
-    ));
-    labelController.dispose();
-    if (mounted) setState(() {});
-  }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -1295,7 +1210,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'agreement_stage': _stageTwo ? 2 : 1,
         'agreement_clauses': _agreementClauses.text,
         'signature_label': _signatureLabel.text,
-        'label_name': _labelName.text, 'label_id': _selectedLabelId, 'address': _address.text,
+        'label_name': _labelName.text, 'address': _address.text,
         'territory': _territory.text, 'term_years': _termYears.text,
         'track_details': _eStampTrackDetailsJson(), 'designation': _designation.text,
         'first_party_role': _firstPartyRole.text,
@@ -1709,36 +1624,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ]),
         ),
 
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Builder(builder: (context) => FutureBuilder<List<Map<String, Object?>>>(
-              future: MySpaceService.instance.getAgreementLabels(),
-              builder: (context, snapshot) {
-                final labels = snapshot.data ?? [];
-                final exists = labels.any((e) => e['id'] == _selectedLabelId);
-                return DropdownButtonFormField<int>(
-                  value: exists ? _selectedLabelId : null,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Label Name', hintText: 'Select Label', border: OutlineInputBorder(), isDense: true),
-                  items: labels.map((e) => DropdownMenuItem<int>(
-                    value: e['id'] as int,
-                    child: Text('${e['name']} • ${e['company_name']}', overflow: TextOverflow.ellipsis),
-                  )).toList(),
-                  onChanged: (id) {
-                    final selected = labels.where((e) => e['id'] == id);
-                    setState(() {
-                      _selectedLabelId = id;
-                      if (selected.isNotEmpty) _labelName.text = selected.first['name'].toString();
-                    });
-                  },
-                );
-              },
-            ))),
-            IconButton(tooltip: 'Manage Companies & Labels', onPressed: _manageLabels, icon: const Icon(Icons.add_business_outlined)),
-            const SizedBox(width: 4),
-          ]),
-        ),
+        _field(_labelName, 'Label Name'),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

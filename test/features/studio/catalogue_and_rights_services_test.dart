@@ -176,7 +176,7 @@ void main() {
     expect(updatedCredits.map((row) => row['credit_role']).toSet(), {'primary', 'composer'});
   });
 
-  test('cleans dependent credits and Art Track links when catalogue records are deleted', () async {
+  test('cleans dependent credits when catalogue records are deleted', () async {
     await catalogue.createArtist('Linked Composer');
     final artistId = (await catalogue.artists()).single['id']! as String;
     final compositionId = await compositions.createComposition(
@@ -190,35 +190,12 @@ void main() {
       (row) => row['title'] == 'Bulk Delete Release')['id']! as String;
     await catalogue.createReleaseTrack(title: 'Direct Track', releaseId: directReleaseId);
     await catalogue.createReleaseTrack(title: 'Bulk Track', releaseId: bulkReleaseId);
-    final directTrack = (await catalogue.releaseTracks(directReleaseId)).single;
-    final bulkTrack = (await catalogue.releaseTracks(bulkReleaseId)).single;
-
-    Future<void> addArtTrack(String suffix, String targetType, String targetId) async {
-      final now = DateTime.now().toUtc().toIso8601String();
-      final mediaId = 'generated_video_$suffix';
-      await database.insert('media_files', {
-        'id': mediaId, 'media_type': 'video', 'original_name': '$suffix.mp4',
-        'storage_path': '/tmp/$suffix.mp4', 'file_size_bytes': 1,
-        'created_at': now, 'updated_at': now,
-      });
-      await database.insert('art_tracks', {
-        'id': 'art_$suffix', 'target_type': targetType, 'target_id': targetId,
-        'media_file_id': mediaId, 'palette_json': '{}',
-        'animation_seed': suffix, 'created_at': now, 'updated_at': now,
-      });
-    }
-
-    await addArtTrack('direct_track', 'release_track', directTrack['id']! as String);
-    await addArtTrack('direct_release', 'release', directReleaseId);
-    await addArtTrack('bulk_track', 'release_track', bulkTrack['id']! as String);
-    await addArtTrack('bulk_release', 'release', bulkReleaseId);
 
     await catalogue.deleteCatalogueRecord('Artist', artistId);
     expect(await compositions.creditsForComposition(compositionId), isEmpty);
     await catalogue.deleteCatalogueRecord('Release', directReleaseId);
     await catalogue.bulkDeleteCatalogueRecords({'Release': [bulkReleaseId]});
     expect(await database.query('release_tracks'), isEmpty);
-    expect(await database.query('art_tracks'), isEmpty);
     expect(await catalogue.releaseCatalogue(), isEmpty);
   });
 

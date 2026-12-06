@@ -183,7 +183,7 @@ class AgreementPdfService {
             pw.SizedBox(height: 8),
             if (_value(data, 'signature_data').isNotEmpty)
               pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data'))), width: 145, height: 40, fit: pw.BoxFit.contain),
-            pw.SizedBox(height: 2),
+            pw.SizedBox(height: 0),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of First Party', style: const pw.TextStyle(fontSize: 9)),
             pw.SizedBox(height: 8),
@@ -195,7 +195,7 @@ class AgreementPdfService {
             pw.SizedBox(height: 8),
             if (_value(data, 'signature_data_two').isNotEmpty)
               pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data_two'))), width: 145, height: 40, fit: pw.BoxFit.contain),
-            pw.SizedBox(height: 2),
+            pw.SizedBox(height: 0),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of Second Party', style: const pw.TextStyle(fontSize: 9)),
             pw.SizedBox(height: 8),

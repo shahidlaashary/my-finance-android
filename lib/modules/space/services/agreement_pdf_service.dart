@@ -322,9 +322,9 @@ class AgreementPdfService {
       return '${parsed.day.toString().padLeft(2, '0')} ${months[parsed.month - 1]} ${parsed.year}';
     }
 
-    pw.Widget partyLabel(String label, String value, {bool underlineValue = false}) =>
+    pw.Widget partyLabel(String label, String value, {bool underlineValue = false, double bottomPadding = 7}) =>
         pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 7),
+          padding: pw.EdgeInsets.only(bottom: bottomPadding),
           child: pw.RichText(text: pw.TextSpan(children: [
             pw.TextSpan(text: '$label: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
             pw.TextSpan(
@@ -348,7 +348,7 @@ class AgreementPdfService {
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             partyLabel('Name', name, underlineValue: true),
-            partyLabel('Role', role),
+            partyLabel('Role', role, bottomPadding: 2),
             pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [

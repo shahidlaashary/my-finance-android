@@ -113,6 +113,17 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
     body.dispose();
   }
 
+  void _preview(Map<String, Object?> item) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _AgreementTemplatePreviewPage(
+          title: item['title']?.toString() ?? 'Agreement Template',
+          body: item['body']?.toString() ?? '',
+        ),
+      ),
+    );
+  }
+
   Future<void> _delete(Map<String, Object?> item) async {
     final title = item['title']?.toString() ?? 'this template';
     final confirmed = await showDialog<bool>(
@@ -183,7 +194,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                 ),
                 title: Text(row['title']?.toString() ?? ''),
                 subtitle: Text(configured ? 'Template configured' : 'No template content added'),
-                onTap: () => _edit(row, editTitle: false),
+                onTap: () => _preview(row),
                 trailing: PopupMenuButton<String>(
                   tooltip: 'Template options',
                   onSelected: (value) {
@@ -206,6 +217,64 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
           },
         );
       },
+    ),
+  );
+}
+
+class _AgreementTemplatePreviewPage extends StatelessWidget {
+  const _AgreementTemplatePreviewPage({
+    required this.title,
+    required this.body,
+  });
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        child: Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 760),
+            width: double.infinity,
+            padding: const EdgeInsets.all(32),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Theme.of(context).dividerColor),
+              boxShadow: [
+                BoxShadow(
+                  color: Theme.of(context).shadowColor.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Divider(),
+                const SizedBox(height: 24),
+                SelectableText(
+                  body.isEmpty ? 'No template content added.' : body,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.6),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }

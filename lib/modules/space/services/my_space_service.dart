@@ -173,8 +173,6 @@ class MySpaceService {
       CREATE TABLE IF NOT EXISTS space_agreement_templates (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
-        reason TEXT NOT NULL DEFAULT '',
-        template_kind TEXT NOT NULL DEFAULT 'standard',
         body TEXT NOT NULL,
         is_default INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL,
@@ -243,8 +241,6 @@ class MySpaceService {
     if (templateCount == 0) {
       await db.insert('space_agreement_templates', {
         'title': 'Music Rights Agreement',
-        'reason': 'Music Rights Agreement',
-        'template_kind': 'standard',
         'body': '''1. This is to certify that I, {{first_party}}, residing at {{address}}, and duly authorized signatory for the content listed in this agreement, authorize {{label_name}} as a Digital Content Partner to distribute and administer the content on national and international platforms for the territories stated below.
 
 2. I am the Artist, producer and copyright owner of the content and the track(s) listed in this agreement. The listed material is my own copyrighted material.
@@ -260,24 +256,6 @@ class MySpaceService {
 6. I accept that if any rights violations or online disputes are found, I will be responsible for the legal and financial consequences arising from the same.
 
 7. This agreement is valid for {{term_years}} years from the Agreement Date ({{agreement_date}}).''',
-        'is_default': 1,
-        'created_at': DateTime.now().toIso8601String(),
-        'updated_at': DateTime.now().toIso8601String(),
-      });
-    }
-    // E-Stamp is a dedicated template kind available for every Reason.
-    final eStampRows = await db.query(
-      'space_agreement_templates',
-      where: 'title = ? AND template_kind = ?',
-      whereArgs: ['E-Stamp Agreement', 'e_stamp'],
-      limit: 1,
-    );
-    if (eStampRows.isEmpty) {
-      await db.insert('space_agreement_templates', {
-        'title': 'E-Stamp Agreement',
-        'reason': '',
-        'template_kind': 'e_stamp',
-        'body': 'E-STAMP',
         'is_default': 1,
         'created_at': DateTime.now().toIso8601String(),
         'updated_at': DateTime.now().toIso8601String(),

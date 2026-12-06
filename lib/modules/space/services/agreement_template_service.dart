@@ -35,7 +35,9 @@ class AgreementTemplateService {
         });
       }
     }
-    final rows = await db.query('agreement_templates');
+    final rows = List<Map<String, Object?>>.from(
+      await db.query('agreement_templates'),
+    );
     rows.sort((a, b) {
       final titleA = a['title'].toString();
       final titleB = b['title'].toString();

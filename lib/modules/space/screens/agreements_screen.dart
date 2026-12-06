@@ -587,19 +587,33 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 Expanded(child: TextFormField(controller: row['lyricist'], decoration: const InputDecoration(labelText: 'Lyricist', border: OutlineInputBorder(), isDense: true))),
               ]),
               const SizedBox(height: 8),
-              TextFormField(controller: row['composer'], decoration: const InputDecoration(labelText: 'Composer', border: OutlineInputBorder(), isDense: true)),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: row['composer'],
+                    decoration: const InputDecoration(labelText: 'Composer', border: OutlineInputBorder(), isDense: true),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SizedBox(
+                    height: 56,
+                    child: OutlinedButton.icon(
+                      onPressed: _saving ? null : () => _addEStampTrackRow(),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add Track'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 56),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
             ]),
           ),
         );
       }),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: OutlinedButton.icon(
-          onPressed: _saving ? null : () => _addEStampTrackRow(),
-          icon: const Icon(Icons.add),
-          label: const Text('Add Track'),
-        ),
-      ),
     ],
   );
 

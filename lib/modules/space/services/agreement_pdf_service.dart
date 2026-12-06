@@ -334,13 +334,13 @@ class AgreementPdfService {
                         pw.Positioned(
                           left: 0,
                           right: 0,
-                          bottom: 6,
+                          bottom: 9,
                           child: pw.Container(height: 1, color: PdfColors.black),
                         ),
                         if (signature.isNotEmpty)
                           pw.Positioned(
                             left: 0,
-                            bottom: 7,
+                            bottom: 10,
                             child: pw.Image(
                               pw.MemoryImage(base64Decode(signature)),
                               width: 145,
@@ -354,7 +354,7 @@ class AgreementPdfService {
                 ),
               ],
             ),
-            pw.SizedBox(height: 0),
+            pw.SizedBox(height: 7),
             partyLabel('Date', date),
           ],
         ),

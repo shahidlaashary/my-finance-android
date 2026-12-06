@@ -9,17 +9,6 @@ class AgreementTemplatesScreen extends StatefulWidget {
 }
 
 class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
-  static const List<String> reasonOptions = [
-    'Copyright Authorization',
-    'Music Distribution Agreement',
-    'Music Rights Agreement',
-    'Music Licensing Agreement',
-    'No Objections Certificate (NOC)',
-    'Rent Agreement',
-    'Partnership Deed',
-    'Sale Deed',
-    'Other',
-  ];
   Future<List<Map<String, Object?>>>? _templates;
   @override
   void initState() { super.initState(); _refresh(); }
@@ -28,31 +17,12 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   Future<void> _edit([Map<String, Object?>? template]) async {
     final title = TextEditingController(text: template?['title']?.toString() ?? '');
     final isEStampTemplate = template?['template_kind']?.toString() == 'e_stamp';
-    final savedReason = template?['reason']?.toString() ?? 'Music Rights Agreement';
-    final reason = TextEditingController(
-      text: reasonOptions.contains(savedReason) ? savedReason : reasonOptions.first,
-    );
     final body = TextEditingController(text: template?['body']?.toString() ?? AgreementTemplateService.builtInClauses);
     final key = GlobalKey<FormState>();
     final saved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: Text(template == null ? 'Create Template' : 'Edit Template'),
       content: SizedBox(width: 520, child: Form(key: key, child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min, children: [
-          if (isEStampTemplate)
-            const InputDecorator(
-              decoration: InputDecoration(labelText: 'Reason', border: OutlineInputBorder()),
-              child: Text('Available for all Reason options (E-Stamp)'),
-            )
-          else
-            DropdownButtonFormField<String>(
-              value: reasonOptions.contains(reason.text) ? reason.text : reasonOptions.first,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder()),
-              items: reasonOptions.map((reason) =>
-                DropdownMenuItem(value: reason, child: Text(reason))).toList(),
-              onChanged: (value) => reason.text = value ?? reasonOptions.first,
-            ),
-          const SizedBox(height: 12),
           TextFormField(controller: title, decoration: const InputDecoration(labelText: 'Template Title', border: OutlineInputBorder()),
             validator: (v) => v == null || v.trim().isEmpty ? 'Title is required' : null),
           const SizedBox(height: 12),
@@ -74,11 +44,10 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
     if (saved == true) {
       await AgreementTemplateService.instance.saveTemplate(
         id: template?['id'] as int?, title: title.text,
-        reason: isEStampTemplate ? '' : reason.text,
         templateKind: isEStampTemplate ? 'e_stamp' : 'standard', body: body.text);
       _refresh();
     }
-    title.dispose(); reason.dispose(); body.dispose();
+    title.dispose(); body.dispose();
   }
 
   @override
@@ -101,7 +70,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
             return Card(child: ListTile(
               leading: const CircleAvatar(child: Icon(Icons.description_outlined)),
               title: Text(row['title']?.toString() ?? ''),
-              subtitle: Text('${row['template_kind'] == 'e_stamp' ? 'All Reasons (E-Stamp)' : row['reason'] ?? 'Unassigned'} • ${isDefault ? 'Built-in template' : 'Custom template'}'),
+              subtitle: Text('${row['template_kind'] == 'e_stamp' ? 'E-Stamp format' : 'Clause template'} • ${isDefault ? 'Built-in template' : 'Custom template'}'),
               trailing: PopupMenuButton<String>(
                 onSelected: (action) async {
                   try {

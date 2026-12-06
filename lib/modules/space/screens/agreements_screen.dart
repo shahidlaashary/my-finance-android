@@ -381,7 +381,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _title = TextEditingController(text: r['title']?.toString() ?? '');
     _category = TextEditingController(text: r['category']?.toString() ?? '');
     final savedPageSize = r['page_size']?.toString() ?? '';
-    _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : (const ['E-Stamp', 'E-Stamp Agreement'].contains(r['template_title_snapshot']?.toString()) ? 'Legal' : 'A4');
+    _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : (r['template_title_snapshot']?.toString() == 'E-Stamp' ? 'Legal' : 'A4');
     _pageSizeManuallySelected = widget.record != null;
     _partyOne = TextEditingController(text: r['party_one']?.toString() ?? '');
     _partyTwo = TextEditingController(text: r['party_two']?.toString() ?? '');
@@ -400,9 +400,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _secondPartySignedAt = r['second_party_signed_at']?.toString() ?? '';
     _isTerminated = r['status']?.toString() == 'Terminated';
     final savedFormat = r['template_title_snapshot']?.toString() ?? '';
-    _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'E-Stamp Agreement'
-        ? 'E-Stamp'
-        : (savedFormat.isNotEmpty ? 'General' : '');
+    _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
     _clauseBodySnapshot = r['template_body_snapshot']?.toString() ?? '';
     _labelName = TextEditingController(text: r['label_name']?.toString() ?? '');
     _selectedLabelId = r['label_id'] as int?;

@@ -174,11 +174,29 @@ class AgreementPdfService {
     final heading = _value(data, 'agreement_heading',
         _value(data, 'category', 'Agreement'));
     final clauses = renderClauses(clauseData);
-    final trackRows = _value(data, 'track_details')
-        .split('\n')
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty)
-        .toList();
+    final rawTrackDetails = _value(data, 'track_details');
+    final List<Map<String, String>> trackRows = [];
+    try {
+      final decoded = jsonDecode(rawTrackDetails);
+      if (decoded is List) {
+        for (final item in decoded) {
+          if (item is Map) {
+            final row = <String, String>{
+              'track_title': item['track_title']?.toString() ?? '',
+              'artist': item['artist']?.toString() ?? '',
+              'lyricist': item['lyricist']?.toString() ?? '',
+              'composer': item['composer']?.toString() ?? '',
+            };
+            if (row.values.any((value) => value.trim().isNotEmpty)) trackRows.add(row);
+          }
+        }
+      }
+    } catch (_) {
+      // Keep compatibility with existing E-Stamp records containing plain-text lines.
+      for (final line in rawTrackDetails.split('\\n').map((value) => value.trim()).where((value) => value.isNotEmpty)) {
+        trackRows.add({'track_title': line, 'artist': '', 'lyricist': '', 'composer': ''});
+      }
+    }
     final clauseParts = clauses.split('{{track_details_table}}');
 
     final trackTable = <pw.Widget>[
@@ -187,26 +205,31 @@ class AgreementPdfService {
       pw.SizedBox(height: 6),
       pw.Table(
         border: pw.TableBorder.all(color: PdfColors.grey700, width: .6),
-        columnWidths: {0: const pw.FlexColumnWidth(1), 1: const pw.FlexColumnWidth(4)},
+        columnWidths: {
+          0: const pw.FlexColumnWidth(.65),
+          1: const pw.FlexColumnWidth(2.1),
+          2: const pw.FlexColumnWidth(1.2),
+          3: const pw.FlexColumnWidth(1.2),
+          4: const pw.FlexColumnWidth(1.2),
+        },
         children: [
           pw.TableRow(
             decoration: const pw.BoxDecoration(color: PdfColors.grey200),
-            children: ['Sr.', 'Track Details'].map((value) =>
+            children: ['Sr. No.', 'Track Title', 'Artist', 'Lyricist', 'Composer'].map((value) =>
               pw.Padding(
-                padding: const pw.EdgeInsets.all(6),
+                padding: const pw.EdgeInsets.all(4),
                 child: pw.Text(value,
-                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8.5)),
               ),
             ).toList(),
           ),
           ...trackRows.asMap().entries.map((entry) => pw.TableRow(children: [
-            pw.Padding(
-              padding: const pw.EdgeInsets.all(6),
-              child: pw.Text('${entry.key + 1}'),
-            ),
-            pw.Padding(
-              padding: const pw.EdgeInsets.all(6),
-              child: pw.Text(entry.value),
+            pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text('${entry.key + 1}', style: const pw.TextStyle(fontSize: 8.5))),
+            ...['track_title', 'artist', 'lyricist', 'composer'].map((key) =>
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(entry.value[key] ?? '', style: const pw.TextStyle(fontSize: 8.5)),
+              ),
             ),
           ])),
         ],

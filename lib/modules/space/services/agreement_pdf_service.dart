@@ -202,7 +202,7 @@ class AgreementPdfService {
           ...trackRows.asMap().entries.map((entry) => pw.TableRow(children: [
             pw.Padding(
               padding: const pw.EdgeInsets.all(6),
-              child: pw.Text('\${entry.key + 1}'),
+              child: pw.Text('${entry.key + 1}'),
             ),
             pw.Padding(
               padding: const pw.EdgeInsets.all(6),
@@ -261,7 +261,7 @@ class AgreementPdfService {
       field('Designation', _value(data, 'designation')),
       field('Label Name', _value(data, 'label_name')),
       field('Territory', _value(data, 'territory', 'Worldwide')),
-      field('Agreement Term', '\${_value(data, 'term_years', '10')} years'),
+      field('Agreement Term', '${_value(data, 'term_years', '10')} years'),
       field('Signing Date', _value(data, 'signing_date')),
       if (_value(data, 'end_date').isNotEmpty)
         field('End / Expiry Date', _value(data, 'end_date')),
@@ -273,7 +273,7 @@ class AgreementPdfService {
         pw.Expanded(child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text('Name: \${_value(data, 'party_one')}'),
+            pw.Text('Name: ${_value(data, 'party_one')}'),
             pw.SizedBox(height: 8),
             if (_value(data, 'signature_data').isNotEmpty)
               pw.Image(
@@ -283,7 +283,7 @@ class AgreementPdfService {
                 fit: pw.BoxFit.contain,
               ),
             pw.SizedBox(height: 8),
-            pw.Text('Designation: \${_value(data, 'designation')}'),
+            pw.Text('Designation: ${_value(data, 'designation')}'),
             pw.SizedBox(height: 28),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text(
@@ -296,7 +296,7 @@ class AgreementPdfService {
         pw.Expanded(child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text('Name: \${_value(data, 'party_two')}'),
+            pw.Text('Name: ${_value(data, 'party_two')}'),
             pw.SizedBox(height: 8),
             if (_value(data, 'signature_data_two').isNotEmpty)
               pw.Image(
@@ -314,7 +314,7 @@ class AgreementPdfService {
       ]),
       pw.SizedBox(height: 20),
       pw.Text(
-        'Witness: \${_value(data, 'witness_name', '____________________________')}',
+        'Witness: ${_value(data, 'witness_name', '____________________________')}',
       ),
     ];
   }

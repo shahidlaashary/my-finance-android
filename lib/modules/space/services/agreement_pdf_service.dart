@@ -192,8 +192,6 @@ class AgreementPdfService {
           pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             pw.Text('Name: ${_value(data, 'party_two')}'),
             pw.SizedBox(height: 8),
-            pw.Text('Designation: ${_value(data, 'designation', 'Artist / Producer / Owner')}'),
-            pw.SizedBox(height: 8),
             if (_value(data, 'signature_data_two').isNotEmpty)
               pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data_two'))), width: 145, height: 40, fit: pw.BoxFit.contain),
             pw.SizedBox(height: 2),

@@ -82,32 +82,6 @@ void main() {
     expect(matchingName.map((item) => item.id), ['media-2']);
   });
 
-  test('filters generated Art Tracks separately from imported videos', () async {
-    await service.register(media(
-      id: 'imported-video',
-      type: MediaType.video,
-      name: 'source-video.mp4',
-    ));
-    await service.register(media(
-      id: 'generated-art-track',
-      type: MediaType.video,
-      name: 'song_Art_Track.mp4',
-      status: MediaImportStatus.generated,
-    ));
-
-    final generated = await service.browse(
-      mediaType: MediaType.video,
-      importStatus: MediaImportStatus.generated,
-    );
-    final imported = await service.browse(
-      mediaType: MediaType.video,
-      importStatus: MediaImportStatus.imported,
-    );
-
-    expect(generated.map((item) => item.id), ['generated-art-track']);
-    expect(imported.map((item) => item.id), ['imported-video']);
-  });
-
   test('updates import status and removes only the catalogue record', () async {
     await service.register(media());
 

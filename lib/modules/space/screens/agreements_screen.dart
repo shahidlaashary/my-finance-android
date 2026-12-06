@@ -1245,15 +1245,15 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'template_id': null,
         'page_size': _pageSize,
         'template_title_snapshot': _agreementFormat,
-        'template_body_snapshot': _isEStampFormat ? 'E-STAMP' : _clauseBodySnapshot,
+        'template_body_snapshot': _isEStampFormat ? 'E-STAMP' : _agreementClauses.text,
         'agreement_stage': _stageTwo ? 2 : 1,
         'agreement_clauses': _agreementClauses.text,
         'signature_label': _signatureLabel.text,
         'label_name': _labelName.text, 'label_id': _selectedLabelId, 'address': _address.text,
         'territory': _territory.text, 'term_years': _termYears.text,
-        'track_details': _isEStampFormat ? _eStampTrackDetailsJson() : _tracks.text, 'designation': _designation.text,
-        if (_isEStampFormat) 'first_party_role': _firstPartyRole.text,
-        if (_isEStampFormat) 'second_party_role': _secondPartyRole.text,
+        'track_details': _eStampTrackDetailsJson(), 'designation': _designation.text,
+        'first_party_role': _firstPartyRole.text,
+        'second_party_role': _secondPartyRole.text,
         'witness_name': _witnessName.text,
         'notes': agreementNotes,
       });
@@ -1367,7 +1367,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'address': _address.text,
         'territory': _territory.text,
         'term_years': _termYears.text,
-        'track_details': _isEStampFormat ? _eStampTrackDetailsJson() : _tracks.text,
+        'track_details': _eStampTrackDetailsJson(),
         'designation': _designation.text,
         'first_party_role': _firstPartyRole.text,
         'second_party_role': _secondPartyRole.text,
@@ -1608,13 +1608,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             },
           )),
         ] else ...[
-        if (!_isEStampFormat) _field(_title, 'Agreement Title', required: true),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyOne, _isEStampFormat ? 'First Party Name' : 'First Party'),
-              if (_isEStampFormat && _stageTwo) ...[
+              _field(_partyOne, 'First Party Name'),
+              if (_stageTwo) ...[
                 DropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,
                   isExpanded: true,
@@ -1625,7 +1624,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 const SizedBox(height: 8),
 
               ],
-              if ((_isEStampFormat && _stageTwo) || !_isEStampFormat) ...[
+              if (_stageTwo) ...[
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureSignature(secondParty: false),
                   icon: const Icon(Icons.draw_outlined),
@@ -1690,12 +1689,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ))),
             IconButton(tooltip: 'Manage Companies & Labels', onPressed: _manageLabels, icon: const Icon(Icons.add_business_outlined)),
             const SizedBox(width: 4),
-            if (!_isEStampFormat) Expanded(child: DropdownButtonFormField<String>(
-              value: designations.contains(_designation.text) ? _designation.text : null,
-              decoration: const InputDecoration(labelText: 'Designation', border: OutlineInputBorder(), isDense: true),
-              items: designations.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-              onChanged: (v) => setState(() => _designation.text = v ?? 'Owner'),
-            )),
           ]),
         ),
         Padding(
@@ -1750,15 +1743,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: TextFormField(
             key: ValueKey('clauses-${_isEStampFormat ? _reason.text : _agreementFormat}-${_reason.text}'),
-            initialValue: _isEStampFormat ? _agreementClauses.text : _clauseBodySnapshot,
+            initialValue: _agreementClauses.text,
             minLines: 8,
             maxLines: null,
             onChanged: (value) {
-              if (_isEStampFormat) {
-                _agreementClauses.text = value;
-              } else {
-                _clauseBodySnapshot = value;
-              }
+              _agreementClauses.text = value;
+              _clauseBodySnapshot = value;
             },
             decoration: const InputDecoration(
               labelText: 'Agreement Clauses',

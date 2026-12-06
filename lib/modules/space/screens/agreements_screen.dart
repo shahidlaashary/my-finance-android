@@ -10,7 +10,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_clause_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
-import 'package:my_finance/modules/space/screens/agreement_clause_templates_screen.dart';
+import 'package:my_finance/modules/space/screens/agreement_clauses_screen.dart';
 
 /// My Space agreements create, edit aur review karne ki screen.
 class AgreementsScreen extends StatefulWidget {
@@ -1403,9 +1403,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             : null,
         title: Text(_isEStampFormat ? (_stageTwo ? 'Agreement Details' : 'E-Stamp Details') : '${widget.record == null ? 'Add' : 'Edit'} Agreement'),
         actions: [IconButton(
-          tooltip: 'Manage Clause Templates',
+          tooltip: 'Agreement Clauses',
           icon: const Icon(Icons.library_books_outlined),
-          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgreementClauseTemplatesScreen())),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgreementClausesScreen())),
         )],
       ),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [

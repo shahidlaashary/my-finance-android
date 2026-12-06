@@ -1728,10 +1728,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             Expanded(child: _dateField(_end, 'End / Expiry Date', optional: true)),
           ]),
         ),
-        Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
-          decoration: const InputDecoration(labelText: 'Agreement Status (automatic)', border: OutlineInputBorder(), isDense: true),
-          child: Text(_effectiveStatus, style: const TextStyle(fontWeight: FontWeight.w600)),
-        )),
         if (_isTerminated) ...[
           _dateField(_terminationDate, 'Termination Date'),
           _field(_terminationReason, 'Termination Reason (optional)', lines: 2),

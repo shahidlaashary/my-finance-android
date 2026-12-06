@@ -410,7 +410,7 @@ class AgreementPdfService {
           signature: _value(data, 'signature_data'),
           signedAt: _value(data, 'first_party_signed_at'),
         ),
-        pw.SizedBox(width: 40),
+        pw.SizedBox(width: 55),
         partyBlock(
           name: _value(data, 'party_two'),
           role: _value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee')),

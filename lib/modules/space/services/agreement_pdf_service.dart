@@ -178,26 +178,28 @@ class AgreementPdfService {
           pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             pw.Text('Name: ${_value(data, 'party_one')}'),
             pw.SizedBox(height: 8),
-            if (_value(data, 'signature_data').isNotEmpty)
-              pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data'))), width: 145, height: 48, fit: pw.BoxFit.contain),
-            pw.SizedBox(height: 8),
             pw.Text('Designation: ${_value(data, 'designation', 'Artist / Producer / Owner')}'),
             pw.SizedBox(height: 8),
+            if (_value(data, 'signature_data').isNotEmpty)
+              pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data'))), width: 145, height: 40, fit: pw.BoxFit.contain),
+            pw.SizedBox(height: 2),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of First Party', style: const pw.TextStyle(fontSize: 9)),
-            pw.SizedBox(height: 4),
+            pw.SizedBox(height: 8),
             pw.Text('Date: ${_formatEStampDate(_value(data, 'first_party_signed_at'))}'),
           ])),
           pw.SizedBox(width: 24),
           pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             pw.Text('Name: ${_value(data, 'party_two')}'),
             pw.SizedBox(height: 8),
-            if (_value(data, 'signature_data_two').isNotEmpty)
-              pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data_two'))), width: 145, height: 48, fit: pw.BoxFit.contain),
+            pw.Text('Designation: ${_value(data, 'designation', 'Artist / Producer / Owner')}'),
             pw.SizedBox(height: 8),
+            if (_value(data, 'signature_data_two').isNotEmpty)
+              pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data_two'))), width: 145, height: 40, fit: pw.BoxFit.contain),
+            pw.SizedBox(height: 2),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of Second Party', style: const pw.TextStyle(fontSize: 9)),
-            pw.SizedBox(height: 4),
+            pw.SizedBox(height: 8),
             pw.Text('Date: ${_formatEStampDate(_value(data, 'second_party_signed_at'))}'),
           ])),
         ]),

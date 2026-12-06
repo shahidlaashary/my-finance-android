@@ -20,7 +20,7 @@ class AgreementTemplateService {
 
   Future<List<Map<String, Object?>>> getReasonTemplates() async {
     final rows = await (await MySpaceService.instance.database).query(
-      'space_agreement_templates', orderBy: 'title COLLATE NOCASE');
+      'agreement_templates', orderBy: 'title COLLATE NOCASE');
     final byReason = {for (final row in rows) row['title'].toString(): row};
     return reasons.map<Map<String, Object?>>((reason) => byReason[reason] ?? <String, Object?>{
       'title': reason, 'body': '', 'is_default': 0,
@@ -29,7 +29,7 @@ class AgreementTemplateService {
 
   Future<String> getTemplateForReason(String reason) async {
     final rows = await (await MySpaceService.instance.database).query(
-      'space_agreement_templates', columns: ['body'],
+      'agreement_templates', columns: ['body'],
       where: 'title = ?', whereArgs: [reason], limit: 1);
     if (rows.isEmpty) return '';
     final body = rows.first['body']?.toString() ?? '';
@@ -42,16 +42,16 @@ class AgreementTemplateService {
     if (cleanBody.isEmpty) throw const FormatException('Template content is required.');
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
-    final rows = await db.query('space_agreement_templates',
+    final rows = await db.query('agreement_templates',
       columns: ['id'], where: 'title = ?', whereArgs: [reason], limit: 1);
     if (rows.isEmpty) {
-      await db.insert('space_agreement_templates', {
+      await db.insert('agreement_templates', {
         'title': reason, 'body': cleanBody,
         'is_default': reason == defaultTitle ? 1 : 0,
         'created_at': now, 'updated_at': now,
       });
     } else {
-      await db.update('space_agreement_templates', {
+      await db.update('agreement_templates', {
         'body': cleanBody, 'updated_at': now,
       }, where: 'id = ?', whereArgs: [rows.first['id']]);
     }

@@ -220,9 +220,6 @@ class AgreementPdfService {
     final clauseParts = clauses.split('{{track_details_table}}');
 
     final trackTable = <pw.Widget>[
-      pw.Text('Track Details',
-          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
-      pw.SizedBox(height: 6),
       pw.Table(
         border: pw.TableBorder.all(color: PdfColors.grey700, width: .6),
         columnWidths: {
@@ -425,7 +422,7 @@ class AgreementPdfService {
     // accounts for longer database values so the QR remains aligned to the block.
     double qrSizeFor(List<List<String>> rows) {
       var height = barcodeHeight + barcodeFieldGap;
-      final availableValueWidth = pageFormat.width - 50.4 - 50.4 - 12.0 - 76.0 - labelWidth;
+      final availableValueWidth = pageFormat.width - 61.2 - 61.2 - 12.0 - 76.0 - labelWidth;
       for (final row in rows.take(3)) {
         final valueLines = (row[1].length / (availableValueWidth / (fieldFontSize * 0.52))).ceil().clamp(1, 100);
         final labelLines = (row[0].length / (labelWidth / (fieldFontSize * 0.52))).ceil().clamp(1, 100);

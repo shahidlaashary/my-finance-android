@@ -444,7 +444,7 @@ class AgreementPdfService {
     const fieldLineHeight = fieldFontSize * 1.2;
     const fieldBottomPadding = 1.5;
     const barcodeHeight = 24.0;
-    const barcodeFieldGap = 5.0;
+    const barcodeFieldGap = 6.0;
     const labelWidth = 110.0;
     // Page width minus 0.70-inch left/right margins, QR gap, and QR itself.
     // The first three values normally fit on one line; this estimate also
@@ -505,7 +505,7 @@ class AgreementPdfService {
                 textAlign: pw.TextAlign.center,
                 style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold,
                   decoration: pw.TextDecoration.underline))),
-            pw.SizedBox(height: 10),
+            pw.SizedBox(height: 12),
             pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
               pw.Expanded(child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,

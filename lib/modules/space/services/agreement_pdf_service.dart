@@ -400,7 +400,7 @@ class AgreementPdfService {
           style: pw.TextStyle(fontSize: 17, fontWeight: pw.FontWeight.bold),
         ),
       ),
-      pw.SizedBox(height: 14),
+      pw.SizedBox(height: 10),
       ...clauseWidgets,
       pw.SizedBox(height: 18),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [

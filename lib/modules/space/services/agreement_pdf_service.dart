@@ -289,7 +289,7 @@ class AgreementPdfService {
             pw.SizedBox(height: 3),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.SizedBox(height: 8),
-            pw.Text('Designation: ${_value(data, 'designation', 'Owner')}'),
+            pw.Text('Role: ${_value(data, 'first_party_role', _value(data, 'designation', 'Owner / Rights Holder'))}'),
             pw.SizedBox(height: 14),
             if (_value(data, 'signature_data').isNotEmpty)
               pw.Image(
@@ -312,7 +312,7 @@ class AgreementPdfService {
             pw.SizedBox(height: 3),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.SizedBox(height: 8),
-            pw.Text('Designation: ${_value(data, 'designation', 'Owner')}'),
+            pw.Text('Role: ${_value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee'))}'),
             pw.SizedBox(height: 14),
             if (_value(data, 'signature_data_two').isNotEmpty)
               pw.Image(

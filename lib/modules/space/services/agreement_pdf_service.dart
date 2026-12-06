@@ -89,14 +89,15 @@ class AgreementPdfService {
     }
     return pw.RichText(
       textAlign: pw.TextAlign.justify,
-      style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3),
-      text: pw.TextSpan(children: [
-        pw.TextSpan(text: body.substring(0, nameIndex)),
-        pw.TextSpan(text: name,
-            style: pw.TextStyle(font: pw.Font.helveticaBold(),
-                fontWeight: pw.FontWeight.bold)),
-        pw.TextSpan(text: body.substring(nameIndex + name.length)),
-      ]),
+      text: pw.TextSpan(
+        style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3),
+        children: [
+          pw.TextSpan(text: body.substring(0, nameIndex)),
+          pw.TextSpan(text: name,
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+          pw.TextSpan(text: body.substring(nameIndex + name.length)),
+        ],
+      ),
     );
   }
 

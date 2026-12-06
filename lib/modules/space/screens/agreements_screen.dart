@@ -1567,22 +1567,28 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               )),
             ]),
           ),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
-            value: _stampDescriptions.contains(_stampDescription.text) ? _stampDescription.text : 'Affidavit',
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder(), isDense: true),
-            items: _stampDescriptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
-            onChanged: _saving ? null : (value) => setState(() => _stampDescription.text = value ?? 'Affidavit'),
-          )),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: DropdownButtonFormField<String>(
+                value: _stampDescriptions.contains(_stampDescription.text) ? _stampDescription.text : 'Affidavit',
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder(), isDense: true),
+                items: _stampDescriptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
+                onChanged: _saving ? null : (value) => setState(() => _stampDescription.text = value ?? 'Affidavit'),
+              )),
+              const SizedBox(width: 10),
+              Expanded(child: DropdownButtonFormField<String>(
+                value: _stampAgentOptions.contains(_stampAgent.text) ? _stampAgent.text : 'Self',
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Agent', border: OutlineInputBorder(), isDense: true),
+                items: _stampAgentOptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
+                onChanged: _saving ? null : (value) => setState(() => _stampAgent.text = value ?? 'Self'),
+              )),
+            ]),
+          ),
           _field(_stampApplicant, 'Applicant', required: true), _field(_stampFather, 'S/O'),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
-            value: _stampAgentOptions.contains(_stampAgent.text) ? _stampAgent.text : 'Self',
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Agent', border: OutlineInputBorder(), isDense: true),
-            items: _stampAgentOptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
-            onChanged: _saving ? null : (value) => setState(() => _stampAgent.text = value ?? 'Self'),
-          )),
-        _field(_address, 'Address', lines: 2),
+          _field(_address, 'Address', lines: 2),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

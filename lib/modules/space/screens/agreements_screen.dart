@@ -1784,7 +1784,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           Expanded(child: FilledButton.icon(
             onPressed: _saving ? null : _save,
             icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
-            label: Text(_saving ? 'Saving...' : (_isEStamp && !_stageTwo ? 'Save & Next' : 'Save')),
+            label: Text(_saving ? 'Saving...' : (_isEStamp && !_stageTwo ? 'Next' : 'Save')),
           )),
         ]),
         ],

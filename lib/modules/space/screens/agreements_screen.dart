@@ -450,7 +450,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? '');
     _stampVendorCityId = (stampMeta['vendor_city_id'] as num?)?.toInt();
     _stampSerial = (stampMeta['vendor_serial'] as num?)?.toInt();
-    if (_agreementFormat.isNotEmpty && _agreementClauses.text.trim().isEmpty) _loadReasonClauses();
+    if (_agreementFormat.isNotEmpty && _agreementClauses.text.trim().isEmpty &&
+        (_isEStampFormat || _clauseBodySnapshot.trim().isEmpty)) {
+      _loadReasonClauses();
+    }
     _refreshStampVendorOptions();
   }
 

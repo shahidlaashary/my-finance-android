@@ -39,7 +39,7 @@ class AgreementTemplateService {
   Future<void> saveReasonTemplate({required String reason, required String body}) async {
     if (!reasons.contains(reason)) throw const FormatException('Unknown agreement reason.');
     final cleanBody = body.trim();
-    if (cleanBody.isEmpty) throw const FormatException('Agreement clauses are required.');
+    if (cleanBody.isEmpty) throw const FormatException('Template content is required.');
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
     final rows = await db.query('space_agreement_templates',

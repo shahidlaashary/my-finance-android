@@ -414,6 +414,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       text: _stampDescriptions.contains(savedStampDescription) ? savedStampDescription : 'Affidavit',
     );
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? '');
+    if (_partyOne.text.trim().isEmpty) _partyOne.text = _stampApplicant.text;
     _stampFather = TextEditingController(text: stampMeta['father']?.toString() ?? '');
     final savedStampAgent = stampMeta['agent']?.toString() ?? 'Self';
     _stampAgent = TextEditingController(
@@ -1119,6 +1120,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
       if (!mounted) return;
       if (_isEStamp && !_stageTwo) {
+        _partyOne.text = _stampApplicant.text.trim();
         _recordId = id;
         _stageTwo = true;
         _selectedAttachments.clear();
@@ -1291,7 +1293,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (snapshot.hasError)
+                if (!_stageTwo && snapshot.hasError)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
@@ -1299,9 +1301,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
                     ),
                   ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (!_stageTwo)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(
                       flex: 3,
                       child: DropdownButtonFormField<int>(
@@ -1351,12 +1354,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       ),
                     ),
                   ]),
-                ),
+                  ),
               ],
             );
           },
         ),
-        if (_templateId == null)
+        if (_templateId == null && !_stageTwo)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 10),
@@ -1516,31 +1519,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             Expanded(child: _field(_partyTwo, 'Second Party')),
           ]),
         ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              OutlinedButton.icon(
-                onPressed: _saving ? null : () => _captureSignature(secondParty: false),
-                icon: const Icon(Icons.draw_outlined),
-                label: Text(_signatureData.isEmpty ? 'First Party Signature' : 'Update First Signature'),
-              ),
-              if (_signatureData.isNotEmpty)
-                const Text('Signature captured.', style: TextStyle(fontSize: 12)),
-            ])),
-            const SizedBox(width: 10),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              OutlinedButton.icon(
-                onPressed: _saving ? null : () => _captureSignature(secondParty: true),
-                icon: const Icon(Icons.draw_outlined),
-                label: Text(_signatureDataTwo.isEmpty ? 'Second Party Signature' : 'Update Second Signature'),
-              ),
-              if (_signatureDataTwo.isNotEmpty)
-                const Text('Signature captured.', style: TextStyle(fontSize: 12)),
-            ])),
-          ]),
-        ),
-        _field(_signatureLabel, 'Signature Label'),
         _field(_address, 'Address', lines: 2),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -1624,43 +1602,34 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           decoration: const InputDecoration(labelText: 'Agreement Status (automatic)', border: OutlineInputBorder(), isDense: true),
           child: Text(_effectiveStatus, style: const TextStyle(fontWeight: FontWeight.w600)),
         )),
-        if (widget.record != null && !_isTerminated)
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: OutlinedButton.icon(
-            onPressed: _saving ? null : _terminateAgreement,
-            icon: const Icon(Icons.block_outlined), label: const Text('Terminate Agreement'),
-          )),
         if (_isTerminated) ...[
           _dateField(_terminationDate, 'Termination Date'),
           _field(_terminationReason, 'Termination Reason (optional)', lines: 2),
         ],
         _field(_witnessName, 'Witness Name (optional)'),
-        _field(_description, 'Additional Agreement Details / Terms', lines: 3),
-        _field(_notes, 'Notes', lines: 2),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: const Text('Edit Agreement Clauses'),
-          subtitle: const Text('Template clauses are included automatically; expand to edit wording'),
-          children: [
-            TextFormField(
-              key: ValueKey('clauses-${_isEStamp ? _reason.text : _templateId}'),
-              initialValue: _isEStamp ? _agreementClauses.text : _templateBodySnapshot,
-              minLines: 8,
-              maxLines: null,
-              onChanged: (value) {
-                if (_isEStamp) {
-                  _agreementClauses.text = value;
-                } else {
-                  _templateBodySnapshot = value;
-                }
-              },
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                alignLabelWithHint: true,
-                hintText: 'Edit the agreement clauses here',
-              ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: TextFormField(
+            key: ValueKey('clauses-${_isEStamp ? _reason.text : _templateId}'),
+            initialValue: _isEStamp ? _agreementClauses.text : _templateBodySnapshot,
+            minLines: 8,
+            maxLines: null,
+            onChanged: (value) {
+              if (_isEStamp) {
+                _agreementClauses.text = value;
+              } else {
+                _templateBodySnapshot = value;
+              }
+            },
+            decoration: const InputDecoration(
+              labelText: 'Agreement Clauses',
+              border: OutlineInputBorder(),
+              alignLabelWithHint: true,
+              hintText: 'Agreement clauses',
             ),
-          ],
+          ),
         ),
+        _field(_notes, 'Notes', lines: 2),
         if (_selectedAttachments.isNotEmpty) ..._selectedAttachments.asMap().entries.map((entry) => ListTile(
           dense: true, contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.insert_drive_file_outlined),

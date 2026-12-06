@@ -254,15 +254,19 @@ class AgreementPdfService {
           style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12)),
       pw.SizedBox(height: 8),
       ...clauseWidgets,
-      pw.SizedBox(height: 12),
-      field('Signing Date', _value(data, 'signing_date')),
-      pw.SizedBox(height: 24),
-      pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+      pw.SizedBox(height: 18),
+      pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
         pw.Expanded(child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            pw.Text('Name: ${_value(data, 'party_one')}'),
+            field('Signing Date', _value(data, 'signing_date')),
+            pw.SizedBox(height: 14),
+            pw.Text('Name: ${_value(data, 'stamp_applicant', _value(data, 'party_one'))}'),
+            pw.SizedBox(height: 3),
+            pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.SizedBox(height: 8),
+            pw.Text('Designation: ${_value(data, 'designation', 'Owner')}'),
+            pw.SizedBox(height: 14),
             if (_value(data, 'signature_data').isNotEmpty)
               pw.Image(
                 pw.MemoryImage(base64Decode(_value(data, 'signature_data'))),
@@ -270,21 +274,22 @@ class AgreementPdfService {
                 height: 48,
                 fit: pw.BoxFit.contain,
               ),
-            pw.SizedBox(height: 8),
-            pw.SizedBox(height: 28),
+            pw.SizedBox(height: 3),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
-            pw.Text(
-              'Signature of First Party',
-              style: const pw.TextStyle(fontSize: 9),
-            ),
+            pw.Text('Signature', style: const pw.TextStyle(fontSize: 9)),
           ],
         )),
         pw.SizedBox(width: 24),
         pw.Expanded(child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
+            pw.SizedBox(height: 42),
             pw.Text('Name: ${_value(data, 'party_two')}'),
+            pw.SizedBox(height: 3),
+            pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.SizedBox(height: 8),
+            pw.Text('Designation: ${_value(data, 'designation', 'Owner')}'),
+            pw.SizedBox(height: 14),
             if (_value(data, 'signature_data_two').isNotEmpty)
               pw.Image(
                 pw.MemoryImage(base64Decode(_value(data, 'signature_data_two'))),
@@ -292,10 +297,9 @@ class AgreementPdfService {
                 height: 48,
                 fit: pw.BoxFit.contain,
               ),
-            pw.SizedBox(height: 28),
+            pw.SizedBox(height: 3),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
-            pw.Text('Signature of Second Party',
-                style: const pw.TextStyle(fontSize: 9)),
+            pw.Text('Signature', style: const pw.TextStyle(fontSize: 9)),
           ],
         )),
       ]),

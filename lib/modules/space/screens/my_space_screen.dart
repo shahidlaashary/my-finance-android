@@ -248,7 +248,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             icon: const Icon(Icons.manage_accounts_outlined),
             onPressed: _openManagement,
           ),
-          IconButton(tooltip: 'Folders and storage', icon: const Icon(Icons.tune_rounded), onPressed: () async { await Navigator.push(context, MaterialPageRoute(builder: (_) => const SpaceToolsScreen())); if (mounted) setState(_refresh); }),
+          IconButton(tooltip: 'Space Tools', icon: const Icon(Icons.tune_rounded), onPressed: () async { await Navigator.push(context, MaterialPageRoute(builder: (_) => const SpaceToolsScreen())); if (mounted) setState(_refresh); }),
         ],
       ),
       bottomNavigationBar: Container(

@@ -68,7 +68,7 @@ class AgreementPdfService {
       '{{label_name}}': _value(data, 'label_name', '[Label]'),
       '{{territory}}': territory,
       '{{term_years}}': _value(data, 'term_years', '10'),
-      '{{signing_date}}': _value(data, 'signing_date', '[Signing Date]'),
+      '{{agreement_date}}': _value(data, 'agreement_date', '[Agreement Date]'),
     };
     replacements.forEach((key, value) => body = body.replaceAll(key, value));
     // Older saved template snapshots may contain a literal "worldwide"
@@ -143,9 +143,11 @@ class AgreementPdfService {
               pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data'))), width: 145, height: 48, fit: pw.BoxFit.contain),
             pw.SizedBox(height: 8),
             pw.Text('Designation: ${_value(data, 'designation', 'Artist / Producer / Owner')}'),
-            pw.SizedBox(height: 28),
+            pw.SizedBox(height: 8),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of First Party', style: const pw.TextStyle(fontSize: 9)),
+            pw.SizedBox(height: 4),
+            pw.Text('Date: ${_formatEStampDate(_value(data, 'first_party_signed_at'))}'),
           ])),
           pw.SizedBox(width: 24),
           pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -154,10 +156,11 @@ class AgreementPdfService {
             if (_value(data, 'signature_data_two').isNotEmpty)
               pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data_two'))), width: 145, height: 48, fit: pw.BoxFit.contain),
             pw.SizedBox(height: 8),
-            pw.Text('Date: ${_value(data, 'signing_date')}'),
-            pw.SizedBox(height: 28),
+            pw.SizedBox(height: 8),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of Second Party', style: const pw.TextStyle(fontSize: 9)),
+            pw.SizedBox(height: 4),
+            pw.Text('Date: ${_formatEStampDate(_value(data, 'second_party_signed_at'))}'),
           ])),
         ]),
         pw.SizedBox(height: 28),
@@ -279,9 +282,9 @@ class AgreementPdfService {
       required String name,
       required String role,
       required String signature,
-      required String signingDate,
+      required String signedAt,
     }) {
-      final date = partyDate(signingDate);
+      final date = partyDate(signedAt);
       return pw.Expanded(
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -326,14 +329,14 @@ class AgreementPdfService {
           name: _value(data, 'stamp_applicant', _value(data, 'party_one')),
           role: _value(data, 'first_party_role', _value(data, 'designation', 'Owner / Rights Holder')),
           signature: _value(data, 'signature_data'),
-          signingDate: _value(data, 'signing_date'),
+          signedAt: _value(data, 'first_party_signed_at'),
         ),
         pw.SizedBox(width: 24),
         partyBlock(
           name: _value(data, 'party_two'),
           role: _value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee')),
           signature: _value(data, 'signature_data_two'),
-          signingDate: _value(data, 'signing_date'),
+          signedAt: _value(data, 'second_party_signed_at'),
         ),
       ]),
       if (witnessName.isNotEmpty) ...[

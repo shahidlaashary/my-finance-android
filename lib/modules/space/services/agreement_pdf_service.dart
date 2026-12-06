@@ -503,7 +503,7 @@ class AgreementPdfService {
               alignment: pw.Alignment.center,
               child: pw.Text('E-STAMP',
                 textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold,
+                style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold,
                   decoration: pw.TextDecoration.underline))),
             pw.SizedBox(height: 12),
             pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [

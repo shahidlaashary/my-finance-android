@@ -85,7 +85,7 @@ class AgreementTemplateService {
 This is to certify that I, {{first_party}}, residing at ({{address}}), am the rightful owner and rights holder of the content listed in this agreement, and hereby authorize Label "{{label_name}}" as my exclusive Digital Content Partner to distribute, monetize and administer the content across national and international platforms worldwide, subject to the terms of this agreement.
 
 2. Ownership Declaration
-I confirm that I am the Artist, Lyricist, Composer, and Copyright Owner of the content and (track)s listed in this agreement, and that the content is my original copyrighted material.
+I confirm that I am the Artist, Lyricist, Composer and Copyright Owner of the content and (track)s listed in this agreement, and that the content is my original copyrighted material.
 
 3. Exclusive Authorization
 I confirm that no other service provider, party, or person is authorized by me to distribute, sell, monetize, administer, or claim rights to the content listed in this agreement for any platform during the term of this agreement, except as authorized in writing by me.

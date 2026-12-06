@@ -296,7 +296,7 @@ class AgreementPdfService {
                 pw.Text('Signature:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(width: 4),
                 pw.SizedBox(
-                  width: 145,
+                  width: 100,
                   child: pw.SizedBox(
                     height: 36,
                     child: pw.Stack(

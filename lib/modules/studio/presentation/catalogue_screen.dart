@@ -11,6 +11,7 @@ import 'widgets/catalogue_plus_sheet.dart';
 import 'widgets/catalogue_forms.dart';
 import 'widgets/royalty_report.dart';
 
+import '../domain/entities/media_file.dart';
 import '../application/services/catalogue_service.dart';
 import '../application/services/composition_service.dart';
 import '../application/services/media_library_service.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 
-/// Manage the template text associated with each agreement Reason.
+/// Manage every agreement template. Each template title is its Agreement Reason.
 class AgreementTemplatesScreen extends StatefulWidget {
   const AgreementTemplatesScreen({super.key});
 
@@ -10,7 +10,7 @@ class AgreementTemplatesScreen extends StatefulWidget {
 }
 
 class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
-  late Future<List<Map<String, Object?>>> _reasons;
+  late Future<List<Map<String, Object?>>> _templates;
 
   @override
   void initState() {
@@ -19,27 +19,37 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   }
 
   void _refresh() {
-    _reasons = AgreementTemplateService.instance.getReasonTemplates();
+    _templates = AgreementTemplateService.instance.getReasonTemplates();
   }
 
-  Future<void> _edit(Map<String, Object?> item) async {
-    final reason = item['title']?.toString() ?? '';
-    final body = TextEditingController(text: item['body']?.toString() ?? '');
-    final key = GlobalKey<FormState>();
+  Future<void> _edit(Map<String, Object?>? item, {bool editTitle = true}) async {
+    final title = TextEditingController(text: item?['title']?.toString() ?? '');
+    final body = TextEditingController(text: item?['body']?.toString() ?? '');
+    final formKey = GlobalKey<FormState>();
+    final isNew = item == null;
     final saved = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(reason),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(isNew ? 'Add Agreement Template' : editTitle ? 'Edit Agreement Template' : title.text),
         content: SizedBox(
           width: 560,
           child: Form(
-            key: key,
+            key: formKey,
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Edit the template used whenever this Reason is selected.'),
+                  TextFormField(
+                    controller: title,
+                    readOnly: !editTitle,
+                    decoration: const InputDecoration(
+                      labelText: 'Template Title',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'Template title is required.' : null,
+                  ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: body,
@@ -58,55 +68,144 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                     'Available placeholders: {{first_party}}, {{second_party}}, {{father_name}} (S/O), {{address}}, {{label_name}}, {{territory}}, {{term_years}}, {{agreement_date}}, {{track_details_table}}',
                     style: TextStyle(fontSize: 11),
                   ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'The template title will automatically appear in the Agreement Reason list.',
+                    style: TextStyle(fontSize: 12, color: Theme.of(dialogContext).colorScheme.onSurfaceVariant),
+                  ),
                 ],
               ),
             ),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () {
-            if (key.currentState!.validate()) Navigator.pop(ctx, true);
-          }, child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true);
+            },
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
+
     if (saved == true) {
       try {
-        await AgreementTemplateService.instance.saveReasonTemplate(reason: reason, body: body.text);
-        if (mounted) setState(_refresh);
+        await AgreementTemplateService.instance.saveTemplate(
+          id: item?['id'] as int?,
+          title: title.text,
+          body: body.text,
+        );
+        if (mounted) {
+          setState(_refresh);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(isNew ? 'Agreement template added.' : 'Agreement template updated.')),
+          );
+        }
       } catch (error) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+        }
       }
     }
+    title.dispose();
     body.dispose();
+  }
+
+  Future<void> _delete(Map<String, Object?> item) async {
+    final title = item['title']?.toString() ?? 'this template';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Agreement Template?'),
+        content: Text('“$title” will be removed from Agreement Templates and the Reason list.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(dialogContext).colorScheme.error),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await AgreementTemplateService.instance.deleteTemplate(item['id'] as int);
+      if (mounted) {
+        setState(_refresh);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Agreement template deleted.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Agreement Templates')),
+    appBar: AppBar(
+      title: const Text('Agreement Templates'),
+      actions: [
+        IconButton(
+          tooltip: 'Add Agreement Template',
+          icon: const Icon(Icons.add),
+          onPressed: () => _edit(null),
+        ),
+      ],
+    ),
     body: FutureBuilder<List<Map<String, Object?>>>(
-    future: _reasons,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-      if (snapshot.hasError) return Center(child: Text('Unable to load agreement templates: ${snapshot.error}'));
-      final rows = snapshot.data ?? [];
-      return ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-        itemCount: rows.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
-        itemBuilder: (context, index) {
-          final row = rows[index];
-          final configured = (row['body']?.toString() ?? '').trim().isNotEmpty;
-          return Card(child: ListTile(
-            leading: CircleAvatar(child: Icon(configured ? Icons.description_outlined : Icons.post_add_outlined)),
-            title: Text(row['title']?.toString() ?? ''),
-            subtitle: Text(configured ? 'Template configured' : 'No template added yet'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _edit(row),
-          ));
-        },
-      );
-    },
-  ));
+      future: _templates,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(child: Text('Unable to load agreement templates: ${snapshot.error}'));
+        }
+        final rows = snapshot.data ?? [];
+        if (rows.isEmpty) {
+          return const Center(child: Text('No agreement templates. Tap + to add one.'));
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          itemCount: rows.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          itemBuilder: (context, index) {
+            final row = rows[index];
+            final configured = (row['body']?.toString() ?? '').trim().isNotEmpty;
+            return Card(
+              child: ListTile(
+                leading: CircleAvatar(
+                  child: Icon(configured ? Icons.description_outlined : Icons.post_add_outlined),
+                ),
+                title: Text(row['title']?.toString() ?? ''),
+                subtitle: Text(configured ? 'Template configured' : 'No template content added'),
+                onTap: () => _edit(row, editTitle: false),
+                trailing: PopupMenuButton<String>(
+                  tooltip: 'Template options',
+                  onSelected: (value) {
+                    if (value == 'edit') _edit(row);
+                    if (value == 'delete') _delete(row);
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: 'edit', child: ListTile(
+                      dense: true, contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.edit_outlined), title: Text('Edit'),
+                    )),
+                    PopupMenuItem(value: 'delete', child: ListTile(
+                      dense: true, contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.delete_outline), title: Text('Delete'),
+                    )),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    ),
+  );
 }

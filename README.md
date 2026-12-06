@@ -146,16 +146,13 @@ My Space is the app's personal file and record area. Its internal sections are:
 - **All** — combined view of supported My Space items.
 - **Books** — PDF and EPUB books with in-app reading screens.
 - **Docs** — document records and related files.
-- **Music** — audio files with an in-app audio player.
-- **Photo** — image files with an in-app image viewer.
 - **Work** — agreements workspace for agreement records, parties, dates, terms and attachments.
-- **Video** — video files with an in-app video player.
 
 Additional My Space capabilities include:
 
-- Add files using the device file picker.
+- Add PDF and EPUB books using the device file picker.
 - Search and filter supported items.
-- Organize supported content using folders, playlists and collections.
+- Organize books using folders and collections.
 - View storage information and manage content.
 - Store document details such as category, document number, issue date, expiry date, notes and favorites.
 - Add supported document attachments.
@@ -164,18 +161,6 @@ Additional My Space capabilities include:
 - Browse agreement templates, including music-rights, construction and split-sheet template categories.
 - Manage territory selections using grouped territory data.
 - Preview agreement content and generate PDFs through the agreement PDF service.
-
-File extensions currently listed by the My Space import filters:
-
-| Content | Supported extensions |
-|---|---|
-| Books | PDF, EPUB |
-| Music | MP3, M4A, WAV, FLAC |
-| Photos | JPG, JPEG, PNG, WEBP, GIF, BMP |
-| Videos | MP4, M4V, MOV, MKV, AVI, WEBM, 3GP |
-
-Actual playback or preview may also depend on the Android device and its media/codec support.
-
 
 ### 13. Studio — Music Production and Rights Workspace
 

@@ -233,11 +233,10 @@ class _AgreementTemplatePreviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(title)),
-    body: LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-        child: Center(
-          child: Container(
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: Center(
+        child: Container(
             constraints: const BoxConstraints(maxWidth: 760),
             width: double.infinity,
             padding: const EdgeInsets.all(32),
@@ -247,7 +246,7 @@ class _AgreementTemplatePreviewPage extends StatelessWidget {
               border: Border.all(color: Theme.of(context).dividerColor),
               boxShadow: [
                 BoxShadow(
-                  color: Theme.of(context).shadowColor.withValues(alpha: 0.08),
+                  color: Theme.of(context).shadowColor.withOpacity(0.08),
                   blurRadius: 12,
                   offset: const Offset(0, 3),
                 ),
@@ -272,7 +271,6 @@ class _AgreementTemplatePreviewPage extends StatelessWidget {
                 ),
               ],
             ),
-          ),
         ),
       ),
     ),

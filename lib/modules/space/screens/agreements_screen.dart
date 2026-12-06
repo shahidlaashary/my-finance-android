@@ -279,7 +279,9 @@ class AgreementsScreenState extends State<AgreementsScreen> {
             const SizedBox(height: 12),
             for (final field in <String, String>{
               'Reason': 'category', 'First Party': 'party_one', 'Second Party': 'party_two',
-              'Status': 'status', 'Signing Date': 'signing_date', 'End / Expiry Date': 'end_date',
+              'Status': 'status', 'Agreement Date': 'agreement_date',
+              'First Party Signed': 'first_party_signed_at', 'Second Party Signed': 'second_party_signed_at',
+              'End / Expiry Date': 'end_date',
               'Termination Date': 'termination_date', 'Termination Reason': 'termination_reason',
               'Details': 'description', 'Notes': 'notes',
             }.entries)
@@ -336,13 +338,15 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   ];
   String _signatureData = '';
   String _signatureDataTwo = '';
+  String _firstPartySignedAt = '';
+  String _secondPartySignedAt = '';
   bool _isTerminated = false;
   int? _templateId;
   int? _selectedLabelId;
   String _templateTitleSnapshot = '';
   String _templateBodySnapshot = '';
   late Future<List<Map<String, Object?>>> _templateOptions;
-  late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _signingDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
+  late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
   final List<Map<String, TextEditingController>> _eStampTrackRows = [];
   final List<Map<String, String>> _selectedAttachments = [];
   final ImagePicker _imagePicker = ImagePicker();
@@ -393,6 +397,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _status = r['status']?.toString() ?? 'Draft';
     _signatureData = r['signature_data']?.toString() ?? '';
     _signatureDataTwo = r['signature_data_two']?.toString() ?? '';
+    _firstPartySignedAt = r['first_party_signed_at']?.toString() ?? '';
+    _secondPartySignedAt = r['second_party_signed_at']?.toString() ?? '';
     _isTerminated = r['status']?.toString() == 'Terminated';
     _templateId = r['template_id'] as int?;
     _templateTitleSnapshot = r['template_title_snapshot']?.toString() ?? '';
@@ -406,7 +412,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _designation = TextEditingController(text: r['designation']?.toString() ?? '');
     _firstPartyRole = TextEditingController(text: r['first_party_role']?.toString() ?? _firstPartyRoleOptions.first);
     _secondPartyRole = TextEditingController(text: r['second_party_role']?.toString() ?? _secondPartyRoleOptions.first);
-    _signingDate = TextEditingController(text: r['signing_date']?.toString() ?? '');
+    _agreementDate = TextEditingController(text: r['agreement_date']?.toString() ?? '');
     _witnessName = TextEditingController(text: r['witness_name']?.toString() ?? '');
     _signatureLabel = TextEditingController(text: r['signature_label']?.toString() ?? '');
     _agreementClauses = TextEditingController(text: r['agreement_clauses']?.toString() ?? '');
@@ -568,7 +574,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmount.removeListener(_syncStampAmountWords);
     for (final row in _eStampTrackRows) { for (final controller in row.values) { controller.dispose(); } }
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
-      _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _signingDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
+      _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
   }
 
@@ -1044,26 +1050,29 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       builder: (_) => const _AgreementSignatureDialog(),
     );
     if (result != null && mounted) setState(() {
+      final signedAt = DateTime.now().toIso8601String();
       if (secondParty) {
         _signatureDataTwo = result;
+        _secondPartySignedAt = signedAt;
       } else {
         _signatureData = result;
+        _firstPartySignedAt = signedAt;
       }
     });
   }
 
-  DateTime? get _signingDateValue => DateTime.tryParse(_signingDate.text);
+  DateTime? get _agreementDateValue => DateTime.tryParse(_agreementDate.text);
   DateTime? get _calculatedExpiryDate {
     final enteredExpiry = DateTime.tryParse(_end.text);
     if (enteredExpiry != null) return enteredExpiry;
-    final signed = _signingDateValue;
+    final signed = _agreementDateValue;
     if (signed == null) return null;
     final years = int.tryParse(_termYears.text) ?? 10;
     return DateTime(signed.year + years, signed.month, signed.day);
   }
   String get _effectiveStatus {
     if (_isTerminated) return 'Terminated';
-    final signed = _signingDateValue;
+    final signed = _agreementDateValue;
     if (signed == null) return 'Draft';
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -1180,8 +1189,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     final isEStampStageTwo = _isEStamp && _stageTwo;
     final isRegularAgreement = !_isEStamp;
-    if ((isEStampStageTwo || isRegularAgreement) && _signingDate.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Signing Date is required.')));
+    if ((isEStampStageTwo || isRegularAgreement) && _agreementDate.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Agreement Date is required.')));
       return;
     }
     if (_isTerminated && _terminationDate.text.trim().isEmpty) {
@@ -1206,7 +1215,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'description': _description.text,
         'signature_data': _signatureData,
         'signature_data_two': _signatureDataTwo,
-        'signing_date': _signingDate.text,
+        'first_party_signed_at': _firstPartySignedAt,
+        'second_party_signed_at': _secondPartySignedAt,
+        'agreement_date': _agreementDate.text,
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,
         'template_id': _templateId,
@@ -1322,7 +1333,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'notes': _notes.text,
         'signature_data': _signatureData,
         'signature_data_two': _signatureDataTwo,
-        'signing_date': _signingDate.text,
+        'first_party_signed_at': _firstPartySignedAt,
+        'second_party_signed_at': _secondPartySignedAt,
+        'agreement_date': _agreementDate.text,
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,
         'template_id': _templateId,
@@ -1647,6 +1660,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   onChanged: _saving ? null : (v) => setState(() => _firstPartyRole.text = v ?? _firstPartyRoleOptions.first),
                 ),
                 const SizedBox(height: 8),
+
+              ],
+              if ((_isEStamp && _stageTwo) || !_isEStamp) ...[
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureSignature(secondParty: false),
                   icon: const Icon(Icons.draw_outlined),
@@ -1668,6 +1684,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   onChanged: _saving ? null : (v) => setState(() => _secondPartyRole.text = v ?? _secondPartyRoleOptions.first),
                 ),
                 const SizedBox(height: 8),
+
+              ],
+              if ((_isEStamp && _stageTwo) || !_isEStamp) ...[
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureSignature(secondParty: true),
                   icon: const Icon(Icons.draw_outlined),
@@ -1753,7 +1772,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _dateField(_signingDate, 'Signing Date')),
+            Expanded(child: _dateField(_agreementDate, 'Agreement Date')),
             const SizedBox(width: 10),
             Expanded(child: _dateField(_end, 'End / Expiry Date', optional: true)),
           ]),

@@ -170,7 +170,7 @@ class MySpaceService {
       ''');
     }
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS space_agreement_templates (
+      CREATE TABLE IF NOT EXISTS agreement_templates (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
         body TEXT NOT NULL,
@@ -237,9 +237,9 @@ class MySpaceService {
     ''');
 
     final templateCount = Sqflite.firstIntValue(
-      await db.rawQuery('SELECT COUNT(*) FROM space_agreement_templates')) ?? 0;
+      await db.rawQuery('SELECT COUNT(*) FROM agreement_templates')) ?? 0;
     if (templateCount == 0) {
-      await db.insert('space_agreement_templates', {
+      await db.insert('agreement_templates', {
         'title': 'Music Rights Agreement',
         'body': '''1. Rights Holder & Authorization
 This is to certify that I, {{first_party}}, residing at ({{address}}), am the rightful owner and rights holder of the content listed in this agreement, and hereby authorize Label "{{label_name}}" as my exclusive Digital Content Partner to distribute, monetize and administer the content across national and international platforms worldwide, subject to the terms of this agreement.

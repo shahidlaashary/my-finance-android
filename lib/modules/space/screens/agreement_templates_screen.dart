@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/services/agreement_clause_service.dart';
+import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 
-/// Manage the clause text associated with each agreement Reason.
-class AgreementClausesScreen extends StatefulWidget {
-  const AgreementClausesScreen({super.key});
+/// Manage the template text associated with each agreement Reason.
+class AgreementTemplatesScreen extends StatefulWidget {
+  const AgreementTemplatesScreen({super.key});
 
   @override
-  State<AgreementClausesScreen> createState() => _AgreementClausesScreenState();
+  State<AgreementTemplatesScreen> createState() => _AgreementTemplatesScreenState();
 }
 
-class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
+class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   late Future<List<Map<String, Object?>>> _reasons;
 
   @override
@@ -19,7 +19,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
   }
 
   void _refresh() {
-    _reasons = AgreementClauseService.instance.getReasonClauses();
+    _reasons = AgreementTemplateService.instance.getReasonTemplates();
   }
 
   Future<void> _edit(Map<String, Object?> item) async {
@@ -39,19 +39,19 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Edit the clauses used whenever this Reason is selected.'),
+                  const Text('Edit the template used whenever this Reason is selected.'),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: body,
                     minLines: 10,
                     maxLines: 18,
                     decoration: const InputDecoration(
-                      labelText: 'Agreement Clauses',
+                      labelText: 'Template Content',
                       alignLabelWithHint: true,
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Agreement clauses are required.' : null,
+                        ? 'Template content is required.' : null,
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -73,7 +73,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
     );
     if (saved == true) {
       try {
-        await AgreementClauseService.instance.saveReasonClauses(reason: reason, body: body.text);
+        await AgreementTemplateService.instance.saveReasonTemplate(reason: reason, body: body.text);
         if (mounted) setState(_refresh);
       } catch (error) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
@@ -84,12 +84,12 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Agreement Clauses')),
+    appBar: AppBar(title: const Text('Agreement Templates')),
     body: FutureBuilder<List<Map<String, Object?>>>(
     future: _reasons,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-      if (snapshot.hasError) return Center(child: Text('Unable to load agreement clauses: ${snapshot.error}'));
+      if (snapshot.hasError) return Center(child: Text('Unable to load agreement templates: ${snapshot.error}'));
       final rows = snapshot.data ?? [];
       return ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -101,7 +101,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
           return Card(child: ListTile(
             leading: CircleAvatar(child: Icon(configured ? Icons.description_outlined : Icons.post_add_outlined)),
             title: Text(row['title']?.toString() ?? ''),
-            subtitle: Text(configured ? 'Clauses configured' : 'No clauses added yet'),
+            subtitle: Text(configured ? 'Template configured' : 'No template added yet'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _edit(row),
           ));

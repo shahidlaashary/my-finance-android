@@ -7,10 +7,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/services/agreement_clause_service.dart';
+import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
-import 'package:my_finance/modules/space/screens/agreement_clauses_screen.dart';
+import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 
 /// My Space agreements create, edit aur review karne ki screen.
 class AgreementsScreen extends StatefulWidget {
@@ -325,7 +325,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Lease / Rent Deed', 'Power of Attorney', 'Other', 'Undertaking',
   ];
   static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
-  static const List<String> _reasonOptions = AgreementClauseService.reasons;
+  static const List<String> _reasonOptions = AgreementTemplateService.reasons;
   String _signatureData = '';
   String _signatureDataTwo = '';
   String _firstPartySignedAt = '';
@@ -454,7 +454,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _loadReasonClauses() async {
     final selectedReason = _reason.text.trim();
-    final clauses = await AgreementClauseService.instance.getClausesForReason(selectedReason);
+    final clauses = await AgreementTemplateService.instance.getTemplateForReason(selectedReason);
     if (!mounted || _reason.text.trim() != selectedReason) return;
     _agreementClauses.text = clauses;
     _clauseBodySnapshot = clauses;
@@ -1408,9 +1408,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ? 'Agreement Details'
             : _isEStampFormat ? 'E-Stamp Details' : 'General Details'),
         actions: [IconButton(
-          tooltip: 'Agreement Clauses',
+          tooltip: 'Agreement Templates',
           icon: const Icon(Icons.library_books_outlined),
-          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgreementClausesScreen())),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AgreementTemplatesScreen())),
         )],
       ),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [

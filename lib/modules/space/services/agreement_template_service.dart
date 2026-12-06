@@ -1,9 +1,9 @@
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
-/// Manages the clause text assigned to each agreement Reason in My Space.
-class AgreementClauseService {
-  AgreementClauseService._();
-  static final instance = AgreementClauseService._();
+/// Manages the template text assigned to each agreement Reason in My Space.
+class AgreementTemplateService {
+  AgreementTemplateService._();
+  static final instance = AgreementTemplateService._();
 
   static const defaultTitle = 'Music Rights Agreement';
   static const reasons = [
@@ -18,40 +18,40 @@ class AgreementClauseService {
     'Other',
   ];
 
-  Future<List<Map<String, Object?>>> getReasonClauses() async {
+  Future<List<Map<String, Object?>>> getReasonTemplates() async {
     final rows = await (await MySpaceService.instance.database).query(
-      'space_agreement_clause_templates', orderBy: 'title COLLATE NOCASE');
+      'space_agreement_templates', orderBy: 'title COLLATE NOCASE');
     final byReason = {for (final row in rows) row['title'].toString(): row};
     return reasons.map<Map<String, Object?>>((reason) => byReason[reason] ?? <String, Object?>{
       'title': reason, 'body': '', 'is_default': 0,
     }).toList();
   }
 
-  Future<String> getClausesForReason(String reason) async {
+  Future<String> getTemplateForReason(String reason) async {
     final rows = await (await MySpaceService.instance.database).query(
-      'space_agreement_clause_templates', columns: ['body'],
+      'space_agreement_templates', columns: ['body'],
       where: 'title = ?', whereArgs: [reason], limit: 1);
     if (rows.isEmpty) return '';
     final body = rows.first['body']?.toString() ?? '';
     return body.trim().isEmpty && reason == defaultTitle ? builtInClauses : body;
   }
 
-  Future<void> saveReasonClauses({required String reason, required String body}) async {
+  Future<void> saveReasonTemplate({required String reason, required String body}) async {
     if (!reasons.contains(reason)) throw const FormatException('Unknown agreement reason.');
     final cleanBody = body.trim();
     if (cleanBody.isEmpty) throw const FormatException('Agreement clauses are required.');
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
-    final rows = await db.query('space_agreement_clause_templates',
+    final rows = await db.query('space_agreement_templates',
       columns: ['id'], where: 'title = ?', whereArgs: [reason], limit: 1);
     if (rows.isEmpty) {
-      await db.insert('space_agreement_clause_templates', {
+      await db.insert('space_agreement_templates', {
         'title': reason, 'body': cleanBody,
         'is_default': reason == defaultTitle ? 1 : 0,
         'created_at': now, 'updated_at': now,
       });
     } else {
-      await db.update('space_agreement_clause_templates', {
+      await db.update('space_agreement_templates', {
         'body': cleanBody, 'updated_at': now,
       }, where: 'id = ?', whereArgs: [rows.first['id']]);
     }

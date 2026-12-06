@@ -1493,7 +1493,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                             }
                             _stampId = isEStamp ? _stampId : '';
                             _templateTitleSnapshot = selected['title'].toString();
-                            _templateBodySnapshot = selected['body'].toString();
+                            _templateBodySnapshot = !isEStamp && (selected['is_default'] as int? ?? 0) == 1
+                                ? AgreementTemplateService.builtInClauses
+                                : selected['body'].toString();
                             _category.text = _reason.text;
                             if (!_pageSizeManuallySelected) _pageSize = isEStamp ? 'Legal' : 'A4';
                             _title.text = _templateTitleSnapshot;

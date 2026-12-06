@@ -491,7 +491,7 @@ class AgreementPdfService {
           ],
         ),
         if ((data['agreement_stage'] as num?)?.toInt() == 2) ...[
-          pw.SizedBox(height: 20),
+          pw.SizedBox(height: 10),
           ..._buildEStampAgreementSection(data),
         ],
       ],

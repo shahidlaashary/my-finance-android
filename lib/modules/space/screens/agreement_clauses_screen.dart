@@ -83,7 +83,9 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<Map<String, Object?>>>(
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Agreement Clauses')),
+    body: FutureBuilder<List<Map<String, Object?>>>(
     future: _reasons,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
@@ -106,5 +108,5 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
         },
       );
     },
-  );
+  ));
 }

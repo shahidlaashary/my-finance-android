@@ -1,0 +1,706 @@
+import 'dart:math';
+import 'package:sqflite/sqflite.dart';
+import 'package:my_finance/modules/studio/infrastructure/database/database_manager.dart';
+
+/// Application service for My Space Business Catalog records.
+class CatalogueService {
+  CatalogueService({Future<Database> Function()? databaseProvider})
+      : _databaseProvider = databaseProvider ??
+            DatabaseManager.instance.initialize;
+
+  final Future<Database> Function() _databaseProvider;
+  Future<Database> get _db => _databaseProvider();
+  String _id(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
+  String _now() => DateTime.now().toUtc().toIso8601String();
+
+  Future<Map<String, Object?>> releaseTrackHealthSummary() async {
+    final rows = await (await _db).rawQuery('''
+      SELECT COUNT(*) AS total,
+             COALESCE(SUM(CASE WHEN isrc IS NULL OR TRIM(isrc) = '' THEN 1 ELSE 0 END), 0) AS missing_isrc
+      FROM release_tracks
+    ''');
+    return rows.first;
+  }
+
+  Future<List<Map<String,Object?>>> artists() async =>
+      (await _db).query('artists', orderBy: 'display_name COLLATE NOCASE');
+  Future<int> _nextCatalogNumber(Transaction txn, String entityType) async {
+    final rows = await txn.query(
+      'id_sequences',
+      columns: ['next_value'],
+      where: 'entity_type = ?',
+      whereArgs: [entityType],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      await txn.insert('id_sequences', {
+        'entity_type': entityType,
+        'next_value': 2,
+        'updated_at': _now(),
+      });
+      return 1;
+    }
+    final value = (rows.first['next_value'] as num).toInt();
+    await txn.update(
+      'id_sequences',
+      {'next_value': value + 1, 'updated_at': _now()},
+      where: 'entity_type = ?',
+      whereArgs: [entityType],
+    );
+    return value;
+  }
+
+  Future<void> createArtist(String displayName, {String? legalName, String? notes}) async {
+    final name = displayName.trim();
+    if (name.isEmpty) throw ArgumentError('Artist name is required.');
+    final now = _now();
+    await (await _db).insert('artists', {
+      'id': _id('artists'), 'display_name': name, 'legal_name': legalName,
+      'notes': notes, 'created_at': now, 'updated_at': now,
+    });
+  }
+
+  Future<void> createLabel(String name, {String? notes}) async {
+    final value = name.trim();
+    if (value.isEmpty) throw ArgumentError('Label name is required.');
+    final now = _now();
+    await (await _db).insert('labels', {
+      'id': _id('labels'), 'name': value, 'notes': notes,
+      'created_at': now, 'updated_at': now,
+    });
+  }
+
+  Future<void> createCompany(String name, {String? notes}) async {
+    final value = name.trim();
+    if (value.isEmpty) throw ArgumentError('Company name is required.');
+    final now = _now();
+    await (await _db).insert('companies', {
+      'id': _id('companies'), 'name': value, 'notes': notes,
+      'created_at': now, 'updated_at': now,
+    });
+  }
+
+  Future<void> createDistributor(String name, {String? website, String? contact, String? notes}) async {
+    final value = name.trim();
+    if (value.isEmpty) throw ArgumentError('Distributor name is required.');
+    final now = _now();
+    await (await _db).insert('distributors', {
+      'id': _id('distributors'), 'name': value, 'website': website,
+      'contact': contact, 'notes': notes, 'created_at': now, 'updated_at': now,
+    });
+  }
+
+  Future<List<Map<String,Object?>>> labels() async =>
+      (await _db).query('labels', orderBy: 'name COLLATE NOCASE');
+  Future<List<Map<String,Object?>>> companies() async =>
+      (await _db).query('companies', orderBy: 'name COLLATE NOCASE');
+  Future<List<Map<String,Object?>>> distributors() async =>
+      (await _db).query('distributors', orderBy: 'name COLLATE NOCASE');
+
+  Future<void> updateArtist(String id, String displayName, {String? legalName, String? notes}) async {
+    final name = displayName.trim();
+    if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Artist ID and name are required.');
+    await (await _db).update('artists', {
+      'display_name': name, 'legal_name': legalName?.trim(), 'notes': notes?.trim(),
+      'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> updateLabel(String id, String name, {String? notes}) async {
+    final value = name.trim();
+    if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Label ID and name are required.');
+    await (await _db).update('labels', {'name': value, 'notes': notes?.trim(), 'updated_at': _now()},
+        where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> updateCompany(String id, String name, {String? notes}) async {
+    final value = name.trim();
+    if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Company ID and name are required.');
+    await (await _db).update('companies', {'name': value, 'notes': notes?.trim(), 'updated_at': _now()},
+        where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> updateDistributor(String id, String name, {String? website, String? contact, String? notes}) async {
+    final value = name.trim();
+    if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Distributor ID and name are required.');
+    await (await _db).update('distributors', {
+      'name': value, 'website': website?.trim(), 'contact': contact?.trim(),
+      'notes': notes?.trim(), 'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<String> createRelease({
+    required String title,
+    required String releaseType,
+    String? releaseDate,
+    String? upc,
+    String? upcSource,
+    String? labelId,
+    String? companyId,
+    String? distributorId,
+    String? notes,
+    String? artworkPath,
+    Map<String, List<String>> credits = const {},
+  }) async {
+    final name = title.trim();
+    final type = releaseType.trim().toLowerCase();
+    const types = {'single', 'ep', 'album', 'compilation', 'other'};
+    if (name.isEmpty || !types.contains(type)) {
+      throw ArgumentError('Enter a title and a valid release type.');
+    }
+    final code = upc?.trim();
+    if (code != null && code.isNotEmpty &&
+        !RegExp(r'^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})$').hasMatch(code)) {
+      throw ArgumentError('UPC/EAN must contain 8, 12, 13 or 14 digits.');
+    }
+    if (releaseDate != null && releaseDate.trim().isNotEmpty &&
+        DateTime.tryParse(releaseDate.trim()) == null) {
+      throw ArgumentError('Release date must use YYYY-MM-DD format.');
+    }
+
+    final db = await _db;
+    final id = _id('releases');
+    await db.transaction((txn) async {
+      final now = _now();
+      final number = await _nextCatalogNumber(txn, 'releases');
+      await txn.insert('releases', {
+        'id': id,
+        'release_number': number,
+        'title': name,
+        'release_type': type,
+        'release_date': releaseDate,
+        'upc': code == null || code.isEmpty ? null : code,
+        'upc_source': code == null || code.isEmpty ? null : (upcSource ?? 'existing'),
+        'label_id': labelId,
+        'company_id': companyId,
+        'distributor_id': distributorId,
+        'notes': notes,
+        'artwork_path': artworkPath,
+        'created_at': now,
+        'updated_at': now,
+      });
+      for (final entry in credits.entries) {
+        final role = entry.key.trim().toLowerCase();
+        if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
+        var position = 0;
+        for (final artistId in entry.value.toSet()) {
+          await txn.insert('release_artists', {
+            'release_id': id,
+            'artist_id': artistId,
+            'credit_role': role,
+            'position': position++,
+          });
+        }
+      }
+    });
+    return id;
+  }
+
+  /// Creates a track row owned by a specific Release.
+  Future<void> createReleaseTrack({
+    required String title, String? releaseId, String? isrc, String? isrcSource,
+    String? mediaFileId, String? artworkPath, String? notes,
+    Map<String, List<String>> credits = const {}, int discNumber = 1,
+    int? releaseTrackNumber,
+  }) async {
+    final name = title.trim();
+    final owner = releaseId?.trim() ?? '';
+    if (name.isEmpty || owner.isEmpty) throw ArgumentError('Track title and Release are required.');
+    if (discNumber < 1 || (releaseTrackNumber != null && releaseTrackNumber < 1)) throw ArgumentError('Disc and track numbers must be positive.');
+    final code = isrc?.trim().toUpperCase();
+    if (code != null && code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) throw ArgumentError('ISRC must use the standard 12-character format.');
+    final db = await _db;
+    await db.transaction((txn) async {
+      final ownerRows = await txn.query('releases', columns: ['id'], where: 'id = ?', whereArgs: [owner], limit: 1);
+      if (ownerRows.isEmpty) throw ArgumentError('Selected Release was not found.');
+      final mediaId = mediaFileId?.trim() ?? '';
+      if (mediaId.isNotEmpty) {
+        final media = await txn.query('media_files', columns: ['id'], where: "id = ? AND media_type = 'audio'", whereArgs: [mediaId], limit: 1);
+        if (media.isEmpty) throw ArgumentError('Selected audio file was not found in Media Library.');
+      }
+      final next = await txn.rawQuery('SELECT COALESCE(MAX(track_number),0)+1 AS n FROM release_tracks WHERE release_id=? AND disc_number=?',[owner,discNumber]);
+      final now = _now(), id = _id('release_tracks');
+      await txn.insert('release_tracks', {
+        'id': id, 'release_id': owner, 'disc_number': discNumber,
+        'track_number': releaseTrackNumber ?? (next.first['n'] as num).toInt(),
+        'title': name, 'isrc': code == null || code.isEmpty ? null : code,
+        'isrc_source': code == null || code.isEmpty ? null : (isrcSource ?? 'existing'),
+        'media_file_id': mediaId.isEmpty ? null : mediaId, 'artwork_path': artworkPath,
+        'notes': notes, 'created_at': now, 'updated_at': now,
+      });
+      for (final entry in credits.entries) {
+        final role = entry.key.trim().toLowerCase();
+        if (!{'primary','featured','lyricist','composer'}.contains(role)) continue;
+        var position = 0;
+        for (final artistId in entry.value.toSet()) {
+          await txn.insert('release_track_artists', {'release_track_id':id,'artist_id':artistId,'credit_role':role,'position':position++});
+        }
+      }
+    });
+  }
+
+  Future<void> updateRelease({
+    required String id, required String title, required String releaseType,
+    String? releaseDate, String? upc, String? labelId, String? companyId,
+    String? distributorId, String? notes, String? artworkPath, bool clearArtwork = false,
+  }) async {
+    final name = title.trim();
+    final type = releaseType.trim().toLowerCase();
+    const types = {'single','ep','album','compilation','other'};
+    final code = upc?.trim();
+    if (id.trim().isEmpty || name.isEmpty || !types.contains(type)) throw ArgumentError('Release ID, title and valid release type are required.');
+    if (code != null && code.isNotEmpty && !RegExp(r'^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})$').hasMatch(code)) throw ArgumentError('UPC/EAN must contain 8, 12, 13 or 14 digits.');
+    if (releaseDate != null && releaseDate.trim().isNotEmpty && DateTime.tryParse(releaseDate.trim()) == null) throw ArgumentError('Release date must use YYYY-MM-DD format.');
+    await (await _db).update('releases', {
+      'title':name,'release_type':type,'release_date':releaseDate?.trim(),
+      'upc':code == null || code.isEmpty ? null : code,
+      'upc_source':code == null || code.isEmpty ? null : 'existing',
+      'label_id':labelId,'company_id':companyId,'distributor_id':distributorId,
+      'notes':notes?.trim(),
+      if (artworkPath != null || clearArtwork) 'artwork_path': clearArtwork ? null : artworkPath,
+      'updated_at':_now(),
+    },where:'id = ?',whereArgs:[id]);
+  }
+
+  Future<void> updateReleaseTrack({
+    required String id, required String title, String? isrc, int? durationMs,
+    String? notes, String? mediaFileId, String? artworkPath, bool clearArtwork = false,
+  }) async {
+    final name = title.trim(), code = isrc?.trim().toUpperCase(), mediaId = mediaFileId?.trim() ?? '';
+    if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Release Track ID and title are required.');
+    if (durationMs != null && durationMs < 0) throw ArgumentError('Duration cannot be negative.');
+    if (code != null && code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) throw ArgumentError('ISRC must use the standard 12-character format.');
+    if (mediaId.isNotEmpty) {
+      final media = await (await _db).query('media_files', columns:['id'], where:"id=? AND media_type='audio'", whereArgs:[mediaId], limit:1);
+      if (media.isEmpty) throw ArgumentError('Selected audio file was not found in Media Library.');
+    }
+    await (await _db).update('release_tracks', {
+      'title':name,'isrc':code == null || code.isEmpty ? null : code,'duration_ms':durationMs,
+      'media_file_id':mediaId.isEmpty ? null : mediaId,
+      if (artworkPath != null || clearArtwork) 'artwork_path':clearArtwork ? null : artworkPath,
+      'notes':notes?.trim(),'updated_at':_now(),
+    }, where:'id = ?', whereArgs:[id]);
+  }
+
+  Future<void> replaceReleaseTracks(String releaseId, List<Map<String, Object?>> tracks) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      final release = await txn.query('releases', columns: ['id'], where: 'id = ?', whereArgs: [releaseId], limit: 1);
+      if (release.isEmpty) throw ArgumentError('Release was not found.');
+      final existing = await txn.query('release_tracks', columns: ['id'],
+        where: 'release_id = ?', whereArgs: [releaseId]);
+      final existingIds = existing.map((row) => row['id'].toString()).toSet();
+      final retainedIds = <String>{};
+      var number = 1;
+      for (final track in tracks) {
+        final title = (track['title'] ?? '').toString().trim();
+        if (title.isEmpty) continue;
+        final code = (track['isrc'] ?? '').toString().trim().toUpperCase();
+        if (code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) {
+          throw ArgumentError('ISRC must use the standard 12-character format.');
+        }
+        final discNumber = (track['discNumber'] as num?)?.toInt() ?? 1;
+        final trackNumber = (track['trackNumber'] as num?)?.toInt() ??
+            (track['track_number'] as num?)?.toInt() ?? number;
+        final durationMs = (track['durationMs'] as num?)?.toInt() ??
+            (track['duration_ms'] as num?)?.toInt();
+        if (discNumber < 1 || trackNumber < 1 ||
+            (durationMs != null && durationMs < 0)) {
+          throw ArgumentError('Disc and track numbers must be positive; duration cannot be negative.');
+        }
+        final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
+        if (mediaId.isNotEmpty) {
+          final media = await txn.query('media_files', columns: ['id'],
+            where: "id = ? AND media_type = 'audio'", whereArgs: [mediaId], limit: 1);
+          if (media.isEmpty) throw ArgumentError('Selected audio file was not found in Media Library.');
+        }
+        final suppliedId = (track['id'] ?? '').toString();
+        final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)
+            ? suppliedId
+            : _id('release_tracks');
+        final now = _now();
+        final values = {
+          'release_id': releaseId,
+          'disc_number': discNumber,
+          'track_number': trackNumber,
+          'title': title,
+          if (track.containsKey('durationMs') || track.containsKey('duration_ms'))
+            'duration_ms': durationMs,
+          'isrc': code.isEmpty ? null : code,
+          'isrc_source': code.isEmpty ? null : 'existing',
+          'media_file_id': mediaId.isEmpty ? null : mediaId,
+          'artwork_path': track['artworkPath'] ?? track['artwork_path'],
+          'notes': track['notes'],
+          'updated_at': now,
+        };
+        if (existingIds.contains(trackId)) {
+          await txn.update('release_tracks', values, where: 'id = ?', whereArgs: [trackId]);
+        } else {
+          await txn.insert('release_tracks', {
+            'id': trackId, ...values, 'created_at': now,
+          });
+        }
+        retainedIds.add(trackId);
+        number = trackNumber + 1;
+        final credits = track['credits'];
+        if (credits is Map) {
+          await txn.delete('release_track_artists',
+            where: 'release_track_id = ?', whereArgs: [trackId]);
+          for (final entry in credits.entries) {
+            final role = entry.key.toString().trim().toLowerCase();
+            if (!{'primary', 'featured', 'composer', 'lyricist'}.contains(role)) continue;
+            var position = 0;
+            final artistIds = entry.value is Iterable
+                ? (entry.value as Iterable).map((value) => value.toString()).toSet()
+                : <String>{};
+            for (final artistId in artistIds) {
+              await txn.insert('release_track_artists', {
+                'release_track_id': trackId, 'artist_id': artistId,
+                'credit_role': role, 'position': position++,
+              });
+            }
+          }
+        }
+      }
+      final removedIds = existingIds.difference(retainedIds).toList();
+      if (removedIds.isNotEmpty) {
+        final marks = List.filled(removedIds.length, '?').join(',');
+        await txn.delete('release_tracks', where: 'id IN ($marks)', whereArgs: removedIds);
+      }
+      await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
+    });
+  }
+
+  Future<List<Map<String,Object?>>> releaseCatalogue() async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        ORDER BY r.release_number DESC
+      ''');
+
+  Future<List<Map<String,Object?>>> releasesForArtist(String artistId) async =>
+      (await _db).rawQuery('''
+        SELECT DISTINCT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        JOIN release_artists ra ON ra.release_id = r.id
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE ra.artist_id = ? ORDER BY r.release_number DESC
+      ''', [artistId]);
+
+  Future<List<Map<String,Object?>>> releasesForLabel(String labelId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.label_id = ? ORDER BY r.release_number DESC
+      ''', [labelId]);
+
+  Future<List<Map<String,Object?>>> releasesForCompany(String companyId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.company_id = ? ORDER BY r.release_number DESC
+      ''', [companyId]);
+
+  Future<List<Map<String,Object?>>> releasesForDistributor(String distributorId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.distributor_id = ? ORDER BY r.release_number DESC
+      ''', [distributorId]);
+
+  Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
+      (await _db).rawQuery('''
+        SELECT rt.*, rt.track_number AS release_track_number
+        FROM release_tracks rt WHERE rt.release_id = ? ORDER BY rt.disc_number, rt.track_number
+      ''',[releaseId]);
+
+  Future<List<Map<String,Object?>>> creditsForRelease(String releaseId) async =>
+      (await _db).rawQuery('''
+        SELECT a.id AS artist_id, a.display_name, ra.credit_role, ra.position
+        FROM release_artists ra JOIN artists a ON a.id = ra.artist_id
+        WHERE ra.release_id = ? ORDER BY ra.credit_role, ra.position
+      ''',[releaseId]);
+
+  Future<List<Map<String,Object?>>> creditsForReleaseTrack(String trackId) async =>
+      (await _db).rawQuery('''
+        SELECT a.id AS artist_id, a.display_name, ta.credit_role, ta.position
+        FROM release_track_artists ta JOIN artists a ON a.id = ta.artist_id
+        WHERE ta.release_track_id = ? ORDER BY ta.credit_role, ta.position
+      ''',[trackId]);
+
+  Future<void> replaceReleaseCredits(String releaseId, Map<String, List<String>> credits) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.delete('release_artists', where: 'release_id = ?', whereArgs: [releaseId]);
+      for (final entry in credits.entries) {
+        final role = entry.key.trim().toLowerCase();
+        if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
+        var position = 0;
+        for (final artistId in entry.value.toSet()) {
+          await txn.insert('release_artists', {
+            'release_id': releaseId, 'artist_id': artistId,
+            'credit_role': role, 'position': position++,
+          });
+        }
+      }
+      await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
+    });
+  }
+
+  Future<void> replaceReleaseTrackCredits(String trackId, Map<String, List<String>> credits) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.delete('release_track_artists', where:'release_track_id = ?', whereArgs:[trackId]);
+      for (final entry in credits.entries) {
+        final role = entry.key.trim().toLowerCase();
+        if (!{'primary','featured','lyricist','composer'}.contains(role)) continue;
+        var position = 0;
+        for (final artistId in entry.value.toSet()) {
+          await txn.insert('release_track_artists', {'release_track_id':trackId,'artist_id':artistId,'credit_role':role,'position':position++});
+        }
+      }
+      await txn.update('release_tracks', {'updated_at':_now()}, where:'id = ?', whereArgs:[trackId]);
+    });
+  }
+
+  Future<List<Map<String,Object?>>> royalties() async =>
+      (await _db).query('royalty_records', orderBy: 'period_end DESC, created_at DESC');
+
+  Future<void> createRoyalty({
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    final now = _now();
+    await (await _db).insert('royalty_records', {
+      'id': _id('royalty'), 'asset_type': asset, 'asset_id': assetKey,
+      'payee_name': payee, 'period_start': periodStart, 'period_end': periodEnd,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(),
+      'created_at': now, 'updated_at': now,
+    });
+  }
+
+  Future<void> updateRoyalty({
+    required String id,
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (id.trim().isEmpty || asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Record ID, asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    await (await _db).update('royalty_records', {
+      'asset_type': asset, 'asset_id': assetKey, 'payee_name': payee,
+      'period_start': start?.toIso8601String().split('T').first,
+      'period_end': end?.toIso8601String().split('T').first,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteCatalogueRecord(String kind, String id) async {
+    if (id.trim().isEmpty) throw ArgumentError('Record ID is required.');
+    final db = await _db;
+    await db.transaction((txn) async {
+      switch (kind) {
+        case 'Artist':
+          await txn.delete('release_artists', where: 'artist_id = ?', whereArgs: [id]);
+          await txn.delete('release_track_artists', where: 'artist_id = ?', whereArgs: [id]);
+          await txn.delete('composition_credits', where: 'artist_id = ?', whereArgs: [id]);
+          await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Release':
+          final tracks = await txn.query('release_tracks', columns: ['id'],
+            where: 'release_id = ?', whereArgs: [id]);
+          final trackIds = tracks.map((row) => row['id'].toString()).toList();
+          if (trackIds.isNotEmpty) {
+            final marks = List.filled(trackIds.length, '?').join(',');
+          }
+          if (trackIds.isNotEmpty) {
+            final marks = List.filled(trackIds.length, '?').join(',');
+            await txn.delete('release_track_artists',
+              where: 'release_track_id IN ($marks)', whereArgs: trackIds);
+          }
+          await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
+          await txn.delete('release_artists', where: 'release_id = ?', whereArgs: [id]);
+          await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Label':
+          await txn.delete('labels', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Company':
+          await txn.delete('companies', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Distributor':
+          await txn.delete('distributors', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Royalty':
+          await txn.delete('royalty_records', where: 'id = ?', whereArgs: [id]);
+          break;
+        default:
+          throw ArgumentError('Unsupported catalogue record type.');
+      }
+    });
+  }
+
+  Future<void> bulkDeleteCatalogueRecords(Map<String, List<String>> selections) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      for (final entry in selections.entries) {
+        final ids = entry.value.toSet().where((id) => id.trim().isNotEmpty).toList();
+        if (ids.isEmpty) continue;
+        final marks = List.filled(ids.length, '?').join(',');
+        switch (entry.key) {
+          case 'Artist':
+            await txn.delete('release_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('release_track_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('composition_credits', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Release':
+            final tracks = await txn.query('release_tracks', columns: ['id'],
+              where: 'release_id IN ($marks)', whereArgs: ids);
+            final trackIds = tracks.map((row) => row['id'].toString()).toList();
+            if (trackIds.isNotEmpty) {
+              final trackMarks = List.filled(trackIds.length, '?').join(',');
+            }
+            await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
+            await txn.delete('release_artists', where: 'release_id IN ($marks)', whereArgs: ids);
+            await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Label':
+            await txn.update('releases', {'label_id': null}, where: 'label_id IN ($marks)', whereArgs: ids);
+            await txn.delete('labels', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Company':
+            await txn.update('releases', {'company_id': null}, where: 'company_id IN ($marks)', whereArgs: ids);
+            await txn.delete('companies', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Distributor':
+            await txn.update('releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
+            await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Royalty':
+            await txn.delete('royalty_records', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          default:
+            throw ArgumentError('Unsupported catalogue record type: ${entry.key}');
+        }
+      }
+    });
+  }
+
+  Future<void> bulkUpdateNotes(String kind, List<String> ids, String notes) async {
+    if (ids.isEmpty) return;
+    final table = switch (kind) {
+      'Artist' => 'artists',
+      'Label' => 'labels',
+      'Company' => 'companies',
+      'Distributor' => 'distributors',
+      'Release' => 'releases',
+      _ => throw ArgumentError('Bulk notes update is not supported for $kind.'),
+    };
+    final cleanIds = ids.toSet().toList();
+    final marks = List.filled(cleanIds.length, '?').join(',');
+    await (await _db).update(table, {'notes': notes.trim().isEmpty ? null : notes.trim(), 'updated_at': _now()},
+      where: 'id IN ($marks)', whereArgs: cleanIds);
+  }
+
+  Future<List<Map<String, Object?>>> recentCatalogueActivity({int limit = 12}) async =>
+      (await _db).rawQuery('''
+        SELECT * FROM (
+          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM artists
+          UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM labels
+          UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM companies
+          UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM distributors
+          UNION ALL SELECT 'Release', id, title, created_at, updated_at FROM releases
+          UNION ALL SELECT 'Composition', id, title, created_at, updated_at FROM compositions
+        ) ORDER BY COALESCE(updated_at, created_at) DESC LIMIT ?
+      ''', [limit]);
+
+  DateTime? _ownershipDate(String? value, String field) {
+    if (value == null || value.trim().isEmpty) return null;
+    final parsed = DateTime.tryParse(value.trim());
+    if (parsed == null) throw ArgumentError('Invalid ownership $field.');
+    return DateTime.utc(parsed.year, parsed.month, parsed.day);
+  }
+
+}

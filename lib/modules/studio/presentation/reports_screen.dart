@@ -43,10 +43,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
         ['MEDIA LIBRARY', 'Video files', report.video.toString()],
         ['IDENTIFICATION', 'Fingerprints generated', report.fingerprints.toString()],
         ['IDENTIFICATION', 'Saved comparisons', report.comparisons.toString()],
-        ['CATALOGUE', 'Release tracks', report.releaseTracks.toString()],
-        ['CATALOGUE', 'Compositions', report.compositions.toString()],
-        ['CATALOGUE', 'Artists', report.artists.toString()],
-        ['CATALOGUE', 'Releases', report.releases.toString()],
         ['RIGHTS', 'Rights holders', report.holders.toString()],
         ['RIGHTS', 'Ownership records', report.ownerships.toString()],
         ['RIGHTS', 'Licences', report.licenses.toString()],
@@ -361,11 +357,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ('Video', data.video, Icons.video_library_outlined),
                   ('Fingerprints', data.fingerprints, Icons.fingerprint_rounded),
                 ]),
-                _section(context, 'Catalogue & identification', [
-                  ('Release tracks', data.releaseTracks, Icons.library_music_outlined),
-                  ('Compositions', data.compositions, Icons.queue_music_outlined),
-                  ('Artists', data.artists, Icons.person_outline_rounded),
-                  ('Releases', data.releases, Icons.album_outlined),
+                _section(context, 'Identification', [
                   ('Comparisons', data.comparisons, Icons.compare_arrows_rounded),
                 ]),
                 _section(context, 'Rights management', [

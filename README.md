@@ -13,6 +13,19 @@ The Android app is the active development and testing target. This README invent
 - **Studio / AI Music:** Core screens, services and native integrations are present in code; full physical-device workflows remain under validation.
 - **Release readiness:** Full regression testing, device validation and production hardening remain outstanding.
 
+## Current Code Organization
+
+The current source tree separates app-wide infrastructure, shared capabilities and domain modules:
+
+- `lib/app/` — app shell, startup-facing screens and primary navigation.
+- `lib/core/` — shared database, platform, preferences, localization, security, startup and theme infrastructure.
+- `lib/modules/` — domain modules: `finance`, `parties`, `committee`, `installments`, `partners`, `properties`, `space`, `staff`, `stock`, `studio` and `vehicles`.
+- `lib/features/` — app-wide capabilities such as dashboard, backup/restore information, notifications, Recycle Bin, search, security and settings.
+- `lib/shared/` — reusable UI and shared helpers.
+- `test/` — centralized automated tests. All 30 current test files are directly inside this folder; there are no module-specific test subfolders.
+
+The finance database connection is shared through `DatabaseManager` and currently opens the version-1 `my_finance.db` schema for fresh test installs. My Space keeps its separate local content database and managed file storage. Studio maintains its media, fingerprint and rights data layer; AI Music has its own local project/generation database, separate from Studio.
+
 ## Main Navigation
 
 The main bottom navigation currently contains:
@@ -141,13 +154,16 @@ The central **+** action provides shortcuts for creating **Income, Expense, Tran
 
 ### 12. My Space
 
-My Space is the app's personal file and record area. Its internal sections are:
+My Space is the app's personal file and record area. Its current bottom-navigation sections are:
 
 - **All** — combined view of supported My Space items.
 - **Books** — PDF and EPUB books with in-app reading screens.
 - **Docs** — document records and related files.
-- **Catalog** — business music catalogue for artists, labels, partners, releases, compositions and royalty records.
-- **Work** — agreements workspace for agreement records, parties, dates, terms and attachments.
+- **Studio** — opens the dedicated Studio workspace.
+- **Work** — agreement workspace for agreement records, parties, dates, terms, clauses and attachments.
+- **Catalog** — the business music catalogue for artists, labels, partners, releases, compositions and royalty records.
+
+Catalog is owned by My Space under `lib/modules/space/catalog/`; it is not a second Studio catalogue. Catalog can select/reference media files from Studio's Media Library where needed. Its overview contains Artists, Labels, Partners, Releases, Compositions and Royalties sections, and its internal Back navigation returns through Catalog sections before leaving Catalog.
 
 Additional My Space capabilities include:
 
@@ -166,7 +182,7 @@ Additional My Space capabilities include:
 
 ### 13. Studio — Music Production and Rights Workspace
 
-Studio is a dedicated music production, media and rights-management area. It is separate from My Space's personal Music file section.
+Studio is a dedicated music production, media and rights-management workspace. It is separate from My Space's Business Catalog: Studio owns media, fingerprinting, matching, rights-management and processing tools, while the business Catalog screens and services live under My Space. Studio media can still be selected by My Space Catalog when a release needs audio files.
 
 **Dashboard and management**
 - Studio dashboard with workspace metrics and management views.
@@ -370,6 +386,12 @@ The following areas should not be considered complete production integrations:
 - Multiple language options and localization infrastructure are present.
 - Complete translation coverage and final language-by-language review remain outstanding.
 
+## Removed or Not Included in the Current Build
+
+- Debt Payoff Planner and Asset Depreciation are not part of the current app.
+- The former Studio-side Business Catalog screens, services, forms and royalty catalogue UI have been moved out of Studio; the current business Catalog is maintained by My Space.
+- Studio's Media Library, fingerprint catalogue, audio/video matching, Rights Management, processing queue and reports remain separate Studio responsibilities.
+
 ## Technology Stack
 
 - **Framework:** Flutter
@@ -425,7 +447,15 @@ flutter build apk --release
 
 ## Automated Tests
 
-The repository includes focused automated tests for selected application services and platform/layout behavior. Test coverage is partial and does not replace full end-to-end testing on physical Android devices.
+All automated test files are centralized directly in the repository's root `test/` directory. The current tree contains 30 test files covering selected finance services, wallets, assets, categories, installments, staff, Catalog and Rights services, Studio media/fingerprinting/matching, storage, processing and AI Music services.
+
+Run the suite with:
+
+```bash
+flutter test
+```
+
+Coverage is partial and does not replace full end-to-end testing on physical Android devices. The recent test-file relocation preserved test contents and checked for relative import/export/part references, but the full `flutter test` suite has not yet been run after that relocation.
 
 ## Platform Status
 

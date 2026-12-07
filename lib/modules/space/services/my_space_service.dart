@@ -9,8 +9,17 @@ import 'package:my_finance/modules/space/catalog/services/catalog_database_schem
 /// My Space ka independent local data store.
 /// Finance database aur finance records yahan kabhi open ya modify nahi hote.
 class MySpaceService {
-  MySpaceService._();
+  MySpaceService._({Future<Directory> Function()? documentsDirectoryProvider})
+      : _documentsDirectoryProvider = documentsDirectoryProvider;
+
+  /// Creates an isolated instance for database tests without touching app data.
+  MySpaceService.forTesting({
+    required Future<Directory> Function() documentsDirectoryProvider,
+  }) : this._(documentsDirectoryProvider: documentsDirectoryProvider);
+
   static final MySpaceService instance = MySpaceService._();
+
+  final Future<Directory> Function()? _documentsDirectoryProvider;
 
   static const _databaseName = 'space.db';
   static const _tableName = 'space_items';
@@ -21,7 +30,10 @@ class MySpaceService {
   Future<Database>? _opening;
 
   Future<Directory> get spaceDirectory async {
-    final appDir = await getApplicationDocumentsDirectory();
+    final provider = _documentsDirectoryProvider;
+    final appDir = provider == null
+        ? await getApplicationDocumentsDirectory()
+        : await provider();
     final directory = Directory(p.join(appDir.path, 'my_space'));
     await directory.create(recursive: true);
     return directory;

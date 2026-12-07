@@ -11,10 +11,6 @@ class ReportSummary {
     required this.audio,
     required this.video,
     required this.fingerprints,
-    required this.releaseTracks,
-    required this.compositions,
-    required this.artists,
-    required this.releases,
     required this.holders,
     required this.ownerships,
     required this.licenses,
@@ -35,10 +31,6 @@ class ReportSummary {
   final int audio;
   final int video;
   final int fingerprints;
-  final int releaseTracks;
-  final int compositions;
-  final int artists;
-  final int releases;
   final int holders;
   final int ownerships;
   final int licenses;
@@ -63,10 +55,6 @@ class ReportsService {
     final counts = await Future.wait([
       _count(db, 'media_files'),
       _count(db, 'fingerprints'),
-      _count(db, 'release_tracks'),
-      _count(db, 'compositions'),
-      _count(db, 'artists'),
-      _count(db, 'releases'),
       _count(db, 'rights_holders'),
       _count(db, 'ownership_records'),
       _count(db, 'licenses'),
@@ -135,16 +123,12 @@ class ReportsService {
       audio: audio,
       video: video,
       fingerprints: counts[1],
-      releaseTracks: counts[2],
-      compositions: counts[3],
-      artists: counts[4],
-      releases: counts[5],
-      holders: counts[6],
-      ownerships: counts[7],
-      licenses: counts[8],
-      comparisons: counts[9],
-      totalClaims: counts[10],
-      evidenceItems: counts[11],
+      holders: counts[2],
+      ownerships: counts[3],
+      licenses: counts[4],
+      comparisons: counts[5],
+      totalClaims: counts[6],
+      evidenceItems: counts[7],
       pendingJobs: pending,
       failedJobs: failed,
       openClaims: openClaims,
@@ -185,10 +169,6 @@ class ReportsService {
     const allowed = {
       'media_files',
       'fingerprints',
-      'release_tracks',
-      'compositions',
-      'artists',
-      'releases',
       'rights_holders',
       'ownership_records',
       'licenses',

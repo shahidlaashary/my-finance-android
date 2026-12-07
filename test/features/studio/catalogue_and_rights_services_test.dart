@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/application/services/catalogue_service.dart';
-import 'package:my_finance/modules/studio/application/services/composition_service.dart';
+import 'package:my_finance/modules/space/catalog/services/catalogue_service.dart';
+import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/studio/application/services/rights_management_service.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
 import 'package:sqflite/sqflite.dart';

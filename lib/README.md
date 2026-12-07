@@ -18,10 +18,12 @@ This directory contains the Flutter application source code, organized into appl
 - `modules/committee/` — committee cycles, members, installments and payouts.
 - `modules/installments/` — installment contracts and payments.
 - `modules/partners/` — partner profiles and linked financial records.
-- `modules/space/` — My Space screens and local content services, including Books, Docs, Music, Photo, Video and the Work area (Agreements).
+- `modules/space/` — My Space, including Books, Docs, Work (Agreements) and the Business Catalog. The Catalog is owned here and can reference media files from Studio.
+- `modules/studio/` — Studio media library, audio/video fingerprinting and matching, Content ID tools, Rights Management, processing queue, storage health and reports. It does not own the Business Catalog UI or catalogue services.
 - `modules/staff/` — staff profiles, attendance and salary records.
 - `modules/stock/` — stock and inventory management.
 - `modules/vehicles/` — vehicle records, fuel, expenses and related reports.
+- `modules/properties/` — property records, tenants, contracts and property-related services.
 
 The Parties module is the shared source for party-management screens and party operations. Other modules should integrate with it rather than creating separate party records or duplicate party-management systems.
 
@@ -42,6 +44,10 @@ The Parties module is the shared source for party-management screens and party o
 - `app/screens/modules_tools_page.dart` — Modules & Tools navigation.
 - `app/screens/app_settings_screen.dart` — settings and appearance entry points.
 
+## Automated Test Organization
+
+The repository-root `test/` directory contains the centralized automated test suite. Keep test files in this shared location rather than creating test folders inside individual modules. Use descriptive filenames ending in `_test.dart`; test contents should import the production module they exercise.
+
 ## Core Foundations
 
 - `core/database/` — local SQLite database and database platform setup.
@@ -55,10 +61,13 @@ The Parties module is the shared source for party-management screens and party o
 ## Data and Platform Boundaries
 
 - Android is the active development and APK testing target.
-- Financial records are stored locally using SQLite.
+- Finance uses the shared `DatabaseManager` connection and the fresh-install version-1 `my_finance.db` schema.
 - My Space has a separate local content database and app-managed file storage.
+- Studio maintains its media, fingerprint and rights data layer; AI Music uses a separate local project/generation database.
+- Database migrations and legacy-schema compatibility are not part of the current disposable testing setup.
 - Cloud synchronization is not currently a complete production feature.
-- Backup and Restore are disabled during testing; test data is disposable.
+- Backup and Restore are disabled during testing; test data is disposable. Recycle Bin code remains in the app and is not permanently removed.
+- All automated tests are centralized directly under the repository-root `test/` folder; no module-specific test subfolders remain.
 - Use package imports (`package:my_finance/...`) to keep file references stable.
 - Keep platform/plugin interactions within appropriate core services where practical.
 

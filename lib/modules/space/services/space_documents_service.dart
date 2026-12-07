@@ -99,21 +99,6 @@ class SpaceDocumentsService {
     final db = provider == null
         ? await MySpaceService.instance.database
         : await provider();
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS $_table (
-        id INTEGER PRIMARY KEY,
-        title TEXT NOT NULL,
-        category TEXT NOT NULL DEFAULT 'Other',
-        document_number TEXT NOT NULL DEFAULT '',
-        issue_date TEXT,
-        expiry_date TEXT,
-        reminder_days INTEGER NOT NULL DEFAULT 30,
-        notes TEXT NOT NULL DEFAULT '',
-        is_favorite INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      )
-    ''');
     return db;
   }
 

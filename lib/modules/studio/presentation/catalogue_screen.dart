@@ -17,7 +17,9 @@ import '../application/services/media_library_service.dart';
 
 /// The new Studio music catalogue. Independent from Content ID and Media Library.
 class CatalogueScreen extends StatefulWidget {
-  const CatalogueScreen({super.key});
+  const CatalogueScreen({super.key, this.onSectionChanged});
+
+  final ValueChanged<String>? onSectionChanged;
 
   @override
   State<CatalogueScreen> createState() => CatalogueScreenState();
@@ -76,6 +78,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
     _searchController.text = tab == 'Overview'
         ? _searchQuery
         : (_tabSearchQueries[tab] ?? '');
+    widget.onSectionChanged?.call(tab);
     setState(() {});
   }
 

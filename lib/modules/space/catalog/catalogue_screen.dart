@@ -721,7 +721,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
     final controls = _openTabSearches.contains(tabName) ? _tabSearchControls(tabName) : null;
     if (rows.isEmpty) { final searching = ((_tabSearchQueries[tabName] ?? '').trim().isNotEmpty || _filterModeFor(tabName) != 'All'); final scheme = Theme.of(context).colorScheme;
       return Column(children: [if (controls != null) controls, Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(searching ? Icons.search_off_rounded : icon, size: 48, color: scheme.onSurfaceVariant), const SizedBox(height: 12),
+        Icon(searching ? Icons.search_off_rounded : icon, size: 48, color: _catalogueAccent), const SizedBox(height: 12),
         Text(searching ? 'No matching records' : emptyTitle, style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 6),
         Text(searching ? 'Try another search or filter.' : emptyText, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
       ]))))]); }
@@ -1303,6 +1303,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           Container(
+            constraints: const BoxConstraints(minHeight: 150),
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
@@ -1486,6 +1487,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                   ]),
                 ))
               : TabBarView(
+                  physics: const NeverScrollableScrollPhysics(),
                   controller: _tabs,
                   children: [
                     _overviewPage(),
@@ -1494,7 +1496,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                     tabName: 'Artists', listLayout: true),
                     _catalogueList(_visibleRows(_labels, 'Labels'), (row) => _recordCard(
                       row: row, kind: 'Label',
-                      leading: const CircleAvatar(child: Icon(Icons.label_outline)),
+                      leading: CircleAvatar(backgroundColor: _catalogueAccent.withValues(alpha: .16), child: const Icon(Icons.label_outline, color: _catalogueAccent)),
                       title: row['name'].toString(), subtitle: 'Record label',
                       onTap: () => _showLabel(row),
                     ), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline,
@@ -1503,7 +1505,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                       final isDistributor = _distributors.any((item) => item['id'] == row['id']);
                       final kind = isDistributor ? 'Distributor' : 'Company';
                       return _recordCard(row: row, kind: kind,
-                        leading: CircleAvatar(child: Icon(isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined)),
+                        leading: CircleAvatar(backgroundColor: _catalogueAccent.withValues(alpha: .16), child: Icon(isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined, color: _catalogueAccent)),
                         title: row['name'].toString(), subtitle: kind,
                         onTap: () => _showPartner(row, kind));
                     }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined,
@@ -1523,7 +1525,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                       tabName: 'Releases'),
                     _catalogueList(_visibleRows(_compositions, 'Compositions'), (composition) => _recordCard(
                       row: composition, kind: 'Composition',
-                      leading: const CircleAvatar(child: Icon(Icons.library_music_outlined)),
+                      leading: CircleAvatar(backgroundColor: _catalogueAccent.withValues(alpha: .16), child: const Icon(Icons.library_music_outlined, color: _catalogueAccent)),
                       title: composition['title'].toString(),
                       subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
                       onTap: () => _openForm('Composition', existing: composition),
@@ -1531,7 +1533,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                       tabName: 'Compositions'),
                     _catalogueList(_visibleRows(_royalties, 'Royalties'), (royalty) => _recordCard(
                       row: royalty, kind: 'Royalty',
-                      leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
+                      leading: CircleAvatar(backgroundColor: _catalogueAccent.withValues(alpha: .16), child: const Icon(Icons.payments_outlined, color: _catalogueAccent)),
                       title: royalty['payee_name'].toString(),
                       subtitle: '${royalty['asset_type']} • ${royalty['asset_id']} • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['status']}',
                       onTap: () => _editRoyalty(royalty),

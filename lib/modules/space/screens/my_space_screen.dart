@@ -254,6 +254,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: _selectedTabIndex == 5 && (_catalogueKey.currentState?.canGoBack ?? false)
+            ? IconButton(
+                tooltip: 'Back',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => _catalogueKey.currentState?.goBack(),
+              )
+            : null,
         title: Text(_appBarTitle),
         actions: [
           if (_selectedTabIndex == 5) ...[

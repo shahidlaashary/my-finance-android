@@ -582,6 +582,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   const SizedBox(height: 20),
                   FilledButton.icon(
                     onPressed: onAdd,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _catalogueAccent,
+                      foregroundColor: Colors.white,
+                    ),
                     icon: const Icon(Icons.add),
                     label: Text(addLabel),
                   ),

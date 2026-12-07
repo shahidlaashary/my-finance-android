@@ -1015,7 +1015,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
     addRows(_compositions, 'Composition', (r) => r['title']?.toString() ?? '',
       (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(),
         r['composers']?.toString(), r['lyricists']?.toString(), r['notes']?.toString()],
-      (r) => ['ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => v.isNotEmpty).join(' • '));
+      (r) => ['ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
     addRows(_royalties, 'Royalty', (r) => r['payee_name']?.toString() ?? '',
       (r) => [r['payee_name']?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
         r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString(),

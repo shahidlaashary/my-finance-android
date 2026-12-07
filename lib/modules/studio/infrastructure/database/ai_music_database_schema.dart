@@ -117,21 +117,6 @@ class AiMusicDatabaseSchema {
       )
     ''');
 
-    await db.execute('''
-      CREATE TABLE song_sections (
-        id TEXT PRIMARY KEY,
-        project_id TEXT NOT NULL,
-        section_type TEXT NOT NULL,
-        title TEXT NOT NULL,
-        lyrics TEXT NOT NULL DEFAULT '',
-        position INTEGER NOT NULL,
-        start_seconds REAL,
-        duration_seconds REAL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        FOREIGN KEY (project_id) REFERENCES ai_music_projects(id) ON DELETE CASCADE
-      )
-    ''');
 
     await db.execute('''
       CREATE TABLE originality_checks (
@@ -165,7 +150,6 @@ class AiMusicDatabaseSchema {
     await db.execute('CREATE INDEX idx_ai_music_projects_status ON ai_music_projects(status, updated_at DESC)');
     await db.execute('CREATE INDEX idx_ai_voice_profiles_type ON ai_voice_profiles(profile_type, is_enabled, category)');
     await db.execute('CREATE INDEX idx_ai_generation_jobs_status ON generation_jobs(status, created_at DESC)');
-    await db.execute('CREATE INDEX idx_ai_song_sections_project ON song_sections(project_id, position)');
     await db.execute('CREATE INDEX idx_ai_originality_project ON originality_checks(project_id, checked_at DESC)');
 
     final now = DateTime.now().toUtc().toIso8601String();

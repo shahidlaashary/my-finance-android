@@ -657,7 +657,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
     );
   }
 
-  Widget _catalogueList(List<Map<String, Object?>> rows, Widget Function(Map<String, Object?>) itemBuilder, String emptyTitle, String emptyText, IconData icon, {required String tabName, required String addLabel, required VoidCallback onAdd}) {
+  Widget _catalogueList(List<Map<String, Object?>> rows, Widget Function(Map<String, Object?>) itemBuilder, String emptyTitle, String emptyText, IconData icon, {required String tabName}) {
     final controls = _openTabSearches.contains(tabName) ? _tabSearchControls(tabName) : null;
     if (rows.isEmpty) { final searching = ((_tabSearchQueries[tabName] ?? '').trim().isNotEmpty || _filterModeFor(tabName) != 'All'); final scheme = Theme.of(context).colorScheme;
       return Column(children: [if (controls != null) controls, Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -848,9 +848,6 @@ class CatalogueScreenState extends State<CatalogueScreen>
       ]))),
     ));
   }
-
-  // TabBarView order: Artists, Labels, Partners, Releases, Compositions, Royalties.
-  static const _catalogueTabIndexes = [0, 1, 2, 3, 4, 5, 6];
 
   Future<void> _saveEntry(
     String kind, Map<String, Object?> data, {Map<String, Object?>? existing}
@@ -1104,7 +1101,6 @@ class CatalogueScreenState extends State<CatalogueScreen>
 
   @override
   Widget build(BuildContext context) {
-    final canAdd = !_loading && _error == null;
     return Scaffold(
       appBar: AppBar(
         leading: _tabs.index == 0 ? null : IconButton(
@@ -1213,14 +1209,14 @@ class CatalogueScreenState extends State<CatalogueScreen>
                       subtitle: (artist['legal_name']?.toString() ?? '').isEmpty ? 'Artist' : 'Legal name: ${artist['legal_name']}',
                       onTap: () => _showArtist(artist),
                     ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline,
-                      tabName: 'Artists', addLabel: 'Add Artist', onAdd: () => _openEmptyEntry('Artist')),
+                      tabName: 'Artists'),
                     _catalogueList(_visibleRows(_labels, 'Labels'), (row) => _recordCard(
                       row: row, kind: 'Label',
                       leading: const CircleAvatar(child: Icon(Icons.label_outline)),
                       title: row['name'].toString(), subtitle: 'Record label',
                       onTap: () => _showLabel(row),
                     ), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline,
-                      tabName: 'Labels', addLabel: 'Add Label', onAdd: () => _openEmptyEntry('Label')),
+                      tabName: 'Labels'),
                     _catalogueList(_visibleRows([..._companies, ..._distributors], 'Partners'), (row) {
                       final isDistributor = _distributors.any((item) => item['id'] == row['id']);
                       final kind = isDistributor ? 'Distributor' : 'Company';
@@ -1229,7 +1225,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                         title: row['name'].toString(), subtitle: kind,
                         onTap: () => _showPartner(row, kind));
                     }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined,
-                      tabName: 'Partners', addLabel: 'Add Partner', onAdd: () => _openEmptyEntry('Partner')),
+                      tabName: 'Partners'),
                     _catalogueList(_visibleRows(_releases, 'Releases'), (release) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -1242,7 +1238,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                         ),
                       ],
                     ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined,
-                      tabName: 'Releases', addLabel: 'Add Release', onAdd: () => _openEmptyEntry('Release')),
+                      tabName: 'Releases'),
                     _catalogueList(_visibleRows(_compositions, 'Compositions'), (composition) => _recordCard(
                       row: composition, kind: 'Composition',
                       leading: const CircleAvatar(child: Icon(Icons.library_music_outlined)),
@@ -1250,7 +1246,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                       subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
                       onTap: () => _openForm('Composition', existing: composition),
                     ), 'No compositions yet', 'Register compositions, composers, lyricists, ISWC and publishing details.', Icons.library_music_outlined,
-                      tabName: 'Compositions', addLabel: 'Add Composition', onAdd: () => _openEmptyEntry('Composition')),
+                      tabName: 'Compositions'),
                     _catalogueList(_visibleRows(_royalties, 'Royalties'), (royalty) => _recordCard(
                       row: royalty, kind: 'Royalty',
                       leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
@@ -1258,7 +1254,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                       subtitle: '${royalty['asset_type']} • ${royalty['asset_id']} • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['status']}',
                       onTap: () => _editRoyalty(royalty),
                     ), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined,
-                      tabName: 'Royalties', addLabel: 'Add Royalty', onAdd: () => _openEmptyEntry('Royalty')),
+                      tabName: 'Royalties'),
                   ],
                 ),
     );

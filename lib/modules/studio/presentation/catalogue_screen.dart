@@ -657,7 +657,64 @@ class CatalogueScreenState extends State<CatalogueScreen>
     );
   }
 
-  Widget _catalogueList(List<Map<String, Object?>> rows, Widget Function(Map<String, Object?>) itemBuilder, String emptyTitle, String emptyText, IconData icon, {required String tabName}) {
+  Widget _artistListTile(Map<String, Object?> artist) {
+    final selected = _selectedRecords['Artist']?.contains(artist['id'].toString()) ?? false;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        dense: true,
+        visualDensity: const VisualDensity(vertical: -1),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        leading: const CircleAvatar(radius: 20, child: Icon(Icons.person_outline)),
+        title: Text(artist['display_name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(
+          (artist['legal_name']?.toString() ?? '').isEmpty
+              ? 'Artist'
+              : 'Legal name: ${artist['legal_name']}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        onTap: _selectionMode
+            ? () => _toggleRecordSelection('Artist', artist)
+            : () => _showArtist(artist),
+        onLongPress: () {
+          if (!_selectionMode) {
+            setState(() {
+              _selectionMode = true;
+              _selectedRecords.clear();
+            });
+          }
+          _toggleRecordSelection('Artist', artist);
+        },
+        trailing: _selectionMode
+            ? Checkbox(
+                visualDensity: VisualDensity.compact,
+                value: selected,
+                onChanged: (_) => _toggleRecordSelection('Artist', artist),
+              )
+            : PopupMenuButton<String>(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 42, minHeight: 36),
+                iconSize: 20,
+                tooltip: 'Record actions',
+                onSelected: (action) {
+                  if (action == 'edit') {
+                    _editNamedRecord('Artist', artist);
+                  } else if (action == 'delete') {
+                    _deleteCatalogueRecord('Artist', artist);
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'edit', child: Text('Edit')),
+                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _catalogueList(List<Map<String, Object?>> rows, Widget Function(Map<String, Object?>) itemBuilder, String emptyTitle, String emptyText, IconData icon, {required String tabName, bool listLayout = false}) {
     final controls = _openTabSearches.contains(tabName) ? _tabSearchControls(tabName) : null;
     if (rows.isEmpty) { final searching = ((_tabSearchQueries[tabName] ?? '').trim().isNotEmpty || _filterModeFor(tabName) != 'All'); final scheme = Theme.of(context).colorScheme;
       return Column(children: [if (controls != null) controls, Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -665,11 +722,24 @@ class CatalogueScreenState extends State<CatalogueScreen>
         Text(searching ? 'No matching records' : emptyTitle, style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 6),
         Text(searching ? 'Try another search or filter.' : emptyText, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
       ]))))]); }
-    return Column(children: [if (controls != null) controls, Expanded(child: RefreshIndicator(onRefresh: _loadRecords, child: GridView.builder(
-      physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.18),
-      itemCount: rows.length, itemBuilder: (context, index) => itemBuilder(rows[index]),
-    )))]);
+    return Column(children: [if (controls != null) controls, Expanded(child: RefreshIndicator(
+      onRefresh: _loadRecords,
+      child: listLayout
+          ? ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
+              itemCount: rows.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 6),
+              itemBuilder: (context, index) => itemBuilder(rows[index]),
+            )
+          : GridView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.18),
+              itemCount: rows.length,
+              itemBuilder: (context, index) => itemBuilder(rows[index]),
+            ),
+    ))]);
   }
 
   Future<void> _editRoyalty(Map<String, Object?> row) =>
@@ -1123,15 +1193,6 @@ class CatalogueScreenState extends State<CatalogueScreen>
     final missingIsrc = _releaseTracksMissingIsrc;
     final withoutTracks = _releases.where((row) => ((row['track_count'] as num?)?.toInt() ?? 0) == 0).length;
     final healthIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
-    final sections = <({String title, int count, IconData icon, int tab})>[
-      (title: 'Artists', count: _artists.length, icon: Icons.person_outline, tab: 1),
-      (title: 'Labels', count: _labels.length, icon: Icons.label_outline, tab: 2),
-      (title: 'Partners', count: partnerCount, icon: Icons.business_outlined, tab: 3),
-      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 4),
-      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 5),
-      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 6),
-    ];
-
     Widget heading(String title, {String? subtitle, Widget? trailing}) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(children: [
@@ -1144,32 +1205,6 @@ class CatalogueScreenState extends State<CatalogueScreen>
         ])),
         if (trailing != null) trailing,
       ]),
-    );
-
-    Widget glanceCard(({String title, int count, IconData icon, int tab}) item) => Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _tabs.animateTo(item.tab),
-        borderRadius: BorderRadius.circular(13),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(children: [
-            Container(
-              width: 24, height: 24,
-              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(11)),
-              child: Icon(item.icon, size: 14, color: scheme.onPrimaryContainer),
-            ),
-            const SizedBox(width: 6),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(item.count.toString(), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.0)),
-              const SizedBox(height: 2),
-              Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-            ])),
-            Icon(Icons.chevron_right_rounded, size: 15, color: scheme.onSurfaceVariant),
-          ]),
-        ),
-      ),
     );
 
     Widget healthRow(String label, int count, int total, IconData icon) {
@@ -1240,15 +1275,6 @@ class CatalogueScreenState extends State<CatalogueScreen>
                 _catalogueMetricPill(Icons.library_music_outlined, 'COMPOSITIONS', _compositions.length),
               ]),
             ]),
-          ),
-          const SizedBox(height: 20),
-          heading('Catalog at a Glance', subtitle: 'Quick access to every catalogue section'),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: sections.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 9, mainAxisSpacing: 9, mainAxisExtent: 66),
-            itemBuilder: (context, index) => glanceCard(sections[index]),
           ),
           const SizedBox(height: 20),
           heading(
@@ -1374,14 +1400,9 @@ class CatalogueScreenState extends State<CatalogueScreen>
                   controller: _tabs,
                   children: [
                     _overviewPage(),
-                    _catalogueList(_visibleRows(_artists, 'Artists'), (artist) => _recordCard(
-                      row: artist, kind: 'Artist',
-                      leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-                      title: artist['display_name'].toString(),
-                      subtitle: (artist['legal_name']?.toString() ?? '').isEmpty ? 'Artist' : 'Legal name: ${artist['legal_name']}',
-                      onTap: () => _showArtist(artist),
-                    ), 'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline,
-                      tabName: 'Artists'),
+                    _catalogueList(_visibleRows(_artists, 'Artists'), (artist) => _artistListTile(artist),
+                    'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline,
+                    tabName: 'Artists', listLayout: true),
                     _catalogueList(_visibleRows(_labels, 'Labels'), (row) => _recordCard(
                       row: row, kind: 'Label',
                       leading: const CircleAvatar(child: Icon(Icons.label_outline)),

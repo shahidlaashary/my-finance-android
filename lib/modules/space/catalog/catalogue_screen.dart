@@ -25,12 +25,11 @@ class CatalogueScreen extends StatefulWidget {
   State<CatalogueScreen> createState() => CatalogueScreenState();
 }
 
-class CatalogueScreenState extends State<CatalogueScreen>
-    with SingleTickerProviderStateMixin {
+class CatalogueScreenState extends State<CatalogueScreen> {
   final _service = CatalogueService();
   final _compositionService = CompositionService();
   final _mediaLibrary = MediaLibraryService();
-  late final TabController _tabs;
+  String _activeTabName = 'Overview';
   bool _loading = true;
   bool _overviewSearchOpen = false;
   final Set<String> _openTabSearches = {};
@@ -61,8 +60,6 @@ class CatalogueScreenState extends State<CatalogueScreen>
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 7, vsync: this);
-    _tabs.addListener(_onTabChanged);
     _loadRecords();
   }
 
@@ -70,24 +67,21 @@ class CatalogueScreenState extends State<CatalogueScreen>
     'Overview', 'Artists', 'Labels', 'Partners', 'Releases', 'Compositions', 'Royalties',
   ];
 
-  String get _activeTabName => _catalogueTabNames[_tabs.index];
-
-  void _onTabChanged() {
-    if (!mounted) return;
-    final tab = _activeTabName;
-    _searchController.text = tab == 'Overview'
-        ? _searchQuery
-        : (_tabSearchQueries[tab] ?? '');
-    widget.onSectionChanged?.call(tab);
-    setState(() {});
-  }
-
   @override
   void dispose() {
-    _tabs.removeListener(_onTabChanged);
-    _tabs.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _showCatalogueSection(String section) {
+    if (!_catalogueTabNames.contains(section)) return;
+    setState(() {
+      _activeTabName = section;
+      _searchController.text = section == 'Overview'
+          ? _searchQuery
+          : (_tabSearchQueries[section] ?? '');
+    });
+    widget.onSectionChanged?.call(section);
   }
 
   Future<void> _loadRecords() async {
@@ -1263,7 +1257,8 @@ class CatalogueScreenState extends State<CatalogueScreen>
   static const Color _catalogueAccent = Color(0xFF9CE5D7);
 
   void _openCatalogueSection(int index) {
-    _tabs.animateTo(index);
+    if (index < 0 || index >= _catalogueTabNames.length) return;
+    _showCatalogueSection(_catalogueTabNames[index]);
   }
 
   String _formatActivityTimestamp(Object? rawValue) {
@@ -1319,7 +1314,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _tabs.animateTo(item.tab),
+        onTap: () => _openCatalogueSection(item.tab),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -1561,61 +1556,122 @@ class CatalogueScreenState extends State<CatalogueScreen>
                     TextButton.icon(onPressed: _loadRecords, icon: const Icon(Icons.refresh), label: const Text('Retry')),
                   ]),
                 ))
-              : IndexedStack(
-                  index: _tabs.index,
-                  children: [
-                    _overviewPage(),
-                    _catalogueList(_visibleRows(_artists, 'Artists'), (artist) => _artistListTile(artist),
-                    'No artists yet', 'Add artists once and reuse them in release and track credits.', Icons.people_outline,
-                    tabName: 'Artists', listLayout: true),
-                    _catalogueList(_visibleRows(_labels, 'Labels'), (row) => _recordCard(
-                      row: row, kind: 'Label',
-                      leading: CircleAvatar(backgroundColor: _catalogueAccent.withValues(alpha: .16), child: const Icon(Icons.label_outline, color: _catalogueAccent)),
-                      title: row['name'].toString(), subtitle: 'Record label',
-                      onTap: () => _showLabel(row),
-                    ), 'No labels yet', 'Add record labels for your releases.', Icons.label_outline,
-                      tabName: 'Labels'),
-                    _catalogueList(_visibleRows([..._companies, ..._distributors], 'Partners'), (row) {
-                      final isDistributor = _distributors.any((item) => item['id'] == row['id']);
-                      final kind = isDistributor ? 'Distributor' : 'Company';
-                      return _recordCard(row: row, kind: kind,
-                        leading: CircleAvatar(backgroundColor: _catalogueAccent.withValues(alpha: .16), child: Icon(isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined, color: _catalogueAccent)),
-                        title: row['name'].toString(), subtitle: kind,
-                        onTap: () => _showPartner(row, kind));
-                    }, 'No partners yet', 'Add companies and distributors for release records.', Icons.business_outlined,
-                      tabName: 'Partners'),
-                    _catalogueList(_visibleRows(_releases, 'Releases'), (release) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _recordCard(
-                          row: release, kind: 'Release',
-                          leading: CircleAvatar(child: Text(release['release_number'].toString())),
-                          title: release['title'].toString(),
-                          subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
-                          onTap: () => _showRelease(release),
-                        ),
-                      ],
-                    ), 'No releases yet', 'Add a Single, EP or Album to start your music catalogue.', Icons.album_outlined,
-                      tabName: 'Releases'),
-                    _catalogueList(_visibleRows(_compositions, 'Compositions'), (composition) => _recordCard(
-                      row: composition, kind: 'Composition',
-                      leading: CircleAvatar(backgroundColor: _catalogueAccent.withValues(alpha: .16), child: const Icon(Icons.library_music_outlined, color: _catalogueAccent)),
-                      title: composition['title'].toString(),
-                      subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
-                      onTap: () => _openForm('Composition', existing: composition),
-                    ), 'No compositions yet', 'Register compositions, composers, lyricists, ISWC and publishing details.', Icons.library_music_outlined,
-                      tabName: 'Compositions'),
-                    _catalogueList(_visibleRows(_royalties, 'Royalties'), (royalty) => _recordCard(
-                      row: royalty, kind: 'Royalty',
-                      leading: CircleAvatar(backgroundColor: _catalogueAccent.withValues(alpha: .16), child: const Icon(Icons.payments_outlined, color: _catalogueAccent)),
-                      title: royalty['payee_name'].toString(),
-                      subtitle: '${royalty['asset_type']} • ${royalty['asset_id']} • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['status']}',
-                      onTap: () => _editRoyalty(royalty),
-                    ), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined,
-                      tabName: 'Royalties'),
-                  ],
-                ),
+              : _catalogueSectionPage(),
     );
+  }
+
+  Widget _catalogueSectionPage() {
+    return switch (_activeTabName) {
+      'Artists' => _catalogueList(
+        _visibleRows(_artists, 'Artists'),
+        (artist) => _artistListTile(artist),
+        'No artists yet',
+        'Add artists once and reuse them in release and track credits.',
+        Icons.people_outline,
+        tabName: 'Artists',
+        listLayout: true,
+      ),
+      'Labels' => _catalogueList(
+        _visibleRows(_labels, 'Labels'),
+        (row) => _recordCard(
+          row: row,
+          kind: 'Label',
+          leading: CircleAvatar(
+            backgroundColor: _catalogueAccent.withValues(alpha: .16),
+            child: const Icon(Icons.label_outline, color: _catalogueAccent),
+          ),
+          title: row['name'].toString(),
+          subtitle: 'Record label',
+          onTap: () => _showLabel(row),
+        ),
+        'No labels yet',
+        'Add record labels for your releases.',
+        Icons.label_outline,
+        tabName: 'Labels',
+      ),
+      'Partners' => _catalogueList(
+        _visibleRows([..._companies, ..._distributors], 'Partners'),
+        (row) {
+          final isDistributor = _distributors.any((item) => item['id'] == row['id']);
+          final kind = isDistributor ? 'Distributor' : 'Company';
+          return _recordCard(
+            row: row,
+            kind: kind,
+            leading: CircleAvatar(
+              backgroundColor: _catalogueAccent.withValues(alpha: .16),
+              child: Icon(
+                isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined,
+                color: _catalogueAccent,
+              ),
+            ),
+            title: row['name'].toString(),
+            subtitle: kind,
+            onTap: () => _showPartner(row, kind),
+          );
+        },
+        'No partners yet',
+        'Add companies and distributors for release records.',
+        Icons.business_outlined,
+        tabName: 'Partners',
+      ),
+      'Releases' => _catalogueList(
+        _visibleRows(_releases, 'Releases'),
+        (release) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _recordCard(
+              row: release,
+              kind: 'Release',
+              leading: CircleAvatar(child: Text(release['release_number'].toString())),
+              title: release['title'].toString(),
+              subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
+              onTap: () => _showRelease(release),
+            ),
+          ],
+        ),
+        'No releases yet',
+        'Add a Single, EP or Album to start your music catalogue.',
+        Icons.album_outlined,
+        tabName: 'Releases',
+      ),
+      'Compositions' => _catalogueList(
+        _visibleRows(_compositions, 'Compositions'),
+        (composition) => _recordCard(
+          row: composition,
+          kind: 'Composition',
+          leading: CircleAvatar(
+            backgroundColor: _catalogueAccent.withValues(alpha: .16),
+            child: const Icon(Icons.library_music_outlined, color: _catalogueAccent),
+          ),
+          title: composition['title'].toString(),
+          subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
+          onTap: () => _openForm('Composition', existing: composition),
+        ),
+        'No compositions yet',
+        'Register compositions, composers, lyricists, ISWC and publishing details.',
+        Icons.library_music_outlined,
+        tabName: 'Compositions',
+      ),
+      'Royalties' => _catalogueList(
+        _visibleRows(_royalties, 'Royalties'),
+        (royalty) => _recordCard(
+          row: royalty,
+          kind: 'Royalty',
+          leading: CircleAvatar(
+            backgroundColor: _catalogueAccent.withValues(alpha: .16),
+            child: const Icon(Icons.payments_outlined, color: _catalogueAccent),
+          ),
+          title: royalty['payee_name'].toString(),
+          subtitle: '${royalty['asset_type']} • ${royalty['asset_id']} • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['status']}',
+          onTap: () => _editRoyalty(royalty),
+        ),
+        'No royalty records yet',
+        'Record royalty periods, gross earnings, deductions and payments.',
+        Icons.payments_outlined,
+        tabName: 'Royalties',
+      ),
+      _ => _overviewPage(),
+    };
   }
 
 }

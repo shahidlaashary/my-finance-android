@@ -987,6 +987,60 @@ class CatalogueScreenState extends State<CatalogueScreen>
     if (mounted) _showMessage('$kind ${editing ? 'updated' : 'added'} successfully.');
   }
 
+  Future<List<Map<String, Object?>>> searchCatalogueRecords(String query) async {
+    if (_loading) await _loadRecords();
+    final terms = query.toLowerCase().split(RegExp(r'\\s+')).where((term) => term.isNotEmpty).toList();
+    final results = <Map<String, Object?>>[];
+    void addRows(List<Map<String, Object?>> rows, String kind, String Function(Map<String, Object?>) title,
+        List<String?> Function(Map<String, Object?>) fields, String Function(Map<String, Object?>) subtitle) {
+      for (final row in rows) {
+        final searchable = fields(row).whereType<String>().join(' ').toLowerCase();
+        if (terms.every(searchable.contains)) {
+          results.add({'kind': kind, 'title': title(row), 'subtitle': subtitle(row), 'row': row});
+        }
+      }
+    }
+    addRows(_artists, 'Artist', (r) => r['display_name']?.toString() ?? '',
+      (r) => [r['display_name']?.toString(), r['legal_name']?.toString(), r['notes']?.toString()],
+      (r) => r['legal_name']?.toString() ?? 'Artist');
+    addRows(_labels, 'Label', (r) => r['name']?.toString() ?? '',
+      (r) => [r['name']?.toString(), r['notes']?.toString()], (_) => 'Record label');
+    addRows([..._companies, ..._distributors], 'Partner', (r) => r['name']?.toString() ?? '',
+      (r) => [r['name']?.toString(), r['website']?.toString(), r['contact']?.toString(), r['notes']?.toString()],
+      (r) => r['website']?.toString() ?? r['contact']?.toString() ?? 'Company / Distributor');
+    addRows(_releases, 'Release', (r) => r['title']?.toString() ?? '',
+      (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(),
+        r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString(), r['notes']?.toString()],
+      (r) => [r['release_type']?.toString(), r['upc']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
+    addRows(_compositions, 'Composition', (r) => r['title']?.toString() ?? '',
+      (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(),
+        r['composers']?.toString(), r['lyricists']?.toString(), r['notes']?.toString()],
+      (r) => ['ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => v.isNotEmpty).join(' • '));
+    addRows(_royalties, 'Royalty', (r) => r['payee_name']?.toString() ?? '',
+      (r) => [r['payee_name']?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
+        r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString(),
+        r['reference']?.toString(), r['period_start']?.toString(), r['period_end']?.toString(), r['notes']?.toString()],
+      (r) => [r['asset_type']?.toString(), r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString()]
+          .where((v) => (v ?? '').isNotEmpty).join(' • '));
+    return results;
+  }
+
+  Future<void> openSearchResult(Map<String, Object?> result) async {
+    final row = result['row'] as Map<String, Object?>;
+    final kind = result['kind']?.toString() ?? '';
+    switch (kind) {
+      case 'Artist': await _showArtist(row); break;
+      case 'Label': await _showLabel(row); break;
+      case 'Partner':
+        final isDistributor = _distributors.any((item) => item['id'] == row['id']);
+        await _showPartner(row, isDistributor ? 'Distributor' : 'Company');
+        break;
+      case 'Release': await _showRelease(row); break;
+      case 'Composition': await _openForm('Composition', existing: row); break;
+      case 'Royalty': await _editRoyalty(row); break;
+    }
+  }
+
   Future<void> openAddSheet({int initialIndex = 0}) async => _openPlusSheet(initialIndex: initialIndex);
 
   Future<void> importCatalogue() async => _importCatalogueCsv();

@@ -4,8 +4,6 @@ import 'package:sqflite/sqflite.dart';
 class CatalogDatabaseSchema {
   CatalogDatabaseSchema._();
 
-  static const int version = 1;
-
   /// Idempotently creates Catalog tables without touching Studio or other
   /// My Space tables. Media file IDs are external references to Studio's
   /// Media Library and intentionally have no cross-database foreign key.
@@ -98,15 +96,6 @@ class CatalogDatabaseSchema {
         PRIMARY KEY (composition_id, artist_id, credit_role),
         FOREIGN KEY (composition_id) REFERENCES compositions(id) ON DELETE CASCADE,
         FOREIGN KEY (artist_id) REFERENCES artists(id) ON DELETE RESTRICT
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS release_identifiers (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, release_id TEXT NOT NULL,
-        identifier_type TEXT NOT NULL, identifier_value TEXT NOT NULL, issuer TEXT,
-        is_official INTEGER NOT NULL DEFAULT 0 CHECK (is_official IN (0, 1)),
-        created_at TEXT NOT NULL, UNIQUE (identifier_type, identifier_value),
-        FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE
       )
     ''');
     await db.execute('''

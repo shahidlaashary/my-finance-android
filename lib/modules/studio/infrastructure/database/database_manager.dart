@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
@@ -45,41 +43,7 @@ class DatabaseManager {
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: DatabaseSchema.create,
-      onOpen: _removeLegacyArtTracks,
     );
-  }
-
-  static Future<void> _removeLegacyArtTracks(Database db) async {
-    final tables = await db.rawQuery(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'art_tracks'",
-    );
-    if (tables.isEmpty) return;
-
-    final artTracks = await db.query('art_tracks', columns: ['media_file_id']);
-    for (final row in artTracks) {
-      final mediaId = row['media_file_id']?.toString();
-      if (mediaId == null || mediaId.isEmpty) continue;
-      final mediaRows = await db.query(
-        'media_files',
-        columns: ['storage_path'],
-        where: 'id = ?',
-        whereArgs: [mediaId],
-        limit: 1,
-      );
-      if (mediaRows.isNotEmpty) {
-        final path = mediaRows.first['storage_path']?.toString();
-        if (path != null && path.isNotEmpty) {
-          try {
-            final file = File(path);
-            if (await file.exists()) await file.delete();
-          } catch (_) {
-            // Database cleanup must still complete if a stale file is inaccessible.
-          }
-        }
-        await db.delete('media_files', where: 'id = ?', whereArgs: [mediaId]);
-      }
-    }
-    await db.execute('DROP TABLE IF EXISTS art_tracks');
   }
 
   Database get database {

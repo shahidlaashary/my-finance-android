@@ -1107,7 +1107,12 @@ class CatalogueScreenState extends State<CatalogueScreen>
     final canAdd = !_loading && _error == null;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Catalogue'),
+        leading: _tabs.index == 0 ? null : IconButton(
+          tooltip: 'Back to Catalog',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => _tabs.animateTo(0),
+        ),
+        title: Text(_tabs.index == 0 ? 'Catalog' : _activeTabName),
         actions: [
           IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
           if (_selectionMode && _selectedCount > 0)

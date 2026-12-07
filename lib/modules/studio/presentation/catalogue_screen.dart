@@ -1058,22 +1058,219 @@ class CatalogueScreenState extends State<CatalogueScreen>
 
   Widget _overviewPage() {
     final scheme = Theme.of(context).colorScheme;
+    final partnerCount = _companies.length + _distributors.length;
+    final totalRecords = _artists.length + _labels.length + partnerCount + _releases.length + _compositions.length + _royalties.length;
+    final missingUpc = _releases.where((row) => (row['upc']?.toString() ?? '').isEmpty).length;
+    final missingArtwork = _releases.where((row) => (row['artwork_path']?.toString() ?? '').isEmpty).length;
+    final missingIsrc = _releaseTracksMissingIsrc;
+    final withoutTracks = _releases.where((row) => ((row['track_count'] as num?)?.toInt() ?? 0) == 0).length;
+    final healthIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
     final sections = <({String title, int count, IconData icon, int tab})>[
       (title: 'Artists', count: _artists.length, icon: Icons.person_outline, tab: 1),
       (title: 'Labels', count: _labels.length, icon: Icons.label_outline, tab: 2),
-      (title: 'Partners', count: _companies.length + _distributors.length, icon: Icons.business_outlined, tab: 3),
+      (title: 'Partners', count: partnerCount, icon: Icons.business_outlined, tab: 3),
       (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 4),
       (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 5),
       (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 6),
     ];
-    return GridView.builder(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.22), itemCount: sections.length,
-      itemBuilder: (context, index) { final section = sections[index]; return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => _tabs.animateTo(section.tab), borderRadius: BorderRadius.circular(12),
-        child: Padding(padding: const EdgeInsets.all(11), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(section.icon, size: 23, color: scheme.primary), const SizedBox(height: 7),
-          Text('${section.title} (${section.count})', maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-          const Spacer(), Row(children: [Expanded(child: Text('View Records', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant))), Icon(Icons.chevron_right_rounded, size: 19, color: scheme.onSurfaceVariant)]),
+
+    Widget heading(String title, {String? subtitle, Widget? trailing}) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+          ],
         ])),
-      )); },
+        if (trailing != null) trailing,
+      ]),
+    );
+
+    Widget glanceCard(({String title, int count, IconData icon, int tab}) item) => Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _tabs.animateTo(item.tab),
+        borderRadius: BorderRadius.circular(13),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+          child: Row(children: [
+            Container(
+              width: 34, height: 34,
+              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(11)),
+              child: Icon(item.icon, size: 18, color: scheme.onPrimaryContainer),
+            ),
+            const SizedBox(width: 9),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(item.count.toString(), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.05)),
+              const SizedBox(height: 2),
+              Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            ])),
+            Icon(Icons.chevron_right_rounded, size: 18, color: scheme.onSurfaceVariant),
+          ]),
+        ),
+      ),
+    );
+
+    Widget healthRow(String label, int count, int total, IconData icon) {
+      final ratio = total == 0 ? 0.0 : (count / total).clamp(0.0, 1.0);
+      final healthy = count == 0;
+      final statusColor = healthy ? scheme.tertiary : scheme.error;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 13),
+        child: Column(children: [
+          Row(children: [
+            Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 9),
+            Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyMedium)),
+            Text(count.toString(), style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: statusColor)),
+          ]),
+          const SizedBox(height: 7),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: LinearProgressIndicator(value: ratio, minHeight: 5, backgroundColor: scheme.surfaceContainerHighest, color: statusColor),
+          ),
+        ]),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadRecords,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0xFF10283C), Color(0xFF1F5667), Color(0xFF267B7A)]),
+              boxShadow: [BoxShadow(color: const Color(0xFF174A5A).withValues(alpha: .16), blurRadius: 18, offset: const Offset(0, 7))],
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(11)),
+                  child: const Icon(Icons.graphic_eq_rounded, color: Color(0xFF9CE5D7), size: 21),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Music Catalogue', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: -.3)),
+                  Text('Your catalogue at a glance', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .76))),
+                ])),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(12)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text(totalRecords.toString(), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1)),
+                    Text('RECORDS', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.white.withValues(alpha: .75), letterSpacing: .7)),
+                  ]),
+                ),
+              ]),
+              const SizedBox(height: 13),
+              Text('Manage artists, releases, compositions, partners and royalty records in one place.',
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .84), height: 1.35)),
+              const SizedBox(height: 13),
+              Wrap(spacing: 7, runSpacing: 7, children: [
+                _catalogueMetricPill(Icons.person_outline, 'ARTISTS', _artists.length),
+                _catalogueMetricPill(Icons.album_outlined, 'RELEASES', _releases.length),
+                _catalogueMetricPill(Icons.library_music_outlined, 'COMPOSITIONS', _compositions.length),
+              ]),
+            ]),
+          ),
+          const SizedBox(height: 20),
+          heading('Catalog at a Glance', subtitle: 'Quick access to every catalogue section'),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: sections.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 9, mainAxisSpacing: 9, mainAxisExtent: 66),
+            itemBuilder: (context, index) => glanceCard(sections[index]),
+          ),
+          const SizedBox(height: 20),
+          heading(
+            'Catalog Health',
+            subtitle: healthIssues == 0 ? 'No metadata issues detected' : '$healthIssues metadata checks need attention',
+            trailing: Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: (healthIssues == 0 ? scheme.tertiary : scheme.error).withValues(alpha: .10),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(healthIssues == 0 ? Icons.check_circle_outline : Icons.health_and_safety_outlined,
+                size: 20, color: healthIssues == 0 ? scheme.tertiary : scheme.error),
+            ),
+          ),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 1),
+              child: Column(children: [
+                healthRow('Releases missing UPC', missingUpc, _releases.length, Icons.qr_code_2),
+                healthRow('Releases missing artwork', missingArtwork, _releases.length, Icons.image_outlined),
+                healthRow('Tracks missing ISRC', missingIsrc, _releaseTrackCount, Icons.fingerprint),
+                healthRow('Releases without tracks', withoutTracks, _releases.length, Icons.queue_music_outlined),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 20),
+          heading('Recent Activity', subtitle: 'Latest catalogue additions and updates',
+            trailing: TextButton(onPressed: _loadRecords, child: const Text('Refresh'))),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: _recentActivity.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Column(children: [
+                      Icon(Icons.history_rounded, size: 30, color: scheme.onSurfaceVariant),
+                      const SizedBox(height: 7),
+                      Text('Your latest catalogue activity will appear here.', textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                    ]),
+                  )
+                : Column(children: _recentActivity.take(6).toList().asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final item = entry.value;
+                    final isLast = index == _recentActivity.take(6).length - 1;
+                    final kind = item['kind']?.toString() ?? 'Record';
+                    final icon = switch (kind) {
+                      'Artist' => Icons.person_outline,
+                      'Label' => Icons.label_outline,
+                      'Release' => Icons.album_outlined,
+                      'Composition' => Icons.library_music_outlined,
+                      _ => Icons.business_outlined,
+                    };
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Container(
+                          width: 34, height: 34,
+                          decoration: BoxDecoration(color: scheme.secondaryContainer, borderRadius: BorderRadius.circular(11)),
+                          child: Icon(icon, size: 18, color: scheme.onSecondaryContainer),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(item['title']?.toString() ?? '', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 3),
+                          Text(
+                            '$kind • \${item['created_at'] == item['updated_at'] ? 'Added' : 'Updated'} • \${item['updated_at'] ?? item['created_at'] ?? ''}',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                        ])),
+                      ]),
+                    );
+                  }).toList(),
+            ),
+          ),
+        ],
+      ),
     );
   }
   Widget _catalogueMetricPill(IconData icon, String label, int value) => Container(

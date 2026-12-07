@@ -1,5 +1,6 @@
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/modules/installments/services/installment_service.dart';
@@ -352,7 +353,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
       body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(onRefresh: _load,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
           Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [primary, Color.lerp(primary, Theme.of(context).colorScheme.surface, .24)!]),
+            gradient: AppTheme.sectionCardGradient(context),
             borderRadius: BorderRadius.circular(20)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('INSTALLMENT OVERVIEW', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 11, letterSpacing: 1)),

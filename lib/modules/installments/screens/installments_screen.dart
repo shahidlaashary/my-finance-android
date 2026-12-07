@@ -370,7 +370,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
           const SizedBox(height: 14),
           if (filtered.isEmpty) Container(padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18)),
-            child: Column(children: [Icon(Icons.receipt_long_outlined, size: 42, color: primary),
+            child: Column(children: [Icon(Icons.receipt_long_outlined, size: 42, color: Theme.of(context).colorScheme.primary),
               const SizedBox(height: 10), const Text('No installment plans yet', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 4), const Text('Create a plan to track buying or selling on installments.', textAlign: TextAlign.center)]))
           else ...filtered.map((c) => _contractCard(c)),

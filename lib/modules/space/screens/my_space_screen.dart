@@ -36,6 +36,17 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   late Future<List<Map<String, Object?>>> _allItems;
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
+  String _catalogueSectionTitle = 'Overview';
+
+  String get _appBarTitle => switch (_selectedTabIndex) {
+    0 => 'All',
+    1 => 'Books',
+    2 => 'Docs',
+    3 => 'Studio',
+    4 => 'Work',
+    5 => _catalogueSectionTitle,
+    _ => 'My Space',
+  };
 
   @override
   void initState() {
@@ -243,7 +254,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(appText(context, 'My Space', 'مائی اسپیس')),
+        title: Text(_appBarTitle),
         actions: [
           if (_selectedTabIndex == 5) ...[
             PopupMenuButton<String>(
@@ -354,7 +365,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           SpaceDocumentsScreen(key: _documentsKey),
           const DashboardScreen(),
           WorkScreen(key: _workKey),
-          CatalogueScreen(key: _catalogueKey),
+          CatalogueScreen(
+            key: _catalogueKey,
+            onSectionChanged: (title) {
+              if (!mounted || _catalogueSectionTitle == title) return;
+              setState(() => _catalogueSectionTitle = title);
+            },
+          ),
         ],
       ),
     );

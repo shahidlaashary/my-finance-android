@@ -892,7 +892,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       add('Release', _releases, 'title');
       final csv = rows.map((row) => row.join(',')).join('\r\n');
       final path = await FilePicker.platform.saveFile(
-        dialogTitle: 'Export Catalogue CSV', fileName: 'studio_catalogue.csv',
+        dialogTitle: 'Export Catalogue CSV', fileName: 'my_space_catalogue.csv',
         type: FileType.custom, allowedExtensions: ['csv'],
       );
       if (path == null) return;

@@ -166,7 +166,6 @@ void main() {
       'created_at': now,
       'updated_at': now,
     });
-    final now = DateTime.utc(2026, 11, 28).toIso8601String();
     await database.insert('fingerprints', {
       'id': 'fingerprint-1',
       'media_file_id': 'studio_recording_1',

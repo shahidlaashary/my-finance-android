@@ -29,11 +29,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   final _service = CatalogueService();
   final _compositionService = CompositionService();
   final _mediaLibrary = MediaLibraryService();
-  String _activeTabName = 'Overview';
+  String _activeTabName = 'Catalog';
   bool _loading = true;
   bool _overviewSearchOpen = false;
   final Set<String> _openTabSearches = {};
-  bool get _searchOpen => _activeTabName == 'Overview'
+  bool get _searchOpen => _activeTabName == 'Catalog'
       ? _overviewSearchOpen
       : _openTabSearches.contains(_activeTabName);
   String _searchQuery = '';
@@ -64,7 +64,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   static const _catalogueTabNames = [
-    'Overview', 'Artists', 'Labels', 'Partners', 'Releases', 'Compositions', 'Royalties',
+    'Catalog', 'Artists', 'Labels', 'Partners', 'Releases', 'Compositions', 'Royalties',
   ];
 
   @override
@@ -77,7 +77,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     if (!_catalogueTabNames.contains(section)) return;
     setState(() {
       _activeTabName = section;
-      _searchController.text = section == 'Overview'
+      _searchController.text = section == 'Catalog'
           ? _searchQuery
           : (_tabSearchQueries[section] ?? '');
     });
@@ -523,7 +523,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final tab = _activeTabName;
     final opening = !_searchOpen;
     setState(() {
-      if (tab == 'Overview') {
+      if (tab == 'Catalog') {
         _overviewSearchOpen = opening;
         if (!opening) {
           _searchQuery = '';
@@ -539,7 +539,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         }
       }
       _searchController.text = opening
-          ? (tab == 'Overview' ? _searchQuery : (_tabSearchQueries[tab] ?? ''))
+          ? (tab == 'Catalog' ? _searchQuery : (_tabSearchQueries[tab] ?? ''))
           : '';
     });
   }

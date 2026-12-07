@@ -127,8 +127,6 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
                     Expanded(child: _StudioMetricPill(icon: Icons.error_outline_rounded, label: 'FAILED', value: summary?.failedJobs.toString() ?? (snapshot.hasError ? '—' : '…'))),
                     const SizedBox(width: 5),
                     Expanded(child: _StudioMetricPill(icon: Icons.fingerprint_rounded, label: 'CONTENT ID', value: summary?.contentIdReferences.toString() ?? (snapshot.hasError ? '—' : '…'))),
-                    const SizedBox(width: 5),
-                    Expanded(child: _StudioMetricPill(icon: Icons.library_music_outlined, label: 'CATALOGUE', value: summary?.catalogueRecords.toString() ?? (snapshot.hasError ? '—' : '…'))),
                   ],
                 ),
               ]),
@@ -166,7 +164,6 @@ class _StudioSection {
       case 'Content ID': return const Color(0xFF8B5BC2);
       case 'AI Music': return const Color(0xFF267B7A);
       case 'Compare': return const Color(0xFF5576B8);
-      case 'Catalogue': return const Color(0xFF9A6B38);
       case 'Rights Management': return const Color(0xFF43845D);
       case 'Recording': return const Color(0xFFB34F64);
       case 'Reports': return const Color(0xFF6476A5);

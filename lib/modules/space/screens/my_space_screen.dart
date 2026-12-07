@@ -244,6 +244,33 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       appBar: AppBar(
         title: Text(appText(context, 'My Space', 'مائی اسپیس')),
         actions: [
+          if (_selectedTabIndex == 5) ...[
+            PopupMenuButton<String>(
+              tooltip: 'Import / Export catalogue',
+              onSelected: (action) {
+                if (action == 'import') _catalogueKey.currentState?.importCatalogue();
+                if (action == 'export') _catalogueKey.currentState?.exportCatalogue();
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'import', child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.file_upload_outlined),
+                  title: Text('Import CSV'),
+                )),
+                PopupMenuItem(value: 'export', child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.file_download_outlined),
+                  title: Text('Export CSV'),
+                )),
+              ],
+              icon: const Icon(Icons.import_export),
+            ),
+            IconButton(
+              tooltip: 'Royalty reports & analytics',
+              onPressed: () => _catalogueKey.currentState?.openRoyaltyReports(),
+              icon: const Icon(Icons.insights_outlined),
+            ),
+          ],
           IconButton(tooltip: 'Search My Space', icon: const Icon(Icons.search_rounded), onPressed: _openSpaceSearch),
           IconButton(
             tooltip: 'Manage Agreement Templates',

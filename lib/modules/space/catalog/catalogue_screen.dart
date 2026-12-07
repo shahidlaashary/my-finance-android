@@ -717,32 +717,105 @@ class CatalogueScreenState extends State<CatalogueScreen>
     );
   }
 
-  Widget _catalogueList(List<Map<String, Object?>> rows, Widget Function(Map<String, Object?>) itemBuilder, String emptyTitle, String emptyText, IconData icon, {required String tabName, bool listLayout = false}) {
-    final controls = _openTabSearches.contains(tabName) ? _tabSearchControls(tabName) : null;
-    if (rows.isEmpty) { final searching = ((_tabSearchQueries[tabName] ?? '').trim().isNotEmpty || _filterModeFor(tabName) != 'All'); final scheme = Theme.of(context).colorScheme;
-      return Column(children: [if (controls != null) controls, Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(searching ? Icons.search_off_rounded : icon, size: 48, color: _catalogueAccent), const SizedBox(height: 12),
-        Text(searching ? 'No matching records' : emptyTitle, style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 6),
-        Text(searching ? 'Try another search or filter.' : emptyText, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
-      ]))))]); }
-    return Column(children: [if (controls != null) controls, Expanded(child: RefreshIndicator(
-      onRefresh: _loadRecords,
-      child: listLayout
-          ? ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
-              itemCount: rows.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 6),
-              itemBuilder: (context, index) => itemBuilder(rows[index]),
-            )
-          : GridView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.18),
-              itemCount: rows.length,
-              itemBuilder: (context, index) => itemBuilder(rows[index]),
+  Widget _catalogueList(
+    List<Map<String, Object?>> rows,
+    Widget Function(Map<String, Object?>) itemBuilder,
+    String emptyTitle,
+    String emptyText,
+    IconData icon, {
+    required String tabName,
+    bool listLayout = false,
+  }) {
+    final controls = _openTabSearches.contains(tabName)
+        ? _tabSearchControls(tabName)
+        : null;
+    if (rows.isEmpty) {
+      final searching = (_tabSearchQueries[tabName] ?? '').trim().isNotEmpty ||
+          _filterModeFor(tabName) != 'All';
+      if (searching) {
+        final scheme = Theme.of(context).colorScheme;
+        return Column(
+          children: [
+            if (controls != null) controls,
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.search_off_rounded, size: 48, color: _catalogueAccent),
+                      const SizedBox(height: 12),
+                      Text('No matching records',
+                        style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: 6),
+                      Text('Try another search or filter.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: scheme.onSurfaceVariant)),
+                    ],
+                  ),
+                ),
+              ),
             ),
-    ))]);
+          ],
+        );
+      }
+
+      final addKind = switch (tabName) {
+        'Artists' => 'Artist',
+        'Labels' => 'Label',
+        'Partners' => 'Partner',
+        'Releases' => 'Release',
+        'Compositions' => 'Composition',
+        'Royalties' => 'Royalty',
+        _ => tabName,
+      };
+      return Column(
+        children: [
+          if (controls != null) controls,
+          Expanded(
+            child: _empty(
+              emptyTitle,
+              emptyText,
+              icon,
+              addLabel: 'Add $addKind',
+              onAdd: () => _openEmptyEntry(addKind),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        if (controls != null) controls,
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _loadRecords,
+            child: listLayout
+                ? ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
+                    itemCount: rows.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 6),
+                    itemBuilder: (context, index) => itemBuilder(rows[index]),
+                  )
+                : GridView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: 1.18,
+                    ),
+                    itemCount: rows.length,
+                    itemBuilder: (context, index) => itemBuilder(rows[index]),
+                  ),
+          ),
+        ),
+      ],
+    );
   }
 
   Future<void> _editRoyalty(Map<String, Object?> row) =>
@@ -1479,9 +1552,8 @@ class CatalogueScreenState extends State<CatalogueScreen>
                     TextButton.icon(onPressed: _loadRecords, icon: const Icon(Icons.refresh), label: const Text('Retry')),
                   ]),
                 ))
-              : TabBarView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  controller: _tabs,
+              : IndexedStack(
+                  index: _tabs.index,
                   children: [
                     _overviewPage(),
                     _catalogueList(_visibleRows(_artists, 'Artists'), (artist) => _artistListTile(artist),

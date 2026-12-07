@@ -568,7 +568,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
+                  Icon(icon, size: 42, color: _catalogueAccent),
                   const SizedBox(height: 12),
                   Text(title, textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleMedium),
@@ -669,7 +669,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
         dense: true,
         visualDensity: const VisualDensity(vertical: -1),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-        leading: const CircleAvatar(radius: 20, child: Icon(Icons.person_outline)),
+        leading: CircleAvatar(radius: 20, backgroundColor: _catalogueAccent.withValues(alpha: .16), child: const Icon(Icons.person_outline, color: _catalogueAccent)),
         title: Text(artist['display_name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           (artist['legal_name']?.toString() ?? '').isEmpty
@@ -1187,6 +1187,69 @@ class CatalogueScreenState extends State<CatalogueScreen>
     return results.where((result) => result['kind'] == kind).toList();
   }
 
+  static const Color _catalogueAccent = Color(0xFF9CE5D7);
+
+  void _openCatalogueSection(int index) {
+    _tabs.animateTo(index);
+  }
+
+  String _formatActivityTimestamp(Object? rawValue) {
+    final raw = rawValue?.toString() ?? '';
+    if (raw.isEmpty) return '';
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return raw;
+    final date = parsed.toLocal();
+    const weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    final weekday = weekdays[date.weekday - 1];
+    final month = months[date.month - 1];
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+    final second = date.second.toString().padLeft(2, '0');
+    return weekday + ', ' + date.day.toString() + ' ' + month + ' ' + date.year.toString() + ' ' + hour + ':' + minute + ':' + second;
+  }
+
+  Widget _catalogueAtAGlanceCard({
+    required String title,
+    required int count,
+    required IconData icon,
+    required int tabIndex,
+  }) => Card(
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => _openCatalogueSection(tabIndex),
+      child: SizedBox(
+        height: 66,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+          child: Row(children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: _catalogueAccent.withValues(alpha: .16),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, size: 19, color: _catalogueAccent),
+            ),
+            const SizedBox(width: 9),
+            Expanded(child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+                Text(count.toString(), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
+              ],
+            )),
+            Icon(Icons.chevron_right_rounded, size: 18, color: _catalogueAccent),
+          ]),
+        ),
+      ),
+    ),
+  );
+
   Widget _overviewPage() {
     final scheme = Theme.of(context).colorScheme;
     final partnerCount = _companies.length + _distributors.length;
@@ -1196,6 +1259,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
     final missingIsrc = _releaseTracksMissingIsrc;
     final withoutTracks = _releases.where((row) => ((row['track_count'] as num?)?.toInt() ?? 0) == 0).length;
     final healthIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
+
     Widget heading(String title, {String? subtitle, Widget? trailing}) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(children: [
@@ -1218,7 +1282,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
         padding: const EdgeInsets.only(bottom: 13),
         child: Column(children: [
           Row(children: [
-            Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+            Icon(icon, size: 18, color: _catalogueAccent),
             const SizedBox(width: 9),
             Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyMedium)),
             Text(count.toString(), style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: statusColor)),
@@ -1239,7 +1303,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
@@ -1249,37 +1313,50 @@ class CatalogueScreenState extends State<CatalogueScreen>
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Container(
-                  width: 36, height: 36,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(11)),
-                  child: const Icon(Icons.graphic_eq_rounded, color: Color(0xFF9CE5D7), size: 21),
+                  width: 34, height: 34,
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(10)),
+                  child: const Icon(Icons.graphic_eq_rounded, color: _catalogueAccent, size: 20),
                 ),
-                const SizedBox(width: 10),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Music Catalogue', style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: -.3)),
-                  Text('Your catalogue at a glance', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .76))),
-                ])),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(12)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text(totalRecords.toString(), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1)),
-                    Text('RECORDS', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.white.withValues(alpha: .75), letterSpacing: .7)),
-                  ]),
-                ),
+                const SizedBox(width: 9),
+                Expanded(child: Text('Music Catalogue',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: -.3))),
+                const SizedBox(width: 8),
               ]),
-              const SizedBox(height: 13),
+              const SizedBox(height: 6),
               Text('Manage artists, releases, compositions, partners and royalty records in one place.',
                 maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .84), height: 1.35)),
-              const SizedBox(height: 13),
-              Wrap(spacing: 7, runSpacing: 7, children: [
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .84), height: 1.25)),
+              const SizedBox(height: 8),
+              Row(children: [
+                _catalogueMetricPill(Icons.data_usage_rounded, 'RECORDS', totalRecords),
+                const SizedBox(width: 5),
                 _catalogueMetricPill(Icons.person_outline, 'ARTISTS', _artists.length),
+                const SizedBox(width: 5),
                 _catalogueMetricPill(Icons.album_outlined, 'RELEASES', _releases.length),
+                const SizedBox(width: 5),
                 _catalogueMetricPill(Icons.library_music_outlined, 'COMPOSITIONS', _compositions.length),
               ]),
             ]),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
+          heading('Catalog at a Glance', subtitle: 'Quick access to all catalogue records'),
+          GridView.count(
+            crossAxisCount: 2,
+            crossAxisSpacing: 9,
+            mainAxisSpacing: 9,
+            childAspectRatio: 2.48,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              _catalogueAtAGlanceCard(title: 'Artists', count: _artists.length, icon: Icons.person_outline, tabIndex: 1),
+              _catalogueAtAGlanceCard(title: 'Labels', count: _labels.length, icon: Icons.label_outline, tabIndex: 2),
+              _catalogueAtAGlanceCard(title: 'Partners', count: partnerCount, icon: Icons.business_outlined, tabIndex: 3),
+              _catalogueAtAGlanceCard(title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tabIndex: 4),
+              _catalogueAtAGlanceCard(title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tabIndex: 5),
+              _catalogueAtAGlanceCard(title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tabIndex: 6),
+            ],
+          ),
+          const SizedBox(height: 18),
           heading(
             'Catalog Health',
             subtitle: healthIssues == 0 ? 'No metadata issues detected' : '$healthIssues metadata checks need attention',
@@ -1305,7 +1382,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
               ]),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           heading('Recent Activity', subtitle: 'Latest catalogue additions and updates',
             trailing: TextButton(onPressed: _loadRecords, child: const Text('Refresh'))),
           Card(
@@ -1316,7 +1393,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Column(children: [
-                      Icon(Icons.history_rounded, size: 30, color: scheme.onSurfaceVariant),
+                      Icon(Icons.history_rounded, size: 30, color: _catalogueAccent),
                       const SizedBox(height: 7),
                       Text('Your latest catalogue activity will appear here.', textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
@@ -1334,53 +1411,62 @@ class CatalogueScreenState extends State<CatalogueScreen>
                       'Composition' => Icons.library_music_outlined,
                       _ => Icons.business_outlined,
                     };
+                    final timestamp = item['updated_at'] == item['created_at']
+                        ? item['created_at']
+                        : (item['updated_at'] ?? item['created_at']);
+                    final activityText = kind + ' • ' +
+                        (item['created_at'] == item['updated_at'] ? 'Added' : 'Updated') +
+                        ' • ' + _formatActivityTimestamp(timestamp);
                     return Padding(
                       padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Container(
                           width: 34, height: 34,
-                          decoration: BoxDecoration(color: scheme.secondaryContainer, borderRadius: BorderRadius.circular(11)),
-                          child: Icon(icon, size: 18, color: scheme.onSecondaryContainer),
+                          decoration: BoxDecoration(color: _catalogueAccent.withValues(alpha: .16), borderRadius: BorderRadius.circular(11)),
+                          child: Icon(icon, size: 18, color: _catalogueAccent),
                         ),
                         const SizedBox(width: 10),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(item['title']?.toString() ?? '', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                           const SizedBox(height: 3),
-                          Text(
-                            '$kind • ${item['created_at'] == item['updated_at'] ? 'Added' : 'Updated'} • ${item['updated_at'] ?? item['created_at'] ?? ''}',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                          ),
+                          Text(activityText, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                         ])),
                       ]),
                     );
                   }).toList(),
             ),
           ),
-        ),
         ],
       ),
     );
   }
-  Widget _catalogueMetricPill(IconData icon, String label, int value) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: .11),
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Colors.white.withValues(alpha: .13)),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: Colors.white70, size: 15),
-        const SizedBox(width: 7),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(value.toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-            Text(label, style: const TextStyle(color: Colors.white60, fontSize: 9, letterSpacing: .6)),
-          ],
-        ),
-      ],
+
+  Widget _catalogueMetricPill(IconData icon, String label, int value) => Expanded(
+    child: Container(
+      height: 42,
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .11),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: Colors.white.withValues(alpha: .13)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, color: _catalogueAccent, size: 11),
+            const SizedBox(width: 3),
+            Flexible(child: Text(value.toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12))),
+          ]),
+          const SizedBox(height: 1),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, maxLines: 1,
+              style: const TextStyle(color: Colors.white60, fontSize: 8, letterSpacing: .35)),
+          ),
+        ],
+      ),
     ),
   );
 

@@ -30,6 +30,15 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   final _compositionService = CompositionService();
   final _mediaLibrary = MediaLibraryService();
   String _activeTabName = 'Catalog';
+  final List<String> _sectionHistory = [];
+
+  bool get canGoBack => _sectionHistory.isNotEmpty;
+
+  void goBack() {
+    if (_sectionHistory.isEmpty || !mounted) return;
+    final previousSection = _sectionHistory.removeLast();
+    _showCatalogueSection(previousSection, addToHistory: false);
+  }
   bool _loading = true;
   bool _overviewSearchOpen = false;
   final Set<String> _openTabSearches = {};
@@ -73,8 +82,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     super.dispose();
   }
 
-  void _showCatalogueSection(String section) {
-    if (!_catalogueTabNames.contains(section)) return;
+  void _showCatalogueSection(String section, {bool addToHistory = true}) {
+    if (!_catalogueTabNames.contains(section) || section == _activeTabName) return;
+    if (addToHistory) _sectionHistory.add(_activeTabName);
     setState(() {
       _activeTabName = section;
       _searchController.text = section == 'Catalog'

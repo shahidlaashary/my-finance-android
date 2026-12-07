@@ -1,0 +1,147 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/services/space_documents_service.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  late Directory root;
+  late MySpaceService space;
+  late Database database;
+  late SpaceDocumentsService documents;
+
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  setUp(() async {
+    root = await Directory.systemTemp.createTemp('my_space_database_test_');
+    space = MySpaceService.forTesting(
+      documentsDirectoryProvider: () async => root,
+    );
+    database = await space.database;
+    documents = SpaceDocumentsService.forTesting(
+      databaseProvider: () async => database,
+    );
+  });
+
+  tearDown(() async {
+    await space.closeForBackupOrRestore();
+    if (await root.exists()) await root.delete(recursive: true);
+  });
+
+  test('creates My Space and Catalog tables without Studio-owned tables', () async {
+    final rows = await database.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table'",
+    );
+    final tables = rows.map((row) => row['name']).whereType<String>().toSet();
+
+    expect(tables, containsAll([
+      'space_items',
+      'space_collections',
+      'space_collection_items',
+      'space_agreements',
+      'agreement_templates',
+      'agreement_template_exclusions',
+      'space_estamp_city_vendors',
+      'artists',
+      'releases',
+      'release_tracks',
+      'compositions',
+      'royalty_records',
+    ]));
+    expect(tables, isNot(contains('media_files')));
+    expect(tables, isNot(contains('fingerprints')));
+    expect(tables, isNot(contains('ai_music_projects')));
+
+    final templates = await database.query('agreement_templates');
+    expect(templates, hasLength(1));
+    expect(templates.single['title'], 'Music Rights Agreement');
+
+    final vendors = await space.getEStampVendorCities();
+    expect(vendors, isNotEmpty);
+  });
+
+  test('persists agreements and derives active status from the agreement date', () async {
+    final today = DateTime.now();
+    final agreementDate = DateTime(today.year, today.month, today.day)
+        .subtract(const Duration(days: 1));
+    final id = await space.saveAgreement({
+      'title': 'Test Rights Agreement',
+      'category': 'Music Rights',
+      'party_one': 'Rights Holder',
+      'party_two': 'Digital Partner',
+      'agreement_date': agreementDate.toIso8601String().split('T').first,
+      'term_years': '10',
+    });
+
+    final agreements = await space.getAgreements();
+    final saved = agreements.singleWhere((row) => row['id'] == id);
+    expect(saved['title'], 'Test Rights Agreement');
+    expect(saved['status'], 'Active');
+
+    await space.terminateAgreement(
+      id,
+      terminationDate: DateTime.now().toIso8601String().split('T').first,
+      reason: 'Mutual Agreement',
+    );
+    expect((await space.getAgreements()).single['status'], 'Terminated');
+  });
+
+  test('Space documents support CRUD, category filters and favorites', () async {
+    final now = DateTime.now();
+    final future = now.add(const Duration(days: 10));
+    final expired = now.subtract(const Duration(days: 2));
+
+    final passportId = await documents.addDocument(SpaceDocumentModel(
+      title: 'Passport',
+      category: 'Identity',
+      documentNumber: 'P-100',
+      expiryDate: future,
+      reminderDays: 30,
+      createdAt: now,
+      updatedAt: now,
+    ));
+    await documents.addDocument(SpaceDocumentModel(
+      title: 'Old Permit',
+      category: 'Permits',
+      expiryDate: expired,
+      createdAt: now,
+      updatedAt: now,
+    ));
+
+    expect(await documents.getDocuments(category: 'Identity'), hasLength(1));
+    expect(await documents.getDocuments(filter: 'Expiring Soon'), hasLength(1));
+    expect(await documents.getDocuments(filter: 'Expired'), hasLength(1));
+
+    final passport = (await documents.getDocuments()).singleWhere(
+      (item) => item.id == passportId,
+    );
+    await documents.toggleFavorite(passport);
+    expect(
+      (await documents.getDocuments(filter: 'Favorites')).single.title,
+      'Passport',
+    );
+
+    await documents.updateDocument(SpaceDocumentModel(
+      id: passportId,
+      title: 'Updated Passport',
+      category: 'Identity',
+      documentNumber: 'P-200',
+      expiryDate: future,
+      reminderDays: 45,
+      isFavorite: true,
+      createdAt: passport.createdAt,
+      updatedAt: DateTime.now(),
+    ));
+    final updated = (await documents.getDocuments()).singleWhere(
+      (item) => item.id == passportId,
+    );
+    expect(updated.title, 'Updated Passport');
+    expect(updated.documentNumber, 'P-200');
+    expect(updated.reminderDays, 45);
+  });
+}

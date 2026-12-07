@@ -86,6 +86,7 @@ class MySpaceService {
     // Idempotent add-on tables; no change to the existing Space schema.
     await _ensureCollectionTables(db);
     await _ensureSectionTables(db);
+    await _ensureDocumentTables(db);
     await CatalogDatabaseSchema.ensure(db);
     _database = db;
     return db;
@@ -96,6 +97,24 @@ class MySpaceService {
     await db.execute('CREATE TABLE IF NOT EXISTS $_collectionsTable (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL)');
     await db.execute('CREATE TABLE IF NOT EXISTS $_collectionItemsTable (collection_id INTEGER NOT NULL, item_id INTEGER NOT NULL UNIQUE, added_at TEXT NOT NULL, PRIMARY KEY (collection_id, item_id), FOREIGN KEY (collection_id) REFERENCES $_collectionsTable(id) ON DELETE CASCADE, FOREIGN KEY (item_id) REFERENCES $_tableName(id) ON DELETE CASCADE)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_space_collection_items_collection ON $_collectionItemsTable(collection_id)');
+  }
+
+  Future<void> _ensureDocumentTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS space_documents (
+        id INTEGER PRIMARY KEY,
+        title TEXT NOT NULL,
+        category TEXT NOT NULL DEFAULT 'Other',
+        document_number TEXT NOT NULL DEFAULT '',
+        issue_date TEXT,
+        expiry_date TEXT,
+        reminder_days INTEGER NOT NULL DEFAULT 30,
+        notes TEXT NOT NULL DEFAULT '',
+        is_favorite INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
   }
 
   Future<void> _ensureSectionTables(Database db) async {

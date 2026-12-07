@@ -56,7 +56,7 @@ class SpaceDocumentModel {
     'expiry_date': expiryDate?.toIso8601String(),
     'reminder_days': reminderDays,
     'notes': notes,
-    'is_favorite': isFavorite,
+    'is_favorite': isFavorite ? 1 : 0,
     'created_at': createdAt.toIso8601String(),
     'updated_at': updatedAt.toIso8601String(),
   };

@@ -47,6 +47,7 @@ void main() {
       'agreement_templates',
       'agreement_template_exclusions',
       'space_estamp_city_vendors',
+      'space_documents',
       'artists',
       'releases',
       'release_tracks',

@@ -1,0 +1,571 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_finance/modules/space/catalog/services/catalogue_service.dart';
+import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
+import 'package:my_finance/modules/studio/application/services/rights_management_service.dart';
+import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  late Database database;
+  late CatalogueService catalogue;
+  late CompositionService compositions;
+  late RightsManagementService rights;
+
+  setUpAll(sqfliteFfiInit);
+
+  setUp(() async {
+    database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    await database.execute('PRAGMA foreign_keys = ON');
+    await DatabaseSchema.create(database, DatabaseSchema.version);
+    catalogue = CatalogueService(databaseProvider: () async => database);
+    compositions = CompositionService(databaseProvider: () async => database);
+    rights = RightsManagementService(databaseProvider: () async => database);
+    await rights.createHolder(name: 'Rights Holder A', type: 'person');
+    await rights.createHolder(name: 'Rights Holder B', type: 'person');
+  });
+
+  tearDown(() async => database.close());
+
+  Future<List<Map<String, Object?>>> holders() => rights.holders();
+
+  test('stores compositions independently with ISWC and composer/lyricist credits', () async {
+    await catalogue.createArtist('Composer One');
+    await catalogue.createArtist('Lyricist One');
+    final artists = await catalogue.artists();
+    final composerId = artists.firstWhere((a) => a['display_name'] == 'Composer One')['id']! as String;
+    final lyricistId = artists.firstWhere((a) => a['display_name'] == 'Lyricist One')['id']! as String;
+
+    final id = await compositions.createComposition(
+      title: 'Composition One',
+      iswc: 'T-034.524.680-1',
+      publisherName: 'Publisher One',
+      credits: {'composer': [composerId], 'lyricist': [lyricistId]},
+    );
+    final record = (await compositions.compositions()).single;
+    expect(record['title'], 'Composition One');
+    expect(record['iswc'], 'T-034.524.680-1');
+    expect(record['publisher_name'], 'Publisher One');
+    expect(record['composers'], 'Composer One');
+    expect(record['lyricists'], 'Lyricist One');
+
+    await compositions.updateComposition(
+      id: id, title: 'Composition Updated', publisherName: 'Publisher Two');
+    expect((await compositions.compositions()).single['title'], 'Composition Updated');
+    expect((await compositions.creditsForComposition(id)), hasLength(2));
+
+    await catalogue.createArtist('Composer Two');
+    await catalogue.createArtist('Lyricist Two');
+    final updatedArtists = await catalogue.artists();
+    final composerTwoId = updatedArtists.firstWhere(
+      (artist) => artist['display_name'] == 'Composer Two')['id']! as String;
+    final lyricistTwoId = updatedArtists.firstWhere(
+      (artist) => artist['display_name'] == 'Lyricist Two')['id']! as String;
+    await compositions.replaceCompositionCredits(id, {
+      'composer': [composerTwoId],
+      'lyricist': [lyricistTwoId],
+    });
+    final replacedCredits = await compositions.creditsForComposition(id);
+    expect(replacedCredits, hasLength(2));
+    expect(replacedCredits.map((row) => row['artist_id']).toSet(),
+        {composerTwoId, lyricistTwoId});
+    final updatedComposition = (await compositions.compositions()).single;
+    expect(updatedComposition['composers'], 'Composer Two');
+    expect(updatedComposition['lyricists'], 'Lyricist Two');
+  });
+
+  test('composition updates roll back metadata when credit replacement fails', () async {
+    await catalogue.createArtist('Original Composer');
+    final artistId = (await catalogue.artists()).single['id']! as String;
+    final id = await compositions.createComposition(
+      title: 'Original Composition',
+      credits: {'composer': [artistId]},
+    );
+
+    await expectLater(
+      compositions.updateComposition(
+        id: id,
+        title: 'Partially Updated Composition',
+        publisherName: 'New Publisher',
+        credits: {'composer': ['missing-artist-id']},
+      ),
+      throwsA(anything),
+    );
+
+    final unchanged = (await compositions.compositions()).single;
+    expect(unchanged['title'], 'Original Composition');
+    expect(unchanged['publisher_name'], isNull);
+    final credits = await compositions.creditsForComposition(id);
+    expect(credits, hasLength(1));
+    expect(credits.single['artist_id'], artistId);
+  });
+
+  test('updates Catalogue artists, labels and partners', () async {
+    await catalogue.createArtist('Artist Old');
+    final artist = (await catalogue.artists()).single;
+    await catalogue.updateArtist(artist['id']! as String, 'Artist New', legalName: 'Legal Name', notes: 'Updated note');
+    expect((await catalogue.artists()).single['display_name'], 'Artist New');
+
+    await catalogue.createLabel('Label Old');
+    final label = (await catalogue.labels()).single;
+    await catalogue.updateLabel(label['id']! as String, 'Label New', notes: 'Label note');
+    expect((await catalogue.labels()).single['name'], 'Label New');
+
+    await catalogue.createCompany('Company Old');
+    final company = (await catalogue.companies()).single;
+    await catalogue.updateCompany(company['id']! as String, 'Company New', notes: 'Company note');
+    expect((await catalogue.companies()).single['name'], 'Company New');
+
+    await catalogue.createDistributor('Distributor Old');
+    final distributor = (await catalogue.distributors()).single;
+    await catalogue.updateDistributor(distributor['id']! as String, 'Distributor New', website: 'https://example.com', contact: 'Contact', notes: 'Distributor note');
+    expect((await catalogue.distributors()).single['name'], 'Distributor New');
+    expect((await catalogue.distributors()).single['website'], 'https://example.com');
+  });
+
+  test('updates release and track catalogue details', () async {
+    await catalogue.createRelease(title: 'Release Old', releaseType: 'single');
+    final release = (await catalogue.releaseCatalogue()).single;
+    await catalogue.updateRelease(id: release['id']! as String, title: 'Release New', releaseType: 'ep', releaseDate: '2026-01-01');
+    final updatedRelease = (await catalogue.releaseCatalogue()).single;
+    expect(updatedRelease['title'], 'Release New');
+    expect(updatedRelease['release_type'], 'ep');
+    expect(updatedRelease['release_date'], '2026-01-01');
+
+    await catalogue.createArtist('Track Artist');
+    await catalogue.createArtist('Featured Artist');
+    final artists = await catalogue.artists();
+    final artistId = artists.firstWhere((row) => row['display_name'] == 'Track Artist')['id']! as String;
+    final featuredArtistId = artists.firstWhere((row) => row['display_name'] == 'Featured Artist')['id']! as String;
+    final now = DateTime.now().toUtc().toIso8601String();
+    await database.insert('media_files', {
+      'id': 'release_track_audio_1',
+      'media_type': 'audio',
+      'original_name': 'track-audio.wav',
+      'storage_path': '/tmp/track-audio.wav',
+      'file_size_bytes': 10,
+      'created_at': now,
+      'updated_at': now,
+    });
+    await catalogue.createReleaseTrack(
+      title: 'Track Old', releaseId: release['id']! as String,
+      credits: {'primary': [artistId]},
+    );
+    final track = (await catalogue.releaseTracks(release['id']! as String)).single;
+    await catalogue.updateReleaseTrack(id: track['id']! as String, title: 'Track New', isrc: 'USABC1234567', durationMs: 180000);
+    await catalogue.replaceReleaseTracks(release['id']! as String, [
+      {
+        'id': track['id'], 'title': 'Track Updated', 'isrc': 'USABC1234567',
+        'discNumber': 2, 'trackNumber': 4, 'durationMs': 180000,
+        'mediaFileId': 'release_track_audio_1', 'artworkPath': '/tmp/track-artwork.png',
+        'credits': {'primary': [featuredArtistId], 'composer': [artistId]},
+      },
+    ]);
+    final updatedTrack = (await catalogue.releaseTracks(release['id']! as String)).single;
+    expect(updatedTrack['id'], track['id']);
+    expect(updatedTrack['title'], 'Track Updated');
+    expect(updatedTrack['isrc'], 'USABC1234567');
+    expect(updatedTrack['duration_ms'], 180000);
+    expect(updatedTrack['disc_number'], 2);
+    expect(updatedTrack['track_number'], 4);
+    expect(updatedTrack['media_file_id'], 'release_track_audio_1');
+    expect(updatedTrack['artwork_path'], '/tmp/track-artwork.png');
+    final updatedCredits = await catalogue.creditsForReleaseTrack(track['id']! as String);
+    expect(updatedCredits, hasLength(2));
+    expect(updatedCredits.map((row) => row['artist_id']).toSet(), {artistId, featuredArtistId});
+    expect(updatedCredits.map((row) => row['credit_role']).toSet(), {'primary', 'composer'});
+  });
+
+  test('cleans dependent credits when catalogue records are deleted', () async {
+    await catalogue.createArtist('Linked Composer');
+    final artistId = (await catalogue.artists()).single['id']! as String;
+    final compositionId = await compositions.createComposition(
+      title: 'Linked Composition', credits: {'composer': [artistId]});
+    await catalogue.createRelease(title: 'Direct Delete Release', releaseType: 'single');
+    await catalogue.createRelease(title: 'Bulk Delete Release', releaseType: 'single');
+    final releases = await catalogue.releaseCatalogue();
+    final directReleaseId = releases.firstWhere(
+      (row) => row['title'] == 'Direct Delete Release')['id']! as String;
+    final bulkReleaseId = releases.firstWhere(
+      (row) => row['title'] == 'Bulk Delete Release')['id']! as String;
+    await catalogue.createReleaseTrack(title: 'Direct Track', releaseId: directReleaseId);
+    await catalogue.createReleaseTrack(title: 'Bulk Track', releaseId: bulkReleaseId);
+
+    await catalogue.deleteCatalogueRecord('Artist', artistId);
+    expect(await compositions.creditsForComposition(compositionId), isEmpty);
+    await catalogue.deleteCatalogueRecord('Release', directReleaseId);
+    await catalogue.bulkDeleteCatalogueRecords({'Release': [bulkReleaseId]});
+    expect(await database.query('release_tracks'), isEmpty);
+    expect(await catalogue.releaseCatalogue(), isEmpty);
+  });
+
+  test('creates royalty records with calculated net amounts', () async {
+    await catalogue.createRoyalty(
+      assetType: 'release_track',
+      assetId: 'track-royalty-1',
+      payeeName: 'Artist One',
+      grossAmount: 1250,
+      deductions: 150,
+      currencyCode: 'usd',
+      periodStart: '2026-01-01',
+      periodEnd: '2026-01-31',
+      status: 'pending',
+      reference: 'STATEMENT-001',
+    );
+    final rows = await catalogue.royalties();
+    expect(rows, hasLength(1));
+    expect(rows.single['currency_code'], 'USD');
+    expect(rows.single['net_amount'], 1100);
+    expect(rows.single['status'], 'pending');
+  });
+
+  test('rejects invalid royalty deductions and paid records without paid date', () async {
+    await expectLater(
+      catalogue.createRoyalty(
+        assetType: 'release_track',
+        assetId: 'track-1',
+        payeeName: 'Artist One',
+        grossAmount: 100,
+        deductions: 120,
+        currencyCode: 'USD',
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      catalogue.createRoyalty(
+        assetType: 'release_track',
+        assetId: 'track-1',
+        payeeName: 'Artist One',
+        grossAmount: 100,
+        currencyCode: 'USD',
+        status: 'paid',
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('rejects overlapping ownership shares above 100 percent', () async {
+    final ids = await holders();
+    await rights.createOwnership(
+      holderId: ids[0]['id']! as String,
+      assetType: 'release_track',
+      assetId: 'track-1',
+      share: 60,
+      territory: 'Worldwide',
+    );
+
+    await expectLater(
+      rights.createOwnership(
+        holderId: ids[1]['id']! as String,
+        assetType: 'release_track',
+        assetId: 'track-1',
+        share: 50,
+        territory: 'Worldwide',
+      ),
+      throwsA(isA<StateError>()),
+    );
+    expect((await rights.ownerships()).length, 1);
+  });
+
+  test('allows shares in non-overlapping territories and date periods', () async {
+    final ids = await holders();
+    await rights.createOwnership(
+      holderId: ids[0]['id']! as String,
+      assetType: 'release_track',
+      assetId: 'track-2',
+      share: 70,
+      territory: 'United States',
+      startDate: '2024-01-01',
+      endDate: '2024-06-30',
+    );
+    await rights.createOwnership(
+      holderId: ids[1]['id']! as String,
+      assetType: 'release_track',
+      assetId: 'track-2',
+      share: 70,
+      territory: 'United States',
+      startDate: '2024-07-01',
+      endDate: '2024-12-31',
+    );
+    await rights.createOwnership(
+      holderId: ids[1]['id']! as String,
+      assetType: 'release_track',
+      assetId: 'track-2',
+      share: 70,
+      territory: 'Canada',
+      startDate: '2024-01-01',
+      endDate: '2024-12-31',
+    );
+    expect((await rights.ownerships()).length, 3);
+  });
+
+  test('rejects overlapping active exclusive licenses', () async {
+    await rights.createLicense(
+      assetType: 'release_track',
+      assetId: 'track-license-1',
+      licensor: 'Owner A',
+      licensee: 'Platform A',
+      usage: 'streaming',
+      territory: 'Worldwide',
+      startDate: '2025-01-01',
+      endDate: '2025-12-31',
+      exclusive: true,
+    );
+
+    await expectLater(
+      rights.createLicense(
+        assetType: 'release_track',
+        assetId: 'track-license-1',
+        licensor: 'Owner A',
+        licensee: 'Platform B',
+        usage: 'streaming',
+        territory: 'United States',
+        startDate: '2025-06-01',
+        endDate: '2026-01-01',
+        exclusive: true,
+      ),
+      throwsA(isA<StateError>()),
+    );
+    expect((await rights.licenses()).length, 1);
+  });
+
+  test('allows non-overlapping exclusive license periods', () async {
+    await rights.createLicense(
+      assetType: 'release_track',
+      assetId: 'track-license-2',
+      licensor: 'Owner A',
+      licensee: 'Platform A',
+      usage: 'streaming',
+      territory: 'United States',
+      startDate: '2025-01-01',
+      endDate: '2025-06-30',
+      exclusive: true,
+    );
+    await rights.createLicense(
+      assetType: 'release_track',
+      assetId: 'track-license-2',
+      licensor: 'Owner A',
+      licensee: 'Platform B',
+      usage: 'streaming',
+      territory: 'United States',
+      startDate: '2025-07-01',
+      endDate: '2025-12-31',
+      exclusive: true,
+    );
+    expect((await rights.licenses()).length, 2);
+  });
+
+  test('rejects invalid license date ranges', () async {
+    await expectLater(
+      rights.createLicense(
+        assetType: 'release_track',
+        assetId: 'track-license-3',
+        licensor: 'Owner A',
+        licensee: 'Platform A',
+        usage: 'streaming',
+        territory: 'Worldwide',
+        startDate: '2025-12-31',
+        endDate: '2025-01-01',
+        exclusive: true,
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('rejects invalid ownership date ranges', () async {
+    final ids = await holders();
+    await expectLater(
+      rights.createOwnership(
+        holderId: ids[0]['id']! as String,
+        assetType: 'release_track',
+        assetId: 'track-3',
+        share: 20,
+        territory: 'Worldwide',
+        startDate: '2025-12-31',
+        endDate: '2025-01-01',
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('normalizes claim type and priority before saving', () async {
+    final id = await rights.createClaim(
+      claimType: ' COPYRIGHT ',
+      assetType: 'release_track',
+      assetId: 'track-normalized',
+      claimantName: 'Claimant',
+      title: 'Copyright claim',
+      description: 'Description',
+      priority: ' HIGH ',
+    );
+    final saved = await rights.claim(id);
+    expect(saved!['claim_type'], 'copyright');
+    expect(saved['priority'], 'high');
+  });
+
+  test('rejects counterclaims against a different asset', () async {
+    final parentId = await rights.createClaim(
+      claimType: 'copyright',
+      assetType: 'release_track',
+      assetId: 'track-parent',
+      claimantName: 'Claimant A',
+      title: 'Original claim',
+      description: 'Description',
+    );
+    await expectLater(
+      rights.createClaim(
+        claimType: 'ownership',
+        assetType: 'release_track',
+        assetId: 'track-other',
+        claimantName: 'Claimant B',
+        title: 'Counterclaim',
+        description: 'Description',
+        parentClaimId: parentId,
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('rejects evidence with malformed checksum or checksum without file', () async {
+    final claimId = await rights.createClaim(
+      claimType: 'copyright',
+      assetType: 'release_track',
+      assetId: 'track-evidence',
+      claimantName: 'Claimant',
+      title: 'Evidence claim',
+      description: 'Description',
+    );
+    await expectLater(
+      rights.createClaimEvidence(
+        claimId: claimId,
+        evidenceType: 'document',
+        title: 'Bad checksum',
+        filePath: '/tmp/evidence.pdf',
+        checksumSha256: 'not-a-sha256',
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      rights.createClaimEvidence(
+        claimId: claimId,
+        evidenceType: 'document',
+        title: 'Checksum without file',
+        checksumSha256: List.filled(64, 'a').join(),
+      ),
+      throwsArgumentError,
+    );
+    expect(await rights.claimEvidence(claimId), isEmpty);
+  });
+
+  test('removes evidence record and records removal event atomically', () async {
+    final claimId = await rights.createClaim(
+      claimType: 'copyright',
+      assetType: 'release_track',
+      assetId: 'track-evidence-remove',
+      claimantName: 'Claimant',
+      title: 'Evidence removal claim',
+      description: 'Description',
+    );
+    await rights.createClaimEvidence(
+      claimId: claimId,
+      evidenceType: 'document',
+      title: 'Signed agreement',
+      filePath: '/managed/evidence/agreement.pdf',
+    );
+    final evidence = await rights.claimEvidence(claimId);
+    final evidenceId = evidence.single['id']! as String;
+
+    await rights.removeClaimEvidence(evidenceId);
+
+    expect(await rights.claimEvidence(claimId), isEmpty);
+    final events = await rights.claimEvents(claimId);
+    expect(events.any((event) => event['event_type'] == 'evidence_removed'), isTrue);
+  });
+
+  test('does not create a removal event when evidence record is missing', () async {
+    final claimId = await rights.createClaim(
+      claimType: 'copyright',
+      assetType: 'release_track',
+      assetId: 'track-missing-evidence',
+      claimantName: 'Claimant',
+      title: 'Missing evidence claim',
+      description: 'Description',
+    );
+
+    await expectLater(
+      rights.removeClaimEvidence('missing-evidence-id'),
+      throwsArgumentError,
+    );
+
+    final events = await rights.claimEvents(claimId);
+    expect(events.any((event) => event['event_type'] == 'evidence_removed'), isFalse);
+  });
+
+  test('requires a decision note when rejecting a claim', () async {
+    final claimId = await rights.createClaim(
+      claimType: 'copyright',
+      assetType: 'release_track',
+      assetId: 'track-reject',
+      claimantName: 'Claimant',
+      title: 'Claim to reject',
+      description: 'Description',
+    );
+    await rights.transitionClaim(claimId: claimId, status: 'submitted');
+    await rights.transitionClaim(claimId: claimId, status: 'under_review');
+    await expectLater(
+      rights.transitionClaim(claimId: claimId, status: 'rejected'),
+      throwsArgumentError,
+    );
+    final saved = await rights.claim(claimId);
+    expect(saved!['status'], 'under_review');
+  });
+
+
+  test('supports full rights holder CRUD and protects linked holders', () async {
+    final rows = await rights.holders();
+    final holderId = rows.first['id']! as String;
+    await rights.updateHolder(id: holderId, name: 'Updated Holder', type: 'business', contact: 'legal@example.com', notes: 'Updated');
+    final updated = (await rights.holders()).firstWhere((row) => row['id'] == holderId);
+    expect(updated['name'], 'Updated Holder');
+    expect(updated['holder_type'], 'business');
+    expect(updated['contact'], 'legal@example.com');
+    await rights.deleteHolder(rows.last['id']! as String);
+    await rights.createOwnership(holderId: holderId, assetType: 'release_track', assetId: 'holder-protection', share: 100, territory: 'Worldwide');
+    await expectLater(rights.deleteHolder(holderId), throwsA(isA<StateError>()));
+    expect((await rights.holders()).any((row) => row['id'] == holderId), isTrue);
+  });
+
+  test('updates and deletes ownership while rechecking share limits', () async {
+    final ids = await holders();
+    await rights.createOwnership(holderId: ids[0]['id']! as String, assetType: 'release_track', assetId: 'ownership-update', share: 60, territory: 'Worldwide');
+    final record = (await rights.ownerships()).single;
+    await rights.updateOwnership(id: record['id']! as String, holderId: ids[0]['id']! as String, assetType: 'release_track', assetId: 'ownership-update', share: 75, territory: 'United States', notes: 'Revised');
+    final updated = (await rights.ownerships()).single;
+    expect(updated['share_percent'], 75);
+    expect(updated['territory'], 'United States');
+    expect(updated['notes'], 'Revised');
+    await rights.createOwnership(holderId: ids[1]['id']! as String, assetType: 'release_track', assetId: 'ownership-update', share: 20, territory: 'United States');
+    await expectLater(rights.updateOwnership(id: record['id']! as String, holderId: ids[0]['id']! as String, assetType: 'release_track', assetId: 'ownership-update', share: 85, territory: 'United States'), throwsA(isA<StateError>()));
+    await rights.deleteOwnership(record['id']! as String);
+    expect(await rights.ownerships(), hasLength(1));
+  });
+
+  test('updates and deletes licenses with exclusive overlap validation', () async {
+    await rights.createLicense(assetType: 'release_track', assetId: 'license-update', licensor: 'Owner A', licensee: 'Platform A', usage: 'streaming', territory: 'Worldwide', exclusive: true);
+    final record = (await rights.licenses()).single;
+    await rights.updateLicense(id: record['id']! as String, assetType: 'release_track', assetId: 'license-update', licensor: 'Owner B', licensee: 'Platform B', usage: 'streaming', territory: 'Worldwide', exclusive: true, status: 'active', notes: 'Updated terms');
+    var updated = (await rights.licenses()).single;
+    expect(updated['licensor'], 'Owner B');
+    expect(updated['licensee'], 'Platform B');
+    expect(updated['notes'], 'Updated terms');
+    await rights.createLicense(assetType: 'release_track', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: false);
+    final second = (await rights.licenses()).firstWhere((row) => row['licensee'] == 'Platform C');
+    await expectLater(rights.updateLicense(id: second['id']! as String, assetType: 'release_track', assetId: 'license-update', licensor: 'Owner C', licensee: 'Platform C', usage: 'streaming', territory: 'Worldwide', exclusive: true), throwsA(isA<StateError>()));
+    await rights.updateLicense(id: record['id']! as String, assetType: 'release_track', assetId: 'license-update', licensor: 'Owner B', licensee: 'Platform B', usage: 'streaming', territory: 'Worldwide', exclusive: false, status: 'terminated');
+    updated = (await rights.licenses()).firstWhere((row) => row['id'] == record['id']);
+    expect(updated['status'], 'terminated');
+    await rights.deleteLicense(record['id']! as String);
+    expect((await rights.licenses()).length, 1);
+  });
+
+}

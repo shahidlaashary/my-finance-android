@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
+import 'package:my_finance/modules/studio/application/services/media_reference_cleanup_service.dart';
+import 'package:my_finance/modules/studio/infrastructure/database/ai_music_database_schema.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
 import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
 import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_media_repository.dart';
@@ -11,6 +14,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   late Database database;
+  late Database mySpaceDatabase;
+  late Database aiMusicDatabase;
   late MediaLibraryService service;
 
   setUpAll(() {
@@ -20,13 +25,24 @@ void main() {
   setUp(() async {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await DatabaseSchema.create(database, DatabaseSchema.version);
+    mySpaceDatabase = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    await mySpaceDatabase.execute('PRAGMA foreign_keys = ON');
+    await CatalogDatabaseSchema.ensure(mySpaceDatabase);
+    aiMusicDatabase = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    await AiMusicDatabaseSchema.create(aiMusicDatabase, AiMusicDatabaseSchema.version);
     service = MediaLibraryService(
       repository: SqliteMediaRepository(database),
       database: database,
+      referenceCleanupService: MediaReferenceCleanupService(
+        mySpaceDatabaseProvider: () async => mySpaceDatabase,
+        aiMusicDatabaseProvider: () async => aiMusicDatabase,
+      ),
     );
   });
 
   tearDown(() async {
+    await aiMusicDatabase.close();
+    await mySpaceDatabase.close();
     await database.close();
   });
 
@@ -119,6 +135,38 @@ void main() {
       storagePath: source.path,
     ));
     final now = DateTime.utc(2026, 11, 28).toIso8601String();
+    await mySpaceDatabase.insert('releases', {
+      'id': 'release-1',
+      'release_number': 1,
+      'title': 'Linked Release',
+      'release_type': 'single',
+      'created_at': now,
+      'updated_at': now,
+    });
+    await mySpaceDatabase.insert('release_tracks', {
+      'id': 'release-track-1',
+      'release_id': 'release-1',
+      'disc_number': 1,
+      'track_number': 1,
+      'title': 'Linked Track',
+      'media_file_id': 'studio_recording_1',
+      'created_at': now,
+      'updated_at': now,
+    });
+    await aiMusicDatabase.insert('ai_music_projects', {
+      'id': 'ai-project-1',
+      'title': 'Linked AI Project',
+      'prompt': 'Test',
+      'lyrics': '',
+      'genre': 'Pop',
+      'language': 'English',
+      'mood': 'Calm',
+      'audio_path': source.path,
+      'content_id_media_file_id': 'studio_recording_1',
+      'created_at': now,
+      'updated_at': now,
+    });
+    final now = DateTime.utc(2026, 11, 28).toIso8601String();
     await database.insert('fingerprints', {
       'id': 'fingerprint-1',
       'media_file_id': 'studio_recording_1',
@@ -168,6 +216,11 @@ void main() {
     expect(await database.query('fingerprint_indexes'), isEmpty);
     expect(await database.query('fingerprint_segments'), isEmpty);
     expect(await database.query('processing_jobs'), isEmpty);
+    final linkedTrack = (await mySpaceDatabase.query('release_tracks')).single;
+    expect(linkedTrack['media_file_id'], isNull);
+    final linkedProject = (await aiMusicDatabase.query('ai_music_projects')).single;
+    expect(linkedProject['content_id_media_file_id'], isNull);
+    expect(linkedProject['audio_path'], isNull);
     expect(await artifact.exists(), isFalse);
     expect(await source.exists(), isFalse);
     await root.delete(recursive: true);

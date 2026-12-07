@@ -19,7 +19,7 @@ class AppearanceSettingsService {
   Future<void> Function(String key, String value)? _writeSetting;
 
   final ValueNotifier<AppThemePreset> themePreset =
-      ValueNotifier<AppThemePreset>(AppThemePreset.emeraldGreen);
+      ValueNotifier<AppThemePreset>(AppThemePreset.deepTeal);
 
   /// Theme service ko settings read aur write callbacks ke sath connect karta hai.
   void configure({
@@ -41,8 +41,8 @@ class AppearanceSettingsService {
         'lightMode' => AppThemePreset.lightMode,
         'darkMode' => AppThemePreset.darkMode,
         'midnightGold' => AppThemePreset.midnightGold,
-        'emeraldGreen' => AppThemePreset.emeraldGreen,
-        _ => AppThemePreset.emeraldGreen,
+        'emeraldGreen' => AppThemePreset.deepTeal,
+        _ => AppThemePreset.deepTeal,
       };
       return;
     }
@@ -52,7 +52,7 @@ class AppearanceSettingsService {
     themePreset.value = switch (oldMode) {
       'light' => AppThemePreset.lightMode,
       'dark' => AppThemePreset.darkMode,
-      _ => AppThemePreset.emeraldGreen,
+      _ => AppThemePreset.deepTeal,
     };
   }
 

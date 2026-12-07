@@ -366,7 +366,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             : ListView.builder(itemCount: releases.length, itemBuilder: (_, i) {
                 final release = releases[i];
                 return ListTile(
-                  leading: CircleAvatar(backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16), child: Text(release['release_number'].toString(), style: const TextStyle(color: _catalogueAccent))),
+                  leading: CircleAvatar(backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16), child: Text(release['release_number'].toString(), style: TextStyle(color: Theme.of(context).colorScheme.primary))),
                   title: Text(release['title'].toString()),
                   subtitle: Text('${release['release_type']} • ${release['track_count']} tracks'),
                   onTap: () { Navigator.pop(sheet); _showRelease(release); },
@@ -572,7 +572,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 42, color: _catalogueAccent),
+                  Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
                   const SizedBox(height: 12),
                   Text(title, textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleMedium),
@@ -583,7 +583,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   FilledButton.icon(
                     onPressed: onAdd,
                     style: FilledButton.styleFrom(
-                      backgroundColor: _catalogueAccent,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       foregroundColor: Colors.white,
                     ),
                     icon: const Icon(Icons.add),
@@ -602,7 +602,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     child: Padding(padding: const EdgeInsets.all(28), child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.search_off, size: 42, color: _catalogueAccent),
+        Icon(Icons.search_off, size: 42, color: Theme.of(context).colorScheme.primary),
         const SizedBox(height: 12),
         Text('No matching records', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),
@@ -633,7 +633,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             autofocus: true,
             decoration: InputDecoration(
               hintText: 'Search $tab',
-              prefixIcon: const Icon(Icons.search, color: _catalogueAccent),
+              prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.primary),
               suffixIcon: query.isEmpty ? null : IconButton(
                 tooltip: 'Clear search',
                 onPressed: () {
@@ -677,7 +677,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         dense: true,
         visualDensity: const VisualDensity(vertical: -1),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-        leading: CircleAvatar(radius: 20, backgroundColor: _catalogueAccent.withValues(alpha: .16), child: const Icon(Icons.person_outline, color: _catalogueAccent)),
+        leading: CircleAvatar(radius: 20, backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16), child: Icon(Icons.person_outline, color: Theme.of(context).colorScheme.primary)),
         title: Text(artist['display_name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           (artist['legal_name']?.toString() ?? '').isEmpty
@@ -752,7 +752,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.search_off_rounded, size: 48, color: _catalogueAccent),
+                      Icon(Icons.search_off_rounded, size: 48, color: Theme.of(context).colorScheme.primary),
                       const SizedBox(height: 12),
                       Text('No matching records',
                         style: Theme.of(context).textTheme.titleMedium),
@@ -1335,7 +1335,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             Container(
               width: 24, height: 24,
               decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainer, borderRadius: BorderRadius.circular(11)),
-              child: Icon(item.icon, size: 14, color: _catalogueAccent),
+              child: Icon(item.icon, size: 14, color: Theme.of(context).colorScheme.primary),
             ),
             const SizedBox(width: 6),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -1343,7 +1343,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               const SizedBox(height: 2),
               Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
             ])),
-            Icon(Icons.chevron_right_rounded, size: 15, color: _catalogueAccent),
+            Icon(Icons.chevron_right_rounded, size: 15, color: Theme.of(context).colorScheme.primary),
           ]),
         ),
       ),
@@ -1357,7 +1357,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         padding: const EdgeInsets.only(bottom: 13),
         child: Column(children: [
           Row(children: [
-            Icon(icon, size: 18, color: _catalogueAccent),
+            Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 9),
             Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyMedium)),
             Text(count.toString(), style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: statusColor)),
@@ -1391,7 +1391,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 Container(
                   width: 34, height: 34,
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(10)),
-                  child: const Icon(Icons.graphic_eq_rounded, color: Theme.of(context).colorScheme.secondary, size: 20),
+                  child: Icon(Icons.graphic_eq_rounded, color: Theme.of(context).colorScheme.secondary, size: 20),
                 ),
                 const SizedBox(width: 9),
                 Expanded(child: Column(
@@ -1476,7 +1476,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Column(children: [
-                      Icon(Icons.history_rounded, size: 30, color: _catalogueAccent),
+                      Icon(Icons.history_rounded, size: 30, color: Theme.of(context).colorScheme.primary),
                       const SizedBox(height: 7),
                       Text('Your latest catalogue activity will appear here.', textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
@@ -1505,8 +1505,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Container(
                           width: 34, height: 34,
-                          decoration: BoxDecoration(color: _catalogueAccent.withValues(alpha: .16), borderRadius: BorderRadius.circular(11)),
-                          child: Icon(icon, size: 18, color: _catalogueAccent),
+                          decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: .16), borderRadius: BorderRadius.circular(11)),
+                          child: Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
                         ),
                         const SizedBox(width: 10),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1538,7 +1538,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, color: _catalogueHeroAccent, size: 11),
+            Icon(icon, color: Theme.of(context).colorScheme.secondary, size: 11),
             const SizedBox(width: 3),
             Flexible(child: Text(value.toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12))),
@@ -1590,8 +1590,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           row: row,
           kind: 'Label',
           leading: CircleAvatar(
-            backgroundColor: _catalogueAccent.withValues(alpha: .16),
-            child: const Icon(Icons.label_outline, color: _catalogueAccent),
+            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
+            child: Icon(Icons.label_outline, color: Theme.of(context).colorScheme.primary),
           ),
           title: row['name'].toString(),
           subtitle: 'Record label',
@@ -1611,10 +1611,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             row: row,
             kind: kind,
             leading: CircleAvatar(
-              backgroundColor: _catalogueAccent.withValues(alpha: .16),
+              backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
               child: Icon(
                 isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined,
-                color: _catalogueAccent,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
             title: row['name'].toString(),
@@ -1653,8 +1653,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           row: composition,
           kind: 'Composition',
           leading: CircleAvatar(
-            backgroundColor: _catalogueAccent.withValues(alpha: .16),
-            child: const Icon(Icons.library_music_outlined, color: _catalogueAccent),
+            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
+            child: Icon(Icons.library_music_outlined, color: Theme.of(context).colorScheme.primary),
           ),
           title: composition['title'].toString(),
           subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
@@ -1671,8 +1671,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           row: royalty,
           kind: 'Royalty',
           leading: CircleAvatar(
-            backgroundColor: _catalogueAccent.withValues(alpha: .16),
-            child: const Icon(Icons.payments_outlined, color: _catalogueAccent),
+            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
+            child: Icon(Icons.payments_outlined, color: Theme.of(context).colorScheme.primary),
           ),
           title: royalty['payee_name'].toString(),
           subtitle: '${royalty['asset_type']} • ${royalty['asset_id']} • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['status']}',

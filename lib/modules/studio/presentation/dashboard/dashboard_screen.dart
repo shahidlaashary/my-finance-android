@@ -4,7 +4,6 @@ import '../design_system.dart';
 import 'package:my_finance/modules/studio/application/services/dashboard_service.dart';
 import 'package:my_finance/modules/studio/presentation/media_library/media_library_screen.dart';
 import 'package:my_finance/modules/studio/presentation/rights_screen.dart';
-import 'package:my_finance/modules/studio/presentation/catalogue_screen.dart';
 import 'package:my_finance/modules/studio/presentation/reports_screen.dart';
 import 'package:my_finance/modules/studio/presentation/management_screen.dart';
 import 'package:my_finance/modules/studio/presentation/recording_screen.dart';
@@ -23,7 +22,6 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
     _StudioSection('Media Library', 'Import and browse managed audio and video files', Icons.perm_media_outlined),
     _StudioSection('Content ID', 'Audio Match and Visual Match identification tools', Icons.fingerprint_rounded),
     _StudioSection('AI Music', 'Create original songs, manage vocal profiles and protect final masters', Icons.auto_awesome_rounded),
-    _StudioSection('Catalogue', 'Browse and organize registered content', Icons.library_music_outlined),
     _StudioSection('Rights Management', 'Manage ownership and licensing records', Icons.verified_user_outlined),
     _StudioSection('Recording', 'Record clean audio directly into your Studio library', Icons.mic_none_rounded),
     _StudioSection('Reports', 'Analysis and activity reports', Icons.analytics_outlined),
@@ -65,9 +63,6 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
     if (section.title == 'Recording') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecordingScreen())); return; }
     if (section.title == 'AI Music') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AiMusicScreen())); return; }
     if (section.title == 'Content ID') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentIdScreen())); return; }
-    if (section.title == 'Catalogue') {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CatalogueScreen())); return;
-    }
     if (section.title == 'Rights Management') {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RightsScreen(section: 'Rights Management'))); return;
     }

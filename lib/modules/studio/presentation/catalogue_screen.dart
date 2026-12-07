@@ -989,6 +989,10 @@ class CatalogueScreenState extends State<CatalogueScreen>
 
   Future<void> openAddSheet({int initialIndex = 0}) async => _openPlusSheet(initialIndex: initialIndex);
 
+  Future<void> importCatalogue() async => _importCatalogueCsv();
+  Future<void> exportCatalogue() async => _exportCatalogueCsv();
+  Future<void> openRoyaltyReports() async => _openReports();
+
   Future<void> _openPlusSheet({int initialIndex = 0}) async {
     final actions = <String, IconData>{
       'Artist': Icons.person_outline, 'Label': Icons.label_outline,
@@ -1095,20 +1099,20 @@ class CatalogueScreenState extends State<CatalogueScreen>
         onTap: () => _tabs.animateTo(item.tab),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: Row(children: [
             Container(
-              width: 34, height: 34,
+              width: 24, height: 24,
               decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(11)),
-              child: Icon(item.icon, size: 18, color: scheme.onPrimaryContainer),
+              child: Icon(item.icon, size: 14, color: scheme.onPrimaryContainer),
             ),
-            const SizedBox(width: 9),
+            const SizedBox(width: 6),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(item.count.toString(), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.05)),
+              Text(item.count.toString(), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.0)),
               const SizedBox(height: 2),
               Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
             ])),
-            Icon(Icons.chevron_right_rounded, size: 18, color: scheme.onSurfaceVariant),
+            Icon(Icons.chevron_right_rounded, size: 15, color: scheme.onSurfaceVariant),
           ]),
         ),
       ),
@@ -1300,90 +1304,6 @@ class CatalogueScreenState extends State<CatalogueScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        leading: _tabs.index == 0 ? null : IconButton(
-          tooltip: 'Back to Catalog',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => _tabs.animateTo(0),
-        ),
-        title: Text(_tabs.index == 0 ? 'Catalog' : _activeTabName),
-        actions: [
-          IconButton(tooltip: _searchOpen ? 'Close search' : 'Search', onPressed: _toggleSearch, icon: Icon(_searchOpen ? Icons.close : Icons.search)),
-          if (_selectionMode && _selectedCount > 0)
-            PopupMenuButton<String>(
-              tooltip: 'Bulk actions',
-              onSelected: (action) async {
-                final entries = _selectedRecords.entries.where((e) => e.value.isNotEmpty).toList();
-                if (action == 'delete') {
-                  final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-                    title: const Text('Delete selected records?'),
-                    content: Text('Permanently delete $_selectedCount selected records? Linked catalogue associations will also be removed.'),
-                    actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete'))],
-                  ));
-                  if (confirmed == true) {
-                    final compositionEntries = entries.where((e) => e.key == 'Composition').toList();
-                    final otherEntries = entries.where((e) => e.key != 'Composition').toList();
-                    if (otherEntries.isNotEmpty) {
-                      await _service.bulkDeleteCatalogueRecords({for (final e in otherEntries) e.key: e.value.toList()});
-                    }
-                    if (compositionEntries.isNotEmpty) {
-                      await _compositionService.deleteCompositions(compositionEntries.first.value.toList());
-                    }
-                    setState(() { _selectedRecords.clear(); _selectionMode = false; });
-                    await _loadRecords();
-                    _showMessage('Selected catalogue records deleted.');
-                  }
-                } else if (action == 'notes') {
-                  if (entries.length != 1) { _showMessage('Bulk edit notes works on one record category at a time.'); return; }
-                  final notes = await _ask('Bulk edit notes', 'Set notes for all selected records', optional: true);
-                  if (notes != null) {
-                    if (entries.first.key == 'Composition') {
-                      await _compositionService.bulkUpdateNotes(entries.first.value.toList(), notes);
-                    } else {
-                      await _service.bulkUpdateNotes(entries.first.key, entries.first.value.toList(), notes);
-                    }
-                    setState(() { _selectedRecords.clear(); _selectionMode = false; });
-                    await _loadRecords();
-                    _showMessage('Selected records updated.');
-                  }
-                }
-              },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'notes', child: Text('Bulk edit notes')),
-                PopupMenuItem(value: 'delete', child: Text('Bulk delete')),
-              ],
-              icon: const Icon(Icons.more_vert),
-            ),
-          PopupMenuButton<String>(
-            tooltip: 'Import / Export catalogue',
-            onSelected: (action) {
-              if (action == 'import') _importCatalogueCsv();
-              if (action == 'export') _exportCatalogueCsv();
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: 'import',
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.file_upload_outlined),
-                  title: Text('Import CSV'),
-                ),
-              ),
-              PopupMenuItem(
-                value: 'export',
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.file_download_outlined),
-                  title: Text('Export CSV'),
-                ),
-              ),
-            ],
-            icon: const Icon(Icons.import_export),
-          ),
-          IconButton(tooltip: 'Royalty reports & analytics', onPressed: _openReports, icon: const Icon(Icons.insights_outlined)),
-        ],
-      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null

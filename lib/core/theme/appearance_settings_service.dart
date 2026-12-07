@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// App mein available theme presets ki list.
 enum AppThemePreset {
-  emeraldGreen,
+  deepTeal,
   lightMode,
   darkMode,
   midnightGold,

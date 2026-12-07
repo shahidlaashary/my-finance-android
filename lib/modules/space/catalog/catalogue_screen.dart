@@ -366,7 +366,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             : ListView.builder(itemCount: releases.length, itemBuilder: (_, i) {
                 final release = releases[i];
                 return ListTile(
-                  leading: CircleAvatar(backgroundColor: _catalogueAccent.withValues(alpha: .16), child: Text(release['release_number'].toString(), style: const TextStyle(color: _catalogueAccent))),
+                  leading: CircleAvatar(backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16), child: Text(release['release_number'].toString(), style: const TextStyle(color: _catalogueAccent))),
                   title: Text(release['title'].toString()),
                   subtitle: Text('${release['release_type']} • ${release['track_count']} tracks'),
                   onTap: () { Navigator.pop(sheet); _showRelease(release); },
@@ -1268,9 +1268,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     return results.where((result) => result['kind'] == kind).toList();
   }
 
-  static const Color _catalogueAccent = Color(0xFF174253);
-  static const Color _catalogueIconBackground = Color(0xFFDDF3EE);
-  static const Color _catalogueHeroAccent = Color(0xFF9CE5D7);
 
   void _openCatalogueSection(int index) {
     if (index < 0 || index >= _catalogueTabNames.length) return;
@@ -1337,7 +1334,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           child: Row(children: [
             Container(
               width: 24, height: 24,
-              decoration: BoxDecoration(color: _catalogueIconBackground, borderRadius: BorderRadius.circular(11)),
+              decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainer, borderRadius: BorderRadius.circular(11)),
               child: Icon(item.icon, size: 14, color: _catalogueAccent),
             ),
             const SizedBox(width: 6),
@@ -1394,7 +1391,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 Container(
                   width: 34, height: 34,
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(10)),
-                  child: const Icon(Icons.graphic_eq_rounded, color: _catalogueHeroAccent, size: 20),
+                  child: const Icon(Icons.graphic_eq_rounded, color: Theme.of(context).colorScheme.secondary, size: 20),
                 ),
                 const SizedBox(width: 9),
                 Expanded(child: Column(

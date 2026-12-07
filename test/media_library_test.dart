@@ -23,12 +23,21 @@ void main() {
   });
 
   setUp(() async {
-    database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    database = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
     await DatabaseSchema.create(database, DatabaseSchema.version);
-    mySpaceDatabase = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    mySpaceDatabase = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
     await mySpaceDatabase.execute('PRAGMA foreign_keys = ON');
     await CatalogDatabaseSchema.ensure(mySpaceDatabase);
-    aiMusicDatabase = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    aiMusicDatabase = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
     await AiMusicDatabaseSchema.create(aiMusicDatabase, AiMusicDatabaseSchema.version);
     service = MediaLibraryService(
       repository: SqliteMediaRepository(database),

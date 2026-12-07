@@ -1402,10 +1402,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Music Catalogue',
+                    Text('Music Catalog',
                       maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: -.3)),
-                    Text('Your catalogue at a glance',
+                    Text('Catalog at a glance',
                       maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .76))),
                   ],

@@ -80,13 +80,25 @@ class SpaceDocumentModel {
 /// The module shares MySpaceService's connection and backup/restore lifecycle.
 /// My Space documents ka metadata aur document-related operations manage karta hai.
 class SpaceDocumentsService {
-  SpaceDocumentsService._();
+  SpaceDocumentsService._({Future<Database> Function()? databaseProvider})
+      : _databaseProvider = databaseProvider;
+
+  /// Creates a service bound to an isolated database in tests.
+  SpaceDocumentsService.forTesting({
+    required Future<Database> Function() databaseProvider,
+  }) : this._(databaseProvider: databaseProvider);
+
   static final SpaceDocumentsService instance = SpaceDocumentsService._();
+
+  final Future<Database> Function()? _databaseProvider;
 
   static const String _table = 'space_documents';
 
   Future<Database> get _db async {
-    final db = await MySpaceService.instance.database;
+    final provider = _databaseProvider;
+    final db = provider == null
+        ? await MySpaceService.instance.database
+        : await provider();
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $_table (
         id INTEGER PRIMARY KEY,

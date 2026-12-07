@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/features/recycle_bin/services/recycle_bin_service.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
 
 /// My Space ka independent local data store.
 /// Finance database aur finance records yahan kabhi open ya modify nahi hote.
@@ -73,6 +74,7 @@ class MySpaceService {
     // Idempotent add-on tables; no change to the existing Space schema.
     await _ensureCollectionTables(db);
     await _ensureSectionTables(db);
+    await CatalogDatabaseSchema.ensure(db);
     _database = db;
     return db;
   }

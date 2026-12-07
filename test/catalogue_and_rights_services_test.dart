@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/space/catalog/services/catalogue_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
 import 'package:my_finance/modules/studio/application/services/rights_management_service.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
 import 'package:sqflite/sqflite.dart';
@@ -8,6 +9,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   late Database database;
+  late Database catalogDatabase;
   late CatalogueService catalogue;
   late CompositionService compositions;
   late RightsManagementService rights;
@@ -18,14 +20,20 @@ void main() {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await database.execute('PRAGMA foreign_keys = ON');
     await DatabaseSchema.create(database, DatabaseSchema.version);
-    catalogue = CatalogueService(databaseProvider: () async => database);
-    compositions = CompositionService(databaseProvider: () async => database);
+    catalogDatabase = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    await catalogDatabase.execute('PRAGMA foreign_keys = ON');
+    await CatalogDatabaseSchema.ensure(catalogDatabase);
+    catalogue = CatalogueService(databaseProvider: () async => catalogDatabase);
+    compositions = CompositionService(databaseProvider: () async => catalogDatabase);
     rights = RightsManagementService(databaseProvider: () async => database);
     await rights.createHolder(name: 'Rights Holder A', type: 'person');
     await rights.createHolder(name: 'Rights Holder B', type: 'person');
   });
 
-  tearDown(() async => database.close());
+  tearDown(() async {
+    await catalogDatabase.close();
+    await database.close();
+  });
 
   Future<List<Map<String, Object?>>> holders() => rights.holders();
 
@@ -137,16 +145,6 @@ void main() {
     final artists = await catalogue.artists();
     final artistId = artists.firstWhere((row) => row['display_name'] == 'Track Artist')['id']! as String;
     final featuredArtistId = artists.firstWhere((row) => row['display_name'] == 'Featured Artist')['id']! as String;
-    final now = DateTime.now().toUtc().toIso8601String();
-    await database.insert('media_files', {
-      'id': 'release_track_audio_1',
-      'media_type': 'audio',
-      'original_name': 'track-audio.wav',
-      'storage_path': '/tmp/track-audio.wav',
-      'file_size_bytes': 10,
-      'created_at': now,
-      'updated_at': now,
-    });
     await catalogue.createReleaseTrack(
       title: 'Track Old', releaseId: release['id']! as String,
       credits: {'primary': [artistId]},
@@ -195,7 +193,7 @@ void main() {
     expect(await compositions.creditsForComposition(compositionId), isEmpty);
     await catalogue.deleteCatalogueRecord('Release', directReleaseId);
     await catalogue.bulkDeleteCatalogueRecords({'Release': [bulkReleaseId]});
-    expect(await database.query('release_tracks'), isEmpty);
+    expect(await catalogDatabase.query('release_tracks'), isEmpty);
     expect(await catalogue.releaseCatalogue(), isEmpty);
   });
 

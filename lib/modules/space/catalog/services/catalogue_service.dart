@@ -1,12 +1,12 @@
 import 'dart:math';
 import 'package:sqflite/sqflite.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/database_manager.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 /// Application service for My Space Business Catalog records.
 class CatalogueService {
   CatalogueService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??
-            DatabaseManager.instance.initialize;
+            (() async => MySpaceService.instance.database);
 
   final Future<Database> Function() _databaseProvider;
   Future<Database> get _db => _databaseProvider();
@@ -214,10 +214,6 @@ class CatalogueService {
       final ownerRows = await txn.query('releases', columns: ['id'], where: 'id = ?', whereArgs: [owner], limit: 1);
       if (ownerRows.isEmpty) throw ArgumentError('Selected Release was not found.');
       final mediaId = mediaFileId?.trim() ?? '';
-      if (mediaId.isNotEmpty) {
-        final media = await txn.query('media_files', columns: ['id'], where: "id = ? AND media_type = 'audio'", whereArgs: [mediaId], limit: 1);
-        if (media.isEmpty) throw ArgumentError('Selected audio file was not found in Media Library.');
-      }
       final next = await txn.rawQuery('SELECT COALESCE(MAX(track_number),0)+1 AS n FROM release_tracks WHERE release_id=? AND disc_number=?',[owner,discNumber]);
       final now = _now(), id = _id('release_tracks');
       await txn.insert('release_tracks', {
@@ -270,10 +266,6 @@ class CatalogueService {
     if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Release Track ID and title are required.');
     if (durationMs != null && durationMs < 0) throw ArgumentError('Duration cannot be negative.');
     if (code != null && code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) throw ArgumentError('ISRC must use the standard 12-character format.');
-    if (mediaId.isNotEmpty) {
-      final media = await (await _db).query('media_files', columns:['id'], where:"id=? AND media_type='audio'", whereArgs:[mediaId], limit:1);
-      if (media.isEmpty) throw ArgumentError('Selected audio file was not found in Media Library.');
-    }
     await (await _db).update('release_tracks', {
       'title':name,'isrc':code == null || code.isEmpty ? null : code,'duration_ms':durationMs,
       'media_file_id':mediaId.isEmpty ? null : mediaId,
@@ -309,11 +301,6 @@ class CatalogueService {
           throw ArgumentError('Disc and track numbers must be positive; duration cannot be negative.');
         }
         final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
-        if (mediaId.isNotEmpty) {
-          final media = await txn.query('media_files', columns: ['id'],
-            where: "id = ? AND media_type = 'audio'", whereArgs: [mediaId], limit: 1);
-          if (media.isEmpty) throw ArgumentError('Selected audio file was not found in Media Library.');
-        }
         final suppliedId = (track['id'] ?? '').toString();
         final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)
             ? suppliedId

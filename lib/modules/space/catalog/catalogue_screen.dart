@@ -594,7 +594,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
     child: Padding(padding: const EdgeInsets.all(28), child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.search_off, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        Icon(Icons.search_off, size: 42, color: _catalogueAccent),
         const SizedBox(height: 12),
         Text('No matching records', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),
@@ -625,7 +625,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
             autofocus: true,
             decoration: InputDecoration(
               hintText: 'Search $tab',
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const Icon(Icons.search, color: _catalogueAccent),
               suffixIcon: query.isEmpty ? null : IconButton(
                 tooltip: 'Clear search',
                 onPressed: () {

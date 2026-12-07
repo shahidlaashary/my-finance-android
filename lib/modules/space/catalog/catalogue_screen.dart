@@ -1254,7 +1254,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     return results.where((result) => result['kind'] == kind).toList();
   }
 
-  static const Color _catalogueAccent = Color(0xFF9CE5D7);
+  static const Color _catalogueAccent = Color(0xFF174253);
+  static const Color _catalogueIconBackground = Color(0xFFDDF3EE);
+  static const Color _catalogueHeroAccent = Color(0xFF9CE5D7);
 
   void _openCatalogueSection(int index) {
     if (index < 0 || index >= _catalogueTabNames.length) return;
@@ -1321,7 +1323,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           child: Row(children: [
             Container(
               width: 24, height: 24,
-              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(11)),
+              decoration: BoxDecoration(color: _catalogueIconBackground, borderRadius: BorderRadius.circular(11)),
               child: Icon(item.icon, size: 14, color: _catalogueAccent),
             ),
             const SizedBox(width: 6),
@@ -1378,7 +1380,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 Container(
                   width: 34, height: 34,
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(10)),
-                  child: const Icon(Icons.graphic_eq_rounded, color: _catalogueAccent, size: 20),
+                  child: const Icon(Icons.graphic_eq_rounded, color: _catalogueHeroAccent, size: 20),
                 ),
                 const SizedBox(width: 9),
                 Expanded(child: Column(
@@ -1525,7 +1527,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, color: _catalogueAccent, size: 11),
+            Icon(icon, color: _catalogueHeroAccent, size: 11),
             const SizedBox(width: 3),
             Flexible(child: Text(value.toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12))),

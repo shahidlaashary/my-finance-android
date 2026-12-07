@@ -12,6 +12,7 @@ import 'package:my_finance/modules/space/screens/work_screen.dart';
 import 'package:my_finance/modules/space/screens/agreements_screen.dart';
 import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
 import 'package:my_finance/modules/studio/presentation/dashboard/dashboard_screen.dart';
+import 'package:my_finance/modules/studio/presentation/catalogue_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/space_documents_service.dart';
 import 'package:open_filex/open_filex.dart';
@@ -31,6 +32,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _space = MySpaceService.instance;
   final _documentsKey = GlobalKey<SpaceDocumentsScreenState>();
   final _workKey = GlobalKey<WorkScreenState>();
+  final _catalogueKey = GlobalKey<CatalogueScreenState>();
   late Future<List<Map<String, Object?>>> _allItems;
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
@@ -283,6 +285,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                         // Reserved placeholder.
                       } else if (type == 'agreement') {
                         _openAgreementForm();
+                      } else if (type == 'catalogue') {
+                        _catalogueKey.currentState?.openAddSheet();
                       } else {
                         _addFile();
                       }
@@ -302,9 +306,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       _addMenuItem('deal', Icons.handshake_outlined, 'Add Deal'),
                       _addMenuItem('document', Icons.description_outlined, 'Add Doc'),
                       _addMenuItem('agreement', Icons.handshake_outlined, 'Add Agmt'),
+                      _addMenuItem('catalogue', Icons.library_music_outlined, 'Add Catalog'),
                     ],
                   ),
                 ),
+                _navItem(5, Icons.library_music_outlined, 'Catalog'),
                 _navItem(3, Icons.fingerprint, 'Studio'),
                 _navItem(4, Icons.work_outline_rounded, 'Work'),
               ],
@@ -320,6 +326,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           SpaceDocumentsScreen(key: _documentsKey),
           const DashboardScreen(),
           WorkScreen(key: _workKey),
+          CatalogueScreen(key: _catalogueKey),
         ],
       ),
     );

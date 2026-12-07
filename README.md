@@ -146,6 +146,7 @@ My Space is the app's personal file and record area. Its internal sections are:
 - **All** — combined view of supported My Space items.
 - **Books** — PDF and EPUB books with in-app reading screens.
 - **Docs** — document records and related files.
+- **Catalog** — business music catalogue for artists, labels, partners, releases, compositions and royalty records.
 - **Work** — agreements workspace for agreement records, parties, dates, terms and attachments.
 
 Additional My Space capabilities include:
@@ -158,6 +159,7 @@ Additional My Space capabilities include:
 - Add supported document attachments.
 - Use the dedicated PDF and EPUB readers.
 - Manage agreement records in the Work area.
+- Import and export Business Catalog records and review royalty reports from Catalog.
 - Browse agreement templates, including music-rights, construction and split-sheet template categories.
 - Manage territory selections using grouped territory data.
 - Preview agreement content and generate PDFs through the agreement PDF service.
@@ -169,7 +171,7 @@ Studio is a dedicated music production, media and rights-management area. It is 
 **Dashboard and management**
 - Studio dashboard with workspace metrics and management views.
 - Processing queue service, cancellation support, storage-health service and reports.
-- Dedicated Studio media, catalogue and fingerprint data services.
+- Dedicated Studio media and Content ID fingerprint data services.
 
 **Recording and media**
 - In-app audio recording workflow.
@@ -177,12 +179,11 @@ Studio is a dedicated music production, media and rights-management area. It is 
 - Import and manage audio/video media, metadata and media details.
 - Media Library search and filters.
 - Reference Library for comparison source media.
-- Catalogue records, catalogue forms and fingerprint catalogue services.
+- Content ID fingerprint catalogue services and reference media.
 
 **Rights and reporting**
 - Rights Management workspace, rights records, forms and navigation.
-- Royalty report presentation and reporting services.
-- Media and rights records can be managed in the Studio workflow.
+- Rights records, forms, claims, evidence and ownership/licensing reports remain in Studio.
 
 **Matching and Content ID**
 - Local audio fingerprint engine using spectral-landmark fingerprinting.

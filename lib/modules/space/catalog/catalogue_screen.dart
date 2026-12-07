@@ -362,7 +362,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
             : ListView.builder(itemCount: releases.length, itemBuilder: (_, i) {
                 final release = releases[i];
                 return ListTile(
-                  leading: CircleAvatar(child: Text(release['release_number'].toString())),
+                  leading: CircleAvatar(backgroundColor: _catalogueAccent.withValues(alpha: .16), child: Text(release['release_number'].toString(), style: const TextStyle(color: _catalogueAccent))),
                   title: Text(release['title'].toString()),
                   subtitle: Text('${release['release_type']} • ${release['track_count']} tracks'),
                   onTap: () { Navigator.pop(sheet); _showRelease(release); },
@@ -1233,44 +1233,31 @@ class CatalogueScreenState extends State<CatalogueScreen>
       ]),
     );
 
-    Widget metricCard(String title, int value, IconData icon, int tabIndex) =>
-        Card(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => _tabs.animateTo(tabIndex),
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Icon(icon, color: scheme.onPrimaryContainer, size: 19),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(value.toString(), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.1)),
-                        const SizedBox(height: 3),
-                        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 13, color: scheme.onSurfaceVariant),
-                ],
-              ),
+    Widget metricCard(({String title, int count, IconData icon, int tab}) item) => Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _tabs.animateTo(item.tab),
+        borderRadius: BorderRadius.circular(13),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Row(children: [
+            Container(
+              width: 24, height: 24,
+              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(11)),
+              child: Icon(item.icon, size: 14, color: _catalogueAccent),
             ),
-          ),
-        );
+            const SizedBox(width: 6),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(item.count.toString(), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.0)),
+              const SizedBox(height: 2),
+              Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            ])),
+            Icon(Icons.chevron_right_rounded, size: 15, color: _catalogueAccent),
+          ]),
+        ),
+      ),
+    );
 
     Widget healthRow(String label, int count, int total, IconData icon) {
       final ratio = total == 0 ? 0.0 : (count / total).clamp(0.0, 1.0).toDouble();
@@ -1349,22 +1336,18 @@ class CatalogueScreenState extends State<CatalogueScreen>
             ]),
           ),
           const SizedBox(height: 18),
-          heading('Catalogue at a glance'),
-          GridView.count(
-            crossAxisCount: 2,
+          heading('Catalog at a Glance', subtitle: 'Quick access to every catalogue section'),
+          GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 2.65,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            children: [
-              metricCard('Artists', _artists.length, Icons.person_outline, 1),
-              metricCard('Labels', _labels.length, Icons.label_outline, 2),
-              metricCard('Partners', partnerCount, Icons.business_outlined, 3),
-              metricCard('Releases', _releases.length, Icons.album_outlined, 4),
-              metricCard('Compositions', _compositions.length, Icons.library_music_outlined, 5),
-              metricCard('Royalty records', _royalties.length, Icons.payments_outlined, 6),
-            ],
+            itemCount: sections.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 9,
+              mainAxisSpacing: 9,
+              mainAxisExtent: 66,
+            ),
+            itemBuilder: (context, index) => metricCard(sections[index]),
           ),
           const SizedBox(height: 18),
           heading(

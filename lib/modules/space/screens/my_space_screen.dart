@@ -36,7 +36,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   late Future<List<Map<String, Object?>>> _allItems;
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
-  String _catalogueSectionTitle = 'Overview';
+  String _catalogueSectionTitle = 'Catalog';
 
   String get _appBarTitle => switch (_selectedTabIndex) {
     0 => 'All',

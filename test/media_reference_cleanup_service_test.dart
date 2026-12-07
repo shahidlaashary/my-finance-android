@@ -13,8 +13,14 @@ void main() {
   setUpAll(sqfliteFfiInit);
 
   setUp(() async {
-    spaceDb = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
-    aiMusicDb = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    spaceDb = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    aiMusicDb = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
     await CatalogDatabaseSchema.ensure(spaceDb);
     await AiMusicDatabaseSchema.create(aiMusicDb, AiMusicDatabaseSchema.version);
 

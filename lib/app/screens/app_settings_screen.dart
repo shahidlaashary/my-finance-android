@@ -276,7 +276,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
       valueListenable: _settings.themePreset,
       builder: (context, selectedPreset, _) {
         final options = [
-          (AppThemePreset.emeraldGreen, 'Emerald Green', Icons.eco_outlined),
+          (AppThemePreset.deepTeal, 'Deep Teal', Icons.water_drop_outlined),
           (AppThemePreset.lightMode, 'Light Mode', Icons.light_mode_outlined),
           (AppThemePreset.darkMode, 'Dark Mode', Icons.dark_mode_outlined),
           (AppThemePreset.midnightGold, 'Midnight Gold', Icons.nights_stay_outlined),

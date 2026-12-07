@@ -75,6 +75,19 @@ class AppTheme {
 
   static ThemeData get light => forPreset(AppThemePreset.deepTeal);
 
+  /// Shared gradient for section overview cards; adapts to all four presets.
+  static LinearGradient sectionCardGradient(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return LinearGradient(
+      colors: [
+        scheme.primary,
+        Color.lerp(scheme.primary, scheme.surface, 0.24)!,
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+  }
+
   static ThemeData forPreset(AppThemePreset preset, {String? fontFamily}) {
     final p = switch (preset) {
       AppThemePreset.deepTeal => const _AppThemePalette(

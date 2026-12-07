@@ -231,7 +231,9 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
   Future<List<Map<String, Object?>>> getAgreements() async {
     final db = await database;
-    final rows = await db.query('space_agreements', orderBy: 'updated_at DESC');
+    final rows = (await db.query('space_agreements', orderBy: 'updated_at DESC'))
+        .map((row) => Map<String, Object?>.from(row))
+        .toList();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     for (final row in rows) {

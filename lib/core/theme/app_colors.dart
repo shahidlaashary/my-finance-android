@@ -8,12 +8,12 @@ class AppColors {
 
   // Purane call sites ki compatibility ke liye defaults. Naye UI mein neeche
   // diye theme-aware helpers use karein taake preset change par har section recolor ho.
-  static const Color primary = Color(0xFF087A55);
-  static const Color background = Color(0xFFF1F7F3);
-  static const Color income = Color(0xFF16865B);
+  static const Color primary = Color(0xFF174253);
+  static const Color background = Color(0xFFF1F7F6);
+  static const Color income = Color(0xFF267B7A);
   static const Color expense = Color(0xFFD9534F);
-  static const Color text = Color(0xFF183328);
-  static const Color muted = Color(0xFF687A70);
+  static const Color text = Color(0xFF18343A);
+  static const Color muted = Color(0xFF687A78);
 
   static Color primaryOf(BuildContext context) =>
       Theme.of(context).colorScheme.primary;

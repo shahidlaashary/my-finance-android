@@ -1115,7 +1115,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
     );
 
     Widget healthRow(String label, int count, int total, IconData icon) {
-      final ratio = total == 0 ? 0.0 : (count / total).clamp(0.0, 1.0);
+      final ratio = total == 0 ? 0.0 : (count / total).clamp(0.0, 1.0).toDouble();
       final healthy = count == 0;
       final statusColor = healthy ? scheme.tertiary : scheme.error;
       return Padding(
@@ -1260,7 +1260,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                           Text(item['title']?.toString() ?? '', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                           const SizedBox(height: 3),
                           Text(
-                            '$kind • \${item['created_at'] == item['updated_at'] ? 'Added' : 'Updated'} • \${item['updated_at'] ?? item['created_at'] ?? ''}',
+                            '$kind • ${item['created_at'] == item['updated_at'] ? 'Added' : 'Updated'} • ${item['updated_at'] ?? item['created_at'] ?? ''}',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                           ),
                         ])),

@@ -1446,6 +1446,7 @@ class CatalogueScreenState extends State<CatalogueScreen>
                   }).toList(),
             ),
           ),
+          ),
         ],
       ),
     );

@@ -409,7 +409,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 }
 
 class _SpaceSearchScreen extends StatefulWidget {
-  const _SpaceSearchScreen({required this.space, required this.onOpen, required this.onOpenDocument});
+  const _SpaceSearchScreen({required this.space, required this.onOpen, required this.onOpenDocument, required this.catalogueKey});
   final MySpaceService space;
   final Future<void> Function(Map<String, Object?> item) onOpen;
   final void Function(SpaceDocumentModel document) onOpenDocument;

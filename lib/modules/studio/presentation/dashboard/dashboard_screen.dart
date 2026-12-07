@@ -158,19 +158,7 @@ class _StudioSection {
   final String title, description;
   final IconData icon;
   final bool placeholder;
-  Color accent(ColorScheme colors) {
-    switch (title) {
-      case 'Media Library': return const Color(0xFF3978B8);
-      case 'Content ID': return const Color(0xFF8B5BC2);
-      case 'AI Music': return const Color(0xFF267B7A);
-      case 'Compare': return const Color(0xFF5576B8);
-      case 'Rights Management': return const Color(0xFF43845D);
-      case 'Recording': return const Color(0xFFB34F64);
-      case 'Reports': return const Color(0xFF6476A5);
-      case 'Management': return colors.primary;
-      default: return colors.primary;
-    }
-  }
+  Color accent(ColorScheme colors) => colors.primary;
 }
 class _StudioSectionCard extends StatelessWidget {
   const _StudioSectionCard({required this.section, required this.onTap});

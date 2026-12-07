@@ -7,6 +7,7 @@ import '../../infrastructure/repositories/sqlite_media_repository.dart';
 import '../../infrastructure/repositories/sqlite_fingerprint_repository.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 import 'fingerprint_catalogue_service.dart';
+import 'media_reference_cleanup_service.dart';
 
 /// Application boundary for Studio's media catalogue.
 ///
@@ -15,11 +16,15 @@ class MediaLibraryService {
   MediaLibraryService({
     MediaRepository? repository,
     Database? database,
+    MediaReferenceCleanupService? referenceCleanupService,
   })  : _repository = repository,
-        _database = database;
+        _database = database,
+        _referenceCleanupService =
+            referenceCleanupService ?? MediaReferenceCleanupService();
 
   final MediaRepository? _repository;
   final Database? _database;
+  final MediaReferenceCleanupService _referenceCleanupService;
 
   Future<MediaRepository> get _readyRepository async {
     final supplied = _repository;
@@ -96,6 +101,11 @@ class MediaLibraryService {
     );
     final fingerprints = await catalogue.getForMediaFile(id);
 
+    // Detach references owned by My Space and AI Music before removing the
+    // Studio record. If either owner database is unavailable, keep the media
+    // and its managed files so the user can retry without breaking references.
+    await _referenceCleanupService.detachMediaFile(id);
+
     // Remove the queue history, fingerprint catalogue and source media in one
     // transaction. This prevents a failed/interrupted cleanup from leaving a
     // fingerprint visible in Management after its recording was deleted.
@@ -138,6 +148,7 @@ class MediaLibraryService {
   /// Removes only the database record. Use deleteManagedMedia when the
   /// corresponding managed files should also be removed.
   Future<void> removeRecord(String id) async {
+    await _referenceCleanupService.detachMediaFile(id);
     await (await _readyRepository).removeRecord(id);
   }
 }

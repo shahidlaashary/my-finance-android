@@ -1292,6 +1292,15 @@ class CatalogueScreenState extends State<CatalogueScreen>
     final withoutTracks = _releases.where((row) => ((row['track_count'] as num?)?.toInt() ?? 0) == 0).length;
     final healthIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
 
+    final sections = <({String title, int count, IconData icon, int tab})>[
+      (title: 'Artists', count: _artists.length, icon: Icons.person_outline, tab: 1),
+      (title: 'Labels', count: _labels.length, icon: Icons.label_outline, tab: 2),
+      (title: 'Partners', count: partnerCount, icon: Icons.handshake_outlined, tab: 3),
+      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 4),
+      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 5),
+      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 6),
+    ];
+
     Widget heading(String title, {String? subtitle, Widget? trailing}) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(children: [

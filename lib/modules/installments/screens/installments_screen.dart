@@ -345,7 +345,6 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     final filtered = _filter == 'all' ? _contracts : _contracts.where((c) => c['direction'] == _filter).toList();
     final receivable = active.where((c) => c['direction'] == 'sell').fold<double>(0, (s, c) => s + (c['total_amount'] as num).toDouble() - (c['paid_amount'] as num).toDouble());
     final payable = active.where((c) => c['direction'] == 'buy').fold<double>(0, (s, c) => s + (c['total_amount'] as num).toDouble() - (c['paid_amount'] as num).toDouble());
-    final primary = Theme.of(context).colorScheme.primary;
     return Scaffold(
       appBar: AppBar(title: const Text('Installment Manager'), actions: [
         IconButton(tooltip: 'Add installment plan', onPressed: _showAddMenu, icon: const Icon(Icons.add_card_rounded)),

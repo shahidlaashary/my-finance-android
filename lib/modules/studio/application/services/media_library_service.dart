@@ -145,10 +145,9 @@ class MediaLibraryService {
     await storage.deleteManagedFile(media.storagePath);
   }
 
-  /// Removes only the database record. Use deleteManagedMedia when the
-  /// corresponding managed files should also be removed.
+  /// Removes only the Studio catalogue row. This is used for import rollback;
+  /// user-initiated deletion must go through deleteManagedMedia.
   Future<void> removeRecord(String id) async {
-    await _referenceCleanupService.detachMediaFile(id);
     await (await _readyRepository).removeRecord(id);
   }
 }

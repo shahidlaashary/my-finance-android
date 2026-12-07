@@ -75,7 +75,6 @@ void main() {
   });
 
   test('filters documents by category and favorites', () async {
-    final now = DateTime.now();
     await service.addDocument(document(title: 'Legal Doc'));
     final favoriteId = await service.addDocument(document(title: 'Favorite Doc', category: 'Finance'));
     final favorite = (await service.getDocuments()).firstWhere((item) => item.id == favoriteId);
@@ -85,7 +84,6 @@ void main() {
     final favorites = await service.getDocuments(filter: 'Favorites');
     expect(favorites, hasLength(1));
     expect(favorites.single.title, 'Favorite Doc');
-    expect(now, isA<DateTime>());
   });
 
   test('rejects updates without an ID and reports missing records', () async {

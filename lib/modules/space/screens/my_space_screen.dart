@@ -66,6 +66,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           space: _space,
           onOpen: _openItem,
           onOpenDocument: (document) => _documentsKey.currentState?.openDocumentFromSearch(document),
+          catalogueKey: _catalogueKey,
         ),
       ),
     );
@@ -412,6 +413,7 @@ class _SpaceSearchScreen extends StatefulWidget {
   final MySpaceService space;
   final Future<void> Function(Map<String, Object?> item) onOpen;
   final void Function(SpaceDocumentModel document) onOpenDocument;
+  final GlobalKey<CatalogueScreenState> catalogueKey;
   @override
   State<_SpaceSearchScreen> createState() => _SpaceSearchScreenState();
 }
@@ -427,7 +429,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   String? _error;
   int _request = 0;
   static const _types = <String, String>{
-    'All': 'All', 'book': 'Books', 'document': 'Docs', 'agreements': 'Agreements',
+    'All': 'All', 'book': 'Books', 'document': 'Docs', 'agreements': 'Agreements', 'catalogue': 'Catalog',
   };
   static const _categories = [
     'All', 'Personal', 'Vehicle', 'Education', 'Property',
@@ -495,6 +497,13 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
           if (_containsAllTerms(searchable, q)) results.add(_SpaceSearchResult.record(record, 'agreements'));
         }
       }
+      if (_type == 'All' || _type == 'catalogue') {
+        final catalogueRecords = await widget.catalogueKey.currentState
+            ?.searchCatalogueRecords(q) ?? <Map<String, Object?>>[];
+        for (final record in catalogueRecords) {
+          results.add(_SpaceSearchResult.catalogue(record));
+        }
+      }
       results.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
       if (!mounted || request != _request) return;
       setState(() { _results = results; _loading = false; });
@@ -552,6 +561,29 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   }
 
   Widget _buildResult(_SpaceSearchResult result) {
+    if (result.catalogue != null) {
+      final record = result.catalogue!;
+      final kind = record['kind']?.toString() ?? 'Catalog';
+      final detail = record['subtitle']?.toString() ?? kind;
+      final icon = switch (kind) {
+        'Artist' => Icons.person_outline,
+        'Label' => Icons.label_outline,
+        'Partner' => Icons.business_outlined,
+        'Release' => Icons.album_outlined,
+        'Composition' => Icons.library_music_outlined,
+        'Royalty' => Icons.payments_outlined,
+        _ => Icons.library_music_outlined,
+      };
+      return ListTile(
+        leading: CircleAvatar(child: Icon(icon)),
+        title: Text(record['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text('Catalog • $detail', maxLines: 2, overflow: TextOverflow.ellipsis),
+        onTap: () {
+          Navigator.pop(context);
+          widget.catalogueKey.currentState?.openSearchResult(record);
+        },
+      );
+    }
     if (result.document != null) {
       final document = result.document!;
       final detail = [
@@ -689,11 +721,14 @@ class _SpaceSearchResult {
   final Map<String, Object?>? item;
   final SpaceDocumentModel? document;
   final Map<String, Object?>? record;
+  final Map<String, Object?>? catalogue;
   final String? section;
-  const _SpaceSearchResult._({this.item, this.document, this.record, this.section});
+  const _SpaceSearchResult._({this.item, this.document, this.record, this.catalogue, this.section});
   factory _SpaceSearchResult.book(Map<String, Object?> item) => _SpaceSearchResult._(item: item);
   factory _SpaceSearchResult.document(SpaceDocumentModel document) => _SpaceSearchResult._(document: document);
   factory _SpaceSearchResult.record(Map<String, Object?> record, String section) =>
       _SpaceSearchResult._(record: record, section: section);
-  String get title => document?.title ?? record?['title']?.toString() ?? item?['title']?.toString() ?? '';
+  factory _SpaceSearchResult.catalogue(Map<String, Object?> record) =>
+      _SpaceSearchResult._(catalogue: record);
+  String get title => document?.title ?? catalogue?['title']?.toString() ?? record?['title']?.toString() ?? item?['title']?.toString() ?? '';
 }

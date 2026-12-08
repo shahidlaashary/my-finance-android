@@ -81,6 +81,14 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   List<Map<String, Object?>> get _fields => (_config['fields'] as List? ?? [])
       .whereType<Map>().map((item) => Map<String, Object?>.from(item)).toList();
 
+  void _setFieldValue(String key, String property, Object? value) {
+    final fields = _fields;
+    final index = fields.indexWhere((field) => field['key'] == key);
+    if (index < 0) return;
+    fields[index][property] = value;
+    setState(() => _config['fields'] = fields);
+  }
+
   Future<void> _addHiddenFields() async {
     final hidden = _fields.where((field) => field['visible'] != true).toList();
     if (hidden.isEmpty) {
@@ -272,18 +280,18 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         TextField(controller: controller,
                           decoration: const InputDecoration(labelText: 'Document Label',
                             border: OutlineInputBorder(), isDense: true),
-                          onChanged: (value) => field['label'] = value),
+                          onChanged: (_) {}),
                         if (visible) CheckboxListTile(
                           dense: true, contentPadding: EdgeInsets.zero,
                           title: const Text('Required'),
                           value: field['required'] == true,
-                          onChanged: (value) => setState(() => field['required'] = value == true)),
+                          onChanged: (value) => _setFieldValue(key, 'required', value == true)),
                       ])),
                       const SizedBox(width: 4),
                       Column(mainAxisSize: MainAxisSize.min, children: [
                         const Text('Show', style: TextStyle(fontSize: 10)),
                         Switch(value: visible,
-                          onChanged: (value) => setState(() => field['visible'] = value)),
+                          onChanged: (value) => _setFieldValue(key, 'visible', value)),
                       ]),
                     ]),
                   ),

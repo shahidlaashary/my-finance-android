@@ -33,7 +33,7 @@ void main() {
     if (await root.exists()) await root.delete(recursive: true);
   });
 
-  test('creates My Space and Catalog tables without Studio-owned tables', () async {
+  test('creates My Space, Catalog and Content ID tables in space.db', () async {
     final rows = await database.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'table'",
     );
@@ -54,8 +54,8 @@ void main() {
       'compositions',
       'royalty_records',
     ]));
-    expect(tables, isNot(contains('media_files')));
-    expect(tables, isNot(contains('fingerprints')));
+    expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'activity_logs', 'metadata']));
+    expect(tables, contains('fingerprints'));
     expect(tables, isNot(contains('ai_music_projects')));
 
     final templates = await database.query('agreement_templates');

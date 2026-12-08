@@ -2,7 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../domain/entities/media_file.dart';
 import '../../domain/repositories/media_repository.dart';
-import '../../infrastructure/database/database_manager.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../../infrastructure/repositories/sqlite_media_repository.dart';
 import '../../infrastructure/repositories/sqlite_fingerprint_repository.dart';
 import '../../infrastructure/storage/storage_manager.dart';
@@ -30,7 +30,7 @@ class MediaLibraryService {
     final supplied = _repository;
     if (supplied != null) return supplied;
 
-    final database = _database ?? await DatabaseManager.instance.initialize();
+    final database = _database ?? await MySpaceService.instance.database;
     return SqliteMediaRepository(database);
   }
 
@@ -94,7 +94,7 @@ class MediaLibraryService {
     final media = await getById(id);
     if (media == null) throw ArgumentError('Content ID media item not found.');
     final storage = storageManager ?? StorageManager();
-    final database = _database ?? await DatabaseManager.instance.initialize();
+    final database = _database ?? await MySpaceService.instance.database;
     final catalogue = FingerprintCatalogueService(
       repository: SqliteFingerprintRepository(database),
       mediaLibrary: this,

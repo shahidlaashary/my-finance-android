@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
-import '../../infrastructure/database/database_manager.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'id3_metadata_reader.dart';
 
 /// Persists technical audio tags separately from the media-file record.
@@ -10,7 +10,7 @@ class MediaMetadataService {
   final Database? _database;
 
   Future<Database> get _db async =>
-      _database ?? await DatabaseManager.instance.initialize();
+      _database ?? await MySpaceService.instance.database;
 
   Future<void> saveAudioTags(String mediaFileId, AudioMetadata metadata,
       {String source = 'id3'}) async {

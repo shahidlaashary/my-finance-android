@@ -28,7 +28,7 @@ void main() {
     }
   });
 
-  test('initializes Space, Agreements, Documents and Catalog tables in space.db', () async {
+  test('initializes Space, Agreements, Documents, Catalog and Content ID tables in space.db', () async {
     final db = await service.database;
     final rows = await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'table'",
@@ -47,7 +47,7 @@ void main() {
       'compositions',
       'royalty_records',
     ]));
-    expect(tables, isNot(contains('media_files')));
+    expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'activity_logs', 'metadata']));
   });
 
   test('creates, terminates and reinstates an agreement in space.db', () async {

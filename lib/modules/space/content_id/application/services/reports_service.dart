@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
-import '../../infrastructure/database/database_manager.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 class ReportSummary {
   const ReportSummary({
@@ -30,7 +30,7 @@ class ReportSummary {
 class ReportsService {
   ReportsService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??
-            DatabaseManager.instance.initialize;
+            () => MySpaceService.instance.database;
 
   final Future<Database> Function() _databaseProvider;
 

@@ -10,7 +10,7 @@ import '../../domain/entities/audio_fingerprint_identity.dart';
 import '../../domain/entities/media_file.dart';
 import 'media_library_service.dart';
 import '../../domain/repositories/fingerprint_repository.dart';
-import '../../infrastructure/database/database_manager.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../../infrastructure/repositories/sqlite_fingerprint_repository.dart';
 
 /// Application boundary for fingerprint metadata and segment indexing.
@@ -31,7 +31,7 @@ class FingerprintCatalogueService {
     final supplied = _repository;
     if (supplied != null) return supplied;
 
-    final database = await DatabaseManager.instance.initialize();
+    final database = await MySpaceService.instance.database;
     return SqliteFingerprintRepository(database);
   }
 

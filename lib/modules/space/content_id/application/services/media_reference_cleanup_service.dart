@@ -3,8 +3,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/ai_music_database_manager.dart';
 
-/// Clears foreign-key-like media references owned by databases other than
-/// Content ID. SQLite cannot enforce these relationships across database files.
+/// Clears Catalog references in the shared My Space database and AI Music
+/// references in the separate AI Music database before Content ID media deletion.
 class MediaReferenceCleanupService {
   MediaReferenceCleanupService({
     Future<Database> Function()? mySpaceDatabaseProvider,
@@ -19,8 +19,8 @@ class MediaReferenceCleanupService {
 
   /// Detaches a deleted Content ID media ID while retaining its owning records.
   ///
-  /// These updates run in their respective database transactions. The
-  /// databases are independent, so they cannot share one atomic transaction.
+  /// Catalog references are updated in My Space's shared database transaction;
+  /// AI Music references are updated separately because ai_music.db stays independent.
   Future<void> detachMediaFile(String mediaFileId) async {
     if (mediaFileId.trim().isEmpty) {
       throw ArgumentError('Media file ID is required.');

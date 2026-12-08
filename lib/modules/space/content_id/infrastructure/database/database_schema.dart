@@ -1,7 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
-/// Fresh V1 schema for Content ID. Content ID owns this schema independently
-/// from the application's finance and My Space databases.
+/// Content ID's V1 tables, hosted inside My Space's shared space.db database.
 class DatabaseSchema {
   DatabaseSchema._();
 
@@ -9,7 +8,7 @@ class DatabaseSchema {
 
   static Future<void> create(Database db, int version) async {
     await db.execute('''
-      CREATE TABLE metadata (
+      CREATE TABLE IF NOT EXISTS metadata (
         metadata_key TEXT PRIMARY KEY,
         metadata_value TEXT NOT NULL,
         updated_at TEXT NOT NULL
@@ -17,7 +16,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE activity_logs (
+      CREATE TABLE IF NOT EXISTS activity_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         event_type TEXT NOT NULL,
         entity_type TEXT,
@@ -28,7 +27,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE media_files (
+      CREATE TABLE IF NOT EXISTS media_files (
         id TEXT PRIMARY KEY,
         media_type TEXT NOT NULL CHECK (media_type IN ('audio', 'video', 'image')),
         original_name TEXT NOT NULL,
@@ -46,7 +45,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE media_metadata (
+      CREATE TABLE IF NOT EXISTS media_metadata (
         media_file_id TEXT PRIMARY KEY,
         title TEXT,
         artist TEXT,
@@ -62,7 +61,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE processing_jobs (
+      CREATE TABLE IF NOT EXISTS processing_jobs (
         id TEXT PRIMARY KEY,
         job_type TEXT NOT NULL,
         target_type TEXT,
@@ -84,23 +83,23 @@ class DatabaseSchema {
     ''');
 
     await db.execute(
-      'CREATE INDEX idx_media_type_import_created '
+      'CREATE INDEX IF NOT EXISTS idx_media_type_import_created '
       'ON media_files(media_type, import_status, created_at DESC, id ASC)',
     );
     await db.execute(
-      'CREATE INDEX idx_media_import_created '
+      'CREATE INDEX IF NOT EXISTS idx_media_import_created '
       'ON media_files(import_status, created_at DESC, id ASC)',
     );
     await db.execute(
-      'CREATE INDEX idx_jobs_status_created '
+      'CREATE INDEX IF NOT EXISTS idx_jobs_status_created '
       'ON processing_jobs(status, created_at)',
     );
     await db.execute(
-      'CREATE INDEX idx_activity_created '
+      'CREATE INDEX IF NOT EXISTS idx_activity_created '
       'ON activity_logs(created_at)',
     );
     await db.execute('''
-      CREATE TABLE fingerprints (
+      CREATE TABLE IF NOT EXISTS fingerprints (
         id TEXT PRIMARY KEY,
         media_file_id TEXT NOT NULL,
         media_type TEXT NOT NULL CHECK (media_type IN ('audio', 'video')),
@@ -125,7 +124,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE fingerprint_segments (
+      CREATE TABLE IF NOT EXISTS fingerprint_segments (
         fingerprint_id TEXT NOT NULL,
         segment_index INTEGER NOT NULL CHECK (segment_index >= 0),
         start_ms INTEGER NOT NULL CHECK (start_ms >= 0),
@@ -140,7 +139,7 @@ class DatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE fingerprint_indexes (
+      CREATE TABLE IF NOT EXISTS fingerprint_indexes (
         fingerprint_id TEXT NOT NULL,
         algorithm_key TEXT NOT NULL,
         algorithm_version TEXT NOT NULL,
@@ -152,26 +151,26 @@ class DatabaseSchema {
     ''');
 
     await db.execute(
-      'CREATE INDEX idx_fingerprint_indexes_lookup '
+      'CREATE INDEX IF NOT EXISTS idx_fingerprint_indexes_lookup '
       'ON fingerprint_indexes(algorithm_key, algorithm_version, frequency_bin, fingerprint_id)',
     );
 
     await db.execute(
-      'CREATE INDEX idx_fingerprints_media '
+      'CREATE INDEX IF NOT EXISTS idx_fingerprints_media '
       'ON fingerprints(media_file_id, algorithm_key, algorithm_version)',
     );
     await db.execute(
-      'CREATE INDEX idx_fingerprints_status '
+      'CREATE INDEX IF NOT EXISTS idx_fingerprints_status '
       'ON fingerprints(status, media_type)',
     );
     await db.execute(
-      'CREATE INDEX idx_fingerprint_segments_time '
+      'CREATE INDEX IF NOT EXISTS idx_fingerprint_segments_time '
       'ON fingerprint_segments(fingerprint_id, start_ms, end_ms)',
     );
 
 
     await db.execute('''
-      CREATE TABLE comparison_histories (
+      CREATE TABLE IF NOT EXISTS comparison_histories (
         id TEXT PRIMARY KEY, left_media_id TEXT NOT NULL, right_media_id TEXT NOT NULL,
         algorithm_key TEXT, algorithm_version TEXT, match_score REAL NOT NULL,
         matched_landmarks INTEGER NOT NULL DEFAULT 0, offset_ms INTEGER,
@@ -180,17 +179,17 @@ class DatabaseSchema {
         FOREIGN KEY(right_media_id) REFERENCES media_files(id) ON DELETE CASCADE
       )
     ''');
-    await db.execute('CREATE INDEX idx_compare_date ON comparison_histories(created_at DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_compare_date ON comparison_histories(created_at DESC)');
     final now = DateTime.now().toUtc().toIso8601String();
     await db.insert('metadata', {
       'metadata_key': 'schema_version',
       'metadata_value': version.toString(),
       'updated_at': now,
-    });
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
     await db.insert('metadata', {
       'metadata_key': 'installation_status',
       'metadata_value': 'initialized',
       'updated_at': now,
-    });
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 }

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:sqflite/sqflite.dart';
 
-import '../../infrastructure/database/database_manager.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../../infrastructure/repositories/sqlite_fingerprint_repository.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 import 'audio_match_service.dart';
@@ -27,7 +27,7 @@ class ProcessingQueueService {
   final StorageManager? _storageManager;
 
   Future<Database> get _db async =>
-      _database ?? await DatabaseManager.instance.initialize();
+      _database ?? await MySpaceService.instance.database;
 
   Future<List<Map<String, Object?>>> jobs({String? status, int limit = 100}) async {
     final db = await _db;

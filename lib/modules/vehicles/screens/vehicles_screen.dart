@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:intl/intl.dart';
@@ -23,6 +24,7 @@ class VehiclesScreen extends StatefulWidget {
 class _VehiclesScreenState extends State<VehiclesScreen> {
   late final PageController _pageController;
   int _selectedTabIndex = 0;
+  bool _suppressNextPageHaptic = false;
   bool _loading = true;
   bool _hideBalances = false;
   bool _saving = false;
@@ -63,6 +65,10 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 
   void _pageChanged(int index) {
     if (mounted && _selectedTabIndex != index) {
+      if (!_suppressNextPageHaptic) {
+        HapticFeedback.selectionClick();
+      }
+      _suppressNextPageHaptic = false;
       setState(() => _selectedTabIndex = index);
     }
   }
@@ -834,6 +840,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       child: InkWell(
         onTap: () {
           if (_selectedTabIndex == index) return;
+          _suppressNextPageHaptic = true;
           _pageController.jumpToPage(index);
           setState(() => _selectedTabIndex = index);
         },

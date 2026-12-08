@@ -80,6 +80,12 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _entry(
+              title: 'Rights Management',
+              subtitle: 'Manage holders, ownership, licences, claims and reports',
+              onTap: () => catalogueKey?.currentState?.openRightsManagement(),
+            ),
+            const SizedBox(height: 8),
+            _entry(
               title: 'Import Catalog',
               subtitle: 'Import catalogue records from a CSV file',
               onTap: () => catalogueKey?.currentState?.importCatalogue(),

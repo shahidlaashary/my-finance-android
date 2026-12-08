@@ -358,6 +358,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   Future<void> _openEmptyEntry(String kind) async {
+    if (kind == 'Royalty') { await _openRoyaltyForm(); return; }
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -590,17 +591,80 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         'Partners' => [row['name'], row['website'], row['contact']],
         'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
         'Compositions' => [row['title'], row['iswc'], row['publisher_name'], row['composers'], row['lyricists']],
-        'Royalties' => [row['payee_name'], row['asset_type'], row['asset_id'], row['currency_code'], row['status'], row['reference']],
+        'Royalties' => [row['partner_name'], row['rights_holder_name'], row['asset_name'], row['currency_code'], row['status'], row['reference']],
         _ => [row['title'], row['isrc'], row['release_titles']],
       };
       return fields.any((value) => value?.toString().toLowerCase().contains(query) ?? false);
     }).toList();
   }
 
+  Future<void> _recordRoyaltyPayment(Map<String, Object?> record) async {
+    final amountController = TextEditingController();
+    final dateController = TextEditingController(text: DateTime.now().toIso8601String().split('T').first);
+    final currency = record['currency_code']?.toString().toUpperCase() ?? '';
+    final wallets = _wallets.where((wallet) =>
+      (wallet['currency'] ?? 'PKR').toString().toUpperCase() == currency).toList();
+    int? walletId = wallets.isEmpty ? null : (wallets.first['id'] as num).toInt();
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Record Royalty Payout'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('Remaining: ${(record['remaining_amount'] as num?)?.toStringAsFixed(2) ?? '0.00'} $currency'),
+            const SizedBox(height: 12),
+            TextField(controller: amountController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Payment amount', border: OutlineInputBorder())),
+            const SizedBox(height: 10),
+            TextField(controller: dateController,
+              decoration: const InputDecoration(labelText: 'Payment date (YYYY-MM-DD)', border: OutlineInputBorder())),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<int>(
+              value: walletId, isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Payment wallet', border: OutlineInputBorder()),
+              items: wallets.map((wallet) => DropdownMenuItem<int>(
+                value: (wallet['id'] as num).toInt(),
+                child: Text(wallet['name']?.toString() ?? 'Wallet'),
+              )).toList(),
+              onChanged: (value) => setDialogState(() => walletId = value),
+            ),
+            if (wallets.isEmpty)
+              const Padding(padding: EdgeInsets.only(top: 8),
+                child: Text('No wallet with matching currency is available.')),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: walletId == null ? null : () => Navigator.pop(dialogContext, true),
+              child: const Text('Save payout'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == true) {
+      try {
+        await _royaltyService.addPayment(
+          payableId: record['id'].toString(),
+          amount: double.parse(amountController.text.trim()),
+          paymentDate: dateController.text.trim(),
+          walletId: walletId!,
+        );
+        await _loadRecords();
+        if (mounted) _showMessage('Royalty payout recorded successfully.');
+      } catch (error) {
+        if (mounted) _showMessage('Could not record payout: $error');
+      }
+    }
+    amountController.dispose();
+    dateController.dispose();
+  }
+
   void _openReports() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => RoyaltyReport(records: _royalties),
+        builder: (_) => RoyaltyReport(records: _royalties, onAddPayment: _recordRoyaltyPayment),
       ),
     );
   }
@@ -1821,7 +1885,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
             child: Icon(Icons.payments_outlined, color: Theme.of(context).colorScheme.primary),
           ),
-          title: royalty['payee_name'].toString(),
+          title: (royalty['partner_name'] ?? royalty['rights_holder_name'] ?? 'Royalty').toString(),
           subtitle: '${royalty['asset_type']} • ${royalty['asset_id']} • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['status']}',
           onTap: () => _editRoyalty(royalty),
         ),

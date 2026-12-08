@@ -78,8 +78,54 @@ class ManagementScreen extends StatelessWidget {
             ),
             _sectionLabel(context, 'Work'),
             _entry(
+              title: 'Work',
+              subtitle: 'Manage agreement formats and templates',
+              onTap: () => _open(context, const WorkManagementScreen()),
+            ),
+          ],
+        ),
+      );
+}
+
+/// Work administration hub for agreement formats and reusable templates.
+class WorkManagementScreen extends StatelessWidget {
+  const WorkManagementScreen({super.key});
+
+  Future<void> _open(BuildContext context, Widget screen) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
+  }
+
+  Widget _entry({
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) =>
+      Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          title: Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(subtitle),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: onTap,
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Work')),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            _entry(
               title: 'Agreement Formats',
-              subtitle: 'General Format and E-Stamp Format',
+              subtitle: 'Manage General Format and E-Stamp Format',
               onTap: () => _open(context, const AgreementFormatsScreen()),
             ),
             const SizedBox(height: 8),

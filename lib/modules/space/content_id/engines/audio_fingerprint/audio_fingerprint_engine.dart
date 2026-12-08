@@ -78,7 +78,7 @@ class AudioFingerprintEngine {
     await _throwIfCancelled(shouldCancel);
     final media = await _mediaLibrary.getById(mediaFileId);
     if (media == null) {
-      throw StateError('Studio media file not found: $mediaFileId');
+      throw StateError('Content ID media file not found: $mediaFileId');
     }
     if (media.importStatus != MediaImportStatus.imported) {
       throw ArgumentError('Audio fingerprinting requires an imported media source.');

@@ -41,7 +41,7 @@ class StorageHealthReport {
       corruptFingerprintIds.length;
 }
 
-/// Streams a bounded-page integrity audit of Studio's managed storage.
+/// Streams a bounded-page integrity audit of Content ID's managed storage.
 class StorageHealthService {
   const StorageHealthService({
     required StorageManager storageManager,

@@ -9,9 +9,9 @@ import '../../infrastructure/storage/storage_manager.dart';
 import 'fingerprint_catalogue_service.dart';
 import 'media_reference_cleanup_service.dart';
 
-/// Application boundary for Studio's media catalogue.
+/// Application boundary for Content ID's media catalogue.
 ///
-/// UI code calls this service rather than querying the Studio database.
+/// UI code calls this service rather than querying the Content ID database.
 class MediaLibraryService {
   MediaLibraryService({
     MediaRepository? repository,
@@ -86,13 +86,13 @@ class MediaLibraryService {
   }
 
   /// Removes a media item and its generated fingerprint artifacts from
-  /// Studio-managed storage before deleting the catalogue record.
+  /// Content ID-managed storage before deleting the catalogue record.
   Future<void> deleteManagedMedia(
     String id, {
     StorageManager? storageManager,
   }) async {
     final media = await getById(id);
-    if (media == null) throw ArgumentError('Studio media item not found.');
+    if (media == null) throw ArgumentError('Content ID media item not found.');
     final storage = storageManager ?? StorageManager();
     final database = _database ?? await DatabaseManager.instance.initialize();
     final catalogue = FingerprintCatalogueService(
@@ -102,7 +102,7 @@ class MediaLibraryService {
     final fingerprints = await catalogue.getForMediaFile(id);
 
     // Detach references owned by My Space and AI Music before removing the
-    // Studio record. If either owner database is unavailable, keep the media
+    // Content ID record. If either owner database is unavailable, keep the media
     // and its managed files so the user can retry without breaking references.
     await _referenceCleanupService.detachMediaFile(id);
 
@@ -145,7 +145,7 @@ class MediaLibraryService {
     await storage.deleteManagedFile(media.storagePath);
   }
 
-  /// Removes only the Studio catalogue row. This is used for import rollback;
+  /// Removes only the Content ID catalogue row. This is used for import rollback;
   /// user-initiated deletion must go through deleteManagedMedia.
   Future<void> removeRecord(String id) async {
     await (await _readyRepository).removeRecord(id);

@@ -237,7 +237,7 @@ class _ReferenceLibraryScreenState
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Remove reference?'),
-        content: Text('Remove the fingerprint for "$name"? The imported media file will remain in Studio.'),
+        content: Text('Remove the fingerprint for "$name"? The imported media file will remain in the Content ID Media Library.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false),
               child: const Text('Keep')),
@@ -305,7 +305,7 @@ class _ReferenceLibraryScreenState
                             )),
                     const SizedBox(height: 5),
                     Text(
-                      'Fingerprints generated from your managed Studio media. Audio and visual references stay indexed independently.',
+                      'Fingerprints generated from your managed Content ID media. Audio and visual references stay indexed independently.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),

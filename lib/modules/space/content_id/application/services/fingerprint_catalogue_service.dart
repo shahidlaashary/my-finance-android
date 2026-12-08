@@ -54,7 +54,7 @@ class FingerprintCatalogueService {
     final source = await (_mediaLibrary ?? MediaLibraryService())
         .getById(fingerprint.mediaFileId);
     if (source == null) {
-      throw StateError('Source Studio media file not found: ${fingerprint.mediaFileId}');
+      throw StateError('Source Content ID media file not found: ${fingerprint.mediaFileId}');
     }
     final sourceType = source.mediaType;
     // Audio Match may index the embedded audio track of a video source.
@@ -116,7 +116,7 @@ class FingerprintCatalogueService {
     final rootPath = p.normalize(root.absolute.path);
     final artifactPath = p.normalize(p.absolute(fingerprint.dataFilePath));
     if (!p.isWithin(rootPath, artifactPath)) {
-      throw StateError('Fingerprint artifact is outside Studio-managed storage.');
+      throw StateError('Fingerprint artifact is outside Content ID-managed storage.');
     }
     final entityType =
         await FileSystemEntity.type(artifactPath, followLinks: false);
@@ -149,7 +149,7 @@ class FingerprintCatalogueService {
     try {
       await storage.deleteManagedFile(fingerprint.dataFilePath);
     } on ArgumentError {
-      // Never delete paths outside the managed Studio storage root.
+      // Never delete paths outside the managed Content ID storage root.
     }
   }
 

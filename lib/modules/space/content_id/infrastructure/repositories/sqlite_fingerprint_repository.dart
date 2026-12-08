@@ -90,7 +90,7 @@ class SqliteFingerprintRepository
         limit: 1,
       );
       if (parent.isEmpty) {
-        throw StateError('Studio fingerprint not found: $fingerprintId');
+        throw StateError('Content ID fingerprint not found: $fingerprintId');
       }
 
       await txn.delete(
@@ -302,7 +302,7 @@ class SqliteFingerprintRepository
       whereArgs: [id],
     );
     if (changed == 0) {
-      throw StateError('Studio fingerprint not found: $id');
+      throw StateError('Content ID fingerprint not found: $id');
     }
   }
 }

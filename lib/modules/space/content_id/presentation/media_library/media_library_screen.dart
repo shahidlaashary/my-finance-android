@@ -17,12 +17,12 @@ class MediaLibraryScreen extends StatefulWidget {
 
   @override
   State<MediaLibraryScreen> createState() =>
-      _StudioMediaLibraryScreenState();
+      _ContentIdMediaLibraryScreenState();
 }
 
 enum _MediaFilter { all, audio, video, image }
 
-class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
+class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
   final _searchController = TextEditingController();
   final _library = MediaLibraryService();
   final _storage = StorageManager();
@@ -220,7 +220,7 @@ class _StudioMediaLibraryScreenState extends State<MediaLibraryScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete media file?'),
-        content: Text('Delete "${file.originalName}" and its generated fingerprints from Studio storage? This cannot be undone.'),
+        content: Text('Delete "${file.originalName}" and its generated fingerprints from Content ID storage? This cannot be undone.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Keep')),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
@@ -602,7 +602,7 @@ class _EmptyState extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             const Text(
-              'Import audio, video or image files. Studio keeps managed copies in its own storage.',
+              'Import audio, video or image files. Content ID keeps managed copies in its own storage.',
               textAlign: TextAlign.center,
             ),
 
@@ -629,7 +629,7 @@ class _ErrorState extends StatelessWidget {
           children: [
             const Icon(Icons.error_outline_rounded, size: 42),
             const SizedBox(height: 12),
-            const Text('Could not load the Studio media library'),
+            const Text('Could not load the Content ID Media Library'),
             const SizedBox(height: 6),
             Text(message, textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall),

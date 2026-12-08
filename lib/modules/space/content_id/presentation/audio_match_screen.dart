@@ -220,7 +220,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
           Icon(Icons.error_outline_rounded,
               size: 42, color: Theme.of(context).colorScheme.error),
           const SizedBox(height: 12),
-          Text('Studio Audio Match could not load',
+          Text('Content ID Audio Match could not load',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
@@ -313,7 +313,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
             icon: Icons.graphic_eq_rounded,
             title: 'Audio identification',
             description:
-                'Identify audio from imported tracks or audio embedded in videos, then search the local Studio library.',
+                'Identify audio from imported tracks or audio embedded in videos, then search the local Content ID Media Library.',
           ),
           _sectionTitle(
             'Audio library',

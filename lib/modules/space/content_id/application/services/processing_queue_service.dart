@@ -10,7 +10,7 @@ import 'fingerprint_catalogue_service.dart';
 import 'visual_match_service.dart';
 import 'processing_cancelled_exception.dart';
 
-/// Read/write boundary for the Studio processing queue.
+/// Read/write boundary for the Content ID processing queue.
 ///
 /// Executes the supported fingerprint jobs and persists their lifecycle.
 class ProcessingQueueService {

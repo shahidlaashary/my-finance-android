@@ -85,7 +85,7 @@ class VisualMatchService {
     if (query == null ||
         query.mediaType != MediaType.video ||
         query.importStatus != MediaImportStatus.imported) {
-      throw ArgumentError('Selected video is not in the Studio library.');
+      throw ArgumentError('Selected video is not in the Content ID media library.');
     }
     final total = ((await mediaLibrary.count(
       mediaType: MediaType.video,

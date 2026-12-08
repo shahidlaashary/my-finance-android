@@ -6,7 +6,7 @@ enum MediaType {
   static MediaType fromDatabase(String value) {
     return MediaType.values.firstWhere(
       (type) => type.name == value,
-      orElse: () => throw FormatException('Unsupported Studio media type: $value'),
+      orElse: () => throw FormatException('Unsupported Content ID media type: $value'),
     );
   }
 }
@@ -20,12 +20,12 @@ enum MediaImportStatus {
   static MediaImportStatus fromDatabase(String value) {
     return MediaImportStatus.values.firstWhere(
       (status) => status.name == value,
-      orElse: () => throw FormatException('Unsupported Studio import status: $value'),
+      orElse: () => throw FormatException('Unsupported Content ID import status: $value'),
     );
   }
 }
 
-/// Domain representation of a media asset registered in Studio.
+/// Domain representation of a media asset registered in Content ID.
 ///
 /// The actual media bytes stay in managed file storage. SQLite stores only
 /// metadata and the path to the managed file.

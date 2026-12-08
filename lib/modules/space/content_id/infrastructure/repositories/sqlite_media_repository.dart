@@ -120,7 +120,7 @@ class SqliteMediaRepository implements MediaRepository {
       whereArgs: [id],
     );
     if (changed == 0) {
-      throw StateError('Studio media file not found: $id');
+      throw StateError('Content ID media file not found: $id');
     }
   }
 

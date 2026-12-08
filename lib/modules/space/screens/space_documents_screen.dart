@@ -712,25 +712,23 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-        leading: Container(
-          width: 46, height: 46,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: .10),
-            borderRadius: BorderRadius.circular(13),
+        leading: CircleAvatar(
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          child: Icon(
+            _categoryIcon(document.category),
+            color: Theme.of(context).colorScheme.onPrimaryContainer,
           ),
-          child: Icon(_categoryIcon(document.category), color: Theme.of(context).colorScheme.primary),
         ),
-        title: Text(document.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+        title: Text(document.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 5),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(document.category, style: TextStyle(fontSize: 11)),
+              Text(document.category),
               SizedBox(height: 3),
               Text(_expiryLabel(document), style: TextStyle(
-                fontSize: 11, color: expiryColor, fontWeight: FontWeight.w600,
+                color: expiryColor, fontWeight: FontWeight.w600,
               )),
             ],
           ),
@@ -820,7 +818,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                 : _documents.isEmpty
                     ? Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(28),
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -853,7 +851,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                         ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 100),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                         itemCount: _documents.length,
                         itemBuilder: (_, index) => _documentCard(_documents[index]),
                       ),

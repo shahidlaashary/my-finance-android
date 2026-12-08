@@ -89,6 +89,13 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS composition_publishers (
+        composition_id TEXT PRIMARY KEY, company_id TEXT,
+        FOREIGN KEY (composition_id) REFERENCES compositions(id) ON DELETE CASCADE,
+        FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL
+      )
+    ''');
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS composition_credits (
         composition_id TEXT NOT NULL, artist_id TEXT NOT NULL,
         credit_role TEXT NOT NULL CHECK (credit_role IN ('composer', 'lyricist')),

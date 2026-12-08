@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/studio/application/services/reports_service.dart';
+import 'package:my_finance/modules/space/catalog/services/rights_reports_service.dart';
 
 class RightsReportsScreen extends StatefulWidget {
   const RightsReportsScreen({super.key});
@@ -8,11 +8,11 @@ class RightsReportsScreen extends StatefulWidget {
 }
 
 class _RightsReportsScreenState extends State<RightsReportsScreen> {
-  late Future<ReportSummary> _future;
+  late Future<RightsReportSummary> _future;
   @override
   void initState() {
     super.initState();
-    _future = ReportsService().load();
+    _future = RightsReportsService().load();
   }
 
   Future<void> _refresh() async {

@@ -11,6 +11,7 @@ import 'widgets/catalogue_forms.dart';
 import 'widgets/royalty_report.dart';
 import 'widgets/royalty_forms.dart';
 import 'widgets/catalogue_rights_form.dart';
+import 'screens/rights_management_screen.dart';
 import 'services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/studio/application/services/rights_management_service.dart';
@@ -73,6 +74,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   List<Map<String, dynamic>> _wallets = [];
   List<Map<String, Object?>> _rightsHolders = [];
   List<Map<String, Object?>> _ownerships = [];
+  List<Map<String, Object?>> _rightsLicenses = [];
+  List<Map<String, Object?>> _rightsClaims = [];
   List<Map<String, Object?>> _recentActivity = [];
   bool _selectionMode = false;
   final Map<String, Set<String>> _selectedRecords = {};
@@ -162,6 +165,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         WalletService.getWallets(),
         _rightsService.holders(),
         _rightsService.ownerships(),
+        _rightsService.licenses(),
+        _rightsService.claims(),
       ]);
       final releaseRows = values[0] as List<Map<String, Object?>>;
       final trackGroups = await Future.wait(releaseRows.map((release) =>
@@ -192,6 +197,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _wallets = values[10] as List<Map<String, dynamic>>;
         _rightsHolders = values[11] as List<Map<String, Object?>>;
         _ownerships = values[12] as List<Map<String, Object?>>;
+        _rightsLicenses = values[13] as List<Map<String, Object?>>;
+        _rightsClaims = values[14] as List<Map<String, Object?>>;
         _loading = false;
       });
     } catch (error) {
@@ -1707,6 +1714,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   Future<void> exportCatalogue() async => _exportCatalogueCsv();
   Future<void> openRoyaltyReports() async => _openReports();
 
+  Future<void> openRightsManagement() async {
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => const RightsManagementScreen(),
+    ));
+  }
+
   Future<void> _openPlusSheet({int initialIndex = 0}) async {
     final actions = <String, IconData>{
       'Artist': Icons.person_outline, 'Release': Icons.album_outlined,
@@ -1816,6 +1830,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 6),
       (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 7),
       (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 8),
+      (title: 'Rights', count: _rightsHolders.length + _ownerships.length + _rightsLicenses.length + _rightsClaims.length, icon: Icons.verified_user_outlined, tab: 99),
     ];
 
     Widget heading(String title, {String? subtitle, Widget? trailing}) => Padding(
@@ -1836,7 +1851,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _openCatalogueSection(item.tab),
+        onTap: () => item.tab == 99 ? openRightsManagement() : _openCatalogueSection(item.tab),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

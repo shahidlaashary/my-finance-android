@@ -66,6 +66,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   final Map<String, Set<String>> _selectedRecords = {};
   int get _selectedCount => _selectedRecords.values.fold(0, (sum, ids) => sum + ids.length);
 
+  Future<void>? _loadInProgress;
+
   @override
   void initState() {
     super.initState();
@@ -94,7 +96,18 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     widget.onSectionChanged?.call(section);
   }
 
-  Future<void> _loadRecords() async {
+  Future<void> _loadRecords() {
+    final activeLoad = _loadInProgress;
+    if (activeLoad != null) return activeLoad;
+    final nextLoad = _performLoadRecords();
+    _loadInProgress = nextLoad;
+    nextLoad.whenComplete(() {
+      if (identical(_loadInProgress, nextLoad)) _loadInProgress = null;
+    });
+    return nextLoad;
+  }
+
+  Future<void> _performLoadRecords() async {
     setState(() { _loading = true; _error = null; });
     try {
       final values = await Future.wait<dynamic>([
@@ -1142,7 +1155,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   Future<List<Map<String, Object?>>> searchCatalogueRecords(String query) async {
-    if (_loading) await _loadRecords();
+    if (_loading || _error != null) await _loadRecords();
     final terms = query.toLowerCase().split(RegExp(r'\\s+')).where((term) => term.isNotEmpty).toList();
     final results = <Map<String, Object?>>[];
     void addRows(List<Map<String, Object?>> rows, String kind, String Function(Map<String, Object?>) title,

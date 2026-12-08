@@ -77,7 +77,7 @@ class RoyaltyService {
     if (partner.isEmpty || currency.length != 3) throw ArgumentError('Company / distributor and currency are required.');
     if (!{'company', 'distributor'}.contains(partnerType)) throw ArgumentError('Select a valid partner type.');
     if (!grossAmount.isFinite || !deductions.isFinite || grossAmount <= 0 || deductions < 0 || deductions >= grossAmount) {
-      throw ArgumentError('Enter valid amounts. Deductions cannot exceed gross amount.');
+      throw ArgumentError('Enter valid amounts. Deductions must be less than gross amount.');
     }
     final start = DateTime.tryParse(periodStart);
     final end = DateTime.tryParse(periodEnd);

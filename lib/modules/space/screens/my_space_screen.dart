@@ -26,7 +26,7 @@ class MySpaceScreen extends StatefulWidget {
   State<MySpaceScreen> createState() => _MySpaceScreenState();
 }
 
-class _MySpaceScreenState extends State<MySpaceScreen> with SingleTickerProviderStateMixin {
+class _MySpaceScreenState extends State<MySpaceScreen> {
   final _space = MySpaceService.instance;
   final _documentsKey = GlobalKey<SpaceDocumentsScreenState>();
   final _workKey = GlobalKey<WorkScreenState>();
@@ -34,7 +34,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> with SingleTickerProvider
   final _overviewKey = GlobalKey<_OverviewScreenState>();
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
-  late final TabController _tabController;
+  late final PageController _pageController;
   static const List<int> _swipeOrder = [0, 1, 2, 5, 3, 4];
   int? _catalogueReturnTabIndex;
   bool _returnToManagement = false;
@@ -66,14 +66,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _swipeOrder.length, vsync: this, initialIndex: 0)..addListener(_onTabChanged);
+    _pageController = PageController(initialPage: 0);
     _refresh();
   }
 
   @override
   void dispose() {
-    _tabController.removeListener(_onTabChanged);
-    _tabController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -85,14 +84,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> with SingleTickerProvider
       _returnToManagement = false;
       _catalogueKey.currentState?.showCatalogueOverview();
     }
-    if (_tabController.index != page) {
-      _tabController.index = page;
+    if (_pageController.hasClients && _pageController.page?.round() != page) {
+      _pageController.jumpToPage(page);
     }
+    _onPageChanged(page);
   }
 
-  void _onTabChanged() {
-    if (!mounted || _tabController.indexIsChanging) return;
-    final page = _tabController.index;
+  void _onPageChanged(int page) {
+    if (!mounted) return;
     if (page < 0 || page >= _swipeOrder.length) return;
     final index = _swipeOrder[page];
     if (index == 5) {
@@ -434,9 +433,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> with SingleTickerProvider
           ),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
+      body: PageView(
+        controller: _pageController,
         physics: const PageScrollPhysics(),
+        onPageChanged: _onPageChanged,
         children: _swipeOrder.map((index) => KeepAlive(
           keepAlive: true,
           child: switch (index) {

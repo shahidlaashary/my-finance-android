@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 
 typedef CatalogueFormSave = Future<void> Function(Map<String, Object?> values);
 typedef CatalogueArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
+typedef CatalogueCompanyCreate = Future<List<Map<String, Object?>>> Function(String name);
 
 class CatalogueForms extends StatefulWidget {
   const CatalogueForms({
@@ -20,6 +21,7 @@ class CatalogueForms extends StatefulWidget {
     this.isEditing = false,
     this.audioFiles = const [],
     this.onCreateArtist,
+    this.onCreateCompany,
   });
 
   final String kind;
@@ -33,6 +35,7 @@ class CatalogueForms extends StatefulWidget {
   final Map<String, Object?> initialValues;
   final bool isEditing;
   final CatalogueArtistCreate? onCreateArtist;
+  final CatalogueCompanyCreate? onCreateCompany;
 
   @override
   State<CatalogueForms> createState() => _CatalogueFormsState();
@@ -50,6 +53,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _isrc = TextEditingController();
   final _iswc = TextEditingController();
   final _publisher = TextEditingController();
+  final _createCompanyController = TextEditingController();
   final _assetType = TextEditingController(text: 'release_track');
   final _assetId = TextEditingController();
   final _payee = TextEditingController();
@@ -81,6 +85,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   String? _mediaFileId;
   String? _labelId;
   String? _companyId;
+  String? _publisherCompanyId;
+  bool _showCreatePublisherCompany = false;
+  bool _creatingPublisherCompany = false;
   String? _distributorId;
   String? _artworkPath;
   bool _clearArtwork = false;
@@ -97,11 +104,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _createArtistController = TextEditingController();
   bool _creatingArtist = false;
   late List<Map<String, Object?>> _availableArtists;
+  late List<Map<String, Object?>> _availableCompanies;
+  int? _compositionNumber;
 
   @override
   void initState() {
     super.initState();
     _availableArtists = List<Map<String, Object?>>.of(widget.artists);
+    _availableCompanies = List<Map<String, Object?>>.of(widget.companies);
     final v = widget.initialValues;
     _name.text = v['name']?.toString() ?? '';
     _legal.text = v['legal']?.toString() ?? '';
@@ -113,6 +123,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _isrc.text = v['isrc']?.toString() ?? '';
     _iswc.text = v['iswc']?.toString() ?? '';
     _publisher.text = v['publisher']?.toString() ?? '';
+    _publisherCompanyId = v['publisherCompanyId']?.toString();
+    _compositionNumber = int.tryParse(v['compositionNumber']?.toString() ?? '');
     _assetType.text = v['assetType']?.toString() ?? 'release_track';
     _assetId.text = v['assetId']?.toString() ?? '';
     _payee.text = v['payee']?.toString() ?? '';
@@ -193,7 +205,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   void dispose() {
     for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
-      _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController, ..._releaseTrackTitles, ..._releaseTrackIsrcs,
+      _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController,_createCompanyController, ..._releaseTrackTitles, ..._releaseTrackIsrcs,
       ..._releaseTrackNumbers, ..._releaseTrackDiscNumbers, ..._releaseTrackDurations]) { c.dispose(); }
     _closeCreditPicker();
     super.dispose();
@@ -545,6 +557,131 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     for (final role in _credits.keys) _creditField(role),
   ];
 
+  Widget _compositionNumberField() => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: InputDecorator(
+      decoration: const InputDecoration(
+        labelText: 'Composition Number',
+        border: OutlineInputBorder(),
+        prefixIcon: Icon(Icons.tag),
+      ),
+      child: Text(
+        _compositionNumber?.toString() ?? 'Automatically assigned on save',
+        style: TextStyle(
+          color: _compositionNumber == null
+              ? Theme.of(context).hintColor
+              : Theme.of(context).colorScheme.onSurface,
+          fontWeight: _compositionNumber == null ? FontWeight.normal : FontWeight.w600,
+        ),
+      ),
+    ),
+  );
+
+  Widget _publisherCompanyField() => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButtonFormField<String?>(
+          initialValue: _availableCompanies.any((company) => company['id']?.toString() == _publisherCompanyId)
+              ? _publisherCompanyId
+              : null,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'Publisher / Publishing Company',
+            border: OutlineInputBorder(),
+          ),
+          items: [
+            const DropdownMenuItem<String?>(value: null, child: Text('No publisher selected')),
+            ..._availableCompanies.map((company) => DropdownMenuItem<String?>(
+              value: company['id'].toString(),
+              child: Text(company['name'].toString(), overflow: TextOverflow.ellipsis),
+            )),
+          ],
+          onChanged: (value) => setState(() {
+            _publisherCompanyId = value;
+            if (value != null) {
+              final selected = _availableCompanies.firstWhere((company) => company['id'].toString() == value);
+              _publisher.text = selected['name']?.toString() ?? '';
+            }
+          }),
+        ),
+        if (_publisherCompanyId == null && _publisher.text.trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'Previously saved as unlinked text: ${_publisher.text.trim()}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: widget.onCreateCompany == null
+                ? null
+                : () => setState(() {
+                    _showCreatePublisherCompany = !_showCreatePublisherCompany;
+                    _createCompanyController.clear();
+                  }),
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('Add publishing company'),
+          ),
+        ),
+        if (_showCreatePublisherCompany)
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _createCompanyController,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'New company name',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                onPressed: _creatingPublisherCompany || widget.onCreateCompany == null
+                    ? null
+                    : () async {
+                        final name = _createCompanyController.text.trim();
+                        if (name.isEmpty) return;
+                        setState(() => _creatingPublisherCompany = true);
+                        try {
+                          final updated = await widget.onCreateCompany!(name);
+                          if (!mounted) return;
+                          final created = updated.firstWhere(
+                            (company) => (company['name']?.toString().toLowerCase() ?? '') == name.toLowerCase(),
+                          );
+                          setState(() {
+                            _availableCompanies = List<Map<String, Object?>>.of(updated);
+                            _publisherCompanyId = created['id'].toString();
+                            _publisher.text = created['name']?.toString() ?? name;
+                            _createCompanyController.clear();
+                            _showCreatePublisherCompany = false;
+                            _creatingPublisherCompany = false;
+                          });
+                        } catch (error) {
+                          if (!mounted) return;
+                          setState(() => _creatingPublisherCompany = false);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Could not create publishing company: $error')),
+                          );
+                        }
+                      },
+                child: _creatingPublisherCompany
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Text('Add'),
+              ),
+            ],
+          ),
+      ],
+    ),
+  );
+
   List<Widget> _compositionCreditFields() => [
     const Padding(padding: EdgeInsets.only(top: 4, bottom: 8), child: Text('Composition credits',
       style: TextStyle(fontWeight: FontWeight.w600))),
@@ -844,6 +981,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         ];
       case 'Composition':
         return [
+          _compositionNumberField(),
           _field(_name, 'Composition title', required: true),
           _field(_iswc, 'ISWC (optional)',
             capitalization: TextCapitalization.characters,
@@ -851,7 +989,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               final code = value?.trim().toUpperCase() ?? '';
               if (code.isEmpty) return null;
               return RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]
-          _field(_publisher, 'Publisher / Publishing company'),
+          _publisherCompanyField(),
           ..._compositionCreditFields(),
           _field(_notes, 'Notes', lines: 3),
         ];
@@ -905,6 +1043,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'isrc': _isrc.text.trim(),
 
     'iswc': _iswc.text.trim(), 'publisher': _publisher.text.trim(),
+    'publisherCompanyId': _publisherCompanyId,
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
     'payee': _payee.text.trim(), 'periodStart': _storedDate(_periodStart.text),
     'periodEnd': _storedDate(_periodEnd.text), 'gross': _gross.text.trim(),
@@ -926,7 +1065,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       await widget.onSave(_values());
       if (!mounted) return;
       _formKey.currentState!.reset();
-      for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,_iswc,_publisher,
+      for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
         _assetId,_payee,_periodStart,_periodEnd,_gross,_paidAt,_reference]) { c.clear(); }
       _deductions.text = '0';
       _releaseId = null; _artworkPath = null;

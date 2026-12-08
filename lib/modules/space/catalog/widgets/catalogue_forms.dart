@@ -1096,7 +1096,7 @@ class ArtistForm extends CatalogueForms {
 class LabelForm extends CatalogueForms {
   const LabelForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
-    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     required CatalogueFormSave onSave})
       : super(key:key,kind:'Label',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,onSave:onSave);
@@ -1104,7 +1104,7 @@ class LabelForm extends CatalogueForms {
 class PartnerForm extends CatalogueForms {
   const PartnerForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
-    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     required CatalogueFormSave onSave})
       : super(key:key,kind:'Partner',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,onSave:onSave);
@@ -1112,7 +1112,7 @@ class PartnerForm extends CatalogueForms {
 class ReleaseForm extends CatalogueForms {
   const ReleaseForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
-    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     List<Map<String,Object?>> audioFiles = const [], required CatalogueFormSave onSave})
       : super(key:key,kind:'Release',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,audioFiles:audioFiles,onSave:onSave);
@@ -1120,7 +1120,7 @@ class ReleaseForm extends CatalogueForms {
 class CompositionForm extends CatalogueForms {
   const CompositionForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
-    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     required CatalogueFormSave onSave})
       : super(key:key,kind:'Composition',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,onSave:onSave);
@@ -1128,7 +1128,7 @@ class CompositionForm extends CatalogueForms {
 class RoyaltyForm extends CatalogueForms {
   const RoyaltyForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
-    required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     required CatalogueFormSave onSave})
       : super(key:key,kind:'Royalty',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,onSave:onSave);

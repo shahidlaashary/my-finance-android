@@ -140,9 +140,12 @@ class RoyaltyService {
     }
     final db = await _db;
     if (receivedId != null && receivedId.isNotEmpty) {
-      final linked = await db.query('royalty_received_records', columns: ['id'],
+      final linked = await db.query('royalty_received_records', columns: ['id', 'currency_code'],
           where: 'id = ?', whereArgs: [receivedId], limit: 1);
       if (linked.isEmpty) throw ArgumentError('The linked received royalty record was not found.');
+      if (linked.first['currency_code']?.toString().toUpperCase() != currency) {
+        throw ArgumentError('The payable currency must match the linked received royalty currency.');
+      }
     }
     final id = _id('royalty_payable');
     await db.insert('royalty_payable_records', {
@@ -243,8 +246,11 @@ class RoyaltyService {
       throw ArgumentError('Enter valid payable details. Total payable cannot be lower than amounts already paid.');
     }
     if (receivedId != null && receivedId.isNotEmpty) {
-      final linked = await db.query('royalty_received_records', columns: ['id'], where: 'id = ?', whereArgs: [receivedId], limit: 1);
+      final linked = await db.query('royalty_received_records', columns: ['id', 'currency_code'], where: 'id = ?', whereArgs: [receivedId], limit: 1);
       if (linked.isEmpty) throw ArgumentError('The linked received royalty record was not found.');
+      if (linked.first['currency_code']?.toString().toUpperCase() != currency) {
+        throw ArgumentError('The payable currency must match the linked received royalty currency.');
+      }
     }
     final remaining = payableAmount - paid;
     await db.update('royalty_payable_records', {

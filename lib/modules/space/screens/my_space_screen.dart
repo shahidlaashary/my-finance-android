@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/screens/space_pdf_reader_screen.dart';
-import 'package:my_finance/modules/space/screens/space_epub_reader_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
 import 'package:my_finance/modules/space/screens/work_screen.dart';
@@ -102,7 +101,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   Future<void> _addFile() async {
-    const allowed = ['pdf', 'epub'];
+    const allowed = ['pdf'];
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -139,8 +138,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     final extension = p.extension(path).toLowerCase();
     if (extension == '.pdf') {
       await Navigator.push(context, MaterialPageRoute(builder: (_) => SpacePdfReaderScreen(item: item)));
-    } else if (extension == '.epub') {
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => SpaceEpubReaderScreen(item: item)));
     } else {
       await OpenFilex.open(path);
     }
@@ -200,6 +197,55 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   Widget _buildItems(Future<List<Map<String, Object?>>> future, String emptyTitle, String emptyMessage) {
+    return Column(
+      children: [
+        _sectionHeader(icon: Icons.menu_book_rounded, title: 'Books', subtitle: 'Add PDF books to your space.', actionLabel: 'Add Book', onPressed: _addFile),
+        Expanded(child: _buildBookList(future, emptyTitle, emptyMessage)),
+      ],
+    );
+  }
+
+
+  Widget _sectionHeader({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String actionLabel,
+    required VoidCallback onPressed,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(icon, size: 26, color: colors.onPrimaryContainer),
+          ),
+          const SizedBox(height: 9),
+          Text(title, textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(subtitle, textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+          const SizedBox(height: 11),
+          FilledButton.icon(
+            onPressed: onPressed,
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text(actionLabel),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBookList(Future<List<Map<String, Object?>>> future, String emptyTitle, String emptyMessage) {
     final colors = Theme.of(context).colorScheme;
     return FutureBuilder<List<Map<String, Object?>>>(
       future: future,
@@ -220,7 +266,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                   const SizedBox(height: 8),
                   Text(emptyMessage, textAlign: TextAlign.center, style: TextStyle(color: colors.onSurfaceVariant)),
                   const SizedBox(height: 18),
-                  FilledButton.icon(onPressed: _addFile, icon: const Icon(Icons.add), label: const Text('Add file')),
+                  FilledButton.icon(onPressed: _addFile, icon: const Icon(Icons.add), label: const Text('Add Book')),
                 ],
               ),
             ),
@@ -340,7 +386,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     ),
                     itemBuilder: (_) => [
                       _addMenuItem('book', Icons.menu_book_outlined, 'Add Book'),
-                      _addMenuItem('document', Icons.description_outlined, 'Add Doc'),
+                      _addMenuItem('document', Icons.description_outlined, 'Add Document'),
                       _addMenuItem('agreement', Icons.handshake_outlined, 'Add Agmt'),
                       _addMenuItem('catalogue', Icons.library_music_outlined, 'Add Catalog'),
                     ],
@@ -366,7 +412,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             onOpenBook: _openItem,
             onOpenDocument: (doc) => _documentsKey.currentState?.openDocumentFromSearch(doc),
           ),
-          _buildItems(_bookItems, 'No books yet', 'Add PDF or EPUB books to your space.'),
+          _buildItems(_bookItems, 'No books yet', 'Add PDF books to your space.'),
           SpaceDocumentsScreen(key: _documentsKey),
           const DashboardScreen(),
           WorkScreen(key: _workKey),

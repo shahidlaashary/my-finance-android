@@ -325,7 +325,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _stageTwo = false;
   int? _recordId;
   String _pageSize = 'Legal';
-  bool _pageSizeManuallySelected = false;
   static const List<String> _pageSizes = ['Legal', 'A4', 'Letter'];
   static const List<String> _firstPartyRoleOptions = ['Owner / Rights Holder', 'Authorized Representative'];
   static const List<String> _secondPartyRoleOptions = ['Exclusive Rights Licensee', 'Authorized Representative'];
@@ -380,7 +379,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _category = TextEditingController(text: r['category']?.toString() ?? '');
     final savedPageSize = r['page_size']?.toString() ?? '';
     _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : 'Legal';
-    _pageSizeManuallySelected = widget.record != null;
     _partyOne = TextEditingController(text: r['party_one']?.toString() ?? '');
     _partyTwo = TextEditingController(text: r['party_two']?.toString() ?? '');
     _end = TextEditingController(text: r['end_date']?.toString() ?? '');
@@ -1179,6 +1177,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       'second_party_role': _secondPartyRole.text,
       'signature_data': _signatureData,
       'signature_data_two': _signatureDataTwo,
+      'first_party_signed_at': _firstPartySignedAt,
+      'second_party_signed_at': _secondPartySignedAt,
       'witness_name': _witnessName.text,
       'stamp_id': _stampId,
       'stamp_type': _stampType.text,

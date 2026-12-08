@@ -661,10 +661,20 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     dateController.dispose();
   }
 
-  void _openReports() {
-    Navigator.of(context).push(
+  Future<void> _openReports() async {
+    final paymentHistory = <String, List<Map<String, Object?>>>{};
+    for (final record in _royalties.where((row) => row['record_type'] == 'payable')) {
+      final id = record['id'].toString();
+      paymentHistory[id] = await _royaltyService.payments(id);
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => RoyaltyReport(records: _royalties, onAddPayment: _recordRoyaltyPayment),
+        builder: (_) => RoyaltyReport(
+          records: _royalties,
+          paymentsByPayable: paymentHistory,
+          onAddPayment: _recordRoyaltyPayment,
+        ),
       ),
     );
   }

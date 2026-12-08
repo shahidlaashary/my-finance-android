@@ -1481,8 +1481,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final recordType = data['record_type']?.toString() ?? 'received';
       if (recordType == 'received') {
         final args = {
-          'partnerName': (data['type']?.toString() == 'publisher' ? data['publisher'] : data['distributor'])?.toString() ?? '',
-          'partnerType': data['type']?.toString() ?? 'company',
+          'sourceName': (data['type']?.toString() == 'publisher' ? data['publisher'] : data['distributor'])?.toString() ?? '',
+          'sourceType': data['type']?.toString() ?? 'company',
           'labelName': data['label_name']?.toString(),
           'periodStart': data['period_start']?.toString() ?? '',
           'periodEnd': data['period_end']?.toString() ?? '',
@@ -1498,8 +1498,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         if (editing) {
           await _royaltyService.updateReceived(
             id: existing['id'].toString(),
-            partnerName: args['partnerName'] as String,
-            partnerType: args['partnerType'] as String,
+            sourceName: args['sourceName'] as String,
+            sourceType: args['sourceType'] as String,
             labelName: args['labelName'] as String?,
             periodStart: args['periodStart'] as String,
             periodEnd: args['periodEnd'] as String,
@@ -1514,8 +1514,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           );
         } else {
           await _royaltyService.createReceived(
-            partnerName: args['partnerName'] as String,
-            partnerType: args['partnerType'] as String,
+            sourceName: args['sourceName'] as String,
+            sourceType: args['sourceType'] as String,
             labelName: args['labelName'] as String?,
             periodStart: args['periodStart'] as String,
             periodEnd: args['periodEnd'] as String,
@@ -1729,8 +1729,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   Widget _overviewPage() {
     final scheme = Theme.of(context).colorScheme;
-    final partnerCount = _companies.length + _distributors.length;
-    final totalRecords = _artists.length + _labels.length + partnerCount + _publishers.length + _releases.length + _compositions.length + _royalties.length;
+    final companyDistributorCount = _companies.length + _distributors.length;
+    final totalRecords = _artists.length + _labels.length + companyDistributorCount + _publishers.length + _releases.length + _compositions.length + _royalties.length;
     final missingUpc = _releases.where((row) => (row['upc']?.toString() ?? '').isEmpty).length;
     final missingArtwork = _releases.where((row) => (row['artwork_path']?.toString() ?? '').isEmpty).length;
     final missingIsrc = _releaseTracksMissingIsrc;

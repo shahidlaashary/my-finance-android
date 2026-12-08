@@ -14,7 +14,7 @@ import 'widgets/catalogue_rights_form.dart';
 import 'screens/rights_management_screen.dart';
 import 'services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
-import 'package:my_finance/modules/studio/application/services/rights_management_service.dart';
+import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 
 import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
 import 'services/catalogue_service.dart';

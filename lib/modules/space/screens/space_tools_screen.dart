@@ -139,7 +139,7 @@ class _SpaceToolsScreenState extends State<SpaceToolsScreen> {
               Text(_formatBytes(data['total_bytes']), style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 14),
               _statRow('Total files', '$total'),
-              _statRow('Books (PDF / EPUB)', '$books'),
+              _statRow('Books (PDF)', '$books'),
             ]))),
             const SizedBox(height: 12),
             Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

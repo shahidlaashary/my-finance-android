@@ -5,7 +5,7 @@ import 'package:my_finance/modules/studio/application/services/dashboard_service
 import 'package:my_finance/modules/studio/presentation/media_library/media_library_screen.dart';
 import 'package:my_finance/modules/studio/presentation/rights_screen.dart';
 import 'package:my_finance/modules/studio/presentation/reports_screen.dart';
-import 'package:my_finance/modules/studio/presentation/management_screen.dart';
+import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
 import 'package:my_finance/modules/studio/presentation/recording_screen.dart';
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 import 'package:my_finance/modules/studio/presentation/content_id_screen.dart';

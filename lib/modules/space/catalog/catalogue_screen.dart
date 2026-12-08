@@ -86,7 +86,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   static const _catalogueTabNames = [
-    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Partners', 'Releases', 'Compositions', 'Royalties',
+    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Compositions', 'Royalties',
   ];
 
   @override
@@ -654,14 +654,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
-  Future<void> _showPartner(Map<String,Object?> partner, String kind) async {
-    final releases = kind == 'Distributor'
-      ? await _service.releasesForDistributor(partner['id'].toString())
-      : await _service.releasesForCompany(partner['id'].toString());
-    if (!mounted) return;
-    _showNamedRecord(kind, partner, linkedReleases: releases);
-  }
-
   Future<void> _editRelease(Map<String,Object?> row) => _openForm('Release',existing:row);
   Future<void> _editNamedRecord(String kind,Map<String,Object?> row) => _openForm(kind,existing:row);
 
@@ -735,10 +727,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final filterMode = _filterModeFor(tab);
     return rows.where((row) {
       if (filterMode != 'All') {
-        if (tab == 'Partners' && filterMode == 'Companies' &&
-            _distributors.any((d) => d['id'] == row['id'])) return false;
-        if (tab == 'Partners' && filterMode == 'Distributors' &&
-            !_distributors.any((d) => d['id'] == row['id'])) return false;
         if (tab == 'Releases' &&
             row['release_type']?.toString().toLowerCase() != filterMode.toLowerCase()) return false;
         if (tab == 'Royalties' && filterMode == 'Received' && row['record_type'] != 'received') return false;
@@ -748,7 +736,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final fields = switch (tab) {
         'Artists' => [row['display_name'], row['legal_name']],
         'Labels' => [row['name']],
-        'Partners' => [row['name'], row['website'], row['contact']],
         'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
         'Compositions' => [row['title'], row['iswc'], row['publisher_name'], row['composers'], row['lyricists']],
         'Royalties' => [row['partner_name'], row['rights_holder_name'], row['asset_name'], row['currency_code'], row['status'], row['reference']],
@@ -926,7 +913,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   );
 
   List<String> _tabFilterOptions(String tab) => switch (tab) {
-    'Partners' => ['All', 'Companies', 'Distributors'],
     'Releases' => ['All', 'Single', 'EP', 'Album', 'Compilation', 'Other'],
     'Royalties' => ['All', 'Received', 'Payable'],
     _ => [],
@@ -1088,7 +1074,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         'Companies' => 'Company',
         'Publishers' => 'Publisher',
         'Distributors' => 'Distributor',
-        'Partners' => 'Partner',
         'Releases' => 'Release',
         'Compositions' => 'Composition',
         'Royalties' => 'Royalty',
@@ -1382,42 +1367,41 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         website: website.isEmpty ? null : website, contactPerson: contactPerson.isEmpty ? null : contactPerson,
         email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
         address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
-    } else if (kind == 'Partner' || kind == 'Company' || kind == 'Distributor') {
-      final partnerType = kind == 'Distributor'
-          ? 'distributor'
-          : kind == 'Company'
-              ? 'company'
-              : (data['partnerType'] as String? ?? 'company');
+    } else if (kind == 'Distributor') {
+      final website = (data['website'] as String? ?? '').trim();
+      final portalUrl = (data['portalUrl'] as String? ?? '').trim();
+      final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+      final email = (data['email'] as String? ?? '').trim();
+      final phone = (data['phone'] as String? ?? '').trim();
+      final address = (data['address'] as String? ?? '').trim();
+      final country = (data['country'] as String? ?? '').trim();
+      if (editing) await _service.updateDistributor(existing['id'].toString(), name,
+        website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+      else await _service.createDistributor(name,
+        website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+    } else if (kind == 'Company') {
       final website = (data['website'] as String? ?? '').trim();
       final contactPerson = (data['contactPerson'] as String? ?? '').trim();
       final email = (data['email'] as String? ?? '').trim();
       final phone = (data['phone'] as String? ?? '').trim();
       final address = (data['address'] as String? ?? '').trim();
       final country = (data['country'] as String? ?? '').trim();
-      if (partnerType == 'distributor') {
-        final portalUrl = (data['portalUrl'] as String? ?? '').trim();
-        if (editing) await _service.updateDistributor(existing['id'].toString(), name,
-          website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
-          contactPerson: contactPerson.isEmpty ? null : contactPerson,
-          email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
-          address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
-        else await _service.createDistributor(name,
-          website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
-          contactPerson: contactPerson.isEmpty ? null : contactPerson,
-          email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
-          address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
-      } else {
-        if (editing) await _service.updateCompany(existing['id'].toString(), name,
-          contactPerson: contactPerson.isEmpty ? null : contactPerson,
-          email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
-          website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
-          country: country.isEmpty ? null : country, notes: notes);
-        else await _service.createCompany(name,
-          contactPerson: contactPerson.isEmpty ? null : contactPerson,
-          email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
-          website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
-          country: country.isEmpty ? null : country, notes: notes);
-      }
+      if (editing) await _service.updateCompany(existing['id'].toString(), name,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
+        country: country.isEmpty ? null : country, notes: notes);
+      else await _service.createCompany(name,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
+        country: country.isEmpty ? null : country, notes: notes);
     } else if (kind == 'Release') {
       String? artworkPath;
       final selectedArtwork = data['artworkPath'] as String?;
@@ -1611,9 +1595,12 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       (r) => r['legal_name']?.toString() ?? 'Artist');
     addRows(_labels, 'Label', (r) => r['name']?.toString() ?? '',
       (r) => [r['name']?.toString(), r['notes']?.toString()], (_) => 'Record label');
-    addRows([..._companies, ..._distributors], 'Partner', (r) => r['name']?.toString() ?? '',
-      (r) => [r['name']?.toString(), r['website']?.toString(), r['contact']?.toString(), r['notes']?.toString()],
-      (r) => r['website']?.toString() ?? r['contact']?.toString() ?? 'Company / Distributor');
+    addRows(_companies, 'Company', (r) => r['name']?.toString() ?? '',
+      (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString(), r['notes']?.toString()],
+      (_) => 'Company');
+    addRows(_distributors, 'Distributor', (r) => r['name']?.toString() ?? '',
+      (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString(), r['notes']?.toString()],
+      (_) => 'Distributor');
     addRows(_releases, 'Release', (r) => r['title']?.toString() ?? '',
       (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(),
         r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString(), r['notes']?.toString()],
@@ -1639,10 +1626,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     switch (kind) {
       case 'Artist': await _showArtist(row); break;
       case 'Label': await _showLabel(row); break;
-      case 'Partner':
-        final isDistributor = _distributors.any((item) => item['id'] == row['id']);
-        await _showPartner(row, isDistributor ? 'Distributor' : 'Company');
-        break;
+      case 'Company': await _showNamedRecord('Company', row); break;
+      case 'Distributor': await _showNamedRecord('Distributor', row); break;
       case 'Release': await _showRelease(row); break;
       case 'Composition': await _openForm('Composition', existing: row); break;
       case 'Royalty': await _editRoyalty(row); break;
@@ -1657,8 +1642,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   Future<void> _openPlusSheet({int initialIndex = 0}) async {
     final actions = <String, IconData>{
-      'Artist': Icons.person_outline, 'Label': Icons.label_outline,
-      'Partner': Icons.business_outlined, 'Release': Icons.album_outlined,
+      'Artist': Icons.person_outline, 'Release': Icons.album_outlined,
       'Composition': Icons.library_music_outlined, 'Royalty': Icons.payments_outlined,
     };
     await showCataloguePlusSheet(
@@ -1678,8 +1662,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             'Artist' => ArtistForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             'Label' => LabelForm(artists: _artists, labels: _labels, publishers: _publishers,
-              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Partner' => PartnerForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             'Release' => ReleaseForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases,
@@ -1712,7 +1694,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     }
     addRows(_artists, 'Artist', (r) => r['display_name']?.toString() ?? '', (r) => [r['display_name']?.toString(), r['legal_name']?.toString()]);
     addRows(_labels, 'Label', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString()]);
-    addRows([..._companies, ..._distributors], 'Partner', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact']?.toString()]);
+    addRows(_companies, 'Company', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString()]);
+    addRows(_distributors, 'Distributor', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString()]);
     addRows(_releases, 'Release', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(), r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString()]);
     addRows(_compositions, 'Composition', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(), r['composers']?.toString(), r['lyricists']?.toString()]);
     return results;
@@ -1721,7 +1704,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   List<Map<String, Object?>> _filteredOverviewSearchResults() {
     final results = _overviewSearchResults();
     if (_searchFilter == 'All') return results;
-    final kind = _searchFilter == 'Partners' ? 'Partner' : _searchFilter.substring(0, _searchFilter.length - 1);
+    final kind = _searchFilter == 'Companies' ? 'Company' : _searchFilter == 'Distributors' ? 'Distributor' : _searchFilter.substring(0, _searchFilter.length - 1);
     return results.where((result) => result['kind'] == kind).toList();
   }
 
@@ -1763,9 +1746,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       (title: 'Companies', count: _companies.length, icon: Icons.business_outlined, tab: 3),
       (title: 'Publishers', count: _publishers.length, icon: Icons.account_balance_outlined, tab: 4),
       (title: 'Distributors', count: _distributors.length, icon: Icons.local_shipping_outlined, tab: 5),
-      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 7),
-      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 8),
-      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 9),
+      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 6),
+      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 7),
+      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 8),
     ];
 
     Widget heading(String title, {String? subtitle, Widget? trailing}) => Padding(
@@ -2097,31 +2080,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         (row) => _recordCard(row: row, kind: 'Distributor', leading: const CircleAvatar(child: Icon(Icons.local_shipping_outlined)),
           title: row['name'].toString(), subtitle: 'External distribution partner', onTap: () => _showNamedRecord('Distributor', row)),
         'No distributors yet', 'Manage external partners that distribute your releases.', Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true),
-      'Partners' => _catalogueList(
-        _visibleRows([..._companies, ..._distributors], 'Partners'),
-        (row) {
-          final isDistributor = _distributors.any((item) => item['id'] == row['id']);
-          final kind = isDistributor ? 'Distributor' : 'Company';
-          return _recordCard(
-            row: row,
-            kind: kind,
-            leading: CircleAvatar(
-              backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
-              child: Icon(
-                isDistributor ? Icons.local_shipping_outlined : Icons.business_outlined,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            title: row['name'].toString(),
-            subtitle: kind,
-            onTap: () => _showPartner(row, kind),
-          );
-        },
-        'No partners yet',
-        'Add companies and distributors for release records.',
-        Icons.business_outlined,
-        tabName: 'Partners',
-      ),
       'Releases' => _catalogueList(
         _visibleRows(_releases, 'Releases'),
         (release) => Column(

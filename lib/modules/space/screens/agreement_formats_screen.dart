@@ -325,7 +325,10 @@ class AgreementFormatPreviewScreen extends StatelessWidget {
           _ => PdfPageFormat.a4,
         };
         return PdfPreview(
-          build: (_) => AgreementPdfService.instance.build(sample),
+          build: (pageFormat) => AgreementPdfService.instance.build(
+            sample,
+            pageFormat: pageFormat,
+          ),
           initialPageFormat: pageFormat,
           canChangePageFormat: false,
           allowPrinting: false,

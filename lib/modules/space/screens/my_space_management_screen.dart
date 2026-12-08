@@ -93,8 +93,8 @@ class ManagementScreen extends StatelessWidget {
           icon: Icons.menu_book_outlined,
           children: [
             _entry(
-              title: 'Folders & Storage',
-              subtitle: 'Manage collections and view storage',
+              title: 'Space Tools',
+              subtitle: 'Manage folders, storage and space utilities',
               icon: Icons.folder_outlined,
               showDivider: false,
               onTap: () => _open(context, const SpaceToolsScreen()),

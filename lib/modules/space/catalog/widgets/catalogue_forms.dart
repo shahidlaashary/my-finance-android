@@ -91,7 +91,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'composer': <String>{}, 'lyricist': <String>{},
   };
   String _releaseType = 'single';
-  String _partnerType = 'company';
   String _status = 'pending';
   String? _releaseId;
   String? _mediaFileId;
@@ -188,7 +187,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         }
       }
     }
-    _partnerType = v['partnerType']?.toString() ?? 'company';
     _status = v['status']?.toString() ?? 'pending';
     _releaseId = v['releaseId']?.toString();
     _mediaFileId = v['mediaFileId']?.toString();
@@ -881,19 +879,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_portalUrl, 'Distribution Portal / Account URL', keyboard: TextInputType.url),
           _field(_address, 'Address', lines: 2),
           _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
-      case 'Partner':
-        return [
-          if (!widget.isEditing) _dropdown<String>('Partner type', _partnerType, const [
-            DropdownMenuItem(value: 'company', child: Text('Company')),
-            DropdownMenuItem(value: 'distributor', child: Text('Distributor')),
-          ], (v) => setState(() => _partnerType = v ?? 'company')),
-          _field(_name, 'Name', required: true),
-          if (_partnerType == 'distributor') ...[
-            _field(_website, 'Website', required: !widget.isEditing, keyboard: TextInputType.url),
-            _field(_contact, 'Contact details', required: !widget.isEditing),
-          ],
-          _field(_notes, 'Notes', required: !widget.isEditing, lines: 3),
-        ];
       case 'Release':
         return [
           _field(_name, 'Release title', required: true),
@@ -993,7 +978,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'contactPerson': _contactPerson.text.trim(), 'email': _email.text.trim(),
     'phone': _phone.text.trim(), 'address': _address.text.trim(),
     'country': _country.text.trim(), 'portalUrl': _portalUrl.text.trim(),
-    'partnerType': _partnerType, 'releaseType': _releaseType,
+    'releaseType': _releaseType,
     'labelCompanyId': _labelCompanyId,
     'date': _storedDate(_date.text), 'upc': _upc.text.trim(), 'labelId': _labelId,
     'companyId': _companyId, 'distributorId': _distributorId, 'artworkPath': _artworkPath,
@@ -1112,14 +1097,6 @@ class LabelForm extends CatalogueForms {
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     required CatalogueFormSave onSave})
       : super(key:key,kind:'Label',artists:artists,labels:labels,companies:companies,publishers:publishers,
-          distributors:distributors,releases:releases,onSave:onSave);
-}
-class PartnerForm extends CatalogueForms {
-  const PartnerForm({Key? key, required List<Map<String,Object?>> artists,
-    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
-    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required CatalogueFormSave onSave})
-      : super(key:key,kind:'Partner',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,onSave:onSave);
 }
 class ReleaseForm extends CatalogueForms {

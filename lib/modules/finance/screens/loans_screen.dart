@@ -359,10 +359,7 @@ class LoansScreenState extends State<LoansScreen> {
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (pageContext) => Scaffold(
-          appBar: AppBar(
-            title: Text(appText(context, 'Loan Details', 'Loan Details')),
-          ),
-          body: SafeArea(
+                    body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [

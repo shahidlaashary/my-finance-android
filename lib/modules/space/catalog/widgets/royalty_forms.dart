@@ -211,7 +211,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   List<Widget> _receivedFields() {
-    final partners = [
+    final sources = [
       ...widget.distributors.map((r) => {'name': r['name'].toString(), 'type': 'distributor'}),
       ...widget.publishers.map((r) => {'name': r['name'].toString(), 'type': 'publisher'}),
     ];
@@ -220,7 +220,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         value: _partnerSelection,
         isExpanded: true,
         decoration: const InputDecoration(labelText: 'From • Distributor / Publisher', border: OutlineInputBorder()),
-        items: partners.map((r) => DropdownMenuItem<String>(
+        items: sources.map((r) => DropdownMenuItem<String>(
           value: '${r['type']}|${r['name']}', child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})"))).toList(),
         onChanged: (value) => setState(() {
           _partnerSelection = value;

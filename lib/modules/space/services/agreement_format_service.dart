@@ -31,6 +31,8 @@ class AgreementFormatService {
       {'key': 'second_party_role', 'label': 'Second Party Role', 'stage': 'Stage 2'},
       {'key': 'signature_data', 'label': 'First Party Signature', 'stage': 'Stage 2'},
       {'key': 'signature_data_two', 'label': 'Second Party Signature', 'stage': 'Stage 2'},
+      {'key': 'first_party_signed_at', 'label': 'First Party Signature Date', 'stage': 'Stage 2'},
+      {'key': 'second_party_signed_at', 'label': 'Second Party Signature Date', 'stage': 'Stage 2'},
       {'key': 'witness_name', 'label': 'Witness', 'stage': 'Stage 2'},
     ],
     'E-Stamp': [

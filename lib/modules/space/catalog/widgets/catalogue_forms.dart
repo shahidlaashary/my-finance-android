@@ -921,8 +921,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           if (_labelId != null)
             Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
               decoration: const InputDecoration(labelText: 'Company', border: OutlineInputBorder()),
-              child: Text(widget.companies.where((company) => company['id']?.toString() == _companyId)
-                .map((company) => company['name'].toString()).firstOrNull ?? '—'),
+              child: Text(() {
+                final matches = widget.companies.where((company) => company['id']?.toString() == _companyId).toList();
+                return matches.isEmpty ? '—' : matches.first['name'].toString();
+              }()),
             )),
           _dropdown<String?>('Distributor (optional)', _distributorId, [
             const DropdownMenuItem<String?>(value: null, child: Text('No distributor')),

@@ -161,7 +161,7 @@ My Space is the app's personal file and record area. Its current bottom-navigati
 - **Docs** — document records and related files.
 - **Studio** — opens the dedicated Studio workspace.
 - **Work** — agreement workspace for agreement records, parties, dates, terms, clauses and attachments.
-- **Catalog** — the business music catalogue for artists, labels, partners, releases, compositions and royalty records.
+- **Catalog** — the business music catalogue for artists, labels, companies, publishers, distributors, releases, compositions and royalty records.
 
 Catalog is owned by My Space under `lib/modules/space/catalog/`; it is not a second Studio catalogue. Catalog can select/reference media files from Studio's Media Library where needed. Its overview contains Artists, Labels, Companies, Publishers, Distributors, Releases, Compositions and Royalties sections, and its internal Back navigation returns through Catalog sections before leaving Catalog.
 

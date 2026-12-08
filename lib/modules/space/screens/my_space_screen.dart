@@ -795,16 +795,11 @@ class _OverviewScreen extends StatefulWidget {
 }
 class _OverviewScreenState extends State<_OverviewScreen> {
   late Future<List<Map<String, Object?>>> _future;
-  final _search = TextEditingController();
-  String _filter = 'All';
-  static const _filters = ['All', 'Books', 'Docs', 'Agreements', 'Catalog'];
   @override
   void initState() {
     super.initState();
     _future = _load(bookItems: widget.bookItems);
   }
-  @override
-  void dispose() { _search.dispose(); super.dispose(); }
   Future<void> refresh({Future<List<Map<String, Object?>>>? bookItems}) async {
     if (!mounted) return;
     final next = _load(bookItems: bookItems ?? widget.onRefreshBooks());
@@ -860,12 +855,10 @@ class _OverviewScreenState extends State<_OverviewScreen> {
     if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
     if(snapshot.hasError)return Center(child:TextButton.icon(onPressed:refresh,icon:const Icon(Icons.refresh),label:const Text('Unable to load Overview. Retry')));
     final all=snapshot.data ?? <Map<String,Object?>>[];
-    final counts={for(final type in _filters.skip(1))type:all.where((r)=>r['type']==type).length};
-    final query=_search.text.trim().toLowerCase();
-    final visible=all.where((r)=>(_filter=='All'||r['type']==_filter)&&(query.isEmpty||((r['title']?.toString() ?? '')+' '+(r['subtitle']?.toString() ?? '')+' '+(r['type']?.toString() ?? '')).toLowerCase().contains(query))).toList();
+    final counts={for(final type in const ['Books','Docs','Agreements','Catalog'])type:all.where((r)=>r['type']==type).length};
     final recent=all.take(5).toList();final colors=Theme.of(context).colorScheme;
     Widget tile(Map<String,Object?> row)=>ListTile(dense:true,leading:CircleAvatar(child:Icon(_icon(row['type'].toString()))),title:Text(row['title'].toString(),maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Text(row['type'].toString()+' • '+(row['subtitle']?.toString() ?? ''),maxLines:2,overflow:TextOverflow.ellipsis),onTap:()=>_open(row));
-    Widget metric(String type,IconData icon)=>Expanded(child:Card(margin:EdgeInsets.zero,child:InkWell(onTap:()=>setState(()=>_filter=_filter==type?'All':type),child:Padding(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:colors.primary),const SizedBox(height:5),Text((counts[type] ?? 0).toString(),style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.bold)),Text(type,style:Theme.of(context).textTheme.labelSmall)])))));
+    Widget metric(String type,IconData icon)=>Expanded(child:Card(margin:EdgeInsets.zero,child:Padding(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:colors.primary),const SizedBox(height:5),Text((counts[type] ?? 0).toString(),style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.bold)),Text(type,style:Theme.of(context).textTheme.labelSmall)]))));
     Widget heading(String title,String subtitle)=>Padding(padding:const EdgeInsets.only(bottom:9),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.bold)),Text(subtitle,style:Theme.of(context).textTheme.bodySmall?.copyWith(color:colors.onSurfaceVariant))]));
     return RefreshIndicator(onRefresh: refresh, child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.fromLTRB(16,12,16,24),children:[
       Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),gradient:const LinearGradient(colors:[Color(0xFF10283C),Color(0xFF1F5667),Color(0xFF267B7A)])),child:Row(children:[
@@ -876,12 +869,7 @@ class _OverviewScreenState extends State<_OverviewScreen> {
       const SizedBox(height:8),Row(children:[metric('Agreements',Icons.handshake_outlined),const SizedBox(width:8),metric('Catalog',Icons.library_music_outlined)]),
       const SizedBox(height:20),heading('Recent Activity','Latest added and updated records'),
       Card(margin:EdgeInsets.zero,child:recent.isEmpty?const Padding(padding:EdgeInsets.all(20),child:Text('Your recent activity will appear here.')):Column(children:recent.asMap().entries.map((e)=>Column(children:[tile(e.value),if(e.key!=recent.length-1)const Divider(height:1)])).toList())),
-      const SizedBox(height:20),heading('All Records',visible.length.toString()+' of '+all.length.toString()+' records'),
-      TextField(controller:_search,onChanged:(_)=>setState((){}),decoration:InputDecoration(hintText:'Search all records',prefixIcon:const Icon(Icons.search),suffixIcon:_search.text.isEmpty?null:IconButton(onPressed:(){_search.clear();setState((){});},icon:const Icon(Icons.close)),isDense:true,filled:true,fillColor:colors.surfaceContainerHighest.withValues(alpha:.4),border:OutlineInputBorder(borderRadius:BorderRadius.circular(13),borderSide:BorderSide.none))),
-      const SizedBox(height:9),SizedBox(height:38,child:ListView(scrollDirection:Axis.horizontal,children:_filters.map((f)=>Padding(padding:const EdgeInsets.only(right:7),child:ChoiceChip(label:Text(f),selected:_filter==f,visualDensity:VisualDensity.compact,onSelected:(_)=>setState(()=>_filter=f)))).toList())),
-      const SizedBox(height:8),
-      if(visible.isEmpty)const Padding(padding:EdgeInsets.all(24),child:Center(child:Text('No matching records found.')))
-      else Card(margin:EdgeInsets.zero,child:Column(children:visible.asMap().entries.map((e)=>Column(children:[tile(e.value),if(e.key!=visible.length-1)const Divider(height:1)])).toList())),
+
     ]));
   });
 }

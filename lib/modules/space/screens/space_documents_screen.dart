@@ -44,46 +44,6 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
 
   Future<void> showAddDocumentForm() => _showDocumentForm();
 
-  Widget _sectionHeader({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required String actionLabel,
-    required VoidCallback onPressed,
-  }) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Icon(icon, size: 26, color: colors.onPrimaryContainer),
-          ),
-          const SizedBox(height: 9),
-          Text(title, textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(subtitle, textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-          const SizedBox(height: 11),
-          FilledButton.icon(
-            onPressed: onPressed,
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text(actionLabel),
-          ),
-        ],
-      ),
-    );
-  }
-
-
   void openDocumentFromSearch(SpaceDocumentModel document) => _openDetails(document);
 
   void _onAppDataChanged() {
@@ -804,7 +764,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       color: Theme.of(context).scaffoldBackgroundColor,
       child: Column(
         children: [
-          _sectionHeader(icon: Icons.description_outlined, title: 'Documents', subtitle: 'Add and manage your important documents.', actionLabel: 'Add Document', onPressed: showAddDocumentForm),
+          if (_documents.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
             child: Row(
@@ -864,12 +824,30 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.folder_open_rounded, size: 54, color: Theme.of(context).hintColor),
-                              SizedBox(height: 12),
-                              Text(appText(context, "No documents found", "No documents found"), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                              SizedBox(height: 5),
-                              Text(appText(context, "Add your first document to keep important files in one place.", "Add your first document to keep important files in one place."),
-                                textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).hintColor, fontSize: 12)),
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                child: Icon(Icons.description_outlined, size: 26,
+                                  color: Theme.of(context).colorScheme.onPrimaryContainer),
+                              ),
+                              const SizedBox(height: 9),
+                              Text('Documents', textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 4),
+                              Text('Keep documents organized.',
+                                maxLines: 1, softWrap: false, textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                              const SizedBox(height: 11),
+                              FilledButton.icon(
+                                onPressed: showAddDocumentForm,
+                                icon: const Icon(Icons.add_rounded, size: 18),
+                                label: const Text('Add Document'),
+                              ),
                             ],
                           ),
                         ),

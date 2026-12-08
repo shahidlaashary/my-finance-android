@@ -368,10 +368,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             child: Row(
               children: [
                 Expanded(
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.zero,
-                    children: [0, 1, 2].map(_navItem).toList(),
+                  child: Row(
+                    children: [0, 1, 2]
+                        .map((index) => Expanded(child: _navItem(index)))
+                        .toList(),
                   ),
                 ),
                 PopupMenuButton<String>(
@@ -414,10 +414,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     ],
                   ),
                 Expanded(
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.zero,
-                    children: [5, 3, 4].map(_navItem).toList(),
+                  child: Row(
+                    children: [5, 3, 4]
+                        .map((index) => Expanded(child: _navItem(index)))
+                        .toList(),
                   ),
                 ),
               ],
@@ -488,10 +488,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     final icon = _tabIcons[index] ?? Icons.circle_outlined;
     final label = _tabLabels[index] ?? '';
     final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).hintColor;
-    return SizedBox(
-      width: 72,
-      child: InkWell(
-        onTap: () {
+    return InkWell(
+      onTap: () {
           if (index == 5) {
             _catalogueReturnTabIndex = null;
             _returnToManagement = false;
@@ -510,7 +508,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             ],
           ),
         ),
-      ),
     );
   }
 }

@@ -256,18 +256,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         if (items.isEmpty) {
           return Center(
             child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.folder_special_outlined, size: 64, color: colors.primary),
-                  const SizedBox(height: 16),
-                  Text(emptyTitle, style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 8),
-                  Text(emptyMessage, textAlign: TextAlign.center, style: TextStyle(color: colors.onSurfaceVariant)),
-                  const SizedBox(height: 18),
-                  FilledButton.icon(onPressed: _addFile, icon: const Icon(Icons.add), label: const Text('Add Book')),
-                ],
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                'No PDF books added yet.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: colors.onSurfaceVariant),
               ),
             ),
           );

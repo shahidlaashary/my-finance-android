@@ -330,7 +330,7 @@ class AgreementPdfService {
           'Agreement clauses have not been added.');
     final heading = _value(data, 'agreement_heading',
         _value(data, 'category', 'Agreement'));
-    final clauses = renderClauses(clauseData);
+    final clauses = _fieldVisible(data, 'agreement_clauses') ? renderClauses(clauseData) : '';
     final rawTrackDetails = _value(data, 'track_details');
     final List<Map<String, String>> trackRows = [];
     try {

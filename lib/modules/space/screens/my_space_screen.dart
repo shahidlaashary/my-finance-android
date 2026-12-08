@@ -315,8 +315,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     onSelected: (type) {
                       if (type == 'document') {
                         _documentsKey.currentState?.showAddDocumentForm();
-                      } else if (type == 'deal') {
-                        // Reserved placeholder.
                       } else if (type == 'agreement') {
                         _openAgreementForm();
                       } else if (type == 'catalogue') {
@@ -328,7 +326,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     position: PopupMenuPosition.under,
                     offset: const Offset(0, 4),
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 0, maxWidth: 160),
+                    constraints: const BoxConstraints(minWidth: 0, maxWidth: 140),
                     color: Theme.of(context).colorScheme.surface,
                     elevation: 8,
                     shape: RoundedRectangleBorder(
@@ -337,7 +335,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     ),
                     itemBuilder: (_) => [
                       _addMenuItem('book', Icons.menu_book_outlined, 'Add Book'),
-                      _addMenuItem('deal', Icons.handshake_outlined, 'Add Deal'),
                       _addMenuItem('document', Icons.description_outlined, 'Add Doc'),
                       _addMenuItem('agreement', Icons.handshake_outlined, 'Add Agmt'),
                       _addMenuItem('catalogue', Icons.library_music_outlined, 'Add Catalog'),

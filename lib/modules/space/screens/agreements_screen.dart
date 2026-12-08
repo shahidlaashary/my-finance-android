@@ -12,7 +12,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
-import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
+import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 
 /// My Space agreements create, edit aur review karne ki screen.
@@ -1451,7 +1451,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           icon: const Icon(Icons.manage_accounts_outlined),
           onPressed: () {
             Navigator.push(context, MaterialPageRoute(
-              builder: (_) => const AgreementFormatsScreen(),
+              builder: (_) => const ManagementScreen(),
             ));
           },
         )],

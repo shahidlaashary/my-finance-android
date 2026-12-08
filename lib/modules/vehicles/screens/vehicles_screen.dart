@@ -830,7 +830,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> with SingleTickerProvid
     final selected = _tabs.index == index;
     return Expanded(
       child: InkWell(
-        onTap: () => _tabs.animateTo(index),
+        onTap: () => _tabs.index = index,
         child: SizedBox(
           height: 66,
           child: Column(

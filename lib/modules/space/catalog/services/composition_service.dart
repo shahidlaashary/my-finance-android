@@ -41,10 +41,10 @@ class CompositionService {
           (SELECT GROUP_CONCAT(a.display_name, ', ')
            FROM composition_credits cc JOIN artists a ON a.id = cc.artist_id
            WHERE cc.composition_id = c.id AND cc.credit_role = 'lyricist') AS lyricists,
-          cp.company_id AS publisher_company_id
+          cp.publisher_id AS publisher_id
         FROM compositions c
         LEFT JOIN composition_publishers cp ON cp.composition_id = c.id
-        LEFT JOIN companies pc ON pc.id = cp.company_id
+        LEFT JOIN publishers pc ON pc.id = cp.publisher_id
         ORDER BY c.composition_number DESC
       ''');
 
@@ -52,7 +52,7 @@ class CompositionService {
     required String title,
     String? iswc,
     String? publisherName,
-    String? publisherCompanyId,
+    String? publisherId,
     String? notes,
     Map<String, List<String>> credits = const {},
   }) async {
@@ -75,9 +75,9 @@ class CompositionService {
         'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
         'created_at': now, 'updated_at': now,
       });
-      if (publisherCompanyId != null && publisherCompanyId.trim().isNotEmpty) {
+      if (publisherId != null && publisherId.trim().isNotEmpty) {
         await txn.insert('composition_publishers', {
-          'composition_id': id, 'company_id': publisherCompanyId.trim(),
+          'composition_id': id, 'publisher_id': publisherId.trim(),
         });
       }
       await _replaceCredits(txn, id, credits);
@@ -90,7 +90,7 @@ class CompositionService {
     required String title,
     String? iswc,
     String? publisherName,
-    String? publisherCompanyId,
+    String? publisherId,
     String? notes,
     Map<String, List<String>>? credits,
   }) async {
@@ -112,9 +112,9 @@ class CompositionService {
       }, where: 'id = ?', whereArgs: [id]);
       if (changed == 0) throw ArgumentError('Composition was not found.');
       await txn.delete('composition_publishers', where: 'composition_id = ?', whereArgs: [id]);
-      if (publisherCompanyId != null && publisherCompanyId.trim().isNotEmpty) {
+      if (publisherId != null && publisherId.trim().isNotEmpty) {
         await txn.insert('composition_publishers', {
-          'composition_id': id, 'company_id': publisherCompanyId.trim(),
+          'composition_id': id, 'publisher_id': publisherId.trim(),
         });
       }
       if (credits != null) await _replaceCredits(txn, id, credits);

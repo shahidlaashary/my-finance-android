@@ -50,6 +50,30 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _entry(
+              title: 'Companies',
+              subtitle: 'Manage your own companies',
+              onTap: () => catalogueKey?.currentState?.openCatalogManagement('Company'),
+            ),
+            const SizedBox(height: 8),
+            _entry(
+              title: 'Publishers',
+              subtitle: 'Manage independent publishing companies',
+              onTap: () => catalogueKey?.currentState?.openCatalogManagement('Publisher'),
+            ),
+            const SizedBox(height: 8),
+            _entry(
+              title: 'Labels',
+              subtitle: 'Manage labels linked to your companies',
+              onTap: () => catalogueKey?.currentState?.openCatalogManagement('Label'),
+            ),
+            const SizedBox(height: 8),
+            _entry(
+              title: 'Distributors',
+              subtitle: 'Manage external distribution partners',
+              onTap: () => catalogueKey?.currentState?.openCatalogManagement('Distributor'),
+            ),
+            const SizedBox(height: 8),
+            _entry(
               title: 'Import Catalog',
               subtitle: 'Import catalogue records from a CSV file',
               onTap: () => catalogueKey?.currentState?.importCatalogue(),

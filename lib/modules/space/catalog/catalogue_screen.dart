@@ -581,8 +581,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             !_distributors.any((d) => d['id'] == row['id'])) return false;
         if (tab == 'Releases' &&
             row['release_type']?.toString().toLowerCase() != filterMode.toLowerCase()) return false;
-        if (tab == 'Royalties' &&
-            row['status']?.toString().toLowerCase() != filterMode.toLowerCase()) return false;
+        if (tab == 'Royalties' && filterMode == 'Received' && row['record_type'] != 'received') return false;
+        if (tab == 'Royalties' && filterMode == 'Payable' && row['record_type'] != 'payable') return false;
       }
       if (query.isEmpty) return true;
       final fields = switch (tab) {
@@ -755,7 +755,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   List<String> _tabFilterOptions(String tab) => switch (tab) {
     'Partners' => ['All', 'Companies', 'Distributors'],
     'Releases' => ['All', 'Single', 'EP', 'Album', 'Compilation', 'Other'],
-    'Royalties' => ['All', 'Pending', 'Approved', 'Paid', 'Disputed'],
+    'Royalties' => ['All', 'Received', 'Payable'],
     _ => [],
   };
 
@@ -1886,7 +1886,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             child: Icon(Icons.payments_outlined, color: Theme.of(context).colorScheme.primary),
           ),
           title: (royalty['partner_name'] ?? royalty['rights_holder_name'] ?? 'Royalty').toString(),
-          subtitle: '${royalty['asset_type']} • ${royalty['asset_id']} • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['status']}',
+          subtitle: royalty['record_type'] == 'received'
+             ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}'
+             : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}',
           onTap: () => _editRoyalty(royalty),
         ),
         'No royalty records yet',

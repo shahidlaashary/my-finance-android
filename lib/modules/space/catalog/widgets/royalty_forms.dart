@@ -61,6 +61,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   String _type = 'received';
   String _partnerType = 'company';
   String? _partnerName;
+  String? _partnerSelection;
   String? _labelName;
   int? _walletId;
   String? _statementPath;
@@ -76,6 +77,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _type = v['record_type']?.toString() ?? 'received';
     _partnerType = v['partner_type']?.toString() ?? 'company';
     _partnerName = v['partner_name']?.toString();
+    if (_partnerName != null) _partnerSelection = '$_partnerType|$_partnerName';
     _labelName = v['label_name']?.toString();
     _periodStart.text = v['period_start']?.toString() ?? '';
     _periodEnd.text = v['period_end']?.toString() ?? '';
@@ -198,14 +200,15 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     ];
     return [
       DropdownButtonFormField<String>(
-        value: _partnerName,
+        value: _partnerSelection,
         isExpanded: true,
         decoration: const InputDecoration(labelText: 'Received From • Company / Distributor', border: OutlineInputBorder()),
         items: partners.map((r) => DropdownMenuItem<String>(
-          value: r['name'], child: Text('${r['name']} • ${r['type']}'))).toList(),
+          value: '${r['type']}|${r['name']}', child: Text('${r['name']} • ${r['type']}'))).toList(),
         onChanged: (value) => setState(() {
-          _partnerName = value;
-          _partnerType = partners.firstWhere((r) => r['name'] == value)['type']!;
+          _partnerSelection = value;
+          final parts = (value ?? '').split('|');
+          if (parts.length == 2) { _partnerType = parts[0]; _partnerName = parts[1]; }
         }),
         validator: (v) => v == null || v.isEmpty ? 'Select a company or distributor' : null,
       ),

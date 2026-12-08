@@ -186,11 +186,11 @@ Additional My Space capabilities include:
 
 Studio is a dedicated music production and creative workspace. It owns AI Music and recording tools. My Space separately owns the Business Catalog and Content ID systems.
 
-**Dashboard and management**
+**Dashboard and workspace tools**
 - Studio dashboard with creative workspace tools.
 - AI Music and recording services.
 
-**Recording and media**
+**Recording**
 - In-app audio recording workflow.
 - Recording management and handoff into My Space Content ID Media Library.
 

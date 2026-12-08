@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../design_system.dart';
-import 'package:my_finance/modules/space/content_id/presentation/media_library/media_library_screen.dart';
 import 'package:my_finance/modules/studio/presentation/recording_screen.dart';
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 class DashboardScreen extends StatefulWidget {
@@ -10,7 +9,6 @@ class DashboardScreen extends StatefulWidget {
 }
 class _StudioDashboardScreenState extends State<DashboardScreen> {
   static const _sections = <_StudioSection>[
-    _StudioSection('Media Library', 'Import and browse managed audio and video files', Icons.perm_media_outlined),
     _StudioSection('AI Music', 'Create original songs, manage vocal profiles and protect final masters', Icons.auto_awesome_rounded),
     _StudioSection('Recording', 'Record clean audio directly into your Studio library', Icons.mic_none_rounded),
   ];
@@ -20,7 +18,6 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
   }
 
   void _openSection(_StudioSection section) {
-    if (section.title == 'Media Library') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MediaLibraryScreen())); return; }
     if (section.title == 'Recording') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecordingScreen())); return; }
     if (section.title == 'AI Music') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AiMusicScreen())); return; }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _StudioSectionPlaceholderScreen(section: section)));
@@ -69,7 +66,7 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
                   ),
                 ]),
                 const SizedBox(height: 4),
-                SizedBox(height: 40, child: Align(alignment: Alignment.topLeft, child: Text('A dedicated space for your media, discovery and creative tools.', maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82))))),
+                SizedBox(height: 40, child: Align(alignment: Alignment.topLeft, child: Text('A dedicated space for music creation and recording tools.', maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82))))),
  ...[
             const SizedBox(height: 14),
             Row(children: [

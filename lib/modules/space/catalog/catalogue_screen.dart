@@ -1083,7 +1083,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             item['release_date']?.toString() ?? '', item['upc']?.toString() ?? '',
             item['isrc']?.toString() ?? '', item['label_name']?.toString() ?? '',
             item['company_name']?.toString() ?? '', item['distributor_name']?.toString() ?? '',
-            item['release_titles']?.toString() ?? ''].map(_csvCell).toList());
+            item['release_titles']?.toString() ?? '', item['website']?.toString() ?? '',
+            item['contact']?.toString() ?? ''].map(_csvCell).toList());
         }
       }
       add('Artist', _artists, 'display_name');

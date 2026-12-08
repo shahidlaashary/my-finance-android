@@ -45,46 +45,8 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   }
 
 
-  Widget _sectionHeader() {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Icon(Icons.handshake_outlined, size: 26, color: colors.onPrimaryContainer),
-          ),
-          const SizedBox(height: 9),
-          Text('Agreements', textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text('Create and manage your agreements.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-          const SizedBox(height: 11),
-          FilledButton.icon(
-            onPressed: () => _openForm(),
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: const Text('Add Agreement'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      _sectionHeader(),
-      Expanded(
-        child: FutureBuilder<List<Map<String, Object?>>>(
+  Widget build(BuildContext context) => FutureBuilder<List<Map<String, Object?>>>(
     future: _records,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
@@ -93,7 +55,39 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       if (snapshot.hasError) return Center(child: Text('Unable to load Agreements: ${snapshot.error}'));
       final rows = snapshot.data ?? [];
       if (rows.isEmpty) {
-        return const Center(child: Text('No agreements yet.'));
+        final colors = Theme.of(context).colorScheme;
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Icon(Icons.handshake_outlined, size: 26, color: colors.onPrimaryContainer),
+                ),
+                const SizedBox(height: 9),
+                Text('Agreements', textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text('Manage your agreements.',
+                  maxLines: 1, softWrap: false, textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                const SizedBox(height: 11),
+                FilledButton.icon(
+                  onPressed: () => _openForm(),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Add Agreement'),
+                ),
+              ],
+            ),
+          ),
+        );
       }
       return ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -179,8 +173,6 @@ class AgreementsScreenState extends State<AgreementsScreen> {
         },
       );
     },
-      ),
-    ],
   );
 
   Future<void> _terminateAgreement(Map<String, Object?> row) async {

@@ -1,0 +1,390 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+
+typedef RoyaltyFormSave = Future<void> Function(Map<String, Object?> values);
+
+class RoyaltyForms extends StatefulWidget {
+  const RoyaltyForms({
+    super.key,
+    required this.artists,
+    required this.labels,
+    required this.companies,
+    required this.distributors,
+    required this.releases,
+    required this.wallets,
+    required this.rightsHolders,
+    required this.ownerships,
+    required this.receivedRecords,
+    required this.onSave,
+    this.initialValues = const {},
+    this.isEditing = false,
+  });
+
+  final List<Map<String, Object?>> artists;
+  final List<Map<String, Object?>> labels;
+  final List<Map<String, Object?>> companies;
+  final List<Map<String, Object?>> distributors;
+  final List<Map<String, Object?>> releases;
+  final List<Map<String, dynamic>> wallets;
+  final List<Map<String, Object?>> rightsHolders;
+  final List<Map<String, Object?>> ownerships;
+  final List<Map<String, Object?>> receivedRecords;
+  final RoyaltyFormSave onSave;
+  final Map<String, Object?> initialValues;
+  final bool isEditing;
+
+  @override
+  State<RoyaltyForms> createState() => _RoyaltyFormsState();
+}
+
+class _RoyaltyFormsState extends State<RoyaltyForms> {
+  final _formKey = GlobalKey<FormState>();
+  final _periodStart = TextEditingController();
+  final _periodEnd = TextEditingController();
+  final _receivedDate = TextEditingController(text: _today());
+  final _gross = TextEditingController();
+  final _deductions = TextEditingController(text: '0');
+  final _currency = TextEditingController(text: 'USD');
+  final _reference = TextEditingController();
+  final _receivedNotes = TextEditingController();
+  final _share = TextEditingController();
+  final _payableAmount = TextEditingController();
+  final _payableNotes = TextEditingController();
+
+  static String _today() {
+    final now = DateTime.now();
+    return '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
+
+  String _type = 'received';
+  String _partnerType = 'company';
+  String? _partnerName;
+  String? _labelName;
+  int? _walletId;
+  String? _statementPath;
+  String? _receivedId;
+  String? _holderId;
+  String? _releaseId;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final v = widget.initialValues;
+    _type = v['record_type']?.toString() ?? 'received';
+    _partnerType = v['partner_type']?.toString() ?? 'company';
+    _partnerName = v['partner_name']?.toString();
+    _labelName = v['label_name']?.toString();
+    _periodStart.text = v['period_start']?.toString() ?? '';
+    _periodEnd.text = v['period_end']?.toString() ?? '';
+    _receivedDate.text = v['received_date']?.toString() ?? _today();
+    _gross.text = v['gross_amount']?.toString() ?? '';
+    _deductions.text = v['deductions']?.toString() ?? '0';
+    _currency.text = v['currency_code']?.toString() ?? 'USD';
+    _walletId = (v['wallet_id'] as num?)?.toInt();
+    _statementPath = v['statement_path']?.toString();
+    _reference.text = v['reference']?.toString() ?? '';
+    _receivedNotes.text = v['notes']?.toString() ?? '';
+    _receivedId = v['received_id']?.toString();
+    _holderId = v['rights_holder_id']?.toString();
+    _releaseId = v['asset_id']?.toString();
+    _share.text = v['share_percent']?.toString() ?? '';
+    _payableAmount.text = v['payable_amount']?.toString() ?? '';
+    _payableNotes.text = v['notes']?.toString() ?? '';
+    if (_walletId == null && widget.wallets.isNotEmpty) {
+      _walletId = (widget.wallets.first['id'] as num).toInt();
+      _currency.text = (widget.wallets.first['currency'] ?? 'PKR').toString().toUpperCase();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_periodStart, _periodEnd, _receivedDate, _gross, _deductions,
+      _currency, _reference, _receivedNotes, _share, _payableAmount, _payableNotes]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pickDate(TextEditingController controller) async {
+    final initial = DateTime.tryParse(controller.text) ?? DateTime.now();
+    final picked = await showDatePicker(context: context, initialDate: initial,
+      firstDate: DateTime(1990), lastDate: DateTime(2100));
+    if (picked != null && mounted) {
+      controller.text = '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+      setState(() {});
+    }
+  }
+
+  Widget _dateField(TextEditingController controller, String label, {bool required = true}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: TextFormField(
+          controller: controller,
+          readOnly: true,
+          onTap: () => _pickDate(controller),
+          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(),
+            suffixIcon: const Icon(Icons.calendar_today_outlined)),
+          validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
+        ),
+      );
+
+  Widget _textField(TextEditingController controller, String label, {
+    bool required = false, TextInputType? keyboard, int lines = 1,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: controller,
+      keyboardType: keyboard,
+      maxLines: lines,
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
+    ),
+  );
+
+  Future<void> _pickStatement() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom, allowedExtensions: const ['pdf'], allowMultiple: false);
+    if (result == null || result.files.isEmpty) return;
+    final path = result.files.single.path;
+    if (path == null) return;
+    setState(() => _statementPath = path);
+  }
+
+  void _selectWallet(int? value) {
+    setState(() {
+      _walletId = value;
+      final matches = widget.wallets.where((w) => (w['id'] as num).toInt() == value).toList();
+      if (matches.isNotEmpty) _currency.text = (matches.first['currency'] ?? 'PKR').toString().toUpperCase();
+    });
+  }
+
+  void _refreshSuggestedShare() {
+    final holderId = _holderId;
+    final releaseId = _releaseId;
+    if (holderId == null || releaseId == null) return;
+    final matches = widget.ownerships.where((row) =>
+      row['holder_id']?.toString() == holderId &&
+      row['asset_id']?.toString() == releaseId &&
+      row['asset_type']?.toString().toLowerCase() == 'release' &&
+      (row['territory']?.toString().toLowerCase() == 'worldwide' ||
+       row['territory']?.toString().toLowerCase() == 'global'));
+    if (matches.isNotEmpty) {
+      _share.text = (matches.first['share_percent'] as num).toString();
+      _calculatePayable();
+    }
+  }
+
+  void _calculatePayable() {
+    final received = widget.receivedRecords.where((row) => row['id']?.toString() == _receivedId).toList();
+    final share = double.tryParse(_share.text.trim());
+    if (received.isEmpty || share == null || share <= 0 || share > 100) return;
+    final base = (received.first['net_amount'] as num?)?.toDouble() ?? 0;
+    _payableAmount.text = (base * share / 100).toStringAsFixed(2);
+    _currency.text = received.first['currency_code']?.toString().toUpperCase() ?? _currency.text;
+  }
+
+  List<Widget> _receivedFields() {
+    final partners = [
+      ...widget.companies.map((r) => {'name': r['name'].toString(), 'type': 'company'}),
+      ...widget.distributors.map((r) => {'name': r['name'].toString(), 'type': 'distributor'}),
+    ];
+    return [
+      DropdownButtonFormField<String>(
+        value: _partnerName,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'Received From • Company / Distributor', border: OutlineInputBorder()),
+        items: partners.map((r) => DropdownMenuItem<String>(
+          value: r['name'], child: Text('${r['name']} • ${r['type']}'))).toList(),
+        onChanged: (value) => setState(() {
+          _partnerName = value;
+          _partnerType = partners.firstWhere((r) => r['name'] == value)['type']!;
+        }),
+        validator: (v) => v == null || v.isEmpty ? 'Select a company or distributor' : null,
+      ),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        value: _labelName,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'Label (optional)', border: OutlineInputBorder()),
+        items: [const DropdownMenuItem<String>(value: null, child: Text('No label')),
+          ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
+        onChanged: (v) => setState(() => _labelName = v),
+      ),
+      const SizedBox(height: 12),
+      _dateField(_periodStart, 'Royalty period start'),
+      _dateField(_periodEnd, 'Royalty period end'),
+      _dateField(_receivedDate, 'Received date'),
+      _textField(_currency, 'Currency code', required: true),
+      _textField(_gross, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true)),
+      _textField(_deductions, 'Deductions', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true)),
+      DropdownButtonFormField<int>(
+        value: _walletId,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'Receiving wallet', border: OutlineInputBorder()),
+        items: widget.wallets.map((w) => DropdownMenuItem<int>(
+          value: (w['id'] as num).toInt(),
+          child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),
+        )).toList(),
+        onChanged: _selectWallet,
+        validator: (v) => v == null ? 'Select a receiving wallet' : null,
+      ),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(
+        onPressed: _pickStatement,
+        icon: const Icon(Icons.picture_as_pdf_outlined),
+        label: Text(_statementPath == null ? 'Attach royalty statement (PDF)' : 'Change royalty statement'),
+      ),
+      if (_statementPath != null) Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 12),
+        child: Row(children: [
+          const Icon(Icons.picture_as_pdf_outlined, size: 18),
+          const SizedBox(width: 6),
+          Expanded(child: Text(File(_statementPath!).uri.pathSegments.last, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          IconButton(onPressed: () => setState(() => _statementPath = null), icon: const Icon(Icons.close)),
+        ]),
+      ),
+      _textField(_reference, 'Reference'),
+      _textField(_receivedNotes, 'Notes', lines: 3),
+    ];
+  }
+
+  List<Widget> _payableFields() {
+    return [
+      DropdownButtonFormField<String>(
+        value: _receivedId,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'Linked received royalty (optional)', border: OutlineInputBorder()),
+        items: [const DropdownMenuItem<String>(value: null, child: Text('Not linked')),
+          ...widget.receivedRecords.map((r) => DropdownMenuItem<String>(
+            value: r['id'].toString(),
+            child: Text('${r['partner_name']} • ${r['net_amount']} ${r['currency_code']}', overflow: TextOverflow.ellipsis),
+          ))],
+        onChanged: (v) {
+          setState(() {
+            _receivedId = v;
+            final selected = widget.receivedRecords.where((r) => r['id']?.toString() == v).toList();
+            if (selected.isNotEmpty) _currency.text = selected.first['currency_code'].toString();
+            _calculatePayable();
+          });
+        },
+      ),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        value: _holderId,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'Payable To • Rights Holder', border: OutlineInputBorder()),
+        items: widget.rightsHolders.map((r) => DropdownMenuItem<String>(
+          value: r['id'].toString(), child: Text(r['name'].toString()))).toList(),
+        onChanged: (v) => setState(() { _holderId = v; _refreshSuggestedShare(); }),
+        validator: (v) => v == null ? 'Select a rights holder' : null,
+      ),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        value: _releaseId,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'Release / Catalogue asset', border: OutlineInputBorder()),
+        items: widget.releases.map((r) => DropdownMenuItem<String>(
+          value: r['id'].toString(), child: Text(r['title'].toString(), overflow: TextOverflow.ellipsis))).toList(),
+        onChanged: (v) => setState(() { _releaseId = v; _refreshSuggestedShare(); }),
+        validator: (v) => v == null ? 'Select a release' : null,
+      ),
+      const SizedBox(height: 12),
+      _textField(_share, 'Royalty share (%)', required: true,
+        keyboard: const TextInputType.numberWithOptions(decimal: true)),
+      Align(alignment: Alignment.centerRight, child: TextButton.icon(
+        onPressed: _calculatePayable,
+        icon: const Icon(Icons.calculate_outlined, size: 18),
+        label: const Text('Calculate from linked received amount'),
+      )),
+      _textField(_payableAmount, 'Total payable amount', required: true,
+        keyboard: const TextInputType.numberWithOptions(decimal: true)),
+      _textField(_currency, 'Currency code', required: true),
+      _textField(_payableNotes, 'Notes', lines: 3),
+      const Padding(
+        padding: EdgeInsets.only(bottom: 8),
+        child: Text('Payouts can be recorded in parts after this payable is saved.'),
+      ),
+    ];
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    final gross = double.tryParse(_gross.text.trim());
+    final deductions = double.tryParse(_deductions.text.trim());
+    final share = double.tryParse(_share.text.trim());
+    final payable = double.tryParse(_payableAmount.text.trim());
+    if (_type == 'received') {
+      if (gross == null || deductions == null || gross <= 0 || deductions < 0 || deductions > gross) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid gross and deduction amounts.')));
+        return;
+      }
+      if (_walletId == null) return;
+    } else if (share == null || share <= 0 || share > 100 || payable == null || payable <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid share percentage and payable amount.')));
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await widget.onSave({
+        'record_type': _type,
+        'partner_name': _partnerName, 'partner_type': _partnerType, 'label_name': _labelName,
+        'period_start': _periodStart.text.trim(), 'period_end': _periodEnd.text.trim(),
+        'received_date': _receivedDate.text.trim(), 'gross_amount': gross,
+        'deductions': deductions, 'currency_code': _currency.text.trim().toUpperCase(),
+        'wallet_id': _walletId, 'statement_path': _statementPath,
+        'reference': _reference.text.trim(), 'notes': _type == 'received' ? _receivedNotes.text.trim() : _payableNotes.text.trim(),
+        'received_id': _receivedId, 'rights_holder_id': _holderId,
+        'rights_holder_name': widget.rightsHolders.where((r) => r['id']?.toString() == _holderId)
+            .map((r) => r['name'].toString()).firstOrNull ?? '',
+        'asset_type': 'release', 'asset_id': _releaseId,
+        'asset_name': widget.releases.where((r) => r['id']?.toString() == _releaseId)
+            .map((r) => r['title'].toString()).firstOrNull ?? '',
+        'share_percent': share, 'payable_amount': payable,
+      });
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save royalty: $error')));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Form(
+    key: _formKey,
+    child: Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+        child: SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: 'received', label: Text('Received')),
+              ButtonSegment(value: 'payable', label: Text('Payable')),
+            ],
+            selected: {_type},
+            onSelectionChanged: widget.isEditing ? null : (value) {
+              setState(() => _type = value.first);
+            },
+          ),
+        ),
+      ),
+      Expanded(child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
+        children: _type == 'received' ? _receivedFields() : _payableFields(),
+      )),
+      const Divider(height: 1),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+        child: SizedBox(width: double.infinity, child: FilledButton.icon(
+          onPressed: _saving ? null : _submit,
+          icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.save_outlined),
+          label: Text(_saving ? 'Saving…' : widget.isEditing ? 'Save changes' : 'Save royalty'),
+        )),
+      ),
+    ]),
+  );
+}

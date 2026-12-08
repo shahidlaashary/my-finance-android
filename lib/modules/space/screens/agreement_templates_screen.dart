@@ -189,6 +189,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
             final configured = (row['body']?.toString() ?? '').trim().isNotEmpty;
             return Card(
               child: ListTile(
+                contentPadding: const EdgeInsets.only(left: 16, right: 4),
                 leading: CircleAvatar(
                   child: Icon(configured ? Icons.description_outlined : Icons.post_add_outlined),
                 ),
@@ -196,6 +197,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                 subtitle: Text(configured ? 'Template configured' : 'No template content added'),
                 onTap: () => _preview(row),
                 trailing: PopupMenuButton<String>(
+                  padding: EdgeInsets.zero,
                   tooltip: 'Template options',
                   onSelected: (value) {
                     if (value == 'edit') _edit(row);

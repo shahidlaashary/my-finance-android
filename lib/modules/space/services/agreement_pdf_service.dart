@@ -605,7 +605,10 @@ class AgreementPdfService {
     addWitness();
 
     return <pw.Widget>[
-      if (_fieldVisible(data, 'agreement_heading')) pw.Center(
+      final headingFieldKey = _value(data, 'template_title_snapshot') == 'E-Stamp' ? 'stamp_reason' : 'category';
+
+    return <pw.Widget>[
+      if (_fieldVisible(data, headingFieldKey)) pw.Center(
         child: pw.Text(
           heading,
           textAlign: pw.TextAlign.center,

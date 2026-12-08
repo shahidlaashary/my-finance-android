@@ -56,7 +56,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     setState(() {
       _visitedPages.add(index);
     });
-    _tabController.animateTo(index, duration: const Duration(milliseconds: 280), curve: Curves.easeInOutCubic);
+    _tabController.index = index;
   }
 
   @override

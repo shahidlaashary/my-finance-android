@@ -113,7 +113,7 @@ void main() {
     expect(credits.single['artist_id'], artistId);
   });
 
-  test('updates Catalogue artists, labels and partners', () async {
+  test('updates Catalogue artists, labels, companies and distributors', () async {
     await catalogue.createArtist('Artist Old');
     final artist = (await catalogue.artists()).single;
     await catalogue.updateArtist(artist['id']! as String, 'Artist New', legalName: 'Legal Name', notes: 'Updated note');

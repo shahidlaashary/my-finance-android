@@ -446,9 +446,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         controller: _pageController,
         physics: const PageScrollPhysics(),
         onPageChanged: _onPageChanged,
-        children: _swipeOrder.map((index) => KeepAlive(
-          keepAlive: true,
-          child: switch (index) {
+        children: _swipeOrder.map((index) {
+          return switch (index) {
             0 => _OverviewScreen(
               key: _overviewKey,
               space: _space,
@@ -470,8 +469,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               },
             ),
             _ => const SizedBox.shrink(),
-          },
-        )).toList(),
+          };
+        }).toList(),
       ),
     );
 }

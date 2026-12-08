@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:my_finance/modules/space/screens/space_pdf_reader_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
@@ -34,6 +35,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _overviewKey = GlobalKey<_OverviewScreenState>();
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
+  bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
   static const List<int> _swipeOrder = [0, 1, 2, 5, 3, 4];
   int? _catalogueReturnTabIndex;
@@ -85,12 +87,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       _catalogueKey.currentState?.showCatalogueOverview();
     }
     if (_pageController.hasClients && _pageController.page?.round() != page) {
+      _suppressNextPageHaptic = true;
       _pageController.jumpToPage(page);
     }
-    _onPageChanged(page);
+    _onPageChanged(page, fromSwipe: false);
   }
 
-  void _onPageChanged(int page) {
+  void _onPageChanged(int page, {bool fromSwipe = true}) {
     if (!mounted) return;
     if (page < 0 || page >= _swipeOrder.length) return;
     final index = _swipeOrder[page];
@@ -99,7 +102,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       _returnToManagement = false;
       _catalogueKey.currentState?.showCatalogueOverview();
     }
-    if (mounted && _selectedTabIndex != index) setState(() => _selectedTabIndex = index);
+    if (mounted && _selectedTabIndex != index) {
+      if (fromSwipe && !_suppressNextPageHaptic) {
+        HapticFeedback.selectionClick();
+      }
+      _suppressNextPageHaptic = false;
+      setState(() => _selectedTabIndex = index);
+    }
   }
 
   void _refresh() {

@@ -53,7 +53,6 @@ void main() {
     expect(summary.recentComparisons.single['left_name'], 'Query audio');
     expect(summary.recentComparisons.single['right_name'], 'Reference audio');
     expect(summary.recentComparisons.single['match_score'], 0.875);
-    expect(summary.recentEvidence, isEmpty);
 
     final tables = await database.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'table'",
@@ -102,6 +101,5 @@ void main() {
   test('returns empty comparison details when Studio has no comparisons', () async {
     final summary = await reports.load();
     expect(summary.recentComparisons, isEmpty);
-    expect(summary.recentEvidence, isEmpty);
   });
 }

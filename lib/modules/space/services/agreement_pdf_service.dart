@@ -5,6 +5,7 @@ import 'package:barcode/barcode.dart' as barcode;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 
 /// Saved agreement snapshot aur selected page size se PDF banata hai.
 /// User ka saved document template library ki baad wali tabdeeli se dobara render nahi hota.
@@ -17,8 +18,72 @@ class AgreementPdfService {
     return value.isEmpty ? fallback : value;
   }
 
+  Map<String, Object?> _formatConfig(Map<String, Object?> data) {
+    final raw = data['format_config'];
+    return raw is Map ? Map<String, Object?>.from(raw) : <String, Object?>{};
+  }
+
+  bool _fieldVisible(Map<String, Object?> data, String key) {
+    final fields = _formatConfig(data)['fields'];
+    if (fields is! List) return true;
+    for (final item in fields.whereType<Map>()) {
+      if (item['key'] == key) return item['visible'] != false;
+    }
+    return true;
+  }
+
+  String _fieldLabel(Map<String, Object?> data, String key, String fallback) {
+    final fields = _formatConfig(data)['fields'];
+    if (fields is List) {
+      for (final item in fields.whereType<Map>()) {
+        if (item['key'] == key && (item['label']?.toString().trim().isNotEmpty ?? false)) {
+          return item['label'].toString();
+        }
+      }
+    }
+    return fallback;
+  }
+
+  double _bodyFontSize(Map<String, Object?> data) =>
+      (_formatConfig(data)['bodyFontSize'] as num?)?.toDouble() ?? 10.5;
+  double _headingFontSize(Map<String, Object?> data) =>
+      (_formatConfig(data)['headingFontSize'] as num?)?.toDouble() ?? 17.0;
+  double _lineSpacing(Map<String, Object?> data) =>
+      (_formatConfig(data)['lineSpacing'] as num?)?.toDouble() ?? 3.0;
+
+  pw.EdgeInsets _pageMargins(Map<String, Object?> data) {
+    final config = _formatConfig(data);
+    return pw.EdgeInsets.fromLTRB(
+      (config['marginLeft'] as num?)?.toDouble() ?? 57.6,
+      (config['marginTop'] as num?)?.toDouble() ?? 21.6,
+      (config['marginRight'] as num?)?.toDouble() ?? 57.6,
+      (config['marginBottom'] as num?)?.toDouble() ?? 18.0,
+    );
+  }
+
+  pw.Font _font(Map<String, Object?> data, {bool bold = false, bool italic = false}) {
+    switch (_formatConfig(data)['fontFamily']) {
+      case 'Times':
+        if (bold && italic) return pw.Font.timesBoldItalic();
+        if (bold) return pw.Font.timesBold();
+        if (italic) return pw.Font.timesItalic();
+        return pw.Font.times();
+      case 'Courier':
+        if (bold && italic) return pw.Font.courierBoldOblique();
+        if (bold) return pw.Font.courierBold();
+        if (italic) return pw.Font.courierOblique();
+        return pw.Font.courier();
+      default:
+        if (bold && italic) return pw.Font.helveticaBoldOblique();
+        if (bold) return pw.Font.helveticaBold();
+        if (italic) return pw.Font.helveticaOblique();
+        return pw.Font.helvetica();
+    }
+  }
+
   PdfPageFormat _pageFormat(Map<String, Object?> data) {
-    switch (_value(data, 'page_size', _value(data, 'template_title_snapshot') == 'E-Stamp' ? 'Legal' : 'A4')) {
+    final configuredSize = _formatConfig(data)['pageSize']?.toString();
+    switch (configuredSize ?? _value(data, 'page_size', _value(data, 'template_title_snapshot') == 'E-Stamp' ? 'Legal' : 'A4')) {
       case 'Legal': return PdfPageFormat.legal;
       case 'Letter': return PdfPageFormat.letter;
       case 'A4':
@@ -81,17 +146,17 @@ class AgreementPdfService {
     return body;
   }
 
-  pw.Widget _clauseOneBody(String body, String applicantName) {
+  pw.Widget _clauseOneBody(String body, String applicantName, {double fontSize = 10.5, double lineSpacing = 3}) {
     final name = applicantName.trim();
     final nameIndex = name.isEmpty ? -1 : body.indexOf(name);
     if (nameIndex < 0) {
       return pw.Text(body, textAlign: pw.TextAlign.justify,
-          style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3));
+          style: pw.TextStyle(fontSize: fontSize, lineSpacing: lineSpacing));
     }
     return pw.RichText(
       textAlign: pw.TextAlign.justify,
       text: pw.TextSpan(
-        style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3),
+        style: pw.TextStyle(fontSize: fontSize, lineSpacing: lineSpacing),
         children: [
           pw.TextSpan(text: body.substring(0, nameIndex)),
           pw.TextSpan(text: name,
@@ -102,7 +167,15 @@ class AgreementPdfService {
     );
   }
 
+  Future<Map<String, Object?>> _resolveFormat(Map<String, Object?> data) async {
+    final format = _value(data, 'template_title_snapshot');
+    if (format != 'General' && format != 'E-Stamp') return Map<String, Object?>.from(data);
+    final config = await AgreementFormatService.instance.getFormat(format);
+    return <String, Object?>{...data, 'format_config': config};
+  }
+
   Future<Uint8List> build(Map<String, Object?> data) async {
+    data = await _resolveFormat(data);
     final format = _value(data, 'template_title_snapshot');
     if (format == 'E-Stamp') return _buildEStamp(data);
     if (format == 'General') return _buildGeneral(data);
@@ -135,17 +208,16 @@ class AgreementPdfService {
 
     document.addPage(pw.MultiPage(
       pageFormat: _pageFormat(data),
-      // Agreement PDF page margins: 0.75 inch on all four sides (54 pt).
-      margin: const pw.EdgeInsets.fromLTRB(57.6, 21.6, 57.6, 18),
+      margin: _pageMargins(data),
       theme: pw.ThemeData.withFont(
-        base: pw.Font.helvetica(),
-        bold: pw.Font.helveticaBold(),
-        italic: pw.Font.helveticaOblique(),
-        boldItalic: pw.Font.helveticaBoldOblique(),
+        base: _font(data),
+        bold: _font(data, bold: true),
+        italic: _font(data, italic: true),
+        boldItalic: _font(data, bold: true, italic: true),
       ),
       build: (context) => [
         pw.Center(child: pw.Text(title,
-          style: pw.TextStyle(fontSize: 19, fontWeight: pw.FontWeight.bold,
+          style: pw.TextStyle(fontSize: _headingFontSize(data) + 2, fontWeight: pw.FontWeight.bold,
             decoration: pw.TextDecoration.underline))),
         pw.SizedBox(height: 20),
         pw.SizedBox(height: 12),
@@ -165,13 +237,13 @@ class AgreementPdfService {
                     pw.Padding(
                       padding: const pw.EdgeInsets.only(bottom: 4),
                       child: pw.Text(heading,
-                        style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+                        style: pw.TextStyle(fontSize: _bodyFontSize(data) + .5, fontWeight: pw.FontWeight.bold)),
                     ),
                   if (hasHeading && heading == '1. Rights Holder & Authorization')
-                    _clauseOneBody(body, _value(data, 'party_one', '[First Party]'))
+                    _clauseOneBody(body, _value(data, 'party_one', '[First Party]'), fontSize: _bodyFontSize(data), lineSpacing: _lineSpacing(data))
                   else
                     pw.Text(hasHeading ? body : text, textAlign: pw.TextAlign.justify,
-                      style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)),
+                      style: pw.TextStyle(fontSize: _bodyFontSize(data), lineSpacing: _lineSpacing(data))),
                 ],
               ),
             );
@@ -239,13 +311,12 @@ class AgreementPdfService {
 
     document.addPage(pw.MultiPage(
       pageFormat: _pageFormat(data),
-      // General PDF begins directly with the agreement heading, without E-Stamp artwork.
-      margin: const pw.EdgeInsets.fromLTRB(57.6, 21.6, 57.6, 18),
+      margin: _pageMargins(data),
       theme: pw.ThemeData.withFont(
-        base: pw.Font.helvetica(),
-        bold: pw.Font.helveticaBold(),
-        italic: pw.Font.helveticaOblique(),
-        boldItalic: pw.Font.helveticaBoldOblique(),
+        base: _font(data),
+        bold: _font(data, bold: true),
+        italic: _font(data, italic: true),
+        boldItalic: _font(data, bold: true, italic: true),
       ),
       build: (_) => _buildEStampAgreementSection(generalData),
     ));
@@ -343,11 +414,11 @@ class AgreementPdfService {
                     ),
                   if (hasHeading && clauseHeading == '1. Rights Holder & Authorization')
                     _clauseOneBody(clauseBody,
-                        _value(clauseData, 'party_one', '[First Party]'))
+                        _value(clauseData, 'party_one', '[First Party]'), fontSize: _bodyFontSize(data), lineSpacing: _lineSpacing(data))
                   else
                     pw.Text(hasHeading ? clauseBody : text,
                       textAlign: pw.TextAlign.justify,
-                      style: const pw.TextStyle(fontSize: 10.5, lineSpacing: 3)),
+                      style: pw.TextStyle(fontSize: _bodyFontSize(data), lineSpacing: _lineSpacing(data))),
                 ],
               ),
             );
@@ -438,7 +509,7 @@ class AgreementPdfService {
         child: pw.Text(
           heading,
           textAlign: pw.TextAlign.center,
-          style: pw.TextStyle(fontSize: 17, fontWeight: pw.FontWeight.bold),
+          style: pw.TextStyle(fontSize: _headingFontSize(data), fontWeight: pw.FontWeight.bold),
         ),
       ),
       pw.SizedBox(height: 6),
@@ -481,7 +552,7 @@ class AgreementPdfService {
     // Keep the first three data rows at their existing font and padding.
     // QR dimensions follow the rendered height of barcode + ID + Type + Amount.
     // Values that wrap onto another line are included in the height calculation.
-    const fieldFontSize = 8.5;
+    final fieldFontSize = _bodyFontSize(data) - 2.0;
     const fieldLineHeight = fieldFontSize * 1.2;
     const fieldBottomPadding = 1.5;
     const barcodeHeight = 22.0;
@@ -501,20 +572,33 @@ class AgreementPdfService {
       }
       return height;
     }
-    final fields = <List<String>>[
-      ['ID', stampId], ['Type', _value(data, 'stamp_type', v('type', 'Low Denomination'))],
-      ['Amount', _value(data, 'stamp_amount', v('amount', 'Rs 100/-'))],
-      ['Description', _value(data, 'stamp_description', v('description', 'AFFIDAVIT-4'))],
-      ['Applicant', _value(data, 'stamp_applicant', v('applicant', '[Applicant Name]'))],
-      ['S/O', _value(data, 'stamp_father', v('father', '[Father Name]'))],
-      ['Agent', _value(data, 'stamp_agent', v('agent', 'Self'))],
-      ['Address', _value(data, 'address', '[Address]')],
-      ['Issue Date', _formatEStampIssueDate(_value(data, 'stamp_issue_date', v('issue_date', '')))],
-      ['Delisted On/Validity', _formatEStampIssueDate(_value(data, 'stamp_validity', v('validity', '')))],
-      ['Amount in Words', _value(data, 'stamp_amount_words', v('amount_words', 'One Hundred Rupees Only'))],
-      ['Reason', _value(data, 'stamp_reason', v('reason', _value(data, 'category')))],
-      ['Vender Information', _value(data, 'stamp_vendor', v('vendor', '[Vendor Information]'))],
-    ];
+    final fieldsByKey = <String, List<String>>{
+      'stamp_id': ['ID', stampId],
+      'stamp_type': ['Type', _value(data, 'stamp_type', v('type', 'Low Denomination'))],
+      'stamp_amount': ['Amount', _value(data, 'stamp_amount', v('amount', 'Rs 100/-'))],
+      'stamp_description': ['Description', _value(data, 'stamp_description', v('description', 'AFFIDAVIT-4'))],
+      'stamp_applicant': ['Applicant', _value(data, 'stamp_applicant', v('applicant', '[Applicant Name]'))],
+      'stamp_father': ['S/O', _value(data, 'stamp_father', v('father', '[Father Name]'))],
+      'stamp_agent': ['Agent', _value(data, 'stamp_agent', v('agent', 'Self'))],
+      'address': ['Address', _value(data, 'address', '[Address]')],
+      'stamp_issue_date': ['Issue Date', _formatEStampIssueDate(_value(data, 'stamp_issue_date', v('issue_date', '')))],
+      'stamp_validity': ['Delisted On/Validity', _formatEStampIssueDate(_value(data, 'stamp_validity', v('validity', '')))],
+      'stamp_amount_words': ['Amount in Words', _value(data, 'stamp_amount_words', v('amount_words', 'One Hundred Rupees Only'))],
+      'stamp_reason': ['Reason', _value(data, 'stamp_reason', v('reason', _value(data, 'category')))],
+      'stamp_vendor': ['Vender Information', _value(data, 'stamp_vendor', v('vendor', '[Vendor Information]'))],
+    };
+    final configuredFields = _formatConfig(data)['fields'];
+    final fields = <List<String>>[];
+    if (configuredFields is List) {
+      for (final item in configuredFields.whereType<Map>()) {
+        final key = item['key']?.toString() ?? '';
+        final source = fieldsByKey[key];
+        if (item['stage'] == 'Stage 1' && item['visible'] != false && source != null) {
+          fields.add([item['label']?.toString() ?? source[0], source[1]]);
+        }
+      }
+    }
+    if (fields.isEmpty) fields.addAll(fieldsByKey.values);
     final qrSize = qrSizeFor(fields);
     final stampQr = barcode.Barcode.qrCode();
     pw.Widget fieldRow(List<String> row, int index) => pw.Padding(
@@ -531,7 +615,7 @@ class AgreementPdfService {
     document.addPage(pw.MultiPage(
       pageFormat: pageFormat,
       // E-Stamp PDF page margins for both stages: 0.85 inch left/right, 0.30 inch top, and 0.25 inch bottom.
-      margin: const pw.EdgeInsets.fromLTRB(57.6, 21.6, 57.6, 18),
+      margin: _pageMargins(data),
       build: (_) => [
         // Keep the complete E-Stamp header (including the agreement note and
         // agreement heading) together on page one. Let clauses paginate
@@ -544,7 +628,7 @@ class AgreementPdfService {
               alignment: pw.Alignment.center,
               child: pw.Text('E-STAMP',
                 textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold,
+                style: pw.TextStyle(fontSize: _headingFontSize(data) + 3, fontWeight: pw.FontWeight.bold,
                   decoration: pw.TextDecoration.underline))),
             pw.SizedBox(height: 12),
             pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -598,6 +682,7 @@ class AgreementPdfService {
   }
 
   Future<void> printAgreement(Map<String, Object?> data) async {
+    data = await _resolveFormat(data);
     final bytes = await build(data);
     await Printing.layoutPdf(
       onLayout: (_) async => bytes,
@@ -609,6 +694,7 @@ class AgreementPdfService {
   }
 
   Future<void> shareAgreement(Map<String, Object?> data) async {
+    data = await _resolveFormat(data);
     final bytes = await build(data);
     final safeName = _value(data, 'title', 'Music Rights Agreement')
       .replaceAll(RegExp(r'[^a-zA-Z0-9 _-]'), '').trim().replaceAll(' ', '_');

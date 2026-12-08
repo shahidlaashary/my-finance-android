@@ -2,9 +2,9 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/engines/audio_fingerprint/audio_fingerprint_contracts.dart';
-import 'package:my_finance/modules/studio/engines/audio_fingerprint/audio_fingerprint_matcher.dart';
-import 'package:my_finance/modules/studio/engines/audio_fingerprint/spectral_landmark_fingerprint.dart';
+import 'package:my_finance/modules/space/content_id/engines/audio_fingerprint/audio_fingerprint_contracts.dart';
+import 'package:my_finance/modules/space/content_id/engines/audio_fingerprint/audio_fingerprint_matcher.dart';
+import 'package:my_finance/modules/space/content_id/engines/audio_fingerprint/spectral_landmark_fingerprint.dart';
 
 void main() {
   test('matches generated audio landmarks inside a longer recording', () async {

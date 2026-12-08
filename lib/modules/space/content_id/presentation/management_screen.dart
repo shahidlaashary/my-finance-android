@@ -220,7 +220,7 @@ class _ManagementScreenState extends State<ManagementScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Studio Management'),
+        title: const Text('Content ID Management'),
         actions: [
           IconButton(
             tooltip: 'Fingerprint entire media library',

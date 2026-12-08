@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/infrastructure/storage/storage_manager.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
 void main() {
   late Directory temporaryRoot;

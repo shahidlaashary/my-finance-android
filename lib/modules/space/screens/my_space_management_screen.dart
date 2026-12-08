@@ -3,7 +3,7 @@ import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
-import 'package:my_finance/modules/studio/presentation/management_screen.dart' as studio;
+import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
 
 /// Shared management hub for My Space tools and section-specific administration.
 class ManagementScreen extends StatelessWidget {
@@ -104,9 +104,9 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _entry(
-              title: 'Studio Management',
-              subtitle: 'System health and processing queue',
-              onTap: () => _open(context, const studio.ManagementScreen()),
+              title: 'Content ID Management',
+              subtitle: 'Fingerprint storage health and processing queue',
+              onTap: () => _open(context, const content_id.ManagementScreen()),
             ),
             const SizedBox(height: 8),
             _entry(

@@ -3,17 +3,17 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/domain/entities/audio_fingerprint_identity.dart';
-import 'package:my_finance/modules/studio/application/services/audio_match_service.dart';
-import 'package:my_finance/modules/studio/application/services/fingerprint_catalogue_service.dart';
-import 'package:my_finance/modules/studio/application/services/comparison_history_service.dart';
-import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
-import 'package:my_finance/modules/studio/application/services/processing_cancelled_exception.dart';
-import 'package:my_finance/modules/studio/domain/entities/fingerprint.dart';
-import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
-import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_media_repository.dart';
-import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_fingerprint_repository.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/audio_fingerprint_identity.dart';
+import 'package:my_finance/modules/space/content_id/application/services/audio_match_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalogue_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/comparison_history_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/processing_cancelled_exception.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/fingerprint.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/repositories/sqlite_media_repository.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/repositories/sqlite_fingerprint_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {

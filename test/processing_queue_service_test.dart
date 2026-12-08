@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/application/services/audio_match_service.dart';
-import 'package:my_finance/modules/studio/application/services/processing_queue_service.dart';
-import 'package:my_finance/modules/studio/application/services/processing_cancelled_exception.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
-import 'package:my_finance/modules/studio/infrastructure/storage/storage_manager.dart';
+import 'package:my_finance/modules/space/content_id/application/services/audio_match_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/processing_queue_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/processing_cancelled_exception.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

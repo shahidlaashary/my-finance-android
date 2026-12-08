@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
-import 'package:my_finance/modules/studio/application/services/media_reference_cleanup_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_reference_cleanup_service.dart';
 import 'package:my_finance/modules/studio/infrastructure/database/ai_music_database_schema.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
-import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
-import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_media_repository.dart';
-import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_fingerprint_repository.dart';
-import 'package:my_finance/modules/studio/domain/entities/fingerprint.dart';
-import 'package:my_finance/modules/studio/infrastructure/storage/storage_manager.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/repositories/sqlite_media_repository.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/repositories/sqlite_fingerprint_repository.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/fingerprint.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 import 'dart:io';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

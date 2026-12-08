@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/engines/video_fingerprint/video_fingerprint_matcher.dart';
+import 'package:my_finance/modules/space/content_id/engines/video_fingerprint/video_fingerprint_matcher.dart';
 
 const _queryHashes = <int>[
   2481040521166681822,

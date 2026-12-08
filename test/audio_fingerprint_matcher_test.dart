@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/engines/audio_fingerprint/audio_fingerprint_matcher.dart';
+import 'package:my_finance/modules/space/content_id/engines/audio_fingerprint/audio_fingerprint_matcher.dart';
 
 void main() {
   const matcher = AudioFingerprintMatcher();

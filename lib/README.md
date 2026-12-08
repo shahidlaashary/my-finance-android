@@ -19,7 +19,9 @@ This directory contains the Flutter application source code, organized into appl
 - `modules/installments/` — installment contracts and payments.
 - `modules/partners/` — partner profiles and linked financial records.
 - `modules/space/` — My Space, including Books, Docs, Work (Agreements) and the Business Catalog. The Catalog is owned here and can reference media files from Studio.
-- `modules/studio/` — Studio media library, audio/video fingerprinting and matching, Content ID tools, Rights Management, processing queue, storage health and reports. It does not own the Business Catalog UI or catalogue services.
+- `modules/studio/` — Studio creative tools, recording and AI Music.
+- `modules/space/content_id/` — Content ID, media library, audio/video fingerprinting and matching, reference library, processing queue and fingerprint management.
+- `modules/space/catalog/` — Business catalog and rights managementent, processing queue, storage health and reports. It does not own the Business Catalog UI or catalogue services.
 - `modules/staff/` — staff profiles, attendance and salary records.
 - `modules/stock/` — stock and inventory management.
 - `modules/vehicles/` — vehicle records, fuel, expenses and related reports.

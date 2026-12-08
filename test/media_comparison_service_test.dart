@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:my_finance/modules/studio/application/services/audio_match_service.dart';
-import 'package:my_finance/modules/studio/application/services/comparison_history_service.dart';
-import 'package:my_finance/modules/studio/application/services/media_comparison_service.dart';
-import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
-import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
-import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_media_repository.dart';
+import 'package:my_finance/modules/space/content_id/application/services/audio_match_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/comparison_history_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_comparison_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/repositories/sqlite_media_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {

@@ -16,10 +16,10 @@ import 'services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 
-import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'services/catalogue_service.dart';
 import 'services/composition_service.dart';
-import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 
 /// My Space Business Catalog. Uses Studio media records only where needed.
 class CatalogueScreen extends StatefulWidget {

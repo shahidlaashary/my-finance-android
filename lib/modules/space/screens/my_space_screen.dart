@@ -11,6 +11,7 @@ import 'package:my_finance/modules/space/screens/work_screen.dart';
 import 'package:my_finance/modules/space/screens/agreements_screen.dart';
 import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
 import 'package:my_finance/modules/studio/presentation/dashboard/dashboard_screen.dart';
+import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/space_documents_service.dart';
@@ -34,7 +35,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   int _selectedTabIndex = 1;
   bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
-  static const List<int> _swipeOrder = [1, 2, 5, 3, 4];
+  static const List<int> _swipeOrder = [1, 2, 5, 6, 3, 4];
   int? _catalogueReturnTabIndex;
   bool _returnToManagement = false;
   String _catalogueSectionTitle = 'Catalog';
@@ -46,6 +47,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     3: 'Studio',
     4: 'Work',
     5: 'Catalog',
+    6: 'Content ID',
   };
 
   static const Map<int, IconData> _tabIcons = {
@@ -54,6 +56,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     3: Icons.fingerprint,
     4: Icons.work_outline_rounded,
     5: Icons.library_music_outlined,
+    6: Icons.fingerprint_rounded,
   };
 
   String get _appBarTitle => _selectedTabIndex == 5
@@ -434,7 +437,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                   ),
                 Expanded(
                   child: Row(
-                    children: [5, 3, 4]
+                    children: [5, 6, 3, 4]
                         .map((index) => Expanded(child: _navItem(index)))
                         .toList(),
                   ),
@@ -461,6 +464,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 setState(() => _catalogueSectionTitle = title);
               },
             ),
+            6 => const ContentIdScreen(),
             _ => const SizedBox.shrink(),
           };
         }).toList(),

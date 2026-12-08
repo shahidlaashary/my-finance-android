@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/application/services/reports_service.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
+import 'package:my_finance/modules/space/content_id/application/services/reports_service.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

@@ -252,7 +252,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Studio Reports'),
+        title: const Text('Content ID Reports'),
         actions: [
           IconButton(
             tooltip: 'Refresh report',

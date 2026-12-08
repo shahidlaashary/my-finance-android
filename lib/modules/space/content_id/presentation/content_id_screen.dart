@@ -4,6 +4,8 @@ import 'audio_match_screen.dart';
 import 'media_comparison_screen.dart';
 import 'reference_library_screen.dart';
 import 'visual_match_screen.dart';
+import 'management_screen.dart';
+import 'reports_screen.dart';
 
 class ContentIdScreen extends StatefulWidget {
   const ContentIdScreen({super.key, this.initialSection});
@@ -64,6 +66,8 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Content ID'), actions: [
+      IconButton(tooltip: 'Reports', onPressed: () => _push(const ReportsScreen()), icon: const Icon(Icons.analytics_outlined)),
+      IconButton(tooltip: 'Management', onPressed: () => _push(const ManagementScreen()), icon: const Icon(Icons.manage_accounts_outlined)),
       IconButton(tooltip: 'Reference Library', onPressed: () => _push(const ReferenceLibraryScreen()), icon: const Icon(Icons.inventory_2_outlined)),
     ]),
     body: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 20), children: [

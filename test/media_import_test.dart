@@ -1,15 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/application/services/media_import_service.dart';
-import 'package:my_finance/modules/studio/application/services/id3_metadata_reader.dart';
-import 'package:my_finance/modules/studio/application/services/media_metadata_service.dart';
-import 'package:my_finance/modules/studio/application/services/media_library_service.dart';
-import 'package:my_finance/modules/studio/application/services/storage_health_service.dart';
-import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/database_schema.dart';
-import 'package:my_finance/modules/studio/infrastructure/repositories/sqlite_media_repository.dart';
-import 'package:my_finance/modules/studio/infrastructure/storage/storage_manager.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_import_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/id3_metadata_reader.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_metadata_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/storage_health_service.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/repositories/sqlite_media_repository.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {

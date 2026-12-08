@@ -1,73 +1,34 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../design_system.dart';
-import 'package:my_finance/modules/studio/application/services/dashboard_service.dart';
-import 'package:my_finance/modules/studio/presentation/media_library/media_library_screen.dart';
-import 'package:my_finance/modules/studio/presentation/reports_screen.dart';
+import 'package:my_finance/modules/space/content_id/presentation/media_library/media_library_screen.dart';
 import 'package:my_finance/modules/studio/presentation/recording_screen.dart';
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
-import 'package:my_finance/modules/studio/presentation/content_id_screen.dart';
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
   @override
   State<DashboardScreen> createState() => _StudioDashboardScreenState();
 }
 class _StudioDashboardScreenState extends State<DashboardScreen> {
-  late Future<DashboardSummary> _summary;
-  Timer? _summaryRefreshTimer;
-  bool _summaryRefreshing = false;
   static const _sections = <_StudioSection>[
     _StudioSection('Media Library', 'Import and browse managed audio and video files', Icons.perm_media_outlined),
-    _StudioSection('Content ID', 'Audio Match and Visual Match identification tools', Icons.fingerprint_rounded),
     _StudioSection('AI Music', 'Create original songs, manage vocal profiles and protect final masters', Icons.auto_awesome_rounded),
     _StudioSection('Recording', 'Record clean audio directly into your Studio library', Icons.mic_none_rounded),
-    _StudioSection('Reports', 'Analysis and activity reports', Icons.analytics_outlined),
   ];
   @override
   void initState() {
     super.initState();
-    _summary = DashboardService.instance.loadSummary();
-    _summaryRefreshTimer = Timer.periodic(
-      const Duration(seconds: 3),
-      (_) => _refreshSummary(),
-    );
   }
 
-  Future<void> _refreshSummary() async {
-    if (_summaryRefreshing || !mounted) return;
-    _summaryRefreshing = true;
-    try {
-      final summary = await DashboardService.instance.loadSummary();
-      if (!mounted) return;
-      setState(() => _summary = Future<DashboardSummary>.value(summary));
-    } catch (_) {
-      // Keep the last successfully displayed metrics if a refresh fails.
-    } finally {
-      _summaryRefreshing = false;
-    }
-  }
-
-  @override
-  void dispose() {
-    _summaryRefreshTimer?.cancel();
-    super.dispose();
-  }
   void _openSection(_StudioSection section) {
     if (section.title == 'Media Library') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MediaLibraryScreen())); return; }
-    if (section.title == 'Reports') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReportsScreen())); return; }
     if (section.title == 'Recording') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecordingScreen())); return; }
     if (section.title == 'AI Music') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AiMusicScreen())); return; }
-    if (section.title == 'Content ID') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentIdScreen())); return; }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _StudioSectionPlaceholderScreen(section: section)));
   }
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return DesignSystem.wrap(context, child: FutureBuilder<DashboardSummary>(
-      future: _summary,
-      builder: (context, snapshot) {
-        final summary = snapshot.data;
-        return ListView(
+    return DesignSystem.wrap(context, child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: [
             Container(
@@ -109,25 +70,7 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
                 ]),
                 const SizedBox(height: 4),
                 SizedBox(height: 40, child: Align(alignment: Alignment.topLeft, child: Text('A dedicated space for your media, discovery and creative tools.', maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82))))),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(child: _StudioMetricPill(icon: Icons.folder_open_rounded, label: 'MEDIA', value: summary?.mediaFiles.toString() ?? (snapshot.hasError ? '—' : '…'))),
-                    const SizedBox(width: 5),
-                    Expanded(child: _StudioMetricPill(icon: Icons.pending_actions_rounded, label: 'QUEUED', value: summary?.pendingJobs.toString() ?? (snapshot.hasError ? '—' : '…'))),
-                    const SizedBox(width: 5),
-                    Expanded(child: _StudioMetricPill(icon: Icons.error_outline_rounded, label: 'FAILED', value: summary?.failedJobs.toString() ?? (snapshot.hasError ? '—' : '…'))),
-                    const SizedBox(width: 5),
-                    Expanded(child: _StudioMetricPill(icon: Icons.fingerprint_rounded, label: 'CONTENT ID', value: summary?.contentIdReferences.toString() ?? (snapshot.hasError ? '—' : '…'))),
-                  ],
-                ),
-              ]),
-            ),
-            if (snapshot.hasError) ...[
-              const SizedBox(height: 10),
-              Text('Studio summary unavailable: ${snapshot.error}', style: TextStyle(color: colors.error, fontSize: 12)),
-              TextButton.icon(onPressed: () => setState(() => _summary = DashboardService.instance.loadSummary()), icon: const Icon(Icons.refresh_rounded), label: const Text('Retry')),
-            ],
+ ...[
             const SizedBox(height: 14),
             Row(children: [
               Expanded(child: Text('Workspace tools', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))),
@@ -140,8 +83,6 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
               itemBuilder: (context, index) => _StudioSectionCard(section: _sections[index], onTap: () => _openSection(_sections[index])),
             ),
           ],
-        );
-      },
     ));
   }
 }
@@ -195,28 +136,6 @@ class _StudioSectionPlaceholderScreen extends StatelessWidget {
     );
   }
 }
-class _StudioMetricPill extends StatelessWidget {
-  const _StudioMetricPill({required this.icon, required this.label, required this.value});
-  final IconData icon; final String label, value;
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 46,
-    padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 3),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .11), borderRadius: BorderRadius.circular(11), border: Border.all(color: Colors.white.withValues(alpha: .13))),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, color: Colors.white70, size: 12),
-        const SizedBox(height: 1),
-        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.05, fontWeight: FontWeight.w800)),
-        FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1,
-          style: const TextStyle(color: Colors.white60, fontSize: 7, height: 1.05, letterSpacing: .25))),
-      ],
-    ),
-  );
-}
-
 
 class _RecordingFormatInfoRow extends StatelessWidget {
   const _RecordingFormatInfoRow({required this.label, required this.value});

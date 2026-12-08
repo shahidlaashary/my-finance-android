@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:record/record.dart';
 
-import '../application/services/media_import_service.dart';
-import '../application/services/media_library_service.dart';
-import '../domain/entities/media_file.dart';
-import '../infrastructure/storage/storage_manager.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_import_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
 class RecordingScreen extends StatefulWidget {
   const RecordingScreen({super.key});

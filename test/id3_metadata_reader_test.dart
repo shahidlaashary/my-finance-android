@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/application/services/id3_metadata_reader.dart';
+import 'package:my_finance/modules/space/content_id/application/services/id3_metadata_reader.dart';
 
 void main() {
   test('reads common ID3v2.3 text frames', () {

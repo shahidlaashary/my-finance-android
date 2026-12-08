@@ -25,8 +25,9 @@ class TransactionsScreen extends StatefulWidget {
   final int? walletId;
   final String? walletName;
   final bool showAllTransactions;
+  final bool showAppBar;
 
-  const TransactionsScreen({super.key, this.walletId, this.walletName, this.showAllTransactions = false});
+  const TransactionsScreen({super.key, this.walletId, this.walletName, this.showAllTransactions = false, this.showAppBar = true});
 
   @override
   State<TransactionsScreen> createState() =>
@@ -868,7 +869,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: widget.showAppBar ? AppBar(
         backgroundColor: Colors.white,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
@@ -887,7 +888,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
               ),
         actions: buildSharedAppBarActions(context),
-      ),
+      ) : null,
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : Column(

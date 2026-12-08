@@ -44,6 +44,21 @@ class AgreementPdfService {
     return fallback;
   }
 
+  String _partySectionLabel(Map<String, Object?> data, String key, String fallback) {
+    final configured = _fieldLabel(data, key, fallback);
+    const previousDefaults = {
+      'party_one': 'First Party Name',
+      'party_two': 'Second Party Name',
+      'first_party_role': 'First Party Role',
+      'second_party_role': 'Second Party Role',
+      'signature_data': 'First Party Signature',
+      'signature_data_two': 'Second Party Signature',
+      'first_party_signed_at': 'First Party Signature Date',
+      'second_party_signed_at': 'Second Party Signature Date',
+    };
+    return configured == previousDefaults[key] ? fallback : configured;
+  }
+
   double _bodyFontSize(Map<String, Object?> data) =>
       (_formatConfig(data)['bodyFontSize'] as num?)?.toDouble() ?? 10.5;
   double _headingFontSize(Map<String, Object?> data) =>
@@ -469,12 +484,12 @@ class AgreementPdfService {
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            if (showName) partyLabel(_fieldLabel(data, nameLabelKey, 'Name'), name, underlineValue: true),
-            if (showRole) partyLabel(_fieldLabel(data, roleLabelKey, 'Role'), role, bottomPadding: 4),
+            if (showName) partyLabel(_partySectionLabel(data, nameLabelKey, 'Name'), name, underlineValue: true),
+            if (showRole) partyLabel(_partySectionLabel(data, roleLabelKey, 'Role'), role, bottomPadding: 4),
             if (showSignature) pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
-                pw.Text(_fieldLabel(data, signatureLabelKey, 'Signature') + ':', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                pw.Text(_partySectionLabel(data, signatureLabelKey, 'Signature') + ':', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(width: 4),
                 pw.SizedBox(
                   width: 100,
@@ -507,7 +522,7 @@ class AgreementPdfService {
             ),
             if (showDate) ...[
               pw.SizedBox(height: 7),
-              partyLabel(_fieldLabel(data, dateLabelKey, 'Date'), date),
+              partyLabel(_partySectionLabel(data, dateLabelKey, 'Date'), date),
             ],
           ],
         ),

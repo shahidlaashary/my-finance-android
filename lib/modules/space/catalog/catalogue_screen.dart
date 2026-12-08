@@ -1909,7 +1909,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             child: Icon(Icons.library_music_outlined, color: Theme.of(context).colorScheme.primary),
           ),
           title: composition['title'].toString(),
-          subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
+          subtitle: 'No. ${composition['composition_number']} • ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
           onTap: () => _openForm('Composition', existing: composition),
         ),
         'No compositions yet',

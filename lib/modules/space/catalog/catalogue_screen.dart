@@ -652,7 +652,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           walletId: walletId!,
         );
         await _loadRecords();
-        if (mounted) _showMessage('Royalty payout recorded successfully.');
+        if (mounted) {
+          Navigator.of(context).pop();
+          _showMessage('Royalty payout recorded successfully.');
+        }
       } catch (error) {
         if (mounted) _showMessage('Could not record payout: $error');
       }

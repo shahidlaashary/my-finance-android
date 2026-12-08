@@ -48,6 +48,48 @@ class ManagementScreen extends StatelessWidget {
         ),
       );
 
+  Widget _catalogActionsCard() => Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+              title: const Text(
+                'Import Catalog',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text('Import catalogue records from a CSV file'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => catalogueKey?.currentState?.importCatalogue(),
+            ),
+            const Divider(height: 1, indent: 14, endIndent: 14),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+              title: const Text(
+                'Export Catalog',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text('Export catalogue records to a CSV file'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => catalogueKey?.currentState?.exportCatalogue(),
+            ),
+            const Divider(height: 1, indent: 14, endIndent: 14),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+              title: const Text(
+                'Royalty Report',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text('View royalty reports and analytics'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => catalogueKey?.currentState?.openRoyaltyReports(),
+            ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Management')),
@@ -60,23 +102,7 @@ class ManagementScreen extends StatelessWidget {
               onTap: () => _open(context, const SpaceToolsScreen()),
             ),
             _sectionLabel(context, 'Catalog'),
-            _entry(
-              title: 'Import Catalog',
-              subtitle: 'Import catalogue records from a CSV file',
-              onTap: () => catalogueKey?.currentState?.importCatalogue(),
-            ),
-            const SizedBox(height: 8),
-            _entry(
-              title: 'Export Catalog',
-              subtitle: 'Export catalogue records to a CSV file',
-              onTap: () => catalogueKey?.currentState?.exportCatalogue(),
-            ),
-            const SizedBox(height: 8),
-            _entry(
-              title: 'Royalty Report',
-              subtitle: 'View royalty reports and analytics',
-              onTap: () => catalogueKey?.currentState?.openRoyaltyReports(),
-            ),
+            _catalogActionsCard(),
             _sectionLabel(context, 'Studio'),
             _entry(
               title: 'Studio Management',

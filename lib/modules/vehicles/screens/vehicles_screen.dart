@@ -64,6 +64,10 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   }
 
   void _pageChanged(int index) {
+    if (mounted && _selectedTabIndex == index) {
+      _suppressNextPageHaptic = false;
+      return;
+    }
     if (mounted && _selectedTabIndex != index) {
       if (!_suppressNextPageHaptic) {
         HapticFeedback.selectionClick();

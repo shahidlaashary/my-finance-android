@@ -1963,22 +1963,23 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         'Add record labels for your releases.',
         Icons.label_outline,
         tabName: 'Labels',
+        listLayout: true,
       ),
       'Companies' => _catalogueList(
         _visibleRows(_companies, 'Companies'),
         (row) => _recordCard(row: row, kind: 'Company', leading: const CircleAvatar(child: Icon(Icons.business_outlined)),
           title: row['name'].toString(), subtitle: 'Own company', onTap: () => _editNamedRecord('Company', row)),
-        'No companies yet', 'Add your own companies; labels are linked to a company.', Icons.business_outlined, tabName: 'Companies'),
+        'No companies yet', 'Add your own companies; labels are linked to a company.', Icons.business_outlined, tabName: 'Companies', listLayout: true),
       'Publishers' => _catalogueList(
         _visibleRows(_publishers, 'Publishers'),
         (row) => _recordCard(row: row, kind: 'Publisher', leading: const CircleAvatar(child: Icon(Icons.account_balance_outlined)),
           title: row['name'].toString(), subtitle: 'Publishing company', onTap: () => _editNamedRecord('Publisher', row)),
-        'No publishers yet', 'Manage independent publishing companies used by compositions.', Icons.account_balance_outlined, tabName: 'Publishers'),
+        'No publishers yet', 'Manage independent publishing companies used by compositions.', Icons.account_balance_outlined, tabName: 'Publishers', listLayout: true),
       'Distributors' => _catalogueList(
         _visibleRows(_distributors, 'Distributors'),
         (row) => _recordCard(row: row, kind: 'Distributor', leading: const CircleAvatar(child: Icon(Icons.local_shipping_outlined)),
           title: row['name'].toString(), subtitle: 'External distribution partner', onTap: () => _editNamedRecord('Distributor', row)),
-        'No distributors yet', 'Manage external partners that distribute your releases.', Icons.local_shipping_outlined, tabName: 'Distributors'),
+        'No distributors yet', 'Manage external partners that distribute your releases.', Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true),
       'Partners' => _catalogueList(
         _visibleRows([..._companies, ..._distributors], 'Partners'),
         (row) {

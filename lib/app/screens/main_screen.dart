@@ -68,7 +68,10 @@ class _MainScreenState extends State<MainScreen> {
 
   void _onPageChanged(int index) {
     if (!mounted) return;
-    if (selectedIndex == index) return;
+    if (selectedIndex == index) {
+      _suppressNextPageHaptic = false;
+      return;
+    }
     if (_suppressNextPageHaptic) {
       _suppressNextPageHaptic = false;
     } else {

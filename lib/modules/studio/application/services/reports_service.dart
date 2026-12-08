@@ -11,16 +11,9 @@ class ReportSummary {
     required this.audio,
     required this.video,
     required this.fingerprints,
-    required this.holders,
-    required this.ownerships,
-    required this.licenses,
     required this.comparisons,
     required this.pendingJobs,
     required this.failedJobs,
-    required this.totalClaims,
-    required this.openClaims,
-    required this.resolvedClaims,
-    required this.evidenceItems,
   });
 
   final List<Map<String, Object?>> recentComparisons;
@@ -31,16 +24,9 @@ class ReportSummary {
   final int audio;
   final int video;
   final int fingerprints;
-  final int holders;
-  final int ownerships;
-  final int licenses;
   final int comparisons;
   final int pendingJobs;
   final int failedJobs;
-  final int totalClaims;
-  final int openClaims;
-  final int resolvedClaims;
-  final int evidenceItems;
 }
 
 class ReportsService {
@@ -55,12 +41,7 @@ class ReportsService {
     final counts = await Future.wait([
       _count(db, 'media_files'),
       _count(db, 'fingerprints'),
-      _count(db, 'rights_holders'),
-      _count(db, 'ownership_records'),
-      _count(db, 'licenses'),
       _count(db, 'comparison_histories'),
-      _count(db, 'rights_claims'),
-      _count(db, 'claim_evidence'),
     ]);
 
     final audio = await _countWhere(
@@ -83,17 +64,6 @@ class ReportsService {
       'processing_jobs',
       "status = 'failed'",
     );
-    final openClaims = await _countWhere(
-      db,
-      'rights_claims',
-      "status IN ('submitted', 'under_review')",
-    );
-    final resolvedClaims = await _countWhere(
-      db,
-      'rights_claims',
-      "status IN ('resolved', 'rejected', 'withdrawn')",
-    );
-
     final recentComparisons = await db.rawQuery('''
       SELECT c.id, c.algorithm_key, c.algorithm_version, c.match_score,
              c.matched_landmarks, c.offset_ms, c.result_json, c.created_at,
@@ -105,30 +75,17 @@ class ReportsService {
       ORDER BY c.created_at DESC
       LIMIT 20
     ''');
-    final recentEvidence = await db.rawQuery('''
-      SELECT e.id, e.evidence_type, e.title, e.description, e.file_path,
-             e.checksum_sha256, e.created_at, c.id AS claim_id,
-             c.title AS claim_title, c.claimant_name, c.status AS claim_status
-      FROM claim_evidence e
-      INNER JOIN rights_claims c ON c.id = e.claim_id
-      ORDER BY e.created_at DESC
-      LIMIT 20
-    ''');
+
 
     return ReportSummary(
       recentComparisons: recentComparisons,
-      recentEvidence: recentEvidence,
+      recentEvidence: const [],
       generatedAt: DateTime.now(),
       media: counts[0],
       audio: audio,
       video: video,
       fingerprints: counts[1],
-      holders: counts[2],
-      ownerships: counts[3],
-      licenses: counts[4],
       comparisons: counts[5],
-      totalClaims: counts[6],
-      evidenceItems: counts[7],
       pendingJobs: pending,
       failedJobs: failed,
       openClaims: openClaims,
@@ -153,28 +110,11 @@ class ReportsService {
     ''');
   }
 
-  Future<List<Map<String, Object?>>> loadAllEvidence() async {
-    final db = await _databaseProvider();
-    return db.rawQuery('''
-      SELECT e.id, e.evidence_type, e.title, e.description, e.file_path,
-             e.checksum_sha256, e.created_at, c.id AS claim_id,
-             c.title AS claim_title, c.claimant_name, c.status AS claim_status
-      FROM claim_evidence e
-      INNER JOIN rights_claims c ON c.id = e.claim_id
-      ORDER BY e.created_at ASC
-    ''');
-  }
-
   Future<int> _count(Database db, String table) async {
     const allowed = {
       'media_files',
       'fingerprints',
-      'rights_holders',
-      'ownership_records',
-      'licenses',
       'comparison_histories',
-      'rights_claims',
-      'claim_evidence',
     };
     if (!allowed.contains(table)) {
       throw ArgumentError('Unsupported report table');
@@ -191,7 +131,6 @@ class ReportsService {
     const allowed = {
       'media_files',
       'processing_jobs',
-      'rights_claims',
     };
     if (!allowed.contains(table)) {
       throw ArgumentError('Unsupported report table');

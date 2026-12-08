@@ -82,7 +82,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _type = v['record_type']?.toString() ?? 'received';
     final savedPartnerType = v['type']?.toString();
     _partnerType = savedPartnerType == 'publisher' ? 'publisher' : 'distributor';
-    _partnerName = v['distributor_name']?.toString();
+    _partnerName = (savedPartnerType == 'publisher' ? v['publisher'] : v['distributor'])?.toString();
     if (_partnerName != null && _partnerName!.isNotEmpty) {
       final available = _partnerType == 'publisher' ? widget.publishers : widget.distributors;
       if (available.any((row) => row['name']?.toString() == _partnerName)) {
@@ -285,7 +285,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         items: [const DropdownMenuItem<String>(value: null, child: Text('Not linked')),
           ...widget.receivedRecords.map((r) => DropdownMenuItem<String>(
             value: r['id'].toString(),
-            child: Text('${r['distributor_name']} • ${r['net_amount']} ${r['currency_code']}', overflow: TextOverflow.ellipsis),
+            child: Text('${r['type'] == 'publisher' ? r['publisher'] : r['distributor']} • ${r['net_amount']} ${r['currency_code']}', overflow: TextOverflow.ellipsis),
           ))],
         onChanged: (v) {
           setState(() {
@@ -374,7 +374,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     try {
       await widget.onSave({
         'record_type': _type,
-        'distributor_name': _partnerName, 'type': _partnerType, 'label_name': _labelName,
+        'distributor': _partnerType == 'distributor' ? _partnerName : null,
+        'publisher': _partnerType == 'publisher' ? _partnerName : null,
+        'type': _partnerType,
         'period_start': _periodStart.text.trim(), 'period_end': _periodEnd.text.trim(),
         'received_date': _receivedDate.text.trim(), 'gross_amount': gross,
         'deductions': deductions, 'currency_code': _currency.text.trim().toUpperCase(),

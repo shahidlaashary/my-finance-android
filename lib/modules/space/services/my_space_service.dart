@@ -76,8 +76,7 @@ class MySpaceService {
             file_type TEXT NOT NULL,
             file_size INTEGER NOT NULL,
             added_at TEXT NOT NULL,
-            last_page INTEGER NOT NULL DEFAULT 1,
-            last_epub_cfi TEXT
+            last_page INTEGER NOT NULL DEFAULT 1
           )
         ''');
       },
@@ -465,9 +464,9 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
   Future<void> addFile(File source, String originalName) async {
     final extension = p.extension(originalName).toLowerCase();
-    const bookExtensions = {'.pdf', '.epub'};
+    const bookExtensions = {'.pdf'};
     if (!bookExtensions.contains(extension)) {
-      throw const FormatException('Supported formats: PDF and EPUB.');
+      throw const FormatException('Supported format: PDF.');
     }
     if (!await source.exists()) throw Exception('Selected file could not be found.');
 
@@ -579,15 +578,6 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     );
   }
 
-  Future<void> saveEpubPosition(int id, String cfi) async {
-    final db = await database;
-    await db.update(
-      _tableName,
-      {'last_epub_cfi': cfi},
-      where: 'id = ?',
-      whereArgs: [id],
-    );
-  }
 
   Future<void> deleteItem(Map<String, Object?> item) async {
     final db = await database;

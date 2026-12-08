@@ -12,7 +12,6 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
-import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 
 /// My Space agreements create, edit aur review karne ki screen.
@@ -1466,15 +1465,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         title: Text(_stageTwo
             ? 'Agreement Details'
             : _isEStampFormat ? 'E-Stamp Details' : 'General Details'),
-        actions: [IconButton(
-          tooltip: 'Management',
-          icon: const Icon(Icons.manage_accounts_outlined),
-          onPressed: () {
-            Navigator.push(context, MaterialPageRoute(
-              builder: (_) => const ManagementScreen(),
-            ));
-          },
-        )],
       ),
       body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [
         if (!_stageTwo)

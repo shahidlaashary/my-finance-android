@@ -722,16 +722,7 @@ class _StatsScreenState extends State<StatsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
-        elevation: 0,
-        titleSpacing: 16,
-        toolbarHeight: 56,
-        title: GeneralPreferences.instance.personalizedHeaderTitle(context, Text(appText(context, "Reports & Analytics", "Reports & Analytics"), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface))),
-        actions: buildSharedAppBarActions(context),
-      ),
-      body: _loading
+            body: _loading
           ? Center(child: CircularProgressIndicator())
           : _error != null
               ? Center(child: Padding(

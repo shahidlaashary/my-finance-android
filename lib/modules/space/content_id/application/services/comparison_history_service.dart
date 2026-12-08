@@ -5,7 +5,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 class ComparisonHistoryService {
   ComparisonHistoryService({Future<Database> Function()? databaseProvider})
-      : _databaseProvider = databaseProvider ?? () => MySpaceService.instance.database;
+      : _databaseProvider = databaseProvider ?? (() => MySpaceService.instance.database);
 
   final Future<Database> Function() _databaseProvider;
   Future<Database> get _db => _databaseProvider();

@@ -30,7 +30,7 @@ class ReportSummary {
 class ReportsService {
   ReportsService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??
-            () => MySpaceService.instance.database;
+            (() => MySpaceService.instance.database);
 
   final Future<Database> Function() _databaseProvider;
 

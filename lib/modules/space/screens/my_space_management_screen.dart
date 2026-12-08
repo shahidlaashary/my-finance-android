@@ -17,6 +17,11 @@ class ManagementScreen extends StatelessWidget {
     );
   }
 
+  void _openCatalogEntity(BuildContext context, String entity) {
+    Navigator.of(context).pop();
+    catalogueKey?.currentState?.openCatalogManagement(entity);
+  }
+
   Widget _entry({
     required String title,
     required String subtitle,
@@ -52,25 +57,25 @@ class ManagementScreen extends StatelessWidget {
             _entry(
               title: 'Companies',
               subtitle: 'Manage your own companies',
-              onTap: () => catalogueKey?.currentState?.openCatalogManagement('Company'),
+              onTap: () => _openCatalogEntity(context, 'Company'),
             ),
             const SizedBox(height: 8),
             _entry(
               title: 'Publishers',
               subtitle: 'Manage independent publishing companies',
-              onTap: () => catalogueKey?.currentState?.openCatalogManagement('Publisher'),
+              onTap: () => _openCatalogEntity(context, 'Publisher'),
             ),
             const SizedBox(height: 8),
             _entry(
               title: 'Labels',
               subtitle: 'Manage labels linked to your companies',
-              onTap: () => catalogueKey?.currentState?.openCatalogManagement('Label'),
+              onTap: () => _openCatalogEntity(context, 'Label'),
             ),
             const SizedBox(height: 8),
             _entry(
               title: 'Distributors',
               subtitle: 'Manage external distribution partners',
-              onTap: () => catalogueKey?.currentState?.openCatalogManagement('Distributor'),
+              onTap: () => _openCatalogEntity(context, 'Distributor'),
             ),
             const SizedBox(height: 8),
             _entry(

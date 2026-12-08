@@ -1,10 +1,10 @@
 import 'dart:math';
 import 'package:sqflite/sqflite.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/database_manager.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 class RightsManagementService {
   RightsManagementService({Future<Database> Function()? databaseProvider})
-      : _databaseProvider = databaseProvider ?? DatabaseManager.instance.initialize;
+      : _databaseProvider = databaseProvider ?? (() => MySpaceService.instance.database);
 
   final Future<Database> Function() _databaseProvider;
   Future<Database> get _db => _databaseProvider();

@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
@@ -1383,7 +1385,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'second_party_role': _secondPartyRole.text,
         'witness_name': _witnessName.text,
       };
-      await AgreementPdfService.instance.printAgreement(data);
+      if (!mounted) return;
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => AgreementDocumentPreviewScreen(agreement: data),
+      ));
     } catch (error, stackTrace) {
       debugPrint('Agreement PDF preview failed: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -1784,6 +1789,34 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ]),
         ],
       ])),
+    );
+  }
+}
+
+class AgreementDocumentPreviewScreen extends StatelessWidget {
+  const AgreementDocumentPreviewScreen({super.key, required this.agreement});
+
+  final Map<String, Object?> agreement;
+
+  @override
+  Widget build(BuildContext context) {
+    final pageFormat = switch (agreement['page_size']) {
+      'Legal' => PdfPageFormat.legal,
+      'Letter' => PdfPageFormat.letter,
+      _ => PdfPageFormat.a4,
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Agreement Preview')),
+      body: PdfPreview(
+        build: (_) => AgreementPdfService.instance.build(agreement),
+        initialPageFormat: pageFormat,
+        canChangePageFormat: false,
+        allowPrinting: false,
+        allowSharing: false,
+        canDebug: false,
+        pdfFileName: 'Agreement_Preview.pdf',
+      ),
     );
   }
 }

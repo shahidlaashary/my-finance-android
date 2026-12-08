@@ -270,40 +270,9 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   }
 
   void _showDetails(BuildContext context, Map<String, Object?> row) {
-    showModalBottomSheet<void>(
-      context: context, isScrollControlled: true, showDragHandle: true,
-      builder: (ctx) => SafeArea(child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        child: SingleChildScrollView(child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(row['title']?.toString() ?? '', style: Theme.of(ctx).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(
-                onPressed: () => AgreementPdfService.instance.shareAgreement(row),
-                icon: const Icon(Icons.share_outlined), label: const Text('Share PDF')),
-            ]),
-            const SizedBox(height: 12),
-            for (final field in <String, String>{
-              'Reason': 'category', 'First Party': 'party_one', 'Second Party': 'party_two',
-              'Status': 'status', 'Agreement Date': 'agreement_date',
-              'First Party Signed': 'first_party_signed_at', 'Second Party Signed': 'second_party_signed_at',
-              'End / Expiry Date': 'end_date',
-              'Termination Date': 'termination_date', 'Termination Reason': 'termination_reason',
-              'Details': 'description', 'Notes': 'notes',
-            }.entries)
-              if ((row[field.value]?.toString() ?? '').trim().isNotEmpty)
-                Padding(padding: const EdgeInsets.only(bottom: 10), child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(field.key, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
-                    const SizedBox(height: 3), Text(row[field.value].toString()),
-                  ],
-                )),
-          ],
-        )),
-      )),
-    );
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => AgreementDocumentPreviewScreen(agreement: row),
+    ));
   }
 }
 

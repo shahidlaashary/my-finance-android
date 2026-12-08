@@ -23,9 +23,15 @@ void main() {
     catalogDatabase = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await catalogDatabase.execute('PRAGMA foreign_keys = ON');
     await CatalogDatabaseSchema.ensure(catalogDatabase);
+    final studioTables = await database.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'");
+    final catalogTables = await catalogDatabase.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'");
+    expect(studioTables.any((row) => row['name'] == 'rights_holders'), isFalse);
+    expect(studioTables.any((row) => row['name'] == 'rights_claims'), isFalse);
+    expect(catalogTables.any((row) => row['name'] == 'rights_holders'), isTrue);
+    expect(catalogTables.any((row) => row['name'] == 'rights_claims'), isTrue);
     catalogue = CatalogueService(databaseProvider: () async => catalogDatabase);
     compositions = CompositionService(databaseProvider: () async => catalogDatabase);
-    rights = RightsManagementService(databaseProvider: () async => database);
+    rights = RightsManagementService(databaseProvider: () async => catalogDatabase);
     await rights.createHolder(name: 'Rights Holder A', type: 'person');
     await rights.createHolder(name: 'Rights Holder B', type: 'person');
   });

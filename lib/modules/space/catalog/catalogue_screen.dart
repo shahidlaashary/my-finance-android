@@ -58,6 +58,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   final _searchController = TextEditingController();
   String? _error;
   List<Map<String, Object?>> _releases = [];
+  List<Map<String, Object?>> _releaseTracks = [];
   int _releaseTrackCount = 0;
   int _releaseTracksMissingIsrc = 0;
   List<Map<String, Object?>> _compositions = [];
@@ -133,10 +134,20 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _rightsService.holders(),
         _rightsService.ownerships(),
       ]);
+      final releaseRows = values[0] as List<Map<String, Object?>>;
+      final trackGroups = await Future.wait(releaseRows.map((release) =>
+        _service.releaseTracks(release['id'].toString())));
+      final allTracks = <Map<String, Object?>>[];
+      for (var i = 0; i < trackGroups.length; i++) {
+        for (final track in trackGroups[i]) {
+          allTracks.add({...track, 'release_title': releaseRows[i]['title']});
+        }
+      }
       final audioFiles = await _mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
       if (!mounted) return;
       setState(() {
-        _releases = values[0] as List<Map<String, Object?>>;
+        _releases = releaseRows;
+        _releaseTracks = allTracks;
         final trackHealth = values[1] as Map<String, Object?>;
         _releaseTrackCount = (trackHealth['total'] as num?)?.toInt() ?? 0;
         _releaseTracksMissingIsrc = (trackHealth['missing_isrc'] as num?)?.toInt() ?? 0;
@@ -339,7 +350,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 const Divider(height: 1),
                 Expanded(child: RoyaltyForms(
                   artists: _artists, labels: _labels, companies: _companies,
-                  distributors: _distributors, releases: _releases,
+                  distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
                   wallets: _wallets, rightsHolders: _rightsHolders,
                   ownerships: _ownerships,
                   receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
@@ -1454,7 +1465,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             'Composition' => CompositionForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             'Royalty' => RoyaltyForms(artists: _artists, labels: _labels,
-              companies: _companies, distributors: _distributors, releases: _releases,
+              companies: _companies, distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
               wallets: _wallets, rightsHolders: _rightsHolders, ownerships: _ownerships,
               receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
               onSave: save),

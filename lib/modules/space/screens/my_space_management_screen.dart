@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
+import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/studio/presentation/management_screen.dart' as studio;
 
 /// Shared management hub for My Space tools and section-specific administration.
 class ManagementScreen extends StatelessWidget {
-  const ManagementScreen({super.key});
+  const ManagementScreen({super.key, this.catalogueKey});
+
+  final GlobalKey<CatalogueScreenState>? catalogueKey;
 
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context).push(
@@ -55,6 +58,24 @@ class ManagementScreen extends StatelessWidget {
               title: 'Space Tools',
               subtitle: 'Manage book folders and view My Space and device storage',
               onTap: () => _open(context, const SpaceToolsScreen()),
+            ),
+            _sectionLabel(context, 'Catalog'),
+            _entry(
+              title: 'Import Catalog',
+              subtitle: 'Import catalogue records from a CSV file',
+              onTap: () => catalogueKey?.currentState?.importCatalogue(),
+            ),
+            const SizedBox(height: 8),
+            _entry(
+              title: 'Export Catalog',
+              subtitle: 'Export catalogue records to a CSV file',
+              onTap: () => catalogueKey?.currentState?.exportCatalogue(),
+            ),
+            const SizedBox(height: 8),
+            _entry(
+              title: 'Royalty Report',
+              subtitle: 'View royalty reports and analytics',
+              onTap: () => catalogueKey?.currentState?.openRoyaltyReports(),
             ),
             _sectionLabel(context, 'Studio'),
             _entry(

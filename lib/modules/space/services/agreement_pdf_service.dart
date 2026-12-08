@@ -66,6 +66,20 @@ class AgreementPdfService {
   double _lineSpacing(Map<String, Object?> data) =>
       (_formatConfig(data)['lineSpacing'] as num?)?.toDouble() ?? 3.0;
 
+  bool _isCompactTemplate(Map<String, Object?> data) {
+    final reason = _value(data, 'stamp_reason', _value(data, 'category'));
+    return reason.isNotEmpty && reason != 'Music Rights Agreement' && reason != 'Other';
+  }
+
+  double _clauseFontSize(Map<String, Object?> data) =>
+      _isCompactTemplate(data) ? _bodyFontSize(data).clamp(8.5, 9.5).toDouble() : _bodyFontSize(data);
+
+  double _clauseLineSpacing(Map<String, Object?> data) =>
+      _isCompactTemplate(data) ? _lineSpacing(data).clamp(0.5, 1.5).toDouble() : _lineSpacing(data);
+
+  double _clauseBottomSpacing(Map<String, Object?> data) =>
+      _isCompactTemplate(data) ? 4 : 9;
+
   pw.EdgeInsets _pageMargins(Map<String, Object?> data) {
     final config = _formatConfig(data);
     return pw.EdgeInsets.fromLTRB(
@@ -244,21 +258,21 @@ class AgreementPdfService {
             final body = lineBreak > 0 ? text.substring(lineBreak + 1).trim() : text;
             final hasHeading = RegExp(r'^\d+\.\s+.+$').hasMatch(heading);
             return pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 9),
+              padding: pw.EdgeInsets.only(bottom: _clauseBottomSpacing(data)),
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   if (hasHeading)
                     pw.Padding(
-                      padding: const pw.EdgeInsets.only(bottom: 4),
+                      padding: pw.EdgeInsets.only(bottom: _isCompactTemplate(data) ? 2 : 4),
                       child: pw.Text(heading,
-                        style: pw.TextStyle(fontSize: _bodyFontSize(data) + .5, fontWeight: pw.FontWeight.bold)),
+                        style: pw.TextStyle(fontSize: _clauseFontSize(data) + .5, fontWeight: pw.FontWeight.bold)),
                     ),
                   if (hasHeading && heading == '1. Rights Holder & Authorization')
-                    _clauseOneBody(body, _value(data, 'party_one', '[First Party]'), fontSize: _bodyFontSize(data), lineSpacing: _lineSpacing(data))
+                    _clauseOneBody(body, _value(data, 'party_one', '[First Party]'), fontSize: _clauseFontSize(data), lineSpacing: _clauseLineSpacing(data))
                   else
                     pw.Text(hasHeading ? body : text, textAlign: pw.TextAlign.justify,
-                      style: pw.TextStyle(fontSize: _bodyFontSize(data), lineSpacing: _lineSpacing(data))),
+                      style: pw.TextStyle(fontSize: _clauseFontSize(data), lineSpacing: _clauseLineSpacing(data))),
                 ],
               ),
             );
@@ -419,23 +433,23 @@ class AgreementPdfService {
             final clauseBody = lineBreak > 0 ? text.substring(lineBreak + 1).trim() : text;
             final hasHeading = RegExp(r'^\d+\.\s+.+$').hasMatch(clauseHeading);
             return pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 9),
+              padding: pw.EdgeInsets.only(bottom: _clauseBottomSpacing(data)),
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   if (hasHeading)
                     pw.Padding(
-                      padding: const pw.EdgeInsets.only(bottom: 4),
+                      padding: pw.EdgeInsets.only(bottom: _isCompactTemplate(data) ? 2 : 4),
                       child: pw.Text(clauseHeading,
-                        style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+                        style: pw.TextStyle(fontSize: _isCompactTemplate(data) ? 10 : 11, fontWeight: pw.FontWeight.bold)),
                     ),
                   if (hasHeading && clauseHeading == '1. Rights Holder & Authorization')
                     _clauseOneBody(clauseBody,
-                        _value(clauseData, 'party_one', '[First Party]'), fontSize: _bodyFontSize(data), lineSpacing: _lineSpacing(data))
+                        _value(clauseData, 'party_one', '[First Party]'), fontSize: _clauseFontSize(data), lineSpacing: _clauseLineSpacing(data))
                   else
                     pw.Text(hasHeading ? clauseBody : text,
                       textAlign: pw.TextAlign.justify,
-                      style: pw.TextStyle(fontSize: _bodyFontSize(data), lineSpacing: _lineSpacing(data))),
+                      style: pw.TextStyle(fontSize: _clauseFontSize(data), lineSpacing: _clauseLineSpacing(data))),
                 ],
               ),
             );
@@ -584,7 +598,7 @@ class AgreementPdfService {
       if (partiesAdded) return;
       partiesAdded = true;
       if (partyChildren.isNotEmpty) {
-        sections..add(pw.SizedBox(height: 18))..add(partyRow);
+        sections..add(pw.SizedBox(height: _isCompactTemplate(data) ? 10 : 18))..add(partyRow);
       }
     }
     void addWitness() {
@@ -592,7 +606,7 @@ class AgreementPdfService {
       witnessAdded = true;
       if (showWitness) {
         sections
-          ..add(pw.SizedBox(height: 20))
+          ..add(pw.SizedBox(height: _isCompactTemplate(data) ? 10 : 20))
           ..add(partyLabel(_fieldLabel(data, 'witness_name', 'Witness'), witnessName));
       }
     }

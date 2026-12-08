@@ -35,6 +35,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
   int? _catalogueReturnTabIndex;
+  bool _returnToManagement = false;
   String _catalogueSectionTitle = 'Catalog';
 
   // Shared labels keep the bottom navigation and AppBar in sync.
@@ -289,6 +290,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           if (!mounted) return;
           setState(() {
             _catalogueReturnTabIndex = _selectedTabIndex;
+            _returnToManagement = true;
             _selectedTabIndex = 5;
           });
           _catalogueKey.currentState?.openCatalogManagement(entity);
@@ -302,13 +304,16 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: _selectedTabIndex == 5 &&
-                ((_catalogueKey.currentState?.canGoBack ?? false) || _catalogueReturnTabIndex != null)
+                ((_catalogueKey.currentState?.canGoBack ?? false) || _returnToManagement || _catalogueReturnTabIndex != null)
             ? IconButton(
                 tooltip: 'Back',
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () {
                   if (_catalogueKey.currentState?.canGoBack ?? false) {
                     _catalogueKey.currentState?.goBack();
+                  } else if (_returnToManagement) {
+                    setState(() => _returnToManagement = false);
+                    _openManagement();
                   } else if (_catalogueReturnTabIndex != null) {
                     final target = _catalogueReturnTabIndex!;
                     setState(() {
@@ -456,6 +461,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         onTap: () {
           if (index == 5) {
             _catalogueReturnTabIndex = null;
+            _returnToManagement = false;
             _catalogueKey.currentState?.showCatalogueOverview();
           }
           setState(() => _selectedTabIndex = index);

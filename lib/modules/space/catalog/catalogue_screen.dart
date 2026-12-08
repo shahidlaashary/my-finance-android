@@ -66,6 +66,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   List<Map<String, Object?>> _artists = [];
   List<Map<String, Object?>> _labels = [];
   List<Map<String, Object?>> _companies = [];
+  List<Map<String, Object?>> _publishers = [];
   List<Map<String, Object?>> _distributors = [];
   List<Map<String, Object?>> _royalties = [];
   List<Map<String, dynamic>> _wallets = [];
@@ -85,13 +86,21 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   static const _catalogueTabNames = [
-    'Catalog', 'Artists', 'Labels', 'Partners', 'Releases', 'Compositions', 'Royalties',
+    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Partners', 'Releases', 'Compositions', 'Royalties',
   ];
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void openCatalogManagement(String entity) {
+    final section = switch (entity) {
+      'Company' => 'Companies', 'Publisher' => 'Publishers', 'Label' => 'Labels',
+      'Distributor' => 'Distributors', _ => 'Catalog',
+    };
+    _showCatalogueSection(section);
   }
 
   void _showCatalogueSection(String section, {bool addToHistory = true}) {
@@ -127,6 +136,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _service.artists(),
         _service.labels(),
         _service.companies(),
+        _service.publishers(),
         _service.distributors(),
         _royaltyService.allRecords(),
         _service.recentCatalogueActivity(),
@@ -156,12 +166,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _artists = values[3] as List<Map<String, Object?>>;
         _labels = values[4] as List<Map<String, Object?>>;
         _companies = values[5] as List<Map<String, Object?>>;
-        _distributors = values[6] as List<Map<String, Object?>>;
-        _royalties = values[7] as List<Map<String, Object?>>;
-        _recentActivity = values[8] as List<Map<String, Object?>>;
-        _wallets = values[9] as List<Map<String, dynamic>>;
-        _rightsHolders = values[10] as List<Map<String, Object?>>;
-        _ownerships = values[11] as List<Map<String, Object?>>;
+        _publishers = values[6] as List<Map<String, Object?>>;
+        _distributors = values[7] as List<Map<String, Object?>>;
+        _royalties = values[8] as List<Map<String, Object?>>;
+        _recentActivity = values[9] as List<Map<String, Object?>>;
+        _wallets = values[10] as List<Map<String, dynamic>>;
+        _rightsHolders = values[11] as List<Map<String, Object?>>;
+        _ownerships = values[12] as List<Map<String, Object?>>;
         _loading = false;
       });
     } catch (error) {
@@ -248,7 +259,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'releaseId': existing?['release_id'], 'mediaFileId': existing?['media_file_id'],
       'isrc': existing?['isrc'],
       'iswc': existing?['iswc'], 'publisher': existing?['publisher_name'],
-      'publisherCompanyId': existing?['publisher_company_id'],
+      'publisherId': existing?['publisher_id'],
+      'labelCompanyId': existing?['company_id'],
       'compositionNumber': existing?['composition_number'],
       'credits': <String, List<String>>{},
       'assetType': existing?['asset_type'], 'assetId': existing?['asset_id'],
@@ -305,7 +317,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 const Divider(height: 1),
                 Expanded(child: CatalogueForms(
                   kind: formKind, artists: _artists, labels: _labels, companies: _companies,
-                  distributors: _distributors, releases: _releases, audioFiles: _audioFiles,
+                  publishers: _publishers, distributors: _distributors, releases: _releases, audioFiles: _audioFiles,
                   initialValues: initialValues, isEditing: editing,
                   onCreateArtist: (name) async {
                     await _service.createArtist(name);
@@ -317,6 +329,12 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                     await _service.createCompany(name);
                     final updated = await _service.companies();
                     if (mounted) setState(() => _companies = updated);
+                    return updated;
+                  },
+                  onCreatePublisher: (name) async {
+                    await _service.createPublisher(name);
+                    final updated = await _service.publishers();
+                    if (mounted) setState(() => _publishers = updated);
                     return updated;
                   },
                   onSave: (values) async {
@@ -950,6 +968,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final addKind = switch (tabName) {
         'Artists' => 'Artist',
         'Labels' => 'Label',
+        'Companies' => 'Company',
+        'Publishers' => 'Publisher',
+        'Distributors' => 'Distributor',
         'Partners' => 'Partner',
         'Releases' => 'Release',
         'Compositions' => 'Composition',
@@ -1170,7 +1191,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           else PopupMenuButton<String>(padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 42, minHeight: 36), iconSize: 20, tooltip: 'Record actions',
             onSelected: (action) { if (action == 'edit') { switch (kind) {
               case 'Artist': _editNamedRecord('Artist', row); break; case 'Label': _editNamedRecord('Label', row); break;
-              case 'Company': _editNamedRecord('Company', row); break; case 'Distributor': _editNamedRecord('Distributor', row); break;
+              case 'Company': _editNamedRecord('Company', row); break; case 'Publisher': _editNamedRecord('Publisher', row); break; case 'Distributor': _editNamedRecord('Distributor', row); break;
               case 'Release': _editRelease(row); break; case 'Royalty': _editRoyalty(row); break;
               case 'Composition': _openForm('Composition', existing: row); break;
             }} else if (action == 'delete') { _deleteCatalogueRecord(kind, row); } },
@@ -1199,8 +1220,16 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           legalName: (data['legal'] as String).isEmpty ? null : data['legal'] as String, notes: notes);
       }
     } else if (kind == 'Label') {
-      if (editing) await _service.updateLabel(existing['id'].toString(), name, notes: notes);
-      else await _service.createLabel(name, notes: notes);
+      final companyId = data['labelCompanyId']?.toString() ?? '';
+      if (editing) await _service.updateLabel(existing['id'].toString(), name, companyId: companyId, notes: notes);
+      else await _service.createLabel(name, companyId: companyId, notes: notes);
+    } else if (kind == 'Publisher') {
+      final website = (data['website'] as String? ?? '').trim();
+      final contact = (data['contact'] as String? ?? '').trim();
+      if (editing) await _service.updatePublisher(existing['id'].toString(), name,
+        website: website.isEmpty ? null : website, contact: contact.isEmpty ? null : contact, notes: notes);
+      else await _service.createPublisher(name,
+        website: website.isEmpty ? null : website, contact: contact.isEmpty ? null : contact, notes: notes);
     } else if (kind == 'Partner' || kind == 'Company' || kind == 'Distributor') {
       final partnerType = data['partnerType'] as String? ?? (kind == 'Distributor' ? 'distributor' : 'company');
       if (partnerType == 'distributor') {
@@ -1270,14 +1299,14 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     } else if (kind == 'Composition') {
       final iswc = (data['iswc'] as String? ?? '').trim();
       final publisher = (data['publisher'] as String? ?? '').trim();
-      final publisherCompanyId = data['publisherCompanyId']?.toString();
+      final publisherId = data['publisherId']?.toString();
       final credits = data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{};
       if (editing) {
         await _compositionService.updateComposition(
           id: existing['id'].toString(), title: name,
           iswc: iswc.isEmpty ? null : iswc,
           publisherName: publisher.isEmpty ? null : publisher,
-          publisherCompanyId: publisherCompanyId,
+          publisherId: publisherId,
           notes: notes,
           credits: credits,
         );
@@ -1285,7 +1314,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         await _compositionService.createComposition(
           title: name, iswc: iswc.isEmpty ? null : iswc,
           publisherName: publisher.isEmpty ? null : publisher,
-          publisherCompanyId: publisherCompanyId,
+          publisherId: publisherId,
           notes: notes, credits: credits,
         );
       }
@@ -1846,7 +1875,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             child: Icon(Icons.label_outline, color: Theme.of(context).colorScheme.primary),
           ),
           title: row['name'].toString(),
-          subtitle: 'Record label',
+          subtitle: 'Company: ${row['company_name'] ?? '—'}',
           onTap: () => _showLabel(row),
         ),
         'No labels yet',
@@ -1854,6 +1883,21 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         Icons.label_outline,
         tabName: 'Labels',
       ),
+      'Companies' => _catalogueList(
+        _visibleRows(_companies, 'Companies'),
+        (row) => _recordCard(row: row, kind: 'Company', leading: const CircleAvatar(child: Icon(Icons.business_outlined)),
+          title: row['name'].toString(), subtitle: 'Own company', onTap: () => _editNamedRecord('Company', row)),
+        'No companies yet', 'Add your own companies; labels are linked to a company.', Icons.business_outlined, tabName: 'Companies'),
+      'Publishers' => _catalogueList(
+        _visibleRows(_publishers, 'Publishers'),
+        (row) => _recordCard(row: row, kind: 'Publisher', leading: const CircleAvatar(child: Icon(Icons.account_balance_outlined)),
+          title: row['name'].toString(), subtitle: 'Publishing company', onTap: () => _editNamedRecord('Publisher', row)),
+        'No publishers yet', 'Manage independent publishing companies used by compositions.', Icons.account_balance_outlined, tabName: 'Publishers'),
+      'Distributors' => _catalogueList(
+        _visibleRows(_distributors, 'Distributors'),
+        (row) => _recordCard(row: row, kind: 'Distributor', leading: const CircleAvatar(child: Icon(Icons.local_shipping_outlined)),
+          title: row['name'].toString(), subtitle: 'External distribution partner', onTap: () => _editNamedRecord('Distributor', row)),
+        'No distributors yet', 'Manage external partners that distribute your releases.', Icons.local_shipping_outlined, tabName: 'Distributors'),
       'Partners' => _catalogueList(
         _visibleRows([..._companies, ..._distributors], 'Partners'),
         (row) {

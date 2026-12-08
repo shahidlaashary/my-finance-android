@@ -12,7 +12,7 @@ class AgreementTemplateService {
     'Music Distribution Agreement',
     'Music Rights Agreement',
     'Music Licensing Agreement',
-    'No Objections Certificate (NOC)',
+    'No Objection Certificate',
     'Partnership Deed',
     'Rent Agreement',
     'Sale Deed',

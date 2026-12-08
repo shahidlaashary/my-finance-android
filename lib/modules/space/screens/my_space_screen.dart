@@ -34,7 +34,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _overviewKey = GlobalKey<_OverviewScreenState>();
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
-  late final PageController _pageController;
+  late final TabController _tabController;
   static const List<int> _swipeOrder = [0, 1, 2, 5, 3, 4];
   int? _catalogueReturnTabIndex;
   bool _returnToManagement = false;
@@ -66,13 +66,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: 0);
+    _tabController = TabController(length: _swipeOrder.length, vsync: this, initialIndex: 0)..addListener(_onTabChanged);
     _refresh();
   }
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
     super.dispose();
   }
 
@@ -84,13 +85,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       _returnToManagement = false;
       _catalogueKey.currentState?.showCatalogueOverview();
     }
-    if (_selectedTabIndex != index) setState(() => _selectedTabIndex = index);
-    if (_pageController.hasClients && _pageController.page?.round() != page) {
-      _pageController.animateToPage(page, duration: const Duration(milliseconds: 280), curve: Curves.easeInOutCubic);
+    if (_tabController.index != page) {
+      _tabController.animateTo(page, duration: const Duration(milliseconds: 280), curve: Curves.easeInOutCubic);
     }
   }
 
-  void _onPageChanged(int page) {
+  void _onTabChanged() {
+    if (!mounted || _tabController.indexIsChanging) return;
+    final page = _tabController.index;
     if (page < 0 || page >= _swipeOrder.length) return;
     final index = _swipeOrder[page];
     if (index == 5) {
@@ -432,10 +434,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      body: PageView(
-        controller: _pageController,
+      body: TabBarView(
+        controller: _tabController,
         physics: const PageScrollPhysics(),
-        onPageChanged: _onPageChanged,
         children: _swipeOrder.map((index) => KeepAlive(
           keepAlive: true,
           child: switch (index) {

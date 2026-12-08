@@ -24,26 +24,30 @@ class CatalogDatabaseSchema {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS companies (
         id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        contact_person TEXT, email TEXT, phone TEXT, website TEXT, address TEXT, country TEXT,
         notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS labels (
         id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
-        company_id TEXT NOT NULL, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        company_id TEXT NOT NULL, website TEXT, contact_person TEXT, email TEXT, phone TEXT,
+        notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
         FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE RESTRICT
       )
     ''');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS distributors (
         id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
-        website TEXT, contact TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+        website TEXT, portal_url TEXT, contact_person TEXT, email TEXT, phone TEXT,
+        address TEXT, country TEXT, contact TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS publishers (
         id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
-        website TEXT, contact TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+        website TEXT, contact_person TEXT, email TEXT, phone TEXT, address TEXT, country TEXT,
+        contact TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');
     await db.execute('''

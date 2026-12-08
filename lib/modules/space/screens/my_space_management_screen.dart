@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
-import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/studio/presentation/management_screen.dart' as studio;
 
@@ -56,12 +55,6 @@ class ManagementScreen extends StatelessWidget {
               title: 'Space Tools',
               subtitle: 'Manage book folders and view My Space and device storage',
               onTap: () => _open(context, const SpaceToolsScreen()),
-            ),
-            _sectionLabel(context, 'Docs'),
-            _entry(
-              title: 'Documents',
-              subtitle: 'Browse and manage saved documents',
-              onTap: () => _open(context, const SpaceDocumentsScreen()),
             ),
             _sectionLabel(context, 'Studio'),
             _entry(

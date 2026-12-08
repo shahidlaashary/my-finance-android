@@ -125,9 +125,14 @@ class CatalogueService {
   Future<void> updateLabel(String id, String name, {required String companyId, String? notes}) async {
     final value = name.trim();
     if (id.trim().isEmpty || value.isEmpty || companyId.trim().isEmpty) throw ArgumentError('Label ID, name and Company are required.');
-    await (await _db).update('labels', {
-      'name': value, 'company_id': companyId.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
-    }, where: 'id = ?', whereArgs: [id]);
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.update('labels', {
+        'name': value, 'company_id': companyId.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
+      }, where: 'id = ?', whereArgs: [id]);
+      await txn.update('releases', {'company_id': companyId.trim(), 'updated_at': _now()},
+        where: 'label_id = ?', whereArgs: [id]);
+    });
   }
 
   Future<void> updatePublisher(String id, String name, {String? website, String? contact, String? notes}) async {
@@ -632,6 +637,8 @@ class CatalogueService {
           await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Label':
+          await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
+            where: 'label_id = ?', whereArgs: [id]);
           await txn.delete('labels', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Company':
@@ -678,7 +685,8 @@ class CatalogueService {
             await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Label':
-            await txn.update('releases', {'label_id': null}, where: 'label_id IN ($marks)', whereArgs: ids);
+            await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
+              where: 'label_id IN ($marks)', whereArgs: ids);
             await txn.delete('labels', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Company':

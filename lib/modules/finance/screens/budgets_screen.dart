@@ -447,16 +447,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     }).toList();
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
-        elevation: 0,
-        titleSpacing: 16,
-        toolbarHeight: 56,
-        title: GeneralPreferences.instance.personalizedHeaderTitle(context, Text(appText(context, "My Budgets", "My Budgets"), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface))),
-        actions: buildSharedAppBarActions(context),
-      ),
-      body: _loading
+            body: _loading
           ? Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _loadData,

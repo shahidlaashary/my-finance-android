@@ -1814,7 +1814,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   Widget _overviewPage() {
     final scheme = Theme.of(context).colorScheme;
     final companyDistributorCount = _companies.length + _distributors.length;
-    final totalRecords = _artists.length + _labels.length + companyDistributorCount + _publishers.length + _releases.length + _compositions.length + _royalties.length;
+    final totalRecords = _artists.length + _labels.length + companyDistributorCount + _publishers.length + _releases.length + _compositions.length + _royalties.length + _rightsHolders.length + _ownerships.length + _rightsLicenses.length + _rightsClaims.length;
     final missingUpc = _releases.where((row) => (row['upc']?.toString() ?? '').isEmpty).length;
     final missingArtwork = _releases.where((row) => (row['artwork_path']?.toString() ?? '').isEmpty).length;
     final missingIsrc = _releaseTracksMissingIsrc;
@@ -1830,7 +1830,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 6),
       (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 7),
       (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 8),
-      (title: 'Rights', count: _rightsHolders.length + _ownerships.length + _rightsLicenses.length + _rightsClaims.length, icon: Icons.verified_user_outlined, tab: 99),
+      (title: 'Holders', count: _rightsHolders.length, icon: Icons.people_outline_rounded, tab: -1),
+      (title: 'Ownerships', count: _ownerships.length, icon: Icons.verified_user_outlined, tab: -2),
+      (title: 'Licenses', count: _rightsLicenses.length, icon: Icons.description_outlined, tab: -3),
+      (title: 'Claims', count: _rightsClaims.length, icon: Icons.gavel_rounded, tab: -4),
     ];
 
     Widget heading(String title, {String? subtitle, Widget? trailing}) => Padding(
@@ -1851,7 +1854,19 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _openCatalogueSection(item.tab),
+        onTap: () {
+          if (item.tab < 0) {
+            final kind = switch (item.tab) {
+              -1 => 'Holder',
+              -2 => 'Ownership',
+              -3 => 'License',
+              _ => 'Claim',
+            };
+            RightsManagementScreen.openSection(context, kind);
+          } else {
+            _openCatalogueSection(item.tab);
+          }
+        },
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

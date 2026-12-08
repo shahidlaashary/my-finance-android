@@ -1528,7 +1528,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               audioFiles: _audioFiles, onSave: save),
             'Composition' => CompositionForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Royalty' => RoyaltyForms(artists: _artists, labels: _labels, publishers: _publishers,
+            'Royalty' => RoyaltyForms(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
               wallets: _wallets, rightsHolders: _rightsHolders, ownerships: _ownerships,
               receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),

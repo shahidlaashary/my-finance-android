@@ -127,14 +127,14 @@ class AgreementPdfService {
         'Agreement terms have not been added.');
     final territory = _value(data, 'territory', 'Worldwide');
     final replacements = <String, String>{
-      '{{first_party}}': _value(data, 'party_one', '[First Party]'),
-      '{{father_name}}': _value(data, 'stamp_father', '[Father Name]'),
-      '{{second_party}}': _value(data, 'party_two', '[Second Party]'),
-      '{{address}}': _value(data, 'address', '[Address]'),
-      '{{label_name}}': _value(data, 'label_name', '[Label]'),
-      '{{territory}}': territory,
-      '{{term_years}}': _value(data, 'term_years', '10'),
-      '{{agreement_date}}': _formatEStampDate(_value(data, 'agreement_date', '[Agreement Date]')),
+      '{{first_party}}': _fieldVisible(data, 'party_one') ? _value(data, 'party_one', '[First Party]') : '',
+      '{{father_name}}': _fieldVisible(data, 'stamp_father') ? _value(data, 'stamp_father', '[Father Name]') : '',
+      '{{second_party}}': _fieldVisible(data, 'party_two') ? _value(data, 'party_two', '[Second Party]') : '',
+      '{{address}}': _fieldVisible(data, 'address') ? _value(data, 'address', '[Address]') : '',
+      '{{label_name}}': _fieldVisible(data, 'label_name') ? _value(data, 'label_name', '[Label]') : '',
+      '{{territory}}': _fieldVisible(data, 'territory') ? territory : '',
+      '{{term_years}}': _fieldVisible(data, 'term_years') ? _value(data, 'term_years', '10') : '',
+      '{{agreement_date}}': _fieldVisible(data, 'agreement_date') ? _formatEStampDate(_value(data, 'agreement_date', '[Agreement Date]')) : '',
     };
     replacements.forEach((key, value) => body = body.replaceAll(key, value));
     // Older saved template snapshots may contain a literal "worldwide"
@@ -181,7 +181,7 @@ class AgreementPdfService {
     if (format == 'General') return _buildGeneral(data);
     final document = pw.Document();
     final title = _value(data, 'title', _value(data, 'template_title_snapshot', 'Music Rights Agreement'));
-    final clauses = renderClauses(data);
+    final clauses = _fieldVisible(data, 'agreement_clauses') ? renderClauses(data) : '';
     final tracks = _value(data, 'track_details');
     final trackRows = tracks.split('\n').map((line) => line.trim())
         .where((line) => line.isNotEmpty).toList();
@@ -470,7 +470,7 @@ class AgreementPdfService {
             if (showSignature) pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
-                pw.Text('Signature:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                pw.Text(_fieldLabel(data, 'signature_data', 'Signature') + ':', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(width: 4),
                 pw.SizedBox(
                   width: 100,
@@ -630,6 +630,11 @@ class AgreementPdfService {
 
     document.addPage(pw.MultiPage(
       pageFormat: pageFormat,
+      theme: pw.ThemeData.withFont(
+        base: _font(data), bold: _font(data, bold: true),
+        italic: _font(data, italic: true),
+        boldItalic: _font(data, bold: true, italic: true),
+      ),
       // E-Stamp PDF page margins for both stages: 0.85 inch left/right, 0.30 inch top, and 0.25 inch bottom.
       margin: _pageMargins(data),
       build: (_) => [

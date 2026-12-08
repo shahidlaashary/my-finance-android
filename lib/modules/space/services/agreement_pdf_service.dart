@@ -140,7 +140,7 @@ class AgreementPdfService {
     // Older saved template snapshots may contain a literal "worldwide"
     // instead of the territory placeholder. Keep their wording consistent
     // with the selected territory without ever expanding region membership.
-    if (territory.toLowerCase() != 'worldwide') {
+    if (_fieldVisible(data, 'territory') && territory.toLowerCase() != 'worldwide') {
       body = body.replaceAll(RegExp(r'\bworldwide\b', caseSensitive: false), 'in ' + territory);
     }
     return body;
@@ -519,7 +519,7 @@ class AgreementPdfService {
     return <pw.Widget>[
       if (_fieldVisible(data, 'agreement_heading')) pw.Center(
         child: pw.Text(
-          _fieldLabel(data, 'agreement_heading', heading),
+          heading,
           textAlign: pw.TextAlign.center,
           style: pw.TextStyle(fontSize: _headingFontSize(data), fontWeight: pw.FontWeight.bold),
         ),

@@ -177,6 +177,11 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     }
   }
 
+  String _lookupName(List<Map<String, Object?>> rows, String? id, String key) {
+    for (final row in rows) { if (row['id']?.toString() == id) return row[key]?.toString() ?? ''; }
+    return '';
+  }
+
   void _calculatePayable() {
     final received = widget.receivedRecords.where((row) => row['id']?.toString() == _receivedId).toList();
     final share = double.tryParse(_share.text.trim());
@@ -337,11 +342,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         'wallet_id': _walletId, 'statement_path': _statementPath,
         'reference': _reference.text.trim(), 'notes': _type == 'received' ? _receivedNotes.text.trim() : _payableNotes.text.trim(),
         'received_id': _receivedId, 'rights_holder_id': _holderId,
-        'rights_holder_name': widget.rightsHolders.where((r) => r['id']?.toString() == _holderId)
-            .map((r) => r['name'].toString()).firstOrNull ?? '',
+        'rights_holder_name': _lookupName(widget.rightsHolders, _holderId, 'name'),
         'asset_type': 'release', 'asset_id': _releaseId,
-        'asset_name': widget.releases.where((r) => r['id']?.toString() == _releaseId)
-            .map((r) => r['title'].toString()).firstOrNull ?? '',
+        'asset_name': _lookupName(widget.releases, _releaseId, 'title'),
         'share_percent': share, 'payable_amount': payable,
       });
     } catch (error) {

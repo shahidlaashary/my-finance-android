@@ -111,7 +111,7 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS royalty_received_records (
+      CREATE TABLE IF NOT EXISTS royalty_received (
         id TEXT PRIMARY KEY,
         partner_name TEXT NOT NULL,
         partner_type TEXT NOT NULL CHECK (partner_type IN ('company', 'distributor')),
@@ -133,7 +133,7 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS royalty_payable_records (
+      CREATE TABLE IF NOT EXISTS royalty_payable (
         id TEXT PRIMARY KEY,
         received_id TEXT,
         rights_holder_id TEXT,
@@ -163,12 +163,12 @@ class CatalogDatabaseSchema {
         reference TEXT,
         notes TEXT,
         created_at TEXT NOT NULL,
-        FOREIGN KEY (payable_id) REFERENCES royalty_payable_records(id) ON DELETE RESTRICT
+        FOREIGN KEY (payable_id) REFERENCES royalty_payable(id) ON DELETE RESTRICT
       )
     ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_received_date ON royalty_received_records(received_date DESC)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_received ON royalty_payable_records(received_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_holder ON royalty_payable_records(rights_holder_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_received_date ON royalty_received(received_date DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_received ON royalty_payable(received_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_holder ON royalty_payable(rights_holder_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payments_payable ON royalty_payments(payable_id, payment_date DESC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_title ON releases(title COLLATE NOCASE)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_number ON releases(release_number)');

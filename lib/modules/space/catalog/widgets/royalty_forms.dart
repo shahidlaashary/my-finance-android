@@ -221,7 +221,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         isExpanded: true,
         decoration: const InputDecoration(labelText: 'From • Distributor / Publisher', border: OutlineInputBorder()),
         items: partners.map((r) => DropdownMenuItem<String>(
-          value: '${r['type']}|${r['name']}', child: Text('${r['name']} • ${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'}'))).toList(),
+          value: '${r['type']}|${r['name']}', child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})"))).toList(),
         onChanged: (value) => setState(() {
           _partnerSelection = value;
           final parts = (value ?? '').split('|');

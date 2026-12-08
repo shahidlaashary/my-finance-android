@@ -26,7 +26,7 @@ class MySpaceScreen extends StatefulWidget {
   State<MySpaceScreen> createState() => _MySpaceScreenState();
 }
 
-class _MySpaceScreenState extends State<MySpaceScreen> {
+class _MySpaceScreenState extends State<MySpaceScreen> with SingleTickerProviderStateMixin {
   final _space = MySpaceService.instance;
   final _documentsKey = GlobalKey<SpaceDocumentsScreenState>();
   final _workKey = GlobalKey<WorkScreenState>();

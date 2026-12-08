@@ -126,6 +126,18 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     return nextLoad;
   }
 
+  Future<void> _refreshRecords() async {
+    // If the initial/another load is still running, wait for it first.
+    // Then always start a fresh read so a newly saved record cannot be
+    // hidden behind an older in-flight catalogue request.
+    final activeLoad = _loadInProgress;
+    if (activeLoad != null) {
+      await activeLoad;
+    }
+    if (!mounted) return;
+    await _loadRecords();
+  }
+
   Future<void> _performLoadRecords() async {
     setState(() { _loading = true; _error = null; });
     try {
@@ -1573,7 +1585,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         }
       }
     }
-    await _loadRecords();
+    await _refreshRecords();
     if (mounted) _showMessage('$kind ${editing ? 'updated' : 'added'} successfully.');
   }
 

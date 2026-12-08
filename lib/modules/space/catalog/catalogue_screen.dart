@@ -1481,7 +1481,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final recordType = data['record_type']?.toString() ?? 'received';
       if (recordType == 'received') {
         final args = {
-          'partnerName': data['distributor_name']?.toString() ?? '',
+          'partnerName': (data['type']?.toString() == 'publisher' ? data['publisher'] : data['distributor'])?.toString() ?? '',
           'partnerType': data['type']?.toString() ?? 'company',
           'labelName': data['label_name']?.toString(),
           'periodStart': data['period_start']?.toString() ?? '',
@@ -2124,7 +2124,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
             child: Icon(Icons.payments_outlined, color: Theme.of(context).colorScheme.primary),
           ),
-          title: (royalty['distributor_name'] ?? royalty['rights_holder_name'] ?? 'Royalty').toString(),
+          title: ((royalty['type'] == 'publisher' ? royalty['publisher'] : royalty['distributor']) ?? royalty['rights_holder_name'] ?? 'Royalty').toString(),
           subtitle: royalty['record_type'] == 'received'
              ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}'
              : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}',

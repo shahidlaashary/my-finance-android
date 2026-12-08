@@ -22,19 +22,26 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS labels (
-        id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
-        notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
-      )
-    ''');
-    await db.execute('''
       CREATE TABLE IF NOT EXISTS companies (
         id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS labels (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        company_id TEXT NOT NULL, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE RESTRICT
+      )
+    ''');
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS distributors (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        website TEXT, contact TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS publishers (
         id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         website TEXT, contact TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
@@ -90,9 +97,9 @@ class CatalogDatabaseSchema {
     ''');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS composition_publishers (
-        composition_id TEXT PRIMARY KEY, company_id TEXT,
+        composition_id TEXT PRIMARY KEY, publisher_id TEXT,
         FOREIGN KEY (composition_id) REFERENCES compositions(id) ON DELETE CASCADE,
-        FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL
+        FOREIGN KEY (publisher_id) REFERENCES publishers(id) ON DELETE SET NULL
       )
     ''');
     await db.execute('''

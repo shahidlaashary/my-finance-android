@@ -973,6 +973,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     required String subtitle,
     required IconData icon,
     required VoidCallback onTap,
+    VoidCallback? onEdit,
   }) {
     final selected = _selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
     return Card(
@@ -1012,7 +1013,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 tooltip: 'Record actions',
                 onSelected: (action) {
                   if (action == 'edit') {
-                    _editNamedRecord(kind, row);
+                    if (onEdit != null) { onEdit(); } else { _editNamedRecord(kind, row); }
                   } else if (action == 'delete') {
                     _deleteCatalogueRecord(kind, row);
                   }
@@ -2145,23 +2146,20 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       ),
       'Releases' => _catalogueList(
         _visibleRows(_releases, 'Releases'),
-        (release) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _recordCard(
-              row: release,
-              kind: 'Release',
-              leading: CircleAvatar(child: Text(release['release_number'].toString())),
-              title: release['title'].toString(),
-              subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
-              onTap: () => _showRelease(release),
-            ),
-          ],
+        (release) => _namedEntityListTile(
+          row: release,
+          kind: 'Release',
+          title: release['title'].toString(),
+          subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
+          icon: Icons.album_outlined,
+          onTap: () => _showRelease(release),
+          onEdit: () => _editRelease(release),
         ),
         'No releases yet',
         'Add a Single, EP or Album to start your music catalogue.',
         Icons.album_outlined,
         tabName: 'Releases',
+        listLayout: true,
       ),
       'Compositions' => _catalogueList(
         _visibleRows(_compositions, 'Compositions'),

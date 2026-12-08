@@ -92,7 +92,10 @@ class RoyaltyService {
     final net = grossAmount - deductions;
     try {
       await db.insert('royalty_received', {
-        'id': id, 'distributor_name': partner, 'type': partnerType,
+        'id': id,
+        'distributor': partnerType == 'distributor' ? partner : null,
+        'publisher': partnerType == 'publisher' ? partner : null,
+        'type': partnerType,
         'label_name': labelName?.trim().isEmpty == true ? null : labelName?.trim(),
         'period_start': periodStart, 'period_end': periodEnd, 'received_date': receivedDate,
         'gross_amount': grossAmount, 'deductions': deductions, 'net_amount': net,
@@ -204,7 +207,9 @@ class RoyaltyService {
         throw StateError('The linked income transaction is missing. Delete and recreate this received record.');
       }
       await db.update('royalty_received', {
-        'distributor_name': partnerName.trim(), 'type': partnerType,
+        'distributor': partnerType == 'distributor' ? partnerName.trim() : null,
+      'publisher': partnerType == 'publisher' ? partnerName.trim() : null,
+      'type': partnerType,
         'label_name': labelName?.trim().isEmpty == true ? null : labelName?.trim(),
         'period_start': periodStart, 'period_end': periodEnd, 'received_date': receivedDate,
         'gross_amount': grossAmount, 'deductions': deductions, 'net_amount': net,

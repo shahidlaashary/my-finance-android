@@ -988,7 +988,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             validator: (value) {
               final code = value?.trim().toUpperCase() ?? '';
               if (code.isEmpty) return null;
-              return RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]
+              return RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]$').hasMatch(code)
+                  ? null
+                  : 'Use the format T-XXX.XXX.XXX-X';
+            }),
+          _publisherCompanyField(),
           ..._compositionCreditFields(),
           _field(_notes, 'Notes', lines: 3),
         ];

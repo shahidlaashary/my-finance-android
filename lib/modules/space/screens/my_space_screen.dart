@@ -464,7 +464,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 setState(() => _catalogueSectionTitle = title);
               },
             ),
-            6 => const ContentIdScreen(),
+            6 => const ContentIdScreen(embedded: true),
             _ => const SizedBox.shrink(),
           };
         }).toList(),

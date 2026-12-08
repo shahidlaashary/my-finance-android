@@ -8,8 +8,9 @@ import 'management_screen.dart';
 import 'reports_screen.dart';
 
 class ContentIdScreen extends StatefulWidget {
-  const ContentIdScreen({super.key, this.initialSection});
+  const ContentIdScreen({super.key, this.initialSection, this.embedded = false});
   final String? initialSection;
+  final bool embedded;
   @override
   State<ContentIdScreen> createState() => _ContentIdScreenState();
 }
@@ -63,19 +64,38 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Content ID'), actions: [
+  Widget _actions() => Row(
+    mainAxisAlignment: MainAxisAlignment.end,
+    children: [
       IconButton(tooltip: 'Reports', onPressed: () => _push(const ReportsScreen()), icon: const Icon(Icons.analytics_outlined)),
       IconButton(tooltip: 'Management', onPressed: () => _push(const ManagementScreen()), icon: const Icon(Icons.manage_accounts_outlined)),
       IconButton(tooltip: 'Reference Library', onPressed: () => _push(const ReferenceLibraryScreen()), icon: const Icon(Icons.inventory_2_outlined)),
-    ]),
-    body: ListView(padding: const EdgeInsets.fromLTRB(14, 12, 14, 20), children: [
-      _toolCard(title: 'Audio Match', description: 'Generate audio fingerprints and search for matching audio in your library.', icon: Icons.graphic_eq_rounded, accent: const Color(0xFF8758B7), onTap: () => _open('Audio Match')),
-      const SizedBox(height: 8),
-      _toolCard(title: 'Visual Match', description: 'Generate persistent video fingerprints and scan your imported video library.', icon: Icons.video_camera_back_outlined, accent: const Color(0xFF21867D), onTap: () => _open('Visual Match')),
-      const SizedBox(height: 8),
-      _toolCard(title: 'Media Comparison', description: 'Compare two Audio, Video or Image files. Only comparison history is saved.', icon: Icons.compare_arrows_rounded, accent: Theme.of(context).colorScheme.primary, onTap: () => _open('Media Comparison')),
-    ]),
+    ],
   );
+
+  Widget _body() => ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 20), children: [
+    _toolCard(title: 'Audio Match', description: 'Generate audio fingerprints and search for matching audio in your library.', icon: Icons.graphic_eq_rounded, accent: const Color(0xFF8758B7), onTap: () => _open('Audio Match')),
+    const SizedBox(height: 8),
+    _toolCard(title: 'Visual Match', description: 'Generate persistent video fingerprints and scan your imported video library.', icon: Icons.video_camera_back_outlined, accent: const Color(0xFF21867D), onTap: () => _open('Visual Match')),
+    const SizedBox(height: 8),
+    _toolCard(title: 'Media Comparison', description: 'Compare two Audio, Video or Image files. Only comparison history is saved.', icon: Icons.compare_arrows_rounded, accent: Theme.of(context).colorScheme.primary, onTap: () => _open('Media Comparison')),
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.embedded) {
+      return Column(children: [
+        _actions(),
+        Expanded(child: _body()),
+      ]);
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('Content ID'), actions: [
+        IconButton(tooltip: 'Reports', onPressed: () => _push(const ReportsScreen()), icon: const Icon(Icons.analytics_outlined)),
+        IconButton(tooltip: 'Management', onPressed: () => _push(const ManagementScreen()), icon: const Icon(Icons.manage_accounts_outlined)),
+        IconButton(tooltip: 'Reference Library', onPressed: () => _push(const ReferenceLibraryScreen()), icon: const Icon(Icons.inventory_2_outlined)),
+      ]),
+      body: _body(),
+    );
+  }
 }

@@ -38,15 +38,28 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   int _selectedTabIndex = 0;
   String _catalogueSectionTitle = 'Catalog';
 
-  String get _appBarTitle => switch (_selectedTabIndex) {
-    0 => 'All',
-    1 => 'Books',
-    2 => 'Docs',
-    3 => 'Studio',
-    4 => 'Work',
-    5 => _catalogueSectionTitle,
-    _ => 'My Space',
+  // Shared labels keep the bottom navigation and AppBar in sync.
+  static const Map<int, String> _tabLabels = {
+    0: 'All',
+    1: 'Books',
+    2: 'Docs',
+    3: 'Studio',
+    4: 'Work',
+    5: 'Catalog',
   };
+
+  static const Map<int, IconData> _tabIcons = {
+    0: books_space_outlined,
+    1: Icons.menu_book_outlined,
+    2: Icons.description_outlined,
+    3: Icons.fingerprint,
+    4: Icons.work_outline_rounded,
+    5: Icons.library_music_outlined,
+  };
+
+  String get _appBarTitle => _selectedTabIndex == 5
+      ? _catalogueSectionTitle
+      : (_tabLabels[_selectedTabIndex] ?? 'My Space');
 
   @override
   void initState() {
@@ -284,9 +297,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             height: 66,
             child: Row(
               children: [
-                _navItem(0, books_space_outlined, 'All'),
-                _navItem(1, Icons.menu_book_outlined, 'Books'),
-                _navItem(2, Icons.description_outlined, 'Docs'),
+                _navItem(0),
+                _navItem(1),
+                _navItem(2),
                 Expanded(
                   child: PopupMenuButton<String>(
                     tooltip: 'Add to My Space',
@@ -331,9 +344,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     ],
                   ),
                 ),
-                _navItem(5, Icons.library_music_outlined, 'Catalog'),
-                _navItem(3, Icons.fingerprint, 'Studio'),
-                _navItem(4, Icons.work_outline_rounded, 'Work'),
+                _navItem(5),
+                _navItem(3),
+                _navItem(4),
               ],
             ),
           ),
@@ -385,8 +398,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  Widget _navItem(int index, IconData icon, String label) {
+  Widget _navItem(int index) {
     final selected = _selectedTabIndex == index;
+    final icon = _tabIcons[index] ?? Icons.circle_outlined;
+    final label = _tabLabels[index] ?? '';
     final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).hintColor;
     return Expanded(
       child: InkWell(

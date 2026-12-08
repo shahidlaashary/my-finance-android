@@ -1692,8 +1692,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     return results;
   }
 
-  Future<List<Map<String, Object?>>> getOverviewRecords() async => searchCatalogueRecords('');
-
   Future<void> openSearchResult(Map<String, Object?> result) async {
     final row = result['row'] as Map<String, Object?>;
     final kind = result['kind']?.toString() ?? '';

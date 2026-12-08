@@ -270,9 +270,57 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   }
 
   void _showDetails(BuildContext context, Map<String, Object?> row) {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => AgreementDocumentPreviewScreen(agreement: row),
-    ));
+    final pageFormat = switch (row['page_size']) {
+      'Legal' => PdfPageFormat.legal,
+      'Letter' => PdfPageFormat.letter,
+      _ => PdfPageFormat.a4,
+    };
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SizedBox(
+        height: MediaQuery.sizeOf(sheetContext).height * 0.92,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 8, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Agreement Preview',
+                      style: Theme.of(sheetContext).textTheme.titleLarge,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.pop(sheetContext),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: PdfPreview(
+                build: (_) => AgreementPdfService.instance.build(row),
+                initialPageFormat: pageFormat,
+                canChangePageFormat: false,
+                allowPrinting: false,
+                allowSharing: false,
+                canDebug: false,
+                pdfFileName: 'Agreement_Preview.pdf',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

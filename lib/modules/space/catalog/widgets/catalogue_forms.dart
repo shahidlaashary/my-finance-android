@@ -53,6 +53,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _notes = TextEditingController();
   final _website = TextEditingController();
   final _contact = TextEditingController();
+  final _contactPerson = TextEditingController();
+  final _email = TextEditingController();
+  final _phone = TextEditingController();
+  final _address = TextEditingController();
+  final _country = TextEditingController();
+  final _portalUrl = TextEditingController();
   final _date = TextEditingController();
   final _upc = TextEditingController();
   final _isrc = TextEditingController();
@@ -125,6 +131,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _notes.text = v['notes']?.toString() ?? '';
     _website.text = v['website']?.toString() ?? '';
     _contact.text = v['contact']?.toString() ?? '';
+    _contactPerson.text = v['contactPerson']?.toString() ?? '';
+    _email.text = v['email']?.toString() ?? '';
+    _phone.text = v['phone']?.toString() ?? '';
+    _address.text = v['address']?.toString() ?? '';
+    _country.text = v['country']?.toString() ?? '';
+    _portalUrl.text = v['portalUrl']?.toString() ?? '';
     _date.text = v['date'] == null ? '' : (_parseDateValue(v['date'].toString()) == null ? '' : _displayDate(_parseDateValue(v['date'].toString())!));
     _upc.text = v['upc']?.toString() ?? '';
     _isrc.text = v['isrc']?.toString() ?? '';
@@ -213,7 +225,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   @override
   void dispose() {
-    for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,
+    for (final c in [_name,_legal,_notes,_website,_contact,_contactPerson,_email,_phone,_address,_country,_portalUrl,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
       _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs,
       ..._releaseTrackNumbers, ..._releaseTrackDiscNumbers, ..._releaseTrackDurations]) { c.dispose(); }
@@ -838,18 +850,37 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             ...widget.companies.map((company) => DropdownMenuItem<String?>(
               value: company['id'].toString(), child: Text(company['name'].toString()))),
           ], (value) => setState(() => _labelCompanyId = value)),
+          _field(_website, 'Website', keyboard: TextInputType.url),
+          _field(_contactPerson, 'Contact Person'),
+          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _field(_phone, 'Phone', keyboard: TextInputType.phone),
           _field(_notes, 'Notes', lines: 3),
         ];
       case 'Company':
-        return [_field(_name, 'Company name', required: true), _field(_notes, 'Notes', lines: 3)];
+        return [_field(_name, 'Company name', required: true),
+          _field(_contactPerson, 'Contact Person'),
+          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _field(_phone, 'Phone', keyboard: TextInputType.phone),
+          _field(_website, 'Website', keyboard: TextInputType.url),
+          _field(_address, 'Address', lines: 2),
+          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
       case 'Publisher':
         return [_field(_name, 'Publisher name', required: true),
+          _field(_contactPerson, 'Contact Person'),
+          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _field(_phone, 'Phone', keyboard: TextInputType.phone),
           _field(_website, 'Website', keyboard: TextInputType.url),
-          _field(_contact, 'Contact details'), _field(_notes, 'Notes', lines: 3)];
+          _field(_address, 'Address', lines: 2),
+          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
       case 'Distributor':
         return [_field(_name, 'Distributor name', required: true),
+          _field(_contactPerson, 'Contact Person'),
+          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _field(_phone, 'Phone', keyboard: TextInputType.phone),
           _field(_website, 'Website', keyboard: TextInputType.url),
-          _field(_contact, 'Contact details'), _field(_notes, 'Notes', lines: 3)];
+          _field(_portalUrl, 'Distribution Portal / Account URL', keyboard: TextInputType.url),
+          _field(_address, 'Address', lines: 2),
+          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
       case 'Partner':
         return [
           if (!widget.isEditing) _dropdown<String>('Partner type', _partnerType, const [
@@ -959,6 +990,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   Map<String, Object?> _values() => {
     'name': _name.text.trim(), 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
     'website': _website.text.trim(), 'contact': _contact.text.trim(),
+    'contactPerson': _contactPerson.text.trim(), 'email': _email.text.trim(),
+    'phone': _phone.text.trim(), 'address': _address.text.trim(),
+    'country': _country.text.trim(), 'portalUrl': _portalUrl.text.trim(),
     'partnerType': _partnerType, 'releaseType': _releaseType,
     'labelCompanyId': _labelCompanyId,
     'date': _storedDate(_date.text), 'upc': _upc.text.trim(), 'labelId': _labelId,

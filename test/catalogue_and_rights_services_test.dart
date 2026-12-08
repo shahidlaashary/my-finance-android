@@ -44,10 +44,12 @@ void main() {
     final composerId = artists.firstWhere((a) => a['display_name'] == 'Composer One')['id']! as String;
     final lyricistId = artists.firstWhere((a) => a['display_name'] == 'Lyricist One')['id']! as String;
 
+    await catalogue.createPublisher('Publisher One');
+    final publisherOneId = (await catalogue.publishers()).single['id']! as String;
     final id = await compositions.createComposition(
       title: 'Composition One',
       iswc: 'T-034.524.680-1',
-      publisherName: 'Publisher One',
+      publisherId: publisherOneId,
       credits: {'composer': [composerId], 'lyricist': [lyricistId]},
     );
     final record = (await compositions.compositions()).single;
@@ -57,9 +59,12 @@ void main() {
     expect(record['composers'], 'Composer One');
     expect(record['lyricists'], 'Lyricist One');
 
+    await catalogue.createPublisher('Publisher Two');
+    final publisherTwoId = (await catalogue.publishers()).last['id']! as String;
     await compositions.updateComposition(
-      id: id, title: 'Composition Updated', publisherName: 'Publisher Two');
+      id: id, title: 'Composition Updated', publisherId: publisherTwoId);
     expect((await compositions.compositions()).single['title'], 'Composition Updated');
+    expect((await compositions.compositions()).single['publisher_name'], 'Publisher Two');
     expect((await compositions.creditsForComposition(id)), hasLength(2));
 
     await catalogue.createArtist('Composer Two');
@@ -114,15 +119,15 @@ void main() {
     await catalogue.updateArtist(artist['id']! as String, 'Artist New', legalName: 'Legal Name', notes: 'Updated note');
     expect((await catalogue.artists()).single['display_name'], 'Artist New');
 
-    await catalogue.createLabel('Label Old');
-    final label = (await catalogue.labels()).single;
-    await catalogue.updateLabel(label['id']! as String, 'Label New', notes: 'Label note');
-    expect((await catalogue.labels()).single['name'], 'Label New');
-
     await catalogue.createCompany('Company Old');
     final company = (await catalogue.companies()).single;
+    await catalogue.createLabel('Label Old', companyId: company['id']! as String);
+    final label = (await catalogue.labels()).single;
+    await catalogue.updateLabel(label['id']! as String, 'Label New', companyId: company['id']! as String, notes: 'Label note');
+    expect((await catalogue.labels()).single['name'], 'Label New');
     await catalogue.updateCompany(company['id']! as String, 'Company New', notes: 'Company note');
     expect((await catalogue.companies()).single['name'], 'Company New');
+    expect((await catalogue.labels()).single['company_name'], 'Company New');
 
     await catalogue.createDistributor('Distributor Old');
     final distributor = (await catalogue.distributors()).single;

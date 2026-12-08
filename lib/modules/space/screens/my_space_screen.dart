@@ -615,7 +615,8 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
       final icon = switch (kind) {
         'Artist' => Icons.person_outline,
         'Label' => Icons.label_outline,
-        'Partner' => Icons.business_outlined,
+        'Company' => Icons.business_outlined,
+        'Distributor' => Icons.local_shipping_outlined,
         'Release' => Icons.album_outlined,
         'Composition' => Icons.library_music_outlined,
         'Royalty' => Icons.payments_outlined,

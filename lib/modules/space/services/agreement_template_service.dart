@@ -168,7 +168,10 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates', columns: ['body'],
       where: 'title = ? COLLATE NOCASE', whereArgs: [reason], limit: 1);
-    if (rows.isEmpty) return '';
+    if (rows.isEmpty) {
+      if (reason == defaultTitle) return builtInClauses;
+      return defaultClauses[reason] ?? '';
+    }
     final body = rows.first['body']?.toString() ?? '';
     if (body.trim().isNotEmpty) return body;
     if (reason == defaultTitle) return builtInClauses;

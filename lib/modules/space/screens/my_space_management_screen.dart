@@ -17,17 +17,6 @@ class ManagementScreen extends StatelessWidget {
     );
   }
 
-  Widget _sectionLabel(BuildContext context, String title) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
-        child: Text(
-          title,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-      );
-
   Widget _entry({
     required String title,
     required String subtitle,
@@ -48,48 +37,6 @@ class ManagementScreen extends StatelessWidget {
         ),
       );
 
-  Widget _catalogActionsCard() => Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-              title: const Text(
-                'Import Catalog',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: const Text('Import catalogue records from a CSV file'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => catalogueKey?.currentState?.importCatalogue(),
-            ),
-            const Divider(height: 1, indent: 14, endIndent: 14),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-              title: const Text(
-                'Export Catalog',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: const Text('Export catalogue records to a CSV file'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => catalogueKey?.currentState?.exportCatalogue(),
-            ),
-            const Divider(height: 1, indent: 14, endIndent: 14),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-              title: const Text(
-                'Royalty Report',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: const Text('View royalty reports and analytics'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => catalogueKey?.currentState?.openRoyaltyReports(),
-            ),
-          ],
-        ),
-      );
-
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Management')),
@@ -101,15 +48,31 @@ class ManagementScreen extends StatelessWidget {
               subtitle: 'Manage book folders and view My Space and device storage',
               onTap: () => _open(context, const SpaceToolsScreen()),
             ),
-            _sectionLabel(context, 'Catalog'),
-            _catalogActionsCard(),
-            _sectionLabel(context, 'Studio'),
+            const SizedBox(height: 8),
+            _entry(
+              title: 'Import Catalog',
+              subtitle: 'Import catalogue records from a CSV file',
+              onTap: () => catalogueKey?.currentState?.importCatalogue(),
+            ),
+            const SizedBox(height: 8),
+            _entry(
+              title: 'Export Catalog',
+              subtitle: 'Export catalogue records to a CSV file',
+              onTap: () => catalogueKey?.currentState?.exportCatalogue(),
+            ),
+            const SizedBox(height: 8),
+            _entry(
+              title: 'Royalty Report',
+              subtitle: 'View royalty reports and analytics',
+              onTap: () => catalogueKey?.currentState?.openRoyaltyReports(),
+            ),
+            const SizedBox(height: 8),
             _entry(
               title: 'Studio Management',
               subtitle: 'System health and processing queue',
               onTap: () => _open(context, const studio.ManagementScreen()),
             ),
-            _sectionLabel(context, 'Work'),
+            const SizedBox(height: 8),
             _entry(
               title: 'Work',
               subtitle: 'Manage agreement formats and templates',

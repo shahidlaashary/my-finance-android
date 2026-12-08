@@ -27,9 +27,7 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  // Startup par sirf Home tab build karein; baqi tabs pehli dafa open hone par create hon.
   int selectedIndex = 0;
-  final Set<int> _visitedPages = {0};
   late final List<Widget> _pages;
   late final PageController _pageController;
   final GlobalKey<LoansScreenState> _loansScreenKey = GlobalKey<LoansScreenState>();
@@ -53,9 +51,6 @@ class _MainScreenState extends State<MainScreen> {
   void selectPage(int index) {
     if (index < 0 || index >= _pages.length || index == selectedIndex) return;
 
-    setState(() {
-      _visitedPages.add(index);
-    });
     _pageController.jumpToPage(index);
     setState(() => selectedIndex = index);
   }
@@ -68,11 +63,8 @@ class _MainScreenState extends State<MainScreen> {
 
   void _onPageChanged(int index) {
     if (!mounted) return;
-    if (selectedIndex == index && _visitedPages.contains(index)) return;
-    setState(() {
-      selectedIndex = index;
-      _visitedPages.add(index);
-    });
+    if (selectedIndex == index) return;
+    setState(() => selectedIndex = index);
   }
 
   void openPlusSheet() {
@@ -89,14 +81,11 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PageView.builder(
+      body: PageView(
         controller: _pageController,
         physics: const PageScrollPhysics(),
-        itemCount: _pages.length,
         onPageChanged: _onPageChanged,
-        itemBuilder: (context, index) => _visitedPages.contains(index)
-            ? _pages[index]
-            : const SizedBox.shrink(),
+        children: _pages,
       ),
 
       // Nau jagah: aath navigation tabs aur darmiyan mein Plus.

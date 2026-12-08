@@ -132,6 +132,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                 );
               }
               final remaining = _amount(row, 'remaining_amount');
+              final payments = widget.paymentsByPayable[row['id']?.toString() ?? ''] ?? const <Map<String, Object?>>[];
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -148,7 +149,6 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                     Text('${row['asset_name'] ?? 'Catalogue asset'} • ${_amount(row, 'share_percent').toStringAsFixed(2)}% share'),
                     const SizedBox(height: 4),
                     Text('Paid: ${_money(_amount(row, 'paid_amount'))}  •  Remaining: ${_money(remaining)} $code'),
-                    final payments = widget.paymentsByPayable[row['id']?.toString() ?? ''] ?? const <Map<String, Object?>>[];
                     if (payments.isNotEmpty) ...[
                       const Divider(height: 16),
                       Text('Payout history', style: Theme.of(context).textTheme.labelLarge),

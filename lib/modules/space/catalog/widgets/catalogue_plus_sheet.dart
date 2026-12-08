@@ -146,7 +146,7 @@ class _CataloguePlusSheetState extends State<_CataloguePlusSheet> {
     return Padding(
       padding: const EdgeInsets.only(right: 4),
       child: SizedBox(
-        width: ((MediaQuery.sizeOf(context).width - 36 - ((widget.actions.length - 1) * 4)) / widget.actions.length).clamp(68.0, 120.0),
+        width: ((MediaQuery.sizeOf(context).width - 36 - (widget.actions.length * 4)) / widget.actions.length).clamp(52.0, 120.0),
         child: InkWell(
           onTap: () {
             setState(() => _selectedIndex = index);

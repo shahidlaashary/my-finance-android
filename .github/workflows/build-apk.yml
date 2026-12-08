@@ -173,7 +173,8 @@ jobs:
               raise SystemExit(f"Could not normalize video_thumbnail Gradle plugins in {gradle_file}")
           gradle_file.write_text(source)
           print(f"Normalized legacy Android/Kotlin plugin configuration in {gradle_file}")
-          PY      - name: Align printing plugin with host Android Gradle Plugin
+          PY
+      - name: Align printing plugin with host Android Gradle Plugin
         run: |
           python3 - <<'PY'
           from pathlib import Path

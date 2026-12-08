@@ -13,6 +13,12 @@ class RightsManagementScreen extends StatelessWidget {
     (title: 'Claim', subtitle: 'Manage rights claims and evidence', kind: 'Claim', icon: Icons.gavel_rounded),
   ];
 
+  static Future<void> openSection(BuildContext context, String kind) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => _RightsSectionScreen(kind: kind),
+    ));
+  }
+
   Future<void> _open(BuildContext context, String kind) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => _RightsSectionScreen(kind: kind),

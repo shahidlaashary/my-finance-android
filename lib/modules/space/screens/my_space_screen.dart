@@ -292,7 +292,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ],
           IconButton(tooltip: 'Search My Space', icon: const Icon(Icons.search_rounded), onPressed: _openSpaceSearch),
           IconButton(
-            tooltip: 'Manage Agreement Templates',
+            tooltip: 'Management',
             icon: const Icon(Icons.manage_accounts_outlined),
             onPressed: _openManagement,
           ),

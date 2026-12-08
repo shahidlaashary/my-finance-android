@@ -325,7 +325,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final share = double.tryParse(_share.text.trim());
     final payable = double.tryParse(_payableAmount.text.trim());
     if (_type == 'received') {
-      if (gross == null || deductions == null || gross <= 0 || deductions < 0 || deductions > gross) {
+      if (gross == null || deductions == null || gross <= 0 || deductions < 0 || deductions >= gross) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid gross and deduction amounts.')));
         return;
       }

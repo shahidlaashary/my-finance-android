@@ -34,7 +34,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _workKey = GlobalKey<WorkScreenState>();
   final _catalogueKey = GlobalKey<CatalogueScreenState>();
   final _overviewKey = GlobalKey<_OverviewScreenState>();
-  late Future<List<Map<String, Object?>>> _allItems;
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
   String _catalogueSectionTitle = 'Catalog';
@@ -69,7 +68,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   void _refresh() {
-    _allItems = _space.getItems();
     _bookItems = _space.getItems(fileType: 'book');
     _overviewKey.currentState?.refresh();
   }
@@ -768,7 +766,12 @@ class _OverviewScreenState extends State<_OverviewScreen> {
   void initState() { super.initState(); _future = _load(); }
   @override
   void dispose() { _search.dispose(); super.dispose(); }
-  void refresh() { if (mounted) setState(() => _future = _load()); }
+  Future<void> refresh() async {
+    if (!mounted) return;
+    final next = _load();
+    setState(() => _future = next);
+    await next;
+  }
   Future<List<Map<String, Object?>>> _load() async {
     await Future<void>.delayed(Duration.zero);
     final values = await Future.wait<dynamic>([
@@ -822,7 +825,7 @@ class _OverviewScreenState extends State<_OverviewScreen> {
     Widget tile(Map<String,Object?> row)=>ListTile(dense:true,leading:CircleAvatar(child:Icon(_icon(row['type'].toString()))),title:Text(row['title'].toString(),maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Text(row['type'].toString()+' • '+(row['subtitle']?.toString() ?? ''),maxLines:2,overflow:TextOverflow.ellipsis),onTap:()=>_open(row));
     Widget metric(String type,IconData icon)=>Expanded(child:Card(margin:EdgeInsets.zero,child:InkWell(onTap:()=>setState(()=>_filter=_filter==type?'All':type),child:Padding(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:colors.primary),const SizedBox(height:5),Text((counts[type] ?? 0).toString(),style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.bold)),Text(type,style:Theme.of(context).textTheme.labelSmall)])))));
     Widget heading(String title,String subtitle)=>Padding(padding:const EdgeInsets.only(bottom:9),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.bold)),Text(subtitle,style:Theme.of(context).textTheme.bodySmall?.copyWith(color:colors.onSurfaceVariant))]));
-    return RefreshIndicator(onRefresh:() async{refresh();},child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.fromLTRB(16,12,16,24),children:[
+    return RefreshIndicator(onRefresh: refresh, child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.fromLTRB(16,12,16,24),children:[
       Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),gradient:const LinearGradient(colors:[Color(0xFF10283C),Color(0xFF1F5667),Color(0xFF267B7A)])),child:Row(children:[
         const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('My Space',style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold)),Text('Your library and records at a glance',style:TextStyle(color:Colors.white70))])),
         Column(crossAxisAlignment:CrossAxisAlignment.end,children:[Text(all.length.toString(),style:const TextStyle(color:Colors.white,fontSize:27,fontWeight:FontWeight.bold)),const Text('TOTAL RECORDS',style:TextStyle(color:Colors.white70,fontSize:9))])

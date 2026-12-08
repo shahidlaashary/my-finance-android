@@ -34,6 +34,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _overviewKey = GlobalKey<_OverviewScreenState>();
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
+  late final PageController _pageController;
+  static const List<int> _swipeOrder = [0, 1, 2, 5, 3, 4];
   int? _catalogueReturnTabIndex;
   bool _returnToManagement = false;
   String _catalogueSectionTitle = 'Catalog';
@@ -64,7 +66,39 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   @override
   void initState() {
     super.initState();
+    _pageController = PageController(initialPage: 0);
     _refresh();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _selectTab(int index) {
+    final page = _swipeOrder.indexOf(index);
+    if (page < 0) return;
+    if (index == 5) {
+      _catalogueReturnTabIndex = null;
+      _returnToManagement = false;
+      _catalogueKey.currentState?.showCatalogueOverview();
+    }
+    if (_selectedTabIndex != index) setState(() => _selectedTabIndex = index);
+    if (_pageController.hasClients && _pageController.page?.round() != page) {
+      _pageController.animateToPage(page, duration: const Duration(milliseconds: 280), curve: Curves.easeInOutCubic);
+    }
+  }
+
+  void _onPageChanged(int page) {
+    if (page < 0 || page >= _swipeOrder.length) return;
+    final index = _swipeOrder[page];
+    if (index == 5) {
+      _catalogueReturnTabIndex = null;
+      _returnToManagement = false;
+      _catalogueKey.currentState?.showCatalogueOverview();
+    }
+    if (mounted && _selectedTabIndex != index) setState(() => _selectedTabIndex = index);
   }
 
   void _refresh() {
@@ -80,7 +114,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   Future<void> _openAgreementForm() async {
     if (!mounted) return;
-    setState(() => _selectedTabIndex = 4);
+    _selectTab(4);
     await Navigator.push(context, MaterialPageRoute(
       builder: (_) => const AgreementFormScreen(),
     ));
@@ -286,40 +320,15 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         catalogueKey: _catalogueKey,
         onOpenCatalogEntity: (entity) {
           if (!mounted) return;
-          setState(() {
-            _catalogueReturnTabIndex = _selectedTabIndex;
-            _returnToManagement = true;
-            _selectedTabIndex = 5;
-          });
+          _catalogueReturnTabIndex = _selectedTabIndex;
+          _returnToManagement = true;
+          _selectTab(5);
           _catalogueKey.currentState?.openCatalogManagement(entity);
         },
       ),
     ));
   }
 
-  void _handleTabSwipe(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
-    if (velocity.abs() < 250) return;
-
-    // Swipe order: Overview → Books → Docs → Catalog → Studio → Work.
-    // The plus (+) action is fixed and is not part of this sequence.
-    const swipeOrder = [0, 1, 2, 5, 3, 4];
-    final currentPosition = swipeOrder.indexOf(_selectedTabIndex);
-    if (currentPosition < 0) return;
-
-    final nextPosition = velocity < 0
-        ? currentPosition + 1
-        : currentPosition - 1;
-    if (nextPosition < 0 || nextPosition >= swipeOrder.length) return;
-
-    final nextIndex = swipeOrder[nextPosition];
-    if (nextIndex == 5) {
-      _catalogueReturnTabIndex = null;
-      _returnToManagement = false;
-      _catalogueKey.currentState?.showCatalogueOverview();
-    }
-    setState(() => _selectedTabIndex = nextIndex);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -338,10 +347,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     _openManagement();
                   } else if (_catalogueReturnTabIndex != null) {
                     final target = _catalogueReturnTabIndex!;
-                    setState(() {
-                      _selectedTabIndex = target;
-                      _catalogueReturnTabIndex = null;
-                    });
+                    _catalogueReturnTabIndex = null;
+                    _selectTab(target);
                   }
                 },
               )
@@ -425,34 +432,36 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onHorizontalDragEnd: _handleTabSwipe,
-        child: IndexedStack(
-          index: _selectedTabIndex,
-          children: [
-          _OverviewScreen(
-            key: _overviewKey,
-            space: _space,
-            catalogueKey: _catalogueKey,
-            bookItems: _bookItems,
-            onRefreshBooks: _refreshBooks,
-            onOpenBook: _openItem,
-            onOpenDocument: (doc) => _documentsKey.currentState?.openDocumentFromSearch(doc),
-          ),
-          _buildItems(_bookItems),
-          SpaceDocumentsScreen(key: _documentsKey),
-          const DashboardScreen(),
-          WorkScreen(key: _workKey),
-          CatalogueScreen(
-            key: _catalogueKey,
-            onSectionChanged: (title) {
-              if (!mounted || _catalogueSectionTitle == title) return;
-              setState(() => _catalogueSectionTitle = title);
-            },
-          ),
-          ],
-        ),
+      body: PageView(
+        controller: _pageController,
+        physics: const PageScrollPhysics(),
+        onPageChanged: _onPageChanged,
+        children: _swipeOrder.map((index) => KeepAlive(
+          keepAlive: true,
+          child: switch (index) {
+            0 => _OverviewScreen(
+              key: _overviewKey,
+              space: _space,
+              catalogueKey: _catalogueKey,
+              bookItems: _bookItems,
+              onRefreshBooks: _refreshBooks,
+              onOpenBook: _openItem,
+              onOpenDocument: (doc) => _documentsKey.currentState?.openDocumentFromSearch(doc),
+            ),
+            1 => _buildItems(_bookItems),
+            2 => SpaceDocumentsScreen(key: _documentsKey),
+            3 => const DashboardScreen(),
+            4 => WorkScreen(key: _workKey),
+            5 => CatalogueScreen(
+              key: _catalogueKey,
+              onSectionChanged: (title) {
+                if (!mounted || _catalogueSectionTitle == title) return;
+                setState(() => _catalogueSectionTitle = title);
+              },
+            ),
+            _ => const SizedBox.shrink(),
+          },
+        )).toList(),
       ),
     );
 }
@@ -490,12 +499,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).hintColor;
     return InkWell(
       onTap: () {
-          if (index == 5) {
-            _catalogueReturnTabIndex = null;
-            _returnToManagement = false;
-            _catalogueKey.currentState?.showCatalogueOverview();
-          }
-          setState(() => _selectedTabIndex = index);
+          _selectTab(index);
         },
         child: SizedBox(
           height: 66,

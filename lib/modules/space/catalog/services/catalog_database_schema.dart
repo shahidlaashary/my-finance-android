@@ -186,13 +186,13 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE rights_holders (
+      CREATE TABLE IF NOT EXISTS rights_holders (
         id TEXT PRIMARY KEY, name TEXT NOT NULL, holder_type TEXT NOT NULL,
         contact TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');
     await db.execute('''
-      CREATE TABLE ownership_records (
+      CREATE TABLE IF NOT EXISTS ownership_records (
         id TEXT PRIMARY KEY, holder_id TEXT NOT NULL, asset_type TEXT NOT NULL,
         asset_id TEXT NOT NULL, share_percent REAL NOT NULL CHECK (share_percent > 0 AND share_percent <= 100),
         territory TEXT NOT NULL DEFAULT 'Worldwide', start_date TEXT, end_date TEXT,
@@ -201,7 +201,7 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE licenses (
+      CREATE TABLE IF NOT EXISTS licenses (
         id TEXT PRIMARY KEY, asset_type TEXT NOT NULL, asset_id TEXT NOT NULL,
         licensor TEXT NOT NULL, licensee TEXT NOT NULL, usage_type TEXT NOT NULL,
         territory TEXT NOT NULL DEFAULT 'Worldwide', start_date TEXT, end_date TEXT,
@@ -211,7 +211,7 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE rights_claims (
+      CREATE TABLE IF NOT EXISTS rights_claims (
         id TEXT PRIMARY KEY,
         claim_type TEXT NOT NULL CHECK (claim_type IN ('ownership','copyright','licenses','content_match','other')),
         asset_type TEXT NOT NULL,
@@ -237,7 +237,7 @@ class CatalogDatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE claim_evidence (
+      CREATE TABLE IF NOT EXISTS claim_evidence (
         id TEXT PRIMARY KEY,
         claim_id TEXT NOT NULL,
         evidence_type TEXT NOT NULL,
@@ -252,7 +252,7 @@ class CatalogDatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE claim_events (
+      CREATE TABLE IF NOT EXISTS claim_events (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         claim_id TEXT NOT NULL,
         event_type TEXT NOT NULL,

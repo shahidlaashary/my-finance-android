@@ -686,7 +686,7 @@ class AgreementPdfService {
       padding: const pw.EdgeInsets.only(bottom: fieldBottomPadding),
       child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
         pw.SizedBox(width: labelWidth, child: pw.Text('${row[0]} :',
-          style: const pw.TextStyle(fontSize: fieldFontSize))),
+          style: pw.TextStyle(fontSize: fieldFontSize))),
         pw.Expanded(child: pw.Text(row[1],
           style: pw.TextStyle(fontSize: fieldFontSize,
             fontWeight: index <= 2 ? pw.FontWeight.bold : pw.FontWeight.normal))),

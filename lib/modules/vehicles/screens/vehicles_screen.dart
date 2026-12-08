@@ -20,8 +20,9 @@ class VehiclesScreen extends StatefulWidget {
   State<VehiclesScreen> createState() => _VehiclesScreenState();
 }
 
-class _VehiclesScreenState extends State<VehiclesScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tabs;
+class _VehiclesScreenState extends State<VehiclesScreen> {
+  late final PageController _pageController;
+  int _selectedTabIndex = 0;
   bool _loading = true;
   bool _hideBalances = false;
   bool _saving = false;
@@ -46,7 +47,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 6, vsync: this)..addListener(_tabChanged);
+    _pageController = PageController(initialPage: _selectedTabIndex);
     GeneralPreferences.instance.revision.addListener(_onPreferencesChanged);
     AppRefreshController.revision.addListener(_onAppDataChanged);
     _load();
@@ -56,13 +57,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> with SingleTickerProvid
   void dispose() {
     GeneralPreferences.instance.revision.removeListener(_onPreferencesChanged);
     AppRefreshController.revision.removeListener(_onAppDataChanged);
-    _tabs.removeListener(_tabChanged);
-    _tabs.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
-  void _tabChanged() {
-    if (mounted) setState(() {});
+  void _pageChanged(int index) {
+    if (mounted && _selectedTabIndex != index) {
+      setState(() => _selectedTabIndex = index);
+    }
   }
 
   void _onAppDataChanged() { if (mounted) _load(); }
@@ -827,10 +829,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> with SingleTickerProvid
     IconData activeIcon,
     String label,
   ) {
-    final selected = _tabs.index == index;
+    final selected = _selectedTabIndex == index;
     return Expanded(
       child: InkWell(
-        onTap: () => _tabs.index = index,
+        onTap: () {
+          if (_selectedTabIndex == index) return;
+          _pageController.jumpToPage(index);
+          setState(() => _selectedTabIndex = index);
+        },
         child: SizedBox(
           height: 66,
           child: Column(
@@ -1020,9 +1026,10 @@ class _VehiclesScreenState extends State<VehiclesScreen> with SingleTickerProvid
       ),
       body: _loading
           ? Center(child: CircularProgressIndicator())
-          : TabBarView(
-              controller: _tabs,
+          : PageView(
+              controller: _pageController,
               physics: const PageScrollPhysics(),
+              onPageChanged: _pageChanged,
               children: [
                 _dashboard(),
                 _vehiclesTab(),

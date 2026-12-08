@@ -65,16 +65,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> with SingleTickerProvid
     if (mounted) setState(() {});
   }
 
-  void _handleTabSwipe(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
-    if (velocity.abs() < 100) return;
-    if (velocity < 0) {
-      if (_tabs.index < _tabs.length - 1) _tabs.animateTo(_tabs.index + 1);
-    } else {
-      if (_tabs.index > 0) _tabs.animateTo(_tabs.index - 1);
-    }
-  }
-
   void _onAppDataChanged() { if (mounted) _load(); }
 
   void _onPreferencesChanged() async {
@@ -1030,21 +1020,17 @@ class _VehiclesScreenState extends State<VehiclesScreen> with SingleTickerProvid
       ),
       body: _loading
           ? Center(child: CircularProgressIndicator())
-          : GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragEnd: _handleTabSwipe,
-              child: TabBarView(
-                controller: _tabs,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  _dashboard(),
-                  _vehiclesTab(),
-                  _fuelTab(),
-                  _expensesTab(),
-                  _remindersTab(),
-                  _reportsTab(),
-                ],
-              ),
+          : TabBarView(
+              controller: _tabs,
+              physics: const PageScrollPhysics(),
+              children: [
+                _dashboard(),
+                _vehiclesTab(),
+                _fuelTab(),
+                _expensesTab(),
+                _remindersTab(),
+                _reportsTab(),
+              ],
             ),
     );
   }

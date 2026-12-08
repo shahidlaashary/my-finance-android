@@ -318,7 +318,10 @@ class AgreementsScreenState extends State<AgreementsScreen> {
             const Divider(height: 1),
             Expanded(
               child: PdfPreview(
-                build: (_) => AgreementPdfService.instance.build(row),
+                build: (pageFormat) => AgreementPdfService.instance.build(
+                  row,
+                  pageFormat: pageFormat,
+                ),
                 initialPageFormat: pageFormat,
                 canChangePageFormat: false,
                 allowPrinting: false,
@@ -1823,7 +1826,10 @@ class AgreementDocumentPreviewScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Agreement Preview')),
       body: PdfPreview(
-        build: (_) => AgreementPdfService.instance.build(agreement),
+        build: (pageFormat) => AgreementPdfService.instance.build(
+          agreement,
+          pageFormat: pageFormat,
+        ),
         initialPageFormat: pageFormat,
         canChangePageFormat: false,
         allowPrinting: false,

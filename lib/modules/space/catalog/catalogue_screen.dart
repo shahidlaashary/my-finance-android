@@ -1851,6 +1851,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   ]),
                 ))
               : _catalogueSectionPage(),
+      floatingActionButton: switch (_activeTabName) {
+        'Companies' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Company'), icon: const Icon(Icons.add), label: const Text('Add Company')),
+        'Publishers' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Publisher'), icon: const Icon(Icons.add), label: const Text('Add Publisher')),
+        'Labels' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Label'), icon: const Icon(Icons.add), label: const Text('Add Label')),
+        'Distributors' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Distributor'), icon: const Icon(Icons.add), label: const Text('Add Distributor')),
+        _ => null,
+      },
     );
   }
 

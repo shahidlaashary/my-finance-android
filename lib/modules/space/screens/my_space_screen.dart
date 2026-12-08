@@ -301,12 +301,18 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     final velocity = details.primaryVelocity ?? 0;
     if (velocity.abs() < 250) return;
 
-    // Swipe left opens the next tab; swipe right opens the previous tab.
-    final nextIndex = velocity < 0
-        ? (_selectedTabIndex + 1).clamp(0, 5).toInt()
-        : (_selectedTabIndex - 1).clamp(0, 5).toInt();
-    if (nextIndex == _selectedTabIndex) return;
+    // Swipe order: Overview → Books → Docs → Catalog → Studio → Work.
+    // The plus (+) action is fixed and is not part of this sequence.
+    const swipeOrder = [0, 1, 2, 5, 3, 4];
+    final currentPosition = swipeOrder.indexOf(_selectedTabIndex);
+    if (currentPosition < 0) return;
 
+    final nextPosition = velocity < 0
+        ? currentPosition + 1
+        : currentPosition - 1;
+    if (nextPosition < 0 || nextPosition >= swipeOrder.length) return;
+
+    final nextIndex = swipeOrder[nextPosition];
     if (nextIndex == 5) {
       _catalogueReturnTabIndex = null;
       _returnToManagement = false;

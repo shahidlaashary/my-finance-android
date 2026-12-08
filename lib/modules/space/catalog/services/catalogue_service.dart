@@ -648,6 +648,10 @@ class CatalogueService {
           await txn.delete('distributors', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Publisher':
+          await txn.rawUpdate('''
+            UPDATE compositions SET publisher_name = NULL
+            WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id = ?)
+          ''', [id]);
           await txn.delete('publishers', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Royalty':
@@ -698,6 +702,10 @@ class CatalogueService {
             await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Publisher':
+            await txn.rawUpdate('''
+              UPDATE compositions SET publisher_name = NULL
+              WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id IN ($marks))
+            ''', ids);
             await txn.update('composition_publishers', {'publisher_id': null}, where: 'publisher_id IN ($marks)', whereArgs: ids);
             await txn.delete('publishers', where: 'id IN ($marks)', whereArgs: ids);
             break;

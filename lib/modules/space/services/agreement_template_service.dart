@@ -19,6 +19,107 @@ class AgreementTemplateService {
     'Other',
   ];
 
+
+  /// Concise built-in clauses for every standard reason except Music Rights
+  /// (which retains its existing seven-clause agreement) and Other (user-written).
+  static const Map<String, String> defaultClauses = {
+    'Copyright Authorization': '''1. Ownership & Authority
+I, {{first_party}}, confirm that I own or am authorized to grant the rights covered by this agreement.
+
+2. Authorization
+I authorize {{second_party}} to use and administer the specified copyrighted work for the purposes agreed by both parties.
+
+3. Scope
+This authorization applies within {{territory}} for the agreed purpose and duration.
+
+4. No Conflicting Rights
+I confirm that this authorization does not knowingly violate any rights granted to another party.
+
+5. Responsibility & Term
+Each party shall comply with this agreement. It remains effective for {{term_years}} years from {{agreement_date}}, unless ended earlier by mutual written agreement.''',
+    'Music Distribution Agreement': '''1. Appointment
+I, {{first_party}}, appoint {{second_party}} as the distributor of the music content covered by this agreement.
+
+2. Distribution Rights
+I authorize the distributor to deliver, release, promote and administer the approved content on agreed digital platforms within {{territory}}.
+
+3. Ownership
+All underlying ownership remains with the rights holder. No ownership is transferred except for the limited rights expressly granted here.
+
+4. Royalties & Records
+The distributor shall account for and pay royalties in accordance with the parties’ agreed commercial terms and provide relevant statements.
+
+5. Term & Compliance
+This agreement remains effective for {{term_years}} years from {{agreement_date}}. Both parties shall comply with applicable platform rules and this agreement.''',
+    'Music Licensing Agreement': '''1. Ownership
+The rights holder, {{first_party}}, confirms authority to license the work identified by the parties.
+
+2. License Grant
+The rights holder grants {{second_party}} permission to use the approved work only for the purpose agreed in writing.
+
+3. Territory & Term
+The license applies in {{territory}} for {{term_years}} years from {{agreement_date}}, unless ended earlier in writing.
+
+4. Fees & Reporting
+Any license fee, royalty and reporting arrangement shall be as mutually agreed and recorded by the parties.
+
+5. Restrictions
+No ownership is transferred, and the licensee shall not exceed the approved use or sublicense the work without written consent.''',
+    'No Objection Certificate': '''1. Declaration
+I, {{first_party}}, confirm that I am entitled to issue this certificate concerning the matter stated below.
+
+2. No Objection
+I have no objection to {{second_party}} carrying out the activity authorized by this certificate.
+
+3. Limited Scope
+This no-objection is limited to the stated purpose and does not transfer ownership or any other legal rights.
+
+4. Confirmation
+I confirm that the information provided is true to the best of my knowledge and sign this certificate voluntarily on {{agreement_date}}.''',
+    'Partnership Deed': '''1. Partnership
+The parties, {{first_party}} and {{second_party}}, agree to carry on the business jointly under the terms of this deed.
+
+2. Contributions & Duties
+Each partner shall provide the agreed contribution and perform the responsibilities mutually assigned.
+
+3. Profit & Loss
+Profits and losses shall be shared in the proportions agreed and recorded by the partners.
+
+4. Management & Records
+The partners shall make material decisions jointly and maintain accurate business and financial records.
+
+5. Term & Disputes
+This partnership begins on {{agreement_date}}. Any dispute shall first be addressed through mutual discussion and, if unresolved, handled under applicable law.''',
+    'Rent Agreement': '''1. Premises
+The landlord, {{first_party}}, lets the described premises to {{second_party}} for the agreed residential or commercial use.
+
+2. Term & Rent
+The tenancy begins on {{agreement_date}} for {{term_years}} years. Rent, deposit and payment dates shall be as mutually agreed.
+
+3. Tenant Duties
+The tenant shall pay rent on time, keep the premises in reasonable condition and not make material alterations without written consent.
+
+4. Landlord Duties
+The landlord shall provide peaceful possession and attend to structural repairs for which the landlord is responsible.
+
+5. End of Tenancy
+On expiry or lawful termination, the tenant shall vacate and return the premises, subject to settlement of outstanding dues.''',
+    'Sale Deed': '''1. Parties & Property
+The seller, {{first_party}}, agrees to sell and the buyer, {{second_party}}, agrees to purchase the property identified and described by the parties.
+
+2. Sale Consideration
+The seller acknowledges receipt, or the agreed payment schedule, of the sale consideration mutually settled by the parties.
+
+3. Transfer of Title
+The seller agrees to execute the required transfer documents and deliver possession in accordance with applicable law.
+
+4. Seller Declaration
+The seller declares that, to the best of their knowledge, the property is not subject to undisclosed claims or encumbrances.
+
+5. Execution
+Both parties confirm that they have read, understood and voluntarily accepted this deed on {{agreement_date}}.''',
+  };
+
   Future<List<Map<String, Object?>>> getReasonTemplates() async {
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
@@ -27,12 +128,19 @@ class AgreementTemplateService {
     for (final title in reasons) {
       if (excluded.contains(title.toLowerCase())) continue;
       final existing = await db.query('agreement_templates',
-        columns: ['id'], where: 'title = ? COLLATE NOCASE', whereArgs: [title], limit: 1);
+        columns: ['id', 'body'], where: 'title = ? COLLATE NOCASE', whereArgs: [title], limit: 1);
+      final defaultBody = defaultClauses[title] ??
+          (title == defaultTitle ? builtInClauses : '');
       if (existing.isEmpty) {
         await db.insert('agreement_templates', {
-          'title': title, 'body': '', 'is_default': 1,
+          'title': title, 'body': defaultBody, 'is_default': 1,
           'created_at': now, 'updated_at': now,
         });
+      } else if (defaultBody.isNotEmpty &&
+          (existing.first['body']?.toString().trim().isEmpty ?? true)) {
+        await db.update('agreement_templates', {
+          'body': defaultBody, 'updated_at': now,
+        }, where: 'id = ?', whereArgs: [existing.first['id']]);
       }
     }
     final rows = List<Map<String, Object?>>.from(
@@ -62,7 +170,9 @@ class AgreementTemplateService {
       where: 'title = ? COLLATE NOCASE', whereArgs: [reason], limit: 1);
     if (rows.isEmpty) return '';
     final body = rows.first['body']?.toString() ?? '';
-    return body.trim().isEmpty && reason == defaultTitle ? builtInClauses : body;
+    if (body.trim().isNotEmpty) return body;
+    if (reason == defaultTitle) return builtInClauses;
+    return defaultClauses[reason] ?? '';
   }
 
   Future<void> saveReasonTemplate({required String reason, required String body}) async {

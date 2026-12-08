@@ -131,7 +131,8 @@ class CatalogDatabaseSchema {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS royalty_received (
         id TEXT PRIMARY KEY,
-        distributor_name TEXT NOT NULL,
+        distributor TEXT,
+        publisher TEXT,
         type TEXT NOT NULL CHECK (type IN ('distributor', 'publisher')),
         label_name TEXT,
         period_start TEXT NOT NULL,

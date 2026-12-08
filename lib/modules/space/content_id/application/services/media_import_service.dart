@@ -11,7 +11,7 @@ import 'media_library_service.dart';
 import 'media_metadata_service.dart';
 
 /// Copies a user-selected source file into Content ID-managed storage and
-/// registers its metadata in the independent Content ID database.
+/// registers its metadata in My Space's shared space.db database.
 class MediaImportService {
   MediaImportService({
     required StorageManager storageManager,

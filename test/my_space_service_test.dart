@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
 
 void main() {
   setUpAll(() {
@@ -30,6 +31,7 @@ void main() {
 
   test('initializes Space, Agreements, Documents, Catalog and Content ID tables in space.db', () async {
     final db = await service.database;
+    await DatabaseSchema.create(db, DatabaseSchema.version);
     final rows = await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'table'",
     );

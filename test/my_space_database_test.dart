@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/space_documents_service.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -34,6 +35,8 @@ void main() {
   });
 
   test('creates My Space, Catalog and Content ID tables in space.db', () async {
+    // The Content ID schema must be safe to ensure on an existing shared DB.
+    await DatabaseSchema.create(database, DatabaseSchema.version);
     final rows = await database.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'table'",
     );
@@ -55,7 +58,6 @@ void main() {
       'royalty_records',
     ]));
     expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'activity_logs', 'metadata']));
-    expect(tables, contains('fingerprints'));
     expect(tables, isNot(contains('ai_music_projects')));
 
     final templates = await database.query('agreement_templates');

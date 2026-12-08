@@ -18,9 +18,9 @@ This directory contains the Flutter application source code, organized into appl
 - `modules/committee/` — committee cycles, members, installments and payouts.
 - `modules/installments/` — installment contracts and payments.
 - `modules/partners/` — partner profiles and linked financial records.
-- `modules/space/` — My Space, including Books, Docs, Work (Agreements) and the Business Catalog. The Catalog is owned here and can reference media files from Studio.
+- `modules/space/` — My Space, including Books, Docs, Work (Agreements), the Business Catalog and Content ID. Content ID's database tables are stored in My Space's `space.db`.
 - `modules/studio/` — Studio creative tools, recording and AI Music.
-- `modules/space/content_id/` — Content ID, media library, audio/video fingerprinting and matching, reference library, processing queue and fingerprint management.
+- `modules/space/content_id/` — Content ID domain schema, media library, audio/video fingerprinting and matching, reference library, processing queue and fingerprint management; its database connection is owned by `MySpaceService`.
 - `modules/space/catalog/` — Business catalog and rights managementent, processing queue, storage health and reports. It does not own the Business Catalog UI or catalogue services.
 - `modules/staff/` — staff profiles, attendance and salary records.
 - `modules/stock/` — stock and inventory management.
@@ -64,8 +64,8 @@ The repository-root `test/` directory contains the centralized automated test su
 
 - Android is the active development and APK testing target.
 - Finance uses the shared `DatabaseManager` connection and the fresh-install version-1 `my_finance.db` schema.
-- My Space has a separate local content database and app-managed file storage.
-- Studio maintains its media, fingerprint and rights data layer; AI Music uses a separate local project/generation database.
+- My Space owns `space.db`, including Books, Docs, Agreements, Catalog and all Content ID tables.
+- Studio contains creative tools, recording and AI Music. AI Music uses its own `ai_music.db`; Content ID media and fingerprint files retain their existing storage paths for compatibility.
 - Database migrations and legacy-schema compatibility are not part of the current disposable testing setup.
 - Cloud synchronization is not currently a complete production feature.
 - Backup and Restore are disabled during testing; test data is disposable. Recycle Bin code remains in the app and is not permanently removed.

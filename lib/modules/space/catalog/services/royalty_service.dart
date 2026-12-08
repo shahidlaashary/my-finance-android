@@ -47,8 +47,9 @@ class RoyaltyService {
 
   Future<int> _validateWallet(int walletId, String currency) async {
     final wallets = await WalletService.getWallets();
-    final wallet = wallets.where((row) => (row['id'] as num).toInt() == walletId).firstOrNull;
-    if (wallet == null) throw ArgumentError('Select a valid wallet.');
+    final matches = wallets.where((row) => (row['id'] as num).toInt() == walletId).toList();
+    if (matches.isEmpty) throw ArgumentError('Select a valid wallet.');
+    final wallet = matches.first;
     final walletCurrency = (wallet['currency'] ?? 'PKR').toString().toUpperCase();
     if (walletCurrency != currency.toUpperCase()) {
       throw ArgumentError('The selected wallet uses $walletCurrency. Select a $currency wallet so the royalty is recorded without an incorrect conversion.');

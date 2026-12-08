@@ -259,9 +259,10 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         }
       }
       if (row['status']?.toString() != status) {
+        // A calculated lifecycle status change is not a user edit. Keep updated_at
+        // unchanged so automatic expiry/status checks do not distort Recent Activity.
         await db.update('space_agreements', {
           'status': status,
-          'updated_at': DateTime.now().toIso8601String(),
         }, where: 'id = ?', whereArgs: [id]);
         row['status'] = status;
       }

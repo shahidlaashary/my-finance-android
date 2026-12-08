@@ -50,7 +50,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.all(32),
           build: (context) => [
-            pw.Text('Studio Activity Report',
+            pw.Text('Content ID Activity Report',
                 style: pw.TextStyle(
                     fontSize: 22, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 5),
@@ -96,7 +96,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ],
             pw.SizedBox(height: 14),
             pw.Text(
-              'This report contains local Studio database totals. It does not verify ownership, legal status, or external platform claims.',
+              'This report contains local Content ID database totals. It does not verify ownership, legal status, or external platform claims.',
               style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
             ),
           ],
@@ -104,7 +104,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       );
       await Printing.layoutPdf(
         onLayout: (_) async => document.save(),
-        name: 'studio-activity-report.pdf',
+        name: 'content-id-activity-report.pdf',
       );
     } catch (error) {
       if (mounted) {
@@ -298,7 +298,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'All-time Studio overview',
+                        'All-time Content ID overview',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),

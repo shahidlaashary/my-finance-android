@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Owns Studio's private on-device media directory structure.
+/// Owns Content ID's private media directory. The existing `studio` root is retained so stored media paths remain valid.
 ///
 /// All media stays inside the app's support directory and is independent
 /// from My Space's document library.
@@ -36,7 +36,7 @@ class StorageManager {
       'evidence',
     };
     if (!supported.contains(category)) {
-      throw ArgumentError.value(category, 'category', 'Unsupported Studio storage category.');
+      throw ArgumentError.value(category, 'category', 'Unsupported Content ID storage category.');
     }
 
     final root = await rootDirectory;
@@ -120,7 +120,7 @@ class StorageManager {
     final normalizedRoot = p.normalize(root.absolute.path);
     final normalizedFile = p.normalize(p.absolute(path));
     if (!p.isWithin(normalizedRoot, normalizedFile)) {
-      throw ArgumentError('Refusing to delete a file outside Studio storage.');
+      throw ArgumentError('Refusing to delete a file outside Content ID storage.');
     }
 
     final file = File(normalizedFile);

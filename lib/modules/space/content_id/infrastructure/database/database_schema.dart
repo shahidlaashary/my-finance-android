@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
-/// Fresh V1 schema for Studio. Studio owns this schema independently
+/// Fresh V1 schema for Content ID. Content ID owns this schema independently
 /// from the application's finance and My Space databases.
 class DatabaseSchema {
   DatabaseSchema._();

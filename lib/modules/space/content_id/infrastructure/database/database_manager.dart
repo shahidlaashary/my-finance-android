@@ -3,7 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'database_schema.dart';
 
-/// Owns the independent studio.db SQLite connection.
+/// Content ID owns the existing studio.db connection; its filename is retained so current fingerprint records remain accessible.
 class DatabaseManager {
   DatabaseManager._();
 
@@ -50,7 +50,7 @@ class DatabaseManager {
     final current = _database;
     if (current == null || !current.isOpen) {
       throw StateError(
-        'Studio database is not initialized. '
+        'Content ID database is not initialized. '
         'Call DatabaseManager.instance.initialize() first.',
       );
     }

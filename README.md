@@ -24,7 +24,7 @@ The current source tree separates app-wide infrastructure, shared capabilities a
 - `lib/shared/` — reusable UI and shared helpers.
 - `test/` — centralized automated tests. All 30 current test files are directly inside this folder; there are no module-specific test subfolders.
 
-The finance database connection is shared through `DatabaseManager` and currently opens the version-1 `my_finance.db` schema for fresh test installs. My Space keeps its separate local content database and managed file storage. Studio maintains its media, fingerprint and rights data layer; AI Music has its own local project/generation database, separate from Studio.
+The finance database connection is shared through `DatabaseManager` and currently opens the version-1 `my_finance.db` schema for fresh test installs. My Space keeps its separate local content database and managed file storage. My Space Content ID maintains its media, fingerprint and processing data layer; Studio AI Music has its own local project/generation database, separate from Content ID.
 
 ## Main Navigation
 
@@ -163,7 +163,7 @@ My Space is the app's personal file and record area. Its current bottom-navigati
 - **Work** — agreement workspace for agreement records, parties, dates, terms, clauses and attachments.
 - **Catalog** — the business music catalogue for artists, labels, companies, publishers, distributors, releases, compositions and royalty records.
 
-Catalog is owned by My Space under `lib/modules/space/catalog/`; it is not a second Studio catalogue. Catalog can select/reference media files from Studio's Media Library where needed. Its overview contains Artists, Labels, Companies, Publishers, Distributors, Releases, Compositions and Royalties sections, and its internal Back navigation returns through Catalog sections before leaving Catalog.
+Catalog is owned by My Space under `lib/modules/space/catalog/`; it is not a second Studio catalogue. Catalog can select/reference media files from My Space Content ID's Media Library where needed. Its overview contains Artists, Labels, Companies, Publishers, Distributors, Releases, Compositions and Royalties sections, and its internal Back navigation returns through Catalog sections before leaving Catalog.
 
 Additional My Space capabilities include:
 
@@ -182,12 +182,12 @@ Additional My Space capabilities include:
 
 ### 13. Studio — Music Production and Rights Workspace
 
-Studio is a dedicated music production, media and rights-management workspace. It is separate from My Space's Business Catalog: Studio owns media, fingerprinting, matching, rights-management and processing tools, while the business Catalog screens and services live under My Space. Studio media can still be selected by My Space Catalog when a release needs audio files.
+Studio is a dedicated music production and creative workspace. It is separate from My Space's Business Catalog and Content ID systems: Studio owns AI Music and recording tools, while Content ID and business Catalog screens and services live under My Space. Content ID media can still be selected by Catalog when a release needs audio files.
 
 **Dashboard and management**
-- Studio dashboard with workspace metrics and management views.
+- Studio dashboard with creative workspace tools.
 - Processing queue service, cancellation support, storage-health service and reports.
-- Dedicated Studio media and Content ID fingerprint data services.
+- AI Music and recording services.
 
 **Recording and media**
 - In-app audio recording workflow.
@@ -195,11 +195,11 @@ Studio is a dedicated music production, media and rights-management workspace. I
 - Import and manage audio/video media, metadata and media details.
 - Media Library search and filters.
 - Reference Library for comparison source media.
-- Content ID fingerprint catalogue services and reference media.
+
 
 **Rights and reporting**
 - Rights Management workspace, rights records, forms and navigation.
-- Rights records, forms, claims, evidence and ownership/licensing reports remain in Studio.
+- Rights records, forms, claims, evidence and ownership/licensing reports are managed by My Space Catalog.
 
 **Matching and Content ID**
 - Local audio fingerprint engine using spectral-landmark fingerprinting.
@@ -232,7 +232,7 @@ AI Music is part of Studio and uses a dedicated local database, separate from th
 - Weirdness, style influence and saved section order are passed as creative guidance in the generation caption.
 - Saved draft/failed projects can be generated or retried from the Library.
 - Generated PCM audio is written as a local WAV master.
-- Generated audio is handed off to Studio Media Library and its Content ID fingerprint workflow, and can be previewed directly from the AI Music Library.
+- Generated audio is handed off to My Space Content ID Media Library and its fingerprint workflow, and can be previewed directly from the AI Music Library.
 - Basic multitrack DAW: audio import, track gain/pan/offset, mute/solo, trim, split, effects, WAV mixdown, MIDI note persistence and Standard MIDI export.
 - Local voice-consent records, original vocal-style profile descriptions and authorized ACE-Step reference-audio timbre conditioning.
 - Saraiki and Urdu language instructions in the lyrics workflow.
@@ -390,7 +390,7 @@ The following areas should not be considered complete production integrations:
 
 - Debt Payoff Planner and Asset Depreciation are not part of the current app.
 - The former Studio-side Business Catalog screens, services, forms and royalty catalogue UI have been moved out of Studio; the current business Catalog is maintained by My Space.
-- Studio's Media Library, fingerprint catalogue, audio/video matching, Rights Management, processing queue and reports remain separate Studio responsibilities.
+- My Space Content ID owns the Media Library, fingerprint catalogue, audio/video matching, processing queue and reports. Catalog owns Rights Management.
 
 ## Technology Stack
 

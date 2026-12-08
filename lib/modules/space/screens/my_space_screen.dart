@@ -40,7 +40,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   // Shared labels keep the bottom navigation and AppBar in sync.
   static const Map<int, String> _tabLabels = {
-    0: 'All',
+    0: 'Overview',
     1: 'Books',
     2: 'Docs',
     3: 'Studio',

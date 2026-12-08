@@ -427,7 +427,7 @@ class AgreementPdfService {
           }),
       if (part.key < clauseParts.length - 1 && trackRows.isNotEmpty && _fieldVisible(data, 'track_details'))
         ...trackTable,
-    ]);
+    ]).toList();
 
     String partyDate(String raw) {
       final parsed = DateTime.tryParse(raw);
@@ -515,6 +515,94 @@ class AgreementPdfService {
     }
 
     final witnessName = _value(data, 'witness_name').trim();
+    final showFirstParty = _fieldVisible(data, 'party_one') ||
+        _fieldVisible(data, 'first_party_role') ||
+        _fieldVisible(data, 'signature_data') ||
+        _fieldVisible(data, 'first_party_signed_at');
+    final showSecondParty = _fieldVisible(data, 'party_two') ||
+        _fieldVisible(data, 'second_party_role') ||
+        _fieldVisible(data, 'signature_data_two') ||
+        _fieldVisible(data, 'second_party_signed_at');
+    final partyChildren = <pw.Widget>[
+      if (showFirstParty) partyBlock(
+        name: _value(data, 'stamp_applicant', _value(data, 'party_one')),
+        role: _value(data, 'first_party_role', _value(data, 'designation', 'Owner / Rights Holder')),
+        signature: _value(data, 'signature_data'),
+        signedAt: _value(data, 'first_party_signed_at'),
+        showName: _fieldVisible(data, 'party_one'),
+        showRole: _fieldVisible(data, 'first_party_role'),
+        showSignature: _fieldVisible(data, 'signature_data'),
+        showDate: _fieldVisible(data, 'first_party_signed_at'),
+        nameLabelKey: 'party_one', roleLabelKey: 'first_party_role',
+        signatureLabelKey: 'signature_data', dateLabelKey: 'first_party_signed_at',
+      ),
+      if (showFirstParty && showSecondParty) pw.SizedBox(width: 55),
+      if (showSecondParty) partyBlock(
+        name: _value(data, 'party_two'),
+        role: _value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee')),
+        signature: _value(data, 'signature_data_two'),
+        signedAt: _value(data, 'second_party_signed_at'),
+        showName: _fieldVisible(data, 'party_two'),
+        showRole: _fieldVisible(data, 'second_party_role'),
+        showSignature: _fieldVisible(data, 'signature_data_two'),
+        showDate: _fieldVisible(data, 'second_party_signed_at'),
+        nameLabelKey: 'party_two', roleLabelKey: 'second_party_role',
+        signatureLabelKey: 'signature_data_two', dateLabelKey: 'second_party_signed_at',
+      ),
+    ];
+    final partyRow = pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: partyChildren,
+    );
+    final showWitness = witnessName.isNotEmpty && _fieldVisible(data, 'witness_name');
+    final sections = <pw.Widget>[];
+    var clausesAdded = false;
+    var partiesAdded = false;
+    var witnessAdded = false;
+
+    void addClauses() {
+      if (clausesAdded) return;
+      clausesAdded = true;
+      sections.addAll(clauseWidgets);
+    }
+    void addParties() {
+      if (partiesAdded) return;
+      partiesAdded = true;
+      if (partyChildren.isNotEmpty) {
+        sections..add(pw.SizedBox(height: 18))..add(partyRow);
+      }
+    }
+    void addWitness() {
+      if (witnessAdded) return;
+      witnessAdded = true;
+      if (showWitness) {
+        sections
+          ..add(pw.SizedBox(height: 20))
+          ..add(partyLabel(_fieldLabel(data, 'witness_name', 'Witness'), witnessName));
+      }
+    }
+
+    final configuredFields = _formatConfig(data)['fields'];
+    if (configuredFields is List) {
+      for (final item in configuredFields.whereType<Map>()) {
+        if (item['stage'] != 'Stage 2' || item['visible'] == false) continue;
+        final key = item['key']?.toString() ?? '';
+        if (key == 'agreement_clauses') {
+          addClauses();
+        } else if (const {
+          'party_one', 'party_two', 'first_party_role', 'second_party_role',
+          'signature_data', 'signature_data_two',
+          'first_party_signed_at', 'second_party_signed_at',
+        }.contains(key)) {
+          addParties();
+        } else if (key == 'witness_name') {
+          addWitness();
+        }
+      }
+    }
+    addClauses();
+    addParties();
+    addWitness();
 
     return <pw.Widget>[
       if (_fieldVisible(data, 'agreement_heading')) pw.Center(
@@ -525,39 +613,7 @@ class AgreementPdfService {
         ),
       ),
       pw.SizedBox(height: 6),
-      ...clauseWidgets,
-      pw.SizedBox(height: 18),
-      pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        if (_fieldVisible(data, 'party_one') || _fieldVisible(data, 'signature_data')) partyBlock(
-          name: _value(data, 'stamp_applicant', _value(data, 'party_one')),
-          role: _value(data, 'first_party_role', _value(data, 'designation', 'Owner / Rights Holder')),
-          signature: _value(data, 'signature_data'),
-          signedAt: _value(data, 'first_party_signed_at'),
-          showName: _fieldVisible(data, 'party_one'),
-          showRole: _fieldVisible(data, 'first_party_role'),
-          showSignature: _fieldVisible(data, 'signature_data'),
-          showDate: _fieldVisible(data, 'first_party_signed_at'),
-          nameLabelKey: 'party_one', roleLabelKey: 'first_party_role',
-          signatureLabelKey: 'signature_data', dateLabelKey: 'first_party_signed_at',
-        ),
-        pw.SizedBox(width: 55),
-        if (_fieldVisible(data, 'party_two') || _fieldVisible(data, 'signature_data_two')) partyBlock(
-          name: _value(data, 'party_two'),
-          role: _value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee')),
-          signature: _value(data, 'signature_data_two'),
-          signedAt: _value(data, 'second_party_signed_at'),
-          showName: _fieldVisible(data, 'party_two'),
-          showRole: _fieldVisible(data, 'second_party_role'),
-          showSignature: _fieldVisible(data, 'signature_data_two'),
-          showDate: _fieldVisible(data, 'second_party_signed_at'),
-          nameLabelKey: 'party_two', roleLabelKey: 'second_party_role',
-          signatureLabelKey: 'signature_data_two', dateLabelKey: 'second_party_signed_at',
-        ),
-      ]),
-      if (witnessName.isNotEmpty && _fieldVisible(data, 'witness_name')) ...[
-        pw.SizedBox(height: 20),
-        partyLabel('Witness', witnessName),
-      ],
+      ...sections,
     ];
   }
 

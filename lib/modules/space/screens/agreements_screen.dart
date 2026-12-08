@@ -10,7 +10,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
-import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
+import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
 
 /// My Space agreements create, edit aur review karne ki screen.
 class AgreementsScreen extends StatefulWidget {
@@ -1369,11 +1369,22 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ? 'Agreement Details'
             : _isEStampFormat ? 'E-Stamp Details' : 'General Details'),
         actions: [IconButton(
-          tooltip: 'Agreement Templates',
-          icon: const Icon(Icons.library_books_outlined),
-          onPressed: () async {
-            await Navigator.push(context, MaterialPageRoute(builder: (_) => const AgreementTemplatesScreen()));
-            if (mounted) await _refreshReasonOptions();
+          tooltip: 'Agreement Formats',
+          icon: const Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(Icons.description_outlined),
+              Positioned(
+                right: -5,
+                bottom: -3,
+                child: Icon(Icons.settings, size: 12),
+              ),
+            ],
+          ),
+          onPressed: () {
+            Navigator.push(context, MaterialPageRoute(
+              builder: (_) => const AgreementFormatsScreen(),
+            ));
           },
         )],
       ),

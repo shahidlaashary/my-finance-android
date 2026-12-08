@@ -333,7 +333,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           _catalogueReturnTabIndex = _selectedTabIndex;
           _returnToManagement = true;
           _selectTab(5);
-          _catalogueKey.currentState?.openCatalogManagement(entity);
+          // PageView may not have built the Catalog child yet. Wait until the
+          // next frame so its GlobalKey has a mounted State before opening
+          // the requested management section.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            _catalogueKey.currentState?.openCatalogManagement(entity);
+          });
         },
       ),
     ));

@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:my_finance/modules/studio/application/services/reports_service.dart';
+
+class RightsReportsScreen extends StatefulWidget {
+  const RightsReportsScreen({super.key});
+  @override
+  State<RightsReportsScreen> createState() => _RightsReportsScreenState();
+}
+
+class _RightsReportsScreenState extends State<RightsReportsScreen> {
+  late Future<ReportSummary> _future;
+  @override
+  void initState() {
+    super.initState();
+    _future = ReportsService().load();
+  }
+
+  Future<void> _refresh() async {
+    final next = ReportsService().load();
+    setState(() => _future = next);
+    await next;
+  }
+
+  Widget _metric(BuildContext context, String title, int count, IconData icon) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(children: [
+          Icon(icon, color: colors.primary, size: 21),
+          const SizedBox(width: 9),
+          Expanded(child: Text(title, style: Theme.of(context).textTheme.bodySmall)),
+          Text(count.toString(), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Rights Reports'), actions: [
+      IconButton(tooltip: 'Refresh reports', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
+    ]),
+    body: FutureBuilder<ReportSummary>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(child: TextButton.icon(onPressed: _refresh,
+            icon: const Icon(Icons.refresh_rounded), label: const Text('Unable to load reports. Retry')));
+        }
+        final data = snapshot.data!;
+        return RefreshIndicator(
+          onRefresh: _refresh,
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+            Text('Rights overview', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 9),
+            _metric(context, 'Rights holders', data.holders, Icons.people_outline_rounded),
+            const SizedBox(height: 7),
+            _metric(context, 'Ownership records', data.ownerships, Icons.verified_user_outlined),
+            const SizedBox(height: 7),
+            _metric(context, 'Licences', data.licenses, Icons.description_outlined),
+            const SizedBox(height: 7),
+            _metric(context, 'All claims', data.totalClaims, Icons.gavel_rounded),
+            const SizedBox(height: 7),
+            _metric(context, 'Open claims', data.openClaims, Icons.pending_actions_rounded),
+            const SizedBox(height: 7),
+            _metric(context, 'Closed claims', data.resolvedClaims, Icons.task_alt_rounded),
+            const SizedBox(height: 7),
+            _metric(context, 'Evidence records', data.evidenceItems, Icons.attach_file_rounded),
+            const SizedBox(height: 18),
+            Text('Recent claim evidence', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            if (data.recentEvidence.isEmpty)
+              const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('No claim evidence has been attached yet.')))
+            else
+              ...data.recentEvidence.map((item) => Card(
+                margin: const EdgeInsets.only(bottom: 7),
+                child: ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.attach_file_rounded),
+                  title: Text(item['title']?.toString() ?? 'Untitled evidence', maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text('${item['evidence_type']} • Claim: ${item['claim_title']} • ${item['claim_status']}',
+                    maxLines: 3, overflow: TextOverflow.ellipsis),
+                ),
+              )),
+            const SizedBox(height: 8),
+            Text('Updated ${data.generatedAt.toLocal().toString().split('.').first}',
+              style: Theme.of(context).textTheme.bodySmall),
+          ]),
+        );
+      },
+    ),
+  );
+}

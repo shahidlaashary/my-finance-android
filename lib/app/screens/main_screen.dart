@@ -31,13 +31,13 @@ class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
   final Set<int> _visitedPages = {0};
   late final List<Widget> _pages;
-  late final PageController _pageController;
+  late final TabController _tabController;
   final GlobalKey<LoansScreenState> _loansScreenKey = GlobalKey<LoansScreenState>();
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: selectedIndex);
+    _tabController = TabController(length: _pages.length, vsync: this, initialIndex: selectedIndex)..addListener(_onTabChanged);
     _pages = [
       HomePage(featurePageBuilder: (title) => SimpleFeaturePage(title: title)),
       const AssetsScreen(),
@@ -56,21 +56,20 @@ class _MainScreenState extends State<MainScreen> {
     setState(() {
       _visitedPages.add(index);
     });
-    _pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeInOutCubic,
-    );
+    _tabController.animateTo(index, duration: const Duration(milliseconds: 280), curve: Curves.easeInOutCubic);
   }
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
     super.dispose();
   }
 
-  void _onPageChanged(int index) {
-    if (!mounted) return;
+  void _onTabChanged() {
+    if (!mounted || _tabController.indexIsChanging) return;
+    final index = _tabController.index;
+    if (selectedIndex == index && _visitedPages.contains(index)) return;
     setState(() {
       selectedIndex = index;
       _visitedPages.add(index);
@@ -91,14 +90,12 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PageView.builder(
-        controller: _pageController,
-        itemCount: _pages.length,
-        onPageChanged: _onPageChanged,
+      body: TabBarView(
+        controller: _tabController,
         physics: const PageScrollPhysics(),
-        itemBuilder: (context, index) => _visitedPages.contains(index)
+        children: List<Widget>.generate(_pages.length, (index) => _visitedPages.contains(index)
             ? _pages[index]
-            : const SizedBox.shrink(),
+            : const SizedBox.shrink()),
       ),
 
       // Nau jagah: aath navigation tabs aur darmiyan mein Plus.

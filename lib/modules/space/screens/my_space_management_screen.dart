@@ -159,7 +159,7 @@ class ManagementScreen extends StatelessWidget {
             _entry(
               title: 'Agreement Formats',
               subtitle: 'General Format and E-Stamp Format',
-              icon: Icons.file_cog_outlined,
+              icon: Icons.description_outlined,
               onTap: () => _open(context, const AgreementFormatsScreen()),
             ),
             _entry(

@@ -737,7 +737,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         'Labels' => [row['name']],
         'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
         'Compositions' => [row['title'], row['iswc'], row['publisher_name'], row['composers'], row['lyricists']],
-        'Royalties' => [row['partner_name'], row['rights_holder_name'], row['asset_name'], row['currency_code'], row['status'], row['reference']],
+        'Royalties' => [row['distributor_name'], row['rights_holder_name'], row['asset_name'], row['currency_code'], row['status'], row['reference']],
         _ => [row['title'], row['isrc'], row['release_titles']],
       };
       return fields.any((value) => value?.toString().toLowerCase().contains(query) ?? false);
@@ -1130,7 +1130,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       _openForm('Royalty', existing: row);
 
   Future<void> _deleteCatalogueRecord(String kind, Map<String, Object?> row) async {
-    final name = (row['display_name'] ?? row['title'] ?? row['name'] ?? row['partner_name'] ?? row['rights_holder_name'] ?? row['payee_name'] ?? kind).toString();
+    final name = (row['display_name'] ?? row['title'] ?? row['name'] ?? row['distributor_name'] ?? row['rights_holder_name'] ?? row['payee_name'] ?? kind).toString();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -1481,8 +1481,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final recordType = data['record_type']?.toString() ?? 'received';
       if (recordType == 'received') {
         final args = {
-          'partnerName': data['partner_name']?.toString() ?? '',
-          'partnerType': data['partner_type']?.toString() ?? 'company',
+          'partnerName': data['distributor_name']?.toString() ?? '',
+          'partnerType': data['type']?.toString() ?? 'company',
           'labelName': data['label_name']?.toString(),
           'periodStart': data['period_start']?.toString() ?? '',
           'periodEnd': data['period_end']?.toString() ?? '',
@@ -1608,8 +1608,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(),
         r['composers']?.toString(), r['lyricists']?.toString(), r['notes']?.toString()],
       (r) => ['Composition No. ${r['composition_number']}', 'ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
-    addRows(_royalties, 'Royalty', (r) => (r['partner_name'] ?? r['rights_holder_name'] ?? r['payee_name'])?.toString() ?? '',
-      (r) => [(r['partner_name'] ?? r['rights_holder_name'] ?? r['payee_name'])?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
+    addRows(_royalties, 'Royalty', (r) => (r['distributor_name'] ?? r['rights_holder_name'] ?? r['payee_name'])?.toString() ?? '',
+      (r) => [(r['distributor_name'] ?? r['rights_holder_name'] ?? r['payee_name'])?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
         r['currency_code']?.toString(), r['net_amount']?.toString(), r['payable_amount']?.toString(), r['status']?.toString(),
         r['reference']?.toString(), r['period_start']?.toString(), r['period_end']?.toString(), r['notes']?.toString()],
       (r) => [r['asset_type']?.toString(), r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString()]
@@ -2124,7 +2124,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
             child: Icon(Icons.payments_outlined, color: Theme.of(context).colorScheme.primary),
           ),
-          title: (royalty['partner_name'] ?? royalty['rights_holder_name'] ?? 'Royalty').toString(),
+          title: (royalty['distributor_name'] ?? royalty['rights_holder_name'] ?? 'Royalty').toString(),
           subtitle: royalty['record_type'] == 'received'
              ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}'
              : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}',

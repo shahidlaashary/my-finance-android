@@ -391,10 +391,6 @@ class _ManagementScreenState extends State<ManagementScreen>
                   Icons.fingerprint_rounded),
               const SizedBox(height: 8),
 
-              _metric(context, 'Rights claims & licences',
-                  '${report.licenses} licences',
-                  Icons.gavel_rounded),
-              const SizedBox(height: 8),
               _metric(context, 'Active processing jobs',
                   report.pendingJobs.toString(),
                   Icons.pending_actions_rounded),

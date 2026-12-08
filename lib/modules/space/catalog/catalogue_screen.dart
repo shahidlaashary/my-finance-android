@@ -2163,41 +2163,39 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       ),
       'Compositions' => _catalogueList(
         _visibleRows(_compositions, 'Compositions'),
-        (composition) => _recordCard(
+        (composition) => _namedEntityListTile(
           row: composition,
           kind: 'Composition',
-          leading: CircleAvatar(
-            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
-            child: Icon(Icons.library_music_outlined, color: Theme.of(context).colorScheme.primary),
-          ),
           title: composition['title'].toString(),
           subtitle: 'No. ${composition['composition_number']} • ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
+          icon: Icons.library_music_outlined,
           onTap: () => _openForm('Composition', existing: composition),
+          onEdit: () => _openForm('Composition', existing: composition),
         ),
         'No compositions yet',
         'Register compositions, composers, lyricists, ISWC and publishing details.',
         Icons.library_music_outlined,
         tabName: 'Compositions',
+        listLayout: true,
       ),
       'Royalties' => _catalogueList(
         _visibleRows(_royalties, 'Royalties'),
-        (royalty) => _recordCard(
+        (royalty) => _namedEntityListTile(
           row: royalty,
           kind: 'Royalty',
-          leading: CircleAvatar(
-            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
-            child: Icon(Icons.payments_outlined, color: Theme.of(context).colorScheme.primary),
-          ),
-          title: ((royalty['type'] == 'publisher' ? royalty['publisher'] : royalty['distributor']) ?? royalty['rights_holder_name'] ?? 'Royalty').toString(),
+          title: ((royalty['type'] == 'publisher' ? royalty['publisher'] : royalty['distributor']) ?? royalty['rights_holder_name'] ?? royalty['payee_name'] ?? 'Royalty').toString(),
           subtitle: royalty['record_type'] == 'received'
-             ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}'
-             : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}',
+              ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}'
+              : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}',
+          icon: Icons.payments_outlined,
           onTap: () => _editRoyalty(royalty),
+          onEdit: () => _editRoyalty(royalty),
         ),
         'No royalty records yet',
         'Record royalty periods, gross earnings, deductions and payments.',
         Icons.payments_outlined,
         tabName: 'Royalties',
+        listLayout: true,
       ),
       _ => _overviewPage(),
     };

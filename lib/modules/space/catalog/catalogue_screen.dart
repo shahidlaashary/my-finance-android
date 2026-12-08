@@ -99,11 +99,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   Future<void> _loadRecords() {
     final activeLoad = _loadInProgress;
     if (activeLoad != null) return activeLoad;
-    final nextLoad = _performLoadRecords();
-    _loadInProgress = nextLoad;
-    nextLoad.whenComplete(() {
+    late final Future<void> nextLoad;
+    nextLoad = _performLoadRecords().whenComplete(() {
       if (identical(_loadInProgress, nextLoad)) _loadInProgress = null;
     });
+    _loadInProgress = nextLoad;
     return nextLoad;
   }
 

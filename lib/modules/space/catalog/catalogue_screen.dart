@@ -1074,7 +1074,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   Future<void> _exportCatalogueCsv() async {
     try {
       final rows = <List<String>>[
-        ['type','name','legal_name','notes','release_type','release_date','upc','isrc','label','company','distributor','release_title'],
+        ['type','name','legal_name','notes','release_type','release_date','upc','isrc','label','company','distributor','release_title','website','contact'],
       ];
       void add(String type, List<Map<String,Object?>> items, String nameKey) {
         for (final item in items) {
@@ -1090,6 +1090,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       add('Label', _labels, 'name');
       add('Company', _companies, 'name');
       add('Distributor', _distributors, 'name');
+      add('Publisher', _publishers, 'name');
       add('Release', _releases, 'title');
       final csv = rows.map((row) => row.join(',')).join('\r\n');
       final path = await FilePicker.platform.saveFile(

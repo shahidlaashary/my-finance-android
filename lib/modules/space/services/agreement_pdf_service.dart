@@ -459,18 +459,22 @@ class AgreementPdfService {
       required bool showRole,
       required bool showSignature,
       required bool showDate,
+      required String nameLabelKey,
+      required String roleLabelKey,
+      required String signatureLabelKey,
+      required String dateLabelKey,
     }) {
       final date = partyDate(signedAt);
       return pw.Expanded(
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            if (showName) partyLabel(_fieldLabel(data, 'party_one', 'Name'), name, underlineValue: true),
-            if (showRole) partyLabel(_fieldLabel(data, 'first_party_role', 'Role'), role, bottomPadding: 4),
+            if (showName) partyLabel(_fieldLabel(data, nameLabelKey, 'Name'), name, underlineValue: true),
+            if (showRole) partyLabel(_fieldLabel(data, roleLabelKey, 'Role'), role, bottomPadding: 4),
             if (showSignature) pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
-                pw.Text(_fieldLabel(data, 'signature_data', 'Signature') + ':', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                pw.Text(_fieldLabel(data, signatureLabelKey, 'Signature') + ':', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(width: 4),
                 pw.SizedBox(
                   width: 100,
@@ -503,7 +507,7 @@ class AgreementPdfService {
             ),
             if (showDate) ...[
               pw.SizedBox(height: 7),
-              partyLabel('Date', date),
+              partyLabel(_fieldLabel(data, dateLabelKey, 'Date'), date),
             ],
           ],
         ),
@@ -532,7 +536,9 @@ class AgreementPdfService {
           showName: _fieldVisible(data, 'party_one'),
           showRole: _fieldVisible(data, 'first_party_role'),
           showSignature: _fieldVisible(data, 'signature_data'),
-          showDate: _fieldVisible(data, 'agreement_date'),
+          showDate: _fieldVisible(data, 'first_party_signed_at'),
+          nameLabelKey: 'party_one', roleLabelKey: 'first_party_role',
+          signatureLabelKey: 'signature_data', dateLabelKey: 'first_party_signed_at',
         ),
         pw.SizedBox(width: 55),
         if (_fieldVisible(data, 'party_two') || _fieldVisible(data, 'signature_data_two')) partyBlock(
@@ -543,7 +549,9 @@ class AgreementPdfService {
           showName: _fieldVisible(data, 'party_two'),
           showRole: _fieldVisible(data, 'second_party_role'),
           showSignature: _fieldVisible(data, 'signature_data_two'),
-          showDate: _fieldVisible(data, 'agreement_date'),
+          showDate: _fieldVisible(data, 'second_party_signed_at'),
+          nameLabelKey: 'party_two', roleLabelKey: 'second_party_role',
+          signatureLabelKey: 'signature_data_two', dateLabelKey: 'second_party_signed_at',
         ),
       ]),
       if (witnessName.isNotEmpty && _fieldVisible(data, 'witness_name')) ...[

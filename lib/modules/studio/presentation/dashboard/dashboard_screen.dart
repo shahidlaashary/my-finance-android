@@ -67,7 +67,8 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
                 ]),
                 const SizedBox(height: 4),
                 SizedBox(height: 40, child: Align(alignment: Alignment.topLeft, child: Text('A dedicated space for music creation and recording tools.', maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82))))),
- ...[
+              ]),
+            ),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(child: Text('Workspace tools', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))),

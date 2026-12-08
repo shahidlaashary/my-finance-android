@@ -9,7 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../../infrastructure/database/ai_music_database_manager.dart';
-import '../../infrastructure/storage/storage_manager.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
 /// On-device multitrack mixing, effects processing and Standard MIDI export.
 class AiMusicDawService {

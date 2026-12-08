@@ -9,7 +9,7 @@ import 'package:path/path.dart' as p;
 import '../../application/services/ai_music_service.dart';
 import '../../domain/entities/ai_music_project.dart';
 import '../../domain/entities/ai_voice_profile.dart';
-import '../../infrastructure/storage/storage_manager.dart';
+import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 import '../design_system.dart';
 import 'ai_music_daw_screen.dart';
 

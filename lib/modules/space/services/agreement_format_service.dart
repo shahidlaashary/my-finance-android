@@ -101,11 +101,23 @@ class AgreementFormatService {
           ?.whereType<Map>()
           .map((item) => Map<String, Object?>.from(item))
           .toList() ?? [];
-      final byKey = {for (final field in savedFields) field['key'].toString(): field};
-      result['fields'] = defaultFields.map((field) {
-        final saved = byKey[field['key']];
-        return saved == null ? field : <String, Object?>{...field, ...saved};
-      }).toList();
+      final defaultsByKey = {
+        for (final field in defaultFields) field['key'].toString(): field,
+      };
+      final mergedFields = <Map<String, Object?>>[];
+      // Keep the user's saved field order; append newly introduced defaults.
+      for (final saved in savedFields) {
+        final key = saved['key']?.toString() ?? '';
+        final defaultField = defaultsByKey.remove(key);
+        if (defaultField != null) {
+          mergedFields.add(<String, Object?>{...defaultField, ...saved});
+        }
+      }
+      for (final field in defaultFields) {
+        final key = field['key']?.toString() ?? '';
+        if (defaultsByKey.containsKey(key)) mergedFields.add(field);
+      }
+      result['fields'] = mergedFields;
       return result;
     } catch (_) {
       return base;

@@ -86,7 +86,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> with SingleTickerProvider
       _catalogueKey.currentState?.showCatalogueOverview();
     }
     if (_tabController.index != page) {
-      _tabController.animateTo(page, duration: const Duration(milliseconds: 280), curve: Curves.easeInOutCubic);
+      _tabController.index = page;
     }
   }
 

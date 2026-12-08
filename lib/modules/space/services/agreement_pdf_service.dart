@@ -553,7 +553,7 @@ class AgreementPdfService {
     // QR dimensions follow the rendered height of barcode + ID + Type + Amount.
     // Values that wrap onto another line are included in the height calculation.
     final fieldFontSize = _bodyFontSize(data) - 2.0;
-    const fieldLineHeight = fieldFontSize * 1.2;
+    final fieldLineHeight = fieldFontSize * 1.2;
     const fieldBottomPadding = 1.5;
     const barcodeHeight = 22.0;
     const barcodeFieldGap = 6.0;

@@ -203,11 +203,19 @@ class AgreementPdfService {
     return <String, Object?>{...data, 'format_config': config};
   }
 
-  Future<Uint8List> build(Map<String, Object?> data) async {
+  Future<Uint8List> build(
+    Map<String, Object?> data, {
+    PdfPageFormat? pageFormat,
+  }) async {
     data = await _resolveFormat(data);
+    final selectedPageFormat = pageFormat ?? _pageFormat(data);
     final format = _value(data, 'template_title_snapshot');
-    if (format == 'E-Stamp') return _buildEStamp(data);
-    if (format == 'General') return _buildGeneral(data);
+    if (format == 'E-Stamp') {
+      return _buildEStamp(data, pageFormat: selectedPageFormat);
+    }
+    if (format == 'General') {
+      return _buildGeneral(data, pageFormat: selectedPageFormat);
+    }
     final document = pw.Document();
     final title = _value(data, 'title', _value(data, 'template_title_snapshot', 'Music Rights Agreement'));
     final clauses = _fieldVisible(data, 'agreement_clauses') ? renderClauses(data) : '';
@@ -236,7 +244,7 @@ class AgreementPdfService {
     ]);
 
     document.addPage(pw.MultiPage(
-      pageFormat: _pageFormat(data),
+      pageFormat: selectedPageFormat,
       margin: _pageMargins(data),
       theme: pw.ThemeData.withFont(
         base: _font(data),
@@ -315,7 +323,10 @@ class AgreementPdfService {
     return document.save();
   }
 
-  Future<Uint8List> _buildGeneral(Map<String, Object?> data) async {
+  Future<Uint8List> _buildGeneral(
+    Map<String, Object?> data, {
+    required PdfPageFormat pageFormat,
+  }) async {
     final document = pw.Document();
     final generalData = Map<String, Object?>.from(data);
     final rawNotes = _value(data, 'notes');
@@ -339,7 +350,7 @@ class AgreementPdfService {
       generalData, 'agreement_heading', _value(generalData, 'category', 'Agreement'));
 
     document.addPage(pw.MultiPage(
-      pageFormat: _pageFormat(data),
+      pageFormat: pageFormat,
       margin: _pageMargins(data),
       theme: pw.ThemeData.withFont(
         base: _font(data),
@@ -647,7 +658,10 @@ class AgreementPdfService {
     ];
   }
 
-  Future<Uint8List> _buildEStamp(Map<String, Object?> data) async {
+  Future<Uint8List> _buildEStamp(
+    Map<String, Object?> data, {
+    required PdfPageFormat pageFormat,
+  }) async {
     final document = pw.Document();
     final rawNotes = _value(data, 'notes');
     final match = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
@@ -655,7 +669,6 @@ class AgreementPdfService {
     if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = _value(data, 'stamp_id', v('id', 'PB-DGK-B428A25B637F5254'));
-    final pageFormat = _pageFormat(data);
     const barcodeWidth = 160.0; // Ends at the PB-DGK-B4 point in the ID value below.
     final stampBarcode = barcode.Barcode.code128();
 

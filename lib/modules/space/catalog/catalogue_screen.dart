@@ -248,6 +248,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'releaseId': existing?['release_id'], 'mediaFileId': existing?['media_file_id'],
       'isrc': existing?['isrc'],
       'iswc': existing?['iswc'], 'publisher': existing?['publisher_name'],
+      'publisherCompanyId': existing?['publisher_company_id'],
+      'compositionNumber': existing?['composition_number'],
       'credits': <String, List<String>>{},
       'assetType': existing?['asset_type'], 'assetId': existing?['asset_id'],
       'payee': existing?['payee_name'], 'periodStart': existing?['period_start'],
@@ -309,6 +311,12 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                     await _service.createArtist(name);
                     final updated = await _service.artists();
                     if (mounted) setState(() => _artists = updated);
+                    return updated;
+                  },
+                  onCreateCompany: (name) async {
+                    await _service.createCompany(name);
+                    final updated = await _service.companies();
+                    if (mounted) setState(() => _companies = updated);
                     return updated;
                   },
                   onSave: (values) async {
@@ -422,6 +430,12 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                     await _service.createArtist(name);
                     final updated = await _service.artists();
                     if (mounted) setState(() => _artists = updated);
+                    return updated;
+                  },
+                  onCreateCompany: (name) async {
+                    await _service.createCompany(name);
+                    final updated = await _service.companies();
+                    if (mounted) setState(() => _companies = updated);
                     return updated;
                   },
                       onSave: (values) async {
@@ -1256,12 +1270,14 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     } else if (kind == 'Composition') {
       final iswc = (data['iswc'] as String? ?? '').trim();
       final publisher = (data['publisher'] as String? ?? '').trim();
+      final publisherCompanyId = data['publisherCompanyId']?.toString();
       final credits = data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{};
       if (editing) {
         await _compositionService.updateComposition(
           id: existing['id'].toString(), title: name,
           iswc: iswc.isEmpty ? null : iswc,
           publisherName: publisher.isEmpty ? null : publisher,
+          publisherCompanyId: publisherCompanyId,
           notes: notes,
           credits: credits,
         );
@@ -1269,6 +1285,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         await _compositionService.createComposition(
           title: name, iswc: iswc.isEmpty ? null : iswc,
           publisherName: publisher.isEmpty ? null : publisher,
+          publisherCompanyId: publisherCompanyId,
           notes: notes, credits: credits,
         );
       }
@@ -1399,7 +1416,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     addRows(_compositions, 'Composition', (r) => r['title']?.toString() ?? '',
       (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(),
         r['composers']?.toString(), r['lyricists']?.toString(), r['notes']?.toString()],
-      (r) => ['ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
+      (r) => ['Composition No. ${r['composition_number']}', 'ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
     addRows(_royalties, 'Royalty', (r) => (r['partner_name'] ?? r['rights_holder_name'] ?? r['payee_name'])?.toString() ?? '',
       (r) => [(r['partner_name'] ?? r['rights_holder_name'] ?? r['payee_name'])?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
         r['currency_code']?.toString(), r['net_amount']?.toString(), r['payable_amount']?.toString(), r['status']?.toString(),

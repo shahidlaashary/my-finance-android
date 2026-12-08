@@ -44,8 +44,6 @@ class CompositionService {
         FROM compositions c
         LEFT JOIN composition_publishers cp ON cp.composition_id = c.id
         LEFT JOIN companies pc ON pc.id = cp.company_id
-        LEFT JOIN composition_publishers cp ON cp.composition_id = c.id
-        LEFT JOIN companies pc ON pc.id = cp.company_id
         ORDER BY c.composition_number DESC
       ''');
 

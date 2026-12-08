@@ -951,27 +951,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           ..._compositionCreditFields(),
           _field(_notes, 'Notes', lines: 3),
         ];
-      case 'Royalty':
-        return [
-          _field(_assetType, 'Asset type (release_track / release / composition)', required: true),
-          _field(_assetId, 'Catalogue asset ID', required: true),
-          _field(_payee, 'Payee / rights holder', required: true),
-          _dateField(_periodStart, 'Period start'),
-          _dateField(_periodEnd, 'Period end'),
-          _field(_gross, 'Gross amount', required: true,
-            keyboard: const TextInputType.numberWithOptions(decimal: true)),
-          _field(_deductions, 'Deductions', required: true,
-            keyboard: const TextInputType.numberWithOptions(decimal: true)),
-          _field(_currency, 'Currency code', required: true),
-          _dropdown<String>('Status', _status, const [
-            DropdownMenuItem(value: 'pending', child: Text('Pending')),
-            DropdownMenuItem(value: 'approved', child: Text('Approved')),
-            DropdownMenuItem(value: 'paid', child: Text('Paid')),
-            DropdownMenuItem(value: 'disputed', child: Text('Disputed')),
-          ], (v) => setState(() => _status = v ?? 'pending')),
-          _dateField(_paidAt, 'Paid date (required when status is Paid)', required: _status == 'paid'),
-          _field(_reference, 'Payment reference', required: true), _field(_notes, 'Notes', required: true, lines: 3),
-        ];
       default:
         return const [];
     }
@@ -1123,13 +1102,5 @@ class CompositionForm extends CatalogueForms {
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     required CatalogueFormSave onSave})
       : super(key:key,kind:'Composition',artists:artists,labels:labels,companies:companies,publishers:publishers,
-          distributors:distributors,releases:releases,onSave:onSave);
-}
-class RoyaltyForm extends CatalogueForms {
-  const RoyaltyForm({Key? key, required List<Map<String,Object?>> artists,
-    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
-    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required CatalogueFormSave onSave})
-      : super(key:key,kind:'Royalty',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,onSave:onSave);
 }

@@ -247,8 +247,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           itemCount: items.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
+          separatorBuilder: (_, __) => const SizedBox(height: 8),          itemBuilder: (context, index) {
             final item = items[index];
             final size = (item['file_size'] as int) / (1024 * 1024);
             final progress = (item['last_page'] as int? ?? 1) > 1
@@ -345,11 +344,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             height: 66,
             child: Row(
               children: [
-                _navItem(0),
-                _navItem(1),
-                _navItem(2),
                 Expanded(
-                  child: PopupMenuButton<String>(
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.zero,
+                    children: [0, 1, 2].map(_navItem).toList(),
+                  ),
+                ),
+                PopupMenuButton<String>(
                     tooltip: 'Add to My Space',
                     icon: Container(
                       width: 42,
@@ -389,9 +391,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     ],
                   ),
                 ),
-                _navItem(5),
-                _navItem(3),
-                _navItem(4),
+                Expanded(
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.zero,
+                    children: [5, 3, 4].map(_navItem).toList(),
+                  ),
+                ),
               ],
             ),
           ),
@@ -456,7 +462,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     final icon = _tabIcons[index] ?? Icons.circle_outlined;
     final label = _tabLabels[index] ?? '';
     final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).hintColor;
-    return Expanded(
+    return SizedBox(
+      width: 72,
       child: InkWell(
         onTap: () {
           if (index == 5) {
@@ -497,8 +504,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   Timer? _debounce;
   List<_SpaceSearchResult> _results = [];
   String _type = 'All';
-  String _documentCategory = 'All';
-  String _documentStatusFilter = 'All';
+  String _documentCategory = 'All';  String _documentStatusFilter = 'All';
   bool _loading = false;
   String? _error;
   int _request = 0;
@@ -747,8 +753,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
             controller: _controller, autofocus: true, onChanged: _onQueryChanged,
             textInputAction: TextInputAction.search,
             onSubmitted: (_) { _debounce?.cancel(); _runSearch(); },
-            decoration: InputDecoration(
-              hintText: 'Search My Space',
+            decoration: InputDecoration(              hintText: 'Search My Space',
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _controller.text.isEmpty ? null : IconButton(
                 tooltip: 'Clear search',

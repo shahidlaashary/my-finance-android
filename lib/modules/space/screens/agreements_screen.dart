@@ -1420,18 +1420,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ? 'Agreement Details'
             : _isEStampFormat ? 'E-Stamp Details' : 'General Details'),
         actions: [IconButton(
-          tooltip: 'Agreement Formats',
-          icon: const Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Icon(Icons.description_outlined),
-              Positioned(
-                right: -5,
-                bottom: -3,
-                child: Icon(Icons.settings, size: 12),
-              ),
-            ],
-          ),
+          tooltip: 'Management',
+          icon: const Icon(Icons.manage_accounts_outlined),
           onPressed: () {
             Navigator.push(context, MaterialPageRoute(
               builder: (_) => const AgreementFormatsScreen(),

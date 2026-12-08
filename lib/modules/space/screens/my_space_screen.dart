@@ -34,6 +34,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _overviewKey = GlobalKey<_OverviewScreenState>();
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
+  int? _catalogueReturnTabIndex;
   String _catalogueSectionTitle = 'Catalog';
 
   // Shared labels keep the bottom navigation and AppBar in sync.
@@ -286,7 +287,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         catalogueKey: _catalogueKey,
         onOpenCatalogEntity: (entity) {
           if (!mounted) return;
-          setState(() => _selectedTabIndex = 5);
+          setState(() {
+            _catalogueReturnTabIndex = _selectedTabIndex;
+            _selectedTabIndex = 5;
+          });
           _catalogueKey.currentState?.openCatalogManagement(entity);
         },
       ),
@@ -297,11 +301,22 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: _selectedTabIndex == 5 && (_catalogueKey.currentState?.canGoBack ?? false)
+        leading: _selectedTabIndex == 5 &&
+                ((_catalogueKey.currentState?.canGoBack ?? false) || _catalogueReturnTabIndex != null)
             ? IconButton(
                 tooltip: 'Back',
                 icon: const Icon(Icons.arrow_back),
-                onPressed: () => _catalogueKey.currentState?.goBack(),
+                onPressed: () {
+                  if (_catalogueKey.currentState?.canGoBack ?? false) {
+                    _catalogueKey.currentState?.goBack();
+                  } else if (_catalogueReturnTabIndex != null) {
+                    final target = _catalogueReturnTabIndex!;
+                    setState(() {
+                      _selectedTabIndex = target;
+                      _catalogueReturnTabIndex = null;
+                    });
+                  }
+                },
               )
             : null,
         title: Text(_appBarTitle),
@@ -438,7 +453,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).hintColor;
     return Expanded(
       child: InkWell(
-        onTap: () => setState(() => _selectedTabIndex = index),
+        onTap: () {
+          if (index == 5) {
+            _catalogueReturnTabIndex = null;
+            _catalogueKey.currentState?.showCatalogueOverview();
+          }
+          setState(() => _selectedTabIndex = index);
+        },
         child: SizedBox(
           height: 66,
           child: Column(

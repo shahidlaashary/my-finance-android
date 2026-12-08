@@ -52,7 +52,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _legal = TextEditingController();
   final _notes = TextEditingController();
   final _website = TextEditingController();
-  final _contact = TextEditingController();
   final _contactPerson = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
@@ -129,7 +128,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _legal.text = v['legal']?.toString() ?? '';
     _notes.text = v['notes']?.toString() ?? '';
     _website.text = v['website']?.toString() ?? '';
-    _contact.text = v['contact']?.toString() ?? '';
     _contactPerson.text = v['contactPerson']?.toString() ?? '';
     _email.text = v['email']?.toString() ?? '';
     _phone.text = v['phone']?.toString() ?? '';
@@ -223,7 +221,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   @override
   void dispose() {
-    for (final c in [_name,_legal,_notes,_website,_contact,_contactPerson,_email,_phone,_address,_country,_portalUrl,_date,_upc,_isrc,
+    for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_portalUrl,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
       _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs,
       ..._releaseTrackNumbers, ..._releaseTrackDiscNumbers, ..._releaseTrackDurations]) { c.dispose(); }
@@ -974,7 +972,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Map<String, Object?> _values() => {
     'name': _name.text.trim(), 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
-    'website': _website.text.trim(), 'contact': _contact.text.trim(),
+    'website': _website.text.trim(),
     'contactPerson': _contactPerson.text.trim(), 'email': _email.text.trim(),
     'phone': _phone.text.trim(), 'address': _address.text.trim(),
     'country': _country.text.trim(), 'portalUrl': _portalUrl.text.trim(),
@@ -1026,7 +1024,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       await widget.onSave(_values());
       if (!mounted) return;
       _formKey.currentState!.reset();
-      for (final c in [_name,_legal,_notes,_website,_contact,_contactPerson,_email,_phone,_address,_country,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
+      for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
         _assetId,_payee,_periodStart,_periodEnd,_gross,_paidAt,_reference]) { c.clear(); }
       _deductions.text = '0';
       _releaseId = null; _artworkPath = null;

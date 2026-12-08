@@ -197,52 +197,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   Widget _buildItems(Future<List<Map<String, Object?>>> future) {
-    return Column(
-      children: [
-        _sectionHeader(icon: Icons.menu_book_rounded, title: 'Books', subtitle: 'Add PDF books to your space.', actionLabel: 'Add Book', onPressed: _addFile),
-        Expanded(child: _buildBookList(future)),
-      ],
-    );
-  }
-
-
-  Widget _sectionHeader({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required String actionLabel,
-    required VoidCallback onPressed,
-  }) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Icon(icon, size: 26, color: colors.onPrimaryContainer),
-          ),
-          const SizedBox(height: 9),
-          Text(title, textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(subtitle, textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-          const SizedBox(height: 11),
-          FilledButton.icon(
-            onPressed: onPressed,
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text(actionLabel),
-          ),
-        ],
-      ),
-    );
+    return _buildBookList(future);
   }
 
   Widget _buildBookList(Future<List<Map<String, Object?>>> future) {
@@ -256,11 +211,33 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         if (items.isEmpty) {
           return Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                'No PDF books added yet.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: colors.onSurfaceVariant),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Icon(Icons.menu_book_rounded, size: 26, color: colors.onPrimaryContainer),
+                  ),
+                  const SizedBox(height: 9),
+                  Text('Books', textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text('Add PDF books to your space.',
+                    maxLines: 1, softWrap: false, textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                  const SizedBox(height: 11),
+                  FilledButton.icon(
+                    onPressed: _addFile,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Add Book'),
+                  ),
+                ],
               ),
             ),
           );

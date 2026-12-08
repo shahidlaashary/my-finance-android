@@ -1,0 +1,333 @@
+import 'package:flutter/material.dart';
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
+import 'package:my_finance/modules/space/services/agreement_format_service.dart';
+import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
+
+class AgreementFormatsScreen extends StatelessWidget {
+  const AgreementFormatsScreen({super.key});
+
+  Future<void> _open(BuildContext context, String format, String action) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => action == 'edit'
+          ? AgreementFormatEditorScreen(format: format)
+          : AgreementFormatPreviewScreen(format: format),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Agreement Formats')),
+    body: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: AgreementFormatService.formats.map((format) => Card(
+        child: ListTile(
+          leading: CircleAvatar(child: Icon(format == 'E-Stamp'
+              ? Icons.receipt_long_outlined : Icons.description_outlined)),
+          title: Text(format),
+          subtitle: const Text('Document layout and PDF appearance'),
+          trailing: PopupMenuButton<String>(
+            tooltip: 'Format options',
+            onSelected: (value) => _open(context, format, value),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'edit', child: ListTile(
+                dense: true, contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
+              PopupMenuItem(value: 'preview', child: ListTile(
+                dense: true, contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.visibility_outlined), title: Text('Preview'))),
+            ],
+          ),
+        ),
+      )).toList(),
+    ),
+  );
+}
+
+class AgreementFormatEditorScreen extends StatefulWidget {
+  const AgreementFormatEditorScreen({super.key, required this.format});
+  final String format;
+
+  @override
+  State<AgreementFormatEditorScreen> createState() => _AgreementFormatEditorScreenState();
+}
+
+class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScreen> {
+  final _service = AgreementFormatService.instance;
+  late Future<void> _loading;
+  Map<String, Object?> _config = {};
+  bool _saving = false;
+  final Map<String, TextEditingController> _labels = {};
+  final Map<String, TextEditingController> _margins = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loading = _load();
+  }
+
+  Future<void> _load() async {
+    _config = await _service.getFormat(widget.format);
+    for (final field in _fields) {
+      _labels[field['key'].toString()] =
+          TextEditingController(text: field['label']?.toString() ?? '');
+    }
+    for (final key in ['marginLeft', 'marginTop', 'marginRight', 'marginBottom']) {
+      _margins[key] = TextEditingController(
+        text: ((_config[key] as num?)?.toDouble() ?? 0).toStringAsFixed(1));
+    }
+  }
+
+  List<Map<String, Object?>> get _fields => (_config['fields'] as List? ?? [])
+      .whereType<Map>().map((item) => Map<String, Object?>.from(item)).toList();
+
+  Future<void> _addHiddenFields() async {
+    final hidden = _fields.where((field) => field['visible'] != true).toList();
+    if (hidden.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('All available fields are already included.')));
+      return;
+    }
+    final selected = <String>{};
+    final result = await showDialog<List<String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Add Fields'),
+          content: SizedBox(width: 420, child: ListView(
+            shrinkWrap: true,
+            children: hidden.map((field) => CheckboxListTile(
+              dense: true, contentPadding: EdgeInsets.zero,
+              value: selected.contains(field['key']),
+              title: Text(field['label']?.toString() ?? ''),
+              subtitle: Text(field['stage']?.toString() ?? ''),
+              onChanged: (value) => setDialogState(() {
+                if (value == true) { selected.add(field['key'].toString()); }
+                else { selected.remove(field['key']); }
+              }),
+            )).toList(),
+          )),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, selected.toList()),
+              child: const Text('Add')),
+          ],
+        ),
+      ),
+    );
+    if (result == null || result.isEmpty) return;
+    final fields = _fields;
+    for (final key in result) {
+      final index = fields.indexWhere((field) => field['key'] == key);
+      if (index >= 0) fields[index]['visible'] = true;
+    }
+    setState(() => _config['fields'] = fields);
+  }
+
+  Future<void> _save() async {
+    FocusScope.of(context).unfocus();
+    setState(() => _saving = true);
+    try {
+      final fields = _fields;
+      for (final field in fields) {
+        final key = field['key'].toString();
+        final label = _labels[key]?.text.trim() ?? '';
+        if (label.isNotEmpty) field['label'] = label;
+      }
+      _config['fields'] = fields;
+      for (final entry in _margins.entries) {
+        final value = double.tryParse(entry.value.text.trim());
+        if (value == null || value < 0 || value > 144) {
+          throw FormatException(entry.key + ' must be between 0 and 144 points.');
+        }
+        _config[entry.key] = value;
+      }
+      await _service.saveFormat(widget.format, _config);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Agreement format saved. Existing and future agreements will use this format.')));
+      Navigator.pop(context);
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to save format: ' + error.toString())));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _labels.values) { controller.dispose(); }
+    for (final controller in _margins.values) { controller.dispose(); }
+    super.dispose();
+  }
+
+  Widget _marginInput(String label, String key) => Expanded(child: TextField(
+    controller: _margins[key],
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: InputDecoration(labelText: label, suffixText: 'pt',
+      border: const OutlineInputBorder(), isDense: true),
+  ));
+
+  Widget _slider(String label, String key, double min, double max, double step) {
+    final value = ((_config[key] as num?)?.toDouble() ?? min).clamp(min, max);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Expanded(child: Text(label)), Text(value.toStringAsFixed(1))]),
+      Slider(value: value, min: min, max: max,
+        divisions: ((max - min) / step).round(),
+        onChanged: (next) => setState(() => _config[key] = next)),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text('Edit ' + widget.format + ' Format'),
+      actions: [
+        TextButton(onPressed: _saving ? null : () => Navigator.pop(context),
+          child: const Text('Cancel')),
+        TextButton(onPressed: _saving ? null : _save,
+          child: _saving ? const SizedBox(width: 18, height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save')),
+        const SizedBox(width: 8),
+      ],
+    ),
+    body: FutureBuilder<void>(
+      future: _loading,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) return Center(child: Text('Unable to load format: ' + snapshot.error.toString()));
+        final fields = _fields;
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+          children: [
+            Text('Page Setup', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              value: _config['pageSize']?.toString() ?? 'A4',
+              decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder()),
+              items: const ['Legal', 'A4', 'Letter'].map((value) =>
+                DropdownMenuItem(value: value, child: Text(value))).toList(),
+              onChanged: (value) => setState(() => _config['pageSize'] = value ?? 'A4')),
+            const SizedBox(height: 12),
+            Row(children: [_marginInput('Left Margin', 'marginLeft'),
+              const SizedBox(width: 8), _marginInput('Top Margin', 'marginTop')]),
+            const SizedBox(height: 10),
+            Row(children: [_marginInput('Right Margin', 'marginRight'),
+              const SizedBox(width: 8), _marginInput('Bottom Margin', 'marginBottom')]),
+            const SizedBox(height: 20),
+            Text('Typography', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              value: _config['fontFamily']?.toString() ?? 'Helvetica',
+              decoration: const InputDecoration(labelText: 'Font Family', border: OutlineInputBorder()),
+              items: const ['Helvetica', 'Times', 'Courier'].map((value) =>
+                DropdownMenuItem(value: value, child: Text(value))).toList(),
+              onChanged: (value) => setState(() => _config['fontFamily'] = value ?? 'Helvetica')),
+            const SizedBox(height: 10),
+            _slider('Body Font Size', 'bodyFontSize', 8, 16, .5),
+            _slider('Heading Font Size', 'headingFontSize', 10, 24, .5),
+            _slider('Line Spacing', 'lineSpacing', 0, 10, .5),
+            const SizedBox(height: 20),
+            Row(children: [
+              Expanded(child: Text('Document Fields', style: Theme.of(context).textTheme.titleMedium)),
+              TextButton.icon(onPressed: _addHiddenFields,
+                icon: const Icon(Icons.add), label: const Text('Add Field')),
+            ]),
+            const Text('Stage 1 and Stage 2 fields are managed separately for each format. Hidden fields remain in saved agreements; only document display is changed.'),
+            const SizedBox(height: 8),
+            ReorderableListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              itemCount: fields.length,
+              onReorder: (oldIndex, newIndex) {
+                final updated = _fields;
+                if (newIndex > oldIndex) newIndex--;
+                final item = updated.removeAt(oldIndex);
+                updated.insert(newIndex, item);
+                setState(() => _config['fields'] = updated);
+              },
+              itemBuilder: (context, index) {
+                final field = fields[index];
+                final key = field['key'].toString();
+                final controller = _labels[key] ??=
+                    TextEditingController(text: field['label']?.toString() ?? '');
+                final visible = field['visible'] == true;
+                return Card(
+                  key: ValueKey(key),
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                      ReorderableDragStartListener(index: index,
+                        child: const Padding(padding: EdgeInsets.only(right: 8),
+                          child: Icon(Icons.drag_indicator))),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(field['stage']?.toString() ?? '',
+                          style: Theme.of(context).textTheme.labelSmall),
+                        TextField(controller: controller,
+                          decoration: const InputDecoration(labelText: 'Document Label',
+                            border: OutlineInputBorder(), isDense: true),
+                          onChanged: (value) => field['label'] = value),
+                        if (visible) CheckboxListTile(
+                          dense: true, contentPadding: EdgeInsets.zero,
+                          title: const Text('Required'),
+                          value: field['required'] == true,
+                          onChanged: (value) => setState(() => field['required'] = value == true)),
+                      ])),
+                      const SizedBox(width: 4),
+                      Column(mainAxisSize: MainAxisSize.min, children: [
+                        const Text('Show', style: TextStyle(fontSize: 10)),
+                        Switch(value: visible,
+                          onChanged: (value) => setState(() => field['visible'] = value)),
+                      ]),
+                    ]),
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class AgreementFormatPreviewScreen extends StatelessWidget {
+  const AgreementFormatPreviewScreen({super.key, required this.format});
+  final String format;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(format + ' Preview')),
+    body: FutureBuilder<Map<String, Object?>>(
+      future: AgreementFormatService.instance.sampleAgreement(format),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) return Center(child: Text('Unable to prepare preview: ' + snapshot.error.toString()));
+        final sample = snapshot.data!;
+        final config = Map<String, Object?>.from(sample['format_config'] as Map);
+        final PdfPageFormat pageFormat = switch (config['pageSize']) {
+          'Legal' => PdfPageFormat.legal,
+          'Letter' => PdfPageFormat.letter,
+          _ => PdfPageFormat.a4,
+        };
+        return PdfPreview(
+          build: (_) => AgreementPdfService.instance.build(sample),
+          initialPageFormat: pageFormat,
+          canChangePageFormat: false,
+          allowPrinting: false,
+          allowSharing: false,
+          canDebug: false,
+          pdfFileName: format.replaceAll(' ', '_') + '_Preview.pdf',
+        );
+      },
+    ),
+  );
+}

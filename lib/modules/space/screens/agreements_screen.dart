@@ -11,6 +11,7 @@ import 'package:my_finance/modules/space/services/agreement_template_service.dar
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
 import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
+import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 
 /// My Space agreements create, edit aur review karne ki screen.
 class AgreementsScreen extends StatefulWidget {
@@ -1157,8 +1158,62 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
 
+  Future<String?> _missingRequiredFormatField() async {
+    if (_agreementFormat != 'General' && _agreementFormat != 'E-Stamp') return null;
+    final config = await AgreementFormatService.instance.getFormat(_agreementFormat);
+    final values = <String, String>{
+      'agreement_heading': _reason.text,
+      'party_one': _partyOne.text,
+      'stamp_father': _stampFather.text,
+      'address': _address.text,
+      'category': _reason.text,
+      'party_two': _partyTwo.text,
+      'label_name': _labelName.text,
+      'territory': _territory.text,
+      'term_years': _termYears.text,
+      'agreement_date': _agreementDate.text,
+      'track_details': _eStampTrackDetailsJson(),
+      'agreement_clauses': _agreementClauses.text,
+      'designation': _designation.text,
+      'first_party_role': _firstPartyRole.text,
+      'second_party_role': _secondPartyRole.text,
+      'signature_data': _signatureData,
+      'signature_data_two': _signatureDataTwo,
+      'witness_name': _witnessName.text,
+      'stamp_id': _stampId,
+      'stamp_type': _stampType.text,
+      'stamp_amount': _stampAmount.text,
+      'stamp_description': _stampDescription.text,
+      'stamp_applicant': _stampApplicant.text,
+      'stamp_agent': _stampAgent.text,
+      'stamp_issue_date': _stampIssueDate.text,
+      'stamp_validity': _stampValidity.text,
+      'stamp_amount_words': _stampAmountWords.text,
+      'stamp_reason': _reason.text,
+      'stamp_vendor': _stampVendor.text,
+    };
+    final stage = _stageTwo ? 'Stage 2' : 'Stage 1';
+    final fields = config['fields'];
+    if (fields is! List) return null;
+    for (final item in fields.whereType<Map>()) {
+      if (item['stage'] != stage || item['visible'] == false || item['required'] != true) continue;
+      final key = item['key']?.toString() ?? '';
+      if ((values[key] ?? '').trim().isEmpty) {
+        return item['label']?.toString() ?? key;
+      }
+    }
+    return null;
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    final missingFormatField = await _missingRequiredFormatField();
+    if (missingFormatField != null) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(missingFormatField + ' is required by this Agreement Format.')),
+      );
+      return;
+    }
     final isEStampStageTwo = _isEStampFormat && _stageTwo;
     final isRegularAgreementStageTwo = !_isEStampFormat && _stageTwo;
     if ((isEStampStageTwo || isRegularAgreementStageTwo) && _agreementDate.text.trim().isEmpty) {
@@ -1487,7 +1542,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               )),
             ]),
           ),
-          _field(_stampApplicant, 'Applicant', required: true), _field(_stampFather, 'S/O'),
+          _field(_stampApplicant, 'Applicant'), _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

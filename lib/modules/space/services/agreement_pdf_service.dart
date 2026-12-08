@@ -7,8 +7,8 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 
-/// Saved agreement snapshot aur selected page size se PDF banata hai.
-/// User ka saved document template library ki baad wali tabdeeli se dobara render nahi hota.
+/// Agreement-specific saved data aur latest saved Agreement Format settings se PDF banata hai.
+
 class AgreementPdfService {
   AgreementPdfService._();
   static final instance = AgreementPdfService._();
@@ -201,6 +201,11 @@ class AgreementPdfService {
     if (format != 'General' && format != 'E-Stamp') return Map<String, Object?>.from(data);
     final config = await AgreementFormatService.instance.getFormat(format);
     return <String, Object?>{...data, 'format_config': config};
+  }
+
+  Future<PdfPageFormat> resolvePageFormat(Map<String, Object?> data) async {
+    final resolved = await _resolveFormat(data);
+    return _pageFormat(resolved);
   }
 
   Future<Uint8List> build(
@@ -809,20 +814,7 @@ class AgreementPdfService {
     return document.save();
   }
 
-  Future<void> printAgreement(Map<String, Object?> data) async {
-    data = await _resolveFormat(data);
-    final bytes = await build(data);
-    await Printing.layoutPdf(
-      onLayout: (_) async => bytes,
-      name: '${_value(data, 'title', 'Music Rights Agreement')}.pdf',
-      format: _pageFormat(data),
-      dynamicLayout: false,
-      usePrinterSettings: false,
-    );
-  }
-
   Future<void> shareAgreement(Map<String, Object?> data) async {
-    data = await _resolveFormat(data);
     final bytes = await build(data);
     final safeName = _value(data, 'title', 'Music Rights Agreement')
       .replaceAll(RegExp(r'[^a-zA-Z0-9 _-]'), '').trim().replaceAll(' ', '_');

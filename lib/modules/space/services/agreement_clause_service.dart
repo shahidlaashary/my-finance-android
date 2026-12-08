@@ -1,10 +1,10 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
-/// Manages editable agreement templates. A template title is also its Reason.
-class AgreementTemplateService {
-  AgreementTemplateService._();
-  static final instance = AgreementTemplateService._();
+/// Manages editable agreement clauses. A template title is also its Reason.
+class AgreementClauseService {
+  AgreementClauseService._();
+  static final instance = AgreementClauseService._();
 
   static const defaultTitle = 'Music Rights Agreement';
   static const reasons = [

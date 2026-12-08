@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/services/agreement_clause_service.dart';
 
-/// Manage every agreement template. Each template title is its Agreement Reason.
-class AgreementTemplatesScreen extends StatefulWidget {
-  const AgreementTemplatesScreen({super.key});
+/// Manage every agreement clause. Each clause title is its Agreement Reason.
+class AgreementClausesScreen extends StatefulWidget {
+  const AgreementClausesScreen({super.key});
 
   @override
-  State<AgreementTemplatesScreen> createState() => _AgreementTemplatesScreenState();
+  State<AgreementClausesScreen> createState() => _AgreementClausesScreenState();
 }
 
-class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
+class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
   late Future<List<Map<String, Object?>>> _templates;
 
   @override
@@ -19,7 +19,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   }
 
   void _refresh() {
-    _templates = AgreementTemplateService.instance.getReasonTemplates();
+    _templates = AgreementClauseService.instance.getReasonTemplates();
   }
 
   Future<void> _edit(Map<String, Object?>? item, {bool editTitle = true}) async {
@@ -30,7 +30,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(isNew ? 'Add Agreement Template' : editTitle ? 'Edit Agreement Template' : title.text),
+        title: Text(isNew ? 'Add Agreement Clause' : editTitle ? 'Edit Agreement Clause' : title.text),
         content: SizedBox(
           width: 560,
           child: Form(
@@ -44,7 +44,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                     controller: title,
                     readOnly: !editTitle,
                     decoration: const InputDecoration(
-                      labelText: 'Template Title',
+                      labelText: 'Clause / Reason',
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) => value == null || value.trim().isEmpty
@@ -56,7 +56,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                     minLines: 10,
                     maxLines: 18,
                     decoration: const InputDecoration(
-                      labelText: 'Template Content',
+                      labelText: 'Clause Content',
                       alignLabelWithHint: true,
                       border: OutlineInputBorder(),
                     ),
@@ -70,7 +70,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'The template title will automatically appear in the Agreement Reason list.',
+                    'The clause title will automatically appear in the Agreement Reason list.',
                     style: TextStyle(fontSize: 12, color: Theme.of(dialogContext).colorScheme.onSurfaceVariant),
                   ),
                 ],
@@ -92,7 +92,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
 
     if (saved == true) {
       try {
-        await AgreementTemplateService.instance.saveTemplate(
+        await AgreementClauseService.instance.saveTemplate(
           id: item?['id'] as int?,
           title: title.text,
           body: body.text,
@@ -100,7 +100,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
         if (mounted) {
           setState(_refresh);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(isNew ? 'Agreement template added.' : 'Agreement template updated.')),
+            SnackBar(content: Text(isNew ? 'Agreement clause added.' : 'Agreement clause updated.')),
           );
         }
       } catch (error) {
@@ -116,8 +116,8 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   void _preview(Map<String, Object?> item) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => _AgreementTemplatePreviewPage(
-          title: item['title']?.toString() ?? 'Agreement Template',
+        builder: (_) => _AgreementClausePreviewPage(
+          title: item['title']?.toString() ?? 'Agreement Clause',
           body: item['body']?.toString() ?? '',
         ),
       ),
@@ -129,8 +129,8 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Agreement Template?'),
-        content: Text('“$title” will be removed from Agreement Templates and the Reason list.'),
+        title: const Text('Delete Agreement Clause?'),
+        content: Text('“$title” will be removed from Agreement Clauses and the Reason list.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
           FilledButton(
@@ -143,11 +143,11 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
     );
     if (confirmed != true) return;
     try {
-      await AgreementTemplateService.instance.deleteTemplate(item['id'] as int);
+      await AgreementClauseService.instance.deleteTemplate(item['id'] as int);
       if (mounted) {
         setState(_refresh);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Agreement template deleted.')),
+          const SnackBar(content: Text('Agreement clause deleted.')),
         );
       }
     } catch (error) {
@@ -158,10 +158,10 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Agreement Templates'),
+      title: const Text('Agreement Clauses'),
       actions: [
         IconButton(
-          tooltip: 'Add Agreement Template',
+          tooltip: 'Add Agreement Clause',
           icon: const Icon(Icons.add),
           onPressed: () => _edit(null),
         ),
@@ -174,11 +174,11 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('Unable to load agreement templates: ${snapshot.error}'));
+          return Center(child: Text('Unable to load agreement clauses: ${snapshot.error}'));
         }
         final rows = snapshot.data ?? [];
         if (rows.isEmpty) {
-          return const Center(child: Text('No agreement templates. Tap + to add one.'));
+          return const Center(child: Text('No agreement clauses. Tap + to add one.'));
         }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -194,7 +194,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                   child: Icon(configured ? Icons.description_outlined : Icons.post_add_outlined),
                 ),
                 title: Text(row['title']?.toString() ?? ''),
-                subtitle: Text(configured ? 'Template configured' : 'No template content added'),
+                subtitle: Text(configured ? 'Template configured' : 'No clause content added'),
                 onTap: () => _preview(row),
                 trailing: PopupMenuButton<String>(
                   padding: EdgeInsets.zero,
@@ -223,8 +223,8 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   );
 }
 
-class _AgreementTemplatePreviewPage extends StatelessWidget {
-  const _AgreementTemplatePreviewPage({
+class _AgreementClausePreviewPage extends StatelessWidget {
+  const _AgreementClausePreviewPage({
     required this.title,
     required this.body,
   });
@@ -268,7 +268,7 @@ class _AgreementTemplatePreviewPage extends StatelessWidget {
                 const Divider(),
                 const SizedBox(height: 24),
                 SelectableText(
-                  body.isEmpty ? 'No template content added.' : body,
+                  body.isEmpty ? 'No clause content added.' : body,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.6),
                 ),
               ],

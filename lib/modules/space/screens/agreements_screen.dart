@@ -9,7 +9,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/services/agreement_clause_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
 import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
@@ -279,12 +279,9 @@ class AgreementsScreenState extends State<AgreementsScreen> {
     }
   }
 
-  void _showDetails(BuildContext context, Map<String, Object?> row) {
-    final pageFormat = switch (row['page_size']) {
-      'Legal' => PdfPageFormat.legal,
-      'Letter' => PdfPageFormat.letter,
-      _ => PdfPageFormat.a4,
-    };
+  Future<void> _showDetails(BuildContext context, Map<String, Object?> row) async {
+    final pageFormat = await AgreementPdfService.instance.resolvePageFormat(row);
+    if (!context.mounted) return;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -362,7 +359,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Lease / Rent Deed', 'Power of Attorney', 'Other', 'Undertaking',
   ];
   static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
-  List<String> _reasonOptions = List<String>.from(AgreementTemplateService.reasons);
+  List<String> _reasonOptions = List<String>.from(AgreementClauseService.reasons);
   String _signatureData = '';
   String _signatureDataTwo = '';
   String _firstPartySignedAt = '';
@@ -486,7 +483,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   Future<void> _refreshReasonOptions() async {
-    final titles = await AgreementTemplateService.instance.getReasonTitles();
+    final titles = await AgreementClauseService.instance.getReasonTitles();
     if (!mounted) return;
     final selected = _reason.text.trim();
     if (_recordId != null && selected.isNotEmpty && !titles.contains(selected)) {
@@ -507,7 +504,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _loadReasonClauses() async {
     final selectedReason = _reason.text.trim();
-    var clauses = await AgreementTemplateService.instance.getTemplateForReason(selectedReason);
+    var clauses = await AgreementClauseService.instance.getTemplateForReason(selectedReason);
     if (clauses.trim().isEmpty && widget.record?['category']?.toString() == selectedReason) {
       // If its template was deleted, keep the clause snapshot already attached to this saved agreement.
       clauses = widget.record?['template_body_snapshot']?.toString() ??

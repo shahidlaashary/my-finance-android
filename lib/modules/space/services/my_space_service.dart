@@ -554,14 +554,13 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     });
   }
 
-  Future<List<Map<String, Object?>>> getCollectionItems(int collectionId) async =>
-      (await database).rawQuery(
-        'SELECT i.* FROM $_tableName i INNER JOIN $_collectionItemsTable ci ON ci.item_id = i.id WHERE ci.collection_id = ? ORDER BY i.added_at DESC',
-        [collectionId],
-      );
-
   Future<Map<String, Object>> getStorageInformation() async {
-    final row = await (await database).rawQuery("SELECT COUNT(*) AS total_count, COALESCE(SUM(file_size), 0) AS total_bytes, COUNT(*) AS book_count FROM $_tableName WHERE file_type = 'book'");
+    final row = await (await database).rawQuery(
+      "SELECT COUNT(*) AS total_count, "
+      "COALESCE(SUM(file_size), 0) AS total_bytes, "
+      "SUM(CASE WHEN file_type = 'book' THEN 1 ELSE 0 END) AS book_count "
+      "FROM $_tableName",
+    );
     final value = row.first;
     return {
       'total_count': (value['total_count'] as int?) ?? 0,

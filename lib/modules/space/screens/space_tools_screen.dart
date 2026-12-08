@@ -112,7 +112,10 @@ class _SpaceToolsScreenState extends State<SpaceToolsScreen> {
               ),
             ));
           }),
-          const Padding(padding: EdgeInsets.only(top: 12), child: Text('Folder assignment and moving files can be added from each space item menu in the next UI pass.')),
+          const Padding(
+            padding: EdgeInsets.only(top: 12),
+            child: Text('Assign books to folders from the book item menu using Move to folder.'),
+          ),
         ],
       );
     },

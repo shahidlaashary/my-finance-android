@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/screens/space_pdf_reader_screen.dart';
 import 'package:my_finance/modules/space/screens/space_epub_reader_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
@@ -69,7 +68,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   void _refresh() {
     _bookItems = _space.getItems(fileType: 'book');
-    _overviewKey.currentState?.refresh();
+    _overviewKey.currentState?.refresh(bookItems: _bookItems);
+  }
+
+  Future<List<Map<String, Object?>>> _refreshBooks() {
+    final next = _space.getItems(fileType: 'book');
+    if (mounted) setState(() => _bookItems = next);
+    return next;
   }
 
   Future<void> _openAgreementForm() async {
@@ -139,7 +144,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     } else {
       await OpenFilex.open(path);
     }
-    if (mounted) setState(_refresh);
+    if (mounted) setState(() => _bookItems = _space.getItems(fileType: 'book'));
   }
 
   Future<void> _moveItemToFolder(Map<String, Object?> item) async {
@@ -352,7 +357,15 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       body: IndexedStack(
         index: _selectedTabIndex,
         children: [
-          _OverviewScreen(key: _overviewKey, space: _space, catalogueKey: _catalogueKey, onOpenBook: _openItem, onOpenDocument: (doc) => _documentsKey.currentState?.openDocumentFromSearch(doc)),
+          _OverviewScreen(
+            key: _overviewKey,
+            space: _space,
+            catalogueKey: _catalogueKey,
+            bookItems: _bookItems,
+            onRefreshBooks: _refreshBooks,
+            onOpenBook: _openItem,
+            onOpenDocument: (doc) => _documentsKey.currentState?.openDocumentFromSearch(doc),
+          ),
           _buildItems(_bookItems, 'No books yet', 'Add PDF or EPUB books to your space.'),
           SpaceDocumentsScreen(key: _documentsKey),
           const DashboardScreen(),
@@ -746,9 +759,19 @@ class _SpaceSearchResult {
 
 
 class _OverviewScreen extends StatefulWidget {
-  const _OverviewScreen({super.key, required this.space, required this.catalogueKey, required this.onOpenBook, required this.onOpenDocument});
+  const _OverviewScreen({
+    super.key,
+    required this.space,
+    required this.catalogueKey,
+    required this.bookItems,
+    required this.onRefreshBooks,
+    required this.onOpenBook,
+    required this.onOpenDocument,
+  });
   final MySpaceService space;
   final GlobalKey<CatalogueScreenState> catalogueKey;
+  final Future<List<Map<String, Object?>>> bookItems;
+  final Future<List<Map<String, Object?>>> Function() onRefreshBooks;
   final Future<void> Function(Map<String, Object?>) onOpenBook;
   final void Function(SpaceDocumentModel) onOpenDocument;
   @override
@@ -760,25 +783,31 @@ class _OverviewScreenState extends State<_OverviewScreen> {
   String _filter = 'All';
   static const _filters = ['All', 'Books', 'Docs', 'Agreements', 'Catalog'];
   @override
-  void initState() { super.initState(); _future = _load(); }
+  void initState() {
+    super.initState();
+    _future = _load(bookItems: widget.bookItems);
+  }
   @override
   void dispose() { _search.dispose(); super.dispose(); }
-  Future<void> refresh() async {
+  Future<void> refresh({Future<List<Map<String, Object?>>>? bookItems}) async {
     if (!mounted) return;
-    final next = _load();
+    final next = _load(bookItems: bookItems ?? widget.onRefreshBooks());
     setState(() => _future = next);
     await next;
   }
-  Future<List<Map<String, Object?>>> _load() async {
+  Future<List<Map<String, Object?>>> _load({
+    required Future<List<Map<String, Object?>>> bookItems,
+  }) async {
     await Future<void>.delayed(Duration.zero);
     final values = await Future.wait<dynamic>([
-      widget.space.getItems(), SpaceDocumentsService.instance.getDocuments(),
+      bookItems,
+      SpaceDocumentsService.instance.getDocuments(),
       widget.space.getAgreements(),
       widget.catalogueKey.currentState?.getOverviewRecords() ?? Future.value(<Map<String, Object?>>[]),
     ]);
     final rows = <Map<String, Object?>>[];
     for (final item in values[0] as List<Map<String, Object?>>) {
-      if (item['file_type'] == 'book') rows.add({'type':'Books','title':item['title'] ?? item['file_name'] ?? 'Book','subtitle':'Book','date':item['added_at'],'book':item});
+      rows.add({'type':'Books','title':item['title'] ?? item['file_name'] ?? 'Book','subtitle':'Book','date':item['added_at'],'book':item});
     }
     for (final doc in values[1] as List<SpaceDocumentModel>) {
       rows.add({'type':'Docs','title':doc.title,'subtitle':doc.category,'date':doc.updatedAt.toIso8601String(),'document':doc});

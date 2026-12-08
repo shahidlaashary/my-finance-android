@@ -60,13 +60,14 @@ class CatalogueService {
     });
   }
 
-  Future<void> createLabel(String name, {required String companyId, String? notes}) async {
+  Future<void> createLabel(String name, {required String companyId, String? website, String? contactPerson, String? email, String? phone, String? notes}) async {
     final value = name.trim();
     if (value.isEmpty || companyId.trim().isEmpty) throw ArgumentError('Label name and Company are required.');
     final now = _now();
     await (await _db).insert('labels', {
       'id': _id('labels'), 'name': value, 'company_id': companyId.trim(),
-      'notes': notes, 'created_at': now, 'updated_at': now,
+      'website': website, 'contact_person': contactPerson, 'email': email,
+      'phone': phone, 'notes': notes, 'created_at': now, 'updated_at': now,
     });
   }
 
@@ -127,13 +128,15 @@ class CatalogueService {
     }, where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<void> updateLabel(String id, String name, {required String companyId, String? notes}) async {
+  Future<void> updateLabel(String id, String name, {required String companyId, String? website, String? contactPerson, String? email, String? phone, String? notes}) async {
     final value = name.trim();
     if (id.trim().isEmpty || value.isEmpty || companyId.trim().isEmpty) throw ArgumentError('Label ID, name and Company are required.');
     final db = await _db;
     await db.transaction((txn) async {
       await txn.update('labels', {
-        'name': value, 'company_id': companyId.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
+        'name': value, 'company_id': companyId.trim(), 'website': website?.trim(),
+        'contact_person': contactPerson?.trim(), 'email': email?.trim(), 'phone': phone?.trim(),
+        'notes': notes?.trim(), 'updated_at': _now(),
       }, where: 'id = ?', whereArgs: [id]);
       await txn.update('releases', {'company_id': companyId.trim(), 'updated_at': _now()},
         where: 'label_id = ?', whereArgs: [id]);

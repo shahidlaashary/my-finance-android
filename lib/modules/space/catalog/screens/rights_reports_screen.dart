@@ -16,7 +16,7 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
   }
 
   Future<void> _refresh() async {
-    final next = ReportsService().load();
+    final next = RightsReportsService().load();
     setState(() => _future = next);
     await next;
   }
@@ -42,7 +42,7 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
     appBar: AppBar(title: const Text('Rights Reports'), actions: [
       IconButton(tooltip: 'Refresh reports', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
     ]),
-    body: FutureBuilder<ReportSummary>(
+    body: FutureBuilder<RightsReportSummary>(
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {

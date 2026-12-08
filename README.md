@@ -157,7 +157,7 @@ The central **+** action provides shortcuts for creating **Income, Expense, Tran
 My Space is the app's personal file and record area. Its current bottom-navigation sections are:
 
 - **All** — combined view of supported My Space items.
-- **Books** — PDF and EPUB books with in-app reading screens.
+- **Books** — PDF books with an in-app PDF reader.
 - **Docs** — document records and related files.
 - **Studio** — opens the dedicated Studio workspace.
 - **Work** — agreement workspace for agreement records, parties, dates, terms, clauses and attachments.
@@ -167,13 +167,13 @@ Catalog is owned by My Space under `lib/modules/space/catalog/`; it is not a sec
 
 Additional My Space capabilities include:
 
-- Add PDF and EPUB books using the device file picker.
+- Add PDF books using the device file picker.
 - Search and filter supported items.
 - Organize books using folders and collections.
 - View storage information and manage content.
 - Store document details such as category, document number, issue date, expiry date, notes and favorites.
 - Add supported document attachments.
-- Use the dedicated PDF and EPUB readers.
+- Use the dedicated in-app PDF reader.
 - Manage agreement records in the Work area.
 - Import and export Business Catalog records and review royalty reports from Catalog.
 - Browse agreement templates, including music-rights, construction and split-sheet template categories.
@@ -403,7 +403,6 @@ The following areas should not be considered complete production integrations:
 - **Notifications:** Flutter Local Notifications and timezone
 - **Files:** File Picker, Image Picker and Path Provider
 - **PDF:** PDF generation, viewing and printing utilities
-- **Books:** EPUB reader support
 - **Audio/video:** audioplayers, record, audio decoding, video_player and FFmpeg integration
 - **AI Music:** QVAC Android Media Kotlin SDK with ACE-Step 1.5 Turbo Q4 and Qwen3 1.7B Q4 integration
 - **Fingerprinting:** local audio spectral-landmark fingerprint engine and video fingerprint/matching components

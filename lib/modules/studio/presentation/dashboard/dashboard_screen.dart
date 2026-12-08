@@ -5,7 +5,6 @@ import 'package:my_finance/modules/studio/application/services/dashboard_service
 import 'package:my_finance/modules/studio/presentation/media_library/media_library_screen.dart';
 import 'package:my_finance/modules/studio/presentation/rights_screen.dart';
 import 'package:my_finance/modules/studio/presentation/reports_screen.dart';
-import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
 import 'package:my_finance/modules/studio/presentation/recording_screen.dart';
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 import 'package:my_finance/modules/studio/presentation/content_id_screen.dart';
@@ -25,7 +24,6 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
     _StudioSection('Rights Management', 'Manage ownership and licensing records', Icons.verified_user_outlined),
     _StudioSection('Recording', 'Record clean audio directly into your Studio library', Icons.mic_none_rounded),
     _StudioSection('Reports', 'Analysis and activity reports', Icons.analytics_outlined),
-    _StudioSection('Management', 'Studio administration and system controls', Icons.settings_outlined),
   ];
   @override
   void initState() {
@@ -59,7 +57,6 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
   void _openSection(_StudioSection section) {
     if (section.title == 'Media Library') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MediaLibraryScreen())); return; }
     if (section.title == 'Reports') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReportsScreen())); return; }
-    if (section.title == 'Management') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ManagementScreen())); return; }
     if (section.title == 'Recording') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecordingScreen())); return; }
     if (section.title == 'AI Music') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AiMusicScreen())); return; }
     if (section.title == 'Content ID') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentIdScreen())); return; }

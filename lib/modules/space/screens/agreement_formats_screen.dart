@@ -26,6 +26,7 @@ class AgreementFormatsScreen extends StatelessWidget {
               ? Icons.receipt_long_outlined : Icons.description_outlined)),
           title: Text(format),
           subtitle: const Text('Document layout and PDF appearance'),
+          onTap: () => _open(context, format, 'preview'),
           trailing: PopupMenuButton<String>(
             tooltip: 'Format options',
             onSelected: (value) => _open(context, format, value),
@@ -33,9 +34,6 @@ class AgreementFormatsScreen extends StatelessWidget {
               PopupMenuItem(value: 'edit', child: ListTile(
                 dense: true, contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
-              PopupMenuItem(value: 'preview', child: ListTile(
-                dense: true, contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.visibility_outlined), title: Text('Preview'))),
             ],
           ),
         ),

@@ -156,14 +156,16 @@ The central **+** action provides shortcuts for creating **Income, Expense, Tran
 
 My Space is the app's personal file and record area. Its current bottom-navigation sections are:
 
-- **All** — combined view of supported My Space items.
 - **Books** — PDF books with an in-app PDF reader.
 - **Docs** — document records and related files.
 - **Studio** — opens the dedicated Studio workspace.
 - **Work** — agreement workspace for agreement records, parties, dates, terms, clauses and attachments.
 - **Catalog** — the business music catalogue for artists, labels, companies, publishers, distributors, releases, compositions and royalty records.
+- **Content ID** — audio/video matching, media comparison, fingerprint library and processing management.
 
-Catalog is owned by My Space under `lib/modules/space/catalog/`; it is not a second Studio catalogue. Catalog can select/reference media files from My Space Content ID's Media Library where needed. Its overview contains Artists, Labels, Companies, Publishers, Distributors, Releases, Compositions and Royalties sections, and its internal Back navigation returns through Catalog sections before leaving Catalog.
+Catalog is owned by My Space under `lib/modules/space/catalog/`; it is not a second Studio catalogue. Content ID is owned by My Space under `lib/modules/space/content_id/`. Catalog can select/reference files from Content ID's Media Library when a release needs audio. Catalog's overview contains Artists, Labels, Companies, Publishers, Distributors, Releases, Compositions and Royalties sections, and its internal Back navigation returns through Catalog sections before leaving Catalog.
+
+Content ID is a dedicated My Space bottom-navigation tab, immediately to the right of the central Add button. It includes Audio Match, Visual Match, Media Comparison, Media Library, Reference Library, fingerprint storage, the processing queue, library-wide fingerprinting, system health and reports. Audio/video fingerprints are persistent reference records; comparison-only actions save comparison history without registering a new reference fingerprint. A match is a technical similarity signal, not legal proof of ownership or composition originality.
 
 Additional My Space capabilities include:
 
@@ -180,42 +182,23 @@ Additional My Space capabilities include:
 - Manage territory selections using grouped territory data.
 - Preview agreement content and generate PDFs through the agreement PDF service.
 
-### 13. Studio — Music Production and Rights Workspace
+### 13. Studio — Music Production Workspace
 
-Studio is a dedicated music production and creative workspace. It is separate from My Space's Business Catalog and Content ID systems: Studio owns AI Music and recording tools, while Content ID and business Catalog screens and services live under My Space. Content ID media can still be selected by Catalog when a release needs audio files.
+Studio is a dedicated music production and creative workspace. It owns AI Music and recording tools. My Space separately owns the Business Catalog and Content ID systems.
 
 **Dashboard and management**
 - Studio dashboard with creative workspace tools.
-- Processing queue service, cancellation support, storage-health service and reports.
 - AI Music and recording services.
 
 **Recording and media**
 - In-app audio recording workflow.
-- Recording management and handoff into Studio media workflows.
-- Import and manage audio/video media, metadata and media details.
-- Media Library search and filters.
-- Reference Library for comparison source media.
+- Recording management and handoff into My Space Content ID Media Library.
 
-
-**Rights and reporting**
-- Rights Management workspace, rights records, forms and navigation.
-- Rights records, forms, claims, evidence and ownership/licensing reports are managed by My Space Catalog.
-
-**Matching and Content ID**
-- Local audio fingerprint engine using spectral-landmark fingerprinting.
-- Audio decoding and PCM normalization, including WAV PCM16 support.
-- Audio Match and media comparison workflows using available reference/catalogue fingerprints.
-- Comparison history service.
-- Separate video fingerprint engine and Visual Match workflow.
-- Content ID screen, fingerprint catalogue and local fingerprint repository.
-- Fingerprinting, comparison, catalogue registration and deletion are distinct operations. A comparison action should not be described as creating a new reference fingerprint unless the media is explicitly finalized/added to the catalogue.
-- A fingerprint match is a technical similarity signal, not legal proof of ownership or a guarantee of composition originality.
-
-Studio screens, services, engines and automated tests exist in the repository. Physical-device validation is still needed for real media imports, long processing jobs, cancellation, deletion/re-indexing, large libraries and matching accuracy.
+Studio screens and services exist in the repository. Physical-device validation is still needed for recording and AI Music workflows.
 
 ### 14. AI Music — On-Device Song and Lyrics Generation
 
-AI Music is part of Studio and uses a dedicated local database, separate from the Studio database.
+AI Music is part of Studio and uses a dedicated local project/generation database, separate from the My Space Content ID database.
 
 **Integrated in code**
 - Flutter AI Music screen and service layer.
@@ -411,7 +394,7 @@ The following areas should not be considered complete production integrations:
 
 - Financial records are stored locally on the device.
 - My Space uses its own local content database and app-managed file storage.
-- Studio has a dedicated media/fingerprint data layer; AI Music uses a separate local database.
+- My Space Content ID owns the media/fingerprint data layer; AI Music uses a separate local database.
 - Cloud synchronization is not currently available as a complete feature.
 - Backup and Restore are disabled during testing.
 - Test data is disposable. Uninstalling or resetting the test app may remove local records and files.
@@ -446,7 +429,7 @@ flutter build apk --release
 
 ## Automated Tests
 
-All automated test files are centralized directly in the repository's root `test/` directory. The current tree contains 30 test files covering selected finance services, wallets, assets, categories, installments, staff, Catalog and Rights services, Studio media/fingerprinting/matching, storage, processing and AI Music services.
+All automated test files are centralized directly in the repository's root `test/` directory. The current tree contains 30 test files covering selected finance services, wallets, assets, categories, installments, staff, Catalog and Rights services, Content ID media/fingerprinting/matching, storage, processing and AI Music services.
 
 Run the suite with:
 

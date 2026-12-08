@@ -179,7 +179,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   ));
 
   Widget _slider(String label, String key, double min, double max, double step) {
-    final value = ((_config[key] as num?)?.toDouble() ?? min).clamp(min, max);
+    final value = ((_config[key] as num?)?.toDouble() ?? min).clamp(min, max).toDouble();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [Expanded(child: Text(label)), Text(value.toStringAsFixed(1))]),
       Slider(value: value, min: min, max: max,

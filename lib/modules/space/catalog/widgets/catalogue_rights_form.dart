@@ -3,7 +3,8 @@ import 'package:my_finance/modules/studio/application/services/rights_management
 import 'package:my_finance/modules/studio/presentation/widgets/rights_forms.dart';
 
 class CatalogueRightsForm extends StatefulWidget {
-  const CatalogueRightsForm({super.key});
+  const CatalogueRightsForm({super.key, this.initialKind = 'Holder'});
+  final String initialKind;
   @override
   State<CatalogueRightsForm> createState() => _CatalogueRightsFormState();
 }
@@ -11,13 +12,14 @@ class CatalogueRightsForm extends StatefulWidget {
 class _CatalogueRightsFormState extends State<CatalogueRightsForm> {
   final _service = RightsManagementService();
   static const _kinds = ['Holder', 'Ownership', 'License', 'Claim'];
-  String _kind = 'Holder';
+  late String _kind;
   List<Map<String, Object?>> _holders = [];
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
+    _kind = _kinds.contains(widget.initialKind) ? widget.initialKind : 'Holder';
     _loadHolders();
   }
 

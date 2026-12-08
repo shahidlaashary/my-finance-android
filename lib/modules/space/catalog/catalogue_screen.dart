@@ -966,6 +966,66 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
+  Widget _namedEntityListTile({
+    required Map<String, Object?> row,
+    required String kind,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    final selected = _selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        dense: true,
+        visualDensity: const VisualDensity(vertical: -1),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        leading: CircleAvatar(
+          radius: 20,
+          backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
+          child: Icon(icon, color: Theme.of(context).colorScheme.primary),
+        ),
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        onTap: _selectionMode ? () => _toggleRecordSelection(kind, row) : onTap,
+        onLongPress: () {
+          if (!_selectionMode) {
+            setState(() {
+              _selectionMode = true;
+              _selectedRecords.clear();
+            });
+          }
+          _toggleRecordSelection(kind, row);
+        },
+        trailing: _selectionMode
+            ? Checkbox(
+                visualDensity: VisualDensity.compact,
+                value: selected,
+                onChanged: (_) => _toggleRecordSelection(kind, row),
+              )
+            : PopupMenuButton<String>(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 42, minHeight: 36),
+                iconSize: 20,
+                tooltip: 'Record actions',
+                onSelected: (action) {
+                  if (action == 'edit') {
+                    _editNamedRecord(kind, row);
+                  } else if (action == 'delete') {
+                    _deleteCatalogueRecord(kind, row);
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'edit', child: Text('Edit')),
+                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                ],
+              ),
+      ),
+    );
+  }
+
   Widget _artistListTile(Map<String, Object?> artist) {
     final selected = _selectedRecords['Artist']?.contains(artist['id'].toString()) ?? false;
     return Card(
@@ -2045,38 +2105,44 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       ),
       'Labels' => _catalogueList(
         _visibleRows(_labels, 'Labels'),
-        (row) => _recordCard(
-          row: row,
-          kind: 'Label',
-          leading: CircleAvatar(
-            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
-            child: Icon(Icons.label_outline, color: Theme.of(context).colorScheme.primary),
-          ),
-          title: row['name'].toString(),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Label', title: row['name'].toString(),
           subtitle: 'Company: ${row['company_name'] ?? '—'}',
-          onTap: () => _showLabel(row),
+          icon: Icons.label_outline, onTap: () => _showLabel(row),
         ),
-        'No labels yet',
-        'Add record labels for your releases.',
-        Icons.label_outline,
-        tabName: 'Labels',
-        listLayout: true,
+        'No labels yet', 'Add record labels for your releases.',
+        Icons.label_outline, tabName: 'Labels', listLayout: true,
       ),
       'Companies' => _catalogueList(
         _visibleRows(_companies, 'Companies'),
-        (row) => _recordCard(row: row, kind: 'Company', leading: const CircleAvatar(child: Icon(Icons.business_outlined)),
-          title: row['name'].toString(), subtitle: 'Own company', onTap: () => _showNamedRecord('Company', row)),
-        'No companies yet', 'Add your own companies; labels are linked to a company.', Icons.business_outlined, tabName: 'Companies', listLayout: true),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Company', title: row['name'].toString(),
+          subtitle: 'Own company', icon: Icons.business_outlined,
+          onTap: () => _showNamedRecord('Company', row),
+        ),
+        'No companies yet', 'Add your own companies; labels are linked to a company.',
+        Icons.business_outlined, tabName: 'Companies', listLayout: true,
+      ),
       'Publishers' => _catalogueList(
         _visibleRows(_publishers, 'Publishers'),
-        (row) => _recordCard(row: row, kind: 'Publisher', leading: const CircleAvatar(child: Icon(Icons.account_balance_outlined)),
-          title: row['name'].toString(), subtitle: 'Publishing company', onTap: () => _showNamedRecord('Publisher', row)),
-        'No publishers yet', 'Manage independent publishing companies used by compositions.', Icons.account_balance_outlined, tabName: 'Publishers', listLayout: true),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Publisher', title: row['name'].toString(),
+          subtitle: 'Publishing company', icon: Icons.account_balance_outlined,
+          onTap: () => _showNamedRecord('Publisher', row),
+        ),
+        'No publishers yet', 'Manage independent publishing companies used by compositions.',
+        Icons.account_balance_outlined, tabName: 'Publishers', listLayout: true,
+      ),
       'Distributors' => _catalogueList(
         _visibleRows(_distributors, 'Distributors'),
-        (row) => _recordCard(row: row, kind: 'Distributor', leading: const CircleAvatar(child: Icon(Icons.local_shipping_outlined)),
-          title: row['name'].toString(), subtitle: 'Distribution company', onTap: () => _showNamedRecord('Distributor', row)),
-        'No distributors yet', 'Manage distribution companies for your releases.', Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Distributor', title: row['name'].toString(),
+          subtitle: 'Distribution company', icon: Icons.local_shipping_outlined,
+          onTap: () => _showNamedRecord('Distributor', row),
+        ),
+        'No distributors yet', 'Manage distribution companies for your releases.',
+        Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true,
+      ),
       'Releases' => _catalogueList(
         _visibleRows(_releases, 'Releases'),
         (release) => Column(

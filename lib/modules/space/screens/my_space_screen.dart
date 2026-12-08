@@ -303,8 +303,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
     // Swipe left opens the next tab; swipe right opens the previous tab.
     final nextIndex = velocity < 0
-        ? (_selectedTabIndex + 1).clamp(0, 5)
-        : (_selectedTabIndex - 1).clamp(0, 5);
+        ? (_selectedTabIndex + 1).clamp(0, 5).toInt()
+        : (_selectedTabIndex - 1).clamp(0, 5).toInt();
     if (nextIndex == _selectedTabIndex) return;
 
     if (nextIndex == 5) {

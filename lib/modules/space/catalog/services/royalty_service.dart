@@ -20,10 +20,10 @@ class RoyaltyService {
   String _now() => DateTime.now().toUtc().toIso8601String();
 
   Future<List<Map<String, Object?>>> receivedRecords() async =>
-      (await _db).query('royalty_received_records', orderBy: 'received_date DESC, created_at DESC');
+      (await _db).query('royalty_received', orderBy: 'received_date DESC, created_at DESC');
 
   Future<List<Map<String, Object?>>> payableRecords() async =>
-      (await _db).query('royalty_payable_records', orderBy: 'created_at DESC');
+      (await _db).query('royalty_payable', orderBy: 'created_at DESC');
 
   Future<List<Map<String, Object?>>> allRecords() async {
     final received = await receivedRecords();
@@ -91,7 +91,7 @@ class RoyaltyService {
     final statement = await _copyStatement(statementPath);
     final net = grossAmount - deductions;
     try {
-      await db.insert('royalty_received_records', {
+      await db.insert('royalty_received', {
         'id': id, 'partner_name': partner, 'partner_type': partnerType,
         'label_name': labelName?.trim().isEmpty == true ? null : labelName?.trim(),
         'period_start': periodStart, 'period_end': periodEnd, 'received_date': receivedDate,
@@ -105,11 +105,11 @@ class RoyaltyService {
         note: 'Royalty received from $partner${(labelName ?? '').trim().isEmpty ? '' : ' • $labelName'}',
         date: receivedDate,
       );
-      await db.update('royalty_received_records', {'transaction_id': transactionId},
+      await db.update('royalty_received', {'transaction_id': transactionId},
           where: 'id = ?', whereArgs: [id]);
       return id;
     } catch (_) {
-      await db.delete('royalty_received_records', where: 'id = ?', whereArgs: [id]);
+      await db.delete('royalty_received', where: 'id = ?', whereArgs: [id]);
       if (statement != null) { try { await File(statement).delete(); } catch (_) {} }
       rethrow;
     }
@@ -140,7 +140,7 @@ class RoyaltyService {
     }
     final db = await _db;
     if (receivedId != null && receivedId.isNotEmpty) {
-      final linked = await db.query('royalty_received_records', columns: ['id', 'currency_code'],
+      final linked = await db.query('royalty_received', columns: ['id', 'currency_code'],
           where: 'id = ?', whereArgs: [receivedId], limit: 1);
       if (linked.isEmpty) throw ArgumentError('The linked received royalty record was not found.');
       if (linked.first['currency_code']?.toString().toUpperCase() != currency) {
@@ -148,7 +148,7 @@ class RoyaltyService {
       }
     }
     final id = _id('royalty_payable');
-    await db.insert('royalty_payable_records', {
+    await db.insert('royalty_payable', {
       'id': id, 'received_id': receivedId?.isEmpty == true ? null : receivedId,
       'rights_holder_id': rightsHolderId, 'rights_holder_name': holder,
       'asset_type': asset, 'asset_id': assetKey, 'asset_name': assetName.trim(),
@@ -177,7 +177,7 @@ class RoyaltyService {
     String? notes,
   }) async {
     final db = await _db;
-    final rows = await db.query('royalty_received_records', where: 'id = ?', whereArgs: [id], limit: 1);
+    final rows = await db.query('royalty_received', where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) throw ArgumentError('Received royalty record was not found.');
     final old = rows.first;
     final currency = currencyCode.trim().toUpperCase();
@@ -203,7 +203,7 @@ class RoyaltyService {
       } else {
         throw StateError('The linked income transaction is missing. Delete and recreate this received record.');
       }
-      await db.update('royalty_received_records', {
+      await db.update('royalty_received', {
         'partner_name': partnerName.trim(), 'partner_type': partnerType,
         'label_name': labelName?.trim().isEmpty == true ? null : labelName?.trim(),
         'period_start': periodStart, 'period_end': periodEnd, 'received_date': receivedDate,
@@ -236,7 +236,7 @@ class RoyaltyService {
     String? notes,
   }) async {
     final db = await _db;
-    final rows = await db.query('royalty_payable_records', where: 'id = ?', whereArgs: [id], limit: 1);
+    final rows = await db.query('royalty_payable', where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) throw ArgumentError('Payable royalty record was not found.');
     final paid = (rows.first['paid_amount'] as num).toDouble();
     final currency = currencyCode.trim().toUpperCase();
@@ -246,14 +246,14 @@ class RoyaltyService {
       throw ArgumentError('Enter valid payable details. Total payable cannot be lower than amounts already paid.');
     }
     if (receivedId != null && receivedId.isNotEmpty) {
-      final linked = await db.query('royalty_received_records', columns: ['id', 'currency_code'], where: 'id = ?', whereArgs: [receivedId], limit: 1);
+      final linked = await db.query('royalty_received', columns: ['id', 'currency_code'], where: 'id = ?', whereArgs: [receivedId], limit: 1);
       if (linked.isEmpty) throw ArgumentError('The linked received royalty record was not found.');
       if (linked.first['currency_code']?.toString().toUpperCase() != currency) {
         throw ArgumentError('The payable currency must match the linked received royalty currency.');
       }
     }
     final remaining = payableAmount - paid;
-    await db.update('royalty_payable_records', {
+    await db.update('royalty_payable', {
       'received_id': receivedId?.isEmpty == true ? null : receivedId,
       'rights_holder_id': rightsHolderId, 'rights_holder_name': rightsHolderName.trim(),
       'asset_type': assetType.trim().toLowerCase(), 'asset_id': assetId.trim(),
@@ -276,7 +276,7 @@ class RoyaltyService {
     final date = DateTime.tryParse(paymentDate);
     if (date == null) throw ArgumentError('Enter a valid payment date.');
     final db = await _db;
-    final rows = await db.query('royalty_payable_records',
+    final rows = await db.query('royalty_payable',
         where: 'id = ?', whereArgs: [payableId], limit: 1);
     if (rows.isEmpty) throw ArgumentError('Payable royalty record was not found.');
     final record = rows.first;
@@ -300,7 +300,7 @@ class RoyaltyService {
         });
         final paid = (record['paid_amount'] as num).toDouble() + amount;
         final left = (record['payable_amount'] as num).toDouble() - paid;
-        await txn.update('royalty_payable_records', {
+        await txn.update('royalty_payable', {
           'paid_amount': paid, 'remaining_amount': left < 0.000001 ? 0.0 : left,
           'status': left < 0.000001 ? 'paid' : 'partial', 'updated_at': _now(),
         }, where: 'id = ?', whereArgs: [payableId]);
@@ -319,10 +319,10 @@ class RoyaltyService {
     final db = await _db;
     final id = record['id'].toString();
     if (record['record_type'] == 'received') {
-      final linked = await db.query('royalty_payable_records', columns: ['id'],
+      final linked = await db.query('royalty_payable', columns: ['id'],
           where: 'received_id = ?', whereArgs: [id], limit: 1);
       if (linked.isNotEmpty) throw StateError('This received royalty has linked artist payables. Delete or unlink those records first.');
-      final rows = await db.query('royalty_received_records',
+      final rows = await db.query('royalty_received',
           where: 'id = ?', whereArgs: [id], limit: 1);
       if (rows.isNotEmpty && rows.first['transaction_id'] != null) {
         await TransactionsService.deleteTransaction((rows.first['transaction_id'] as num).toInt());
@@ -330,11 +330,11 @@ class RoyaltyService {
       if (rows.isNotEmpty && rows.first['statement_path'] != null) {
         try { await File(rows.first['statement_path'].toString()).delete(); } catch (_) {}
       }
-      await db.delete('royalty_received_records', where: 'id = ?', whereArgs: [id]);
+      await db.delete('royalty_received', where: 'id = ?', whereArgs: [id]);
       return;
     }
     final payments = await db.query('royalty_payments', where: 'payable_id = ?', whereArgs: [id]);
     if (payments.isNotEmpty) throw StateError('This payable has payout history. Keep the record to preserve its finance transactions.');
-    await db.delete('royalty_payable_records', where: 'id = ?', whereArgs: [id]);
+    await db.delete('royalty_payable', where: 'id = ?', whereArgs: [id]);
   }
 }

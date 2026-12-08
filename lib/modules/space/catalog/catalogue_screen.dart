@@ -2076,7 +2076,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _visibleRows(_distributors, 'Distributors'),
         (row) => _recordCard(row: row, kind: 'Distributor', leading: const CircleAvatar(child: Icon(Icons.local_shipping_outlined)),
           title: row['name'].toString(), subtitle: 'Distribution company', onTap: () => _showNamedRecord('Distributor', row)),
-        'No distributors yet', 'Manage external partners that distribute your releases.', Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true),
+        'No distributors yet', 'Manage distribution companies for your releases.', Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true),
       'Releases' => _catalogueList(
         _visibleRows(_releases, 'Releases'),
         (release) => Column(

@@ -456,7 +456,9 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final db = await database;
     return db.query(
       _tableName,
-      where: fileType == null ? null : 'file_type = ?',
+      where: fileType == 'book'
+          ? "file_type = ? AND lower(file_name) LIKE '%.pdf'"
+          : (fileType == null ? null : 'file_type = ?'),
       whereArgs: fileType == null ? null : [fileType],
       orderBy: 'added_at DESC',
     );

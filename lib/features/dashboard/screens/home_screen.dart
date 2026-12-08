@@ -639,17 +639,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: GeneralPreferences.instance.personalizedHeaderTitle(context, Text(appText(context, "My Finance", "My Finance"),
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
-        )),
-        actions: buildSharedAppBarActions(context),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: Theme.of(context).dividerColor),
-        ),
-      ),
-      body: RefreshIndicator(
+            body: RefreshIndicator(
         onRefresh: loadDashboard,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),

@@ -247,8 +247,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           itemCount: items.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),          itemBuilder: (context, index) {
-            final item = items[index];
+          separatorBuilder: (_, __) => const SizedBox(height: 8),          itemBuilder: (context, index) {            final item = items[index];
             final size = (item['file_size'] as int) / (1024 * 1024);
             final progress = (item['last_page'] as int? ?? 1) > 1
                 ? ' • Page ${item['last_page']}' : '';
@@ -390,7 +389,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       _addMenuItem('catalogue', Icons.library_music_outlined, 'Add Catalog'),
                     ],
                   ),
-                ),
                 Expanded(
                   child: ListView(
                     scrollDirection: Axis.horizontal,
@@ -498,7 +496,6 @@ class _SpaceSearchScreen extends StatefulWidget {
   @override
   State<_SpaceSearchScreen> createState() => _SpaceSearchScreenState();
 }
-
 class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   final _controller = TextEditingController();
   Timer? _debounce;
@@ -747,8 +744,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
         )],
       ),
       body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+        Padding(          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
           child: TextField(
             controller: _controller, autofocus: true, onChanged: _onQueryChanged,
             textInputAction: TextInputAction.search,

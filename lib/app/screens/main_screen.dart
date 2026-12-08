@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
@@ -30,6 +31,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
+  bool _suppressNextPageHaptic = false;
   late final List<Widget> _pages;
   late final PageController _pageController;
   final GlobalKey<LoansScreenState> _loansScreenKey = GlobalKey<LoansScreenState>();
@@ -53,6 +55,7 @@ class _MainScreenState extends State<MainScreen> {
   void selectPage(int index) {
     if (index < 0 || index >= _pages.length || index == selectedIndex) return;
 
+    _suppressNextPageHaptic = true;
     _pageController.jumpToPage(index);
     setState(() => selectedIndex = index);
   }
@@ -66,6 +69,11 @@ class _MainScreenState extends State<MainScreen> {
   void _onPageChanged(int index) {
     if (!mounted) return;
     if (selectedIndex == index) return;
+    if (_suppressNextPageHaptic) {
+      _suppressNextPageHaptic = false;
+    } else {
+      HapticFeedback.selectionClick();
+    }
     setState(() => selectedIndex = index);
   }
 

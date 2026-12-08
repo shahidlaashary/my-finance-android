@@ -375,7 +375,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 ])),
                 const Divider(height: 1),
                 Expanded(child: RoyaltyForms(
-                  artists: _artists, labels: _labels, companies: _companies,
+                  artists: _artists, labels: _labels, publishers: _publishers,
                   distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
                   wallets: _wallets, rightsHolders: _rightsHolders,
                   ownerships: _ownerships,

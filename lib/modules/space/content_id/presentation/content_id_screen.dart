@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'audio_match_screen.dart';
 import 'media_comparison_screen.dart';
 import 'reference_library_screen.dart';
+import 'media_library/media_library_screen.dart';
 import 'visual_match_screen.dart';
 import 'management_screen.dart';
 import 'reports_screen.dart';
@@ -34,6 +35,7 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
 
   void _open(String option) {
     switch (option) {
+      case 'Media Library': _push(const MediaLibraryScreen()); break;
       case 'Audio Match': _push(const AudioMatchScreen(section: 'Audio Match')); break;
       case 'Visual Match': _push(const VisualMatchScreen()); break;
       default: _push(const MediaComparisonScreen());
@@ -74,6 +76,8 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
   );
 
   Widget _body() => ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 20), children: [
+    _toolCard(title: 'Media Library', description: 'Import, browse and manage audio, video and image files for fingerprinting and comparison.', icon: Icons.perm_media_outlined, accent: const Color(0xFF3E7B9C), onTap: () => _open('Media Library')),
+    const SizedBox(height: 8),
     _toolCard(title: 'Audio Match', description: 'Generate audio fingerprints and search for matching audio in your library.', icon: Icons.graphic_eq_rounded, accent: const Color(0xFF8758B7), onTap: () => _open('Audio Match')),
     const SizedBox(height: 8),
     _toolCard(title: 'Visual Match', description: 'Generate persistent video fingerprints and scan your imported video library.', icon: Icons.video_camera_back_outlined, accent: const Color(0xFF21867D), onTap: () => _open('Visual Match')),

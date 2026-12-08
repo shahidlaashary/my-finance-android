@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 typedef CatalogueFormSave = Future<void> Function(Map<String, Object?> values);
 typedef CatalogueArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
 typedef CatalogueCompanyCreate = Future<List<Map<String, Object?>>> Function(String name);
+typedef CataloguePublisherCreate = Future<List<Map<String, Object?>>> Function(String name);
 
 class CatalogueForms extends StatefulWidget {
   const CatalogueForms({
@@ -14,6 +15,7 @@ class CatalogueForms extends StatefulWidget {
     required this.artists,
     required this.labels,
     required this.companies,
+    required this.publishers,
     required this.distributors,
     required this.releases,
     required this.onSave,
@@ -22,12 +24,14 @@ class CatalogueForms extends StatefulWidget {
     this.audioFiles = const [],
     this.onCreateArtist,
     this.onCreateCompany,
+    this.onCreatePublisher,
   });
 
   final String kind;
   final List<Map<String, Object?>> artists;
   final List<Map<String, Object?>> labels;
   final List<Map<String, Object?>> companies;
+  final List<Map<String, Object?>> publishers;
   final List<Map<String, Object?>> distributors;
   final List<Map<String, Object?>> releases;
   final List<Map<String, Object?>> audioFiles;
@@ -36,6 +40,7 @@ class CatalogueForms extends StatefulWidget {
   final bool isEditing;
   final CatalogueArtistCreate? onCreateArtist;
   final CatalogueCompanyCreate? onCreateCompany;
+  final CataloguePublisherCreate? onCreatePublisher;
 
   @override
   State<CatalogueForms> createState() => _CatalogueFormsState();
@@ -54,6 +59,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _iswc = TextEditingController();
   final _publisher = TextEditingController();
   final _createCompanyController = TextEditingController();
+  final _createPublisherController = TextEditingController();
   final _assetType = TextEditingController(text: 'release_track');
   final _assetId = TextEditingController();
   final _payee = TextEditingController();
@@ -85,9 +91,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   String? _mediaFileId;
   String? _labelId;
   String? _companyId;
-  String? _publisherCompanyId;
-  bool _showCreatePublisherCompany = false;
-  bool _creatingPublisherCompany = false;
+  String? _publisherId;
+  String? _labelCompanyId;
   String? _distributorId;
   String? _artworkPath;
   bool _clearArtwork = false;
@@ -105,6 +110,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   bool _creatingArtist = false;
   late List<Map<String, Object?>> _availableArtists;
   late List<Map<String, Object?>> _availableCompanies;
+  late List<Map<String, Object?>> _availablePublishers;
   int? _compositionNumber;
 
   @override
@@ -112,6 +118,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     super.initState();
     _availableArtists = List<Map<String, Object?>>.of(widget.artists);
     _availableCompanies = List<Map<String, Object?>>.of(widget.companies);
+    _availablePublishers = List<Map<String, Object?>>.of(widget.publishers);
     final v = widget.initialValues;
     _name.text = v['name']?.toString() ?? '';
     _legal.text = v['legal']?.toString() ?? '';
@@ -123,7 +130,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _isrc.text = v['isrc']?.toString() ?? '';
     _iswc.text = v['iswc']?.toString() ?? '';
     _publisher.text = v['publisher']?.toString() ?? '';
-    _publisherCompanyId = v['publisherCompanyId']?.toString();
+    _publisherId = v['publisherId']?.toString();
+    _labelCompanyId = v['labelCompanyId']?.toString();
     _compositionNumber = int.tryParse(v['compositionNumber']?.toString() ?? '');
     _assetType.text = v['assetType']?.toString() ?? 'release_track';
     _assetId.text = v['assetId']?.toString() ?? '';
@@ -205,7 +213,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   void dispose() {
     for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
-      _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController,_createCompanyController, ..._releaseTrackTitles, ..._releaseTrackIsrcs,
+      _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs,
       ..._releaseTrackNumbers, ..._releaseTrackDiscNumbers, ..._releaseTrackDurations]) { c.dispose(); }
     _closeCreditPicker();
     super.dispose();
@@ -577,110 +585,28 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     ),
   );
 
-  Widget _publisherCompanyField() => Padding(
+  Widget _publisherField() => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DropdownButtonFormField<String?>(
-          initialValue: _availableCompanies.any((company) => company['id']?.toString() == _publisherCompanyId)
-              ? _publisherCompanyId
-              : null,
-          isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Publisher / Publishing Company',
-            border: OutlineInputBorder(),
-          ),
-          items: [
-            const DropdownMenuItem<String?>(value: null, child: Text('No publisher selected')),
-            ..._availableCompanies.map((company) => DropdownMenuItem<String?>(
-              value: company['id'].toString(),
-              child: Text(company['name'].toString(), overflow: TextOverflow.ellipsis),
-            )),
-          ],
-          onChanged: (value) => setState(() {
-            _publisherCompanyId = value;
-            if (value == null) {
-              _publisher.clear();
-            } else {
-              final selected = _availableCompanies.firstWhere((company) => company['id'].toString() == value);
-              _publisher.text = selected['name']?.toString() ?? '';
-            }
-          }),
-        ),
-        if (_publisherCompanyId == null && _publisher.text.trim().isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              'Previously saved as unlinked text: ${_publisher.text.trim()}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: widget.onCreateCompany == null
-                ? null
-                : () => setState(() {
-                    _showCreatePublisherCompany = !_showCreatePublisherCompany;
-                    _createCompanyController.clear();
-                  }),
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('Add publishing company'),
-          ),
-        ),
-        if (_showCreatePublisherCompany)
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _createCompanyController,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'New company name',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: _creatingPublisherCompany || widget.onCreateCompany == null
-                    ? null
-                    : () async {
-                        final name = _createCompanyController.text.trim();
-                        if (name.isEmpty) return;
-                        setState(() => _creatingPublisherCompany = true);
-                        try {
-                          final updated = await widget.onCreateCompany!(name);
-                          if (!mounted) return;
-                          final created = updated.firstWhere(
-                            (company) => (company['name']?.toString().toLowerCase() ?? '') == name.toLowerCase(),
-                          );
-                          setState(() {
-                            _availableCompanies = List<Map<String, Object?>>.of(updated);
-                            _publisherCompanyId = created['id'].toString();
-                            _publisher.text = created['name']?.toString() ?? name;
-                            _createCompanyController.clear();
-                            _showCreatePublisherCompany = false;
-                            _creatingPublisherCompany = false;
-                          });
-                        } catch (error) {
-                          if (!mounted) return;
-                          setState(() => _creatingPublisherCompany = false);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Could not create publishing company: $error')),
-                          );
-                        }
-                      },
-                child: _creatingPublisherCompany
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Add'),
-              ),
-            ],
-          ),
+    child: DropdownButtonFormField<String?>(
+      initialValue: _availablePublishers.any((publisher) => publisher['id']?.toString() == _publisherId)
+          ? _publisherId : null,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        labelText: 'Publisher / Publishing Company',
+        border: OutlineInputBorder(),
+      ),
+      items: [
+        const DropdownMenuItem<String?>(value: null, child: Text('No publisher selected')),
+        ..._availablePublishers.map((publisher) => DropdownMenuItem<String?>(
+          value: publisher['id'].toString(),
+          child: Text(publisher['name'].toString(), overflow: TextOverflow.ellipsis),
+        )),
       ],
+      onChanged: (value) => setState(() {
+        _publisherId = value;
+        _publisher.text = value == null ? '' : _availablePublishers
+            .firstWhere((publisher) => publisher['id'].toString() == value)['name'].toString();
+      }),
     ),
   );
 
@@ -903,7 +829,25 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         return [_field(_name, 'Artist name', required: true),
           _field(_legal, 'Legal name (optional)'), _field(_notes, 'Notes', lines: 3)];
       case 'Label':
-        return [_field(_name, 'Label name', required: true), _field(_notes, 'Notes', lines: 3)];
+        return [
+          _field(_name, 'Label name', required: true),
+          _dropdown<String?>('Company', _labelCompanyId, [
+            const DropdownMenuItem<String?>(value: null, child: Text('Select Company')),
+            ...widget.companies.map((company) => DropdownMenuItem<String?>(
+              value: company['id'].toString(), child: Text(company['name'].toString()))),
+          ], (value) => setState(() => _labelCompanyId = value)),
+          _field(_notes, 'Notes', lines: 3),
+        ];
+      case 'Company':
+        return [_field(_name, 'Company name', required: true), _field(_notes, 'Notes', lines: 3)];
+      case 'Publisher':
+        return [_field(_name, 'Publisher name', required: true),
+          _field(_website, 'Website', keyboard: TextInputType.url),
+          _field(_contact, 'Contact details'), _field(_notes, 'Notes', lines: 3)];
+      case 'Distributor':
+        return [_field(_name, 'Distributor name', required: true),
+          _field(_website, 'Website', keyboard: TextInputType.url),
+          _field(_contact, 'Contact details'), _field(_notes, 'Notes', lines: 3)];
       case 'Partner':
         return [
           if (!widget.isEditing) _dropdown<String>('Partner type', _partnerType, const [
@@ -994,7 +938,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                   ? null
                   : 'Use the format T-XXX.XXX.XXX-X';
             }),
-          _publisherCompanyField(),
+          _publisherField(),
           ..._compositionCreditFields(),
           _field(_notes, 'Notes', lines: 3),
         ];
@@ -1028,6 +972,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'name': _name.text.trim(), 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
     'website': _website.text.trim(), 'contact': _contact.text.trim(),
     'partnerType': _partnerType, 'releaseType': _releaseType,
+    'labelCompanyId': _labelCompanyId,
     'date': _storedDate(_date.text), 'upc': _upc.text.trim(), 'labelId': _labelId,
     'companyId': _companyId, 'distributorId': _distributorId, 'artworkPath': _artworkPath,
     'clearArtwork': _clearArtwork,
@@ -1048,7 +993,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'isrc': _isrc.text.trim(),
 
     'iswc': _iswc.text.trim(), 'publisher': _publisher.text.trim(),
-    'publisherCompanyId': _publisherCompanyId,
+    'publisherId': _publisherId,
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
     'payee': _payee.text.trim(), 'periodStart': _storedDate(_periodStart.text),
     'periodEnd': _storedDate(_periodEnd.text), 'gross': _gross.text.trim(),

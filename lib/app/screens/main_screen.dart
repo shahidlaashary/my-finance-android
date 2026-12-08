@@ -67,16 +67,37 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  void _handleTabSwipe(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (velocity.abs() < 250) return;
+
+    // Plus is fixed in the bar and excluded from this navigation sequence.
+    const swipeOrder = [0, 1, 2, 3, 4, 5, 6, 7];
+    final currentPosition = swipeOrder.indexOf(selectedIndex);
+    if (currentPosition < 0) return;
+
+    final nextPosition = velocity < 0
+        ? currentPosition + 1
+        : currentPosition - 1;
+    if (nextPosition < 0 || nextPosition >= swipeOrder.length) return;
+
+    selectPage(swipeOrder[nextPosition]);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: selectedIndex,
-        children: List<Widget>.generate(
-          _pages.length,
-          (index) => _visitedPages.contains(index)
-              ? _pages[index]
-              : const SizedBox.shrink(),
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragEnd: _handleTabSwipe,
+        child: IndexedStack(
+          index: selectedIndex,
+          children: List<Widget>.generate(
+            _pages.length,
+            (index) => _visitedPages.contains(index)
+                ? _pages[index]
+                : const SizedBox.shrink(),
+          ),
         ),
       ),
 

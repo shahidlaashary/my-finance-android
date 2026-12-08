@@ -38,14 +38,22 @@ class CompositionService {
            WHERE cc.composition_id = c.id AND cc.credit_role = 'composer') AS composers,
           (SELECT GROUP_CONCAT(a.display_name, ', ')
            FROM composition_credits cc JOIN artists a ON a.id = cc.artist_id
-           WHERE cc.composition_id = c.id AND cc.credit_role = 'lyricist') AS lyricists
-        FROM compositions c ORDER BY c.composition_number DESC
+           WHERE cc.composition_id = c.id AND cc.credit_role = 'lyricist') AS lyricists,
+          cp.company_id AS publisher_company_id,
+          COALESCE(pc.name, c.publisher_name) AS publisher_name
+        FROM compositions c
+        LEFT JOIN composition_publishers cp ON cp.composition_id = c.id
+        LEFT JOIN companies pc ON pc.id = cp.company_id
+        LEFT JOIN composition_publishers cp ON cp.composition_id = c.id
+        LEFT JOIN companies pc ON pc.id = cp.company_id
+        ORDER BY c.composition_number DESC
       ''');
 
   Future<String> createComposition({
     required String title,
     String? iswc,
     String? publisherName,
+    String? publisherCompanyId,
     String? notes,
     Map<String, List<String>> credits = const {},
   }) async {
@@ -68,6 +76,11 @@ class CompositionService {
         'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
         'created_at': now, 'updated_at': now,
       });
+      if (publisherCompanyId != null && publisherCompanyId.trim().isNotEmpty) {
+        await txn.insert('composition_publishers', {
+          'composition_id': id, 'company_id': publisherCompanyId.trim(),
+        });
+      }
       await _replaceCredits(txn, id, credits);
     });
     return id;
@@ -78,6 +91,7 @@ class CompositionService {
     required String title,
     String? iswc,
     String? publisherName,
+    String? publisherCompanyId,
     String? notes,
     Map<String, List<String>>? credits,
   }) async {
@@ -98,6 +112,12 @@ class CompositionService {
         'updated_at': _now(),
       }, where: 'id = ?', whereArgs: [id]);
       if (changed == 0) throw ArgumentError('Composition was not found.');
+      await txn.delete('composition_publishers', where: 'composition_id = ?', whereArgs: [id]);
+      if (publisherCompanyId != null && publisherCompanyId.trim().isNotEmpty) {
+        await txn.insert('composition_publishers', {
+          'composition_id': id, 'company_id': publisherCompanyId.trim(),
+        });
+      }
       if (credits != null) await _replaceCredits(txn, id, credits);
     });
   }

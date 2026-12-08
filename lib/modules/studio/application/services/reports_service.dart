@@ -5,7 +5,6 @@ import '../../infrastructure/database/database_manager.dart';
 class ReportSummary {
   const ReportSummary({
     required this.recentComparisons,
-    required this.recentEvidence,
     required this.generatedAt,
     required this.media,
     required this.audio,
@@ -17,7 +16,6 @@ class ReportSummary {
   });
 
   final List<Map<String, Object?>> recentComparisons;
-  final List<Map<String, Object?>> recentEvidence;
 
   final DateTime generatedAt;
   final int media;
@@ -79,7 +77,6 @@ class ReportsService {
 
     return ReportSummary(
       recentComparisons: recentComparisons,
-      recentEvidence: const [],
       generatedAt: DateTime.now(),
       media: counts[0],
       audio: audio,

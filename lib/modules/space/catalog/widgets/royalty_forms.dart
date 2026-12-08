@@ -10,7 +10,7 @@ class RoyaltyForms extends StatefulWidget {
     super.key,
     required this.artists,
     required this.labels,
-    required this.companies,
+    required this.publishers,
     required this.distributors,
     required this.releases,
     required this.releaseTracks,
@@ -25,7 +25,7 @@ class RoyaltyForms extends StatefulWidget {
 
   final List<Map<String, Object?>> artists;
   final List<Map<String, Object?>> labels;
-  final List<Map<String, Object?>> companies;
+  final List<Map<String, Object?>> publishers;
   final List<Map<String, Object?>> distributors;
   final List<Map<String, Object?>> releases;
   final List<Map<String, Object?>> releaseTracks;
@@ -61,7 +61,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   String _type = 'received';
-  String _partnerType = 'company';
+  String _partnerType = 'distributor';
   String? _partnerName;
   String? _partnerSelection;
   String? _labelName;
@@ -80,9 +80,17 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     super.initState();
     final v = widget.initialValues;
     _type = v['record_type']?.toString() ?? 'received';
-    _partnerType = v['partner_type']?.toString() ?? 'company';
+    final savedPartnerType = v['partner_type']?.toString();
+    _partnerType = savedPartnerType == 'publisher' ? 'publisher' : 'distributor';
     _partnerName = v['partner_name']?.toString();
-    if (_partnerName != null) _partnerSelection = '$_partnerType|$_partnerName';
+    if (_partnerName != null && _partnerName!.isNotEmpty) {
+      final available = _partnerType == 'publisher' ? widget.publishers : widget.distributors;
+      if (available.any((row) => row['name']?.toString() == _partnerName)) {
+        _partnerSelection = '$_partnerType|$_partnerName';
+      } else {
+        _partnerName = null;
+      }
+    }
     _labelName = v['label_name']?.toString();
     _periodStart.text = v['period_start']?.toString() ?? '';
     _periodEnd.text = v['period_end']?.toString() ?? '';
@@ -204,22 +212,22 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   List<Widget> _receivedFields() {
     final partners = [
-      ...widget.companies.map((r) => {'name': r['name'].toString(), 'type': 'company'}),
       ...widget.distributors.map((r) => {'name': r['name'].toString(), 'type': 'distributor'}),
+      ...widget.publishers.map((r) => {'name': r['name'].toString(), 'type': 'publisher'}),
     ];
     return [
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Received From • Company / Distributor', border: OutlineInputBorder()),
+        decoration: const InputDecoration(labelText: 'Received From • Distributor / Publisher', border: OutlineInputBorder()),
         items: partners.map((r) => DropdownMenuItem<String>(
-          value: '${r['type']}|${r['name']}', child: Text('${r['name']} • ${r['type']}'))).toList(),
+          value: '${r['type']}|${r['name']}', child: Text('${r['name']} • ${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'}'))).toList(),
         onChanged: (value) => setState(() {
           _partnerSelection = value;
           final parts = (value ?? '').split('|');
           if (parts.length == 2) { _partnerType = parts[0]; _partnerName = parts[1]; }
         }),
-        validator: (v) => v == null || v.isEmpty ? 'Select a company or distributor' : null,
+        validator: (v) => v == null || v.isEmpty ? 'Select a distributor or publisher' : null,
       ),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(

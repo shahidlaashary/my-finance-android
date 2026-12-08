@@ -157,6 +157,107 @@ class RoyaltyService {
     return id;
   }
 
+  Future<void> updateReceived({
+    required String id,
+    required String partnerName,
+    required String partnerType,
+    String? labelName,
+    required String periodStart,
+    required String periodEnd,
+    required String receivedDate,
+    required double grossAmount,
+    required double deductions,
+    required String currencyCode,
+    required int walletId,
+    String? statementPath,
+    String? reference,
+    String? notes,
+  }) async {
+    final db = await _db;
+    final rows = await db.query('royalty_received_records', where: 'id = ?', whereArgs: [id], limit: 1);
+    if (rows.isEmpty) throw ArgumentError('Received royalty record was not found.');
+    final old = rows.first;
+    final currency = currencyCode.trim().toUpperCase();
+    if (partnerName.trim().isEmpty || !{'company', 'distributor'}.contains(partnerType) ||
+        currency.length != 3 || !grossAmount.isFinite || grossAmount <= 0 ||
+        !deductions.isFinite || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Enter valid received royalty details.');
+    }
+    final start = DateTime.tryParse(periodStart), end = DateTime.tryParse(periodEnd), date = DateTime.tryParse(receivedDate);
+    if (start == null || end == null || date == null || end.isBefore(start)) throw ArgumentError('Enter a valid royalty period and received date.');
+    await _validateWallet(walletId, currency);
+    final oldStatement = old['statement_path']?.toString();
+    final newStatement = statementPath == oldStatement ? oldStatement : await _copyStatement(statementPath);
+    final net = grossAmount - deductions;
+    try {
+      final transactionId = (old['transaction_id'] as num?)?.toInt();
+      if (transactionId != null) {
+        await TransactionsService.updateTransaction(
+          id: transactionId, type: 'Income', amount: net, walletId: walletId,
+          category: 'Royalty', note: 'Royalty received from ${partnerName.trim()}',
+          date: receivedDate,
+        );
+      } else {
+        throw StateError('The linked income transaction is missing. Delete and recreate this received record.');
+      }
+      await db.update('royalty_received_records', {
+        'partner_name': partnerName.trim(), 'partner_type': partnerType,
+        'label_name': labelName?.trim().isEmpty == true ? null : labelName?.trim(),
+        'period_start': periodStart, 'period_end': periodEnd, 'received_date': receivedDate,
+        'gross_amount': grossAmount, 'deductions': deductions, 'net_amount': net,
+        'currency_code': currency, 'wallet_id': walletId, 'statement_path': newStatement,
+        'reference': reference?.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
+      }, where: 'id = ?', whereArgs: [id]);
+      if (oldStatement != null && oldStatement != newStatement) {
+        try { await File(oldStatement).delete(); } catch (_) {}
+      }
+    } catch (_) {
+      if (newStatement != null && newStatement != oldStatement) {
+        try { await File(newStatement).delete(); } catch (_) {}
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> updatePayable({
+    required String id,
+    String? receivedId,
+    String? rightsHolderId,
+    required String rightsHolderName,
+    required String assetType,
+    required String assetId,
+    required String assetName,
+    required double sharePercent,
+    required double payableAmount,
+    required String currencyCode,
+    String? notes,
+  }) async {
+    final db = await _db;
+    final rows = await db.query('royalty_payable_records', where: 'id = ?', whereArgs: [id], limit: 1);
+    if (rows.isEmpty) throw ArgumentError('Payable royalty record was not found.');
+    final paid = (rows.first['paid_amount'] as num).toDouble();
+    final currency = currencyCode.trim().toUpperCase();
+    if (rightsHolderName.trim().isEmpty || assetType.trim().isEmpty || assetId.trim().isEmpty ||
+        assetName.trim().isEmpty || currency.length != 3 || !sharePercent.isFinite ||
+        sharePercent <= 0 || sharePercent > 100 || !payableAmount.isFinite || payableAmount < paid) {
+      throw ArgumentError('Enter valid payable details. Total payable cannot be lower than amounts already paid.');
+    }
+    if (receivedId != null && receivedId.isNotEmpty) {
+      final linked = await db.query('royalty_received_records', columns: ['id'], where: 'id = ?', whereArgs: [receivedId], limit: 1);
+      if (linked.isEmpty) throw ArgumentError('The linked received royalty record was not found.');
+    }
+    final remaining = payableAmount - paid;
+    await db.update('royalty_payable_records', {
+      'received_id': receivedId?.isEmpty == true ? null : receivedId,
+      'rights_holder_id': rightsHolderId, 'rights_holder_name': rightsHolderName.trim(),
+      'asset_type': assetType.trim().toLowerCase(), 'asset_id': assetId.trim(),
+      'asset_name': assetName.trim(), 'share_percent': sharePercent,
+      'payable_amount': payableAmount, 'remaining_amount': remaining,
+      'currency_code': currency, 'status': remaining <= 0.000001 ? 'paid' : paid > 0 ? 'partial' : 'pending',
+      'notes': notes?.trim(), 'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<void> addPayment({
     required String payableId,
     required double amount,

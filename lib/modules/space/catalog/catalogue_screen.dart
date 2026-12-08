@@ -1151,8 +1151,18 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 await _service.createArtist(name, legalName: value(row, 'legal_name').isEmpty ? null : value(row, 'legal_name'), notes: value(row, 'notes'));
               break;
             case 'label':
-              if (!_labels.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase()))
-                await _service.createLabel(name, notes: value(row, 'notes'));
+              if (!_labels.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase())) {
+                final companyName = value(row, 'company');
+                if (companyName.isEmpty) { skipped++; continue; }
+                var companyRows = _companies;
+                if (!companyRows.any((company) => company['name'].toString().toLowerCase() == companyName.toLowerCase())) {
+                  await _service.createCompany(companyName);
+                  companyRows = await _service.companies();
+                  _companies = companyRows;
+                }
+                final company = companyRows.firstWhere((item) => item['name'].toString().toLowerCase() == companyName.toLowerCase());
+                await _service.createLabel(name, companyId: company['id'].toString(), notes: value(row, 'notes'));
+              }
               break;
             case 'company':
               if (!_companies.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase()))
@@ -1161,6 +1171,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             case 'distributor':
               if (!_distributors.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase()))
                 await _service.createDistributor(name, notes: value(row, 'notes'));
+              break;
+            case 'publisher':
+              if (!_publishers.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase()))
+                await _service.createPublisher(name, website: value(row, 'website').isEmpty ? null : value(row, 'website'),
+                  contact: value(row, 'contact').isEmpty ? null : value(row, 'contact'), notes: value(row, 'notes'));
               break;
             case 'release':
               if (!_releases.any((a) => (a['upc'] ?? '').toString().isNotEmpty && a['upc'].toString() == value(row, 'upc') || a['title'].toString().toLowerCase() == name.toLowerCase())) skipped++;

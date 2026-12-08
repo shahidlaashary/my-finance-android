@@ -97,6 +97,8 @@ class AgreementsScreenState extends State<AgreementsScreen> {
               onSelected: (value) async {
                 if (value == 'edit') {
                   await _openForm(row);
+                } else if (value == 'share') {
+                  await AgreementPdfService.instance.shareAgreement(row);
                 } else if (value == 'terminate') {
                   await _terminateAgreement(row);
                 } else if (value == 'reinstate') {
@@ -118,6 +120,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
               },
               itemBuilder: (_) => [
                 const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                const PopupMenuItem(
+                  value: 'share',
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.share_outlined, size: 18),
+                    SizedBox(width: 10),
+                    Text('Share PDF'),
+                  ]),
+                ),
                 if (row['status']?.toString() == 'Terminated')
                   const PopupMenuItem(
                     value: 'reinstate',

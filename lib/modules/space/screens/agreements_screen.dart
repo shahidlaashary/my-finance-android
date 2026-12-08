@@ -1214,12 +1214,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       );
       return;
     }
-    final isEStampStageTwo = _isEStampFormat && _stageTwo;
-    final isRegularAgreementStageTwo = !_isEStampFormat && _stageTwo;
-    if ((isEStampStageTwo || isRegularAgreementStageTwo) && _agreementDate.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Agreement Date is required.')));
-      return;
-    }
     if (_isTerminated && _terminationDate.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Termination Date is required.')));
       return;

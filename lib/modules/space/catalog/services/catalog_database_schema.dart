@@ -185,6 +185,97 @@ class CatalogDatabaseSchema {
         FOREIGN KEY (payable_id) REFERENCES royalty_payable(id) ON DELETE RESTRICT
       )
     ''');
+    await db.execute('''
+      CREATE TABLE rights_holders (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, holder_type TEXT NOT NULL,
+        contact TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE ownership_records (
+        id TEXT PRIMARY KEY, holder_id TEXT NOT NULL, asset_type TEXT NOT NULL,
+        asset_id TEXT NOT NULL, share_percent REAL NOT NULL CHECK (share_percent > 0 AND share_percent <= 100),
+        territory TEXT NOT NULL DEFAULT 'Worldwide', start_date TEXT, end_date TEXT,
+        notes TEXT, created_at TEXT NOT NULL,
+        FOREIGN KEY(holder_id) REFERENCES rights_holders(id) ON DELETE RESTRICT
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE licenses (
+        id TEXT PRIMARY KEY, asset_type TEXT NOT NULL, asset_id TEXT NOT NULL,
+        licensor TEXT NOT NULL, licensee TEXT NOT NULL, usage_type TEXT NOT NULL,
+        territory TEXT NOT NULL DEFAULT 'Worldwide', start_date TEXT, end_date TEXT,
+        exclusive INTEGER NOT NULL DEFAULT 0 CHECK(exclusive IN (0,1)),
+        status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','expired','terminated')),
+        document_path TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE rights_claims (
+        id TEXT PRIMARY KEY,
+        claim_type TEXT NOT NULL CHECK (claim_type IN ('ownership','copyright','licenses','content_match','other')),
+        asset_type TEXT NOT NULL,
+        asset_id TEXT NOT NULL,
+        claimant_name TEXT NOT NULL,
+        respondent_name TEXT,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'draft'
+          CHECK (status IN ('draft','submitted','under_review','resolved','rejected','withdrawn')),
+        priority TEXT NOT NULL DEFAULT 'normal'
+          CHECK (priority IN ('low','normal','high','urgent')),
+        parent_claim_id TEXT,
+        submitted_at TEXT,
+        due_at TEXT,
+        resolution TEXT,
+        resolved_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (parent_claim_id) REFERENCES rights_claims(id)
+          ON DELETE SET NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE claim_evidence (
+        id TEXT PRIMARY KEY,
+        claim_id TEXT NOT NULL,
+        evidence_type TEXT NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT,
+        file_path TEXT,
+        checksum_sha256 TEXT,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (claim_id) REFERENCES rights_claims(id)
+          ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE claim_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        claim_id TEXT NOT NULL,
+        event_type TEXT NOT NULL,
+        from_status TEXT,
+        to_status TEXT,
+        note TEXT,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (claim_id) REFERENCES rights_claims(id)
+          ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('CREATE INDEX idx_claims_status_date ON rights_claims(status, updated_at DESC)');
+    await db.execute('CREATE INDEX idx_claims_asset ON rights_claims(asset_type, asset_id)');
+    await db.execute('CREATE INDEX idx_claim_evidence_claim ON claim_evidence(claim_id)');
+    await db.execute('CREATE INDEX idx_claim_events_claim ON claim_events(claim_id, created_at DESC)');
+
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_ownership_asset ON ownership_records(asset_type, asset_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_licenses_asset ON licenses(asset_type, asset_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_claims_status_date ON rights_claims(status, updated_at DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_claims_asset ON rights_claims(asset_type, asset_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_claim_evidence_claim ON claim_evidence(claim_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_claim_events_claim ON claim_events(claim_id, created_at DESC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_received_date ON royalty_received(received_date DESC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_received ON royalty_payable(received_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_holder ON royalty_payable(rights_holder_id)');

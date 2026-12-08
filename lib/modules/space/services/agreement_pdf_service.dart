@@ -391,7 +391,9 @@ class AgreementPdfService {
       pw.SizedBox(height: 13),
     ];
 
-    final clauseWidgets = clauseParts.asMap().entries.expand((part) => <pw.Widget>[
+    final clauseWidgets = !_fieldVisible(data, 'agreement_clauses')
+        ? <pw.Widget>[]
+        : clauseParts.asMap().entries.expand((part) => <pw.Widget>[
       ...part.value
           .split(RegExp(r'(?=\d+\.\s)'))
           .where((value) => value.trim().isNotEmpty)
@@ -423,7 +425,7 @@ class AgreementPdfService {
               ),
             );
           }),
-      if (part.key < clauseParts.length - 1 && trackRows.isNotEmpty)
+      if (part.key < clauseParts.length - 1 && trackRows.isNotEmpty && _fieldVisible(data, 'track_details'))
         ...trackTable,
     ]);
 
@@ -453,15 +455,19 @@ class AgreementPdfService {
       required String role,
       required String signature,
       required String signedAt,
+      required bool showName,
+      required bool showRole,
+      required bool showSignature,
+      required bool showDate,
     }) {
       final date = partyDate(signedAt);
       return pw.Expanded(
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            partyLabel('Name', name, underlineValue: true),
-            partyLabel('Role', role, bottomPadding: 4),
-            pw.Row(
+            if (showName) partyLabel(_fieldLabel(data, 'party_one', 'Name'), name, underlineValue: true),
+            if (showRole) partyLabel(_fieldLabel(data, 'first_party_role', 'Role'), role, bottomPadding: 4),
+            if (showSignature) pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
                 pw.Text('Signature:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
@@ -495,8 +501,10 @@ class AgreementPdfService {
                 ),
               ],
             ),
-            pw.SizedBox(height: 7),
-            partyLabel('Date', date),
+            if (showDate) ...[
+              pw.SizedBox(height: 7),
+              partyLabel('Date', date),
+            ],
           ],
         ),
       );
@@ -505,9 +513,9 @@ class AgreementPdfService {
     final witnessName = _value(data, 'witness_name').trim();
 
     return <pw.Widget>[
-      pw.Center(
+      if (_fieldVisible(data, 'agreement_heading')) pw.Center(
         child: pw.Text(
-          heading,
+          _fieldLabel(data, 'agreement_heading', heading),
           textAlign: pw.TextAlign.center,
           style: pw.TextStyle(fontSize: _headingFontSize(data), fontWeight: pw.FontWeight.bold),
         ),
@@ -516,21 +524,29 @@ class AgreementPdfService {
       ...clauseWidgets,
       pw.SizedBox(height: 18),
       pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        partyBlock(
+        if (_fieldVisible(data, 'party_one') || _fieldVisible(data, 'signature_data')) partyBlock(
           name: _value(data, 'stamp_applicant', _value(data, 'party_one')),
           role: _value(data, 'first_party_role', _value(data, 'designation', 'Owner / Rights Holder')),
           signature: _value(data, 'signature_data'),
           signedAt: _value(data, 'first_party_signed_at'),
+          showName: _fieldVisible(data, 'party_one'),
+          showRole: _fieldVisible(data, 'first_party_role'),
+          showSignature: _fieldVisible(data, 'signature_data'),
+          showDate: _fieldVisible(data, 'agreement_date'),
         ),
         pw.SizedBox(width: 55),
-        partyBlock(
+        if (_fieldVisible(data, 'party_two') || _fieldVisible(data, 'signature_data_two')) partyBlock(
           name: _value(data, 'party_two'),
           role: _value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee')),
           signature: _value(data, 'signature_data_two'),
           signedAt: _value(data, 'second_party_signed_at'),
+          showName: _fieldVisible(data, 'party_two'),
+          showRole: _fieldVisible(data, 'second_party_role'),
+          showSignature: _fieldVisible(data, 'signature_data_two'),
+          showDate: _fieldVisible(data, 'agreement_date'),
         ),
       ]),
-      if (witnessName.isNotEmpty) ...[
+      if (witnessName.isNotEmpty && _fieldVisible(data, 'witness_name')) ...[
         pw.SizedBox(height: 20),
         partyLabel('Witness', witnessName),
       ],
@@ -598,7 +614,7 @@ class AgreementPdfService {
         }
       }
     }
-    if (fields.isEmpty) fields.addAll(fieldsByKey.values);
+    if (configuredFields is! List) fields.addAll(fieldsByKey.values);
     final qrSize = qrSizeFor(fields);
     final stampQr = barcode.Barcode.qrCode();
     pw.Widget fieldRow(List<String> row, int index) => pw.Padding(

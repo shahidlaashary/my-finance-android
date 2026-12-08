@@ -189,6 +189,13 @@ class CatalogueService {
     await db.transaction((txn) async {
       final now = _now();
       final number = await _nextCatalogNumber(txn, 'releases');
+      var resolvedCompanyId = companyId;
+      if (labelId != null && labelId.trim().isNotEmpty) {
+        final labelRows = await txn.query('labels', columns: ['company_id'],
+          where: 'id = ?', whereArgs: [labelId], limit: 1);
+        if (labelRows.isEmpty) throw ArgumentError('Selected Label was not found.');
+        resolvedCompanyId = labelRows.first['company_id']?.toString();
+      }
       await txn.insert('releases', {
         'id': id,
         'release_number': number,
@@ -198,7 +205,7 @@ class CatalogueService {
         'upc': code == null || code.isEmpty ? null : code,
         'upc_source': code == null || code.isEmpty ? null : (upcSource ?? 'existing'),
         'label_id': labelId,
-        'company_id': companyId,
+        'company_id': resolvedCompanyId,
         'distributor_id': distributorId,
         'notes': notes,
         'artwork_path': artworkPath,
@@ -273,11 +280,19 @@ class CatalogueService {
     if (id.trim().isEmpty || name.isEmpty || !types.contains(type)) throw ArgumentError('Release ID, title and valid release type are required.');
     if (code != null && code.isNotEmpty && !RegExp(r'^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})$').hasMatch(code)) throw ArgumentError('UPC/EAN must contain 8, 12, 13 or 14 digits.');
     if (releaseDate != null && releaseDate.trim().isNotEmpty && DateTime.tryParse(releaseDate.trim()) == null) throw ArgumentError('Release date must use YYYY-MM-DD format.');
-    await (await _db).update('releases', {
+    final db = await _db;
+    var resolvedCompanyId = companyId;
+    if (labelId != null && labelId.trim().isNotEmpty) {
+      final labelRows = await db.query('labels', columns: ['company_id'],
+        where: 'id = ?', whereArgs: [labelId], limit: 1);
+      if (labelRows.isEmpty) throw ArgumentError('Selected Label was not found.');
+      resolvedCompanyId = labelRows.first['company_id']?.toString();
+    }
+    await db.update('releases', {
       'title':name,'release_type':type,'release_date':releaseDate?.trim(),
       'upc':code == null || code.isEmpty ? null : code,
       'upc_source':code == null || code.isEmpty ? null : 'existing',
-      'label_id':labelId,'company_id':companyId,'distributor_id':distributorId,
+      'label_id':labelId,'company_id':resolvedCompanyId,'distributor_id':distributorId,
       'notes':notes?.trim(),
       if (artworkPath != null || clearArtwork) 'artwork_path': clearArtwork ? null : artworkPath,
       'updated_at':_now(),

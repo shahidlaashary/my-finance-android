@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
@@ -63,12 +62,6 @@ class ManagementScreen extends StatelessWidget {
               title: 'Documents',
               subtitle: 'Browse and manage saved documents',
               onTap: () => _open(context, const SpaceDocumentsScreen()),
-            ),
-            _sectionLabel(context, 'Catalog'),
-            _entry(
-              title: 'Catalog Records',
-              subtitle: 'Manage artists, labels, releases and catalog records',
-              onTap: () => _open(context, const CatalogueScreen()),
             ),
             _sectionLabel(context, 'Studio'),
             _entry(

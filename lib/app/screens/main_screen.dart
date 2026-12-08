@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/preferences/general_preferences.dart';
+import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
 
 import 'package:my_finance/features/dashboard/screens/home_screen.dart' show HomePage;
 import 'package:my_finance/modules/finance/screens/assets_screen.dart';
@@ -42,7 +44,7 @@ class _MainScreenState extends State<MainScreen> {
       const GoalsScreen(),
       LoansScreen(key: _loansScreenKey),
       const StatsScreen(),
-      const TransactionsScreen(),
+      const TransactionsScreen(showAppBar: false),
       const WalletsPage(),
     ];
     _pageController = PageController(initialPage: selectedIndex);
@@ -78,9 +80,56 @@ class _MainScreenState extends State<MainScreen> {
   }
 
 
+  String _pageTitle(BuildContext context) {
+    switch (selectedIndex) {
+      case 1:
+        return appText(context, 'My Assets', 'My Assets');
+      case 2:
+        return appText(context, 'My Budgets', 'My Budgets');
+      case 3:
+        return appText(context, 'My Goals', 'میرے اہداف');
+      case 4:
+        return appText(context, 'Loans & Repayments', 'قرضے اور واپسی');
+      case 5:
+        return appText(context, 'Reports & Analytics', 'Reports & Analytics');
+      case 6:
+        return appText(context, 'Transactions', 'Transactions');
+      case 7:
+        return appText(context, 'My Wallets', 'میرے والٹس');
+      default:
+        return appText(context, 'My Finance', 'My Finance');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final pageTitle = _pageTitle(context);
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
+        elevation: 0,
+        titleSpacing: 16,
+        toolbarHeight: 56,
+        title: GeneralPreferences.instance.personalizedHeaderTitle(
+          context,
+          Text(pageTitle, style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: Theme.of(context).colorScheme.onSurface,
+          )),
+        ),
+        actions: selectedIndex == 7
+            ? buildMainSectionAppBarActions(context)
+            : buildSharedAppBarActions(context),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            height: 1,
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
+        ),
+      ),
       body: PageView(
         controller: _pageController,
         physics: const PageScrollPhysics(),

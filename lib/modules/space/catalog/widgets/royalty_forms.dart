@@ -13,6 +13,7 @@ class RoyaltyForms extends StatefulWidget {
     required this.companies,
     required this.distributors,
     required this.releases,
+    required this.releaseTracks,
     required this.wallets,
     required this.rightsHolders,
     required this.ownerships,
@@ -27,6 +28,7 @@ class RoyaltyForms extends StatefulWidget {
   final List<Map<String, Object?>> companies;
   final List<Map<String, Object?>> distributors;
   final List<Map<String, Object?>> releases;
+  final List<Map<String, Object?>> releaseTracks;
   final List<Map<String, dynamic>> wallets;
   final List<Map<String, Object?>> rightsHolders;
   final List<Map<String, Object?>> ownerships;
@@ -67,7 +69,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   String? _statementPath;
   String? _receivedId;
   String? _holderId;
-  String? _releaseId;
+  String? _assetType;
+  String? _assetId;
+  String? _assetSelection;
+  String? _assetName;
   bool _saving = false;
 
   @override
@@ -91,7 +96,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _receivedNotes.text = v['notes']?.toString() ?? '';
     _receivedId = v['received_id']?.toString();
     _holderId = v['rights_holder_id']?.toString();
-    _releaseId = v['asset_id']?.toString();
+    _assetType = v['asset_type']?.toString() ?? 'release';
+    _assetId = v['asset_id']?.toString();
+    if (_assetId != null) _assetSelection = '$_assetType|$_assetId';
+    _assetName = v['asset_name']?.toString();
     _share.text = v['share_percent']?.toString() ?? '';
     _payableAmount.text = v['payable_amount']?.toString() ?? '';
     _payableNotes.text = v['notes']?.toString() ?? '';
@@ -165,12 +173,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   void _refreshSuggestedShare() {
     final holderId = _holderId;
-    final releaseId = _releaseId;
-    if (holderId == null || releaseId == null) return;
+    final assetId = _assetId;
+    final assetType = _assetType;
+    if (holderId == null || assetId == null || assetType == null) return;
     final matches = widget.ownerships.where((row) =>
       row['holder_id']?.toString() == holderId &&
-      row['asset_id']?.toString() == releaseId &&
-      row['asset_type']?.toString().toLowerCase() == 'release' &&
+      row['asset_id']?.toString() == assetId &&
+      row['asset_type']?.toString().toLowerCase() == assetType.toLowerCase() &&
       (row['territory']?.toString().toLowerCase() == 'worldwide' ||
        row['territory']?.toString().toLowerCase() == 'global'));
     if (matches.isNotEmpty) {
@@ -291,13 +300,32 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
-        value: _releaseId,
+        value: _assetSelection,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Release / Catalogue asset', border: OutlineInputBorder()),
-        items: widget.releases.map((r) => DropdownMenuItem<String>(
-          value: r['id'].toString(), child: Text(r['title'].toString(), overflow: TextOverflow.ellipsis))).toList(),
-        onChanged: (v) => setState(() { _releaseId = v; _refreshSuggestedShare(); }),
-        validator: (v) => v == null ? 'Select a release' : null,
+        decoration: const InputDecoration(labelText: 'Release / Track', border: OutlineInputBorder()),
+        items: [
+          ...widget.releases.map((r) => DropdownMenuItem<String>(
+            value: 'release|${r['id']}',
+            child: Text('Release • ${r['title']}', overflow: TextOverflow.ellipsis))),
+          ...widget.releaseTracks.map((track) => DropdownMenuItem<String>(
+            value: 'release_track|${track['id']}',
+            child: Text('Track • ${track['title']} (${track['release_title'] ?? 'Release'})', overflow: TextOverflow.ellipsis))),
+        ],
+        onChanged: (value) => setState(() {
+          _assetSelection = value;
+          final parts = (value ?? '').split('|');
+          if (parts.length == 2) {
+            _assetType = parts[0];
+            _assetId = parts[1];
+            final selectedRelease = widget.releases.where((r) => r['id']?.toString() == _assetId).toList();
+            final selectedTrack = widget.releaseTracks.where((r) => r['id']?.toString() == _assetId).toList();
+            _assetName = selectedTrack.isNotEmpty
+                ? '${selectedTrack.first['release_title']} • ${selectedTrack.first['title']}'
+                : selectedRelease.isNotEmpty ? selectedRelease.first['title']?.toString() : null;
+            _refreshSuggestedShare();
+          }
+        }),
+        validator: (v) => v == null ? 'Select a release or track' : null,
       ),
       const SizedBox(height: 12),
       _textField(_share, 'Royalty share (%)', required: true,
@@ -346,8 +374,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         'reference': _reference.text.trim(), 'notes': _type == 'received' ? _receivedNotes.text.trim() : _payableNotes.text.trim(),
         'received_id': _receivedId, 'rights_holder_id': _holderId,
         'rights_holder_name': _lookupName(widget.rightsHolders, _holderId, 'name'),
-        'asset_type': 'release', 'asset_id': _releaseId,
-        'asset_name': _lookupName(widget.releases, _releaseId, 'title'),
+        'asset_type': _assetType, 'asset_id': _assetId,
+        'asset_name': _assetName ?? '',
         'share_percent': share, 'payable_amount': payable,
       });
     } catch (error) {

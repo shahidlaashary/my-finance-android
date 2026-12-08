@@ -1374,7 +1374,7 @@ class RoyaltyForm extends CatalogueForms {
     'isrc': _isrc.text.trim(),
 
     'iswc': _iswc.text.trim(), 'publisher': _publisher.text.trim(),
-    'publisherCompanyId': _publisherCompanyId,
+    'publisherId': _publisherId,
     'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
     'payee': _payee.text.trim(), 'periodStart': _storedDate(_periodStart.text),
     'periodEnd': _storedDate(_periodEnd.text), 'gross': _gross.text.trim(),

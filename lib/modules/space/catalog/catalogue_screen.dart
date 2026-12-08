@@ -10,6 +10,7 @@ import 'widgets/catalogue_plus_sheet.dart';
 import 'widgets/catalogue_forms.dart';
 import 'widgets/royalty_report.dart';
 import 'widgets/royalty_forms.dart';
+import 'widgets/catalogue_rights_form.dart';
 import 'services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/studio/application/services/rights_management_service.dart';
@@ -1710,6 +1711,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final actions = <String, IconData>{
       'Artist': Icons.person_outline, 'Release': Icons.album_outlined,
       'Composition': Icons.library_music_outlined, 'Royalty': Icons.payments_outlined,
+      'Rights': Icons.verified_user_outlined,
     };
     await showCataloguePlusSheet(
       context: context,
@@ -1732,6 +1734,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               audioFiles: _audioFiles, onSave: save),
             'Composition' => CompositionForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+            'Rights' => const CatalogueRightsForm(),
             'Royalty' => RoyaltyForms(artists: _artists, labels: _labels, publishers: _publishers,
               distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
               wallets: _wallets, rightsHolders: _rightsHolders, ownerships: _ownerships,

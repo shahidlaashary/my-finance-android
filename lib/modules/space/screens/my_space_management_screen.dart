@@ -30,7 +30,6 @@ class ManagementScreen extends StatelessWidget {
   Widget _entry({
     required String title,
     required String subtitle,
-    required IconData icon,
     required VoidCallback onTap,
   }) =>
       Card(
@@ -38,10 +37,6 @@ class ManagementScreen extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          leading: CircleAvatar(
-            radius: 19,
-            child: Icon(icon, size: 20),
-          ),
           title: Text(
             title,
             style: const TextStyle(fontWeight: FontWeight.w600),
@@ -61,42 +56,36 @@ class ManagementScreen extends StatelessWidget {
             _entry(
               title: 'Space Tools',
               subtitle: 'Manage book folders and view My Space and device storage',
-              icon: Icons.folder_special_outlined,
               onTap: () => _open(context, const SpaceToolsScreen()),
             ),
             _sectionLabel(context, 'Docs'),
             _entry(
               title: 'Documents',
               subtitle: 'Browse and manage saved documents',
-              icon: Icons.folder_open_outlined,
               onTap: () => _open(context, const SpaceDocumentsScreen()),
             ),
             _sectionLabel(context, 'Catalog'),
             _entry(
               title: 'Catalog Records',
               subtitle: 'Manage artists, labels, releases and catalog records',
-              icon: Icons.album_outlined,
               onTap: () => _open(context, const CatalogueScreen()),
             ),
             _sectionLabel(context, 'Studio'),
             _entry(
               title: 'Studio Administration',
               subtitle: 'System health and processing queue',
-              icon: Icons.settings_outlined,
               onTap: () => _open(context, const studio.ManagementScreen()),
             ),
             _sectionLabel(context, 'Work'),
             _entry(
               title: 'Agreement Formats',
               subtitle: 'General Format and E-Stamp Format',
-              icon: Icons.description_outlined,
               onTap: () => _open(context, const AgreementFormatsScreen()),
             ),
             const SizedBox(height: 8),
             _entry(
               title: 'Agreement Templates',
               subtitle: 'Manage reusable agreement clauses and content',
-              icon: Icons.description_outlined,
               onTap: () => _open(context, const AgreementTemplatesScreen()),
             ),
           ],

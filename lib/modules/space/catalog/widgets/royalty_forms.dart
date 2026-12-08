@@ -219,7 +219,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Received From • Distributor / Publisher', border: OutlineInputBorder()),
+        decoration: const InputDecoration(labelText: 'From • Distributor / Publisher', border: OutlineInputBorder()),
         items: partners.map((r) => DropdownMenuItem<String>(
           value: '${r['type']}|${r['name']}', child: Text('${r['name']} • ${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'}'))).toList(),
         onChanged: (value) => setState(() {

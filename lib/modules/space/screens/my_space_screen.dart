@@ -33,6 +33,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _documentsKey = GlobalKey<SpaceDocumentsScreenState>();
   final _workKey = GlobalKey<WorkScreenState>();
   final _catalogueKey = GlobalKey<CatalogueScreenState>();
+  final _overviewKey = GlobalKey<_OverviewScreenState>();
   late Future<List<Map<String, Object?>>> _allItems;
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 0;
@@ -68,8 +69,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   void _refresh() {
-    _allItems = _space.getItems(fileType: 'book');
+    _allItems = _space.getItems();
     _bookItems = _space.getItems(fileType: 'book');
+    _overviewKey.currentState?.refresh();
   }
 
   Future<void> _openAgreementForm() async {
@@ -355,7 +357,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       body: IndexedStack(
         index: _selectedTabIndex,
         children: [
-          _buildItems(_allItems, 'Your space is empty', 'Add books, documents and agreements.'),
+          _OverviewScreen(key: _overviewKey, space: _space, catalogueKey: _catalogueKey, onOpenBook: _openItem, onOpenDocument: (doc) => _documentsKey.currentState?.openDocumentFromSearch(doc)),
           _buildItems(_bookItems, 'No books yet', 'Add PDF or EPUB books to your space.'),
           SpaceDocumentsScreen(key: _documentsKey),
           const DashboardScreen(),
@@ -745,4 +747,96 @@ class _SpaceSearchResult {
   factory _SpaceSearchResult.catalogue(Map<String, Object?> record) =>
       _SpaceSearchResult._(catalogue: record);
   String get title => document?.title ?? catalogue?['title']?.toString() ?? record?['title']?.toString() ?? item?['title']?.toString() ?? '';
+}
+
+
+class _OverviewScreen extends StatefulWidget {
+  const _OverviewScreen({super.key, required this.space, required this.catalogueKey, required this.onOpenBook, required this.onOpenDocument});
+  final MySpaceService space;
+  final GlobalKey<CatalogueScreenState> catalogueKey;
+  final Future<void> Function(Map<String, Object?>) onOpenBook;
+  final void Function(SpaceDocumentModel) onOpenDocument;
+  @override
+  State<_OverviewScreen> createState() => _OverviewScreenState();
+}
+class _OverviewScreenState extends State<_OverviewScreen> {
+  late Future<List<Map<String, Object?>>> _future;
+  final _search = TextEditingController();
+  String _filter = 'All';
+  static const _filters = ['All', 'Books', 'Docs', 'Agreements', 'Catalog'];
+  @override
+  void initState() { super.initState(); _future = _load(); }
+  @override
+  void dispose() { _search.dispose(); super.dispose(); }
+  void refresh() { if (mounted) setState(() => _future = _load()); }
+  Future<List<Map<String, Object?>>> _load() async {
+    await Future<void>.delayed(Duration.zero);
+    final values = await Future.wait<dynamic>([
+      widget.space.getItems(), SpaceDocumentsService.instance.getDocuments(),
+      widget.space.getAgreements(),
+      widget.catalogueKey.currentState?.getOverviewRecords() ?? Future.value(<Map<String, Object?>>[]),
+    ]);
+    final rows = <Map<String, Object?>>[];
+    for (final item in values[0] as List<Map<String, Object?>>) {
+      if (item['file_type'] == 'book') rows.add({'type':'Books','title':item['title'] ?? item['file_name'] ?? 'Book','subtitle':'Book','date':item['added_at'],'book':item});
+    }
+    for (final doc in values[1] as List<SpaceDocumentModel>) {
+      rows.add({'type':'Docs','title':doc.title,'subtitle':doc.category,'date':doc.updatedAt.toIso8601String(),'document':doc});
+    }
+    for (final row in values[2] as List<Map<String, Object?>>) {
+      final title=(row['template_title_snapshot']?.toString().trim().isNotEmpty ?? false)?row['template_title_snapshot'].toString():row['title']?.toString() ?? 'Agreement';
+      rows.add({'type':'Agreements','title':title,'subtitle':[row['category'],row['status'],row['party_one'],row['party_two']].whereType<Object>().join(' • '),'date':row['updated_at'] ?? row['created_at'],'agreement':row});
+    }
+    for (final item in values[3] as List<Map<String, Object?>>) {
+      final source=item['row'] as Map<String,Object?>?;
+      rows.add({'type':'Catalog','title':item['title'] ?? 'Catalog record','subtitle':item['kind'] ?? 'Catalog','date':source?['updated_at'] ?? source?['created_at'],'catalogue':item});
+    }
+    rows.sort((x,y)=>(DateTime.tryParse(y['date']?.toString() ?? '') ?? DateTime(1970)).compareTo(DateTime.tryParse(x['date']?.toString() ?? '') ?? DateTime(1970)));
+    return rows;
+  }
+  IconData _icon(String type)=>switch(type){'Books'=>Icons.menu_book_outlined,'Docs'=>Icons.description_outlined,'Agreements'=>Icons.handshake_outlined,_=>Icons.library_music_outlined};
+  Future<void> _open(Map<String,Object?> row) async {
+    if(row['book'] is Map<String,Object?>){await widget.onOpenBook(row['book'] as Map<String,Object?>);}
+    else if(row['document'] is SpaceDocumentModel){widget.onOpenDocument(row['document'] as SpaceDocumentModel);}
+    else if(row['catalogue'] is Map<String,Object?>){await widget.catalogueKey.currentState?.openSearchResult(row['catalogue'] as Map<String,Object?>);}
+    else {
+      final agreement=row['agreement'] as Map<String,Object?>?;
+      if(agreement==null||!mounted)return;
+      await showModalBottomSheet<void>(context:context,showDragHandle:true,builder:(ctx)=>SafeArea(child:Padding(padding:const EdgeInsets.all(20),child:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+        Text(row['title'].toString(),style:Theme.of(ctx).textTheme.titleLarge),const SizedBox(height:12),
+        for(final field in <String,String>{'Status':'status','Category':'category','First Party':'party_one','Second Party':'party_two','Agreement Date':'agreement_date','End Date':'end_date','Description':'description'}.entries)
+          if((agreement[field.value]?.toString() ?? '').trim().isNotEmpty)
+            Padding(padding:const EdgeInsets.only(bottom:10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(field.key,style:Theme.of(ctx).textTheme.labelMedium),Text(agreement[field.value].toString())])),
+      ])))));
+    }
+  }
+  @override
+  Widget build(BuildContext context)=>FutureBuilder<List<Map<String,Object?>>>(future:_future,builder:(context,snapshot){
+    if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+    if(snapshot.hasError)return Center(child:TextButton.icon(onPressed:refresh,icon:const Icon(Icons.refresh),label:const Text('Unable to load Overview. Retry')));
+    final all=snapshot.data ?? <Map<String,Object?>>[];
+    final counts={for(final type in _filters.skip(1))type:all.where((r)=>r['type']==type).length};
+    final query=_search.text.trim().toLowerCase();
+    final visible=all.where((r)=>(_filter=='All'||r['type']==_filter)&&(query.isEmpty||((r['title']?.toString() ?? '')+' '+(r['subtitle']?.toString() ?? '')+' '+(r['type']?.toString() ?? '')).toLowerCase().contains(query))).toList();
+    final recent=all.take(5).toList();final colors=Theme.of(context).colorScheme;
+    Widget tile(Map<String,Object?> row)=>ListTile(dense:true,leading:CircleAvatar(child:Icon(_icon(row['type'].toString()))),title:Text(row['title'].toString(),maxLines:1,overflow:TextOverflow.ellipsis),subtitle:Text(row['type'].toString()+' • '+(row['subtitle']?.toString() ?? ''),maxLines:2,overflow:TextOverflow.ellipsis),onTap:()=>_open(row));
+    Widget metric(String type,IconData icon)=>Expanded(child:Card(margin:EdgeInsets.zero,child:InkWell(onTap:()=>setState(()=>_filter=_filter==type?'All':type),child:Padding(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:colors.primary),const SizedBox(height:5),Text((counts[type] ?? 0).toString(),style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.bold)),Text(type,style:Theme.of(context).textTheme.labelSmall)])))));
+    Widget heading(String title,String subtitle)=>Padding(padding:const EdgeInsets.only(bottom:9),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight:FontWeight.bold)),Text(subtitle,style:Theme.of(context).textTheme.bodySmall?.copyWith(color:colors.onSurfaceVariant))]));
+    return RefreshIndicator(onRefresh:() async{refresh();},child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.fromLTRB(16,12,16,24),children:[
+      Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(18),gradient:const LinearGradient(colors:[Color(0xFF10283C),Color(0xFF1F5667),Color(0xFF267B7A)])),child:Row(children:[
+        const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('My Space',style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.bold)),Text('Your library and records at a glance',style:TextStyle(color:Colors.white70))])),
+        Column(crossAxisAlignment:CrossAxisAlignment.end,children:[Text(all.length.toString(),style:const TextStyle(color:Colors.white,fontSize:27,fontWeight:FontWeight.bold)),const Text('TOTAL RECORDS',style:TextStyle(color:Colors.white70,fontSize:9))])
+      ])),
+      const SizedBox(height:14),Row(children:[metric('Books',Icons.menu_book_outlined),const SizedBox(width:8),metric('Docs',Icons.description_outlined)]),
+      const SizedBox(height:8),Row(children:[metric('Agreements',Icons.handshake_outlined),const SizedBox(width:8),metric('Catalog',Icons.library_music_outlined)]),
+      const SizedBox(height:20),heading('Recent Activity','Latest added and updated records'),
+      Card(margin:EdgeInsets.zero,child:recent.isEmpty?const Padding(padding:EdgeInsets.all(20),child:Text('Your recent activity will appear here.')):Column(children:recent.asMap().entries.map((e)=>Column(children:[tile(e.value),if(e.key!=recent.length-1)const Divider(height:1)])).toList())),
+      const SizedBox(height:20),heading('All Records',visible.length.toString()+' of '+all.length.toString()+' records'),
+      TextField(controller:_search,onChanged:(_)=>setState((){}),decoration:InputDecoration(hintText:'Search all records',prefixIcon:const Icon(Icons.search),suffixIcon:_search.text.isEmpty?null:IconButton(onPressed:(){_search.clear();setState((){});},icon:const Icon(Icons.close)),isDense:true,filled:true,fillColor:colors.surfaceContainerHighest.withValues(alpha:.4),border:OutlineInputBorder(borderRadius:BorderRadius.circular(13),borderSide:BorderSide.none))),
+      const SizedBox(height:9),SizedBox(height:38,child:ListView(scrollDirection:Axis.horizontal,children:_filters.map((f)=>Padding(padding:const EdgeInsets.only(right:7),child:ChoiceChip(label:Text(f),selected:_filter==f,visualDensity:VisualDensity.compact,onSelected:(_)=>setState(()=>_filter=f)))).toList())),
+      const SizedBox(height:8),
+      if(visible.isEmpty)const Padding(padding:EdgeInsets.all(24),child:Center(child:Text('No matching records found.')))
+      else Card(margin:EdgeInsets.zero,child:Column(children:visible.asMap().entries.map((e)=>Column(children:[tile(e.value),if(e.key!=visible.length-1)const Divider(height:1)])).toList())),
+    ]));
+  });
 }

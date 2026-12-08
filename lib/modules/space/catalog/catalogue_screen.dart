@@ -9,6 +9,10 @@ import 'package:path_provider/path_provider.dart';
 import 'widgets/catalogue_plus_sheet.dart';
 import 'widgets/catalogue_forms.dart';
 import 'widgets/royalty_report.dart';
+import 'widgets/royalty_forms.dart';
+import 'services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'package:my_finance/modules/studio/application/services/rights_management_service.dart';
 
 import 'package:my_finance/modules/studio/domain/entities/media_file.dart';
 import 'services/catalogue_service.dart';
@@ -28,6 +32,8 @@ class CatalogueScreen extends StatefulWidget {
 class CatalogueScreenState extends State<CatalogueScreen> {
   final _service = CatalogueService();
   final _compositionService = CompositionService();
+  final _royaltyService = RoyaltyService();
+  final _rightsService = RightsManagementService();
   final _mediaLibrary = MediaLibraryService();
   String _activeTabName = 'Catalog';
   final List<String> _sectionHistory = [];
@@ -61,6 +67,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   List<Map<String, Object?>> _companies = [];
   List<Map<String, Object?>> _distributors = [];
   List<Map<String, Object?>> _royalties = [];
+  List<Map<String, dynamic>> _wallets = [];
+  List<Map<String, Object?>> _rightsHolders = [];
+  List<Map<String, Object?>> _ownerships = [];
   List<Map<String, Object?>> _recentActivity = [];
   bool _selectionMode = false;
   final Map<String, Set<String>> _selectedRecords = {};
@@ -118,8 +127,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _service.labels(),
         _service.companies(),
         _service.distributors(),
-        _service.royalties(),
+        _royaltyService.allRecords(),
         _service.recentCatalogueActivity(),
+        WalletService.getWallets(),
+        _rightsService.holders(),
+        _rightsService.ownerships(),
       ]);
       final audioFiles = await _mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
       if (!mounted) return;
@@ -136,6 +148,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _distributors = values[6] as List<Map<String, Object?>>;
         _royalties = values[7] as List<Map<String, Object?>>;
         _recentActivity = values[8] as List<Map<String, Object?>>;
+        _wallets = values[9] as List<Map<String, dynamic>>;
+        _rightsHolders = values[10] as List<Map<String, Object?>>;
+        _ownerships = values[11] as List<Map<String, Object?>>;
         _loading = false;
       });
     } catch (error) {
@@ -204,6 +219,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   Future<void> _openForm(String kind, {Map<String,Object?>? existing}) async {
+    if (kind == 'Royalty') {
+      await _openRoyaltyForm(existing: existing);
+      return;
+    }
     final editing = existing != null;
     final formKind = (kind == 'Company' || kind == 'Distributor') ? 'Partner' : kind;
     final initialValues = <String, Object?>{
@@ -284,6 +303,50 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   onSave: (values) async {
                     await _saveEntry(kind, values, existing: existing);
                     if (mounted) Navigator.pop(sheet);
+                  },
+                )),
+              ]),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openRoyaltyForm({Map<String, Object?>? existing}) async {
+    final editing = existing != null;
+    await showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, useSafeArea: true,
+      showDragHandle: true, backgroundColor: Colors.transparent,
+      builder: (sheet) {
+        final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
+        final height = MediaQuery.sizeOf(sheet).height;
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: keyboard > 0
+                ? (height - keyboard).clamp(220.0, height).toDouble() : height * .82),
+            child: Container(
+              decoration: BoxDecoration(color: Theme.of(sheet).colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+              child: Column(children: [
+                Padding(padding: const EdgeInsets.fromLTRB(20, 8, 12, 12), child: Row(children: [
+                  Expanded(child: Text(editing ? 'Edit Royalty' : 'Add Royalty',
+                    style: Theme.of(sheet).textTheme.titleLarge)),
+                  IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
+                ])),
+                const Divider(height: 1),
+                Expanded(child: RoyaltyForms(
+                  artists: _artists, labels: _labels, companies: _companies,
+                  distributors: _distributors, releases: _releases,
+                  wallets: _wallets, rightsHolders: _rightsHolders,
+                  ownerships: _ownerships,
+                  receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
+                  initialValues: existing ?? const {}, isEditing: editing,
+                  onSave: (values) async {
+                    await _saveEntry('Royalty', values, existing: existing);
+                    if (sheet.mounted) Navigator.pop(sheet);
                   },
                 )),
               ]),
@@ -843,7 +906,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       _openForm('Royalty', existing: row);
 
   Future<void> _deleteCatalogueRecord(String kind, Map<String, Object?> row) async {
-    final name = (row['display_name'] ?? row['title'] ?? row['name'] ?? row['payee_name'] ?? kind).toString();
+    final name = (row['display_name'] ?? row['title'] ?? row['name'] ?? row['partner_name'] ?? row['rights_holder_name'] ?? row['payee_name'] ?? kind).toString();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -859,6 +922,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     try {
       if (kind == 'Composition') {
         await _compositionService.deleteComposition(row['id'].toString());
+      } else if (kind == 'Royalty') {
+        await _royaltyService.deleteRecord(row);
       } else {
         await _service.deleteCatalogueRecord(kind, row['id'].toString());
       }
@@ -1120,34 +1185,98 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         );
       }
     } else if (kind == 'Royalty') {
-      final start = data['periodStart'] as String;
-      final end = data['periodEnd'] as String;
-      final paidAt = data['paidAt'] as String;
-      final reference = data['reference'] as String;
-      final royaltyValues = {
-        'assetType': data['assetType'] as String, 'assetId': data['assetId'] as String,
-        'payeeName': data['payee'] as String, 'grossAmount': double.parse(data['gross'] as String),
-        'deductions': double.parse(data['deductions'] as String), 'currencyCode': data['currency'] as String,
-        'periodStart': start.isEmpty ? null : start, 'periodEnd': end.isEmpty ? null : end,
-        'status': data['status'] as String, 'paidAt': paidAt.isEmpty ? null : paidAt,
-        'reference': reference.isEmpty ? null : reference, 'notes': notes,
-      };
-      if (editing) {
-        await _service.updateRoyalty(id: existing['id'].toString(),
-          assetType: royaltyValues['assetType'] as String, assetId: royaltyValues['assetId'] as String,
-          payeeName: royaltyValues['payeeName'] as String, grossAmount: royaltyValues['grossAmount'] as double,
-          deductions: royaltyValues['deductions'] as double, currencyCode: royaltyValues['currencyCode'] as String,
-          periodStart: royaltyValues['periodStart'] as String?, periodEnd: royaltyValues['periodEnd'] as String?,
-          status: royaltyValues['status'] as String, paidAt: royaltyValues['paidAt'] as String?,
-          reference: royaltyValues['reference'] as String?, notes: royaltyValues['notes'] as String?);
+      final recordType = data['record_type']?.toString() ?? 'received';
+      if (recordType == 'received') {
+        final args = {
+          'partnerName': data['partner_name']?.toString() ?? '',
+          'partnerType': data['partner_type']?.toString() ?? 'company',
+          'labelName': data['label_name']?.toString(),
+          'periodStart': data['period_start']?.toString() ?? '',
+          'periodEnd': data['period_end']?.toString() ?? '',
+          'receivedDate': data['received_date']?.toString() ?? '',
+          'grossAmount': (data['gross_amount'] as num?)?.toDouble() ?? 0,
+          'deductions': (data['deductions'] as num?)?.toDouble() ?? 0,
+          'currencyCode': data['currency_code']?.toString() ?? '',
+          'walletId': (data['wallet_id'] as num?)?.toInt() ?? 0,
+          'statementPath': data['statement_path']?.toString(),
+          'reference': data['reference']?.toString(),
+          'notes': data['notes']?.toString(),
+        };
+        if (editing) {
+          await _royaltyService.updateReceived(
+            id: existing['id'].toString(),
+            partnerName: args['partnerName'] as String,
+            partnerType: args['partnerType'] as String,
+            labelName: args['labelName'] as String?,
+            periodStart: args['periodStart'] as String,
+            periodEnd: args['periodEnd'] as String,
+            receivedDate: args['receivedDate'] as String,
+            grossAmount: args['grossAmount'] as double,
+            deductions: args['deductions'] as double,
+            currencyCode: args['currencyCode'] as String,
+            walletId: args['walletId'] as int,
+            statementPath: args['statementPath'] as String?,
+            reference: args['reference'] as String?,
+            notes: args['notes'] as String?,
+          );
+        } else {
+          await _royaltyService.createReceived(
+            partnerName: args['partnerName'] as String,
+            partnerType: args['partnerType'] as String,
+            labelName: args['labelName'] as String?,
+            periodStart: args['periodStart'] as String,
+            periodEnd: args['periodEnd'] as String,
+            receivedDate: args['receivedDate'] as String,
+            grossAmount: args['grossAmount'] as double,
+            deductions: args['deductions'] as double,
+            currencyCode: args['currencyCode'] as String,
+            walletId: args['walletId'] as int,
+            statementPath: args['statementPath'] as String?,
+            reference: args['reference'] as String?,
+            notes: args['notes'] as String?,
+          );
+        }
       } else {
-        await _service.createRoyalty(
-          assetType: royaltyValues['assetType'] as String, assetId: royaltyValues['assetId'] as String,
-          payeeName: royaltyValues['payeeName'] as String, grossAmount: royaltyValues['grossAmount'] as double,
-          deductions: royaltyValues['deductions'] as double, currencyCode: royaltyValues['currencyCode'] as String,
-          periodStart: royaltyValues['periodStart'] as String?, periodEnd: royaltyValues['periodEnd'] as String?,
-          status: royaltyValues['status'] as String, paidAt: royaltyValues['paidAt'] as String?,
-          reference: royaltyValues['reference'] as String?, notes: royaltyValues['notes'] as String?);
+        final args = {
+          'receivedId': data['received_id']?.toString(),
+          'rightsHolderId': data['rights_holder_id']?.toString(),
+          'rightsHolderName': data['rights_holder_name']?.toString() ?? '',
+          'assetType': data['asset_type']?.toString() ?? 'release',
+          'assetId': data['asset_id']?.toString() ?? '',
+          'assetName': data['asset_name']?.toString() ?? '',
+          'sharePercent': (data['share_percent'] as num?)?.toDouble() ?? 0,
+          'payableAmount': (data['payable_amount'] as num?)?.toDouble() ?? 0,
+          'currencyCode': data['currency_code']?.toString() ?? '',
+          'notes': data['notes']?.toString(),
+        };
+        if (editing) {
+          await _royaltyService.updatePayable(
+            id: existing['id'].toString(),
+            receivedId: args['receivedId'] as String?,
+            rightsHolderId: args['rightsHolderId'] as String?,
+            rightsHolderName: args['rightsHolderName'] as String,
+            assetType: args['assetType'] as String,
+            assetId: args['assetId'] as String,
+            assetName: args['assetName'] as String,
+            sharePercent: args['sharePercent'] as double,
+            payableAmount: args['payableAmount'] as double,
+            currencyCode: args['currencyCode'] as String,
+            notes: args['notes'] as String?,
+          );
+        } else {
+          await _royaltyService.createPayable(
+            receivedId: args['receivedId'] as String?,
+            rightsHolderId: args['rightsHolderId'] as String?,
+            rightsHolderName: args['rightsHolderName'] as String,
+            assetType: args['assetType'] as String,
+            assetId: args['assetId'] as String,
+            assetName: args['assetName'] as String,
+            sharePercent: args['sharePercent'] as double,
+            payableAmount: args['payableAmount'] as double,
+            currencyCode: args['currencyCode'] as String,
+            notes: args['notes'] as String?,
+          );
+        }
       }
     }
     await _loadRecords();
@@ -1183,9 +1312,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(),
         r['composers']?.toString(), r['lyricists']?.toString(), r['notes']?.toString()],
       (r) => ['ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
-    addRows(_royalties, 'Royalty', (r) => r['payee_name']?.toString() ?? '',
-      (r) => [r['payee_name']?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
-        r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString(),
+    addRows(_royalties, 'Royalty', (r) => (r['partner_name'] ?? r['rights_holder_name'] ?? r['payee_name'])?.toString() ?? '',
+      (r) => [(r['partner_name'] ?? r['rights_holder_name'] ?? r['payee_name'])?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
+        r['currency_code']?.toString(), r['net_amount']?.toString(), r['payable_amount']?.toString(), r['status']?.toString(),
         r['reference']?.toString(), r['period_start']?.toString(), r['period_end']?.toString(), r['notes']?.toString()],
       (r) => [r['asset_type']?.toString(), r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString()]
           .where((v) => (v ?? '').isNotEmpty).join(' • '));
@@ -1247,8 +1376,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               audioFiles: _audioFiles, onSave: save),
             'Composition' => CompositionForm(artists: _artists, labels: _labels,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Royalty' => RoyaltyForm(artists: _artists, labels: _labels,
-              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+            'Royalty' => RoyaltyForms(artists: _artists, labels: _labels,
+              companies: _companies, distributors: _distributors, releases: _releases,
+              wallets: _wallets, rightsHolders: _rightsHolders, ownerships: _ownerships,
+              receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
+              onSave: save),
             _ => throw StateError('Unsupported catalogue form.'),
           };
         },

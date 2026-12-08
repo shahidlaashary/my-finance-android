@@ -26,7 +26,7 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateMixin {
   // Startup par sirf Home tab build karein; baqi tabs pehli dafa open hone par create hon.
   int selectedIndex = 0;
   final Set<int> _visitedPages = {0};

@@ -85,11 +85,9 @@ class ReportsService {
       audio: audio,
       video: video,
       fingerprints: counts[1],
-      comparisons: counts[5],
+      comparisons: counts[2],
       pendingJobs: pending,
       failedJobs: failed,
-      openClaims: openClaims,
-      resolvedClaims: resolvedClaims,
     );
   }
 

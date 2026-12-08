@@ -281,9 +281,6 @@ class AgreementsScreenState extends State<AgreementsScreen> {
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton.icon(
-                onPressed: () => AgreementPdfService.instance.printAgreement(row),
-                icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('Preview / Print PDF')),
-              OutlinedButton.icon(
                 onPressed: () => AgreementPdfService.instance.shareAgreement(row),
                 icon: const Icon(Icons.share_outlined), label: const Text('Share PDF')),
             ]),

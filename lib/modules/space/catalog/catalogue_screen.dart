@@ -266,7 +266,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'contactPerson': existing?['contact_person'], 'email': existing?['email'],
       'phone': existing?['phone'], 'address': existing?['address'],
       'country': existing?['country'], 'portalUrl': existing?['portal_url'],
-      'partnerType': kind == 'Distributor' ? 'distributor' : 'company',
       'releaseType': existing?['release_type'] ?? 'single',
       'date': existing?['release_date'], 'upc': existing?['upc'],
       'labelId': existing?['label_id'], 'companyId': existing?['company_id'],
@@ -1660,8 +1659,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           };
           return switch (entry.key) {
             'Artist' => ArtistForm(artists: _artists, labels: _labels, publishers: _publishers,
-              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Label' => LabelForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             'Release' => ReleaseForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases,

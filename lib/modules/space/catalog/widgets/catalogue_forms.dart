@@ -1041,7 +1041,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       await widget.onSave(_values());
       if (!mounted) return;
       _formKey.currentState!.reset();
-      for (final c in [_name,_legal,_notes,_website,_contact,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
+      for (final c in [_name,_legal,_notes,_website,_contact,_contactPerson,_email,_phone,_address,_country,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
         _assetId,_payee,_periodStart,_periodEnd,_gross,_paidAt,_reference]) { c.clear(); }
       _deductions.text = '0';
       _releaseId = null; _artworkPath = null;

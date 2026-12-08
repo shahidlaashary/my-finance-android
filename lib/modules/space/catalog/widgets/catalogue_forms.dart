@@ -600,7 +600,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           ],
           onChanged: (value) => setState(() {
             _publisherCompanyId = value;
-            if (value != null) {
+            if (value == null) {
+              _publisher.clear();
+            } else {
               final selected = _availableCompanies.firstWhere((company) => company['id'].toString() == value);
               _publisher.text = selected['name']?.toString() ?? '';
             }

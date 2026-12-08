@@ -246,7 +246,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       return;
     }
     final editing = existing != null;
-    final formKind = (kind == 'Company' || kind == 'Distributor') ? 'Partner' : kind;
+    final formKind = kind;
     final initialValues = <String, Object?>{
       'name': existing?[kind == 'Artist' ? 'display_name' : 'title'] ?? existing?['name'],
       'legal': existing?['legal_name'], 'notes': existing?['notes'],

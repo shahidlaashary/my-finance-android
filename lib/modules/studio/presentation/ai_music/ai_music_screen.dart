@@ -1352,7 +1352,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
         ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tabs.index,
-        onDestinationSelected: (index) => _tabs.animateTo(index),
+        onDestinationSelected: (index) => _tabs.index = index,
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),

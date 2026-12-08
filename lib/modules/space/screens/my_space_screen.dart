@@ -410,11 +410,19 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     ),
                     onSelected: (type) {
                       if (type == 'document') {
-                        _documentsKey.currentState?.showAddDocumentForm();
+                        _selectTab(2);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!mounted) return;
+                          _documentsKey.currentState?.showAddDocumentForm();
+                        });
                       } else if (type == 'agreement') {
                         _openAgreementForm();
                       } else if (type == 'catalogue') {
-                        _catalogueKey.currentState?.openAddSheet();
+                        _selectTab(5);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!mounted) return;
+                          _catalogueKey.currentState?.openAddSheet();
+                        });
                       } else {
                         _addFile();
                       }

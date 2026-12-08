@@ -273,7 +273,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       validator: (value) {
         final code = value?.trim().toUpperCase() ?? '';
         if (code.isEmpty) return null;
-        final valid = RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X].hasMatch(code);
+        final valid = RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]$').hasMatch(code);
         return valid ? null : 'Use the format T-XXX.XXX.XXX-X';
       },
     ),
@@ -861,7 +861,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       case 'Composition':
         return [
           _field(_name, 'Composition title', required: true),
-          _field(_iswc, 'ISWC (optional)'),
+          _compositionIswcField(),
           _field(_publisher, 'Publisher / Publishing company'),
           ..._compositionCreditFields(),
           _field(_notes, 'Notes', lines: 3),

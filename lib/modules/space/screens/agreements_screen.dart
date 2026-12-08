@@ -1441,39 +1441,23 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (!_stageTwo)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(flex: 6, child: DropdownButtonFormField<String>(
-                value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true),
-                hint: const Text('Select format'),
-                items: const ['E-Stamp', 'General'].map((format) => DropdownMenuItem<String>(
-                  value: format, child: Text(format, overflow: TextOverflow.ellipsis),
-                )).toList(),
-                onChanged: _saving ? null : (format) {
-                  if (format == null) return;
-                  setState(() {
-                    _agreementFormat = format;
-                    _stampId = format == 'E-Stamp' ? _stampId : '';
-                    if (!_pageSizeManuallySelected) _pageSize = 'Legal';
-                  });
-                  _loadReasonClauses();
-                },
-              )),
-              const SizedBox(width: 10),
-              Expanded(flex: 4, child: DropdownButtonFormField<String>(
-                value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
-                items: _pageSizes.map((size) => DropdownMenuItem<String>(value: size, child: Text(size))).toList(),
-                onChanged: _saving ? null : (value) {
-                  if (value != null) setState(() {
-                    _pageSize = value;
-                    _pageSizeManuallySelected = true;
-                  });
-                },
-              )),
-            ]),
+            child: DropdownButtonFormField<String>(
+              value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true),
+              hint: const Text('Select format'),
+              items: const ['E-Stamp', 'General'].map((format) => DropdownMenuItem<String>(
+                value: format, child: Text(format, overflow: TextOverflow.ellipsis),
+              )).toList(),
+              onChanged: _saving ? null : (format) {
+                if (format == null) return;
+                setState(() {
+                  _agreementFormat = format;
+                  _stampId = format == 'E-Stamp' ? _stampId : '';
+                });
+                _loadReasonClauses();
+              },
+            ),
           ),
         if (_agreementFormat.isEmpty && !_stageTwo)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [

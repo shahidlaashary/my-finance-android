@@ -26,7 +26,8 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Apply repository Android configuration
-        run: python3 .github/scripts/configure_android.py      - name: Configure temporary release signing
+        run: python3 .github/scripts/configure_android.py
+      - name: Configure temporary release signing
         run: |
           set -euo pipefail
           temp_password="$(openssl rand -hex 24)"

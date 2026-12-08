@@ -58,8 +58,8 @@ class RoyaltyService {
   }
 
   Future<String> createReceived({
-    required String partnerName,
-    required String partnerType,
+    required String sourceName,
+    required String sourceType,
     String? labelName,
     required String periodStart,
     required String periodEnd,
@@ -72,10 +72,10 @@ class RoyaltyService {
     String? reference,
     String? notes,
   }) async {
-    final partner = partnerName.trim();
+    final source = sourceName.trim();
     final currency = currencyCode.trim().toUpperCase();
-    if (partner.isEmpty || currency.length != 3) throw ArgumentError('Distributor / publisher and currency are required.');
-    if (!{'distributor', 'publisher'}.contains(partnerType)) throw ArgumentError('Select a valid distributor or publisher.');
+    if (source.isEmpty || currency.length != 3) throw ArgumentError('Distributor / publisher and currency are required.');
+    if (!{'distributor', 'publisher'}.contains(sourceType)) throw ArgumentError('Select a valid distributor or publisher.');
     if (!grossAmount.isFinite || !deductions.isFinite || grossAmount <= 0 || deductions < 0 || deductions >= grossAmount) {
       throw ArgumentError('Enter valid amounts. Deductions must be less than gross amount.');
     }
@@ -93,9 +93,9 @@ class RoyaltyService {
     try {
       await db.insert('royalty_received', {
         'id': id,
-        'distributor': partnerType == 'distributor' ? partner : null,
-        'publisher': partnerType == 'publisher' ? partner : null,
-        'type': partnerType,
+        'distributor': sourceType == 'distributor' ? source : null,
+        'publisher': sourceType == 'publisher' ? source : null,
+        'type': sourceType,
         'label_name': labelName?.trim().isEmpty == true ? null : labelName?.trim(),
         'period_start': periodStart, 'period_end': periodEnd, 'received_date': receivedDate,
         'gross_amount': grossAmount, 'deductions': deductions, 'net_amount': net,
@@ -105,7 +105,7 @@ class RoyaltyService {
       });
       final transactionId = await TransactionsService.addTransaction(
         type: 'Income', amount: net, walletId: walletId, category: 'Royalty',
-        note: 'Royalty received from $partner${(labelName ?? '').trim().isEmpty ? '' : ' • $labelName'}',
+        note: 'Royalty received from $source${(labelName ?? '').trim().isEmpty ? '' : ' • $labelName'}',
         date: receivedDate,
       );
       await db.update('royalty_received', {'transaction_id': transactionId},
@@ -165,8 +165,8 @@ class RoyaltyService {
 
   Future<void> updateReceived({
     required String id,
-    required String partnerName,
-    required String partnerType,
+    required String sourceName,
+    required String sourceType,
     String? labelName,
     required String periodStart,
     required String periodEnd,
@@ -184,7 +184,7 @@ class RoyaltyService {
     if (rows.isEmpty) throw ArgumentError('Received royalty record was not found.');
     final old = rows.first;
     final currency = currencyCode.trim().toUpperCase();
-    if (partnerName.trim().isEmpty || !{'distributor', 'publisher'}.contains(partnerType) ||
+    if (sourceName.trim().isEmpty || !{'distributor', 'publisher'}.contains(sourceType) ||
         currency.length != 3 || !grossAmount.isFinite || grossAmount <= 0 ||
         !deductions.isFinite || deductions < 0 || deductions >= grossAmount) {
       throw ArgumentError('Enter valid distributor / publisher royalty details.');
@@ -200,16 +200,16 @@ class RoyaltyService {
       if (transactionId != null) {
         await TransactionsService.updateTransaction(
           id: transactionId, type: 'Income', amount: net, walletId: walletId,
-          category: 'Royalty', note: 'Royalty received from ${partnerName.trim()}',
+          category: 'Royalty', note: 'Royalty received from ${sourceName.trim()}',
           date: receivedDate,
         );
       } else {
         throw StateError('The linked income transaction is missing. Delete and recreate this received record.');
       }
       await db.update('royalty_received', {
-        'distributor': partnerType == 'distributor' ? partnerName.trim() : null,
-      'publisher': partnerType == 'publisher' ? partnerName.trim() : null,
-      'type': partnerType,
+        'distributor': sourceType == 'distributor' ? sourceName.trim() : null,
+      'publisher': sourceType == 'publisher' ? sourceName.trim() : null,
+      'type': sourceType,
         'label_name': labelName?.trim().isEmpty == true ? null : labelName?.trim(),
         'period_start': periodStart, 'period_end': periodEnd, 'received_date': receivedDate,
         'gross_amount': grossAmount, 'deductions': deductions, 'net_amount': net,

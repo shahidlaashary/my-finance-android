@@ -58,7 +58,7 @@ class ManagementScreen extends StatelessWidget {
             ),
             _sectionLabel(context, 'Studio'),
             _entry(
-              title: 'Studio Administration',
+              title: 'Studio Management',
               subtitle: 'System health and processing queue',
               onTap: () => _open(context, const studio.ManagementScreen()),
             ),

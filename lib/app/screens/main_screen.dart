@@ -26,18 +26,17 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateMixin {
+class _MainScreenState extends State<MainScreen> {
   // Startup par sirf Home tab build karein; baqi tabs pehli dafa open hone par create hon.
   int selectedIndex = 0;
   final Set<int> _visitedPages = {0};
   late final List<Widget> _pages;
-  late final TabController _tabController;
+  late final PageController _pageController;
   final GlobalKey<LoansScreenState> _loansScreenKey = GlobalKey<LoansScreenState>();
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _pages.length, vsync: this, initialIndex: selectedIndex)..addListener(_onTabChanged);
     _pages = [
       HomePage(featurePageBuilder: (title) => SimpleFeaturePage(title: title)),
       const AssetsScreen(),
@@ -48,6 +47,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
       const TransactionsScreen(),
       const WalletsPage(),
     ];
+    _pageController = PageController(initialPage: selectedIndex);
   }
 
   void selectPage(int index) {
@@ -56,19 +56,18 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     setState(() {
       _visitedPages.add(index);
     });
-    _tabController.index = index;
+    _pageController.jumpToPage(index);
+    setState(() => selectedIndex = index);
   }
 
   @override
   void dispose() {
-    _tabController.removeListener(_onTabChanged);
-    _tabController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
-  void _onTabChanged() {
-    if (!mounted || _tabController.indexIsChanging) return;
-    final index = _tabController.index;
+  void _onPageChanged(int index) {
+    if (!mounted) return;
     if (selectedIndex == index && _visitedPages.contains(index)) return;
     setState(() {
       selectedIndex = index;
@@ -90,12 +89,14 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: TabBarView(
-        controller: _tabController,
+      body: PageView.builder(
+        controller: _pageController,
         physics: const PageScrollPhysics(),
-        children: List<Widget>.generate(_pages.length, (index) => _visitedPages.contains(index)
+        itemCount: _pages.length,
+        onPageChanged: _onPageChanged,
+        itemBuilder: (context, index) => _visitedPages.contains(index)
             ? _pages[index]
-            : const SizedBox.shrink()),
+            : const SizedBox.shrink(),
       ),
 
       // Nau jagah: aath navigation tabs aur darmiyan mein Plus.

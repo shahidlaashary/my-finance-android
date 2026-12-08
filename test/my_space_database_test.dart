@@ -68,6 +68,22 @@ void main() {
     expect(vendors, isNotEmpty);
   });
 
+  test('reopens the shared database with Content ID and Catalog schemas intact', () async {
+    await space.closeForBackupOrRestore();
+    database = await space.database;
+    final rows = await database.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table'",
+    );
+    final tables = rows.map((row) => row['name']).whereType<String>().toSet();
+    expect(tables, containsAll([
+      'media_files',
+      'fingerprints',
+      'processing_jobs',
+      'release_tracks',
+      'rights_claims',
+    ]));
+  });
+
   test('persists agreements and derives active status from the agreement date', () async {
     final today = DateTime.now();
     final agreementDate = DateTime(today.year, today.month, today.day)

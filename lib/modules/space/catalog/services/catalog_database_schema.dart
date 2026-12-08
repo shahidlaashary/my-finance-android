@@ -265,10 +265,10 @@ class CatalogDatabaseSchema {
       )
     ''');
 
-    await db.execute('CREATE INDEX idx_claims_status_date ON rights_claims(status, updated_at DESC)');
-    await db.execute('CREATE INDEX idx_claims_asset ON rights_claims(asset_type, asset_id)');
-    await db.execute('CREATE INDEX idx_claim_evidence_claim ON claim_evidence(claim_id)');
-    await db.execute('CREATE INDEX idx_claim_events_claim ON claim_events(claim_id, created_at DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_claims_status_date ON rights_claims(status, updated_at DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_claims_asset ON rights_claims(asset_type, asset_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_claim_evidence_claim ON claim_evidence(claim_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_claim_events_claim ON claim_events(claim_id, created_at DESC)');
 
     await db.execute('CREATE INDEX IF NOT EXISTS idx_ownership_asset ON ownership_records(asset_type, asset_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_licenses_asset ON licenses(asset_type, asset_id)');

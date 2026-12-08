@@ -60,13 +60,23 @@ class CatalogueService {
     });
   }
 
-  Future<void> createLabel(String name, {String? notes}) async {
+  Future<void> createLabel(String name, {required String companyId, String? notes}) async {
     final value = name.trim();
-    if (value.isEmpty) throw ArgumentError('Label name is required.');
+    if (value.isEmpty || companyId.trim().isEmpty) throw ArgumentError('Label name and Company are required.');
     final now = _now();
     await (await _db).insert('labels', {
-      'id': _id('labels'), 'name': value, 'notes': notes,
-      'created_at': now, 'updated_at': now,
+      'id': _id('labels'), 'name': value, 'company_id': companyId.trim(),
+      'notes': notes, 'created_at': now, 'updated_at': now,
+    });
+  }
+
+  Future<void> createPublisher(String name, {String? website, String? contact, String? notes}) async {
+    final value = name.trim();
+    if (value.isEmpty) throw ArgumentError('Publisher name is required.');
+    final now = _now();
+    await (await _db).insert('publishers', {
+      'id': _id('publishers'), 'name': value, 'website': website,
+      'contact': contact, 'notes': notes, 'created_at': now, 'updated_at': now,
     });
   }
 
@@ -91,11 +101,17 @@ class CatalogueService {
   }
 
   Future<List<Map<String,Object?>>> labels() async =>
-      (await _db).query('labels', orderBy: 'name COLLATE NOCASE');
+      (await _db).rawQuery('''
+        SELECT l.*, c.name AS company_name
+        FROM labels l JOIN companies c ON c.id = l.company_id
+        ORDER BY l.name COLLATE NOCASE
+      ''');
   Future<List<Map<String,Object?>>> companies() async =>
       (await _db).query('companies', orderBy: 'name COLLATE NOCASE');
   Future<List<Map<String,Object?>>> distributors() async =>
       (await _db).query('distributors', orderBy: 'name COLLATE NOCASE');
+  Future<List<Map<String,Object?>>> publishers() async =>
+      (await _db).query('publishers', orderBy: 'name COLLATE NOCASE');
 
   Future<void> updateArtist(String id, String displayName, {String? legalName, String? notes}) async {
     final name = displayName.trim();
@@ -106,11 +122,21 @@ class CatalogueService {
     }, where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<void> updateLabel(String id, String name, {String? notes}) async {
+  Future<void> updateLabel(String id, String name, {required String companyId, String? notes}) async {
     final value = name.trim();
-    if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Label ID and name are required.');
-    await (await _db).update('labels', {'name': value, 'notes': notes?.trim(), 'updated_at': _now()},
-        where: 'id = ?', whereArgs: [id]);
+    if (id.trim().isEmpty || value.isEmpty || companyId.trim().isEmpty) throw ArgumentError('Label ID, name and Company are required.');
+    await (await _db).update('labels', {
+      'name': value, 'company_id': companyId.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> updatePublisher(String id, String name, {String? website, String? contact, String? notes}) async {
+    final value = name.trim();
+    if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Publisher ID and name are required.');
+    await (await _db).update('publishers', {
+      'name': value, 'website': website?.trim(), 'contact': contact?.trim(),
+      'notes': notes?.trim(), 'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> updateCompany(String id, String name, {String? notes}) async {
@@ -599,6 +625,9 @@ class CatalogueService {
         case 'Distributor':
           await txn.delete('distributors', where: 'id = ?', whereArgs: [id]);
           break;
+        case 'Publisher':
+          await txn.delete('publishers', where: 'id = ?', whereArgs: [id]);
+          break;
         case 'Royalty':
           await txn.delete('royalty_records', where: 'id = ?', whereArgs: [id]);
           break;
@@ -645,6 +674,10 @@ class CatalogueService {
             await txn.update('releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
             await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
             break;
+          case 'Publisher':
+            await txn.update('composition_publishers', {'publisher_id': null}, where: 'publisher_id IN ($marks)', whereArgs: ids);
+            await txn.delete('publishers', where: 'id IN ($marks)', whereArgs: ids);
+            break;
           case 'Royalty':
             await txn.delete('royalty_records', where: 'id IN ($marks)', whereArgs: ids);
             break;
@@ -662,6 +695,7 @@ class CatalogueService {
       'Label' => 'labels',
       'Company' => 'companies',
       'Distributor' => 'distributors',
+      'Publisher' => 'publishers',
       'Release' => 'releases',
       _ => throw ArgumentError('Bulk notes update is not supported for $kind.'),
     };
@@ -678,6 +712,7 @@ class CatalogueService {
           UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM labels
           UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM companies
           UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM distributors
+          UNION ALL SELECT 'Publisher', id, name, created_at, updated_at FROM publishers
           UNION ALL SELECT 'Release', id, title, created_at, updated_at FROM releases
           UNION ALL SELECT 'Composition', id, title, created_at, updated_at FROM compositions
         ) ORDER BY COALESCE(updated_at, created_at) DESC LIMIT ?

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
-import 'package:my_finance/modules/space/screens/agreement_clauses_screen.dart';
+import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/studio/presentation/management_screen.dart' as studio;
@@ -163,9 +163,9 @@ class WorkManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _entry(
-              title: 'Agreement Clauses',
-              subtitle: 'Manage reason-wise agreement clauses',
-              onTap: () => _open(context, const AgreementClausesScreen()),
+              title: 'Agreement Templates',
+              subtitle: 'Manage reason-wise agreement templates',
+              onTap: () => _open(context, const AgreementTemplatesScreen()),
             ),
           ],
         ),

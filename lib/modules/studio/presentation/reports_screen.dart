@@ -34,7 +34,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
     try {
       final reportsService = ReportsService();
       final allComparisons = await reportsService.loadAllComparisons();
-      final allEvidence = await reportsService.loadAllEvidence();
       final document = pw.Document();
       final generated = report.generatedAt.toLocal().toString().split('.').first;
       final sections = <List<String>>[
@@ -43,13 +42,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
         ['MEDIA LIBRARY', 'Video files', report.video.toString()],
         ['IDENTIFICATION', 'Fingerprints generated', report.fingerprints.toString()],
         ['IDENTIFICATION', 'Saved comparisons', report.comparisons.toString()],
-        ['RIGHTS', 'Rights holders', report.holders.toString()],
-        ['RIGHTS', 'Ownership records', report.ownerships.toString()],
-        ['RIGHTS', 'Licences', report.licenses.toString()],
-        ['RIGHTS', 'Total claims', report.totalClaims.toString()],
-        ['RIGHTS', 'Open claims', report.openClaims.toString()],
-        ['RIGHTS', 'Resolved / closed claims', report.resolvedClaims.toString()],
-        ['RIGHTS', 'Evidence records', report.evidenceItems.toString()],
         ['PROCESSING', 'Active jobs', report.pendingJobs.toString()],
         ['PROCESSING', 'Failed jobs', report.failedJobs.toString()],
       ];
@@ -99,27 +91,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       item['offset_ms']?.toString() ?? 'N/A',
                     ]);
                   }),
-                ],
-              ),
-            ],
-            if (allEvidence.isNotEmpty) ...[
-              pw.SizedBox(height: 18),
-              pw.Text('RIGHTS CLAIM EVIDENCE — FULL HISTORY',
-                  style: pw.TextStyle(
-                      fontSize: 11, fontWeight: pw.FontWeight.bold)),
-              pw.SizedBox(height: 6),
-              pw.Table(
-                border: pw.TableBorder.all(
-                    color: PdfColors.grey400, width: 0.5),
-                children: [
-                  _pdfRow(['EVIDENCE', 'CLAIM', 'TYPE', 'STATUS'],
-                      header: true),
-                  ...allEvidence.map((item) => _pdfRow([
-                        item['title']?.toString() ?? 'Untitled',
-                        item['claim_title']?.toString() ?? 'Unknown claim',
-                        item['evidence_type']?.toString() ?? 'Unknown',
-                        item['claim_status']?.toString() ?? 'Unknown',
-                      ])),
                 ],
               ),
             ],
@@ -360,15 +331,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 _section(context, 'Identification', [
                   ('Comparisons', data.comparisons, Icons.compare_arrows_rounded),
                 ]),
-                _section(context, 'Rights management', [
-                  ('Rights holders', data.holders, Icons.people_outline_rounded),
-                  ('Ownership', data.ownerships, Icons.verified_user_outlined),
-                  ('Licences', data.licenses, Icons.description_outlined),
-                  ('All claims', data.totalClaims, Icons.gavel_rounded),
-                  ('Open claims', data.openClaims, Icons.pending_actions_rounded),
-                  ('Closed claims', data.resolvedClaims, Icons.task_alt_rounded),
-                  ('Evidence records', data.evidenceItems, Icons.attach_file_rounded),
-                ]),
                 _detailSection(
                   context,
                   'Recent Content ID comparisons',
@@ -386,18 +348,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     );
                   }).toList(),
                   emptyText: 'No Content ID comparisons have been saved yet.',
-                ),
-                _detailSection(
-                  context,
-                  'Recent claim evidence',
-                  data.recentEvidence.map((item) => _detailTile(
-                    context,
-                    Icons.attach_file_rounded,
-                    item['title']?.toString() ?? 'Untitled evidence',
-                    '${item['evidence_type']} • Claim: ${item['claim_title']} • ${item['claim_status']}',
-                    item['created_at']?.toString(),
-                  )).toList(),
-                  emptyText: 'No claim evidence has been attached yet.',
                 ),
                 _section(context, 'Processing', [
                   ('Active jobs', data.pendingJobs, Icons.pending_actions_rounded),

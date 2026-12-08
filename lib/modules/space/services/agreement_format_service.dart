@@ -1,0 +1,175 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Stores the two reusable document-format definitions independently of
+/// individual agreements. Changing a definition changes presentation only;
+/// agreement records and their captured signatures are never rewritten.
+class AgreementFormatService {
+  AgreementFormatService._();
+  static final AgreementFormatService instance = AgreementFormatService._();
+
+  static const formats = ['General', 'E-Stamp'];
+  static const _storagePrefix = 'space_agreement_format_v1_';
+
+  static const Map<String, List<Map<String, String>>> fieldCatalog = {
+    'General': [
+      {'key': 'agreement_heading', 'label': 'Agreement Heading', 'stage': 'Stage 1'},
+      {'key': 'party_one', 'label': 'First Party Name', 'stage': 'Stage 1'},
+      {'key': 'stamp_father', 'label': 'Father Name', 'stage': 'Stage 1'},
+      {'key': 'address', 'label': 'Address', 'stage': 'Stage 1'},
+      {'key': 'category', 'label': 'Reason', 'stage': 'Stage 1'},
+      {'key': 'party_two', 'label': 'Second Party Name', 'stage': 'Stage 2'},
+      {'key': 'label_name', 'label': 'Label Name', 'stage': 'Stage 2'},
+      {'key': 'territory', 'label': 'Territory', 'stage': 'Stage 2'},
+      {'key': 'term_years', 'label': 'Agreement Term', 'stage': 'Stage 2'},
+      {'key': 'agreement_date', 'label': 'Agreement Date', 'stage': 'Stage 2'},
+      {'key': 'track_details', 'label': 'Track Details', 'stage': 'Stage 2'},
+      {'key': 'agreement_clauses', 'label': 'Agreement Clauses', 'stage': 'Stage 2'},
+      {'key': 'designation', 'label': 'Designation', 'stage': 'Stage 2'},
+      {'key': 'first_party_role', 'label': 'First Party Role', 'stage': 'Stage 2'},
+      {'key': 'second_party_role', 'label': 'Second Party Role', 'stage': 'Stage 2'},
+      {'key': 'signature_data', 'label': 'First Party Signature', 'stage': 'Stage 2'},
+      {'key': 'signature_data_two', 'label': 'Second Party Signature', 'stage': 'Stage 2'},
+      {'key': 'witness_name', 'label': 'Witness', 'stage': 'Stage 2'},
+    ],
+    'E-Stamp': [
+      {'key': 'stamp_id', 'label': 'Stamp ID', 'stage': 'Stage 1'},
+      {'key': 'stamp_type', 'label': 'Stamp Paper Value', 'stage': 'Stage 1'},
+      {'key': 'stamp_amount', 'label': 'Amount', 'stage': 'Stage 1'},
+      {'key': 'stamp_description', 'label': 'Description', 'stage': 'Stage 1'},
+      {'key': 'stamp_applicant', 'label': 'Applicant', 'stage': 'Stage 1'},
+      {'key': 'stamp_father', 'label': 'Father Name (S/O)', 'stage': 'Stage 1'},
+      {'key': 'stamp_agent', 'label': 'Agent', 'stage': 'Stage 1'},
+      {'key': 'address', 'label': 'Address', 'stage': 'Stage 1'},
+      {'key': 'stamp_issue_date', 'label': 'Issue Date', 'stage': 'Stage 1'},
+      {'key': 'stamp_validity', 'label': 'Delisted On / Validity', 'stage': 'Stage 1'},
+      {'key': 'stamp_amount_words', 'label': 'Amount in Words', 'stage': 'Stage 1'},
+      {'key': 'stamp_reason', 'label': 'Reason', 'stage': 'Stage 1'},
+      {'key': 'stamp_vendor', 'label': 'Vendor Information', 'stage': 'Stage 1'},
+      {'key': 'party_one', 'label': 'First Party Name', 'stage': 'Stage 2'},
+      {'key': 'party_two', 'label': 'Second Party Name', 'stage': 'Stage 2'},
+      {'key': 'label_name', 'label': 'Label Name', 'stage': 'Stage 2'},
+      {'key': 'territory', 'label': 'Territory', 'stage': 'Stage 2'},
+      {'key': 'term_years', 'label': 'Agreement Term', 'stage': 'Stage 2'},
+      {'key': 'agreement_date', 'label': 'Agreement Date', 'stage': 'Stage 2'},
+      {'key': 'track_details', 'label': 'Track Details', 'stage': 'Stage 2'},
+      {'key': 'agreement_clauses', 'label': 'Agreement Clauses', 'stage': 'Stage 2'},
+      {'key': 'first_party_role', 'label': 'First Party Role', 'stage': 'Stage 2'},
+      {'key': 'second_party_role', 'label': 'Second Party Role', 'stage': 'Stage 2'},
+      {'key': 'signature_data', 'label': 'First Party Signature', 'stage': 'Stage 2'},
+      {'key': 'signature_data_two', 'label': 'Second Party Signature', 'stage': 'Stage 2'},
+      {'key': 'witness_name', 'label': 'Witness', 'stage': 'Stage 2'},
+    ],
+  };
+
+  Map<String, Object?> defaults(String format) {
+    final catalog = fieldCatalog[format] ?? fieldCatalog['General']!;
+    return {
+      'format': format,
+      'pageSize': format == 'E-Stamp' ? 'Legal' : 'A4',
+      'marginLeft': 57.6,
+      'marginTop': 21.6,
+      'marginRight': 57.6,
+      'marginBottom': 18.0,
+      'fontFamily': 'Helvetica',
+      'bodyFontSize': 10.5,
+      'headingFontSize': 17.0,
+      'lineSpacing': 3.0,
+      'fields': catalog.map((field) => {
+        ...field,
+        'visible': true,
+        'required': const ['party_one', 'stamp_applicant', 'agreement_date'].contains(field['key']),
+      }).toList(),
+    };
+  }
+
+  Future<Map<String, Object?>> getFormat(String format) async {
+    if (!formats.contains(format)) throw ArgumentError.value(format, 'format');
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('$_storagePrefix$format');
+    final base = defaults(format);
+    if (raw == null || raw.isEmpty) return base;
+    try {
+      final decoded = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      final result = <String, Object?>{...base, ...decoded};
+      final defaultFields = (base['fields'] as List).cast<Map<String, Object?>>();
+      final savedFields = (decoded['fields'] as List?)
+          ?.whereType<Map>()
+          .map((item) => Map<String, Object?>.from(item))
+          .toList() ?? [];
+      final byKey = {for (final field in savedFields) field['key'].toString(): field};
+      result['fields'] = defaultFields.map((field) {
+        final saved = byKey[field['key']];
+        return saved == null ? field : <String, Object?>{...field, ...saved};
+      }).toList();
+      return result;
+    } catch (_) {
+      return base;
+    }
+  }
+
+  Future<void> saveFormat(String format, Map<String, Object?> value) async {
+    if (!formats.contains(format)) throw ArgumentError.value(format, 'format');
+    final merged = <String, Object?>{...defaults(format), ...value, 'format': format};
+    final allowedSizes = ['Legal', 'A4', 'Letter'];
+    if (!allowedSizes.contains(merged['pageSize'])) {
+      throw const FormatException('Select a supported page size.');
+    }
+    for (final key in ['marginLeft', 'marginTop', 'marginRight', 'marginBottom']) {
+      final margin = (merged[key] as num?)?.toDouble() ?? 0;
+      if (margin < 0 || margin > 144) {
+        throw const FormatException('Margins must be between 0 and 144 points.');
+      }
+      merged[key] = margin;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('$_storagePrefix$format', jsonEncode(merged));
+  }
+
+  Future<Map<String, Object?>> sampleAgreement(String format) async {
+    final config = await getFormat(format);
+    final sample = <String, Object?>{
+      'title': 'Sample Agreement',
+      'template_title_snapshot': format,
+      'agreement_heading': 'MUSIC RIGHTS AGREEMENT',
+      'category': 'Music Rights Agreement',
+      'stamp_reason': 'Music Rights Agreement',
+      'stamp_id': 'PB-DGK-1234567890ABCDEF',
+      'stamp_type': 'Low Denomination',
+      'stamp_amount': 'Rs 500/-',
+      'stamp_description': 'Agreement',
+      'stamp_applicant': 'Sample Rights Holder',
+      'stamp_father': 'Sample Father',
+      'stamp_agent': 'Self',
+      'stamp_issue_date': '08/12/2026',
+      'stamp_validity': '15/12/2026',
+      'stamp_amount_words': 'Five Hundred Rupees Only',
+      'stamp_vendor': 'Sample Vendor | PB-DGK-1001 | District Courts, Dera Ghazi Khan',
+      'party_one': 'Sample Rights Holder',
+      'party_two': 'PTV Digital',
+      'status': 'Draft',
+      'agreement_date': '2026-12-08',
+      'page_size': config['pageSize'],
+      'agreement_stage': 2,
+      'agreement_clauses': '1. Rights Holder & Authorization\nI, {{first_party}}, residing at {{address}}, authorize {{label_name}} as my exclusive digital content partner.\n\n2. Ownership Declaration\nThe rights holder confirms ownership of the listed content.',
+      'template_body_snapshot': '1. Rights Holder & Authorization\nI, {{first_party}}, residing at {{address}}, authorize {{label_name}} as my exclusive digital content partner.\n\n2. Ownership Declaration\nThe rights holder confirms ownership of the listed content.',
+      'address': 'Dera Ghazi Khan, Pakistan',
+      'label_name': 'PTV Digital',
+      'territory': 'Worldwide',
+      'term_years': '10',
+      'track_details': '[{"track_title":"Sample Track","artist":"Sample Artist","lyricist":"Sample Lyricist","composer":"Sample Composer"}]',
+      'designation': 'Owner & Rights Holder',
+      'first_party_role': 'Owner / Rights Holder',
+      'second_party_role': 'Exclusive Rights Licensee',
+      'witness_name': 'Sample Witness',
+      'notes': '',
+      'signature_data': '',
+      'signature_data_two': '',
+      'first_party_signed_at': '',
+      'second_party_signed_at': '',
+      'format_config': config,
+    };
+    return sample;
+  }
+}

@@ -182,6 +182,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _mediaFileId = v['mediaFileId']?.toString();
     _labelId = v['labelId']?.toString();
     _companyId = v['companyId']?.toString();
+    final selectedLabel = widget.labels.where((label) => label['id']?.toString() == _labelId).toList();
+    if (selectedLabel.isNotEmpty) _companyId = selectedLabel.first['company_id']?.toString();
     _distributorId = v['distributorId']?.toString();
     _artworkPath = v['artworkPath']?.toString();
     final initialCredits = v['credits'];
@@ -911,12 +913,17 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             const DropdownMenuItem<String?>(value: null, child: Text('No label')),
             ...widget.labels.map((r) => DropdownMenuItem<String?>(value: r['id'].toString(),
               child: Text(r['name'].toString()))),
-          ], (v) => setState(() => _labelId = v)),
-          _dropdown<String?>('Company (optional)', _companyId, [
-            const DropdownMenuItem<String?>(value: null, child: Text('No company')),
-            ...widget.companies.map((r) => DropdownMenuItem<String?>(value: r['id'].toString(),
-              child: Text(r['name'].toString()))),
-          ], (v) => setState(() => _companyId = v)),
+          ], (v) => setState(() {
+            _labelId = v;
+            final selected = widget.labels.where((label) => label['id']?.toString() == v).toList();
+            _companyId = selected.isEmpty ? null : selected.first['company_id']?.toString();
+          })),
+          if (_labelId != null)
+            Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
+              decoration: const InputDecoration(labelText: 'Company', border: OutlineInputBorder()),
+              child: Text(widget.companies.where((company) => company['id']?.toString() == _companyId)
+                .map((company) => company['name'].toString()).firstOrNull ?? '—'),
+            )),
           _dropdown<String?>('Distributor (optional)', _distributorId, [
             const DropdownMenuItem<String?>(value: null, child: Text('No distributor')),
             ...widget.distributors.map((r) => DropdownMenuItem<String?>(value: r['id'].toString(),
@@ -1004,6 +1011,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (widget.kind == 'Label' && (_labelCompanyId == null || _labelCompanyId!.trim().isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a Company for this Label.')));
+      return;
+    }
         if (widget.kind == 'Royalty') {
       if (double.tryParse(_gross.text.trim()) == null || double.tryParse(_deductions.text.trim()) == null) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid royalty amounts.')));

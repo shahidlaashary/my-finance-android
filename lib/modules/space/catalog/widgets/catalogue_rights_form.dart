@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/studio/application/services/rights_management_service.dart';
-import 'package:my_finance/modules/studio/presentation/widgets/rights_forms.dart';
+import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
+import 'package:my_finance/modules/space/catalog/widgets/rights_forms.dart';
 
 class CatalogueRightsForm extends StatefulWidget {
   const CatalogueRightsForm({super.key, this.initialKind = 'Holder'});

@@ -20,10 +20,12 @@ void main() {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await database.execute('PRAGMA foreign_keys = ON');
     await DatabaseSchema.create(database, DatabaseSchema.version);
+    // Capture Studio's schema before opening the Catalog test database. The
+    // FFI in-memory factory may reuse the same named in-memory database path.
+    final studioTables = await database.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'");
     catalogDatabase = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await catalogDatabase.execute('PRAGMA foreign_keys = ON');
     await CatalogDatabaseSchema.ensure(catalogDatabase);
-    final studioTables = await database.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'");
     final catalogTables = await catalogDatabase.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'");
     const rightsTables = [
       'rights_holders',

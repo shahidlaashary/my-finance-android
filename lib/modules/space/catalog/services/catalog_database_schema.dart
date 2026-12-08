@@ -110,6 +110,66 @@ class CatalogDatabaseSchema {
         paid_at TEXT, reference TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS royalty_received_records (
+        id TEXT PRIMARY KEY,
+        partner_name TEXT NOT NULL,
+        partner_type TEXT NOT NULL CHECK (partner_type IN ('company', 'distributor')),
+        label_name TEXT,
+        period_start TEXT NOT NULL,
+        period_end TEXT NOT NULL,
+        received_date TEXT NOT NULL,
+        gross_amount REAL NOT NULL CHECK (gross_amount > 0),
+        deductions REAL NOT NULL DEFAULT 0 CHECK (deductions >= 0),
+        net_amount REAL NOT NULL CHECK (net_amount >= 0),
+        currency_code TEXT NOT NULL,
+        wallet_id INTEGER NOT NULL,
+        statement_path TEXT,
+        transaction_id INTEGER,
+        reference TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS royalty_payable_records (
+        id TEXT PRIMARY KEY,
+        received_id TEXT,
+        rights_holder_id TEXT,
+        rights_holder_name TEXT NOT NULL,
+        asset_type TEXT NOT NULL,
+        asset_id TEXT NOT NULL,
+        asset_name TEXT NOT NULL,
+        share_percent REAL NOT NULL CHECK (share_percent > 0 AND share_percent <= 100),
+        payable_amount REAL NOT NULL CHECK (payable_amount > 0),
+        paid_amount REAL NOT NULL DEFAULT 0 CHECK (paid_amount >= 0),
+        remaining_amount REAL NOT NULL CHECK (remaining_amount >= 0),
+        currency_code TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'partial', 'paid')),
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS royalty_payments (
+        id TEXT PRIMARY KEY,
+        payable_id TEXT NOT NULL,
+        amount REAL NOT NULL CHECK (amount > 0),
+        payment_date TEXT NOT NULL,
+        wallet_id INTEGER NOT NULL,
+        transaction_id INTEGER NOT NULL,
+        reference TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (payable_id) REFERENCES royalty_payable_records(id) ON DELETE RESTRICT
+      )
+    ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_received_date ON royalty_received_records(received_date DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_received ON royalty_payable_records(received_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_holder ON royalty_payable_records(rights_holder_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payments_payable ON royalty_payments(payable_id, payment_date DESC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_title ON releases(title COLLATE NOCASE)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_number ON releases(release_number)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_release_tracks_release ON release_tracks(release_id, disc_number, track_number)');

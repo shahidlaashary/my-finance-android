@@ -1383,7 +1383,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
         address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
     } else if (kind == 'Partner' || kind == 'Company' || kind == 'Distributor') {
-      final partnerType = data['partnerType'] as String? ?? (kind == 'Distributor' ? 'distributor' : 'company');
+      final partnerType = kind == 'Distributor'
+          ? 'distributor'
+          : kind == 'Company'
+              ? 'company'
+              : (data['partnerType'] as String? ?? 'company');
       final website = (data['website'] as String? ?? '').trim();
       final contactPerson = (data['contactPerson'] as String? ?? '').trim();
       final email = (data['email'] as String? ?? '').trim();

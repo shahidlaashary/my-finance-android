@@ -1851,7 +1851,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => item.tab == 99 ? openRightsManagement() : _openCatalogueSection(item.tab),
+        onTap: () => _openCatalogueSection(item.tab),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

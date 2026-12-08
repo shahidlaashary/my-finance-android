@@ -118,7 +118,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                 return Card(
                   child: ListTile(
                     leading: const Icon(Icons.call_received_rounded),
-                    title: Text(row['partner_name']?.toString() ?? 'Company / Distributor'),
+                    title: Text(row['distributor_name']?.toString() ?? 'Company / Distributor'),
                     subtitle: Text([
                       row['label_name']?.toString(),
                       '${row['period_start'] ?? ''} – ${row['period_end'] ?? ''}',

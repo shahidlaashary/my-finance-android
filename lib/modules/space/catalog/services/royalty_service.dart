@@ -74,8 +74,8 @@ class RoyaltyService {
   }) async {
     final partner = partnerName.trim();
     final currency = currencyCode.trim().toUpperCase();
-    if (partner.isEmpty || currency.length != 3) throw ArgumentError('Company / distributor and currency are required.');
-    if (!{'company', 'distributor'}.contains(partnerType)) throw ArgumentError('Select a valid partner type.');
+    if (partner.isEmpty || currency.length != 3) throw ArgumentError('Distributor / publisher and currency are required.');
+    if (!{'distributor', 'publisher'}.contains(partnerType)) throw ArgumentError('Select a valid distributor or publisher.');
     if (!grossAmount.isFinite || !deductions.isFinite || grossAmount <= 0 || deductions < 0 || deductions >= grossAmount) {
       throw ArgumentError('Enter valid amounts. Deductions must be less than gross amount.');
     }
@@ -181,10 +181,10 @@ class RoyaltyService {
     if (rows.isEmpty) throw ArgumentError('Received royalty record was not found.');
     final old = rows.first;
     final currency = currencyCode.trim().toUpperCase();
-    if (partnerName.trim().isEmpty || !{'company', 'distributor'}.contains(partnerType) ||
+    if (partnerName.trim().isEmpty || !{'distributor', 'publisher'}.contains(partnerType) ||
         currency.length != 3 || !grossAmount.isFinite || grossAmount <= 0 ||
         !deductions.isFinite || deductions < 0 || deductions >= grossAmount) {
-      throw ArgumentError('Enter valid received royalty details.');
+      throw ArgumentError('Enter valid distributor / publisher royalty details.');
     }
     final start = DateTime.tryParse(periodStart), end = DateTime.tryParse(periodEnd), date = DateTime.tryParse(receivedDate);
     if (start == null || end == null || date == null || end.isBefore(start)) throw ArgumentError('Enter a valid royalty period and received date.');

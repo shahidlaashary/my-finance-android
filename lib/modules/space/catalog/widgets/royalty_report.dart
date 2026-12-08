@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 class RoyaltyReport extends StatefulWidget {
-  const RoyaltyReport({super.key, required this.records, this.onAddPayment});
+  const RoyaltyReport({super.key, required this.records, this.paymentsByPayable = const {}, this.onAddPayment});
   final List<Map<String, Object?>> records;
+  final Map<String, List<Map<String, Object?>>> paymentsByPayable;
   final ValueChanged<Map<String, Object?>>? onAddPayment;
 
   @override
@@ -147,6 +148,20 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                     Text('${row['asset_name'] ?? 'Catalogue asset'} • ${_amount(row, 'share_percent').toStringAsFixed(2)}% share'),
                     const SizedBox(height: 4),
                     Text('Paid: ${_money(_amount(row, 'paid_amount'))}  •  Remaining: ${_money(remaining)} $code'),
+                    final payments = widget.paymentsByPayable[row['id']?.toString() ?? ''] ?? const <Map<String, Object?>>[];
+                    if (payments.isNotEmpty) ...[
+                      const Divider(height: 16),
+                      Text('Payout history', style: Theme.of(context).textTheme.labelLarge),
+                      ...payments.map((payment) => Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(children: [
+                          Expanded(child: Text('${payment['payment_date']} • ${payment['reference'] ?? 'Payout'}',
+                            style: Theme.of(context).textTheme.bodySmall)),
+                          Text('${_money(_amount(payment, 'amount'))} $code',
+                            style: Theme.of(context).textTheme.bodySmall),
+                        ]),
+                      )),
+                    ],
                     if (remaining > 0 && widget.onAddPayment != null)
                       Align(alignment: Alignment.centerRight, child: TextButton.icon(
                         onPressed: () => widget.onAddPayment!(row),

@@ -154,14 +154,15 @@ The central **+** action provides shortcuts for creating **Income, Expense, Tran
 
 ### 12. My Space
 
-My Space is the app's personal file and record area. Its current bottom-navigation sections are:
+My Space is the app's personal file and record area. Its current bottom-navigation order is:
 
 - **Books** — PDF books with an in-app PDF reader.
 - **Docs** — document records and related files.
-- **Studio** — opens the dedicated Studio workspace.
-- **Work** — agreement workspace for agreement records, parties, dates, terms, clauses and attachments.
+- **+ Add** — the central action for adding books, documents, agreements and Catalog records.
 - **Catalog** — the business music catalogue for artists, labels, companies, publishers, distributors, releases, compositions and royalty records.
 - **Content ID** — audio/video matching, media comparison, fingerprint library and processing management.
+- **Studio** — AI Music and recording workspace.
+- **Work** — agreement workspace for agreement records, parties, dates, terms, clauses and attachments.
 
 Catalog is owned by My Space under `lib/modules/space/catalog/`; it is not a second Studio catalogue. Content ID is owned by My Space under `lib/modules/space/content_id/`. Catalog can select/reference files from Content ID's Media Library when a release needs audio. Catalog's overview contains Artists, Labels, Companies, Publishers, Distributors, Releases, Compositions and Royalties sections, and its internal Back navigation returns through Catalog sections before leaving Catalog.
 

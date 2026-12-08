@@ -196,11 +196,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     }
   }
 
-  Widget _buildItems(Future<List<Map<String, Object?>>> future, String emptyTitle, String emptyMessage) {
+  Widget _buildItems(Future<List<Map<String, Object?>>> future) {
     return Column(
       children: [
         _sectionHeader(icon: Icons.menu_book_rounded, title: 'Books', subtitle: 'Add PDF books to your space.', actionLabel: 'Add Book', onPressed: _addFile),
-        Expanded(child: _buildBookList(future, emptyTitle, emptyMessage)),
+        Expanded(child: _buildBookList(future)),
       ],
     );
   }
@@ -245,7 +245,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  Widget _buildBookList(Future<List<Map<String, Object?>>> future, String emptyTitle, String emptyMessage) {
+  Widget _buildBookList(Future<List<Map<String, Object?>>> future) {
     final colors = Theme.of(context).colorScheme;
     return FutureBuilder<List<Map<String, Object?>>>(
       future: future,
@@ -405,7 +405,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             onOpenBook: _openItem,
             onOpenDocument: (doc) => _documentsKey.currentState?.openDocumentFromSearch(doc),
           ),
-          _buildItems(_bookItems, 'No books yet', 'Add PDF books to your space.'),
+          _buildItems(_bookItems),
           SpaceDocumentsScreen(key: _documentsKey),
           const DashboardScreen(),
           WorkScreen(key: _workKey),

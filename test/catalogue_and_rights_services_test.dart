@@ -25,10 +25,20 @@ void main() {
     await CatalogDatabaseSchema.ensure(catalogDatabase);
     final studioTables = await database.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'");
     final catalogTables = await catalogDatabase.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'");
-    expect(studioTables.any((row) => row['name'] == 'rights_holders'), isFalse);
-    expect(studioTables.any((row) => row['name'] == 'rights_claims'), isFalse);
-    expect(catalogTables.any((row) => row['name'] == 'rights_holders'), isTrue);
-    expect(catalogTables.any((row) => row['name'] == 'rights_claims'), isTrue);
+    const rightsTables = [
+      'rights_holders',
+      'ownership_records',
+      'licenses',
+      'rights_claims',
+      'claim_evidence',
+      'claim_events',
+    ];
+    for (final table in rightsTables) {
+      expect(studioTables.any((row) => row['name'] == table), isFalse,
+          reason: '$table must not be owned by Studio');
+      expect(catalogTables.any((row) => row['name'] == table), isTrue,
+          reason: '$table must be owned by Catalog');
+    }
     catalogue = CatalogueService(databaseProvider: () async => catalogDatabase);
     compositions = CompositionService(databaseProvider: () async => catalogDatabase);
     rights = RightsManagementService(databaseProvider: () async => catalogDatabase);

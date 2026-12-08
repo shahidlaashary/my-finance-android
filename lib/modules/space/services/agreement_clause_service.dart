@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
-/// Manages editable agreement clauses. A template title is also its Reason.
+/// Manages reusable clause content for each Agreement Reason.
 class AgreementClauseService {
   AgreementClauseService._();
   static final instance = AgreementClauseService._();
@@ -120,7 +120,7 @@ The seller declares that, to the best of their knowledge, the property is not su
 Both parties confirm that they have read, understood and voluntarily accepted this deed on {{agreement_date}}.''',
   };
 
-  Future<List<Map<String, Object?>>> getReasonTemplates() async {
+  Future<List<Map<String, Object?>>> getReasonClauses() async {
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
     final excludedRows = await db.query('agreement_template_exclusions', columns: ['title']);
@@ -160,11 +160,11 @@ Both parties confirm that they have read, understood and voluntarily accepted th
   }
 
   Future<List<String>> getReasonTitles() async {
-    final rows = await getReasonTemplates();
+    final rows = await getReasonClauses();
     return rows.map((row) => row['title'].toString()).toList();
   }
 
-  Future<String> getTemplateForReason(String reason) async {
+  Future<String> getClauseForReason(String reason) async {
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates', columns: ['body'],
       where: 'title = ? COLLATE NOCASE', whereArgs: [reason], limit: 1);
@@ -178,22 +178,11 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     return defaultClauses[reason] ?? '';
   }
 
-  Future<void> saveReasonTemplate({required String reason, required String body}) async {
-    final rows = await (await MySpaceService.instance.database).query(
-      'agreement_templates', columns: ['id'],
-      where: 'title = ? COLLATE NOCASE', whereArgs: [reason], limit: 1);
-    if (rows.isEmpty) {
-      await saveTemplate(title: reason, body: body);
-    } else {
-      await saveTemplate(id: rows.first['id'] as int, title: reason, body: body);
-    }
-  }
-
-  Future<int> saveTemplate({int? id, required String title, required String body}) async {
+  Future<int> saveClause({int? id, required String title, required String body}) async {
     final cleanTitle = title.trim();
     final cleanBody = body.trim();
-    if (cleanTitle.isEmpty) throw const FormatException('Template title is required.');
-    if (cleanBody.isEmpty) throw const FormatException('Template content is required.');
+    if (cleanTitle.isEmpty) throw const FormatException('Clause / Reason title is required.');
+    if (cleanBody.isEmpty) throw const FormatException('Clause content is required.');
     final db = await MySpaceService.instance.database;
     final duplicateWhere = id == null
         ? 'title = ? COLLATE NOCASE'
@@ -202,7 +191,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     final duplicate = await db.query('agreement_templates',
       columns: ['id'], where: duplicateWhere, whereArgs: duplicateArgs, limit: 1);
     if (duplicate.isNotEmpty) {
-      throw const FormatException('A template with this title already exists.');
+      throw const FormatException('A clause for this Agreement Reason already exists.');
     }
     final now = DateTime.now().toIso8601String();
     if (id == null) {
@@ -226,7 +215,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     return id;
   }
 
-  Future<void> deleteTemplate(int id) async {
+  Future<void> deleteClause(int id) async {
     final db = await MySpaceService.instance.database;
     final rows = await db.query('agreement_templates', columns: ['title', 'is_default'], where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) return;

@@ -504,7 +504,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _loadReasonClauses() async {
     final selectedReason = _reason.text.trim();
-    var clauses = await AgreementClauseService.instance.getTemplateForReason(selectedReason);
+    var clauses = await AgreementClauseService.instance.getClauseForReason(selectedReason);
     if (clauses.trim().isEmpty && widget.record?['category']?.toString() == selectedReason) {
       // If its template was deleted, keep the clause snapshot already attached to this saved agreement.
       clauses = widget.record?['template_body_snapshot']?.toString() ??

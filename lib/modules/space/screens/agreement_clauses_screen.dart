@@ -10,7 +10,7 @@ class AgreementClausesScreen extends StatefulWidget {
 }
 
 class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
-  late Future<List<Map<String, Object?>>> _templates;
+  late Future<List<Map<String, Object?>>> _clauses;
 
   @override
   void initState() {
@@ -19,7 +19,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
   }
 
   void _refresh() {
-    _templates = AgreementClauseService.instance.getReasonTemplates();
+    _clauses = AgreementClauseService.instance.getReasonClauses();
   }
 
   Future<void> _edit(Map<String, Object?>? item, {bool editTitle = true}) async {
@@ -48,7 +48,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Template title is required.' : null,
+                        ? 'Clause / Reason title is required.' : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -61,7 +61,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
                       border: OutlineInputBorder(),
                     ),
                     validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Template content is required.' : null,
+                        ? 'Clause content is required.' : null,
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -92,7 +92,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
 
     if (saved == true) {
       try {
-        await AgreementClauseService.instance.saveTemplate(
+        await AgreementClauseService.instance.saveClause(
           id: item?['id'] as int?,
           title: title.text,
           body: body.text,
@@ -125,7 +125,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
   }
 
   Future<void> _delete(Map<String, Object?> item) async {
-    final title = item['title']?.toString() ?? 'this template';
+    final title = item['title']?.toString() ?? 'this clause';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -143,7 +143,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
     );
     if (confirmed != true) return;
     try {
-      await AgreementClauseService.instance.deleteTemplate(item['id'] as int);
+      await AgreementClauseService.instance.deleteClause(item['id'] as int);
       if (mounted) {
         setState(_refresh);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -168,7 +168,7 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
       ],
     ),
     body: FutureBuilder<List<Map<String, Object?>>>(
-      future: _templates,
+      future: _clauses,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -194,11 +194,11 @@ class _AgreementClausesScreenState extends State<AgreementClausesScreen> {
                   child: Icon(configured ? Icons.description_outlined : Icons.post_add_outlined),
                 ),
                 title: Text(row['title']?.toString() ?? ''),
-                subtitle: Text(configured ? 'Template configured' : 'No clause content added'),
+                subtitle: Text(configured ? 'Clause content added' : 'No clause content added'),
                 onTap: () => _preview(row),
                 trailing: PopupMenuButton<String>(
                   padding: EdgeInsets.zero,
-                  tooltip: 'Template options',
+                  tooltip: 'Clause options',
                   onSelected: (value) {
                     if (value == 'edit') _edit(row);
                     if (value == 'delete') _delete(row);

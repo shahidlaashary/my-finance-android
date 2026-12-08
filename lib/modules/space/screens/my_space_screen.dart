@@ -297,6 +297,24 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     ));
   }
 
+  void _handleTabSwipe(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (velocity.abs() < 250) return;
+
+    // Swipe left opens the next tab; swipe right opens the previous tab.
+    final nextIndex = velocity < 0
+        ? (_selectedTabIndex + 1).clamp(0, 5)
+        : (_selectedTabIndex - 1).clamp(0, 5);
+    if (nextIndex == _selectedTabIndex) return;
+
+    if (nextIndex == 5) {
+      _catalogueReturnTabIndex = null;
+      _returnToManagement = false;
+      _catalogueKey.currentState?.showCatalogueOverview();
+    }
+    setState(() => _selectedTabIndex = nextIndex);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -401,9 +419,12 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      body: IndexedStack(
-        index: _selectedTabIndex,
-        children: [
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragEnd: _handleTabSwipe,
+        child: IndexedStack(
+          index: _selectedTabIndex,
+          children: [
           _OverviewScreen(
             key: _overviewKey,
             space: _space,
@@ -424,7 +445,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               setState(() => _catalogueSectionTitle = title);
             },
           ),
-        ],
+          ],
+        ),
       ),
     );
 }

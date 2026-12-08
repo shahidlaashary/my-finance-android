@@ -441,6 +441,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                       artists: _artists,
                       labels: _labels,
                       companies: _companies,
+                      publishers: _publishers,
                       distributors: _distributors,
                       releases: _releases,
                       audioFiles: _audioFiles,

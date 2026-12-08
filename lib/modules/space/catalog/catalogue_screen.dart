@@ -1591,7 +1591,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   Widget _overviewPage() {
     final scheme = Theme.of(context).colorScheme;
     final partnerCount = _companies.length + _distributors.length;
-    final totalRecords = _artists.length + _labels.length + partnerCount + _releases.length + _compositions.length + _royalties.length;
+    final totalRecords = _artists.length + _labels.length + partnerCount + _publishers.length + _releases.length + _compositions.length + _royalties.length;
     final missingUpc = _releases.where((row) => (row['upc']?.toString() ?? '').isEmpty).length;
     final missingArtwork = _releases.where((row) => (row['artwork_path']?.toString() ?? '').isEmpty).length;
     final missingIsrc = _releaseTracksMissingIsrc;
@@ -1601,10 +1601,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final sections = <({String title, int count, IconData icon, int tab})>[
       (title: 'Artists', count: _artists.length, icon: Icons.person_outline, tab: 1),
       (title: 'Labels', count: _labels.length, icon: Icons.label_outline, tab: 2),
-      (title: 'Partners', count: partnerCount, icon: Icons.handshake_outlined, tab: 3),
-      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 4),
-      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 5),
-      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 6),
+      (title: 'Partners', count: partnerCount, icon: Icons.handshake_outlined, tab: 6),
+      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 7),
+      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 8),
+      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 9),
     ];
 
     Widget heading(String title, {String? subtitle, Widget? trailing}) => Padding(

@@ -442,40 +442,36 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      body: PageView.builder(
+      body: PageView(
         controller: _pageController,
         physics: const PageScrollPhysics(),
         onPageChanged: _onPageChanged,
-        itemCount: _swipeOrder.length,
-        itemBuilder: (context, page) {
-          final index = _swipeOrder[page];
-          return _MySpaceKeepAlivePage(
-            key: ValueKey('my-space-tab-$index'),
-            child: switch (index) {
-              0 => _OverviewScreen(
-                key: _overviewKey,
-                space: _space,
-                catalogueKey: _catalogueKey,
-                bookItems: _bookItems,
-                onRefreshBooks: _refreshBooks,
-                onOpenBook: _openItem,
-                onOpenDocument: (doc) => _documentsKey.currentState?.openDocumentFromSearch(doc),
-              ),
-              1 => _buildItems(_bookItems),
-              2 => SpaceDocumentsScreen(key: _documentsKey),
-              3 => const DashboardScreen(),
-              4 => WorkScreen(key: _workKey),
-              5 => CatalogueScreen(
-                key: _catalogueKey,
-                onSectionChanged: (title) {
-                  if (!mounted || _catalogueSectionTitle == title) return;
-                  setState(() => _catalogueSectionTitle = title);
-                },
-              ),
-              _ => const SizedBox.shrink(),
-            },
-          );
-        },
+        children: _swipeOrder.map((index) => KeepAlive(
+          keepAlive: true,
+          child: switch (index) {
+            0 => _OverviewScreen(
+              key: _overviewKey,
+              space: _space,
+              catalogueKey: _catalogueKey,
+              bookItems: _bookItems,
+              onRefreshBooks: _refreshBooks,
+              onOpenBook: _openItem,
+              onOpenDocument: (doc) => _documentsKey.currentState?.openDocumentFromSearch(doc),
+            ),
+            1 => _buildItems(_bookItems),
+            2 => SpaceDocumentsScreen(key: _documentsKey),
+            3 => const DashboardScreen(),
+            4 => WorkScreen(key: _workKey),
+            5 => CatalogueScreen(
+              key: _catalogueKey,
+              onSectionChanged: (title) {
+                if (!mounted || _catalogueSectionTitle == title) return;
+                setState(() => _catalogueSectionTitle = title);
+              },
+            ),
+            _ => const SizedBox.shrink(),
+          },
+        )).toList(),
       ),
     );
 }
@@ -527,27 +523,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
     );
-  }
-}
-
-class _MySpaceKeepAlivePage extends StatefulWidget {
-  const _MySpaceKeepAlivePage({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  State<_MySpaceKeepAlivePage> createState() => _MySpaceKeepAlivePageState();
-}
-
-class _MySpaceKeepAlivePageState extends State<_MySpaceKeepAlivePage>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return widget.child;
   }
 }
 

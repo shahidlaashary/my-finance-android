@@ -251,6 +251,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'name': existing?[kind == 'Artist' ? 'display_name' : 'title'] ?? existing?['name'],
       'legal': existing?['legal_name'], 'notes': existing?['notes'],
       'website': existing?['website'], 'contact': existing?['contact'],
+      'contactPerson': existing?['contact_person'], 'email': existing?['email'],
+      'phone': existing?['phone'], 'address': existing?['address'],
+      'country': existing?['country'], 'portalUrl': existing?['portal_url'],
       'partnerType': kind == 'Distributor' ? 'distributor' : 'company',
       'releaseType': existing?['release_type'] ?? 'single',
       'date': existing?['release_date'], 'upc': existing?['upc'],
@@ -1239,26 +1242,64 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       }
     } else if (kind == 'Label') {
       final companyId = data['labelCompanyId']?.toString() ?? '';
-      if (editing) await _service.updateLabel(existing['id'].toString(), name, companyId: companyId, notes: notes);
-      else await _service.createLabel(name, companyId: companyId, notes: notes);
+      final website = (data['website'] as String? ?? '').trim();
+      final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+      final email = (data['email'] as String? ?? '').trim();
+      final phone = (data['phone'] as String? ?? '').trim();
+      if (editing) await _service.updateLabel(existing['id'].toString(), name,
+        companyId: companyId, website: website.isEmpty ? null : website,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
+      else await _service.createLabel(name, companyId: companyId,
+        website: website.isEmpty ? null : website,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
     } else if (kind == 'Publisher') {
       final website = (data['website'] as String? ?? '').trim();
-      final contact = (data['contact'] as String? ?? '').trim();
+      final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+      final email = (data['email'] as String? ?? '').trim();
+      final phone = (data['phone'] as String? ?? '').trim();
+      final address = (data['address'] as String? ?? '').trim();
+      final country = (data['country'] as String? ?? '').trim();
       if (editing) await _service.updatePublisher(existing['id'].toString(), name,
-        website: website.isEmpty ? null : website, contact: contact.isEmpty ? null : contact, notes: notes);
+        website: website.isEmpty ? null : website, contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
       else await _service.createPublisher(name,
-        website: website.isEmpty ? null : website, contact: contact.isEmpty ? null : contact, notes: notes);
+        website: website.isEmpty ? null : website, contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
     } else if (kind == 'Partner' || kind == 'Company' || kind == 'Distributor') {
       final partnerType = data['partnerType'] as String? ?? (kind == 'Distributor' ? 'distributor' : 'company');
+      final website = (data['website'] as String? ?? '').trim();
+      final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+      final email = (data['email'] as String? ?? '').trim();
+      final phone = (data['phone'] as String? ?? '').trim();
+      final address = (data['address'] as String? ?? '').trim();
+      final country = (data['country'] as String? ?? '').trim();
       if (partnerType == 'distributor') {
-        final website = (data['website'] as String).isEmpty ? null : data['website'] as String;
-        final contact = (data['contact'] as String).isEmpty ? null : data['contact'] as String;
+        final portalUrl = (data['portalUrl'] as String? ?? '').trim();
         if (editing) await _service.updateDistributor(existing['id'].toString(), name,
-          website: website, contact: contact, notes: notes);
-        else await _service.createDistributor(name, website: website, contact: contact, notes: notes);
+          website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
+          contactPerson: contactPerson.isEmpty ? null : contactPerson,
+          email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+          address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+        else await _service.createDistributor(name,
+          website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
+          contactPerson: contactPerson.isEmpty ? null : contactPerson,
+          email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+          address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
       } else {
-        if (editing) await _service.updateCompany(existing['id'].toString(), name, notes: notes);
-        else await _service.createCompany(name, notes: notes);
+        if (editing) await _service.updateCompany(existing['id'].toString(), name,
+          contactPerson: contactPerson.isEmpty ? null : contactPerson,
+          email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+          website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
+          country: country.isEmpty ? null : country, notes: notes);
+        else await _service.createCompany(name,
+          contactPerson: contactPerson.isEmpty ? null : contactPerson,
+          email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+          website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
+          country: country.isEmpty ? null : country, notes: notes);
       }
     } else if (kind == 'Release') {
       String? artworkPath;

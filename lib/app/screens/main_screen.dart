@@ -31,11 +31,13 @@ class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
   final Set<int> _visitedPages = {0};
   late final List<Widget> _pages;
+  late final PageController _pageController;
   final GlobalKey<LoansScreenState> _loansScreenKey = GlobalKey<LoansScreenState>();
 
   @override
   void initState() {
     super.initState();
+    _pageController = PageController(initialPage: selectedIndex);
     _pages = [
       HomePage(featurePageBuilder: (title) => SimpleFeaturePage(title: title)),
       const AssetsScreen(),
@@ -49,8 +51,26 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void selectPage(int index) {
-    if (index < 0 || index >= _pages.length) return;
+    if (index < 0 || index >= _pages.length || index == selectedIndex) return;
 
+    setState(() {
+      _visitedPages.add(index);
+    });
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _onPageChanged(int index) {
+    if (!mounted) return;
     setState(() {
       selectedIndex = index;
       _visitedPages.add(index);
@@ -67,38 +87,18 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  void _handleTabSwipe(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
-    if (velocity.abs() < 250) return;
-
-    // Plus is fixed in the bar and excluded from this navigation sequence.
-    const swipeOrder = [0, 1, 2, 3, 4, 5, 6, 7];
-    final currentPosition = swipeOrder.indexOf(selectedIndex);
-    if (currentPosition < 0) return;
-
-    final nextPosition = velocity < 0
-        ? currentPosition + 1
-        : currentPosition - 1;
-    if (nextPosition < 0 || nextPosition >= swipeOrder.length) return;
-
-    selectPage(swipeOrder[nextPosition]);
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onHorizontalDragEnd: _handleTabSwipe,
-        child: IndexedStack(
-          index: selectedIndex,
-          children: List<Widget>.generate(
-            _pages.length,
-            (index) => _visitedPages.contains(index)
-                ? _pages[index]
-                : const SizedBox.shrink(),
-          ),
-        ),
+      body: PageView.builder(
+        controller: _pageController,
+        itemCount: _pages.length,
+        onPageChanged: _onPageChanged,
+        physics: const PageScrollPhysics(),
+        itemBuilder: (context, index) => _visitedPages.contains(index)
+            ? _pages[index]
+            : const SizedBox.shrink(),
       ),
 
       // Nau jagah: aath navigation tabs aur darmiyan mein Plus.

@@ -282,7 +282,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   Future<void> _openManagement() async {
     await Navigator.push(context, MaterialPageRoute(
-      builder: (_) => ManagementScreen(catalogueKey: _catalogueKey),
+      builder: (_) => ManagementScreen(
+        catalogueKey: _catalogueKey,
+        onOpenCatalogEntity: (entity) {
+          if (!mounted) return;
+          setState(() => _selectedTabIndex = 5);
+          _catalogueKey.currentState?.openCatalogManagement(entity);
+        },
+      ),
     ));
   }
 

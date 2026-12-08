@@ -1609,7 +1609,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         r['composers']?.toString(), r['lyricists']?.toString(), r['notes']?.toString()],
       (r) => ['Composition No. ${r['composition_number']}', 'ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
     addRows(_royalties, 'Royalty', (r) => (r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name']?.toString() ?? '',
-      (r) => [(r['distributor_name'] ?? r['rights_holder_name'] ?? r['payee_name'])?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
+      (r) => [((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'])?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
         r['currency_code']?.toString(), r['net_amount']?.toString(), r['payable_amount']?.toString(), r['status']?.toString(),
         r['reference']?.toString(), r['period_start']?.toString(), r['period_end']?.toString(), r['notes']?.toString()],
       (r) => [r['asset_type']?.toString(), r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString()]

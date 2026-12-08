@@ -7,9 +7,10 @@ import 'package:my_finance/modules/studio/presentation/management_screen.dart' a
 
 /// Shared management hub for My Space tools and section-specific administration.
 class ManagementScreen extends StatelessWidget {
-  const ManagementScreen({super.key, this.catalogueKey});
+  const ManagementScreen({super.key, this.catalogueKey, this.onOpenCatalogEntity});
 
   final GlobalKey<CatalogueScreenState>? catalogueKey;
+  final ValueChanged<String>? onOpenCatalogEntity;
 
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context).push(
@@ -19,7 +20,7 @@ class ManagementScreen extends StatelessWidget {
 
   void _openCatalogEntity(BuildContext context, String entity) {
     Navigator.of(context).pop();
-    catalogueKey?.currentState?.openCatalogManagement(entity);
+    onOpenCatalogEntity?.call(entity);
   }
 
   Widget _entry({

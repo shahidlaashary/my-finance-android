@@ -100,7 +100,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'Company' => 'Companies', 'Publisher' => 'Publishers', 'Label' => 'Labels',
       'Distributor' => 'Distributors', _ => 'Catalog',
     };
-    _showCatalogueSection(section);
+    _sectionHistory.clear();
+    _showCatalogueSection(section, addToHistory: false);
+  }
+
+  void showCatalogueOverview() {
+    _sectionHistory.clear();
+    _showCatalogueSection('Catalog', addToHistory: false);
   }
 
   void _showCatalogueSection(String section, {bool addToHistory = true}) {

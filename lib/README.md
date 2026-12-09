@@ -63,7 +63,7 @@ The repository-root `test/` directory contains the centralized automated test su
 ## Data and Platform Boundaries
 
 - Android is the active development and APK testing target.
-- Finance uses the shared `DatabaseManager` connection and the fresh-install version-1 `my_finance.db` schema.
+- Finance uses the shared `DatabaseManager` connection and the fresh-install version-1 `finance.db` schema.
 - My Space owns `space.db`, including Books, Docs, Agreements, Catalog and all Content ID tables.
 - Studio contains creative tools, recording and AI Music. Studio uses its own `studio.db` for recordings and AI Music data; Content ID media and fingerprint files retain their existing storage paths for compatibility.
 - Database migrations and legacy-schema compatibility are not part of the current disposable testing setup.

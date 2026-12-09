@@ -199,18 +199,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     }
   }
 
-  Map<String, Set<String>> _parseTrackCredits(Object? value) {
-    final result = _emptyTrackCredits();
-    if (value is Map) {
-      for (final entry in value.entries) {
-        final role = entry.key.toString();
-        if (result.containsKey(role) && entry.value is Iterable) {
-          result[role]!.addAll((entry.value as Iterable).map((item) => item.toString()));
-        }
-      }
-    }
-    return result;
-  }
 
   @override
   void dispose() {

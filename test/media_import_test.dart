@@ -59,6 +59,25 @@ void main() {
   });
 
 
+  test('registers Studio audio by reference without creating a second file', () async {
+    final source = await storage.allocateMediaFile(
+      id: 'studio_recording_shared_1',
+      extension: '.wav',
+      isVideo: false,
+    );
+    await source.create(recursive: true);
+    await source.writeAsBytes([1, 2, 3, 4, 5]);
+    final registered = await importer.registerExistingStudioRecording(
+      sourcePath: source.path,
+      durationMs: 2500,
+    );
+    expect(registered.storagePath, source.path);
+    expect(registered.isSharedSource, isTrue);
+    expect(registered.fileSizeBytes, 5);
+    expect(await library.getById(registered.id), isNotNull);
+    expect(await storage.calculateTotalBytes(), 5);
+  });
+
   test('imports MP3 files as audio/mpeg managed media', () async {
     final source = File('${temporaryDirectory.path}/reference-track.mp3');
     await source.writeAsBytes([0x49, 0x44, 0x33, 0x04, 0x00, 0x00, 0x00, 0x00]);

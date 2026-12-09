@@ -87,12 +87,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final List<String?> _releaseTrackMediaIds = [null];
   final List<String?> _releaseTrackIds = [null];
   final List<String?> _releaseTrackArtworkPaths = [null];
-  final List<Map<String, Set<String>>> _releaseTrackCredits = [_emptyTrackCredits()];
-
-  static Map<String, Set<String>> _emptyTrackCredits() => {
-    'primary': <String>{}, 'featured': <String>{},
-    'composer': <String>{}, 'lyricist': <String>{},
-  };
   String _releaseType = 'single';
   String _status = 'pending';
   String? _releaseId;
@@ -175,14 +169,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _releaseTrackMediaIds[0] = item['media_file_id']?.toString();
           _releaseTrackIds[0] = item['id']?.toString();
           _releaseTrackArtworkPaths[0] = item['artwork_path']?.toString();
-          _releaseTrackCredits[0] = _parseTrackCredits(item['credits']);
         } else {
           _releaseTrackTitles.add(TextEditingController(text: title));
           _releaseTrackIsrcs.add(TextEditingController(text: isrc));
           _releaseTrackMediaIds.add(item['media_file_id']?.toString());
           _releaseTrackIds.add(item['id']?.toString());
           _releaseTrackArtworkPaths.add(item['artwork_path']?.toString());
-          _releaseTrackCredits.add(_parseTrackCredits(item['credits']));
         }
       }
     }
@@ -660,85 +652,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
 
-  Widget _trackCreditField(int trackIndex, String role) {
-    final selected = _releaseTrackCredits[trackIndex][role]!;
-    final names = _availableArtists
-        .where((artist) => selected.contains(artist['id']?.toString()))
-        .map((artist) => artist['display_name']?.toString() ?? '')
-        .where((name) => name.isNotEmpty).toList();
-    final label = role[0].toUpperCase() + role.substring(1);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(4),
-        onTap: () async {
-          var query = '';
-          await showDialog<void>(
-            context: context,
-            builder: (dialogContext) => StatefulBuilder(
-              builder: (dialogContext, setDialogState) {
-                final artists = _availableArtists.where((artist) =>
-                  (artist['display_name']?.toString() ?? '').toLowerCase().contains(query.toLowerCase())).toList();
-                return AlertDialog(
-                  title: Text('$label credits — Track ${trackIndex + 1}'),
-                  content: SizedBox(
-                    width: 380,
-                    height: 360,
-                    child: Column(children: [
-                      TextField(
-                        decoration: const InputDecoration(
-                          hintText: 'Search artists', prefixIcon: Icon(Icons.search),
-                          border: OutlineInputBorder(), isDense: true,
-                        ),
-                        onChanged: (value) => setDialogState(() => query = value),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(child: artists.isEmpty
-                        ? const Center(child: Text('No artists found'))
-                        : ListView.builder(
-                            itemCount: artists.length,
-                            itemBuilder: (_, index) {
-                              final artist = artists[index];
-                              final id = artist['id'].toString();
-                              return CheckboxListTile(
-                                dense: true,
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(artist['display_name'].toString()),
-                                value: selected.contains(id),
-                                onChanged: (checked) {
-                                  setDialogState(() {
-                                    if (checked == true) { selected.add(id); }
-                                    else { selected.remove(id); }
-                                  });
-                                  setState(() {});
-                                },
-                              );
-                            },
-                          )),
-                    ]),
-                  ),
-                  actions: [TextButton(
-                    onPressed: () => Navigator.pop(dialogContext),
-                    child: const Text('Done'),
-                  )],
-                );
-              },
-            ),
-          );
-        },
-        child: InputDecorator(
-          decoration: InputDecoration(
-            labelText: '$label artist credits',
-            hintText: 'Select artists',
-            border: const OutlineInputBorder(),
-            suffixIcon: const Icon(Icons.arrow_drop_down),
-          ),
-          child: Text(names.isEmpty ? 'None selected' : names.join(', '),
-            maxLines: 2, overflow: TextOverflow.ellipsis),
-        ),
-      ),
-    );
-  }
 
   List<Widget> _releaseTrackFields() => [
     const Padding(padding: EdgeInsets.only(top: 4, bottom: 8), child: Text('Tracks',
@@ -792,11 +705,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             ],
             onChanged: (value) => setState(() => _releaseTrackMediaIds[i] = value),
           ),
-          const SizedBox(height: 8),
-          _trackCreditField(i, 'primary'),
-          _trackCreditField(i, 'featured'),
-          _trackCreditField(i, 'composer'),
-          _trackCreditField(i, 'lyricist'),
           if (_releaseType != 'single' && _releaseTrackTitles.length > 1)
             Align(alignment: Alignment.centerRight, child: IconButton(
               tooltip: 'Remove track',
@@ -806,7 +714,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                 _releaseTrackMediaIds.removeAt(i);
                 _releaseTrackIds.removeAt(i);
                 _releaseTrackArtworkPaths.removeAt(i);
-                _releaseTrackCredits.removeAt(i);
               }),
               icon: const Icon(Icons.remove_circle_outline),
             )),
@@ -820,7 +727,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _releaseTrackMediaIds.add(null);
           _releaseTrackIds.add(null);
           _releaseTrackArtworkPaths.add(null);
-          _releaseTrackCredits.add(_emptyTrackCredits());
         }),
         icon: const Icon(Icons.add), label: const Text('Add track'),
       )),
@@ -906,7 +812,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               _releaseTrackMediaIds.removeRange(1, _releaseTrackMediaIds.length);
               _releaseTrackIds.removeRange(1, _releaseTrackIds.length);
               _releaseTrackArtworkPaths.removeRange(1, _releaseTrackArtworkPaths.length);
-              _releaseTrackCredits.removeRange(1, _releaseTrackCredits.length);
             }
           }))),
             const SizedBox(width: 10),
@@ -991,7 +896,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       'artworkPath': _releaseTrackArtworkPaths[i],
       'isrc': _releaseTrackIsrcs[i].text.trim(),
             'mediaFileId': _releaseTrackMediaIds[i],
-      'credits': _releaseTrackCredits[i].map((role, ids) => MapEntry(role, ids.toList())),
     }).where((track) => (track['title'] as String).isNotEmpty).toList(),
     'credits': _credits.map((k,v) => MapEntry(k, v.toList())),
     'releaseId': _releaseId, 'mediaFileId': _mediaFileId,
@@ -1033,7 +937,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         _releaseTrackMediaIds[i] = null;
         _releaseTrackIds[i] = null;
         _releaseTrackArtworkPaths[i] = null;
-        _releaseTrackCredits[i] = _emptyTrackCredits();
       }
       if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
         for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }

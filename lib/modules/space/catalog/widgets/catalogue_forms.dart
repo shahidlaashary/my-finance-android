@@ -906,7 +906,22 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             ),
           ),
           ..._releaseTrackFields(),
-          _dateField(_date, 'Release date'),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _dropdown<String?>('Distributor (optional)', _distributorId, [
+                  const DropdownMenuItem<String?>(value: null, child: Text('No distributor')),
+                  ...widget.distributors.map((r) => DropdownMenuItem<String?>(
+                    value: r['id'].toString(),
+                    child: Text(r['name'].toString(), overflow: TextOverflow.ellipsis),
+                  )),
+                ], (v) => setState(() => _distributorId = v)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: _dateField(_date, 'Release date')),
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
@@ -949,11 +964,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               ],
             ),
           ),
-          _dropdown<String?>('Distributor (optional)', _distributorId, [
-            const DropdownMenuItem<String?>(value: null, child: Text('No distributor')),
-            ...widget.distributors.map((r) => DropdownMenuItem<String?>(value: r['id'].toString(),
-              child: Text(r['name'].toString()))),
-          ], (v) => setState(() => _distributorId = v)),
           _field(_notes, 'Notes', lines: 3),
         ];
       case 'Composition':

@@ -178,7 +178,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
             Text('Musical composition analysis', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(
-              'Transcribe simultaneous notes, chords and overlapping melodies from one source, then compare the resulting note sequences with other imported tracks.',
+              'Transcribe overlapping notes, chords and melodies, then compare note sequences across imported tracks.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant, height: 1.35),
             ),
           ])),

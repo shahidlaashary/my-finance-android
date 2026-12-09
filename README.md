@@ -22,7 +22,7 @@ The current source tree separates app-wide infrastructure, shared capabilities a
 - `lib/modules/` — domain modules: `finance`, `parties`, `committee`, `installments`, `partners`, `properties`, `space`, `staff`, `stock`, `studio` and `vehicles`.
 - `lib/features/` — app-wide capabilities such as dashboard, backup/restore information, notifications, Recycle Bin, search, security and settings.
 - `lib/shared/` — reusable UI and shared helpers.
-- `test/` — centralized automated tests. All 30 current test files are directly inside this folder; there are no module-specific test subfolders.
+- `test/` — centralized automated tests. All test files are directly inside this folder; there are no module-specific test subfolders.
 
 The finance database connection is shared through `DatabaseManager` and currently opens the version-1 `my_finance.db` schema for fresh test installs. My Space keeps its separate local content database and managed file storage. My Space Content ID maintains its media, fingerprint and processing data layer; Studio AI Music has its own local project/generation database, separate from Content ID.
 
@@ -430,7 +430,7 @@ flutter build apk --release
 
 ## Automated Tests
 
-All automated test files are centralized directly in the repository's root `test/` directory. The current tree contains 30 test files covering selected finance services, wallets, assets, categories, installments, staff, Catalog and Rights services, Content ID media/fingerprinting/matching, storage, processing and AI Music services.
+All automated test files are centralized directly in the repository's root `test/` directory. The current tree contains automated tests covering selected finance services, wallets, assets, categories, installments, staff, Catalog and Rights services, Content ID media/fingerprinting/matching, storage, processing and AI Music services.
 
 Run the suite with:
 

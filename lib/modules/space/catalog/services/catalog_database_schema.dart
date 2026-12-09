@@ -35,7 +35,7 @@ class CatalogDatabaseSchema {
       CREATE TABLE IF NOT EXISTS labels (
         id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         company_id TEXT NOT NULL, website TEXT, contact_person TEXT, email TEXT, phone TEXT,
-        artwork_path TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
         FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE RESTRICT
       )
     ''');
@@ -58,7 +58,7 @@ class CatalogDatabaseSchema {
         id TEXT PRIMARY KEY, release_number INTEGER NOT NULL UNIQUE CHECK (release_number > 0),
         title TEXT NOT NULL, release_type TEXT NOT NULL, release_date TEXT,
         label_id TEXT, company_id TEXT, distributor_id TEXT, upc TEXT UNIQUE, upc_source TEXT,
-        notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        artwork_path TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
         FOREIGN KEY (label_id) REFERENCES labels(id) ON DELETE SET NULL,
         FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL,
         FOREIGN KEY (distributor_id) REFERENCES distributors(id) ON DELETE SET NULL

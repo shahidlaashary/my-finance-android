@@ -302,14 +302,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'currency': existing?['currency_code'], 'status': existing?['status'] ?? 'pending',
       'paidAt': existing?['paid_at'], 'reference': existing?['reference'],
     };
-    if (editing && (kind == 'Release' || kind == 'Composition')) {
-      if (kind == 'Release') {
-        final trackRows = await _service.releaseTracks(existing['id'].toString());
-        initialValues['tracks'] = trackRows;
-      }
-      final creditRows = kind == 'Release'
-          ? await _service.creditsForRelease(existing['id'].toString())
-          : await _compositionService.creditsForComposition(existing['id'].toString());
+    if (editing && kind == 'Release') {
+      initialValues['tracks'] = await _service.releaseTracks(existing['id'].toString());
+    } else if (editing && kind == 'Composition') {
+      final creditRows = await _compositionService.creditsForComposition(existing['id'].toString());
       final grouped = <String, List<String>>{};
       for (final row in creditRows) {
         grouped.putIfAbsent(row['credit_role'].toString(), () => <String>[])
@@ -522,9 +518,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   Future<void> _showArtist(Map<String,Object?> artist) async {
-    final releases = await _service.releasesForArtist(artist['id'].toString());
-    if (!mounted) return;
-    final trackTotal = releases.fold<int>(0, (sum, row) => sum + ((row['track_count'] as num?)?.toInt() ?? 0));
     final details = <(String, String)>[
       ('Legal / Stage Name', 'legal_name'),
       ('Phone Number', 'phone'),
@@ -539,7 +532,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       ('Notes / Biography', 'notes'),
     ].where((field) => (artist[field.$2]?.toString().trim() ?? '').isNotEmpty)
       .toList(growable: false);
-    if (!mounted) return;
     final photoPath = artist['photo_path']?.toString();
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, showDragHandle: true,
@@ -553,12 +545,16 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               child: photoPath == null || photoPath.isEmpty ? const Icon(Icons.person_outline) : null,
             ),
             title: Text(artist['display_name'].toString(), style: Theme.of(sheet).textTheme.titleLarge),
-            subtitle: Text('${releases.length} releases • $trackTotal tracks'),
-            trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () { Navigator.pop(sheet); _editNamedRecord('Artist', artist); }),
+            trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () {
+              Navigator.pop(sheet);
+              _editNamedRecord('Artist', artist);
+            }),
           ),
           const Divider(height: 1),
           Expanded(child: ListView(children: [
-            if (details.isNotEmpty) ...[
+            if (details.isEmpty)
+              const Padding(padding: EdgeInsets.all(18), child: Text('No additional artist details'))
+            else ...[
               const Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
                 child: Text('Artist Details', style: TextStyle(fontWeight: FontWeight.w700))),
               ...details.map((field) => ListTile(
@@ -566,17 +562,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 subtitle: Text(artist[field.$2].toString()),
               )),
             ],
-            const Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
-              child: Text('Discography', style: TextStyle(fontWeight: FontWeight.w700))),
-            if (releases.isEmpty)
-              const Padding(padding: EdgeInsets.all(18), child: Text('No discography yet'))
-            else
-              ...releases.map((release) => ListTile(
-                leading: CircleAvatar(child: Text(release['release_number'].toString())),
-                title: Text(release['title'].toString()),
-                subtitle: Text('${release['release_type']} • ${release['track_count']} tracks • ${release['release_date'] ?? 'Date not set'}'),
-                onTap: () { Navigator.pop(sheet); _showRelease(release); },
-              )),
           ])),
         ]),
       )),
@@ -697,10 +682,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   Future<void> _showRelease(Map<String, Object?> release) async {
     final id = release['id'].toString();
-    final results = await Future.wait([
-      _service.releaseTracks(id),
-      _service.creditsForRelease(id),
-    ]);
+    final tracks = await _service.releaseTracks(id);
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
@@ -723,17 +705,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               Text('Label: ${release['label_name'] ?? '—'}'),
               Text('Company: ${release['company_name'] ?? '—'}'),
               Text('Distributor: ${release['distributor_name'] ?? '—'}'),
-              const SizedBox(height: 18),
-              Text('Release credits', style: Theme.of(sheetContext).textTheme.titleMedium),
-              ...results[1].map((credit) => ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(credit['display_name'].toString()),
-                subtitle: Text(credit['credit_role'].toString()),
-              )),
               const SizedBox(height: 12),
               Text('Tracks', style: Theme.of(sheetContext).textTheme.titleMedium),
-              ...results[0].map((track) => Padding(
+              ...tracks.map((track) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   ListTile(
@@ -1581,13 +1555,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           distributorId: distributorId, notes: notes, artworkPath: artworkPath, clearArtwork: data['clearArtwork'] == true);
         await _service.replaceReleaseTracks(existing['id'].toString(),
           trackValues);
-        await _service.replaceReleaseCredits(existing['id'].toString(),
-          data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
       } else {
         final releaseId = await _service.createRelease(title: name, releaseType: releaseType,
           releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
           labelId: labelId, companyId: companyId, distributorId: distributorId, notes: notes,
-          credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{}, artworkPath: artworkPath);
+          artworkPath: artworkPath);
         await _service.replaceReleaseTracks(releaseId,
           trackValues);
       }

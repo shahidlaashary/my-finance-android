@@ -235,7 +235,6 @@ class CatalogueService {
         'company_id': resolvedCompanyId,
         'distributor_id': distributorId,
         'notes': notes,
-        'artwork_path': artworkPath,
         'created_at': now,
         'updated_at': now,
       });
@@ -281,7 +280,6 @@ class CatalogueService {
     String? isrc,
     String? isrcSource,
     String? mediaFileId,
-    String? artworkPath,
     String? notes,
   }) async {
     final name = title.trim();
@@ -319,7 +317,7 @@ class CatalogueService {
 
   Future<void> updateReleaseTrack({
     required String id, required String title, String? isrc,
-    String? notes, String? mediaFileId, String? artworkPath, bool clearArtwork = false,
+    String? notes, String? mediaFileId,
   }) async {
     final name = title.trim(), code = isrc?.trim().toUpperCase(), mediaId = mediaFileId?.trim() ?? '';
     if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Release Track ID and title are required.');
@@ -327,7 +325,6 @@ class CatalogueService {
     await (await _db).update('release_tracks', {
       'title':name,'isrc':code == null || code.isEmpty ? null : code,
       'media_file_id':mediaId.isEmpty ? null : mediaId,
-      if (artworkPath != null || clearArtwork) 'artwork_path':clearArtwork ? null : artworkPath,
       'notes':notes?.trim(),'updated_at':_now(),
     }, where:'id = ?', whereArgs:[id]);
   }
@@ -360,7 +357,6 @@ class CatalogueService {
           'isrc': code.isEmpty ? null : code,
           'isrc_source': code.isEmpty ? null : 'existing',
           'media_file_id': mediaId.isEmpty ? null : mediaId,
-          'artwork_path': track['artworkPath'] ?? track['artwork_path'],
           'notes': track['notes'],
           'updated_at': now,
         };

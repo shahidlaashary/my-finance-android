@@ -144,6 +144,9 @@ class StudioRecordingService {
       limit: 1,
     );
     if (rows.isEmpty) throw StateError('Studio recording not found.');
+    if (rows.single['content_id_media_file_id'] != null) {
+      throw StateError('Remove this recording from Content ID before deleting it from Studio.');
+    }
     await _storageManager.deleteManagedFile(rows.single['storage_path'] as String);
     await db.delete('studio_recordings', where: 'id = ?', whereArgs: [id]);
   }

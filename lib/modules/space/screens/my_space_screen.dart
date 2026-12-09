@@ -434,7 +434,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       _addMenuItem('book', Icons.menu_book_outlined, 'Add Book'),
                       _addMenuItem('document', Icons.description_outlined, 'Add Document'),
                       _addMenuItem('agreement', Icons.handshake_outlined, 'Add Agmt'),
-                      _addMenuItem('catalogue', Icons.library_music_outlined, 'Add Catalog'),
+                      _addMenuItem('catalogue', Icons.library_music_outlined, 'Add Record'),
                     ],
                   ),
                 Expanded(

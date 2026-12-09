@@ -721,7 +721,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              const SizedBox(height: 10),              Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
+              if ((release['artwork_path']?.toString() ?? '').isNotEmpty)
+                ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.file(File(release['artwork_path'].toString()), height: 220, width: double.infinity, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+              const SizedBox(height: 10),
+              Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
               Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => _editRelease(release), icon: const Icon(Icons.edit_outlined), label: const Text('Edit release'))),
               const SizedBox(height: 6),
               Text('${release['release_type']} • Release No. ${release['release_number']}'),

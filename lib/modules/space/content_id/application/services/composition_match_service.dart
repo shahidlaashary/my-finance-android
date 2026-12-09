@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:math';
 import 'package:sqflite/sqflite.dart';
 import '../../domain/entities/media_file.dart';
-import '../../engines/audio_fingerprint/auto_audio_decoder.dart';
 import '../../engines/composition_match/polyphonic_composition_matcher.dart';
 import '../../engines/composition_match/polyphonic_model_manager.dart';
 import '../../engines/composition_match/polyphonic_transcription_engine.dart';

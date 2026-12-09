@@ -41,8 +41,8 @@ class PolyphonicCompositionMatcher {
       final end = (event['endMs'] as num?)?.toDouble() ?? 0;
       final pitch = (event['pitch'] as num?)?.toInt();
       if (pitch == null || end <= start) continue;
-      final first = ((start / durationMs) * frameCount).floor().clamp(0, frameCount - 1);
-      final last = ((end / durationMs) * frameCount).ceil().clamp(0, frameCount);
+      final first = ((start / durationMs) * frameCount).floor().clamp(0, frameCount - 1).toInt();
+      final last = ((end / durationMs) * frameCount).ceil().clamp(0, frameCount).toInt();
       for (var index = first; index < last; index++) {
         frames[index].add(pitch % 12);
       }

@@ -778,26 +778,71 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
       case 'Release':
         return [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(flex: 3, child: _dropdown<String>('Release type', _releaseType, const [
-            DropdownMenuItem(value: 'single', child: Text('Single')),
-            DropdownMenuItem(value: 'ep', child: Text('EP')),
-            DropdownMenuItem(value: 'album', child: Text('Album')),
-            DropdownMenuItem(value: 'compilation', child: Text('Compilation')),
-          ], (v) => setState(() {
-            _releaseType = v ?? 'single';
-            if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
-              for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }
-              for (final controller in _releaseTrackIsrcs.skip(1)) { controller.dispose(); }
-              _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);
-              _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
-              _releaseTrackMediaIds.removeRange(1, _releaseTrackMediaIds.length);
-              _releaseTrackIds.removeRange(1, _releaseTrackIds.length);
-            }
-          }))),
-            const SizedBox(width: 10),
-            Expanded(flex: 7, child: _field(_name, 'Release title', required: true)),
-          ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                style: ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  ),
+                  textStyle: const WidgetStatePropertyAll(
+                    TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                segments: const [
+                  ButtonSegment(
+                    value: 'single',
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Single', maxLines: 1, softWrap: false),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: 'ep',
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('EP', maxLines: 1, softWrap: false),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: 'album',
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Album', maxLines: 1, softWrap: false),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: 'compilation',
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Compilation', maxLines: 1, softWrap: false),
+                    ),
+                  ),
+                ],
+                selected: {_releaseType},
+                onSelectionChanged: (selection) => setState(() {
+                  _releaseType = selection.first;
+                  if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
+                    for (final controller in _releaseTrackTitles.skip(1)) {
+                      controller.dispose();
+                    }
+                    for (final controller in _releaseTrackIsrcs.skip(1)) {
+                      controller.dispose();
+                    }
+                    _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);
+                    _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
+                    _releaseTrackMediaIds.removeRange(1, _releaseTrackMediaIds.length);
+                    _releaseTrackIds.removeRange(1, _releaseTrackIds.length);
+                  }
+                }),
+              ),
+            ),
+          ),
+          _field(_name, 'Release title', required: true),
           if (_artworkPath != null)
             ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(_artworkPath!), height: 170, fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Center(child: Text('Artwork preview unavailable'))))),

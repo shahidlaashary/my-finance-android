@@ -404,6 +404,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         child: SizedBox(
           width: double.infinity,
           child: SegmentedButton<String>(
+            showSelectedIcon: false,
             style: ButtonStyle(
               visualDensity: VisualDensity.compact,
               padding: const WidgetStatePropertyAll(

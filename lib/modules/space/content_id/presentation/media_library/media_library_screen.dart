@@ -220,7 +220,9 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete media file?'),
-        content: Text('Delete "${file.originalName}" and its generated fingerprints from Content ID storage? This cannot be undone.'),
+        content: Text(file.isSharedSource
+            ? 'Remove "${file.originalName}" and its generated fingerprints from Content ID? The original Studio recording will remain in AI Music.'
+            : 'Delete "${file.originalName}" and its generated fingerprints from Content ID storage? This cannot be undone.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Keep')),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
@@ -231,7 +233,9 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
     try {
       await _library.deleteManagedMedia(file.id, storageManager: _storage);
       if (!mounted) return;
-      _showMessage('Media file and its fingerprints deleted.');
+      _showMessage(file.isSharedSource
+          ? 'Content ID registration and fingerprints deleted. Original Studio audio retained.'
+          : 'Media file and its fingerprints deleted.');
       await _load();
     } catch (error) {
       if (mounted) _showMessage('Could not delete media: $error');
@@ -602,7 +606,7 @@ class _EmptyState extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             const Text(
-              'Import audio, video or image files. Content ID keeps managed copies in its own storage.',
+              'Import audio, video or image files. Studio recordings can also be linked without creating another audio copy.',
               textAlign: TextAlign.center,
             ),
 

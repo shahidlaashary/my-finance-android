@@ -842,7 +842,20 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               ),
             ),
           ),
-          _field(_name, 'Release title', required: true),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 7,
+                child: _field(_name, 'Release title', required: true),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 3,
+                child: _field(_upc, 'UPC / EAN', keyboard: TextInputType.number),
+              ),
+            ],
+          ),
           if (_artworkPath != null)
             ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(_artworkPath!), height: 170, fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Center(child: Text('Artwork preview unavailable'))))),
@@ -853,7 +866,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           const SizedBox(height: 12),
           ..._releaseTrackFields(),
           _dateField(_date, 'Release date'),
-          _field(_upc, 'UPC / EAN', keyboard: TextInputType.number),
           _dropdown<String?>('Label (optional)', _labelId, [
             const DropdownMenuItem<String?>(value: null, child: Text('No label')),
             ...widget.labels.map((r) => DropdownMenuItem<String?>(value: r['id'].toString(),

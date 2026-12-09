@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'audio_match_screen.dart';
+import 'composition_match_screen.dart';
 import 'media_comparison_screen.dart';
 import 'reference_library_screen.dart';
 import 'media_library/media_library_screen.dart';
@@ -22,7 +23,8 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final section = widget.initialSection?.trim();
-      if (section == 'Audio Match' || section == 'Visual Match' || section == 'Media Comparison' || section == 'Compare') {
+      if (section == 'Audio Match' || section == 'Composition Match' ||
+          section == 'Visual Match' || section == 'Media Comparison' || section == 'Compare') {
         _open(section == 'Compare' ? 'Media Comparison' : section!);
       } else if (section == 'Reference Library') {
         _push(const ReferenceLibraryScreen());
@@ -34,10 +36,20 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
 
   void _open(String option) {
     switch (option) {
-      case 'Media Library': _push(const MediaLibraryScreen()); break;
-      case 'Audio Match': _push(const AudioMatchScreen(section: 'Audio Match')); break;
-      case 'Visual Match': _push(const VisualMatchScreen()); break;
-      default: _push(const MediaComparisonScreen());
+      case 'Media Library':
+        _push(const MediaLibraryScreen());
+        break;
+      case 'Audio Match':
+        _push(const AudioMatchScreen(section: 'Audio Match'));
+        break;
+      case 'Composition Match':
+        _push(const CompositionMatchScreen());
+        break;
+      case 'Visual Match':
+        _push(const VisualMatchScreen());
+        break;
+      default:
+        _push(const MediaComparisonScreen());
     }
   }
 
@@ -70,6 +82,8 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
     const SizedBox(height: 8),
     _toolCard(title: 'Audio Match', description: 'Generate audio fingerprints and search for matching audio in your library.', icon: Icons.graphic_eq_rounded, accent: const Color(0xFF8758B7), onTap: () => _open('Audio Match')),
     const SizedBox(height: 8),
+    _toolCard(title: 'Composition Match', description: 'Analyze musical features and find potential composition similarities across different recordings.', icon: Icons.music_note_rounded, accent: const Color(0xFFB77936), onTap: () => _open('Composition Match')),
+    const SizedBox(height: 8),
     _toolCard(title: 'Visual Match', description: 'Generate persistent video fingerprints and scan your imported video library.', icon: Icons.video_camera_back_outlined, accent: const Color(0xFF21867D), onTap: () => _open('Visual Match')),
     const SizedBox(height: 8),
     _toolCard(title: 'Media Comparison', description: 'Compare two Audio, Video or Image files. Only comparison history is saved.', icon: Icons.compare_arrows_rounded, accent: Theme.of(context).colorScheme.primary, onTap: () => _open('Media Comparison')),
@@ -84,11 +98,7 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
       appBar: AppBar(
         title: const Text('Content ID'),
         actions: [
-          IconButton(
-            tooltip: 'Management',
-            onPressed: () => _push(const ManagementScreen()),
-            icon: const Icon(Icons.manage_accounts_outlined),
-          ),
+          IconButton(tooltip: 'Management', onPressed: () => _push(const ManagementScreen()), icon: const Icon(Icons.manage_accounts_outlined)),
         ],
       ),
       body: _body(),

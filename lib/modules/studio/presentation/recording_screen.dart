@@ -11,7 +11,9 @@ import 'package:my_finance/modules/space/content_id/domain/entities/media_file.d
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
 class RecordingScreen extends StatefulWidget {
-  const RecordingScreen({super.key});
+  const RecordingScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<RecordingScreen> createState() => _RecordingScreenState();
@@ -423,7 +425,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
         if (!didPop) _handleBlockedPop();
       },
       child: Scaffold(
-      appBar: AppBar(title: const Text('Recording Workspace')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('Recording Workspace')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: [

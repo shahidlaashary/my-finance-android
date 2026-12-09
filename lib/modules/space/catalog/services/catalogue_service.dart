@@ -240,54 +240,6 @@ class CatalogueService {
         'created_at': now,
         'updated_at': now,
       });
-      for (final entry in credits.entries) {
-        final role = entry.key.trim().toLowerCase();
-        if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
-        var position = 0;
-        for (final artistId in entry.value.toSet()) {
-          await txn.insert('release_artists', {
-            'release_id': id,
-            'artist_id': artistId,
-            'credit_role': role,
-            'position': position++,
-          });
-        }
-      }
-    });
-    return id;
-  }
-
-  /// Creates a track row owned by a specific Release.
-  Future<void> createReleaseTrack({
-    required String title, String? releaseId, String? isrc, String? isrcSource,
-    String? mediaFileId, String? artworkPath, String? notes,
-    Map<String, List<String>> credits = const {},
-  }) async {
-    final name = title.trim();
-    final owner = releaseId?.trim() ?? '';
-    if (name.isEmpty || owner.isEmpty) throw ArgumentError('Track title and Release are required.');
-    final code = isrc?.trim().toUpperCase();
-    if (code != null && code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) throw ArgumentError('ISRC must use the standard 12-character format.');
-    final db = await _db;
-    await db.transaction((txn) async {
-      final ownerRows = await txn.query('releases', columns: ['id'], where: 'id = ?', whereArgs: [owner], limit: 1);
-      if (ownerRows.isEmpty) throw ArgumentError('Selected Release was not found.');
-      final mediaId = mediaFileId?.trim() ?? '';
-      final now = _now(), id = _id('release_tracks');
-      await txn.insert('release_tracks', {
-        'id': id, 'release_id': owner,
-        'title': name, 'isrc': code == null || code.isEmpty ? null : code,
-        'isrc_source': code == null || code.isEmpty ? null : (isrcSource ?? 'existing'),
-        'media_file_id': mediaId.isEmpty ? null : mediaId, 'artwork_path': artworkPath,
-        'notes': notes, 'created_at': now, 'updated_at': now,
-      });
-      for (final entry in credits.entries) {
-        final role = entry.key.trim().toLowerCase();
-        if (!{'primary','featured','lyricist','composer'}.contains(role)) continue;
-        var position = 0;
-        for (final artistId in entry.value.toSet()) {
-          await txn.insert('release_track_artists', {'release_track_id':id,'artist_id':artistId,'credit_role':role,'position':position++});
-        }
       }
     });
   }
@@ -378,25 +330,6 @@ class CatalogueService {
           });
         }
         retainedIds.add(trackId);
-        final credits = track['credits'];
-        if (credits is Map) {
-          await txn.delete('release_track_artists',
-            where: 'release_track_id = ?', whereArgs: [trackId]);
-          for (final entry in credits.entries) {
-            final role = entry.key.toString().trim().toLowerCase();
-            if (!{'primary', 'featured', 'composer', 'lyricist'}.contains(role)) continue;
-            var position = 0;
-            final artistIds = entry.value is Iterable
-                ? (entry.value as Iterable).map((value) => value.toString()).toSet()
-                : <String>{};
-            for (final artistId in artistIds) {
-              await txn.insert('release_track_artists', {
-                'release_track_id': trackId, 'artist_id': artistId,
-                'credit_role': role, 'position': position++,
-              });
-            }
-          }
-        }
       }
       final removedIds = existingIds.difference(retainedIds).toList();
       if (removedIds.isNotEmpty) {
@@ -481,13 +414,6 @@ class CatalogueService {
         WHERE ra.release_id = ? ORDER BY ra.credit_role, ra.position
       ''',[releaseId]);
 
-  Future<List<Map<String,Object?>>> creditsForReleaseTrack(String trackId) async =>
-      (await _db).rawQuery('''
-        SELECT a.id AS artist_id, a.display_name, ta.credit_role, ta.position
-        FROM release_track_artists ta JOIN artists a ON a.id = ta.artist_id
-        WHERE ta.release_track_id = ? ORDER BY ta.credit_role, ta.position
-      ''',[trackId]);
-
   Future<void> replaceReleaseCredits(String releaseId, Map<String, List<String>> credits) async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -504,22 +430,6 @@ class CatalogueService {
         }
       }
       await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
-    });
-  }
-
-  Future<void> replaceReleaseTrackCredits(String trackId, Map<String, List<String>> credits) async {
-    final db = await _db;
-    await db.transaction((txn) async {
-      await txn.delete('release_track_artists', where:'release_track_id = ?', whereArgs:[trackId]);
-      for (final entry in credits.entries) {
-        final role = entry.key.trim().toLowerCase();
-        if (!{'primary','featured','lyricist','composer'}.contains(role)) continue;
-        var position = 0;
-        for (final artistId in entry.value.toSet()) {
-          await txn.insert('release_track_artists', {'release_track_id':trackId,'artist_id':artistId,'credit_role':role,'position':position++});
-        }
-      }
-      await txn.update('release_tracks', {'updated_at':_now()}, where:'id = ?', whereArgs:[trackId]);
     });
   }
 
@@ -619,22 +529,10 @@ class CatalogueService {
       switch (kind) {
         case 'Artist':
           await txn.delete('release_artists', where: 'artist_id = ?', whereArgs: [id]);
-          await txn.delete('release_track_artists', where: 'artist_id = ?', whereArgs: [id]);
           await txn.delete('composition_credits', where: 'artist_id = ?', whereArgs: [id]);
           await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Release':
-          final tracks = await txn.query('release_tracks', columns: ['id'],
-            where: 'release_id = ?', whereArgs: [id]);
-          final trackIds = tracks.map((row) => row['id'].toString()).toList();
-          if (trackIds.isNotEmpty) {
-            final marks = List.filled(trackIds.length, '?').join(',');
-          }
-          if (trackIds.isNotEmpty) {
-            final marks = List.filled(trackIds.length, '?').join(',');
-            await txn.delete('release_track_artists',
-              where: 'release_track_id IN ($marks)', whereArgs: trackIds);
-          }
           await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
           await txn.delete('release_artists', where: 'release_id = ?', whereArgs: [id]);
           await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
@@ -676,17 +574,10 @@ class CatalogueService {
         switch (entry.key) {
           case 'Artist':
             await txn.delete('release_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
-            await txn.delete('release_track_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
             await txn.delete('composition_credits', where: 'artist_id IN ($marks)', whereArgs: ids);
             await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Release':
-            final tracks = await txn.query('release_tracks', columns: ['id'],
-              where: 'release_id IN ($marks)', whereArgs: ids);
-            final trackIds = tracks.map((row) => row['id'].toString()).toList();
-            if (trackIds.isNotEmpty) {
-              final trackMarks = List.filled(trackIds.length, '?').join(',');
-            }
             await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
             await txn.delete('release_artists', where: 'release_id IN ($marks)', whereArgs: ids);
             await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);

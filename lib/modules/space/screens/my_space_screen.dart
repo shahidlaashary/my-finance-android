@@ -10,7 +10,7 @@ import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
 import 'package:my_finance/modules/space/screens/work_screen.dart';
 import 'package:my_finance/modules/space/screens/agreements_screen.dart';
 import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
-import 'package:my_finance/modules/studio/presentation/dashboard/dashboard_screen.dart';
+import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -35,7 +35,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   int _selectedTabIndex = 1;
   bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
-  static const List<int> _swipeOrder = [1, 2, 6, 5, 3, 4];
+  static const List<int> _swipeOrder = [1, 2, 6, 5, 4];
   int? _catalogueReturnTabIndex;
   bool _returnToManagement = false;
   String _catalogueSectionTitle = 'Catalog';
@@ -78,7 +78,25 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     super.dispose();
   }
 
+  bool _openingAiMusic = false;
+
+  Future<void> _openAiMusic() async {
+    if (_openingAiMusic || !mounted) return;
+    _openingAiMusic = true;
+    try {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => const AiMusicScreen()),
+      );
+    } finally {
+      _openingAiMusic = false;
+    }
+  }
+
   void _selectTab(int index) {
+    if (index == 3) {
+      _openAiMusic();
+      return;
+    }
     final page = _swipeOrder.indexOf(index);
     if (page < 0) return;
     if (index == 5) {
@@ -457,7 +475,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           return switch (index) {
             1 => _buildItems(_bookItems),
             2 => SpaceDocumentsScreen(key: _documentsKey),
-            3 => const DashboardScreen(),
             4 => WorkScreen(key: _workKey),
             5 => CatalogueScreen(
               key: _catalogueKey,

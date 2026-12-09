@@ -4,6 +4,7 @@ import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
+import 'package:my_finance/modules/space/content_id/presentation/reports_screen.dart' as content_id_reports;
 
 /// Shared management hub for My Space tools and section-specific administration.
 class ManagementScreen extends StatelessWidget {
@@ -107,6 +108,12 @@ class ManagementScreen extends StatelessWidget {
               title: 'Content ID Management',
               subtitle: 'Fingerprint storage health and processing queue',
               onTap: () => _open(context, const content_id.ManagementScreen()),
+            ),
+            const SizedBox(height: 8),
+            _entry(
+              title: 'Content ID Reports',
+              subtitle: 'View Content ID activity, comparisons and export reports',
+              onTap: () => _open(context, const content_id_reports.ReportsScreen()),
             ),
             const SizedBox(height: 8),
             _entry(

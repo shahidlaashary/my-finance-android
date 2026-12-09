@@ -47,7 +47,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     3: 'Studio',
     4: 'Work',
     5: 'Catalog',
-    6: 'Content ID',
+    6: 'C-ID',
   };
 
   static const Map<int, IconData> _tabIcons = {
@@ -61,7 +61,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   String get _appBarTitle => _selectedTabIndex == 5
       ? _catalogueSectionTitle
-      : (_tabLabels[_selectedTabIndex] ?? 'My Space');
+      : (_selectedTabIndex == 6
+          ? 'Content ID'
+          : (_tabLabels[_selectedTabIndex] ?? 'My Space'));
 
   @override
   void initState() {

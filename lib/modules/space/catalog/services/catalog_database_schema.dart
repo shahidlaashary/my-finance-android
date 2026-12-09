@@ -35,7 +35,7 @@ class CatalogDatabaseSchema {
       CREATE TABLE IF NOT EXISTS labels (
         id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         company_id TEXT NOT NULL, website TEXT, contact_person TEXT, email TEXT, phone TEXT,
-        notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        artwork_path TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
         FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE RESTRICT
       )
     ''');

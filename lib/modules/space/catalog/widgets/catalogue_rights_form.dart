@@ -104,21 +104,21 @@ class _CatalogueRightsFormState extends State<CatalogueRightsForm> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 2, 18, 8),
-          child: DropdownButtonFormField<String>(
-            value: _kind,
-            isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Rights Type',
-              border: OutlineInputBorder(),
-              isDense: true,
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+          child: SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'Holder', label: Text('Holder')),
+                ButtonSegment(value: 'Ownership', label: Text('Ownership')),
+                ButtonSegment(value: 'License', label: Text('License')),
+                ButtonSegment(value: 'Claim', label: Text('Claim')),
+              ],
+              selected: {_kind},
+              onSelectionChanged: (value) {
+                setState(() => _kind = value.first);
+              },
             ),
-            items: _kinds.map((kind) => DropdownMenuItem(
-              value: kind, child: Text(kind),
-            )).toList(),
-            onChanged: (value) {
-              if (value != null) setState(() => _kind = value);
-            },
           ),
         ),
         Expanded(

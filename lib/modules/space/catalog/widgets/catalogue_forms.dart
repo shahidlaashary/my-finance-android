@@ -1076,16 +1076,30 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(_artworkPath!), height: 170, fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Center(child: Text('Artwork preview unavailable'))))),
           Row(children: [
-            Expanded(child: OutlinedButton.icon(onPressed: _pickArtwork, icon: const Icon(Icons.photo_library_outlined), label: Text(_artworkPath == null ? 'Choose artwork' : 'Change artwork'))),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _pickArtwork,
+                icon: const Icon(Icons.photo_library_outlined),
+                label: Row(
+                  children: [
+                    Text(_artworkPath == null ? 'Choose artwork' : 'Change artwork'),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Min: 1400x1400px - Best: 3000×3000px',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(fontSize: 10, color: Colors.grey),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             if (_artworkPath != null) IconButton(onPressed: () => setState(() { _artworkPath = null; _clearArtwork = true; }), icon: const Icon(Icons.delete_outline)),
           ]),
-          const Padding(
-            padding: EdgeInsets.only(top: 6, bottom: 12),
-            child: Text(
-              'Square artwork (1:1) • 3000 × 3000 px recommended • 1400 × 1400 px minimum',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-          ),
           ..._releaseTrackFields(),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

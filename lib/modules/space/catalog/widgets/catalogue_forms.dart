@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -300,7 +301,41 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Future<void> _pickArtwork() async {
     final file = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (file != null && mounted) setState(() { _artworkPath = file.path; _clearArtwork = false; });
+    if (file == null) return;
+
+    try {
+      final decoded = await ui.decodeImageFromList(await file.readAsBytes());
+      final width = decoded.width;
+      final height = decoded.height;
+      decoded.dispose();
+
+      if (width != height) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Artwork must be square (1:1).')),
+          );
+        }
+        return;
+      }
+      if (width < 1400 || height < 1400) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Artwork must be at least 1400 × 1400 px. 3000 × 3000 px is recommended.')),
+          );
+        }
+        return;
+      }
+
+      if (mounted) {
+        setState(() { _artworkPath = file.path; _clearArtwork = false; });
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not read this artwork image. Please choose another image.')),
+        );
+      }
+    }
   }
 
   Future<void> _pickArtistPhoto() async {
@@ -863,7 +898,13 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             Expanded(child: OutlinedButton.icon(onPressed: _pickArtwork, icon: const Icon(Icons.photo_library_outlined), label: Text(_artworkPath == null ? 'Choose artwork' : 'Change artwork'))),
             if (_artworkPath != null) IconButton(onPressed: () => setState(() { _artworkPath = null; _clearArtwork = true; }), icon: const Icon(Icons.delete_outline)),
           ]),
-          const SizedBox(height: 12),
+          const Padding(
+            padding: EdgeInsets.only(top: 6, bottom: 12),
+            child: Text(
+              'Square artwork (1:1) • 3000 × 3000 px recommended • 1400 × 1400 px minimum',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ),
           ..._releaseTrackFields(),
           _dateField(_date, 'Release date'),
           _dropdown<String?>('Label (optional)', _labelId, [

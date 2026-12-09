@@ -293,7 +293,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'iswc': existing?['iswc'], 'publisher': existing?['publisher_name'],
       'publisherId': existing?['publisher_id'],
       'labelCompanyId': existing?['company_id'],
-      'compositionNumber': existing?['composition_number'],
       'assetType': existing?['asset_type'], 'assetId': existing?['asset_id'],
       'payee': existing?['payee_name'], 'periodStart': existing?['period_start'],
       'periodEnd': existing?['period_end'], 'gross': existing?['gross_amount']?.toString(),
@@ -1700,7 +1699,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     addRows(_compositions, 'Composition', (r) => r['title']?.toString() ?? '',
       (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(),
         r['composers']?.toString(), r['lyricists']?.toString(), r['notes']?.toString()],
-      (r) => ['Composition No. ${r['composition_number']}', 'ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
+      (r) => ['ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
     addRows(_royalties, 'Royalty', (r) => ((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'] ?? '').toString(),
       (r) => [((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'])?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
         r['currency_code']?.toString(), r['net_amount']?.toString(), r['payable_amount']?.toString(), r['status']?.toString(),
@@ -2224,7 +2223,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           row: composition,
           kind: 'Composition',
           title: composition['title'].toString(),
-          subtitle: 'No. ${composition['composition_number']} • ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
+          subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
           icon: Icons.library_music_outlined,
           onTap: () => _openForm('Composition', existing: composition),
           onEdit: () => _openForm('Composition', existing: composition),

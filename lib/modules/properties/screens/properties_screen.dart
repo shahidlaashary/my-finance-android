@@ -12,14 +12,16 @@ class PropertiesScreen extends StatefulWidget {
   @override
   State<PropertiesScreen> createState() => _PropertiesScreenState();
 }
-class _PropertiesScreenState extends State<PropertiesScreen> {
-  int tab=0; bool loading=true;
+class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabs;
+  bool loading=true;
   List<Map<String,dynamic>> properties=[], tenants=[], contracts=[], owners=[], rentPayments=[], maintenanceItems=[], reportRows=[];
   String reportCurrency='PKR';
   DateTimeRange? reportRange;
   String _dateKey(DateTime date)=>'${date.year.toString().padLeft(4,'0')}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}';
   String tr(String s)=>appText(context,s,s);
-  @override void initState(){super.initState();load();}
+  @override void initState(){super.initState();_tabs=TabController(length:7,vsync:this);_tabs.addListener((){if(mounted)setState((){});});load();}
+  @override void dispose(){_tabs.dispose();super.dispose();}
   Future<void> load() async {
     setState(()=>loading=true);
     try { await PropertiesService.generateScheduledRentPayments(); final v=await Future.wait([PropertiesService.properties(),PropertiesService.tenants(),PropertiesService.contracts(),PropertiesService.owners(),PropertiesService.rentPayments(),PropertiesService.maintenance(),PropertiesService.financialReport(fromDate:reportRange==null?null:_dateKey(reportRange!.start),toDate:reportRange==null?null:_dateKey(reportRange!.end))]);
@@ -401,16 +403,64 @@ class _PropertiesScreenState extends State<PropertiesScreen> {
     if(properties.isEmpty)Text(tr('No properties added yet.')) else ...properties.take(5).map(propertyTile),
   ]));
   Widget stat(String title,int n,IconData icon)=>Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icon,color:Theme.of(context).colorScheme.primary),const SizedBox(height:7),Text('$n',style:const TextStyle(fontSize:21,fontWeight:FontWeight.bold)),Text(tr(title),maxLines:1,overflow:TextOverflow.ellipsis,style:Theme.of(context).textTheme.bodySmall)])));
-  Widget nav(int i,IconData icon,String label){final selected=tab==i;return Expanded(child:InkWell(onTap:()=>setState(()=>tab=i),child:SizedBox(height:66,child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icon,size:22,color:selected?Theme.of(context).colorScheme.primary:Theme.of(context).hintColor),const SizedBox(height:2),Text(tr(label),style:TextStyle(fontSize:10,fontWeight:FontWeight.w600,color:selected?Theme.of(context).colorScheme.primary:Theme.of(context).hintColor))]))));}
+  Widget nav(int i,IconData icon,IconData selectedIcon,String label){
+    final selected=_tabs.index==i;
+    final colors=Theme.of(context).colorScheme;
+    return Expanded(child:InkWell(
+      onTap:()=>_tabs.index=i,
+      borderRadius:BorderRadius.circular(18),
+      child:SizedBox(height:80,child:Column(
+        mainAxisAlignment:MainAxisAlignment.center,
+        children:[
+          AnimatedContainer(
+            duration:const Duration(milliseconds:200),
+            curve:Curves.easeOut,
+            width:64,height:32,
+            decoration:BoxDecoration(
+              color:selected?colors.secondaryContainer:Colors.transparent,
+              borderRadius:BorderRadius.circular(20),
+            ),
+            alignment:Alignment.center,
+            child:Icon(selected?selectedIcon:icon,size:24,
+              color:selected?colors.onSecondaryContainer:colors.onSurfaceVariant),
+          ),
+          const SizedBox(height:4),
+          if(selected) Text(tr(label),maxLines:1,overflow:TextOverflow.ellipsis,
+            style:TextStyle(fontSize:12,fontWeight:FontWeight.w500,color:colors.onSurface)),
+        ],
+      )),
+    ));
+  }
+  Widget plusDestination(){
+    final colors=Theme.of(context).colorScheme;
+    return Expanded(child:InkWell(
+      onTap:plusMenu,
+      borderRadius:BorderRadius.circular(20),
+      child:SizedBox(height:80,child:Center(
+        child:Container(width:48,height:48,
+          decoration:BoxDecoration(color:colors.primary,borderRadius:BorderRadius.circular(16)),
+          alignment:Alignment.center,
+          child:Icon(Icons.add_rounded,color:colors.onPrimary,size:30),
+        ),
+      )),
+    ));
+  }
   @override Widget build(BuildContext context){
     final pages=[overview(),listing(properties,'Properties'),listing(tenants,'Tenants'),listing(contracts,'Contracts'),listing(owners,'Owners'),listing(maintenanceItems,'Maintenance'),reports()];
-    return Scaffold(appBar:AppBar(title:Text(tr('Properties Manager')),actions:[IconButton(tooltip:tr('Financial Reports'),onPressed:()=>setState(()=>tab=6),icon:const Icon(Icons.assessment_outlined)),IconButton(onPressed:load,icon:const Icon(Icons.refresh))]),
-      body:loading?const Center(child:CircularProgressIndicator()):IndexedStack(index:tab,children:pages),
-      bottomNavigationBar:Container(color:Theme.of(context).colorScheme.surface,child:SafeArea(top:false,child:SizedBox(height:66,child:Row(children:[
-        nav(0,Icons.dashboard_outlined,'Overview'),nav(1,Icons.home_work_outlined,'Properties'),
-        Expanded(child:InkWell(onTap:plusMenu,child:Center(child:Container(width:43,height:43,decoration:BoxDecoration(color:Theme.of(context).colorScheme.primary,borderRadius:BorderRadius.circular(15)),child:Icon(Icons.add_rounded,color:Theme.of(context).colorScheme.onPrimary,size:29))))),
-        nav(2,Icons.people_outline,'Tenants'),nav(3,Icons.description_outlined,'Contracts'),nav(4,Icons.badge_outlined,'Owners'),nav(5,Icons.handyman_outlined,'Maintenance'),
-      ])))),
+    return Scaffold(appBar:AppBar(title:Text(tr('Properties Manager')),actions:[IconButton(tooltip:tr('Financial Reports'),onPressed:()=>_tabs.index=6,icon:const Icon(Icons.assessment_outlined)),IconButton(onPressed:load,icon:const Icon(Icons.refresh))]),
+      body:loading?const Center(child:CircularProgressIndicator()):TabBarView(controller:_tabs,children:pages),
+      bottomNavigationBar:Container(
+        color:Theme.of(context).colorScheme.surface,
+        child:SafeArea(top:false,child:Row(children:[
+          nav(0,Icons.dashboard_outlined,Icons.dashboard_rounded,'Overview'),
+          nav(1,Icons.home_work_outlined,Icons.home_work_rounded,'Properties'),
+          plusDestination(),
+          nav(2,Icons.people_outline,Icons.people_rounded,'Tenants'),
+          nav(3,Icons.description_outlined,Icons.description_rounded,'Contracts'),
+          nav(4,Icons.badge_outlined,Icons.badge_rounded,'Owners'),
+          nav(5,Icons.handyman_outlined,Icons.handyman_rounded,'Maintenance'),
+        ])),
+      ),
     );
   }
 }

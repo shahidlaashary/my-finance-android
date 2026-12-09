@@ -3,6 +3,7 @@ import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/screens/import_export_catalog_screen.dart';
+import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
 import 'package:my_finance/modules/space/content_id/presentation/reports_screen.dart' as content_id_reports;
@@ -101,21 +102,24 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _entry(
-              title: 'Royalty Report',
-              subtitle: 'View royalty reports and analytics',
-              onTap: () => catalogueKey?.currentState?.openRoyaltyReports(),
+              title: 'Reports Center',
+              subtitle: 'Open royalty and Content ID reports',
+              onTap: () => _open(
+                context,
+                ReportsCenterScreen(
+                  onOpenRoyaltyReport: () => catalogueKey?.currentState?.openRoyaltyReports(),
+                  onOpenContentIdReports: () => _open(
+                    context,
+                    const content_id_reports.ReportsScreen(),
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 8),
             _entry(
               title: 'Content ID Management',
               subtitle: 'Fingerprint storage health and processing queue',
               onTap: () => _open(context, const content_id.ManagementScreen()),
-            ),
-            const SizedBox(height: 8),
-            _entry(
-              title: 'Content ID Reports',
-              subtitle: 'View Content ID activity, comparisons and export reports',
-              onTap: () => _open(context, const content_id_reports.ReportsScreen()),
             ),
             const SizedBox(height: 8),
             _entry(

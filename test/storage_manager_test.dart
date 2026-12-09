@@ -33,9 +33,9 @@ void main() {
       extension: '.PDF',
     );
 
-    expect(media.path, endsWith('/content_id/audio/media_123-abc.mp3'));
-    expect(fingerprint.path, endsWith('/content_id/fingerprints/fp_123-abc.bin'));
-    expect(evidence.path, endsWith('/content_id/evidence/evidence_123.pdf'));
+    expect(media.path, endsWith('/studio/audio/media_123-abc.mp3'));
+    expect(fingerprint.path, endsWith('/studio/fingerprints/fp_123-abc.bin'));
+    expect(evidence.path, endsWith('/studio/evidence/evidence_123.pdf'));
   });
 
   test('rejects path traversal and separator characters in IDs', () async {

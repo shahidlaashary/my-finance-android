@@ -287,7 +287,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'releaseType': existing?['release_type'] ?? 'single',
       'date': existing?['release_date'], 'upc': existing?['upc'],
       'labelId': existing?['label_id'], 'companyId': existing?['company_id'],
-      'distributorId': existing?['distributor_id'], 'artworkPath': existing?['artwork_path'],
+       'distributorId': existing?['distributor_id'],
       'releaseId': existing?['release_id'], 'mediaFileId': existing?['media_file_id'],
       'isrc': existing?['isrc'],
       'iswc': existing?['iswc'], 'publisher': existing?['publisher_name'],
@@ -721,10 +721,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              if ((release['artwork_path']?.toString() ?? '').isNotEmpty)
-                ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.file(File(release['artwork_path'].toString()), height: 220, width: double.infinity, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
-              const SizedBox(height: 10),
-              Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
+              const SizedBox(height: 10),              Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
               Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => _editRelease(release), icon: const Icon(Icons.edit_outlined), label: const Text('Edit release'))),
               const SizedBox(height: 6),
               Text('${release['release_type']} • Release No. ${release['release_number']}'),
@@ -1588,8 +1585,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         await _service.updateRelease(id: existing['id'].toString(), title: name,
           releaseType: releaseType, releaseDate: date.isEmpty ? null : date,
           upc: upc.isEmpty ? null : upc, labelId: labelId, companyId: companyId,
-          distributorId: distributorId, notes: notes, artworkPath: artworkPath,
-          clearArtwork: data['clearArtwork'] == true);
+          distributorId: distributorId, notes: notes);
         await _service.replaceReleaseTracks(existing['id'].toString(),
           trackValues);
         await _service.replaceReleaseCredits(existing['id'].toString(),
@@ -1598,8 +1594,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         final releaseId = await _service.createRelease(title: name, releaseType: releaseType,
           releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
           labelId: labelId, companyId: companyId, distributorId: distributorId, notes: notes,
-          credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{},
-          artworkPath: artworkPath);
+          credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
         await _service.replaceReleaseTracks(releaseId,
           trackValues);
       }

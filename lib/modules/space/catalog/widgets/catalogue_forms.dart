@@ -187,13 +187,15 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     if (selectedLabel.isNotEmpty) _companyId = selectedLabel.first['company_id']?.toString();
     _distributorId = v['distributorId']?.toString();
     _artworkPath = v['artworkPath']?.toString();
-    final initialCredits = v['credits'];
-    if (initialCredits is Map) {
-      for (final entry in initialCredits.entries) {
-        final role = entry.key.toString();
-        final values = entry.value;
-        if (_compositionCredits.containsKey(role) && values is Iterable) {
-          _compositionCredits[role]!.addAll(values.map((value) => value.toString()));
+    if (widget.kind == 'Composition') {
+      final initialCredits = v['credits'];
+      if (initialCredits is Map) {
+        for (final entry in initialCredits.entries) {
+          final role = entry.key.toString();
+          final values = entry.value;
+          if (_compositionCredits.containsKey(role) && values is Iterable) {
+            _compositionCredits[role]!.addAll(values.map((value) => value.toString()));
+          }
         }
       }
     }
@@ -874,7 +876,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       'isrc': _releaseTrackIsrcs[i].text.trim(),
             'mediaFileId': _releaseTrackMediaIds[i],
     }).where((track) => (track['title'] as String).isNotEmpty).toList(),
-    'credits': _compositionCredits.map((k,v) => MapEntry(k, v.toList())),
+    if (widget.kind == 'Composition') 'credits': _compositionCredits.map((k,v) => MapEntry(k, v.toList())),
     'releaseId': _releaseId, 'mediaFileId': _mediaFileId,
     'isrc': _isrc.text.trim(),
 

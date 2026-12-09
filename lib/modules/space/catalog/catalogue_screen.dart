@@ -18,6 +18,7 @@ import 'package:my_finance/modules/space/catalog/services/rights_management_serv
 
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'services/catalogue_service.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 
@@ -276,6 +277,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final initialValues = <String, Object?>{
       'name': existing?[kind == 'Artist' ? 'display_name' : 'title'] ?? existing?['name'],
       'legal': existing?['legal_name'], 'notes': existing?['notes'],
+      'artistPhotoPath': existing?['photo_path'], 'city': existing?['city'],
+      'spotifyProfile': existing?['spotify_profile'], 'youtubeChannel': existing?['youtube_channel'],
+      'appleMusicProfile': existing?['apple_music_profile'], 'socialMediaLinks': existing?['social_media_links'],
       'website': existing?['website'], 'contact': existing?['contact'],
       'contactPerson': existing?['contact_person'], 'email': existing?['email'],
       'phone': existing?['phone'], 'address': existing?['address'],
@@ -1404,12 +1408,52 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final notes = rawNotes.isEmpty ? null : rawNotes;
     final editing = existing != null;
     if (kind == 'Artist') {
+      final selectedPhoto = data['artistPhotoPath']?.toString();
+      final oldPhoto = existing?['photo_path']?.toString();
+      String? photoPath = oldPhoto;
+      if (data['clearArtistPhoto'] == true) {
+        photoPath = null;
+      } else if (selectedPhoto != null && selectedPhoto.isNotEmpty && selectedPhoto != oldPhoto) {
+        final directory = await MySpaceService.instance.filesDirectory;
+        final photoDirectory = Directory(p.join(directory.path, 'artist_profiles'));
+        await photoDirectory.create(recursive: true);
+        final extension = p.extension(selectedPhoto).toLowerCase();
+        final target = p.join(photoDirectory.path,
+          'artist_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}');
+        photoPath = (await File(selectedPhoto).copy(target)).path;
+      }
+      final legal = (data['legal'] as String? ?? '').trim();
+      final phone = (data['phone'] as String? ?? '').trim();
+      final email = (data['email'] as String? ?? '').trim();
+      final address = (data['address'] as String? ?? '').trim();
+      final city = (data['city'] as String? ?? '').trim();
+      final country = (data['country'] as String? ?? '').trim();
+      final spotify = (data['spotifyProfile'] as String? ?? '').trim();
+      final youtube = (data['youtubeChannel'] as String? ?? '').trim();
+      final appleMusic = (data['appleMusicProfile'] as String? ?? '').trim();
+      final socialLinks = (data['socialMediaLinks'] as String? ?? '').trim();
+      final optional = (String value) => value.isEmpty ? null : value;
       if (editing) {
         await _service.updateArtist(existing['id'].toString(), name,
-          legalName: (data['legal'] as String).isEmpty ? null : data['legal'] as String, notes: notes);
+          legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
+          email: optional(email), address: optional(address), city: optional(city),
+          country: optional(country), spotifyProfile: optional(spotify),
+          youtubeChannel: optional(youtube), appleMusicProfile: optional(appleMusic),
+          socialMediaLinks: optional(socialLinks), notes: notes);
       } else {
         await _service.createArtist(name,
-          legalName: (data['legal'] as String).isEmpty ? null : data['legal'] as String, notes: notes);
+          legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
+          email: optional(email), address: optional(address), city: optional(city),
+          country: optional(country), spotifyProfile: optional(spotify),
+          youtubeChannel: optional(youtube), appleMusicProfile: optional(appleMusic),
+          socialMediaLinks: optional(socialLinks), notes: notes);
+      }
+      if (data['clearArtistPhoto'] == true && oldPhoto != null && oldPhoto.isNotEmpty) {
+        final photoDirectory = p.join((await MySpaceService.instance.filesDirectory).path, 'artist_profiles');
+        if (p.isWithin(photoDirectory, oldPhoto)) {
+          final oldFile = File(oldPhoto);
+          if (await oldFile.exists()) await oldFile.delete();
+        }
       }
     } else if (kind == 'Label') {
       final companyId = data['labelCompanyId']?.toString() ?? '';

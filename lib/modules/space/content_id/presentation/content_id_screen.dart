@@ -68,11 +68,11 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
   }
 
   Widget _body() => ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 20), children: [
-    _toolCard(title: 'Media Library', description: 'Import, browse and manage audio, video and image files for fingerprinting and comparison.', icon: Icons.perm_media_outlined, accent: const Color(0xFF3E7B9C), onTap: () => _open('Media Library')),
+    _toolCard(title: 'Media Library', description: 'Import and manage media files for fingerprinting.', icon: Icons.perm_media_outlined, accent: const Color(0xFF3E7B9C), onTap: () => _open('Media Library')),
     const SizedBox(height: 8),
     _toolCard(title: 'Audio Match', description: 'Generate audio fingerprints and search for matching audio in your library.', icon: Icons.graphic_eq_rounded, accent: const Color(0xFF8758B7), onTap: () => _open('Audio Match')),
     const SizedBox(height: 8),
-    _toolCard(title: 'Composition Match', description: 'Analyze musical features and find potential composition similarities across different recordings.', icon: Icons.music_note_rounded, accent: const Color(0xFFB77936), onTap: () => _open('Composition Match')),
+    _toolCard(title: 'Composition Match', description: 'Find potential composition matches across recordings.', icon: Icons.music_note_rounded, accent: const Color(0xFFB77936), onTap: () => _open('Composition Match')),
     const SizedBox(height: 8),
     _toolCard(title: 'Visual Match', description: 'Generate persistent video fingerprints and scan your imported video library.', icon: Icons.video_camera_back_outlined, accent: const Color(0xFF21867D), onTap: () => _open('Visual Match')),
     const SizedBox(height: 8),

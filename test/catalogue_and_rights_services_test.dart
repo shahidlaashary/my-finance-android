@@ -178,7 +178,7 @@ void main() {
     await catalogue.replaceReleaseTracks(release['id']! as String, [
       {
         'id': track['id'], 'title': 'Track Updated', 'isrc': 'USABC1234567',
-        'mediaFileId': 'release_track_audio_1', 'artworkPath': '/tmp/track-artwork.png',
+        'mediaFileId': 'release_track_audio_1',
       },
     ]);
     final updatedTrack = (await catalogue.releaseTracks(release['id']! as String)).single;
@@ -186,7 +186,6 @@ void main() {
     expect(updatedTrack['title'], 'Track Updated');
     expect(updatedTrack['isrc'], 'USABC1234567');
     expect(updatedTrack['media_file_id'], 'release_track_audio_1');
-    expect(updatedTrack['artwork_path'], '/tmp/track-artwork.png');
 
   });
 

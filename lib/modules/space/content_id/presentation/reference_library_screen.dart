@@ -295,7 +295,7 @@ class _ReferenceLibraryScreenState
             Card(
               color: Theme.of(context).colorScheme.surfaceContainerLow,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -303,14 +303,14 @@ class _ReferenceLibraryScreenState
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w800,
                             )),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 3),
                     Text(
                       'Fingerprints generated from your managed Content ID media. Audio and visual references stay indexed independently.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
                         _metric(context, 'Loaded references', _fingerprints.length),

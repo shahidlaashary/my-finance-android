@@ -984,6 +984,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'releaseType': _releaseType,
     'labelCompanyId': _labelCompanyId,
     'date': _storedDate(_date.text), 'upc': _upc.text.trim(), 'labelId': _labelId,
+    'artworkPath': _artworkPath, 'clearArtwork': _clearArtwork,
     'tracks': List.generate(_releaseTrackTitles.length, (i) => {
       'id': _releaseTrackIds[i],
       'title': _releaseTrackTitles[i].text.trim(),

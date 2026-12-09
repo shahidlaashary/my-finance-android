@@ -86,7 +86,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final List<TextEditingController> _releaseTrackIsrcs = [TextEditingController()];
   final List<String?> _releaseTrackMediaIds = [null];
   final List<String?> _releaseTrackIds = [null];
-  final List<String?> _releaseTrackArtworkPaths = [null];
   String _releaseType = 'single';
   String _status = 'pending';
   String? _releaseId;
@@ -170,13 +169,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _releaseTrackIsrcs.first.text = isrc;
           _releaseTrackMediaIds[0] = item['media_file_id']?.toString();
           _releaseTrackIds[0] = item['id']?.toString();
-          _releaseTrackArtworkPaths[0] = item['artwork_path']?.toString();
         } else {
           _releaseTrackTitles.add(TextEditingController(text: title));
           _releaseTrackIsrcs.add(TextEditingController(text: isrc));
           _releaseTrackMediaIds.add(item['media_file_id']?.toString());
           _releaseTrackIds.add(item['id']?.toString());
-          _releaseTrackArtworkPaths.add(item['artwork_path']?.toString());
         }
       }
     }
@@ -628,13 +625,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _creditField('lyricist'),
   ];
 
-  Future<void> _pickTrackArtwork(int index) async {
-    final image = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 100);
-    if (image != null && mounted) setState(() => _releaseTrackArtworkPaths[index] = image.path);
-  }
-
-
-
   List<Widget> _releaseTrackFields() => [
     const Padding(padding: EdgeInsets.only(top: 4, bottom: 8), child: Text('Tracks',
       style: TextStyle(fontWeight: FontWeight.w600))),
@@ -657,22 +647,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             decoration: const InputDecoration(labelText: 'ISRC (optional)', border: OutlineInputBorder()),
           ),
           const SizedBox(height: 8),
-          if ((_releaseTrackArtworkPaths[i] ?? '').isNotEmpty)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.file(File(_releaseTrackArtworkPaths[i]!), height: 120, fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const SizedBox(height: 60, child: Center(child: Text('Track artwork preview unavailable')))),
-            ),
-          Row(children: [
-            Expanded(child: OutlinedButton.icon(
-              onPressed: () => _pickTrackArtwork(i),
-              icon: const Icon(Icons.image_outlined),
-              label: Text((_releaseTrackArtworkPaths[i] ?? '').isEmpty ? 'Choose track artwork' : 'Change track artwork'),
-            )),
-            if ((_releaseTrackArtworkPaths[i] ?? '').isNotEmpty)
-              IconButton(onPressed: () => setState(() => _releaseTrackArtworkPaths[i] = null),
-                icon: const Icon(Icons.delete_outline)),
-          ]),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
             value: _releaseTrackMediaIds[i],
@@ -695,7 +669,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                 _releaseTrackIsrcs.removeAt(i).dispose();
                 _releaseTrackMediaIds.removeAt(i);
                 _releaseTrackIds.removeAt(i);
-                _releaseTrackArtworkPaths.removeAt(i);
               }),
               icon: const Icon(Icons.remove_circle_outline),
             )),
@@ -708,7 +681,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _releaseTrackIsrcs.add(TextEditingController());
           _releaseTrackMediaIds.add(null);
           _releaseTrackIds.add(null);
-          _releaseTrackArtworkPaths.add(null);
         }),
         icon: const Icon(Icons.add), label: const Text('Add track'),
       )),
@@ -792,7 +764,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
               _releaseTrackMediaIds.removeRange(1, _releaseTrackMediaIds.length);
               _releaseTrackIds.removeRange(1, _releaseTrackIds.length);
-              _releaseTrackArtworkPaths.removeRange(1, _releaseTrackArtworkPaths.length);
             }
           }))),
             const SizedBox(width: 10),
@@ -873,7 +844,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'tracks': List.generate(_releaseTrackTitles.length, (i) => {
       'id': _releaseTrackIds[i],
       'title': _releaseTrackTitles[i].text.trim(),
-      'artworkPath': _releaseTrackArtworkPaths[i],
       'isrc': _releaseTrackIsrcs[i].text.trim(),
             'mediaFileId': _releaseTrackMediaIds[i],
     }).where((track) => (track['title'] as String).isNotEmpty).toList(),
@@ -916,7 +886,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       for (var i = 0; i < _releaseTrackMediaIds.length; i++) {
         _releaseTrackMediaIds[i] = null;
         _releaseTrackIds[i] = null;
-        _releaseTrackArtworkPaths[i] = null;
       }
       if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
         for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }

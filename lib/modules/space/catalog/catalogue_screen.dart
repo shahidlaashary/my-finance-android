@@ -748,7 +748,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Text('${track['disc_number']}.${track['release_track_number']}'),
+                    leading: const Icon(Icons.music_note_outlined),
                     title: Text(track['title'].toString()),
                     subtitle: Text('ISRC: ${track['isrc'] ?? 'Not assigned'}'),
                   ),

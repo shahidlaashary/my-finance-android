@@ -142,7 +142,9 @@ class MediaLibraryService {
     for (final fingerprint in fingerprints) {
       await storage.deleteManagedFile(fingerprint.dataFilePath);
     }
-    await storage.deleteManagedFile(media.storagePath);
+    if (!media.isSharedSource) {
+      await storage.deleteManagedFile(media.storagePath);
+    }
   }
 
   /// Removes only the Content ID catalogue row. This is used for import rollback;

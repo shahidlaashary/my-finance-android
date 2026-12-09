@@ -764,7 +764,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       case 'Release':
         return [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(flex: 2, child: _dropdown<String>('Release type', _releaseType, const [
+            Expanded(flex: 3, child: _dropdown<String>('Release type', _releaseType, const [
             DropdownMenuItem(value: 'single', child: Text('Single')),
             DropdownMenuItem(value: 'ep', child: Text('EP')),
             DropdownMenuItem(value: 'album', child: Text('Album')),
@@ -781,7 +781,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             }
           }))),
             const SizedBox(width: 10),
-            Expanded(flex: 3, child: _field(_name, 'Release title', required: true)),
+            Expanded(flex: 7, child: _field(_name, 'Release title', required: true)),
           ]),
           const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Release artwork', style: TextStyle(fontWeight: FontWeight.w600))),
           if (_artworkPath != null)

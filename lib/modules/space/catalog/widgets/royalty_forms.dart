@@ -404,9 +404,31 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         child: SizedBox(
           width: double.infinity,
           child: SegmentedButton<String>(
+            showSelectedIcon: false,
+            style: ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+              ),
+              textStyle: const WidgetStatePropertyAll(
+                TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+            ),
             segments: const [
-              ButtonSegment(value: 'received', label: Text('Received')),
-              ButtonSegment(value: 'payable', label: Text('Payable')),
+              ButtonSegment(
+                value: 'received',
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Received', maxLines: 1, softWrap: false),
+                ),
+              ),
+              ButtonSegment(
+                value: 'payable',
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Payable', maxLines: 1, softWrap: false),
+                ),
+              ),
             ],
             selected: {_type},
             onSelectionChanged: widget.isEditing ? null : (value) {

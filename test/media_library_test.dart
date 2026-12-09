@@ -155,8 +155,6 @@ void main() {
     await mySpaceDatabase.insert('release_tracks', {
       'id': 'release-track-1',
       'release_id': 'release-1',
-      'disc_number': 1,
-      'track_number': 1,
       'title': 'Linked Track',
       'media_file_id': 'studio_recording_1',
       'created_at': now,

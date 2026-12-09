@@ -1933,7 +1933,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         children: [
           Container(
             constraints: const BoxConstraints(minHeight: 144),
-            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,

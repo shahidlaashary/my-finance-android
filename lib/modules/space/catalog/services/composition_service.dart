@@ -17,7 +17,9 @@ class CompositionService {
 
   Future<List<Map<String, Object?>>> compositions() async =>
       (await _db).rawQuery('''
-        SELECT c.id, c.title, c.iswc,
+        SELECT c.id, c.title, c.iswc, c.composition_type,
+          c.original_work_title, c.original_composer, c.adaptation_details,
+          c.arrangement_details, c.included_compositions_json,
           COALESCE(pc.name, c.publisher_name) AS publisher_name,
           c.notes, c.created_at, c.updated_at,
           (SELECT GROUP_CONCAT(a.display_name, ', ')
@@ -39,6 +41,12 @@ class CompositionService {
     String? publisherName,
     String? publisherId,
     String? notes,
+    String compositionType = 'original',
+    String? originalWorkTitle,
+    String? originalComposer,
+    String? adaptationDetails,
+    String? arrangementDetails,
+    String? includedCompositionsJson,
     Map<String, List<String>> credits = const {},
   }) async {
     final name = title.trim();
@@ -56,6 +64,12 @@ class CompositionService {
         'id': id, 'title': name,
         'iswc': code == null || code.isEmpty ? null : code,
         'publisher_name': publisherName?.trim().isEmpty == true ? null : publisherName?.trim(),
+        'composition_type': compositionType,
+        'original_work_title': originalWorkTitle?.trim().isEmpty == true ? null : originalWorkTitle?.trim(),
+        'original_composer': originalComposer?.trim().isEmpty == true ? null : originalComposer?.trim(),
+        'adaptation_details': adaptationDetails?.trim().isEmpty == true ? null : adaptationDetails?.trim(),
+        'arrangement_details': arrangementDetails?.trim().isEmpty == true ? null : arrangementDetails?.trim(),
+        'included_compositions_json': includedCompositionsJson?.trim().isNotEmpty == true ? includedCompositionsJson!.trim() : '[]',
         'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
         'created_at': now, 'updated_at': now,
       });
@@ -76,6 +90,12 @@ class CompositionService {
     String? publisherName,
     String? publisherId,
     String? notes,
+    String? compositionType,
+    String? originalWorkTitle,
+    String? originalComposer,
+    String? adaptationDetails,
+    String? arrangementDetails,
+    String? includedCompositionsJson,
     Map<String, List<String>>? credits,
   }) async {
     final name = title.trim();
@@ -91,6 +111,12 @@ class CompositionService {
         'title': name,
         'iswc': code == null || code.isEmpty ? null : code,
         'publisher_name': publisherName?.trim().isEmpty == true ? null : publisherName?.trim(),
+        if (compositionType != null) 'composition_type': compositionType,
+        if (originalWorkTitle != null) 'original_work_title': originalWorkTitle.trim().isEmpty ? null : originalWorkTitle.trim(),
+        if (originalComposer != null) 'original_composer': originalComposer.trim().isEmpty ? null : originalComposer.trim(),
+        if (adaptationDetails != null) 'adaptation_details': adaptationDetails.trim().isEmpty ? null : adaptationDetails.trim(),
+        if (arrangementDetails != null) 'arrangement_details': arrangementDetails.trim().isEmpty ? null : arrangementDetails.trim(),
+        if (includedCompositionsJson != null) 'included_compositions_json': includedCompositionsJson.trim().isEmpty ? '[]' : includedCompositionsJson.trim(),
         'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),
         'updated_at': _now(),
       }, where: 'id = ?', whereArgs: [id]);

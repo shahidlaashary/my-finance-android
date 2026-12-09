@@ -627,35 +627,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       onChanged: changed,
     );
 
-  Widget _hero(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [Color(0xFF10283C), Color(0xFF1F5667), Color(0xFF267B7A)]),
-        boxShadow: [BoxShadow(color: const Color(0xFF174A5A).withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 5))],
-      ),
-      child: Row(children: [
-        Container(width: 42, height: 42,
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
-          child: const Icon(Icons.graphic_eq_rounded, color: Color(0xFF8FE1D1), size: 23)),
-        const SizedBox(width: 12),
-        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text('AI MUSIC STUDIO', style: TextStyle(color: Color(0xFF8FE1D1), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8)),
-          SizedBox(height: 3),
-          Text('Create music on your phone', maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
-          SizedBox(height: 2),
-          Text('On-device songs · AI lyrics · Saraiki support', maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Colors.white70, fontSize: 11)),
-        ])),
-        const SizedBox(width: 8),
-        const Icon(Icons.auto_awesome_rounded, color: Color(0xFF8FE1D1), size: 21),
-      ]),
-    );
-  }
-
   Future<void> _showDeviceModelsSheet() async {
     await showModalBottomSheet<void>(
       context: context,
@@ -732,8 +703,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _hero(context),
-        const SizedBox(height: 16),
         _heading(context, 'Welcome to AI Music', 'Your on-device music creation workspace.'),
         const SizedBox(height: 12),
         GridView.count(
@@ -865,12 +834,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
-        // Prompt-first layout: the song idea is the primary action, with
-        // detailed production settings kept out of the way until needed.
-        _hero(context),
-        const SizedBox(height: 16),
-        _heading(context, 'What should your song sound like?', 'Start with a description. Add lyrics or let AI write them.'),
-        const SizedBox(height: 12),
         _field('Song title (optional)', hint: 'Name your track', controller: _title),
         const SizedBox(height: 10),
         _field(

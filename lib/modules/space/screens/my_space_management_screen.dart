@@ -3,6 +3,7 @@ import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/screens/import_export_catalog_screen.dart';
+import 'package:my_finance/modules/space/screens/industry_partners_screen.dart';
 import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
@@ -60,27 +61,18 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _entry(
-              title: 'Companies',
-              subtitle: 'Manage your own companies',
-              onTap: () => _openCatalogEntity(context, 'Company'),
-            ),
-            const SizedBox(height: 8),
-            _entry(
-              title: 'Publishers',
-              subtitle: 'Manage independent publishing companies',
-              onTap: () => _openCatalogEntity(context, 'Publisher'),
-            ),
-            const SizedBox(height: 8),
-            _entry(
-              title: 'Labels',
-              subtitle: 'Manage labels linked to your companies',
-              onTap: () => _openCatalogEntity(context, 'Label'),
-            ),
-            const SizedBox(height: 8),
-            _entry(
-              title: 'Distributors',
-              subtitle: 'Manage external distribution partners',
-              onTap: () => _openCatalogEntity(context, 'Distributor'),
+              title: 'Industry Partners',
+              subtitle: 'Manage companies, publishers, labels and distributors',
+              onTap: () => _open(
+                context,
+                IndustryPartnersScreen(
+                  onOpenEntity: (entity) {
+                    Navigator.of(context).pop();
+                    Navigator.of(context).pop();
+                    onOpenCatalogEntity?.call(entity);
+                  },
+                ),
+              ),
             ),
             const SizedBox(height: 8),
             _entry(

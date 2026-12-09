@@ -45,7 +45,7 @@ class StudioRecording {
   }
 }
 
-/// Owns Studio recordings in AI Music's independent database.
+/// Owns Studio recordings in Studio's independent database.
 class StudioRecordingService {
   StudioRecordingService({
     Database? database,
@@ -90,7 +90,7 @@ class StudioRecordingService {
       'updated_at': now.toIso8601String(),
     };
     await (await _database).insert(
-      'studio_recordings',
+      'recordings',
       row,
       conflictAlgorithm: ConflictAlgorithm.abort,
     );
@@ -99,7 +99,7 @@ class StudioRecordingService {
 
   Future<int> count() async {
     final rows = await (await _database).rawQuery(
-      'SELECT COUNT(*) AS total FROM studio_recordings',
+      'SELECT COUNT(*) AS total FROM recordings',
     );
     return (rows.first['total'] as num).toInt();
   }
@@ -112,7 +112,7 @@ class StudioRecordingService {
       throw ArgumentError('limit must be positive and offset cannot be negative.');
     }
     final rows = await (await _database).query(
-      'studio_recordings',
+      'recordings',
       orderBy: 'created_at DESC, id ASC',
       limit: limit,
       offset: offset,
@@ -122,7 +122,7 @@ class StudioRecordingService {
 
   Future<void> markSentToContentId(String recordingId, String mediaFileId) async {
     final changed = await (await _database).update(
-      'studio_recordings',
+      'recordings',
       {
         'content_id_media_file_id': mediaFileId,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
@@ -138,7 +138,7 @@ class StudioRecordingService {
   Future<void> delete(String id) async {
     final db = await _database;
     final rows = await db.query(
-      'studio_recordings',
+      'recordings',
       where: 'id = ?',
       whereArgs: [id],
       limit: 1,
@@ -148,6 +148,6 @@ class StudioRecordingService {
       throw StateError('Remove this recording from Content ID before deleting it from Studio.');
     }
     await _storageManager.deleteManagedFile(rows.single['storage_path'] as String);
-    await db.delete('studio_recordings', where: 'id = ?', whereArgs: [id]);
+    await db.delete('recordings', where: 'id = ?', whereArgs: [id]);
   }
 }

@@ -923,7 +923,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   );
 
   List<String> _tabFilterOptions(String tab) => switch (tab) {
-    'Releases' => ['All', 'Single', 'EP', 'Album', 'Compilation', 'Other'],
+    'Releases' => ['All', 'Single', 'EP', 'Album', 'Compilation'],
     'Royalties' => ['All', 'Received', 'Payable'],
     _ => [],
   };

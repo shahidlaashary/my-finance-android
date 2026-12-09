@@ -24,7 +24,7 @@ The current source tree separates app-wide infrastructure, shared capabilities a
 - `lib/shared/` — reusable UI and shared helpers.
 - `test/` — centralized automated tests. All test files are directly inside this folder; there are no module-specific test subfolders.
 
-The finance database connection is shared through `DatabaseManager` and currently opens the version-1 `my_finance.db` schema for fresh test installs. My Space keeps its separate local content database and managed file storage. My Space Content ID maintains its media, fingerprint and processing data layer; Studio AI Music has its own local project/generation database, separate from Content ID.
+The finance database connection is shared through `DatabaseManager` and currently opens the version-1 `finance.db` schema for fresh test installs. My Space keeps its separate local content database and managed file storage. My Space Content ID maintains its media, fingerprint and processing data layer; Studio AI Music has its own local project/generation database, separate from Content ID.
 
 ## Main Navigation
 

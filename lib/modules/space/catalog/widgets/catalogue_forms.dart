@@ -156,7 +156,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _currency.text = v['currency']?.toString() ?? 'USD';
     _paidAt.text = v['paidAt'] == null ? '' : (_parseDateValue(v['paidAt'].toString()) == null ? '' : _displayDate(_parseDateValue(v['paidAt'].toString())!));
     _reference.text = v['reference']?.toString() ?? '';
-    _releaseType = v['releaseType']?.toString() ?? 'single';
+    _releaseType = const {'single', 'ep', 'album', 'compilation'}.contains(v['releaseType']?.toString().toLowerCase())
+        ? v['releaseType']!.toString().toLowerCase()
+        : 'single';
     final initialTracks = v['tracks'];
     if (initialTracks is Iterable) {
       for (final item in initialTracks) {
@@ -781,7 +783,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             DropdownMenuItem(value: 'ep', child: Text('EP')),
             DropdownMenuItem(value: 'album', child: Text('Album')),
             DropdownMenuItem(value: 'compilation', child: Text('Compilation')),
-            DropdownMenuItem(value: 'other', child: Text('Other')),
           ], (v) => setState(() {
             _releaseType = v ?? 'single';
             if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {

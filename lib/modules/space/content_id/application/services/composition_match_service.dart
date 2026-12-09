@@ -6,7 +6,7 @@ import '../../domain/entities/media_file.dart';
 import '../../engines/composition_match/polyphonic_composition_matcher.dart';
 import '../../engines/composition_match/polyphonic_model_manager.dart';
 import '../../engines/composition_match/polyphonic_transcription_engine.dart';
-import '../../infrastructure/database/composition_match_database.dart';
+import '../../services/my_space_service.dart';
 import 'media_library_service.dart';
 import 'processing_cancelled_exception.dart';
 
@@ -50,7 +50,7 @@ class CompositionMatchService {
     PolyphonicTranscriptionEngine? transcriptionEngine,
     PolyphonicCompositionMatcher? matcher,
   }) : _databaseProvider = databaseProvider ??
-           (() => database != null ? Future<Database>.value(database) : CompositionMatchDatabase.database),
+           (() => database != null ? Future<Database>.value(database) : MySpaceService.instance.database),
        mediaLibrary = mediaLibrary ?? MediaLibraryService(),
        transcriptionEngine = transcriptionEngine ?? PolyphonicTranscriptionEngine(),
        matcher = matcher ?? const PolyphonicCompositionMatcher();
@@ -107,14 +107,14 @@ class CompositionMatchService {
     final signature = await _sourceSignature(media);
     final db = await _db;
     final cached = await db.query(
-      'composition_transcriptions',
-      where: 'media_file_id = ? AND model_key = ? AND model_version = ?',
+      'composition_fingerprints',
+      where: 'media_file_id = ? AND algorithm_key = ? AND algorithm_version = ?',
       whereArgs: [media.id, algorithmKey, algorithmVersion],
       limit: 1,
     );
-    if (cached.isNotEmpty && cached.single['source_signature'] == signature) {
+    if (cached.isNotEmpty && cached.single['source_checksum_sha256'] == signature) {
       try {
-        final decoded = jsonDecode(cached.single['note_events_json'] as String);
+        final decoded = jsonDecode(cached.single['features_json'] as String);
         if (decoded is List) {
           final events = decoded.whereType<Map>()
               .map((event) => Map<String, Object?>.from(event)).toList(growable: false);
@@ -137,15 +137,14 @@ class CompositionMatchService {
     if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
     final now = _now();
     await db.insert(
-      'composition_transcriptions',
+      'composition_fingerprints',
       {
         'media_file_id': media.id,
-        'model_key': algorithmKey,
-        'model_version': algorithmVersion,
-        'source_signature': signature,
+        'algorithm_key': algorithmKey,
+        'algorithm_version': algorithmVersion,
+        'source_checksum_sha256': signature,
         'duration_ms': transcription.durationMs,
-        'note_events_json': jsonEncode(transcription.events),
-        'note_count': transcription.events.length,
+        'features_json': jsonEncode(transcription.events),
         'created_at': now,
         'updated_at': now,
       },

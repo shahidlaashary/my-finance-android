@@ -89,88 +89,11 @@ class MySpaceService {
     await _ensureDocumentTables(db);
     await CatalogDatabaseSchema.ensure(db);
     await content_id.DatabaseSchema.create(db, content_id.DatabaseSchema.version);
-    await _importLegacyContentIdDatabase(db);
     _database = db;
     return db;
   }
 
 
-
-  /// Copies legacy Content ID tables from studio.db into space.db once.
-  /// The old file is retained as a safety copy; media/fingerprint file paths
-  /// are deliberately left unchanged.
-  Future<void> _importLegacyContentIdDatabase(Database target) async {
-    const markerKey = 'content_id_studio_db_import_status';
-    final marker = await target.query(
-      'metadata',
-      columns: ['metadata_value'],
-      where: 'metadata_key = ?',
-      whereArgs: [markerKey],
-      limit: 1,
-    );
-    if (marker.isNotEmpty) return;
-
-    final legacyPath = p.join(await getDatabasesPath(), 'studio.db');
-    if (!await File(legacyPath).exists()) {
-      await target.insert('metadata', {
-        'metadata_key': markerKey,
-        'metadata_value': 'no_legacy_database',
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }, conflictAlgorithm: ConflictAlgorithm.ignore);
-      return;
-    }
-
-    var attached = false;
-    try {
-      await target.execute('ATTACH DATABASE ? AS legacy_content_id', [legacyPath]);
-      attached = true;
-      final tableRows = await target.rawQuery(
-        "SELECT name FROM legacy_content_id.sqlite_master WHERE type = 'table'",
-      );
-      final legacyTables = tableRows
-          .map((row) => row['name']?.toString())
-          .whereType<String>()
-          .toSet();
-
-      if (!legacyTables.contains('media_files')) {
-        await target.insert('metadata', {
-          'metadata_key': markerKey,
-          'metadata_value': 'no_content_id_tables',
-          'updated_at': DateTime.now().toUtc().toIso8601String(),
-        }, conflictAlgorithm: ConflictAlgorithm.ignore);
-        return;
-      }
-
-      const tables = [
-        'media_files', 'media_metadata', 'processing_jobs', 'fingerprints',
-        'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories',
-        'activity_logs', 'metadata',
-      ];
-      await target.transaction((txn) async {
-        for (final table in tables) {
-          if (!legacyTables.contains(table)) continue;
-          await txn.execute('INSERT OR IGNORE INTO $table SELECT * FROM legacy_content_id.$table');
-        }
-        for (final table in tables) {
-          if (!legacyTables.contains(table)) continue;
-          final sourceRows = await txn.rawQuery('SELECT COUNT(*) AS total FROM legacy_content_id.$table');
-          final targetRows = await txn.rawQuery('SELECT COUNT(*) AS total FROM $table');
-          final sourceCount = (sourceRows.first['total'] as num).toInt();
-          final targetCount = (targetRows.first['total'] as num).toInt();
-          if (targetCount < sourceCount) {
-            throw StateError('Content ID database import verification failed for $table.');
-          }
-        }
-        await txn.insert('metadata', {
-          'metadata_key': markerKey,
-          'metadata_value': 'completed',
-          'updated_at': DateTime.now().toUtc().toIso8601String(),
-        }, conflictAlgorithm: ConflictAlgorithm.replace);
-      });
-    } finally {
-      if (attached) await target.execute('DETACH DATABASE legacy_content_id');
-    }
-  }
 
   Future<void> _ensureCollectionTables(Database db) async {
     await db.execute('CREATE TABLE IF NOT EXISTS $_collectionsTable (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL)');

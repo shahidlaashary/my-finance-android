@@ -816,7 +816,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       case 'Release':
         return [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+            // The parent ListView already provides the same 18px horizontal
+            // and 8px top inset used by the Royalty selector.
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 14),
             child: SizedBox(
               width: double.infinity,
               child: SegmentedButton<String>(

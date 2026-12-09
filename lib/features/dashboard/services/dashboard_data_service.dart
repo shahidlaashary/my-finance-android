@@ -4,7 +4,7 @@ import 'package:my_finance/core/database/database_manager.dart';
 import 'package:my_finance/core/settings/app_settings_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
 
-/// Dashboard ke read models aur alert state my_finance.db mein save/manage karta hai.
+/// Dashboard ke read models aur alert state finance.db mein save/manage karta hai.
 class DashboardDataService {
   DashboardDataService._();
 

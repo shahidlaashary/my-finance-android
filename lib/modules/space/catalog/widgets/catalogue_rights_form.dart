@@ -108,7 +108,6 @@ class _CatalogueRightsFormState extends State<CatalogueRightsForm> {
           child: SizedBox(
             width: double.infinity,
             child: SegmentedButton<String>(
-              showSelectedIcon: false,
               style: ButtonStyle(
                 visualDensity: VisualDensity.compact,
                 padding: const WidgetStatePropertyAll(

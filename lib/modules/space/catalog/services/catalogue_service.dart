@@ -240,8 +240,21 @@ class CatalogueService {
         'created_at': now,
         'updated_at': now,
       });
+      for (final entry in credits.entries) {
+        final role = entry.key.trim().toLowerCase();
+        if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
+        var position = 0;
+        for (final artistId in entry.value.toSet()) {
+          await txn.insert('release_artists', {
+            'release_id': id,
+            'artist_id': artistId,
+            'credit_role': role,
+            'position': position++,
+          });
+        }
       }
     });
+    return id;
   }
 
   Future<void> updateRelease({

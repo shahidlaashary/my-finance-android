@@ -647,7 +647,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             decoration: const InputDecoration(labelText: 'ISRC (optional)', border: OutlineInputBorder()),
           ),
           const SizedBox(height: 8),
-          const SizedBox(height: 8),
           DropdownButtonFormField<String?>(
             value: _releaseTrackMediaIds[i],
             isExpanded: true,

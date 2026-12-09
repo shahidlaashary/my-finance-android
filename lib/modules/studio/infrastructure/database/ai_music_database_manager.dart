@@ -3,12 +3,12 @@ import 'package:sqflite/sqflite.dart';
 
 import 'ai_music_database_schema.dart';
 
-/// Owns the fully separate ai_music.db SQLite database.
+/// Owns the fully separate studio.db SQLite database.
 class AiMusicDatabaseManager {
   AiMusicDatabaseManager._();
 
   static final AiMusicDatabaseManager instance = AiMusicDatabaseManager._();
-  static const String databaseName = 'ai_music.db';
+  static const String databaseName = 'studio.db';
 
   Database? _database;
   Future<Database>? _opening;

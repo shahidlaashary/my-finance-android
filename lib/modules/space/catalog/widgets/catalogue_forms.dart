@@ -304,10 +304,13 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     if (file == null) return;
 
     try {
-      final decoded = await ui.decodeImageFromList(await file.readAsBytes());
+      final codec = await ui.instantiateImageCodec(await file.readAsBytes());
+      final frame = await codec.getNextFrame();
+      final decoded = frame.image;
       final width = decoded.width;
       final height = decoded.height;
       decoded.dispose();
+      codec.dispose();
 
       if (width != height) {
         if (mounted) {

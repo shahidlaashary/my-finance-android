@@ -128,7 +128,9 @@ class _RecordingScreenState extends State<RecordingScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete recording?'),
         content: Text(
-          'Delete "${recording.originalName}" from AI Music? Any separate copy already sent to Content ID will remain there.',
+          recording.contentIdMediaFileId == null
+              ? 'Delete "${recording.originalName}" from AI Music?'
+              : 'This recording is registered in Content ID. Remove it from Content ID first, then delete it from AI Music.',
         ),
         actions: [
           TextButton(
@@ -333,23 +335,21 @@ class _RecordingScreenState extends State<RecordingScreen> {
       imported = await MediaImportService(
         storageManager: _storage,
         mediaLibrary: _library,
-      ).importFile(
+      ).registerExistingStudioRecording(
         sourcePath: recording.storagePath,
-        mediaType: MediaType.audio,
         durationMs: recording.durationMs,
       );
       await _recordingService.markSentToContentId(recording.id, imported.id);
       await _loadRecordings();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Recording registered in Content ID Media Library.')),
+          const SnackBar(content: Text('Recording linked to Content ID without copying the audio.')),
         );
       }
     } catch (error) {
       if (imported != null) {
         try {
           await _library.removeRecord(imported.id);
-          await _storage.deleteManagedFile(imported.storagePath);
         } catch (_) {
           // Keep the original Studio recording; a failed rollback can be
           // cleaned up independently from the AI Music recording.
@@ -700,7 +700,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
           ],
           const SizedBox(height: 14),
           Text(
-            'Recordings are stored in the AI Music database. Send a recording to Content ID when you want it available for identification, comparison and catalogue linking.',
+            'Recordings are stored in AI Music. Send a recording to Content ID to register a shared reference for identification, comparison and catalogue linking; the audio file is not duplicated.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                   height: 1.4,

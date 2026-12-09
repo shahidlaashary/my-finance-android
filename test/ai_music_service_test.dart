@@ -27,7 +27,7 @@ void main() {
     expect(names, contains('ai_music_projects'));
     expect(names, contains('generation_jobs'));
     expect(names, contains('originality_checks'));
-    expect(names, contains('studio_recordings'));
+    expect(names, contains('recordings'));
     expect(names, isNot(contains('media_files')));
     final profiles = await service.listVoiceProfiles(includeBuiltIn: true);
     expect(profiles.length, greaterThanOrEqualTo(8));

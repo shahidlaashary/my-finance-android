@@ -12,6 +12,7 @@ import '../../domain/entities/ai_voice_profile.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 import '../design_system.dart';
 import 'ai_music_daw_screen.dart';
+import '../recording_screen.dart';
 
 class AiMusicScreen extends StatefulWidget {
   const AiMusicScreen({super.key});
@@ -69,7 +70,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 6, vsync: this);
+    _tabs = TabController(length: 7, vsync: this);
     _tabs.addListener(() {
       if (mounted) setState(() {});
     });
@@ -1348,7 +1349,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: const Text('Retry')),
         ])))
         : TabBarView(controller: _tabs, children: [
-          _homeTab(context), _createTab(context), _studioTab(context), _libraryTab(context), _voicesTab(context), _toolsTab(context),
+          _homeTab(context), _createTab(context), _studioTab(context), const RecordingScreen(embedded: true), _libraryTab(context), _voicesTab(context), _toolsTab(context),
         ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tabs.index,
@@ -1358,6 +1359,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome_rounded), label: 'Create'),
           NavigationDestination(icon: Icon(Icons.multitrack_audio_outlined), selectedIcon: Icon(Icons.multitrack_audio_rounded), label: 'Studio'),
+          NavigationDestination(icon: Icon(Icons.mic_none_rounded), selectedIcon: Icon(Icons.mic_rounded), label: 'Recording'),
           NavigationDestination(icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music_rounded), label: 'Library'),
           NavigationDestination(icon: Icon(Icons.record_voice_over_outlined), selectedIcon: Icon(Icons.record_voice_over_rounded), label: 'Voices'),
           NavigationDestination(icon: Icon(Icons.build_outlined), selectedIcon: Icon(Icons.build_rounded), label: 'Tools'),

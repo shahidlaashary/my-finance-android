@@ -193,7 +193,6 @@ class CatalogueService {
     String? companyId,
     String? distributorId,
     String? notes,
-    String? artworkPath,
     Map<String, List<String>> credits = const {},
   }) async {
     final name = title.trim();
@@ -236,7 +235,6 @@ class CatalogueService {
         'company_id': resolvedCompanyId,
         'distributor_id': distributorId,
         'notes': notes,
-        'artwork_path': artworkPath,
         'created_at': now,
         'updated_at': now,
       });
@@ -295,7 +293,7 @@ class CatalogueService {
   Future<void> updateRelease({
     required String id, required String title, required String releaseType,
     String? releaseDate, String? upc, String? labelId, String? companyId,
-    String? distributorId, String? notes, String? artworkPath, bool clearArtwork = false,
+    String? distributorId, String? notes,
   }) async {
     final name = title.trim();
     final type = releaseType.trim().toLowerCase();
@@ -318,21 +316,19 @@ class CatalogueService {
       'upc_source':code == null || code.isEmpty ? null : 'existing',
       'label_id':labelId,'company_id':resolvedCompanyId,'distributor_id':distributorId,
       'notes':notes?.trim(),
-      if (artworkPath != null || clearArtwork) 'artwork_path': clearArtwork ? null : artworkPath,
       'updated_at':_now(),
     },where:'id = ?',whereArgs:[id]);
   }
 
   Future<void> updateReleaseTrack({
-    required String id, required String title, String? isrc, int? durationMs,
+    required String id, required String title, String? isrc,
     String? notes, String? mediaFileId, String? artworkPath, bool clearArtwork = false,
   }) async {
     final name = title.trim(), code = isrc?.trim().toUpperCase(), mediaId = mediaFileId?.trim() ?? '';
     if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Release Track ID and title are required.');
-    if (durationMs != null && durationMs < 0) throw ArgumentError('Duration cannot be negative.');
     if (code != null && code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) throw ArgumentError('ISRC must use the standard 12-character format.');
     await (await _db).update('release_tracks', {
-      'title':name,'isrc':code == null || code.isEmpty ? null : code,'duration_ms':durationMs,
+      'title':name,'isrc':code == null || code.isEmpty ? null : code,
       'media_file_id':mediaId.isEmpty ? null : mediaId,
       if (artworkPath != null || clearArtwork) 'artwork_path':clearArtwork ? null : artworkPath,
       'notes':notes?.trim(),'updated_at':_now(),
@@ -355,11 +351,6 @@ class CatalogueService {
         if (code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) {
           throw ArgumentError('ISRC must use the standard 12-character format.');
         }
-        final durationMs = (track['durationMs'] as num?)?.toInt() ??
-            (track['duration_ms'] as num?)?.toInt();
-        if (durationMs != null && durationMs < 0) {
-          throw ArgumentError('Duration cannot be negative.');
-        }
         final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
         final suppliedId = (track['id'] ?? '').toString();
         final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)
@@ -369,8 +360,6 @@ class CatalogueService {
         final values = {
           'release_id': releaseId,
           'title': title,
-          if (track.containsKey('durationMs') || track.containsKey('duration_ms'))
-            'duration_ms': durationMs,
           'isrc': code.isEmpty ? null : code,
           'isrc_source': code.isEmpty ? null : 'existing',
           'media_file_id': mediaId.isEmpty ? null : mediaId,

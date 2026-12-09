@@ -154,6 +154,13 @@ void main() {
     expect((await catalogue.distributors()).single['website'], 'https://example.com');
   });
 
+  test('does not create a release artist credits table', () async {
+    final rows = await catalogDatabase.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'release_artists'",
+    );
+    expect(rows, isEmpty);
+  });
+
   test('updates release and track catalogue details', () async {
     await catalogue.createRelease(title: 'Release Old', releaseType: 'single');
     final release = (await catalogue.releaseCatalogue()).single;

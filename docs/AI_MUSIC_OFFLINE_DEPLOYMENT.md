@@ -15,7 +15,7 @@ Internet is optional for downloading model packs, receiving updates and user-ena
 
 ## Existing app work
 
-- AI Music has its own `ai_music.db` database, separate from the Studio database.
+- AI Music project, voice-consent, generation-job and originality data are stored in Studio's `studio.db` database.
 - Project, voice-consent, generation-job and originality-report records are stored locally.
 - Final audio import already connects to Studio Media Library and the Content ID fingerprint pipeline.
 - First-pass originality checks compare audio fingerprints and exact lyric text. They do not yet assess melody, rhythm, arrangement or semantic lyric similarity.

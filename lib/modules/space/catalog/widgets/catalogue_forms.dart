@@ -102,6 +102,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   String? _publisherId;
   String? _labelCompanyId;
   String? _distributorId;
+  String? _artworkPath;
+  bool _clearArtwork = false;
   final Map<String, Set<String>> _credits = {
     'primary': {}, 'featured': {}, 'lyricist': {}, 'composer': {},
   };
@@ -192,6 +194,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     final selectedLabel = widget.labels.where((label) => label['id']?.toString() == _labelId).toList();
     if (selectedLabel.isNotEmpty) _companyId = selectedLabel.first['company_id']?.toString();
     _distributorId = v['distributorId']?.toString();
+    _artworkPath = v['artworkPath']?.toString();
     final initialCredits = v['credits'];
     if (initialCredits is Map) {
       for (final entry in initialCredits.entries) {
@@ -312,6 +315,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Future<void> _pickArtwork() async {
     final file = await ImagePicker().pickImage(source: ImageSource.gallery);
+  }
+
+  Future<void> _pickArtwork() async {
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (file != null && mounted) setState(() { _artworkPath = file.path; _clearArtwork = false; });
   }
 
   Future<void> _pickArtistPhoto() async {
@@ -908,6 +916,15 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             const SizedBox(width: 10),
             Expanded(child: _field(_name, 'Release title', required: true)),
           ]),
+          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Release artwork', style: TextStyle(fontWeight: FontWeight.w600))),
+          if (_artworkPath != null)
+            ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(_artworkPath!), height: 170, fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Center(child: Text('Artwork preview unavailable'))))),
+          Row(children: [
+            Expanded(child: OutlinedButton.icon(onPressed: _pickArtwork, icon: const Icon(Icons.photo_library_outlined), label: Text(_artworkPath == null ? 'Choose artwork' : 'Change artwork'))),
+            if (_artworkPath != null) IconButton(onPressed: () => setState(() { _artworkPath = null; _clearArtwork = true; }), icon: const Icon(Icons.delete_outline)),
+          ]),
+          const SizedBox(height: 12),
           ..._releaseTrackFields(),
           _dateField(_date, 'Release date'),
           _field(_upc, 'UPC / EAN', keyboard: TextInputType.number),

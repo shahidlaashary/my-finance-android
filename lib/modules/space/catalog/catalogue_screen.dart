@@ -1534,19 +1534,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final distributorId = data['distributorId'] as String?;
       final trackValues = (data['tracks'] as List<Map<String, Object?>>? ?? const <Map<String, Object?>>[])
           .map((track) => Map<String, Object?>.of(track)).toList();
-      if (trackValues.isNotEmpty) {
-        final directory = await getApplicationDocumentsDirectory();
-        final trackArtworkDirectory = Directory(p.join(directory.path, 'studio', 'track_artwork'));
-        await trackArtworkDirectory.create(recursive: true);
-        for (final track in trackValues) {
-          final selected = track['artworkPath']?.toString() ?? '';
-          if (selected.isEmpty || p.isWithin(trackArtworkDirectory.path, selected)) continue;
-          final extension = p.extension(selected).toLowerCase();
-          final target = p.join(trackArtworkDirectory.path,
-            'track_${DateTime.now().microsecondsSinceEpoch}_${trackValues.indexOf(track)}${extension.isEmpty ? '.jpg' : extension}');
-          track['artworkPath'] = (await File(selected).copy(target)).path;
-        }
-      }
       if (editing) {
         await _service.updateRelease(id: existing['id'].toString(), title: name,
           releaseType: releaseType, releaseDate: date.isEmpty ? null : date,

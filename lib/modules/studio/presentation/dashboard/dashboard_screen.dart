@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../design_system.dart';
-import 'package:my_finance/modules/studio/presentation/recording_screen.dart';
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -10,7 +9,6 @@ class DashboardScreen extends StatefulWidget {
 class _StudioDashboardScreenState extends State<DashboardScreen> {
   static const _sections = <_StudioSection>[
     _StudioSection('AI Music', 'Create original songs, manage vocal profiles and protect final masters', Icons.auto_awesome_rounded),
-    _StudioSection('Recording', 'Record clean audio directly into your Studio library', Icons.mic_none_rounded),
   ];
   @override
   void initState() {
@@ -18,7 +16,6 @@ class _StudioDashboardScreenState extends State<DashboardScreen> {
   }
 
   void _openSection(_StudioSection section) {
-    if (section.title == 'Recording') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecordingScreen())); return; }
     if (section.title == 'AI Music') { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AiMusicScreen())); return; }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _StudioSectionPlaceholderScreen(section: section)));
   }

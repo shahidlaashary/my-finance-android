@@ -15,24 +15,9 @@ class CompositionService {
   String _id() => 'compositions${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
 
-  Future<int> _nextNumber(Transaction txn) async {
-    final rows = await txn.query('id_sequences',
-      columns: ['next_value'], where: 'entity_type = ?', whereArgs: ['compositions'], limit: 1);
-    if (rows.isEmpty) {
-      await txn.insert('id_sequences', {
-        'entity_type': 'compositions', 'next_value': 2, 'updated_at': _now(),
-      });
-      return 1;
-    }
-    final value = (rows.first['next_value'] as num).toInt();
-    await txn.update('id_sequences', {'next_value': value + 1, 'updated_at': _now()},
-      where: 'entity_type = ?', whereArgs: ['compositions']);
-    return value;
-  }
-
   Future<List<Map<String, Object?>>> compositions() async =>
       (await _db).rawQuery('''
-        SELECT c.id, c.composition_number, c.title, c.iswc,
+        SELECT c.id, c.title, c.iswc,
           COALESCE(pc.name, c.publisher_name) AS publisher_name,
           c.notes, c.created_at, c.updated_at,
           (SELECT GROUP_CONCAT(a.display_name, ', ')
@@ -45,7 +30,7 @@ class CompositionService {
         FROM compositions c
         LEFT JOIN composition_publishers cp ON cp.composition_id = c.id
         LEFT JOIN publishers pc ON pc.id = cp.publisher_id
-        ORDER BY c.composition_number DESC
+        ORDER BY c.created_at DESC
       ''');
 
   Future<String> createComposition({
@@ -67,9 +52,8 @@ class CompositionService {
     final id = _id();
     await db.transaction((txn) async {
       final now = _now();
-      final number = await _nextNumber(txn);
       await txn.insert('compositions', {
-        'id': id, 'composition_number': number, 'title': name,
+        'id': id, 'title': name,
         'iswc': code == null || code.isEmpty ? null : code,
         'publisher_name': publisherName?.trim().isEmpty == true ? null : publisherName?.trim(),
         'notes': notes?.trim().isEmpty == true ? null : notes?.trim(),

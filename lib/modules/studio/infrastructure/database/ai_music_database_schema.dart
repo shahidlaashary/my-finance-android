@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
-/// Independent, fresh V1 schema owned exclusively by AI Music.
+/// Independent, fresh V1 schema owned by Studio.
 class AiMusicDatabaseSchema {
   AiMusicDatabaseSchema._();
 
@@ -147,7 +147,7 @@ class AiMusicDatabaseSchema {
     ''');
 
     await db.execute('''
-      CREATE TABLE studio_recordings (
+      CREATE TABLE recordings (
         id TEXT PRIMARY KEY,
         original_name TEXT NOT NULL,
         storage_path TEXT NOT NULL UNIQUE,
@@ -159,7 +159,7 @@ class AiMusicDatabaseSchema {
         updated_at TEXT NOT NULL
       )
     ''');
-    await db.execute('CREATE INDEX idx_studio_recordings_created ON studio_recordings(created_at DESC)');
+    await db.execute('CREATE INDEX idx_recordings_created ON recordings(created_at DESC)');
 
     await db.execute('CREATE INDEX idx_ai_music_projects_updated ON ai_music_projects(updated_at DESC)');
     await db.execute('CREATE INDEX idx_ai_music_projects_status ON ai_music_projects(status, updated_at DESC)');
@@ -175,7 +175,7 @@ class AiMusicDatabaseSchema {
     });
     await db.insert('metadata', {
       'metadata_key': 'database_owner',
-      'metadata_value': 'ai_music',
+      'metadata_value': 'studio',
       'updated_at': now,
     });
 

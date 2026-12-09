@@ -832,7 +832,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   Widget _createTab(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
       children: [
         _field('Song title (optional)', hint: 'Name your track', controller: _title),
         const SizedBox(height: 10),

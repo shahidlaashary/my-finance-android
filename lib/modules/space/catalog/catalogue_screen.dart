@@ -534,29 +534,59 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final releases = await _service.releasesForArtist(artist['id'].toString());
     if (!mounted) return;
     final trackTotal = releases.fold<int>(0, (sum, row) => sum + ((row['track_count'] as num?)?.toInt() ?? 0));
+    final details = <(String, String)>[
+      ('Legal / Stage Name', 'legal_name'),
+      ('Phone Number', 'phone'),
+      ('Email', 'email'),
+      ('Address', 'address'),
+      ('City', 'city'),
+      ('Country', 'country'),
+      ('Spotify Profile', 'spotify_profile'),
+      ('YouTube Channel', 'youtube_channel'),
+      ('Apple Music Profile', 'apple_music_profile'),
+      ('Social Media Links', 'social_media_links'),
+      ('Notes / Biography', 'notes'),
+    ].where((field) => (artist[field.$2]?.toString().trim() ?? '').isNotEmpty)
+      .toList(growable: false);
     if (!mounted) return;
+    final photoPath = artist['photo_path']?.toString();
     showModalBottomSheet<void>(
       context: context, isScrollControlled: true, showDragHandle: true,
       builder: (sheet) => SafeArea(child: SizedBox(
-        height: MediaQuery.sizeOf(sheet).height * .76,
+        height: MediaQuery.sizeOf(sheet).height * .82,
         child: Column(children: [
           ListTile(
+            leading: CircleAvatar(
+              radius: 26,
+              backgroundImage: photoPath == null || photoPath.isEmpty ? null : FileImage(File(photoPath)),
+              child: photoPath == null || photoPath.isEmpty ? const Icon(Icons.person_outline) : null,
+            ),
             title: Text(artist['display_name'].toString(), style: Theme.of(sheet).textTheme.titleLarge),
             subtitle: Text('${releases.length} releases • $trackTotal tracks'),
             trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () { Navigator.pop(sheet); _editNamedRecord('Artist', artist); }),
           ),
           const Divider(height: 1),
-          Expanded(child: releases.isEmpty
-            ? const Center(child: Text('No discography yet'))
-            : ListView.builder(itemCount: releases.length, itemBuilder: (_, i) {
-                final release = releases[i];
-                return ListTile(
-                  leading: CircleAvatar(child: Text(release['release_number'].toString())),
-                  title: Text(release['title'].toString()),
-                  subtitle: Text('${release['release_type']} • ${release['track_count']} tracks • ${release['release_date'] ?? 'Date not set'}'),
-                  onTap: () { Navigator.pop(sheet); _showRelease(release); },
-                );
-              })),
+          Expanded(child: ListView(children: [
+            if (details.isNotEmpty) ...[
+              const Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
+                child: Text('Artist Details', style: TextStyle(fontWeight: FontWeight.w700))),
+              ...details.map((field) => ListTile(
+                dense: true, title: Text(field.$1),
+                subtitle: Text(artist[field.$2].toString()),
+              )),
+            ],
+            const Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
+              child: Text('Discography', style: TextStyle(fontWeight: FontWeight.w700))),
+            if (releases.isEmpty)
+              const Padding(padding: EdgeInsets.all(18), child: Text('No discography yet'))
+            else
+              ...releases.map((release) => ListTile(
+                leading: CircleAvatar(child: Text(release['release_number'].toString())),
+                title: Text(release['title'].toString()),
+                subtitle: Text('${release['release_type']} • ${release['track_count']} tracks • ${release['release_date'] ?? 'Date not set'}'),
+                onTap: () { Navigator.pop(sheet); _showRelease(release); },
+              )),
+          ])),
         ]),
       )),
     );

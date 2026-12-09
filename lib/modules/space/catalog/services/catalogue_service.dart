@@ -194,7 +194,6 @@ class CatalogueService {
     String? distributorId,
     String? notes,
     String? artworkPath,
-    Map<String, List<String>> credits = const {},
   }) async {
     final name = title.trim();
     final type = releaseType.trim().toLowerCase();
@@ -240,19 +239,6 @@ class CatalogueService {
         'created_at': now,
         'updated_at': now,
       });
-      for (final entry in credits.entries) {
-        final role = entry.key.trim().toLowerCase();
-        if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
-        var position = 0;
-        for (final artistId in entry.value.toSet()) {
-          await txn.insert('release_artists', {
-            'release_id': id,
-            'artist_id': artistId,
-            'credit_role': role,
-            'position': position++,
-          });
-        }
-      }
     });
     return id;
   }
@@ -291,7 +277,7 @@ class CatalogueService {
   /// Creates a track row owned by a specific Release.
   Future<void> createReleaseTrack({
     required String title,
-    String? releaseId,
+    required String releaseId,
     String? isrc,
     String? isrcSource,
     String? mediaFileId,
@@ -299,13 +285,13 @@ class CatalogueService {
     String? notes,
   }) async {
     final name = title.trim();
-    final owner = releaseId?.trim() ?? '';
+    final owner = releaseId.trim();
     if (name.isEmpty || owner.isEmpty) {
       throw ArgumentError('Track title and Release are required.');
     }
     final code = isrc?.trim().toUpperCase();
     if (code != null && code.isNotEmpty &&
-        !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}
+        !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}{
     required String id, required String title, String? isrc,
     String? notes, String? mediaFileId, String? artworkPath, bool clearArtwork = false,
   }) async {
@@ -382,18 +368,6 @@ class CatalogueService {
         ORDER BY r.release_number DESC
       ''');
 
-  Future<List<Map<String,Object?>>> releasesForArtist(String artistId) async =>
-      (await _db).rawQuery('''
-        SELECT DISTINCT r.*, l.name AS label_name, c.name AS company_name,
-          d.name AS distributor_name,
-          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
-        FROM releases r
-        JOIN release_artists ra ON ra.release_id = r.id
-        LEFT JOIN labels l ON l.id = r.label_id
-        LEFT JOIN companies c ON c.id = r.company_id
-        LEFT JOIN distributors d ON d.id = r.distributor_id
-        WHERE ra.artist_id = ? ORDER BY r.release_number DESC
-      ''', [artistId]);
 
   Future<List<Map<String,Object?>>> releasesForLabel(String labelId) async =>
       (await _db).rawQuery('''
@@ -436,32 +410,6 @@ class CatalogueService {
         SELECT rt.*
         FROM release_tracks rt WHERE rt.release_id = ? ORDER BY rt.created_at, rt.id
       ''',[releaseId]);
-
-  Future<List<Map<String,Object?>>> creditsForRelease(String releaseId) async =>
-      (await _db).rawQuery('''
-        SELECT a.id AS artist_id, a.display_name, ra.credit_role, ra.position
-        FROM release_artists ra JOIN artists a ON a.id = ra.artist_id
-        WHERE ra.release_id = ? ORDER BY ra.credit_role, ra.position
-      ''',[releaseId]);
-
-  Future<void> replaceReleaseCredits(String releaseId, Map<String, List<String>> credits) async {
-    final db = await _db;
-    await db.transaction((txn) async {
-      await txn.delete('release_artists', where: 'release_id = ?', whereArgs: [releaseId]);
-      for (final entry in credits.entries) {
-        final role = entry.key.trim().toLowerCase();
-        if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
-        var position = 0;
-        for (final artistId in entry.value.toSet()) {
-          await txn.insert('release_artists', {
-            'release_id': releaseId, 'artist_id': artistId,
-            'credit_role': role, 'position': position++,
-          });
-        }
-      }
-      await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
-    });
-  }
 
   Future<List<Map<String,Object?>>> royalties() async =>
       (await _db).query('royalty_records', orderBy: 'period_end DESC, created_at DESC');
@@ -558,13 +506,11 @@ class CatalogueService {
     await db.transaction((txn) async {
       switch (kind) {
         case 'Artist':
-          await txn.delete('release_artists', where: 'artist_id = ?', whereArgs: [id]);
           await txn.delete('composition_credits', where: 'artist_id = ?', whereArgs: [id]);
           await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Release':
           await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
-          await txn.delete('release_artists', where: 'release_id = ?', whereArgs: [id]);
           await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Label':
@@ -603,13 +549,11 @@ class CatalogueService {
         final marks = List.filled(ids.length, '?').join(',');
         switch (entry.key) {
           case 'Artist':
-            await txn.delete('release_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
             await txn.delete('composition_credits', where: 'artist_id IN ($marks)', whereArgs: ids);
             await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Release':
             await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
-            await txn.delete('release_artists', where: 'release_id IN ($marks)', whereArgs: ids);
             await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Label':
@@ -691,16 +635,14 @@ class CatalogueService {
       if (ownerRows.isEmpty) {
         throw ArgumentError('Selected Release was not found.');
       }
-      final mediaId = mediaFileId?.trim() ?? '';
       final now = _now();
-      final id = _id('release_tracks');
       await txn.insert('release_tracks', {
-        'id': id,
+        'id': _id('release_tracks'),
         'release_id': owner,
         'title': name,
         'isrc': code == null || code.isEmpty ? null : code,
         'isrc_source': code == null || code.isEmpty ? null : (isrcSource ?? 'existing'),
-        'media_file_id': mediaId.isEmpty ? null : mediaId,
+        'media_file_id': mediaFileId?.trim().isNotEmpty == true ? mediaFileId!.trim() : null,
         'artwork_path': artworkPath,
         'notes': notes,
         'created_at': now,
@@ -786,18 +728,6 @@ class CatalogueService {
         ORDER BY r.release_number DESC
       ''');
 
-  Future<List<Map<String,Object?>>> releasesForArtist(String artistId) async =>
-      (await _db).rawQuery('''
-        SELECT DISTINCT r.*, l.name AS label_name, c.name AS company_name,
-          d.name AS distributor_name,
-          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
-        FROM releases r
-        JOIN release_artists ra ON ra.release_id = r.id
-        LEFT JOIN labels l ON l.id = r.label_id
-        LEFT JOIN companies c ON c.id = r.company_id
-        LEFT JOIN distributors d ON d.id = r.distributor_id
-        WHERE ra.artist_id = ? ORDER BY r.release_number DESC
-      ''', [artistId]);
 
   Future<List<Map<String,Object?>>> releasesForLabel(String labelId) async =>
       (await _db).rawQuery('''
@@ -840,32 +770,6 @@ class CatalogueService {
         SELECT rt.*
         FROM release_tracks rt WHERE rt.release_id = ? ORDER BY rt.created_at, rt.id
       ''',[releaseId]);
-
-  Future<List<Map<String,Object?>>> creditsForRelease(String releaseId) async =>
-      (await _db).rawQuery('''
-        SELECT a.id AS artist_id, a.display_name, ra.credit_role, ra.position
-        FROM release_artists ra JOIN artists a ON a.id = ra.artist_id
-        WHERE ra.release_id = ? ORDER BY ra.credit_role, ra.position
-      ''',[releaseId]);
-
-  Future<void> replaceReleaseCredits(String releaseId, Map<String, List<String>> credits) async {
-    final db = await _db;
-    await db.transaction((txn) async {
-      await txn.delete('release_artists', where: 'release_id = ?', whereArgs: [releaseId]);
-      for (final entry in credits.entries) {
-        final role = entry.key.trim().toLowerCase();
-        if (!{'primary', 'featured', 'lyricist', 'composer'}.contains(role)) continue;
-        var position = 0;
-        for (final artistId in entry.value.toSet()) {
-          await txn.insert('release_artists', {
-            'release_id': releaseId, 'artist_id': artistId,
-            'credit_role': role, 'position': position++,
-          });
-        }
-      }
-      await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
-    });
-  }
 
   Future<List<Map<String,Object?>>> royalties() async =>
       (await _db).query('royalty_records', orderBy: 'period_end DESC, created_at DESC');
@@ -962,13 +866,11 @@ class CatalogueService {
     await db.transaction((txn) async {
       switch (kind) {
         case 'Artist':
-          await txn.delete('release_artists', where: 'artist_id = ?', whereArgs: [id]);
           await txn.delete('composition_credits', where: 'artist_id = ?', whereArgs: [id]);
           await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Release':
           await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
-          await txn.delete('release_artists', where: 'release_id = ?', whereArgs: [id]);
           await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Label':
@@ -1007,13 +909,11 @@ class CatalogueService {
         final marks = List.filled(ids.length, '?').join(',');
         switch (entry.key) {
           case 'Artist':
-            await txn.delete('release_artists', where: 'artist_id IN ($marks)', whereArgs: ids);
             await txn.delete('composition_credits', where: 'artist_id IN ($marks)', whereArgs: ids);
             await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Release':
             await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
-            await txn.delete('release_artists', where: 'release_id IN ($marks)', whereArgs: ids);
             await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Label':

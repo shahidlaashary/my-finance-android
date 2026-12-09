@@ -15,7 +15,7 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 import 'ai_music_daw_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/processing_queue_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/audio_match_service.dart';
-import 'ai_music_composition_analyzer.dart';
+import 'ai_music_analyzer.dart';
 import '../../domain/entities/ai_music_project.dart';
 import '../../domain/entities/ai_voice_profile.dart';
 import '../../infrastructure/database/ai_music_database_manager.dart';
@@ -331,7 +331,7 @@ class AiMusicService {
     // plagiarism detector; those specialist models are a separate backend task.
     try {
       final scan = await AudioMatchService().scanMatches(id);
-      final analyzer = const AiMusicCompositionAnalyzer();
+      final analyzer = const AiMusicAnalyzer();
       final compositionFeatures = await analyzer.analyze(managed.path);
       final priorChecks = await db.query(
         'originality_checks',

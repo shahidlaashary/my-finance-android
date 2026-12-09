@@ -632,19 +632,32 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          TextFormField(
-            controller: _releaseTrackTitles[i],
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 8),
-          TextFormField(
-            controller: _releaseTrackIsrcs[i],
-            textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(labelText: 'ISRC (optional)', border: OutlineInputBorder()),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: TextFormField(
+                  controller: _releaseTrackTitles[i],
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: TextFormField(
+                  controller: _releaseTrackIsrcs[i],
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(
+                    labelText: 'ISRC (optional)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String?>(

@@ -58,7 +58,7 @@ class CatalogDatabaseSchema {
         id TEXT PRIMARY KEY, release_number INTEGER NOT NULL UNIQUE CHECK (release_number > 0),
         title TEXT NOT NULL, release_type TEXT NOT NULL, release_date TEXT,
         label_id TEXT, company_id TEXT, distributor_id TEXT, upc TEXT UNIQUE, upc_source TEXT,
-        artwork_path TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
         FOREIGN KEY (label_id) REFERENCES labels(id) ON DELETE SET NULL,
         FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL,
         FOREIGN KEY (distributor_id) REFERENCES distributors(id) ON DELETE SET NULL
@@ -68,7 +68,6 @@ class CatalogDatabaseSchema {
       CREATE TABLE IF NOT EXISTS release_tracks (
         id TEXT PRIMARY KEY, release_id TEXT NOT NULL, title TEXT NOT NULL,
         isrc TEXT UNIQUE, isrc_source TEXT,
-        duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
         media_file_id TEXT, artwork_path TEXT, notes TEXT,
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
         FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE

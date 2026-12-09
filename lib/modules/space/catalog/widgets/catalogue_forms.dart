@@ -907,23 +907,48 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           ),
           ..._releaseTrackFields(),
           _dateField(_date, 'Release date'),
-          _dropdown<String?>('Label (optional)', _labelId, [
-            const DropdownMenuItem<String?>(value: null, child: Text('No label')),
-            ...widget.labels.map((r) => DropdownMenuItem<String?>(value: r['id'].toString(),
-              child: Text(r['name'].toString()))),
-          ], (v) => setState(() {
-            _labelId = v;
-            final selected = widget.labels.where((label) => label['id']?.toString() == v).toList();
-            _companyId = selected.isEmpty ? null : selected.first['company_id']?.toString();
-          })),
-          if (_labelId != null)
-            Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
-              decoration: const InputDecoration(labelText: 'Company', border: OutlineInputBorder()),
-              child: Text(() {
-                final matches = widget.companies.where((company) => company['id']?.toString() == _companyId).toList();
-                return matches.isEmpty ? '—' : matches.first['name'].toString();
-              }()),
-            )),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 6,
+                  child: _dropdown<String?>('Label (optional)', _labelId, [
+                    const DropdownMenuItem<String?>(value: null, child: Text('No label')),
+                    ...widget.labels.map((r) => DropdownMenuItem<String?>(
+                      value: r['id'].toString(),
+                      child: Text(r['name'].toString(), overflow: TextOverflow.ellipsis),
+                    )),
+                  ], (v) => setState(() {
+                    _labelId = v;
+                    final selected = widget.labels.where((label) => label['id']?.toString() == v).toList();
+                    _companyId = selected.isEmpty ? null : selected.first['company_id']?.toString();
+                  })),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 4,
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Company',
+                      border: OutlineInputBorder(),
+                    ),
+                    child: Text(
+                      () {
+                        final matches = widget.companies.where(
+                          (company) => company['id']?.toString() == _companyId,
+                        ).toList();
+                        return matches.isEmpty ? '—' : matches.first['name'].toString();
+                      }(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           _dropdown<String?>('Distributor (optional)', _distributorId, [
             const DropdownMenuItem<String?>(value: null, child: Text('No distributor')),
             ...widget.distributors.map((r) => DropdownMenuItem<String?>(value: r['id'].toString(),

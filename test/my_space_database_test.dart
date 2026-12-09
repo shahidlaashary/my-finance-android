@@ -57,7 +57,7 @@ void main() {
       'compositions',
       'royalty_records',
     ]));
-    expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'activity_logs', 'metadata']));
+    expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'composition_fingerprints', 'composition_match_histories', 'activity_logs', 'metadata']));
     expect(tables, isNot(contains('ai_music_projects')));
 
     final templates = await database.query('agreement_templates');

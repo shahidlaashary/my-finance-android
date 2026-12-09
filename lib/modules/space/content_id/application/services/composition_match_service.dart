@@ -1,57 +1,74 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-
 import 'package:sqflite/sqflite.dart';
-import 'package:my_finance/modules/space/services/my_space_service.dart';
-
 import '../../domain/entities/media_file.dart';
-import '../../engines/audio_fingerprint/composition_feature_analyzer.dart';
+import '../../engines/audio_fingerprint/auto_audio_decoder.dart';
+import '../../engines/composition_match/polyphonic_composition_matcher.dart';
+import '../../engines/composition_match/polyphonic_model_manager.dart';
+import '../../engines/composition_match/polyphonic_transcription_engine.dart';
+import '../../infrastructure/database/composition_match_database.dart';
 import 'media_library_service.dart';
 import 'processing_cancelled_exception.dart';
 
 class CompositionMatchCandidate {
-  const CompositionMatchCandidate({required this.media, required this.similarity});
+  const CompositionMatchCandidate({
+    required this.media,
+    required this.similarity,
+    required this.noteEventCount,
+  });
   final MediaFile media;
   final Map<String, double> similarity;
-  double get score => similarity['combinedHeuristicSimilarity'] ?? 0;
-
+  final int noteEventCount;
+  double get score => similarity['polyphonicNoteSimilarity'] ?? 0;
   Map<String, Object?> toJson() => {
     'mediaFileId': media.id,
     'name': media.originalName,
+    'noteEventCount': noteEventCount,
     'similarity': similarity,
   };
 }
 
 class CompositionMatchScanResult {
-  const CompositionMatchScanResult({required this.matches, required this.comparedCount, required this.skippedCount});
+  const CompositionMatchScanResult({
+    required this.matches,
+    required this.comparedCount,
+    required this.skippedCount,
+  });
   final List<CompositionMatchCandidate> matches;
   final int comparedCount;
   final int skippedCount;
 }
 
+/// Composition Match owns its transcription model, inference bridge,
+/// analysis cache and scan-history database. Media source records are read
+/// from Content ID's existing media catalogue.
 class CompositionMatchService {
   CompositionMatchService({
     Database? database,
     Future<Database> Function()? databaseProvider,
     MediaLibraryService? mediaLibrary,
-    CompositionFeatureAnalyzer? analyzer,
+    PolyphonicTranscriptionEngine? transcriptionEngine,
+    PolyphonicCompositionMatcher? matcher,
   }) : _databaseProvider = databaseProvider ??
-           (() => database != null ? Future<Database>.value(database) : MySpaceService.instance.database),
+           (() => database != null ? Future<Database>.value(database) : CompositionMatchDatabase.database),
        mediaLibrary = mediaLibrary ?? MediaLibraryService(),
-       analyzer = analyzer ?? const CompositionFeatureAnalyzer();
+       transcriptionEngine = transcriptionEngine ?? PolyphonicTranscriptionEngine(),
+       matcher = matcher ?? const PolyphonicCompositionMatcher();
 
-  static const String algorithmKey = 'composition_melody_features';
-  static const String algorithmVersion = '1.0.0';
-  static const double candidateThreshold = 0.50;
+  static const String algorithmKey = PolyphonicModelManager.modelKey;
+  static const String algorithmVersion = PolyphonicModelManager.modelVersion;
+  static const double candidateThreshold = 0.46;
   static const int pageSize = 100;
 
   final Future<Database> Function() _databaseProvider;
   final MediaLibraryService mediaLibrary;
-  final CompositionFeatureAnalyzer analyzer;
+  final PolyphonicTranscriptionEngine transcriptionEngine;
+  final PolyphonicCompositionMatcher matcher;
   Future<Database> get _db => _databaseProvider();
 
-  String _id(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
+  String _id(String prefix) => prefix + DateTime.now().microsecondsSinceEpoch.toString() +
+      '_' + Random.secure().nextInt(99999).toString();
   String _now() => DateTime.now().toUtc().toIso8601String();
 
   Future<List<MediaFile>> audioFiles() async {
@@ -73,44 +90,69 @@ class CompositionMatchService {
     return files;
   }
 
-  Future<Map<String, Object?>> _featuresFor(MediaFile media, {Future<bool> Function()? shouldCancel}) async {
-    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
+  Future<String> _sourceSignature(MediaFile media) async {
+    if (media.checksumSha256?.isNotEmpty == true) return media.checksumSha256!;
     final file = File(media.storagePath);
     if (!await file.exists()) throw FileSystemException('Composition source file is missing.', media.storagePath);
-    if (media.fileSizeBytes > AutoAudioDecoder.maxEncodedFileBytes) {
-      throw const FormatException('Composition analysis currently supports files up to 200 MB.');
-    }
+    final length = await file.length();
+    final modified = await file.lastModified();
+    return length.toString() + ':' + modified.microsecondsSinceEpoch.toString();
+  }
 
+  Future<PolyphonicTranscription> _transcriptionFor(
+    MediaFile media, {
+    Future<bool> Function()? shouldCancel,
+    void Function(int completed, int total, String label)? onProgress,
+  }) async {
+    if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
+    final signature = await _sourceSignature(media);
     final db = await _db;
-    final stored = await db.query(
-      'composition_fingerprints',
-      where: 'media_file_id = ? AND algorithm_key = ? AND algorithm_version = ?',
+    final cached = await db.query(
+      'composition_transcriptions',
+      where: 'media_file_id = ? AND model_key = ? AND model_version = ?',
       whereArgs: [media.id, algorithmKey, algorithmVersion],
       limit: 1,
     );
-    if (media.checksumSha256 != null && stored.isNotEmpty &&
-        stored.single['source_checksum_sha256'] == media.checksumSha256) {
+    if (cached.isNotEmpty && cached.single['source_signature'] == signature) {
       try {
-        final decoded = jsonDecode(stored.single['features_json'] as String);
-        if (decoded is Map) return Map<String, Object?>.from(decoded);
+        final decoded = jsonDecode(cached.single['note_events_json'] as String);
+        if (decoded is List) {
+          final events = decoded.whereType<Map>()
+              .map((event) => Map<String, Object?>.from(event)).toList(growable: false);
+          return PolyphonicTranscription(events: events, durationMs: cached.single['duration_ms'] as int);
+        }
       } catch (_) {
-        // Rebuild a corrupt or incomplete feature record from its source.
+        // Rebuild corrupt or incomplete note events from the original audio.
       }
     }
 
-    final features = await analyzer.analyze(media.storagePath);
+    onProgress?.call(0, 0, 'Preparing the polyphonic transcription model…');
+    final transcription = await transcriptionEngine.transcribe(
+      media.storagePath,
+      shouldCancel: shouldCancel,
+      onModelProgress: (received, total) {
+        final percent = total <= 0 ? 0 : (received * 100 / total).round();
+        onProgress?.call(0, 0, 'Downloading transcription model… ' + percent.toString() + '%');
+      },
+    );
     if (shouldCancel != null && await shouldCancel()) throw const ProcessingCancelledException();
-    await db.insert('composition_fingerprints', {
-      'media_file_id': media.id,
-      'algorithm_key': algorithmKey,
-      'algorithm_version': algorithmVersion,
-      'source_checksum_sha256': media.checksumSha256,
-      'duration_ms': media.durationMs ?? (features['durationMs'] as int?),
-      'features_json': jsonEncode(features),
-      'created_at': _now(),
-      'updated_at': _now(),
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
-    return features;
+    final now = _now();
+    await db.insert(
+      'composition_transcriptions',
+      {
+        'media_file_id': media.id,
+        'model_key': algorithmKey,
+        'model_version': algorithmVersion,
+        'source_signature': signature,
+        'duration_ms': transcription.durationMs,
+        'note_events_json': jsonEncode(transcription.events),
+        'note_count': transcription.events.length,
+        'created_at': now,
+        'updated_at': now,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    return transcription;
   }
 
   Future<CompositionMatchScanResult> scanMatches(
@@ -129,8 +171,8 @@ class CompositionMatchService {
       throw ArgumentError('Select an imported audio file or a video with an audio track.');
     }
 
-    onProgress?.call(0, 0, 'Analyzing selected composition…');
-    final queryFeatures = await _featuresFor(queryMedia, shouldCancel: shouldCancel);
+    onProgress?.call(0, 0, 'Transcribing all simultaneous notes in the selected composition…');
+    final query = await _transcriptionFor(queryMedia, shouldCancel: shouldCancel, onProgress: onProgress);
     final files = await audioFiles();
     final candidates = <CompositionMatchCandidate>[];
     var compared = 0;
@@ -142,11 +184,21 @@ class CompositionMatchService {
       if (file.id == mediaId) continue;
       await checkCancellation();
       try {
-        final features = await _featuresFor(file, shouldCancel: shouldCancel);
-        final similarity = analyzer.compare(queryFeatures, features);
+        onProgress?.call(completed, total, 'Transcribing ' + file.originalName + '…');
+        final candidate = await _transcriptionFor(file, shouldCancel: shouldCancel, onProgress: onProgress);
+        final similarity = matcher.compare(
+          leftEvents: query.events,
+          leftDurationMs: query.durationMs,
+          rightEvents: candidate.events,
+          rightDurationMs: candidate.durationMs,
+        );
         compared++;
-        final candidate = CompositionMatchCandidate(media: file, similarity: similarity);
-        if (candidate.score >= candidateThreshold) candidates.add(candidate);
+        final result = CompositionMatchCandidate(
+          media: file,
+          similarity: similarity,
+          noteEventCount: candidate.events.length,
+        );
+        if (result.score >= candidateThreshold) candidates.add(result);
       } catch (error) {
         if (error is ProcessingCancelledException) rethrow;
         skipped++;
@@ -155,7 +207,7 @@ class CompositionMatchService {
         onProgress?.call(
           completed,
           total,
-          total == 0 ? 'No other audio sources to compare.' : 'Analyzing $completed of $total audio sources…',
+          total == 0 ? 'No other audio sources to compare.' : 'Compared ' + completed.toString() + ' of ' + total.toString() + ' audio sources…',
         );
       }
     }
@@ -174,19 +226,16 @@ class CompositionMatchService {
       }),
       'created_at': _now(),
     });
-
     return CompositionMatchScanResult(matches: candidates, comparedCount: compared, skippedCount: skipped);
   }
 
-  Future<List<Map<String, Object?>>> history({int limit = 10}) async =>
-      (await _db).rawQuery(
-        '''
-        SELECT h.*, m.original_name AS query_name
-        FROM composition_match_histories h
-        JOIN media_files m ON m.id = h.query_media_id
-        ORDER BY h.created_at DESC
-        LIMIT ?
-        ''',
-        [limit],
-      );
+  Future<List<Map<String, Object?>>> history({int limit = 10}) async {
+    final rows = await (await _db).query('composition_match_histories', orderBy: 'created_at DESC', limit: limit);
+    final result = <Map<String, Object?>>[];
+    for (final row in rows) {
+      final media = await mediaLibrary.getById(row['query_media_id'] as String);
+      result.add({...row, 'query_name': media?.originalName ?? 'Removed audio source'});
+    }
+    return result;
+  }
 }

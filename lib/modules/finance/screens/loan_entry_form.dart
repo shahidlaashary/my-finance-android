@@ -118,7 +118,36 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_wallets.isEmpty) return const Center(child: Text('Add a wallet first.'));
     return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(18, 4, 18, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SegmentedButton<String>(segments: const [ButtonSegment(value: 'given', label: Text('Given')), ButtonSegment(value: 'taken', label: Text('Taken'))], selected: {_type}, onSelectionChanged: (v) => setState(() => _type = v.first)),
+      SegmentedButton<String>(
+        showSelectedIcon: false,
+        style: ButtonStyle(
+          visualDensity: VisualDensity.compact,
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          ),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        ),
+        segments: const [
+          ButtonSegment(
+            value: 'given',
+            label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('Given', maxLines: 1, softWrap: false),
+            ),
+          ),
+          ButtonSegment(
+            value: 'taken',
+            label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('Taken', maxLines: 1, softWrap: false),
+            ),
+          ),
+        ],
+        selected: {_type},
+        onSelectionChanged: (v) => setState(() => _type = v.first),
+      ),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
         value: _partyId?.toString(),

@@ -1,7 +1,7 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
-/// Ye class my_finance.db ka aik shared SQLite connection manage karti hai.
+/// Ye class finance.db ka aik shared SQLite connection manage karti hai.
 ///
 /// Har module apni queries aur business rules ka zimma khud rakhta hai.
 /// Ye class sirf common database connection ko open, share aur close karti hai.
@@ -10,7 +10,7 @@ class DatabaseManager {
 
   static final DatabaseManager instance = DatabaseManager._();
 
-  static const String _databaseName = 'my_finance.db';
+  static const String _databaseName = 'finance.db';
 
   Database? _database;
   Future<Database>? _opening;

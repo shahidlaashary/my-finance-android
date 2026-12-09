@@ -181,6 +181,46 @@ class DatabaseSchema {
     ''');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_compare_date ON comparison_histories(created_at DESC)');
 
+    // Composition Match uses the existing My Space database. The polyphonic
+    // note events are stored in the original Composition Match feature table.
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS composition_fingerprints (
+        media_file_id TEXT NOT NULL,
+        algorithm_key TEXT NOT NULL,
+        algorithm_version TEXT NOT NULL,
+        source_checksum_sha256 TEXT,
+        duration_ms INTEGER,
+        features_json TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (media_file_id, algorithm_key, algorithm_version),
+        FOREIGN KEY (media_file_id) REFERENCES media_files(id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_composition_fingerprints_algorithm '
+      'ON composition_fingerprints(algorithm_key, algorithm_version, media_file_id)',
+    );
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS composition_match_histories (
+        id TEXT PRIMARY KEY,
+        query_media_id TEXT NOT NULL,
+        matches_count INTEGER NOT NULL DEFAULT 0,
+        compared_count INTEGER NOT NULL DEFAULT 0,
+        skipped_count INTEGER NOT NULL DEFAULT 0,
+        results_json TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (query_media_id) REFERENCES media_files(id)
+          ON DELETE CASCADE
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_composition_history_created '
+      'ON composition_match_histories(created_at DESC)',
+    );
+
+
 
     final now = DateTime.now().toUtc().toIso8601String();
     await db.insert('metadata', {

@@ -1932,8 +1932,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           Container(
-            constraints: const BoxConstraints(minHeight: 150),
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            constraints: const BoxConstraints(minHeight: 144),
+            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
@@ -1975,7 +1975,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                     Text(totalRecords.toString(),
                       style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900, height: 1)),
                     const SizedBox(height: 2),
-                    const Text('RECORDS', style: TextStyle(color: Colors.white70, fontSize: 7, letterSpacing: .3)),
+                    const Text('RECORDS', style: TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: .2)),
                   ]),
                 ),
               ]),
@@ -1985,13 +1985,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .84), height: 1.2)),
               const SizedBox(height: 7),
               Row(children: [
-                _catalogueHeroMetric(Icons.person_outline, 'ARTISTS', _artists.length),
+                _catalogueHeroMetric('ARTISTS', _artists.length),
                 const SizedBox(width: 6),
-                _catalogueHeroMetric(Icons.label_outline, 'LABELS', _labels.length),
+                _catalogueHeroMetric('LABELS', _labels.length),
                 const SizedBox(width: 6),
-                _catalogueHeroMetric(Icons.album_outlined, 'RELEASES', _releases.length),
+                _catalogueHeroMetric('RELEASES', _releases.length),
                 const SizedBox(width: 6),
-                _catalogueHeroMetric(Icons.library_music_outlined, 'COMPOSITIONS', _compositions.length),
+                _catalogueHeroMetric('COMPOSITIONS', _compositions.length),
               ]),
             ]),
           ),
@@ -2095,31 +2095,28 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
-  Widget _catalogueHeroMetric(IconData icon, String label, int value) => Expanded(
+  Widget _catalogueHeroMetric(String label, int value) => Expanded(
     child: Container(
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      height: 38,
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: .11),
         borderRadius: BorderRadius.circular(9),
         border: Border.all(color: Colors.white.withValues(alpha: .14)),
       ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, color: Theme.of(context).colorScheme.secondary, size: 13),
-        const SizedBox(width: 4),
-        Flexible(child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(value.toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12, height: 1)),
-            const SizedBox(height: 2),
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-              child: Text(label, maxLines: 1,
-                style: const TextStyle(color: Colors.white70, fontSize: 7, letterSpacing: .15))),
-          ],
-        )),
-      ]),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(value.toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14, height: 1)),
+          const SizedBox(height: 3),
+          FittedBox(fit: BoxFit.scaleDown,
+            child: Text(label, maxLines: 1, textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: .15))),
+        ],
+      ),
     ),
   );
 

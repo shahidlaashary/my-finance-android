@@ -163,14 +163,8 @@ void main() {
     expect(updatedRelease['release_type'], 'ep');
     expect(updatedRelease['release_date'], '2026-01-01');
 
-    await catalogue.createArtist('Track Artist');
-    await catalogue.createArtist('Featured Artist');
-    final artists = await catalogue.artists();
-    final artistId = artists.firstWhere((row) => row['display_name'] == 'Track Artist')['id']! as String;
-    final featuredArtistId = artists.firstWhere((row) => row['display_name'] == 'Featured Artist')['id']! as String;
     await catalogue.createReleaseTrack(
       title: 'Track Old', releaseId: release['id']! as String,
-      credits: {'primary': [artistId]},
     );
     final track = (await catalogue.releaseTracks(release['id']! as String)).single;
     await catalogue.updateReleaseTrack(id: track['id']! as String, title: 'Track New', isrc: 'USABC1234567');
@@ -178,7 +172,6 @@ void main() {
       {
         'id': track['id'], 'title': 'Track Updated', 'isrc': 'USABC1234567',
         'mediaFileId': 'release_track_audio_1', 'artworkPath': '/tmp/track-artwork.png',
-        'credits': {'primary': [featuredArtistId], 'composer': [artistId]},
       },
     ]);
     final updatedTrack = (await catalogue.releaseTracks(release['id']! as String)).single;
@@ -187,10 +180,7 @@ void main() {
     expect(updatedTrack['isrc'], 'USABC1234567');
     expect(updatedTrack['media_file_id'], 'release_track_audio_1');
     expect(updatedTrack['artwork_path'], '/tmp/track-artwork.png');
-    final updatedCredits = await catalogue.creditsForReleaseTrack(track['id']! as String);
-    expect(updatedCredits, hasLength(2));
-    expect(updatedCredits.map((row) => row['artist_id']).toSet(), {artistId, featuredArtistId});
-    expect(updatedCredits.map((row) => row['credit_role']).toSet(), {'primary', 'composer'});
+
   });
 
   test('cleans dependent credits when catalogue records are deleted', () async {

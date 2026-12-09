@@ -6,7 +6,6 @@ import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 import '../../domain/entities/media_file.dart';
-import '../../engines/audio_fingerprint/auto_audio_decoder.dart';
 import '../../engines/audio_fingerprint/composition_feature_analyzer.dart';
 import 'media_library_service.dart';
 import 'processing_cancelled_exception.dart';

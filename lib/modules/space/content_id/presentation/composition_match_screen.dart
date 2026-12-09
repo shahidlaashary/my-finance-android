@@ -155,7 +155,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
       ],
       const SizedBox(height: 10),
       Text(
-        'Composition Match uses offline musical-feature analysis (pitch contour, pitch-class profile, rhythm and energy patterns). Results are heuristic similarity leads, not proof of copyright ownership or infringement. Complex polyphonic melody transcription and human rights review are not provided.',
+        'Composition Match uses an on-device polyphonic note-transcription model to detect overlapping pitches and note events, then compares note activity over time with transposition and timing tolerance. Results are similarity leads, not proof of copyright ownership or infringement. Dense mixes, unusual instruments and recording quality can affect transcription accuracy.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.35),
       ),
     ],
@@ -178,7 +178,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
             Text('Musical composition analysis', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(
-              'Analyze the musical features of one source and compare them with other imported tracks, even when the recordings are different.',
+              'Transcribe simultaneous notes, chords and overlapping melodies from one source, then compare the resulting note sequences with other imported tracks.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant, height: 1.35),
             ),
           ])),
@@ -217,7 +217,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
         leading: Icon(Icons.library_music_outlined, color: colors.primary),
         title: Text(candidate.media.originalName, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
-          'Similarity: ${_pct(candidate.score)} • Melody contour: ${_pct(candidate.similarity['dominantPitchContourSimilarity'] ?? 0)} • Pitch profile: ${_pct(candidate.similarity['pitchClassSimilarity'] ?? 0)}',
+          'Polyphonic similarity: ${_pct(candidate.score)} • Notes detected: ${candidate.noteEventCount} • Transposition: ${(candidate.similarity['bestTranspositionSemitones'] ?? 0).toStringAsFixed(0)} semitones',
         ),
         isThreeLine: true,
       ),

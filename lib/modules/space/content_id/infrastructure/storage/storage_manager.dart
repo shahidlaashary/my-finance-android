@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Owns Content ID's private media directory. The existing `studio` root is retained so stored media paths remain valid.
+/// Owns Content ID's private media directory. Content ID owns a private `content_id` root, separate from Studio storage.
 ///
 /// All media stays inside the app's support directory and is independent
 /// from My Space's document library.
@@ -20,7 +20,7 @@ class StorageManager {
 
   Future<Directory> _resolveRootDirectory() async {
     final base = _providedRootDirectory ?? await getApplicationSupportDirectory();
-    final root = Directory(p.join(base.path, 'studio'));
+    final root = Directory(p.join(base.path, 'content_id'));
     await root.create(recursive: true);
     return root;
   }

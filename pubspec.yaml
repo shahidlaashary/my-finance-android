@@ -78,6 +78,7 @@ flutter:
     - assets/licenses/GeneralUser-GS-LICENSE.txt
     - assets/licenses/AI-STEM-SEPARATION-LICENSES.txt
     - assets/licenses/ONNX-RUNTIME-MIT.txt
+    - assets/licenses/BASIC-PITCH-APACHE-2.0.txt
   fonts:
     - family: JameelNooriNastaleeq
       fonts:

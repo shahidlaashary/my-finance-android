@@ -49,6 +49,9 @@ class MainActivity : FlutterFragmentActivity() {
     private var rvcEventSink: EventChannel.EventSink? = null
     private var rvcActiveJob: Job? = null
     private var rvcVoiceEngine: RvcVoiceConversionEngine? = null
+    private val contentIdScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var contentIdTranscriptionJob: Job? = null
+    private val contentIdPolyphonicTranscriber by lazy { ContentIdPolyphonicTranscriber() }
 
     private fun rvcEngine(): RvcVoiceConversionEngine =
         rvcVoiceEngine ?: RvcVoiceConversionEngine { event ->
@@ -314,6 +317,39 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     "cancel" -> {
                         aiMusicActiveJob?.cancel()
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/content_id_polyphonic")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "transcribe" -> {
+                        if (contentIdTranscriptionJob?.isActive == true) {
+                            result.error("ENGINE_BUSY", "Content ID polyphonic transcription is already running.", null)
+                        } else {
+                            val pcmPath = call.argument<String>("pcmPath").orEmpty()
+                            val modelPath = call.argument<String>("modelPath").orEmpty()
+                            contentIdTranscriptionJob = contentIdScope.launch {
+                                try {
+                                    val events = withContext(Dispatchers.IO) {
+                                        contentIdPolyphonicTranscriber.transcribe(pcmPath, modelPath)
+                                    }
+                                    result.success(events)
+                                } catch (error: CancellationException) {
+                                    result.error("CANCELLED", "Polyphonic transcription was cancelled.", null)
+                                } catch (error: Throwable) {
+                                    result.error("POLYPHONIC_TRANSCRIPTION_FAILED", error.message, null)
+                                } finally {
+                                    contentIdTranscriptionJob = null
+                                }
+                            }
+                        }
+                    }
+                    "cancel" -> {
+                        contentIdPolyphonicTranscriber.cancel()
+                        contentIdTranscriptionJob?.cancel()
                         result.success(true)
                     }
                     else -> result.notImplemented()
@@ -669,6 +705,9 @@ class MainActivity : FlutterFragmentActivity() {
     }
     override fun onDestroy() {
         demucsManager?.let { runCatching { it.cancel() } }
+        contentIdPolyphonicTranscriber.cancel()
+        contentIdTranscriptionJob?.cancel()
+        contentIdScope.cancel()
         rvcActiveJob?.cancel()
         stemActiveJob?.cancel()
         aiMusicActiveJob?.cancel()

@@ -1992,7 +1992,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             ]),
           ),
           const SizedBox(height: 12),
-          heading('Catalog at a Glance', subtitle: 'Quick access to every catalogue section'),
+          heading('Catalog at a Glance'),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),

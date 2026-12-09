@@ -56,6 +56,8 @@ void main() {
   Future<List<Map<String, Object?>>> holders() => rights.holders();
 
   test('stores compositions independently with ISWC and composer/lyricist credits', () async {
+    final compositionColumns = await catalogDatabase.rawQuery('PRAGMA table_info(compositions)');
+    expect(compositionColumns.any((column) => column['name'] == 'composition_number'), isFalse);
     await catalogue.createArtist('Composer One');
     await catalogue.createArtist('Lyricist One');
     final artists = await catalogue.artists();

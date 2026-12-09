@@ -287,7 +287,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'releaseType': existing?['release_type'] ?? 'single',
       'date': existing?['release_date'], 'upc': existing?['upc'],
       'labelId': existing?['label_id'], 'companyId': existing?['company_id'],
-       'distributorId': existing?['distributor_id'],
+       'distributorId': existing?['distributor_id'], 'artworkPath': existing?['artwork_path'],
       'releaseId': existing?['release_id'], 'mediaFileId': existing?['media_file_id'],
       'isrc': existing?['isrc'],
       'iswc': existing?['iswc'], 'publisher': existing?['publisher_name'],
@@ -1547,6 +1547,18 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
         country: country.isEmpty ? null : country, notes: notes);
     } else if (kind == 'Release') {
+      String? artworkPath;
+      final selectedArtwork = data['artworkPath'] as String?;
+      final oldArtwork = existing?['artwork_path']?.toString();
+      final artworkChanged = selectedArtwork != null && selectedArtwork != oldArtwork;
+      if (artworkChanged) {
+        final directory = await getApplicationDocumentsDirectory();
+        final artworkDirectory = Directory(p.join(directory.path, 'studio', 'release_artwork'));
+        await artworkDirectory.create(recursive: true);
+        final extension = p.extension(selectedArtwork).toLowerCase();
+        final target = p.join(artworkDirectory.path, 'release_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}');
+        artworkPath = (await File(selectedArtwork).copy(target)).path;
+      }
       final date = data['date'] as String;
       final upc = data['upc'] as String;
       final releaseType = data['releaseType'] as String;
@@ -1572,7 +1584,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         await _service.updateRelease(id: existing['id'].toString(), title: name,
           releaseType: releaseType, releaseDate: date.isEmpty ? null : date,
           upc: upc.isEmpty ? null : upc, labelId: labelId, companyId: companyId,
-          distributorId: distributorId, notes: notes);
+          distributorId: distributorId, notes: notes, artworkPath: artworkPath, clearArtwork: data['clearArtwork'] == true);
         await _service.replaceReleaseTracks(existing['id'].toString(),
           trackValues);
         await _service.replaceReleaseCredits(existing['id'].toString(),
@@ -1581,7 +1593,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         final releaseId = await _service.createRelease(title: name, releaseType: releaseType,
           releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
           labelId: labelId, companyId: companyId, distributorId: distributorId, notes: notes,
-          credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{});
+          credits: data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{}, artworkPath: artworkPath);
         await _service.replaceReleaseTracks(releaseId,
           trackValues);
       }

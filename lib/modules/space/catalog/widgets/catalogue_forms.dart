@@ -1062,12 +1062,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                flex: 13,
+                flex: 3,
                 child: _field(_name, 'Release title', required: true),
               ),
               const SizedBox(width: 10),
               Expanded(
-                flex: 7,
+                flex: 2,
                 child: _field(_upc, 'UPC / EAN', keyboard: TextInputType.number),
               ),
             ],

@@ -261,13 +261,11 @@ class CatalogueService {
   Future<void> createReleaseTrack({
     required String title, String? releaseId, String? isrc, String? isrcSource,
     String? mediaFileId, String? artworkPath, String? notes,
-    Map<String, List<String>> credits = const {}, int discNumber = 1,
-    int? releaseTrackNumber,
+    Map<String, List<String>> credits = const {},
   }) async {
     final name = title.trim();
     final owner = releaseId?.trim() ?? '';
     if (name.isEmpty || owner.isEmpty) throw ArgumentError('Track title and Release are required.');
-    if (discNumber < 1 || (releaseTrackNumber != null && releaseTrackNumber < 1)) throw ArgumentError('Disc and track numbers must be positive.');
     final code = isrc?.trim().toUpperCase();
     if (code != null && code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) throw ArgumentError('ISRC must use the standard 12-character format.');
     final db = await _db;
@@ -275,11 +273,9 @@ class CatalogueService {
       final ownerRows = await txn.query('releases', columns: ['id'], where: 'id = ?', whereArgs: [owner], limit: 1);
       if (ownerRows.isEmpty) throw ArgumentError('Selected Release was not found.');
       final mediaId = mediaFileId?.trim() ?? '';
-      final next = await txn.rawQuery('SELECT COALESCE(MAX(track_number),0)+1 AS n FROM release_tracks WHERE release_id=? AND disc_number=?',[owner,discNumber]);
       final now = _now(), id = _id('release_tracks');
       await txn.insert('release_tracks', {
-        'id': id, 'release_id': owner, 'disc_number': discNumber,
-        'track_number': releaseTrackNumber ?? (next.first['n'] as num).toInt(),
+        'id': id, 'release_id': owner,
         'title': name, 'isrc': code == null || code.isEmpty ? null : code,
         'isrc_source': code == null || code.isEmpty ? null : (isrcSource ?? 'existing'),
         'media_file_id': mediaId.isEmpty ? null : mediaId, 'artwork_path': artworkPath,
@@ -352,7 +348,6 @@ class CatalogueService {
         where: 'release_id = ?', whereArgs: [releaseId]);
       final existingIds = existing.map((row) => row['id'].toString()).toSet();
       final retainedIds = <String>{};
-      var number = 1;
       for (final track in tracks) {
         final title = (track['title'] ?? '').toString().trim();
         if (title.isEmpty) continue;
@@ -360,14 +355,10 @@ class CatalogueService {
         if (code.isNotEmpty && !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) {
           throw ArgumentError('ISRC must use the standard 12-character format.');
         }
-        final discNumber = (track['discNumber'] as num?)?.toInt() ?? 1;
-        final trackNumber = (track['trackNumber'] as num?)?.toInt() ??
-            (track['track_number'] as num?)?.toInt() ?? number;
         final durationMs = (track['durationMs'] as num?)?.toInt() ??
             (track['duration_ms'] as num?)?.toInt();
-        if (discNumber < 1 || trackNumber < 1 ||
-            (durationMs != null && durationMs < 0)) {
-          throw ArgumentError('Disc and track numbers must be positive; duration cannot be negative.');
+        if (durationMs != null && durationMs < 0) {
+          throw ArgumentError('Duration cannot be negative.');
         }
         final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
         final suppliedId = (track['id'] ?? '').toString();
@@ -377,8 +368,6 @@ class CatalogueService {
         final now = _now();
         final values = {
           'release_id': releaseId,
-          'disc_number': discNumber,
-          'track_number': trackNumber,
           'title': title,
           if (track.containsKey('durationMs') || track.containsKey('duration_ms'))
             'duration_ms': durationMs,
@@ -397,7 +386,6 @@ class CatalogueService {
           });
         }
         retainedIds.add(trackId);
-        number = trackNumber + 1;
         final credits = track['credits'];
         if (credits is Map) {
           await txn.delete('release_track_artists',
@@ -490,8 +478,8 @@ class CatalogueService {
 
   Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
       (await _db).rawQuery('''
-        SELECT rt.*, rt.track_number AS release_track_number
-        FROM release_tracks rt WHERE rt.release_id = ? ORDER BY rt.disc_number, rt.track_number
+        SELECT rt.*
+        FROM release_tracks rt WHERE rt.release_id = ? ORDER BY rt.created_at, rt.id
       ''',[releaseId]);
 
   Future<List<Map<String,Object?>>> creditsForRelease(String releaseId) async =>

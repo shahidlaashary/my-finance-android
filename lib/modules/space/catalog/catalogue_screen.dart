@@ -1868,10 +1868,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final companyDistributorCount = _companies.length + _distributors.length;
     final totalRecords = _artists.length + _labels.length + companyDistributorCount + _publishers.length + _releases.length + _compositions.length + _royalties.length + _rightsHolders.length + _ownerships.length + _rightsLicenses.length + _rightsClaims.length;
     final missingUpc = _releases.where((row) => (row['upc']?.toString() ?? '').isEmpty).length;
-    final missingArtwork = _releases.where((row) => (row['artwork_path']?.toString() ?? '').isEmpty).length;
     final missingIsrc = _releaseTracksMissingIsrc;
     final withoutTracks = _releases.where((row) => ((row['track_count'] as num?)?.toInt() ?? 0) == 0).length;
-    final healthIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
+    final healthIssues = missingUpc + missingIsrc + withoutTracks;
 
     final sections = <({String title, int count, IconData icon, int tab})>[
       (title: 'Artists', count: _artists.length, icon: Icons.person_outline, tab: 1),
@@ -2066,7 +2065,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 1),
               child: Column(children: [
                 healthRow('Releases missing UPC', missingUpc, _releases.length, Icons.qr_code_2),
-                healthRow('Releases missing artwork', missingArtwork, _releases.length, Icons.image_outlined),
                 healthRow('Tracks missing ISRC', missingIsrc, _releaseTrackCount, Icons.fingerprint),
                 healthRow('Releases without tracks', withoutTracks, _releases.length, Icons.queue_music_outlined),
               ]),

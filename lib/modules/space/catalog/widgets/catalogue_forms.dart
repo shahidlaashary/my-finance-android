@@ -637,7 +637,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       textCapitalization: TextCapitalization.characters,
       decoration: const InputDecoration(
         labelText: 'ISWC',
-        helperText: 'Auto-generated internal reference; not an official ISWC.',
         border: OutlineInputBorder(),
       ),
       validator: (value) {

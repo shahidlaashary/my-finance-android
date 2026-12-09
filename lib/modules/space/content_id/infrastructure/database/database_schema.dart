@@ -38,6 +38,7 @@ class DatabaseSchema {
           CHECK (file_size_bytes >= 0),
         duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
         checksum_sha256 TEXT,
+        is_shared_source INTEGER NOT NULL DEFAULT 0 CHECK (is_shared_source IN (0, 1)),
         import_status TEXT NOT NULL DEFAULT 'imported',
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL

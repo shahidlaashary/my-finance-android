@@ -458,7 +458,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
           plusDestination(),
           nav(3,Icons.description_outlined,Icons.description_rounded,'Contracts'),
           nav(4,Icons.badge_outlined,Icons.badge_rounded,'Owners'),
-          nav(5,Icons.handyman_outlined,Icons.handyman_rounded,'Maint.'),
+          nav(5,Icons.handyman_outlined,Icons.handyman_rounded,'Service'),
         ])),
       ),
     );

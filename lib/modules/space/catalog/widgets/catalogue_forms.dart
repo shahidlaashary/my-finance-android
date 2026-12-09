@@ -971,8 +971,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       case 'Composition':
         return [
           _field(_name, 'Composition title', required: true),
-          _iswcField(),
-          _publisherField(),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _iswcField()),
+              const SizedBox(width: 10),
+              Expanded(child: _publisherField()),
+            ],
+          ),
           ..._compositionCreditFields(),
           _field(_notes, 'Notes', lines: 3),
         ];

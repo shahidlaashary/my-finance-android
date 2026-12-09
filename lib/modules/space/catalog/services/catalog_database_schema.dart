@@ -83,15 +83,6 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS release_track_artists (
-        release_track_id TEXT NOT NULL, artist_id TEXT NOT NULL,
-        credit_role TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0,
-        PRIMARY KEY (release_track_id, artist_id, credit_role),
-        FOREIGN KEY (release_track_id) REFERENCES release_tracks(id) ON DELETE CASCADE,
-        FOREIGN KEY (artist_id) REFERENCES artists(id) ON DELETE RESTRICT
-      )
-    ''');
-    await db.execute('''
       CREATE TABLE IF NOT EXISTS compositions (
         id TEXT PRIMARY KEY, composition_number INTEGER NOT NULL UNIQUE CHECK (composition_number > 0),
         title TEXT NOT NULL, iswc TEXT UNIQUE, publisher_name TEXT, notes TEXT,
@@ -282,7 +273,6 @@ class CatalogDatabaseSchema {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_title ON releases(title COLLATE NOCASE)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_number ON releases(release_number)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_release_tracks_release ON release_tracks(release_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_release_track_artists_artist ON release_track_artists(artist_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_compositions_title ON compositions(title COLLATE NOCASE)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_composition_credits_artist ON composition_credits(artist_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_release_artists_artist ON release_artists(artist_id)');

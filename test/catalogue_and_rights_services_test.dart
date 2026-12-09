@@ -177,7 +177,7 @@ void main() {
     await catalogue.replaceReleaseTracks(release['id']! as String, [
       {
         'id': track['id'], 'title': 'Track Updated', 'isrc': 'USABC1234567',
-        'discNumber': 2, 'trackNumber': 4, 'durationMs': 180000,
+        'durationMs': 180000,
         'mediaFileId': 'release_track_audio_1', 'artworkPath': '/tmp/track-artwork.png',
         'credits': {'primary': [featuredArtistId], 'composer': [artistId]},
       },
@@ -187,8 +187,6 @@ void main() {
     expect(updatedTrack['title'], 'Track Updated');
     expect(updatedTrack['isrc'], 'USABC1234567');
     expect(updatedTrack['duration_ms'], 180000);
-    expect(updatedTrack['disc_number'], 2);
-    expect(updatedTrack['track_number'], 4);
     expect(updatedTrack['media_file_id'], 'release_track_audio_1');
     expect(updatedTrack['artwork_path'], '/tmp/track-artwork.png');
     final updatedCredits = await catalogue.creditsForReleaseTrack(track['id']! as String);

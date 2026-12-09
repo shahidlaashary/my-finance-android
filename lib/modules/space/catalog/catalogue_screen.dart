@@ -797,8 +797,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
             FilledButton(
               onPressed: walletId == null ? null : () => Navigator.pop(dialogContext, true),
-              child: const Text('Save payout'),
-            ),
+              child: const Text('Save payout'),            ),
           ],
         ),
       ),
@@ -1597,8 +1596,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             receivedDate: args['receivedDate'] as String,
             grossAmount: args['grossAmount'] as double,
             deductions: args['deductions'] as double,
-            currencyCode: args['currencyCode'] as String,
-            walletId: args['walletId'] as int,
+            currencyCode: args['currencyCode'] as String,            walletId: args['walletId'] as int,
             statementPath: args['statementPath'] as String?,
             reference: args['reference'] as String?,
             notes: args['notes'] as String?,
@@ -1945,34 +1943,36 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   ],
                 )),
                 const SizedBox(width: 8),
+                Container(
+                  width: 66,
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .16),
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: Colors.white.withValues(alpha: .2)),
+                  ),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text(totalRecords.toString(),
+                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900, height: 1)),
+                    const SizedBox(height: 2),
+                    const Text('RECORDS', style: TextStyle(color: Colors.white70, fontSize: 7, letterSpacing: .3)),
+                  ]),
+                ),
               ]),
-              const SizedBox(height: 6),
-              Text('Manage artists, labels, companies, publishers, distributors, releases, compositions and royalties in one place.',
-                maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .84), height: 1.25)),
-              const SizedBox(height: 8),
-              Column(children: [
-                Row(children: [
-                  _catalogueMetricPill(Icons.data_usage_rounded, 'RECORDS', totalRecords),
-                  const SizedBox(width: 5),
-                  _catalogueMetricPill(Icons.person_outline, 'ARTISTS', _artists.length),
-                  const SizedBox(width: 5),
-                  _catalogueMetricPill(Icons.label_outline, 'LABELS', _labels.length),
-                  const SizedBox(width: 5),
-                  _catalogueMetricPill(Icons.business_outlined, 'COMPANIES', _companies.length),
-                  const SizedBox(width: 5),
-                  _catalogueMetricPill(Icons.account_balance_outlined, 'PUBLISHERS', _publishers.length),
-                ]),
-                const SizedBox(height: 4),
-                Row(children: [
-                  _catalogueMetricPill(Icons.local_shipping_outlined, 'DISTRIBUTORS', _distributors.length),
-                  const SizedBox(width: 5),
-                  _catalogueMetricPill(Icons.album_outlined, 'RELEASES', _releases.length),
-                  const SizedBox(width: 5),
-                  _catalogueMetricPill(Icons.library_music_outlined, 'COMPOSITIONS', _compositions.length),
-                  const SizedBox(width: 5),
-                  _catalogueMetricPill(Icons.payments_outlined, 'ROYALTIES', _royalties.length),
-                ]),
+              const SizedBox(height: 5),
+              Text('Manage your music catalog in one place.',
+                maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .84), height: 1.2)),
+              const SizedBox(height: 7),
+              Row(children: [
+                _catalogueHeroMetric(Icons.person_outline, 'ARTISTS', _artists.length),
+                const SizedBox(width: 6),
+                _catalogueHeroMetric(Icons.label_outline, 'LABELS', _labels.length),
+                const SizedBox(width: 6),
+                _catalogueHeroMetric(Icons.album_outlined, 'RELEASES', _releases.length),
+                const SizedBox(width: 6),
+                _catalogueHeroMetric(Icons.library_music_outlined, 'COMPOSITIONS', _compositions.length),
               ]),
             ]),
           ),
@@ -1986,7 +1986,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               crossAxisCount: 2,
               crossAxisSpacing: 9,
               mainAxisSpacing: 9,
-              mainAxisExtent: 66,
+              mainAxisExtent: 58,
             ),
             itemBuilder: (context, index) => metricCard(sections[index]),
           ),
@@ -2076,31 +2076,31 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
-  Widget _catalogueMetricPill(IconData icon, String label, int value) => Expanded(
+  Widget _catalogueHeroMetric(IconData icon, String label, int value) => Expanded(
     child: Container(
-      height: 25,
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: .11),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.white.withValues(alpha: .13)),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: Colors.white.withValues(alpha: .14)),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, color: Theme.of(context).colorScheme.secondary, size: 9),
-            const SizedBox(width: 2),
-            Flexible(child: Text(value.toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 10))),
-          ]),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(label, maxLines: 1,
-              style: const TextStyle(color: Colors.white60, fontSize: 7, letterSpacing: .2)),
-          ),
-        ],
-      ),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(icon, color: Theme.of(context).colorScheme.secondary, size: 13),
+        const SizedBox(width: 4),
+        Flexible(child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(value.toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12, height: 1)),
+            const SizedBox(height: 2),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+              child: Text(label, maxLines: 1,
+                style: const TextStyle(color: Colors.white70, fontSize: 7, letterSpacing: .15))),
+          ],
+        )),
+      ]),
     ),
   );
 

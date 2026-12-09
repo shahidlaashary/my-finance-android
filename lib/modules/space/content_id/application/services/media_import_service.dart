@@ -38,6 +38,7 @@ class MediaImportService {
   Future<MediaFile> importFile({
     required String sourcePath,
     required MediaType mediaType,
+    int? durationMs,
   }) async {
     final source = File(sourcePath);
     if (!await source.exists()) {
@@ -69,6 +70,7 @@ class MediaImportService {
         mimeType: _mimeType(extension, mediaType),
         fileExtension: extension.isEmpty ? null : extension.replaceFirst('.', ''),
         fileSizeBytes: await copied.length(),
+        durationMs: durationMs,
         checksumSha256: checksum.toString(),
         importStatus: MediaImportStatus.imported,
         createdAt: now,

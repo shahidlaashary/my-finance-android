@@ -146,6 +146,21 @@ class AiMusicDatabaseSchema {
       )
     ''');
 
+    await db.execute('''
+      CREATE TABLE studio_recordings (
+        id TEXT PRIMARY KEY,
+        original_name TEXT NOT NULL,
+        storage_path TEXT NOT NULL UNIQUE,
+        file_size_bytes INTEGER NOT NULL CHECK (file_size_bytes >= 0),
+        duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
+        checksum_sha256 TEXT,
+        content_id_media_file_id TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('CREATE INDEX idx_studio_recordings_created ON studio_recordings(created_at DESC)');
+
     await db.execute('CREATE INDEX idx_ai_music_projects_updated ON ai_music_projects(updated_at DESC)');
     await db.execute('CREATE INDEX idx_ai_music_projects_status ON ai_music_projects(status, updated_at DESC)');
     await db.execute('CREATE INDEX idx_ai_voice_profiles_type ON ai_voice_profiles(profile_type, is_enabled, category)');

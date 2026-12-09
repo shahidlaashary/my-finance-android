@@ -39,6 +39,12 @@ class MediaReferenceCleanupService {
     final aiMusicDatabase = await _aiMusicDatabaseProvider();
     await aiMusicDatabase.transaction((txn) async {
       await txn.update(
+        'studio_recordings',
+        {'content_id_media_file_id': null},
+        where: 'content_id_media_file_id = ?',
+        whereArgs: [mediaFileId],
+      );
+      await txn.update(
         'ai_music_projects',
         {
           'content_id_media_file_id': null,

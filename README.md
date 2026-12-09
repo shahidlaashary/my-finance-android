@@ -192,8 +192,8 @@ Studio is a dedicated music production and creative workspace. It owns AI Music 
 - AI Music retains its own navigation, creation, recording, library and production tools.
 
 **Recording**
-- In-app audio recording workflow.
-- Recording management and handoff into My Space Content ID Media Library.
+- Studio recordings and their metadata are owned by the AI Music database (`studio_recordings` in `ai_music.db`).
+- Recordings remain in Studio until the user explicitly sends one to Content ID, which creates a separate Content ID Media Library record in My Space's `space.db`.
 
 Studio screens and services exist in the repository. Physical-device validation is still needed for recording and AI Music workflows.
 

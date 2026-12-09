@@ -8,6 +8,7 @@ import 'package:record/record.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_import_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/studio/application/services/studio_recording_service.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
 class RecordingScreen extends StatefulWidget {
@@ -26,6 +27,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
   String? _playingRecordingId;
   final StorageManager _storage = StorageManager();
   final MediaLibraryService _library = MediaLibraryService();
+  final StudioRecordingService _recordingService = StudioRecordingService();
   final Stopwatch _stopwatch = Stopwatch();
   Timer? _ticker;
   bool _recording = false;
@@ -34,7 +36,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
   Duration _elapsed = Duration.zero;
   String? _activePath;
   String? _error;
-  List<MediaFile> _recordings = const [];
+  List<StudioRecording> _recordings = const [];
+  String? _sendingRecordingId;
   static const int _recordingPageSize = 10;
   int _recordingPage = 0;
   int _recordingTotal = 0;
@@ -70,16 +73,10 @@ class _RecordingScreenState extends State<RecordingScreen> {
     final targetPage = page ?? _recordingPage;
     if (mounted) setState(() => _loadingRecordings = true);
     try {
-      const recordingSearch = 'studio_recording_';
-      final total = await _library.count(
-        mediaType: MediaType.audio,
-        search: recordingSearch,
-      );
+      final total = await _recordingService.count();
       final totalPages = total == 0 ? 1 : (total / _recordingPageSize).ceil();
       final safePage = targetPage.clamp(0, totalPages - 1);
-      final recordings = await _library.browse(
-        mediaType: MediaType.audio,
-        search: recordingSearch,
+      final recordings = await _recordingService.browse(
         limit: _recordingPageSize,
         offset: safePage * _recordingPageSize,
       );
@@ -101,7 +98,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
     await _loadRecordings(page: page);
   }
 
-  Future<void> _toggleRecordingPlayback(MediaFile recording) async {
+  Future<void> _toggleRecordingPlayback(StudioRecording recording) async {
     try {
       if (_playingRecordingId == recording.id) {
         await _audioPlayer.pause();
@@ -125,12 +122,14 @@ class _RecordingScreenState extends State<RecordingScreen> {
     }
   }
 
-  Future<void> _deleteRecording(MediaFile recording) async {
+  Future<void> _deleteRecording(StudioRecording recording) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete recording?'),
-        content: Text('Delete "${recording.originalName}" and its generated fingerprints? This cannot be undone.'),
+        content: Text(
+          'Delete "${recording.originalName}" from AI Music? Any separate copy already sent to Content ID will remain there.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -145,7 +144,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
     );
     if (confirmed != true) return;
     try {
-      await _library.deleteManagedMedia(recording.id, storageManager: _storage);
+      await _recordingService.delete(recording.id);
       await _loadRecordings(
         page: _recordings.length == 1 && _recordingPage > 0
             ? _recordingPage - 1
@@ -293,21 +292,11 @@ class _RecordingScreenState extends State<RecordingScreen> {
       if (sourcePath == null || !await File(sourcePath).exists()) {
         throw StateError('The recording file was not created.');
       }
-      final imported = await MediaImportService(
-        storageManager: _storage,
-        mediaLibrary: _library,
-      ).importFile(
+      await _recordingService.saveRecording(
         sourcePath: sourcePath,
-        mediaType: MediaType.audio,
+        durationMs: _stopwatch.elapsedMilliseconds,
       );
-      String? cleanupWarning;
-      try {
-        await File(sourcePath).delete();
-      } catch (error) {
-        // The imported Media Library copy is already registered. Do not treat
-        // temporary-file cleanup failure as an import failure or retry import.
-        cleanupWarning = 'Recording saved, but its temporary file could not be removed: $error';
-      }
+      const String? cleanupWarning = null;
       if (!mounted) return;
       setState(() {
 
@@ -321,7 +310,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       await _loadRecordings(page: 0);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(cleanupWarning == null
-            ? 'Recording saved to Media Library.'
+            ? 'Recording saved in AI Music.'
             : 'Recording saved. Temporary cleanup needs attention.')),
       );
     } catch (error) {
@@ -333,6 +322,46 @@ class _RecordingScreenState extends State<RecordingScreen> {
         // explicitly discard it instead of losing access to the recording.
         _error = 'Recording could not be saved: $error';
       });
+    }
+  }
+
+  Future<void> _sendRecordingToContentId(StudioRecording recording) async {
+    if (_sendingRecordingId != null || recording.contentIdMediaFileId != null) return;
+    setState(() => _sendingRecordingId = recording.id);
+    MediaFile? imported;
+    try {
+      imported = await MediaImportService(
+        storageManager: _storage,
+        mediaLibrary: _library,
+      ).importFile(
+        sourcePath: recording.storagePath,
+        mediaType: MediaType.audio,
+        durationMs: recording.durationMs,
+      );
+      await _recordingService.markSentToContentId(recording.id, imported.id);
+      await _loadRecordings();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Recording registered in Content ID Media Library.')),
+        );
+      }
+    } catch (error) {
+      if (imported != null) {
+        try {
+          await _library.removeRecord(imported.id);
+          await _storage.deleteManagedFile(imported.storagePath);
+        } catch (_) {
+          // Keep the original Studio recording; a failed rollback can be
+          // cleaned up independently from the AI Music recording.
+        }
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not send recording to Content ID: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sendingRecordingId = null);
     }
   }
 
@@ -548,7 +577,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Saving recording to Studio Media Library…',
+                    'Saving recording to AI Music…',
                     style: TextStyle(color: Colors.white70),
                   ),
                 ],
@@ -613,8 +642,28 @@ class _RecordingScreenState extends State<RecordingScreen> {
                         ),
                       ),
                       IconButton(
+                        tooltip: recording.contentIdMediaFileId == null
+                            ? 'Send to Content ID'
+                            : 'Registered in Content ID',
+                        onPressed: _saving || _sendingRecordingId != null ||
+                                recording.contentIdMediaFileId != null
+                            ? null
+                            : () => _sendRecordingToContentId(recording),
+                        icon: _sendingRecordingId == recording.id
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : Icon(recording.contentIdMediaFileId == null
+                                ? Icons.cloud_upload_outlined
+                                : Icons.cloud_done_rounded),
+                      ),
+                      IconButton(
                         tooltip: 'Delete recording',
-                        onPressed: _saving ? null : () => _deleteRecording(recording),
+                        onPressed: _saving || _sendingRecordingId != null
+                            ? null
+                            : () => _deleteRecording(recording),
                         icon: const Icon(Icons.delete_outline_rounded),
                       ),
                     ],
@@ -651,7 +700,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
           ],
           const SizedBox(height: 14),
           Text(
-            'Recordings are saved as managed audio files and appear in Media Library for identification, comparison and catalogue linking.',
+            'Recordings are stored in the AI Music database. Send a recording to Content ID when you want it available for identification, comparison and catalogue linking.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                   height: 1.4,

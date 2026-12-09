@@ -43,6 +43,7 @@ class MediaFile {
     this.fileExtension,
     this.durationMs,
     this.checksumSha256,
+    this.isSharedSource = false,
   });
 
   final String id;
@@ -54,6 +55,7 @@ class MediaFile {
   final int fileSizeBytes;
   final int? durationMs;
   final String? checksumSha256;
+  final bool isSharedSource;
   final MediaImportStatus importStatus;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -69,6 +71,7 @@ class MediaFile {
       fileSizeBytes: map['file_size_bytes'] as int,
       durationMs: map['duration_ms'] as int?,
       checksumSha256: map['checksum_sha256'] as String?,
+      isSharedSource: ((map['is_shared_source'] as num?)?.toInt() ?? 0) == 1,
       importStatus: MediaImportStatus.fromDatabase(
         map['import_status'] as String,
       ),
@@ -88,6 +91,7 @@ class MediaFile {
       'file_size_bytes': fileSizeBytes,
       'duration_ms': durationMs,
       'checksum_sha256': checksumSha256,
+      'is_shared_source': isSharedSource ? 1 : 0,
       'import_status': importStatus.name,
       'created_at': createdAt.toUtc().toIso8601String(),
       'updated_at': updatedAt.toUtc().toIso8601String(),

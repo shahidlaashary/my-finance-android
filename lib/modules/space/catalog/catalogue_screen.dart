@@ -1874,16 +1874,33 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       (title: 'Claims', count: _rightsClaims.length, icon: Icons.gavel_rounded, tab: -4),
     ];
 
-    Widget heading(String title, {String? subtitle, Widget? trailing}) => Padding(
+    Widget heading(String title, {String? subtitle, String? inlineSubtitle, Widget? trailing}) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(children: [
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-          if (subtitle != null) ...[
-            const SizedBox(height: 2),
-            Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-          ],
-        ])),
+        Expanded(
+          child: inlineSubtitle == null
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  ],
+                ])
+              : Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                      text: title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    TextSpan(
+                      text: ' $inlineSubtitle',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ]),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+        ),
         if (trailing != null) trailing,
       ]),
     );
@@ -1970,7 +1987,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           const SizedBox(height: 18),
           heading(
             'Catalog Health',
-            subtitle: healthIssues == 0 ? 'No metadata issues detected' : '$healthIssues metadata checks need attention',
+            inlineSubtitle: healthIssues == 0 ? '(No metadata issues detected)' : '($healthIssues metadata checks need attention)',
             trailing: Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(

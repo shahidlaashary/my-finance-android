@@ -98,8 +98,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   String? _distributorId;
   String? _artworkPath;
   bool _clearArtwork = false;
-  final Map<String, Set<String>> _credits = {
-    'primary': {}, 'featured': {}, 'lyricist': {}, 'composer': {},
+  final Map<String, Set<String>> _compositionCredits = {
+    'lyricist': {}, 'composer': {},
   };
   bool _saving = false;
   String? _activeCreateArtistRole;
@@ -192,8 +192,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       for (final entry in initialCredits.entries) {
         final role = entry.key.toString();
         final values = entry.value;
-        if (_credits.containsKey(role) && values is Iterable) {
-          _credits[role]!.addAll(values.map((value) => value.toString()));
+        if (_compositionCredits.containsKey(role) && values is Iterable) {
+          _compositionCredits[role]!.addAll(values.map((value) => value.toString()));
         }
       }
     }
@@ -326,7 +326,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   );
 
   Widget _creditField(String role) {
-    final selectedIds = _credits[role]!;
+    final selectedIds = _compositionCredits[role]!;
     final selectedNames = _availableArtists
         .where((artist) => selectedIds.contains(artist['id']?.toString()))
         .map((artist) => artist['display_name']?.toString() ?? '')
@@ -407,7 +407,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     );
                     setState(() {
                       _availableArtists = List<Map<String, Object?>>.of(updated);
-                      _credits[role]!.add(created['id'].toString());
+                      _compositionCredits[role]!.add(created['id'].toString());
                       _createArtistController.clear();
                       _activeCreateArtistRole = null;
                       _creatingArtist = false;
@@ -491,7 +491,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
   Widget _inlineCreditPicker(String role) {
-    final selectedIds = _credits[role]!;
+    final selectedIds = _compositionCredits[role]!;
     final query = _creditSearchController.text.trim().toLowerCase();
     final filteredArtists = _availableArtists.where((artist) {
       final name = artist['display_name']?.toString() ?? '';
@@ -571,16 +571,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     );
   }
 
-  List<Widget> _creditFields() => [
-    const Padding(
-      padding: EdgeInsets.only(top: 4, bottom: 8),
-      child: Text(
-        'Artist credits',
-        style: TextStyle(fontWeight: FontWeight.w600),
-      ),
-    ),
-    for (final role in _credits.keys) _creditField(role),
-  ];
 
   Widget _compositionNumberField() => Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -840,7 +830,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               child: Text(r['name'].toString()))),
           ], (v) => setState(() => _distributorId = v)),
           _field(_notes, 'Notes', lines: 3),
-          ..._creditFields(),
         ];
       case 'Composition':
         return [
@@ -885,7 +874,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       'isrc': _releaseTrackIsrcs[i].text.trim(),
             'mediaFileId': _releaseTrackMediaIds[i],
     }).where((track) => (track['title'] as String).isNotEmpty).toList(),
-    'credits': _credits.map((k,v) => MapEntry(k, v.toList())),
+    'credits': _compositionCredits.map((k,v) => MapEntry(k, v.toList())),
     'releaseId': _releaseId, 'mediaFileId': _mediaFileId,
     'isrc': _isrc.text.trim(),
 
@@ -932,7 +921,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);
         _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
       }
-      for (final ids in _credits.values) { ids.clear(); }
+      for (final ids in _compositionCredits.values) { ids.clear(); }
       setState(() {});
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save: $error')));

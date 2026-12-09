@@ -294,7 +294,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'publisherId': existing?['publisher_id'],
       'labelCompanyId': existing?['company_id'],
       'compositionNumber': existing?['composition_number'],
-      'credits': <String, List<String>>{},
       'assetType': existing?['asset_type'], 'assetId': existing?['asset_id'],
       'payee': existing?['payee_name'], 'periodStart': existing?['period_start'],
       'periodEnd': existing?['period_end'], 'gross': existing?['gross_amount']?.toString(),

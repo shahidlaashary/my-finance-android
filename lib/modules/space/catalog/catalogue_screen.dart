@@ -305,15 +305,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     if (editing && (kind == 'Release' || kind == 'Composition')) {
       if (kind == 'Release') {
         final trackRows = await _service.releaseTracks(existing['id'].toString());
-        for (final track in trackRows) {
-          final creditRows = await _service.creditsForReleaseTrack(track['id'].toString());
-          final grouped = <String, List<String>>{};
-          for (final credit in creditRows) {
-            grouped.putIfAbsent(credit['credit_role'].toString(), () => <String>[])
-              .add(credit['artist_id'].toString());
-          }
-          track['credits'] = grouped;
-        }
         initialValues['tracks'] = trackRows;
       }
       final creditRows = kind == 'Release'

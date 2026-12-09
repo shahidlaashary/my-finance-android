@@ -307,7 +307,6 @@ class CatalogueService {
         'isrc': code == null || code.isEmpty ? null : code,
         'isrc_source': code == null || code.isEmpty ? null : (isrcSource ?? 'existing'),
         'media_file_id': mediaFileId?.trim().isNotEmpty == true ? mediaFileId!.trim() : null,
-        'artwork_path': artworkPath,
         'notes': notes,
         'created_at': now,
         'updated_at': now,

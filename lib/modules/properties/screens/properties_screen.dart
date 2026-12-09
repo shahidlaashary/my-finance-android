@@ -454,11 +454,11 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
         child:SafeArea(top:false,child:Row(children:[
           nav(0,Icons.dashboard_outlined,Icons.dashboard_rounded,'Overview'),
           nav(1,Icons.home_work_outlined,Icons.home_work_rounded,'Properties'),
-          plusDestination(),
           nav(2,Icons.people_outline,Icons.people_rounded,'Tenants'),
+          plusDestination(),
           nav(3,Icons.description_outlined,Icons.description_rounded,'Contracts'),
           nav(4,Icons.badge_outlined,Icons.badge_rounded,'Owners'),
-          nav(5,Icons.handyman_outlined,Icons.handyman_rounded,'Maintenance'),
+          nav(5,Icons.handyman_outlined,Icons.handyman_rounded,'Maint.'),
         ])),
       ),
     );

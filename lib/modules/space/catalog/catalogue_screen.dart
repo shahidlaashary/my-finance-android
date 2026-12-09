@@ -2032,7 +2032,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          heading('Recent Activity', subtitle: 'Latest catalogue additions and updates',
+          heading('Recent Activity',
             trailing: TextButton(onPressed: _loadRecords, child: const Text('Refresh'))),
           Card(
             margin: EdgeInsets.zero,

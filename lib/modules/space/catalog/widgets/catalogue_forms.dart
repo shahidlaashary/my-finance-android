@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -72,6 +73,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _isrc = TextEditingController();
   final _iswc = TextEditingController();
   final _publisher = TextEditingController();
+  final _originalWorkTitle = TextEditingController();
+  final _originalComposer = TextEditingController();
+  final _adaptationDetails = TextEditingController();
+  final _arrangementDetails = TextEditingController();
+  final List<Map<String, TextEditingController>> _medleyCompositions = [];
+  String _compositionType = 'original';
   final _createCompanyController = TextEditingController();
   final _createPublisherController = TextEditingController();
   final _assetType = TextEditingController(text: 'release_track');
@@ -146,6 +153,39 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       _iswc.text = _generateInternalIswcReference();
     }
     _publisher.text = v['publisher']?.toString() ?? '';
+    _compositionType = const {'original', 'adaptation', 'arrangement', 'medley'}
+        .contains(v['compositionType']?.toString().toLowerCase())
+        ? v['compositionType']!.toString().toLowerCase()
+        : 'original';
+    _originalWorkTitle.text = v['originalWorkTitle']?.toString() ?? '';
+    _originalComposer.text = v['originalComposer']?.toString() ?? '';
+    _adaptationDetails.text = v['adaptationDetails']?.toString() ?? '';
+    _arrangementDetails.text = v['arrangementDetails']?.toString() ?? '';
+    final initialIncluded = v['includedCompositions'];
+    if (initialIncluded is String && initialIncluded.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(initialIncluded);
+        if (decoded is Iterable) {
+          for (final item in decoded) {
+            if (item is Map) _medleyCompositions.add({
+              'title': TextEditingController(text: item['title']?.toString() ?? ''),
+              'composer': TextEditingController(text: item['composer']?.toString() ?? ''),
+            });
+          }
+        }
+      } catch (_) {}
+    } else if (initialIncluded is Iterable) {
+      for (final item in initialIncluded) {
+        if (item is Map) _medleyCompositions.add({
+          'title': TextEditingController(text: item['title']?.toString() ?? ''),
+          'composer': TextEditingController(text: item['composer']?.toString() ?? ''),
+        });
+      }
+    }
+    if (_medleyCompositions.isEmpty) _addMedleyComposition(notify: false);
+    if (_compositionType == 'medley' && _medleyCompositions.length == 1) {
+      _addMedleyComposition(notify: false);
+    }
     _publisherId = v['publisherId']?.toString();
     _labelCompanyId = v['labelCompanyId']?.toString();
     _assetType.text = v['assetType']?.toString() ?? 'release_track';
@@ -208,8 +248,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   void dispose() {
     for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_appleMusicProfile,_socialMediaLinks,_portalUrl,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
-      _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) {
+      _currency,_paidAt,_reference,_iswc,_publisher,_originalWorkTitle,_originalComposer,_adaptationDetails,_arrangementDetails,_creditSearchController,_createArtistController,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs]) {
       c.dispose();
+    }
+    for (final row in _medleyCompositions) {
+      row['title']!.dispose();
+      row['composer']!.dispose();
     }
     _closeCreditPicker();
     super.dispose();
@@ -752,6 +796,138 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       )),
   ];
 
+  void _addMedleyComposition({bool notify = true}) {
+    void add() => _medleyCompositions.add({
+      'title': TextEditingController(),
+      'composer': TextEditingController(),
+    });
+    if (notify && mounted) {
+      setState(add);
+    } else {
+      add();
+    }
+  }
+
+  Widget _compositionTypeSelector() => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<String>(
+        showSelectedIcon: false,
+        style: ButtonStyle(
+          visualDensity: VisualDensity.compact,
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          ),
+          textStyle: const WidgetStatePropertyAll(
+            TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        ),
+        segments: const [
+          ButtonSegment(value: 'original', label: FittedBox(
+            fit: BoxFit.scaleDown, child: Text('Original', maxLines: 1, softWrap: false))),
+          ButtonSegment(value: 'adaptation', label: FittedBox(
+            fit: BoxFit.scaleDown, child: Text('Adaptation', maxLines: 1, softWrap: false))),
+          ButtonSegment(value: 'arrangement', label: FittedBox(
+            fit: BoxFit.scaleDown, child: Text('Arrangement', maxLines: 1, softWrap: false))),
+          ButtonSegment(value: 'medley', label: FittedBox(
+            fit: BoxFit.scaleDown, child: Text('Medley', maxLines: 1, softWrap: false))),
+        ],
+        selected: {_compositionType},
+        onSelectionChanged: (selection) => setState(() {
+          _compositionType = selection.first;
+          if (_compositionType == 'medley' && _medleyCompositions.length < 2) {
+            _addMedleyComposition(notify: false);
+          }
+        }),
+      ),
+    ),
+  );
+
+  List<Widget> _medleyCompositionFields() => [
+    const Padding(
+      padding: EdgeInsets.only(top: 4, bottom: 8),
+      child: Text('Included Compositions', style: TextStyle(fontWeight: FontWeight.w600)),
+    ),
+    for (var i = 0; i < _medleyCompositions.length; i++)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 6, child: TextFormField(
+            controller: _medleyCompositions[i]['title'],
+            decoration: InputDecoration(
+              labelText: 'Composition ${i + 1} title',
+              border: const OutlineInputBorder(),
+            ),
+            validator: (value) => _compositionType == 'medley' && (value == null || value.trim().isEmpty)
+                ? 'Required' : null,
+          )),
+          const SizedBox(width: 8),
+          Expanded(flex: 4, child: TextFormField(
+            controller: _medleyCompositions[i]['composer'],
+            decoration: const InputDecoration(
+              labelText: 'Composer',
+              border: OutlineInputBorder(),
+            ),
+          )),
+          if (_medleyCompositions.length > 2)
+            IconButton(
+              tooltip: 'Remove composition',
+              onPressed: () => setState(() {
+                _medleyCompositions.removeAt(i)['title']!.dispose();
+                _medleyCompositions[i]['composer']!.dispose();
+              }),
+              icon: const Icon(Icons.remove_circle_outline),
+            ),
+        ]),
+      ),
+    Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        onPressed: () => _addMedleyComposition(),
+        icon: const Icon(Icons.add),
+        label: const Text('Add composition'),
+      ),
+    ),
+  ];
+
+  List<Widget> _compositionFields() {
+    final fields = <Widget>[
+      _compositionTypeSelector(),
+      _field(_name, 'Composition title', required: true),
+    ];
+    switch (_compositionType) {
+      case 'adaptation':
+        fields.addAll([
+          _field(_originalWorkTitle, 'Original Work Title', required: true),
+          _field(_originalComposer, 'Original Composer', required: true),
+          _field(_adaptationDetails, 'Adaptation Details', lines: 2),
+        ]);
+        break;
+      case 'arrangement':
+        fields.addAll([
+          _field(_originalWorkTitle, 'Original Work Title', required: true),
+          _field(_originalComposer, 'Original Composer', required: true),
+          _field(_arrangementDetails, 'Arrangement Details', lines: 2),
+        ]);
+        break;
+      case 'medley':
+        fields.addAll(_medleyCompositionFields());
+        break;
+    }
+    fields.add(Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: _iswcField()),
+        const SizedBox(width: 10),
+        Expanded(child: _publisherField()),
+      ],
+    ));
+    fields.addAll(_compositionCreditFields());
+    fields.add(_field(_notes, 'Notes', lines: 3));
+    return fields;
+  }
+
   List<Widget> _fields() {
     switch (widget.kind) {
       case 'Artist':
@@ -971,19 +1147,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_notes, 'Notes', lines: 3),
         ];
       case 'Composition':
-        return [
-          _field(_name, 'Composition title', required: true),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: _iswcField()),
-              const SizedBox(width: 10),
-              Expanded(child: _publisherField()),
-            ],
-          ),
-          ..._compositionCreditFields(),
-          _field(_notes, 'Notes', lines: 3),
-        ];
+        return _compositionFields();
       default:
         return const [];
     }
@@ -1009,7 +1173,20 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       'isrc': _releaseTrackIsrcs[i].text.trim(),
             'mediaFileId': _releaseTrackMediaIds[i],
     }).where((track) => (track['title'] as String).isNotEmpty).toList(),
-    if (widget.kind == 'Composition') 'credits': _compositionCredits.map((k,v) => MapEntry(k, v.toList())),
+    if (widget.kind == 'Composition') ...{
+      'compositionType': _compositionType,
+      'originalWorkTitle': ['adaptation', 'arrangement'].contains(_compositionType) ? _originalWorkTitle.text.trim() : '',
+      'originalComposer': ['adaptation', 'arrangement'].contains(_compositionType) ? _originalComposer.text.trim() : '',
+      'adaptationDetails': _compositionType == 'adaptation' ? _adaptationDetails.text.trim() : '',
+      'arrangementDetails': _compositionType == 'arrangement' ? _arrangementDetails.text.trim() : '',
+      'includedCompositions': _compositionType == 'medley'
+          ? jsonEncode(_medleyCompositions.map((row) => {
+              'title': row['title']!.text.trim(),
+              'composer': row['composer']!.text.trim(),
+            }).where((row) => (row['title'] as String).isNotEmpty).toList())
+          : '[]',
+      'credits': _compositionCredits.map((k,v) => MapEntry(k, v.toList())),
+    },
     'releaseId': _releaseId, 'mediaFileId': _mediaFileId,
     'isrc': _isrc.text.trim(),
 
@@ -1056,6 +1233,15 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
       }
       for (final ids in _compositionCredits.values) { ids.clear(); }
+      _compositionType = 'original';
+      _originalWorkTitle.clear();
+      _originalComposer.clear();
+      _adaptationDetails.clear();
+      _arrangementDetails.clear();
+      for (final row in _medleyCompositions) {
+        row['title']!.clear();
+        row['composer']!.clear();
+      }
       setState(() {});
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save: $error')));

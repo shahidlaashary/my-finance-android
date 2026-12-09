@@ -9,7 +9,7 @@ import '../audio_fingerprint/pcm_normalizer.dart';
 class CompositionAudioDecoder {
   const CompositionAudioDecoder();
   static const int targetSampleRate = 22050;
-  static const MethodChannel _nativeCodec = MethodChannel('my_finance/studio_audio');
+  static const MethodChannel _nativeCodec = MethodChannel('my_finance/content_id_audio');
   static const Set<String> _nativeContainerExtensions = {
     'm4a', 'aac', 'flac', 'mp4', 'm4v', 'mov', '3gp', 'webm', 'mkv',
   };

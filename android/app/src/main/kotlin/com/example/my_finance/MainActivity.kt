@@ -322,6 +322,24 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Content ID has its own decode bridge. The implementation uses Android MediaCodec
+        // directly and does not call Studio services, models, or storage.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/content_id_audio")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "decodeAudioFile" -> {
+                        val path = call.argument<String>("path").orEmpty()
+                        contentIdScope.launch {
+                            try {
+                                result.success(withContext(Dispatchers.IO) { decodeAudioFile(path) })
+                            } catch (error: Throwable) {
+                                result.error("CONTENT_ID_DECODE_FAILED", error.message, null)
+                            }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "my_finance/content_id_polyphonic")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

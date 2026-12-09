@@ -138,7 +138,9 @@ class _RecordingScreenState extends State<RecordingScreen> {
             child: const Text('Keep'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: recording.contentIdMediaFileId == null
+                ? () => Navigator.pop(dialogContext, true)
+                : null,
             child: const Text('Delete'),
           ),
         ],

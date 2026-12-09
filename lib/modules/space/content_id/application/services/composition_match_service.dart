@@ -6,7 +6,7 @@ import '../../domain/entities/media_file.dart';
 import '../../engines/composition_match/polyphonic_composition_matcher.dart';
 import '../../engines/composition_match/polyphonic_model_manager.dart';
 import '../../engines/composition_match/polyphonic_transcription_engine.dart';
-import '../../services/my_space_service.dart';
+import '../../../services/my_space_service.dart';
 import 'media_library_service.dart';
 import 'processing_cancelled_exception.dart';
 

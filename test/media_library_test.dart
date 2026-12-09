@@ -61,6 +61,7 @@ void main() {
     String name = 'sample-track.wav',
     String? storagePath,
     MediaImportStatus status = MediaImportStatus.imported,
+    bool isSharedSource = false,
   }) {
     final now = DateTime.utc(2026, 11, 28);
     return MediaFile(
@@ -73,6 +74,7 @@ void main() {
       fileSizeBytes: 1024,
       durationMs: 12000,
       checksumSha256: 'checksum-$id',
+      isSharedSource: isSharedSource,
       importStatus: status,
       createdAt: now,
       updatedAt: now,
@@ -229,6 +231,29 @@ void main() {
     expect(linkedProject['audio_path'], isNull);
     expect(await artifact.exists(), isFalse);
     expect(await source.exists(), isFalse);
+    await root.delete(recursive: true);
+  });
+
+  test('deleting a shared Studio source removes Content ID data but keeps original audio', () async {
+    final root = await Directory.systemTemp.createTemp('studio_shared_delete_');
+    final storage = StorageManager(rootDirectory: root);
+    final source = await storage.allocateMediaFile(
+      id: 'studio_recording_shared',
+      extension: '.wav',
+      isVideo: false,
+    );
+    await source.create(recursive: true);
+    await source.writeAsBytes([1, 2, 3, 4]);
+    await service.register(media(
+      id: 'studio_shared_media',
+      name: 'studio_recording_shared.wav',
+      storagePath: source.path,
+      isSharedSource: true,
+    ));
+    await service.deleteManagedMedia('studio_shared_media', storageManager: storage);
+    expect(await service.getById('studio_shared_media'), isNull);
+    expect(await source.exists(), isTrue);
+    expect(await storage.calculateTotalBytes(), 4);
     await root.delete(recursive: true);
   });
 

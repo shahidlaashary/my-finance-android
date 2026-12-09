@@ -605,7 +605,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       validator: (value) {
         final code = value?.trim().toUpperCase() ?? '';
         if (code.isEmpty) return null;
-        return RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]
+        return RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]$').hasMatch(code)
+            ? null
+            : 'Use the format T-XXX.XXX.XXX-X';
+      },
+    ),
+  );
+
+  Widget _publisherField() => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: DropdownButtonFormField<String?>(
       initialValue: _availablePublishers.any((publisher) => publisher['id']?.toString() == _publisherId)

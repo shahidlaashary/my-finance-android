@@ -193,7 +193,8 @@ Studio is a dedicated music production and creative workspace. It owns AI Music 
 
 **Recording**
 - Studio recordings and their metadata are owned by the AI Music database (`studio_recordings` in `ai_music.db`).
-- Recordings remain in Studio until the user explicitly sends one to Content ID, which creates a separate Content ID Media Library record in My Space's `space.db`.
+- Sending a Studio recording to Content ID creates a metadata record in My Space's `space.db` that references the original AI Music audio file; it does not copy the audio.
+- Content ID deletion removes its registration and generated fingerprints but preserves the shared Studio source. A Studio recording linked to Content ID must be unlinked there before its source can be deleted.
 
 Studio screens and services exist in the repository. Physical-device validation is still needed for recording and AI Music workflows.
 

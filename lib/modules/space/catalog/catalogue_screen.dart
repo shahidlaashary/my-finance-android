@@ -2170,7 +2170,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _visibleRows(_artists, 'Artists'),
         (artist) => _artistListTile(artist),
         'No artists yet',
-        'Add artists once and reuse them in release and track credits.',
+        'Add artists once and reuse them in composition credits.',
         Icons.people_outline,
         tabName: 'Artists',
         listLayout: true,

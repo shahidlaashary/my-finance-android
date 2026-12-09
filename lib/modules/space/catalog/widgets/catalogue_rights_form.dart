@@ -108,11 +108,33 @@ class _CatalogueRightsFormState extends State<CatalogueRightsForm> {
           child: SizedBox(
             width: double.infinity,
             child: SegmentedButton<String>(
+              showSelectedIcon: false,
+              style: ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                padding: const WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                ),
+                textStyle: const WidgetStatePropertyAll(
+                  TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ),
               segments: const [
-                ButtonSegment(value: 'Holder', label: Text('Holder')),
-                ButtonSegment(value: 'Ownership', label: Text('Ownership')),
-                ButtonSegment(value: 'License', label: Text('License')),
-                ButtonSegment(value: 'Claim', label: Text('Claim')),
+                ButtonSegment(
+                  value: 'Holder',
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text('Holder', maxLines: 1, softWrap: false)),
+                ),
+                ButtonSegment(
+                  value: 'Ownership',
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text('Ownership', maxLines: 1, softWrap: false)),
+                ),
+                ButtonSegment(
+                  value: 'License',
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text('License', maxLines: 1, softWrap: false)),
+                ),
+                ButtonSegment(
+                  value: 'Claim',
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text('Claim', maxLines: 1, softWrap: false)),
+                ),
               ],
               selected: {_kind},
               onSelectionChanged: (value) {

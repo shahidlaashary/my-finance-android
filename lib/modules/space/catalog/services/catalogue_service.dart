@@ -50,13 +50,17 @@ class CatalogueService {
     return value;
   }
 
-  Future<void> createArtist(String displayName, {String? legalName, String? notes}) async {
+  Future<void> createArtist(String displayName, {String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes}) async {
     final name = displayName.trim();
     if (name.isEmpty) throw ArgumentError('Artist name is required.');
     final now = _now();
     await (await _db).insert('artists', {
       'id': _id('artists'), 'display_name': name, 'legal_name': legalName,
-      'notes': notes, 'created_at': now, 'updated_at': now,
+      'photo_path': photoPath, 'phone': phone, 'email': email, 'address': address,
+      'city': city, 'country': country, 'spotify_profile': spotifyProfile,
+      'youtube_channel': youtubeChannel, 'apple_music_profile': appleMusicProfile,
+      'social_media_links': socialMediaLinks, 'notes': notes,
+      'created_at': now, 'updated_at': now,
     });
   }
 
@@ -119,12 +123,16 @@ class CatalogueService {
   Future<List<Map<String,Object?>>> publishers() async =>
       (await _db).query('publishers', orderBy: 'name COLLATE NOCASE');
 
-  Future<void> updateArtist(String id, String displayName, {String? legalName, String? notes}) async {
+  Future<void> updateArtist(String id, String displayName, {String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes}) async {
     final name = displayName.trim();
     if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Artist ID and name are required.');
     await (await _db).update('artists', {
-      'display_name': name, 'legal_name': legalName?.trim(), 'notes': notes?.trim(),
-      'updated_at': _now(),
+      'display_name': name, 'legal_name': legalName?.trim(), 'photo_path': photoPath,
+      'phone': phone?.trim(), 'email': email?.trim(), 'address': address?.trim(),
+      'city': city?.trim(), 'country': country?.trim(),
+      'spotify_profile': spotifyProfile?.trim(), 'youtube_channel': youtubeChannel?.trim(),
+      'apple_music_profile': appleMusicProfile?.trim(), 'social_media_links': socialMediaLinks?.trim(),
+      'notes': notes?.trim(), 'updated_at': _now(),
     }, where: 'id = ?', whereArgs: [id]);
   }
 

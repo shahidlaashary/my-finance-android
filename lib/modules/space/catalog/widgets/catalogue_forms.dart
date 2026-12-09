@@ -913,7 +913,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  flex: 6,
+                  flex: 1,
                   child: _dropdown<String?>('Label (optional)', _labelId, [
                     const DropdownMenuItem<String?>(value: null, child: Text('No label')),
                     ...widget.labels.map((r) => DropdownMenuItem<String?>(
@@ -928,7 +928,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  flex: 4,
+                  flex: 1,
                   child: InputDecorator(
                     decoration: const InputDecoration(
                       labelText: 'Company',

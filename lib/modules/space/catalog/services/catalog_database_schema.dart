@@ -76,7 +76,10 @@ class CatalogDatabaseSchema {
     
     await db.execute('''
       CREATE TABLE IF NOT EXISTS compositions (
-        id TEXT PRIMARY KEY, title TEXT NOT NULL, iswc TEXT UNIQUE, publisher_name TEXT, notes TEXT,
+        id TEXT PRIMARY KEY, title TEXT NOT NULL, iswc TEXT UNIQUE, publisher_name TEXT,
+        composition_type TEXT NOT NULL DEFAULT 'original', original_work_title TEXT,
+        original_composer TEXT, adaptation_details TEXT, arrangement_details TEXT,
+        included_compositions_json TEXT NOT NULL DEFAULT '[]', notes TEXT,
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');

@@ -35,7 +35,6 @@ void main() {
     await spaceDb.insert('release_tracks', {
       'id': 'track-match',
       'release_id': 'release-1',
-      'track_number': 1,
       'title': 'Matched Track',
       'media_file_id': 'studio-media-1',
       'created_at': '2026-01-01',
@@ -44,7 +43,6 @@ void main() {
     await spaceDb.insert('release_tracks', {
       'id': 'track-other',
       'release_id': 'release-1',
-      'track_number': 2,
       'title': 'Other Track',
       'media_file_id': 'studio-media-2',
       'created_at': '2026-01-01',

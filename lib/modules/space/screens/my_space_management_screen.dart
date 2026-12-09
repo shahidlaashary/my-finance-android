@@ -24,6 +24,51 @@ class ManagementScreen extends StatelessWidget {
     onOpenCatalogEntity?.call(entity);
   }
 
+  Future<void> _openCatalogImportExport(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  'Import & Export Catalog',
+                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.file_upload_outlined),
+                title: const Text('Import Catalog'),
+                subtitle: const Text('Import catalogue records from a CSV file'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  catalogueKey?.currentState?.importCatalogue();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.file_download_outlined),
+                title: const Text('Export Catalog'),
+                subtitle: const Text('Export catalogue records to a CSV file'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  catalogueKey?.currentState?.exportCatalogue();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _entry({
     required String title,
     required String subtitle,
@@ -87,15 +132,9 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _entry(
-              title: 'Import Catalog',
-              subtitle: 'Import catalogue records from a CSV file',
-              onTap: () => catalogueKey?.currentState?.importCatalogue(),
-            ),
-            const SizedBox(height: 8),
-            _entry(
-              title: 'Export Catalog',
-              subtitle: 'Export catalogue records to a CSV file',
-              onTap: () => catalogueKey?.currentState?.exportCatalogue(),
+              title: 'Import & Export Catalog',
+              subtitle: 'Import catalogue records from CSV or export your catalog',
+              onTap: () => _openCatalogImportExport(context),
             ),
             const SizedBox(height: 8),
             _entry(

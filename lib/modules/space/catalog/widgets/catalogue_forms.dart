@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -112,7 +113,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   late List<Map<String, Object?>> _availableArtists;
   late List<Map<String, Object?>> _availableCompanies;
   late List<Map<String, Object?>> _availablePublishers;
-  int? _compositionNumber;
 
   @override
   void initState() {
@@ -141,10 +141,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _upc.text = v['upc']?.toString() ?? '';
     _isrc.text = v['isrc']?.toString() ?? '';
     _iswc.text = v['iswc']?.toString() ?? '';
+    if (widget.kind == 'Composition' && _iswc.text.trim().isEmpty) {
+      _iswc.text = _generateInternalIswcReference();
+    }
     _publisher.text = v['publisher']?.toString() ?? '';
     _publisherId = v['publisherId']?.toString();
     _labelCompanyId = v['labelCompanyId']?.toString();
-    _compositionNumber = int.tryParse(v['compositionNumber']?.toString() ?? '');
     _assetType.text = v['assetType']?.toString() ?? 'release_track';
     _assetId.text = v['assetId']?.toString() ?? '';
     _payee.text = v['payee']?.toString() ?? '';
@@ -575,23 +577,398 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
 
-  Widget _compositionNumberField() => Padding(
+  String _generateInternalIswcReference() {
+    final digits = Random.secure().nextInt(1000000000).toString().padLeft(9, '0');
+    var sum = 0;
+    for (var i = digits.length - 1; i >= 0; i--) {
+      var value = int.parse(digits[i]);
+      if ((digits.length - 1 - i).isEven) {
+        value *= 2;
+        if (value > 9) value -= 9;
+      }
+      sum += value;
+    }
+    final checkDigit = (10 - (sum % 10)) % 10;
+    return 'T-${digits.substring(0, 3)}.${digits.substring(3, 6)}.${digits.substring(6, 9)}-$checkDigit';
+  }
+
+  Widget _iswcField() => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: InputDecorator(
+    child: TextFormField(
+      controller: _iswc,
+      textCapitalization: TextCapitalization.characters,
       decoration: const InputDecoration(
-        labelText: 'Composition Number',
+        labelText: 'ISWC',
+        helperText: 'Auto-generated internal reference; not an official ISWC.',
         border: OutlineInputBorder(),
-        prefixIcon: Icon(Icons.tag),
       ),
-      child: Text(
-        _compositionNumber?.toString() ?? 'Automatically assigned on save',
-        style: TextStyle(
-          color: _compositionNumber == null
-              ? Theme.of(context).hintColor
-              : Theme.of(context).colorScheme.onSurface,
-          fontWeight: _compositionNumber == null ? FontWeight.normal : FontWeight.w600,
-        ),
+      validator: (value) {
+        final code = value?.trim().toUpperCase() ?? '';
+        if (code.isEmpty) return null;
+        return RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]
+    padding: const EdgeInsets.only(bottom: 12),
+    child: DropdownButtonFormField<String?>(
+      initialValue: _availablePublishers.any((publisher) => publisher['id']?.toString() == _publisherId)
+          ? _publisherId : null,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        labelText: 'Publisher / Publishing Company',
+        border: OutlineInputBorder(),
       ),
+      items: [
+        const DropdownMenuItem<String?>(value: null, child: Text('No publisher selected')),
+        ..._availablePublishers.map((publisher) => DropdownMenuItem<String?>(
+          value: publisher['id'].toString(),
+          child: Text(publisher['name'].toString(), overflow: TextOverflow.ellipsis),
+        )),
+      ],
+      onChanged: (value) => setState(() {
+        _publisherId = value;
+        _publisher.text = value == null ? '' : _availablePublishers
+            .firstWhere((publisher) => publisher['id'].toString() == value)['name'].toString();
+      }),
+    ),
+  );
+
+  List<Widget> _compositionCreditFields() => [
+    const Padding(padding: EdgeInsets.only(top: 4, bottom: 8), child: Text('Composition credits',
+      style: TextStyle(fontWeight: FontWeight.w600))),
+    _creditField('composer'),
+    _creditField('lyricist'),
+  ];
+
+  List<Widget> _releaseTrackFields() => [
+    for (var i = 0; i < _releaseTrackTitles.length; i++)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: TextFormField(
+                  controller: _releaseTrackTitles[i],
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: TextFormField(
+                  controller: _releaseTrackIsrcs[i],
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(
+                    labelText: 'ISRC (optional)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String?>(
+            value: _releaseTrackMediaIds[i],
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Audio file (Media Library)', border: OutlineInputBorder()),
+            items: [
+              const DropdownMenuItem<String?>(value: null, child: Text('No audio selected')),
+              ...widget.audioFiles.map((file) => DropdownMenuItem<String?>(
+                value: file['id'].toString(),
+                child: Text(file['original_name'].toString(), overflow: TextOverflow.ellipsis),
+              )),
+            ],
+            onChanged: (value) => setState(() => _releaseTrackMediaIds[i] = value),
+          ),
+          if (_releaseType != 'single' && _releaseTrackTitles.length > 1)
+            Align(alignment: Alignment.centerRight, child: IconButton(
+              tooltip: 'Remove track',
+              onPressed: () => setState(() {
+                _releaseTrackTitles.removeAt(i).dispose();
+                _releaseTrackIsrcs.removeAt(i).dispose();
+                _releaseTrackMediaIds.removeAt(i);
+                _releaseTrackIds.removeAt(i);
+              }),
+              icon: const Icon(Icons.remove_circle_outline),
+            )),
+        ]),
+      ),
+    if (_releaseType != 'single')
+      Align(alignment: Alignment.centerLeft, child: TextButton.icon(
+        onPressed: () => setState(() {
+          _releaseTrackTitles.add(TextEditingController());
+          _releaseTrackIsrcs.add(TextEditingController());
+          _releaseTrackMediaIds.add(null);
+          _releaseTrackIds.add(null);
+        }),
+        icon: const Icon(Icons.add), label: const Text('Add track'),
+      )),
+  ];
+
+  List<Widget> _fields() {
+    switch (widget.kind) {
+      case 'Artist':
+        return [
+          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Basic Information', style: TextStyle(fontWeight: FontWeight.w700))),
+          _field(_name, 'Artist Name', required: true),
+          _field(_legal, 'Legal / Stage Name'),
+          _artistPhotoField(),
+          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Contact Information', style: TextStyle(fontWeight: FontWeight.w700))),
+          _field(_phone, 'Phone Number', keyboard: TextInputType.phone),
+          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _field(_address, 'Address', lines: 2),
+          _field(_city, 'City'),
+          _field(_country, 'Country'),
+          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Music & Social Profiles', style: TextStyle(fontWeight: FontWeight.w700))),
+          _field(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
+          _field(_youtubeChannel, 'YouTube Channel', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
+          _field(_appleMusicProfile, 'Apple Music Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
+          _field(_socialMediaLinks, 'Social Media Links', lines: 2, keyboard: TextInputType.multiline, capitalization: TextCapitalization.none),
+          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Additional Information', style: TextStyle(fontWeight: FontWeight.w700))),
+          _field(_notes, 'Notes / Biography', lines: 3),
+        ];
+      case 'Label':
+        return [
+          _field(_name, 'Label name', required: true),
+          _dropdown<String?>('Company', _labelCompanyId, [
+            const DropdownMenuItem<String?>(value: null, child: Text('Select Company')),
+            ...widget.companies.map((company) => DropdownMenuItem<String?>(
+              value: company['id'].toString(), child: Text(company['name'].toString()))),
+          ], (value) => setState(() => _labelCompanyId = value)),
+          _field(_website, 'Website', keyboard: TextInputType.url),
+          _field(_contactPerson, 'Contact Person'),
+          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _field(_phone, 'Phone', keyboard: TextInputType.phone),
+          _field(_notes, 'Notes', lines: 3),
+        ];
+      case 'Company':
+        return [_field(_name, 'Company name', required: true),
+          _field(_contactPerson, 'Contact Person'),
+          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _field(_phone, 'Phone', keyboard: TextInputType.phone),
+          _field(_website, 'Website', keyboard: TextInputType.url),
+          _field(_address, 'Address', lines: 2),
+          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
+      case 'Publisher':
+        return [_field(_name, 'Publisher name', required: true),
+          _field(_contactPerson, 'Contact Person'),
+          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _field(_phone, 'Phone', keyboard: TextInputType.phone),
+          _field(_website, 'Website', keyboard: TextInputType.url),
+          _field(_address, 'Address', lines: 2),
+          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
+      case 'Distributor':
+        return [_field(_name, 'Distributor name', required: true),
+          _field(_contactPerson, 'Contact Person'),
+          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _field(_phone, 'Phone', keyboard: TextInputType.phone),
+          _field(_website, 'Website', keyboard: TextInputType.url),
+          _field(_portalUrl, 'Distribution Portal / Account URL', keyboard: TextInputType.url),
+          _field(_address, 'Address', lines: 2),
+          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
+      case 'Release':
+        return [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(flex: 3, child: _dropdown<String>('Release type', _releaseType, const [
+            DropdownMenuItem(value: 'single', child: Text('Single')),
+            DropdownMenuItem(value: 'ep', child: Text('EP')),
+            DropdownMenuItem(value: 'album', child: Text('Album')),
+            DropdownMenuItem(value: 'compilation', child: Text('Compilation')),
+          ], (v) => setState(() {
+            _releaseType = v ?? 'single';
+            if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
+              for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }
+              for (final controller in _releaseTrackIsrcs.skip(1)) { controller.dispose(); }
+              _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);
+              _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
+              _releaseTrackMediaIds.removeRange(1, _releaseTrackMediaIds.length);
+              _releaseTrackIds.removeRange(1, _releaseTrackIds.length);
+            }
+          }))),
+            const SizedBox(width: 10),
+            Expanded(flex: 7, child: _field(_name, 'Release title', required: true)),
+          ]),
+          if (_artworkPath != null)
+            ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(_artworkPath!), height: 170, fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Center(child: Text('Artwork preview unavailable'))))),
+          Row(children: [
+            Expanded(child: OutlinedButton.icon(onPressed: _pickArtwork, icon: const Icon(Icons.photo_library_outlined), label: Text(_artworkPath == null ? 'Choose artwork' : 'Change artwork'))),
+            if (_artworkPath != null) IconButton(onPressed: () => setState(() { _artworkPath = null; _clearArtwork = true; }), icon: const Icon(Icons.delete_outline)),
+          ]),
+          const SizedBox(height: 12),
+          ..._releaseTrackFields(),
+          _dateField(_date, 'Release date'),
+          _field(_upc, 'UPC / EAN', keyboard: TextInputType.number),
+          _dropdown<String?>('Label (optional)', _labelId, [
+            const DropdownMenuItem<String?>(value: null, child: Text('No label')),
+            ...widget.labels.map((r) => DropdownMenuItem<String?>(value: r['id'].toString(),
+              child: Text(r['name'].toString()))),
+          ], (v) => setState(() {
+            _labelId = v;
+            final selected = widget.labels.where((label) => label['id']?.toString() == v).toList();
+            _companyId = selected.isEmpty ? null : selected.first['company_id']?.toString();
+          })),
+          if (_labelId != null)
+            Padding(padding: const EdgeInsets.only(bottom: 12), child: InputDecorator(
+              decoration: const InputDecoration(labelText: 'Company', border: OutlineInputBorder()),
+              child: Text(() {
+                final matches = widget.companies.where((company) => company['id']?.toString() == _companyId).toList();
+                return matches.isEmpty ? '—' : matches.first['name'].toString();
+              }()),
+            )),
+          _dropdown<String?>('Distributor (optional)', _distributorId, [
+            const DropdownMenuItem<String?>(value: null, child: Text('No distributor')),
+            ...widget.distributors.map((r) => DropdownMenuItem<String?>(value: r['id'].toString(),
+              child: Text(r['name'].toString()))),
+          ], (v) => setState(() => _distributorId = v)),
+          _field(_notes, 'Notes', lines: 3),
+        ];
+      case 'Composition':
+        return [
+          _field(_name, 'Composition title', required: true),
+          _iswcField(),
+          _publisherField(),
+          ..._compositionCreditFields(),
+          _field(_notes, 'Notes', lines: 3),
+        ];
+      default:
+        return const [];
+    }
+  }
+
+  Map<String, Object?> _values() => {
+    'name': _name.text.trim(), 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
+    'artistPhotoPath': _artistPhotoPath, 'clearArtistPhoto': _clearArtistPhoto,
+    'city': _city.text.trim(), 'spotifyProfile': _spotifyProfile.text.trim(),
+    'youtubeChannel': _youtubeChannel.text.trim(), 'appleMusicProfile': _appleMusicProfile.text.trim(),
+    'socialMediaLinks': _socialMediaLinks.text.trim(),
+    'website': _website.text.trim(),
+    'contactPerson': _contactPerson.text.trim(), 'email': _email.text.trim(),
+    'phone': _phone.text.trim(), 'address': _address.text.trim(),
+    'country': _country.text.trim(), 'portalUrl': _portalUrl.text.trim(),
+    'releaseType': _releaseType,
+    'labelCompanyId': _labelCompanyId,
+    'date': _storedDate(_date.text), 'upc': _upc.text.trim(), 'labelId': _labelId,
+    'artworkPath': _artworkPath, 'clearArtwork': _clearArtwork,
+    'tracks': List.generate(_releaseTrackTitles.length, (i) => {
+      'id': _releaseTrackIds[i],
+      'title': _releaseTrackTitles[i].text.trim(),
+      'isrc': _releaseTrackIsrcs[i].text.trim(),
+            'mediaFileId': _releaseTrackMediaIds[i],
+    }).where((track) => (track['title'] as String).isNotEmpty).toList(),
+    if (widget.kind == 'Composition') 'credits': _compositionCredits.map((k,v) => MapEntry(k, v.toList())),
+    'releaseId': _releaseId, 'mediaFileId': _mediaFileId,
+    'isrc': _isrc.text.trim(),
+
+    'iswc': _iswc.text.trim(), 'publisher': _publisher.text.trim(),
+    'publisherId': _publisherId,
+    'assetType': _assetType.text.trim(), 'assetId': _assetId.text.trim(),
+    'payee': _payee.text.trim(), 'periodStart': _storedDate(_periodStart.text),
+    'periodEnd': _storedDate(_periodEnd.text), 'gross': _gross.text.trim(),
+    'deductions': _deductions.text.trim(), 'currency': _currency.text.trim(),
+    'status': _status, 'paidAt': _storedDate(_paidAt.text),
+    'reference': _reference.text.trim(),
+  };
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (widget.kind == 'Label' && (_labelCompanyId == null || _labelCompanyId!.trim().isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a Company for this Label.')));
+      return;
+    }
+        if (widget.kind == 'Royalty') {
+      if (double.tryParse(_gross.text.trim()) == null || double.tryParse(_deductions.text.trim()) == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid royalty amounts.')));
+        return;
+      }
+    }
+    setState(() => _saving = true);
+    try {
+      await widget.onSave(_values());
+      if (!mounted) return;
+      _formKey.currentState!.reset();
+      for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_appleMusicProfile,_socialMediaLinks,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
+        _assetId,_payee,_periodStart,_periodEnd,_gross,_paidAt,_reference]) { c.clear(); }
+      _deductions.text = '0';
+      for (final controller in _releaseTrackTitles) { controller.clear(); }
+      for (final controller in _releaseTrackIsrcs) { controller.clear(); }
+      for (var i = 0; i < _releaseTrackMediaIds.length; i++) {
+        _releaseTrackMediaIds[i] = null;
+        _releaseTrackIds[i] = null;
+      }
+      if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
+        for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }
+        for (final controller in _releaseTrackIsrcs.skip(1)) { controller.dispose(); }
+        _releaseTrackTitles.removeRange(1, _releaseTrackTitles.length);
+        _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
+      }
+      for (final ids in _compositionCredits.values) { ids.clear(); }
+      setState(() {});
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save: $error')));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Form(
+    key: _formKey,
+    child: Column(children: [
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+        children: _fields())),
+      const Divider(height: 1),
+      Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+        child: SizedBox(width: double.infinity, child: FilledButton.icon(
+          onPressed: _saving ? null : _submit,
+          icon: _saving ? const SizedBox(width: 18, height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save_outlined),
+          label: Text(_saving ? 'Saving…' : widget.isEditing ? 'Save changes' : 'Save ${widget.kind}'),
+        ))),
+    ]),
+  );
+}
+
+
+class ArtistForm extends CatalogueForms {
+  const ArtistForm({Key? key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required CatalogueFormSave onSave})
+      : super(key:key,kind:'Artist',artists:artists,labels:labels,companies:companies,publishers:publishers,
+          distributors:distributors,releases:releases,onSave:onSave);
+}
+class LabelForm extends CatalogueForms {
+  const LabelForm({Key? key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required CatalogueFormSave onSave})
+      : super(key:key,kind:'Label',artists:artists,labels:labels,companies:companies,publishers:publishers,
+          distributors:distributors,releases:releases,onSave:onSave);
+}
+class ReleaseForm extends CatalogueForms {
+  const ReleaseForm({Key? key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    List<Map<String,Object?>> audioFiles = const [], required CatalogueFormSave onSave})
+      : super(key:key,kind:'Release',artists:artists,labels:labels,companies:companies,publishers:publishers,
+          distributors:distributors,releases:releases,audioFiles:audioFiles,onSave:onSave);
+}
+class CompositionForm extends CatalogueForms {
+  const CompositionForm({Key? key, required List<Map<String,Object?>> artists,
+    required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
+    required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    required CatalogueFormSave onSave})
+      : super(key:key,kind:'Composition',artists:artists,labels:labels,companies:companies,publishers:publishers,
+          distributors:distributors,releases:releases,onSave:onSave);
+}
+).hasMatch(code)
+            ? null
+            : 'Use the format T-XXX.XXX.XXX-X';
+      },
     ),
   );
 
@@ -818,17 +1195,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         ];
       case 'Composition':
         return [
-          _compositionNumberField(),
           _field(_name, 'Composition title', required: true),
-          _field(_iswc, 'ISWC (optional)',
-            capitalization: TextCapitalization.characters,
-            validator: (value) {
-              final code = value?.trim().toUpperCase() ?? '';
-              if (code.isEmpty) return null;
-              return RegExp(r'^T-[0-9]{3}[.][0-9]{3}[.][0-9]{3}-[0-9X]$').hasMatch(code)
-                  ? null
-                  : 'Use the format T-XXX.XXX.XXX-X';
-            }),
+          _iswcField(),
           _publisherField(),
           ..._compositionCreditFields(),
           _field(_notes, 'Notes', lines: 3),

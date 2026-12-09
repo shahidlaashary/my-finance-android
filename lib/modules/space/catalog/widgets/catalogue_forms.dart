@@ -170,7 +170,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         if (_releaseTrackTitles.length == 1 && _releaseTrackTitles.first.text.isEmpty) {
           _releaseTrackTitles.first.text = title;
           _releaseTrackIsrcs.first.text = isrc;
-          final durationMs = int.tryParse(item['duration_ms']?.toString() ?? '');
           _releaseTrackMediaIds[0] = item['media_file_id']?.toString();
           _releaseTrackIds[0] = item['id']?.toString();
           _releaseTrackArtworkPaths[0] = item['artwork_path']?.toString();
@@ -178,8 +177,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         } else {
           _releaseTrackTitles.add(TextEditingController(text: title));
           _releaseTrackIsrcs.add(TextEditingController(text: isrc));
-          final durationMs = int.tryParse(item['duration_ms']?.toString() ?? '');
-            text: durationMs == null ? '' : (durationMs / 1000).toStringAsFixed(0)));
           _releaseTrackMediaIds.add(item['media_file_id']?.toString());
           _releaseTrackIds.add(item['id']?.toString());
           _releaseTrackArtworkPaths.add(item['artwork_path']?.toString());

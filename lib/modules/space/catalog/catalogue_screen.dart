@@ -1553,6 +1553,12 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final publisher = (data['publisher'] as String? ?? '').trim();
       final publisherId = data['publisherId']?.toString();
       final credits = data['credits'] as Map<String, List<String>>? ?? <String, List<String>>{};
+      final compositionType = data['compositionType']?.toString() ?? 'original';
+      final originalWorkTitle = data['originalWorkTitle']?.toString();
+      final originalComposer = data['originalComposer']?.toString();
+      final adaptationDetails = data['adaptationDetails']?.toString();
+      final arrangementDetails = data['arrangementDetails']?.toString();
+      final includedCompositionsJson = data['includedCompositions']?.toString() ?? '[]';
       if (editing) {
         await _compositionService.updateComposition(
           id: existing['id'].toString(), title: name,
@@ -1560,6 +1566,12 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           publisherName: publisher.isEmpty ? null : publisher,
           publisherId: publisherId,
           notes: notes,
+          compositionType: compositionType,
+          originalWorkTitle: originalWorkTitle,
+          originalComposer: originalComposer,
+          adaptationDetails: adaptationDetails,
+          arrangementDetails: arrangementDetails,
+          includedCompositionsJson: includedCompositionsJson,
           credits: credits,
         );
       } else {
@@ -1567,7 +1579,14 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           title: name, iswc: iswc.isEmpty ? null : iswc,
           publisherName: publisher.isEmpty ? null : publisher,
           publisherId: publisherId,
-          notes: notes, credits: credits,
+          notes: notes,
+          compositionType: compositionType,
+          originalWorkTitle: originalWorkTitle,
+          originalComposer: originalComposer,
+          adaptationDetails: adaptationDetails,
+          arrangementDetails: arrangementDetails,
+          includedCompositionsJson: includedCompositionsJson,
+          credits: credits,
         );
       }
     } else if (kind == 'Royalty') {

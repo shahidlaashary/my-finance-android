@@ -1853,8 +1853,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   Widget _overviewPage() {
     final scheme = Theme.of(context).colorScheme;
-    final companyDistributorCount = _companies.length + _distributors.length;
-    final totalRecords = _artists.length + _labels.length + companyDistributorCount + _publishers.length + _releases.length + _compositions.length + _royalties.length + _rightsHolders.length + _ownerships.length + _rightsLicenses.length + _rightsClaims.length;
     final missingUpc = _releases.where((row) => (row['upc']?.toString() ?? '').isEmpty).length;
     final missingArtwork = _releases.where((row) => (row['artwork_path']?.toString() ?? '').isEmpty).length;
     final missingIsrc = _releaseTracksMissingIsrc;
@@ -1956,67 +1954,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
-          Container(
-            constraints: const BoxConstraints(minHeight: 144),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-                colors: [Color(0xFF10283C), Color(0xFF1F5667), Color(0xFF267B7A)]),
-              boxShadow: [BoxShadow(color: const Color(0xFF174A5A).withValues(alpha: .16), blurRadius: 18, offset: const Offset(0, 7))],
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Container(
-                  width: 34, height: 34,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .13), borderRadius: BorderRadius.circular(10)),
-                  child: Icon(Icons.graphic_eq_rounded, color: Theme.of(context).colorScheme.secondary, size: 20),
-                ),
-                const SizedBox(width: 9),
-                Expanded(child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Music Catalog',
-                      maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: -.3)),
-                    Text('Manage your music catalog in one place.',
-                      maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .76))),
-                  ],
-                )),
-                const SizedBox(width: 8),
-                Container(
-                  width: 66,
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .16),
-                    borderRadius: BorderRadius.circular(9),
-                    border: Border.all(color: Colors.white.withValues(alpha: .2)),
-                  ),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text(totalRecords.toString(),
-                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900, height: 1)),
-                    const SizedBox(height: 2),
-                    const Text('RECORDS', style: TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: .2)),
-                  ]),
-                ),
-              ]),
-              const SizedBox(height: 7),
-              Row(children: [
-                _catalogueHeroMetric('ARTISTS', _artists.length),
-                const SizedBox(width: 6),
-                _catalogueHeroMetric('LABELS', _labels.length),
-                const SizedBox(width: 6),
-                _catalogueHeroMetric('RELEASES', _releases.length),
-                const SizedBox(width: 6),
-                _catalogueHeroMetric('COMPOSITIONS', _compositions.length),
-              ]),
-            ]),
-          ),
-          const SizedBox(height: 12),
           heading('Catalog at a Glance'),
           GridView.builder(
             shrinkWrap: true,
@@ -2115,31 +2052,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       ),
     );
   }
-
-  Widget _catalogueHeroMetric(String label, int value) => Expanded(
-    child: Container(
-      height: 38,
-      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .11),
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: Colors.white.withValues(alpha: .14)),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(value.toString(), maxLines: 1, overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14, height: 1)),
-          const SizedBox(height: 3),
-          FittedBox(fit: BoxFit.scaleDown,
-            child: Text(label, maxLines: 1, textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: .15))),
-        ],
-      ),
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {

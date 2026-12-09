@@ -628,8 +628,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   ];
 
   List<Widget> _releaseTrackFields() => [
-    const Padding(padding: EdgeInsets.only(top: 4, bottom: 8), child: Text('Tracks',
-      style: TextStyle(fontWeight: FontWeight.w600))),
     for (var i = 0; i < _releaseTrackTitles.length; i++)
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
@@ -783,7 +781,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             const SizedBox(width: 10),
             Expanded(flex: 7, child: _field(_name, 'Release title', required: true)),
           ]),
-          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Release artwork', style: TextStyle(fontWeight: FontWeight.w600))),
           if (_artworkPath != null)
             ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(_artworkPath!), height: 170, fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Center(child: Text('Artwork preview unavailable'))))),

@@ -197,7 +197,7 @@ class CatalogueService {
   }) async {
     final name = title.trim();
     final type = releaseType.trim().toLowerCase();
-    const types = {'single', 'ep', 'album', 'compilation', 'other'};
+    const types = {'single', 'ep', 'album', 'compilation'};
     if (name.isEmpty || !types.contains(type)) {
       throw ArgumentError('Enter a title and a valid release type.');
     }
@@ -250,7 +250,7 @@ class CatalogueService {
   }) async {
     final name = title.trim();
     final type = releaseType.trim().toLowerCase();
-    const types = {'single','ep','album','compilation','other'};
+    const types = {'single','ep','album','compilation'};
     final code = upc?.trim();
     if (id.trim().isEmpty || name.isEmpty || !types.contains(type)) throw ArgumentError('Release ID, title and valid release type are required.');
     if (code != null && code.isNotEmpty && !RegExp(r'^(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})$').hasMatch(code)) throw ArgumentError('UPC/EAN must contain 8, 12, 13 or 14 digits.');

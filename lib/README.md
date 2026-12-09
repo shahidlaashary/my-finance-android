@@ -65,7 +65,7 @@ The repository-root `test/` directory contains the centralized automated test su
 - Android is the active development and APK testing target.
 - Finance uses the shared `DatabaseManager` connection and the fresh-install version-1 `my_finance.db` schema.
 - My Space owns `space.db`, including Books, Docs, Agreements, Catalog and all Content ID tables.
-- Studio contains creative tools, recording and AI Music. AI Music uses its own `ai_music.db`; Content ID media and fingerprint files retain their existing storage paths for compatibility.
+- Studio contains creative tools, recording and AI Music. Studio uses its own `studio.db` for recordings and AI Music data; Content ID media and fingerprint files retain their existing storage paths for compatibility.
 - Database migrations and legacy-schema compatibility are not part of the current disposable testing setup.
 - Cloud synchronization is not currently a complete production feature.
 - Backup and Restore are disabled during testing; test data is disposable. Recycle Bin code remains in the app and is not permanently removed.

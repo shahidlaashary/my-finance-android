@@ -35,6 +35,51 @@ class MediaImportService {
     return 'media_${timestamp}_${entropy}';
   }
 
+  /// Registers an existing Studio recording in Content ID without copying its audio.
+  Future<MediaFile> registerExistingStudioRecording({
+    required String sourcePath,
+    int? durationMs,
+  }) async {
+    final source = File(sourcePath);
+    if (!await source.exists()) {
+      throw FileSystemException('Studio recording does not exist.', sourcePath);
+    }
+    final sourceSize = await source.length();
+    if (sourceSize <= 0) {
+      throw FileSystemException('Empty recordings cannot be registered.', sourcePath);
+    }
+    if (durationMs != null && durationMs < 0) {
+      throw ArgumentError.value(durationMs, 'durationMs');
+    }
+    final audioDirectory = await _storageManager.directoryFor('audio');
+    final audioRoot = p.normalize(audioDirectory.absolute.path);
+    final normalizedSource = p.normalize(source.absolute.path);
+    if (!p.isWithin(audioRoot, normalizedSource)) {
+      throw ArgumentError('Only managed Studio audio can be shared with Content ID.');
+    }
+    final id = _newMediaId();
+    final extension = p.extension(sourcePath).toLowerCase();
+    final checksum = await sha256.bind(source.openRead()).first;
+    final now = DateTime.now().toUtc();
+    final mediaFile = MediaFile(
+      id: id,
+      mediaType: MediaType.audio,
+      originalName: p.basename(sourcePath),
+      storagePath: source.absolute.path,
+      mimeType: _mimeType(extension, MediaType.audio),
+      fileExtension: extension.isEmpty ? null : extension.replaceFirst('.', ''),
+      fileSizeBytes: sourceSize,
+      durationMs: durationMs,
+      checksumSha256: checksum.toString(),
+      isSharedSource: true,
+      importStatus: MediaImportStatus.imported,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await _mediaLibrary.register(mediaFile);
+    return mediaFile;
+  }
+
   Future<MediaFile> importFile({
     required String sourcePath,
     required MediaType mediaType,

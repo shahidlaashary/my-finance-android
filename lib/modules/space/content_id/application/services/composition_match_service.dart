@@ -52,7 +52,7 @@ class CompositionMatchService {
   final CompositionFeatureAnalyzer analyzer;
   Future<Database> get _db => _databaseProvider();
 
-  String _id(String prefix) => '$prefix\${DateTime.now().microsecondsSinceEpoch}_\${Random.secure().nextInt(99999)}';
+  String _id(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
 
   Future<List<MediaFile>> audioFiles() async {

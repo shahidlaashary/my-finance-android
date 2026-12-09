@@ -55,12 +55,12 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
       setState(() {
         _matches = result.matches;
         _history = history;
-        _summary = 'Compared \${result.comparedCount} sources; skipped \${result.skippedCount} unreadable or unsupported files.';
+        _summary = 'Compared ${result.comparedCount} sources; skipped ${result.skippedCount} unreadable or unsupported files.';
         _progress = null;
       });
       _toast(result.matches.isEmpty
           ? 'No strong composition candidates found. Review the scan summary.'
-          : 'Composition scan completed. \${result.matches.length} potential candidates found.');
+          : 'Composition scan completed. ${result.matches.length} potential candidates found.');
     } catch (error) {
       if (!mounted) return;
       setState(() { _progress = null; if (!_cancel) _error = 'Composition Match failed: $error'; });
@@ -77,7 +77,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
       ..showSnackBar(SnackBar(content: Text(value)));
   }
 
-  String _pct(double value) => '\${(value * 100).toStringAsFixed(1)}%';
+  String _pct(double value) => '${(value * 100).toStringAsFixed(1)}%';
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -115,7 +115,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
       const SizedBox(height: 16),
       Text('Audio sources', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
-      Text('\${_files.length} imported audio/video sources', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      Text('${_files.length} imported audio/video sources', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height: 9),
       if (_files.isEmpty)
         const Card(child: Padding(padding: EdgeInsets.all(18), child: Text('Import audio files in Media Library before running Composition Match.'))),
@@ -141,7 +141,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
       if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
       if (_matches.isNotEmpty) ...[
         const SizedBox(height: 16),
-        Text('Potential composition matches (\${_matches.length})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text('Potential composition matches (${_matches.length})', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         ..._matches.map(_candidateTile),
       ],
@@ -217,7 +217,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
         leading: Icon(Icons.library_music_outlined, color: colors.primary),
         title: Text(candidate.media.originalName, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
-          'Similarity: \${_pct(candidate.score)} • Melody contour: \${_pct(candidate.similarity['dominantPitchContourSimilarity'] ?? 0)} • Pitch profile: \${_pct(candidate.similarity['pitchClassSimilarity'] ?? 0)}',
+          'Similarity: ${_pct(candidate.score)} • Melody contour: ${_pct(candidate.similarity['dominantPitchContourSimilarity'] ?? 0)} • Pitch profile: ${_pct(candidate.similarity['pitchClassSimilarity'] ?? 0)}',
         ),
         isThreeLine: true,
       ),
@@ -233,7 +233,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
         dense: true,
         leading: const Icon(Icons.history_rounded),
         title: Text(row['query_name']?.toString() ?? 'Composition scan', maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('\${row['matches_count'] ?? 0} candidates • \${row['compared_count'] ?? 0} compared • $dateLabel'),
+        subtitle: Text('${row['matches_count'] ?? 0} candidates • ${row['compared_count'] ?? 0} compared • $dateLabel'),
       ),
     );
   }

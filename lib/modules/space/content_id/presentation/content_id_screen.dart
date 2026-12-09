@@ -23,8 +23,7 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final section = widget.initialSection?.trim();
-      if (section == 'Audio Match' || section == 'Composition Match' ||
-          section == 'Visual Match' || section == 'Media Comparison' || section == 'Compare') {
+      if (section == 'Audio Match' || section == 'Composition Match' || section == 'Visual Match' || section == 'Media Comparison' || section == 'Compare') {
         _open(section == 'Compare' ? 'Media Comparison' : section!);
       } else if (section == 'Reference Library') {
         _push(const ReferenceLibraryScreen());
@@ -36,20 +35,11 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
 
   void _open(String option) {
     switch (option) {
-      case 'Media Library':
-        _push(const MediaLibraryScreen());
-        break;
-      case 'Audio Match':
-        _push(const AudioMatchScreen(section: 'Audio Match'));
-        break;
-      case 'Composition Match':
-        _push(const CompositionMatchScreen());
-        break;
-      case 'Visual Match':
-        _push(const VisualMatchScreen());
-        break;
-      default:
-        _push(const MediaComparisonScreen());
+      case 'Media Library': _push(const MediaLibraryScreen()); break;
+      case 'Audio Match': _push(const AudioMatchScreen(section: 'Audio Match')); break;
+      case 'Composition Match': _push(const CompositionMatchScreen()); break;
+      case 'Visual Match': _push(const VisualMatchScreen()); break;
+      default: _push(const MediaComparisonScreen());
     }
   }
 
@@ -98,7 +88,11 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
       appBar: AppBar(
         title: const Text('Content ID'),
         actions: [
-          IconButton(tooltip: 'Management', onPressed: () => _push(const ManagementScreen()), icon: const Icon(Icons.manage_accounts_outlined)),
+          IconButton(
+            tooltip: 'Management',
+            onPressed: () => _push(const ManagementScreen()),
+            icon: const Icon(Icons.manage_accounts_outlined),
+          ),
         ],
       ),
       body: _body(),

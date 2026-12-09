@@ -48,11 +48,36 @@ void main() {
     expect(listed.single.fileSizeBytes, 5);
     expect(listed.single.contentIdMediaFileId, isNull);
 
-    await service.markSentToContentId(saved.id, 'content-id-media-1');
-    expect((await service.browse()).single.contentIdMediaFileId, 'content-id-media-1');
-
     await service.delete(saved.id);
     expect(await service.count(), 0);
     expect(await file.exists(), isFalse);
+  });
+
+  test('prevents deleting a recording while it is registered in Content ID', () async {
+    final file = await storage.allocateMediaFile(
+      id: 'studio_recording_linked',
+      extension: '.wav',
+      isVideo: false,
+    );
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes([1, 2, 3, 4, 5]);
+
+    final saved = await service.saveRecording(
+      sourcePath: file.path,
+      durationMs: 2450,
+    );
+    await service.markSentToContentId(saved.id, 'content-id-media-1');
+
+    expect((await service.browse()).single.contentIdMediaFileId, 'content-id-media-1');
+    await expectLater(
+      service.delete(saved.id),
+      throwsA(isA<StateError>().having(
+        (error) => error.message,
+        'message',
+        'Remove this recording from Content ID before deleting it from Studio.',
+      )),
+    );
+    expect(await service.count(), 1);
+    expect(await file.exists(), isTrue);
   });
 }

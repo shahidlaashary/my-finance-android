@@ -874,8 +874,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             IconButton(
               tooltip: 'Remove composition',
               onPressed: () => setState(() {
-                _medleyCompositions.removeAt(i)['title']!.dispose();
-                _medleyCompositions[i]['composer']!.dispose();
+                final removed = _medleyCompositions.removeAt(i);
+                removed['title']!.dispose();
+                removed['composer']!.dispose();
               }),
               icon: const Icon(Icons.remove_circle_outline),
             ),

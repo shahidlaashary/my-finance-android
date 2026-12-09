@@ -1547,19 +1547,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
         country: country.isEmpty ? null : country, notes: notes);
     } else if (kind == 'Release') {
-      String? artworkPath;
-      final selectedArtwork = data['artworkPath'] as String?;
-      final oldArtwork = existing?['artwork_path']?.toString();
-      final artworkChanged = selectedArtwork != null && selectedArtwork != oldArtwork;
-      if (artworkChanged) {
-        final directory = await getApplicationDocumentsDirectory();
-        final artworkDirectory = Directory(p.join(directory.path, 'studio', 'release_artwork'));
-        await artworkDirectory.create(recursive: true);
-        final extension = p.extension(selectedArtwork).toLowerCase();
-        final target = p.join(artworkDirectory.path,
-          'release_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}');
-        artworkPath = (await File(selectedArtwork).copy(target)).path;
-      }
       final date = data['date'] as String;
       final upc = data['upc'] as String;
       final releaseType = data['releaseType'] as String;

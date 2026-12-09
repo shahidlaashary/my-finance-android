@@ -57,6 +57,13 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final _phone = TextEditingController();
   final _address = TextEditingController();
   final _country = TextEditingController();
+  final _city = TextEditingController();
+  final _spotifyProfile = TextEditingController();
+  final _youtubeChannel = TextEditingController();
+  final _appleMusicProfile = TextEditingController();
+  final _socialMediaLinks = TextEditingController();
+  String? _artistPhotoPath;
+  bool _clearArtistPhoto = false;
   final _portalUrl = TextEditingController();
   final _date = TextEditingController();
   final _upc = TextEditingController();
@@ -133,6 +140,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _phone.text = v['phone']?.toString() ?? '';
     _address.text = v['address']?.toString() ?? '';
     _country.text = v['country']?.toString() ?? '';
+    _city.text = v['city']?.toString() ?? '';
+    _spotifyProfile.text = v['spotifyProfile']?.toString() ?? '';
+    _youtubeChannel.text = v['youtubeChannel']?.toString() ?? '';
+    _appleMusicProfile.text = v['appleMusicProfile']?.toString() ?? '';
+    _socialMediaLinks.text = v['socialMediaLinks']?.toString() ?? '';
+    _artistPhotoPath = v['artistPhotoPath']?.toString();
     _portalUrl.text = v['portalUrl']?.toString() ?? '';
     _date.text = v['date'] == null ? '' : (_parseDateValue(v['date'].toString()) == null ? '' : _displayDate(_parseDateValue(v['date'].toString())!));
     _upc.text = v['upc']?.toString() ?? '';
@@ -221,7 +234,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   @override
   void dispose() {
-    for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_portalUrl,_date,_upc,_isrc,
+    for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_appleMusicProfile,_socialMediaLinks,_portalUrl,_date,_upc,_isrc,
       _assetType,_assetId,_payee,_periodStart,_periodEnd,_gross,_deductions,
       _currency,_paidAt,_reference,_iswc,_publisher,_creditSearchController,_createArtistController,_createCompanyController,_createPublisherController, ..._releaseTrackTitles, ..._releaseTrackIsrcs,
       ..._releaseTrackNumbers, ..._releaseTrackDiscNumbers, ..._releaseTrackDurations]) { c.dispose(); }
@@ -317,6 +330,33 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     final file = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (file != null && mounted) setState(() { _artworkPath = file.path; _clearArtwork = false; });
   }
+
+  Future<void> _pickArtistPhoto() async {
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 88);
+    if (file != null && mounted) {
+      setState(() { _artistPhotoPath = file.path; _clearArtistPhoto = false; });
+    }
+  }
+
+  Widget _artistPhotoField() => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('Profile Photo', style: TextStyle(fontWeight: FontWeight.w600)),
+      const SizedBox(height: 8),
+      Row(children: [
+        CircleAvatar(radius: 34, backgroundImage: _artistPhotoPath == null ? null : FileImage(File(_artistPhotoPath!)),
+          child: _artistPhotoPath == null ? const Icon(Icons.person_outline, size: 30) : null),
+        const SizedBox(width: 14),
+        Expanded(child: OutlinedButton.icon(onPressed: _pickArtistPhoto,
+          icon: const Icon(Icons.photo_library_outlined),
+          label: Text(_artistPhotoPath == null ? 'Choose photo' : 'Change photo'))),
+        if (_artistPhotoPath != null) IconButton(
+          tooltip: 'Remove photo',
+          onPressed: () => setState(() { _artistPhotoPath = null; _clearArtistPhoto = true; }),
+          icon: const Icon(Icons.delete_outline)),
+      ]),
+    ]),
+  );
 
   Widget _creditField(String role) {
     final selectedIds = _credits[role]!;
@@ -836,8 +876,25 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   List<Widget> _fields() {
     switch (widget.kind) {
       case 'Artist':
-        return [_field(_name, 'Artist name', required: true),
-          _field(_legal, 'Legal name (optional)'), _field(_notes, 'Notes', lines: 3)];
+        return [
+          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Basic Information', style: TextStyle(fontWeight: FontWeight.w700))),
+          _field(_name, 'Artist Name', required: true),
+          _field(_legal, 'Legal / Stage Name'),
+          _artistPhotoField(),
+          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Contact Information', style: TextStyle(fontWeight: FontWeight.w700))),
+          _field(_phone, 'Phone Number', keyboard: TextInputType.phone),
+          _field(_email, 'Email', keyboard: TextInputType.emailAddress),
+          _field(_address, 'Address', lines: 2),
+          _field(_city, 'City'),
+          _field(_country, 'Country'),
+          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Music & Social Profiles', style: TextStyle(fontWeight: FontWeight.w700))),
+          _field(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
+          _field(_youtubeChannel, 'YouTube Channel', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
+          _field(_appleMusicProfile, 'Apple Music Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
+          _field(_socialMediaLinks, 'Social Media Links', lines: 2, keyboard: TextInputType.multiline, capitalization: TextCapitalization.none),
+          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Additional Information', style: TextStyle(fontWeight: FontWeight.w700))),
+          _field(_notes, 'Notes / Biography', lines: 3),
+        ];
       case 'Label':
         return [
           _field(_name, 'Label name', required: true),
@@ -972,6 +1029,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Map<String, Object?> _values() => {
     'name': _name.text.trim(), 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
+    'artistPhotoPath': _artistPhotoPath, 'clearArtistPhoto': _clearArtistPhoto,
+    'city': _city.text.trim(), 'spotifyProfile': _spotifyProfile.text.trim(),
+    'youtubeChannel': _youtubeChannel.text.trim(), 'appleMusicProfile': _appleMusicProfile.text.trim(),
+    'socialMediaLinks': _socialMediaLinks.text.trim(),
     'website': _website.text.trim(),
     'contactPerson': _contactPerson.text.trim(), 'email': _email.text.trim(),
     'phone': _phone.text.trim(), 'address': _address.text.trim(),
@@ -1024,10 +1085,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       await widget.onSave(_values());
       if (!mounted) return;
       _formKey.currentState!.reset();
-      for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
+      for (final c in [_name,_legal,_notes,_website,_contactPerson,_email,_phone,_address,_country,_city,_spotifyProfile,_youtubeChannel,_appleMusicProfile,_socialMediaLinks,_portalUrl,_date,_upc,_isrc,_iswc,_publisher,_createCompanyController,
         _assetId,_payee,_periodStart,_periodEnd,_gross,_paidAt,_reference]) { c.clear(); }
       _deductions.text = '0';
-      _releaseId = null; _artworkPath = null;
+      _releaseId = null; _artworkPath = null; _artistPhotoPath = null; _clearArtistPhoto = false;
       for (final controller in _releaseTrackTitles) { controller.clear(); }
       for (final controller in _releaseTrackIsrcs) { controller.clear(); }
       for (var i = 0; i < _releaseTrackNumbers.length; i++) {

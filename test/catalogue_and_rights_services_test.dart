@@ -173,7 +173,7 @@ void main() {
       credits: {'primary': [artistId]},
     );
     final track = (await catalogue.releaseTracks(release['id']! as String)).single;
-    await catalogue.updateReleaseTrack(id: track['id']! as String, title: 'Track New', isrc: 'USABC1234567', durationMs: 180000);
+    await catalogue.updateReleaseTrack(id: track['id']! as String, title: 'Track New', isrc: 'USABC1234567');
     await catalogue.replaceReleaseTracks(release['id']! as String, [
       {
         'id': track['id'], 'title': 'Track Updated', 'isrc': 'USABC1234567',

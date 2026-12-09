@@ -18,7 +18,10 @@ class CatalogDatabaseSchema {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS artists (
         id TEXT PRIMARY KEY, display_name TEXT NOT NULL COLLATE NOCASE UNIQUE,
-        legal_name TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+        legal_name TEXT, photo_path TEXT, phone TEXT, email TEXT, address TEXT,
+        city TEXT, country TEXT, spotify_profile TEXT, youtube_channel TEXT,
+        apple_music_profile TEXT, social_media_links TEXT, notes TEXT,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL
       )
     ''');
     await db.execute('''

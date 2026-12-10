@@ -93,6 +93,7 @@ class AgreementPdfService {
   pw.Font _font(Map<String, Object?> data, {bool bold = false, bool italic = false}) {
     switch (_formatConfig(data)['fontFamily']) {
       case 'Times':
+      case 'Times Roman':
         if (bold && italic) return pw.Font.timesBoldItalic();
         if (bold) return pw.Font.timesBold();
         if (italic) return pw.Font.timesItalic();
@@ -102,7 +103,9 @@ class AgreementPdfService {
         if (bold) return pw.Font.courierBold();
         if (italic) return pw.Font.courierOblique();
         return pw.Font.courier();
+      case 'Arial':
       default:
+        // Arial is metrically compatible with Helvetica in the built-in PDF fonts.
         if (bold && italic) return pw.Font.helveticaBoldOblique();
         if (bold) return pw.Font.helveticaBold();
         if (italic) return pw.Font.helveticaOblique();

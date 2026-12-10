@@ -68,7 +68,7 @@ class CatalogDatabaseSchema {
       CREATE TABLE IF NOT EXISTS release_tracks (
         id TEXT PRIMARY KEY, release_id TEXT NOT NULL, title TEXT NOT NULL,
         isrc TEXT UNIQUE, isrc_source TEXT,
-        media_file_id TEXT, notes TEXT,
+        media_file_id TEXT, ai_generated INTEGER, notes TEXT,
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
         FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE
       )

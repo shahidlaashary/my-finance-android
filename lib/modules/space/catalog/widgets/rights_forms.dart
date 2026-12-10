@@ -4,10 +4,11 @@ import '../../services/agreement_territory_service.dart';
 typedef RightsFormSave = Future<void> Function(Map<String, Object?> values);
 
 class RightsForms extends StatefulWidget {
-  const RightsForms({super.key, required this.kind, required this.holders, required this.onSave, this.initialValues = const {}, this.isEditing = false});
+  const RightsForms({super.key, required this.kind, required this.holders, required this.onSave, required this.onKindChanged, this.initialValues = const {}, this.isEditing = false});
   final String kind;
   final List<Map<String, Object?>> holders;
   final RightsFormSave onSave;
+  final ValueChanged<String> onKindChanged;
   final Map<String, Object?> initialValues;
   final bool isEditing;
 
@@ -463,14 +464,41 @@ class _RightsFormsState extends State<RightsForms> {
     }
   }
 
+  Widget _kindSelector() => SizedBox(
+    width: double.infinity,
+    child: SegmentedButton<String>(
+      showSelectedIcon: false,
+      style: ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ),
+      segments: const [
+        ButtonSegment(value: 'Holder', label: FittedBox(fit: BoxFit.scaleDown, child: Text('Holder', maxLines: 1, softWrap: false))),
+        ButtonSegment(value: 'Ownership', label: FittedBox(fit: BoxFit.scaleDown, child: Text('Ownership', maxLines: 1, softWrap: false))),
+        ButtonSegment(value: 'License', label: FittedBox(fit: BoxFit.scaleDown, child: Text('License', maxLines: 1, softWrap: false))),
+        ButtonSegment(value: 'Claim', label: FittedBox(fit: BoxFit.scaleDown, child: Text('Claim', maxLines: 1, softWrap: false))),
+      ],
+      selected: {widget.kind},
+      onSelectionChanged: (value) => widget.onKindChanged(value.first),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => Form(
     key: _key,
     child: Column(children: [
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 5, 18, 16),
-        children: _fields().map((field) => Padding(
-          padding: const EdgeInsets.only(bottom: 10), child: field,
-        )).toList())),
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+        children: [
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: _kindSelector()),
+          ..._fields().map((field) => Padding(
+            padding: const EdgeInsets.only(bottom: 10), child: field,
+          )),
+        ])),
       const Divider(height: 1),
       Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(

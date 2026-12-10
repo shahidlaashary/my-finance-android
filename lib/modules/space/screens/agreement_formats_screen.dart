@@ -218,7 +218,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 hintText: 'Document label',
                 border: InputBorder.none,
                 isDense: true,
-                contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                constraints: BoxConstraints.tightFor(height: 48),
+                contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 9),
               ),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
@@ -226,19 +227,23 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           const SizedBox(width: 1),
           Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('On / Off', style: TextStyle(fontSize: 10)),
-            Transform.scale(
+            Transform.translate(
+              offset: const Offset(0, -3),
+              child: Transform.scale(
               scale: .72,
               child: Switch.adaptive(
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 value: visible,
                 onChanged: (value) => _setFieldValue(key, 'visible', value),
               ),
-            ),
+            )),
           ]),
           const SizedBox(width: 0),
           Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Required', style: TextStyle(fontSize: 10)),
-            Transform.scale(
+            Transform.translate(
+              offset: const Offset(0, -3),
+              child: Transform.scale(
               scale: .82,
               child: Checkbox(
                 visualDensity: VisualDensity.compact,
@@ -247,7 +252,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     ? (value) => _setFieldValue(key, 'required', value == true)
                     : null,
               ),
-            ),
+            )),
           ]),
           if (field['custom'] == true)
             IconButton(

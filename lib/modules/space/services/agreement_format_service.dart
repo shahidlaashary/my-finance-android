@@ -111,6 +111,8 @@ class AgreementFormatService {
         if (defaultField != null) {
           final merged = <String, Object?>{...defaultField, ...saved};
           mergedFields.add(merged);
+        } else if (saved['custom'] == true) {
+          mergedFields.add(saved);
         }
       }
       for (final field in defaultFields) {

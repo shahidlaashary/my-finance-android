@@ -884,29 +884,29 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Manage Vendors'),
+          title: Row(
+            children: [
+              const Expanded(child: Text('Manage Vendors')),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: () async {
+                  await _editStampVendorCity();
+                  rows = await MySpaceService.instance.getEStampVendorCities();
+                  setDialogState(() {});
+                },
+                child: const Text('Add Vendor'),
+              ),
+            ],
+          ),
           content: SizedBox(
             width: 460,
             height: 480,
             child: Column(children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 32),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  onPressed: () async {
-                    await _editStampVendorCity();
-                    rows = await MySpaceService.instance.getEStampVendorCities();
-                    setDialogState(() {});
-                  },
-                  icon: const Icon(Icons.add, size: 18), label: const Text('Add Vendor'),
-                ),
-              ),
-              const SizedBox(height: 8),
               Expanded(child: ListView.separated(
                 padding: const EdgeInsets.only(left: 0, right: 8),
                 itemCount: rows.length,
@@ -925,7 +925,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           tooltip: 'Edit',
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(width: 32, height: 40),
+                          constraints: const BoxConstraints.tightFor(width: 28, height: 40),
                           icon: const Icon(Icons.edit_outlined, size: 24),
                           onPressed: () async {
                             await _editStampVendorCity(existing: row);
@@ -965,7 +965,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               )),
             ]),
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Done'))],
         ),
       ),
     );

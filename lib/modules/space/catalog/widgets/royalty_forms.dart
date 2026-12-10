@@ -138,7 +138,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   Widget _dateField(TextEditingController controller, String label, {bool required = true}) =>
       Padding(
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: EdgeInsets.zero,
         child: TextFormField(
           controller: controller,
           readOnly: true,
@@ -152,7 +152,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   Widget _textField(TextEditingController controller, String label, {
     bool required = false, TextInputType? keyboard, int lines = 1,
   }) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: EdgeInsets.zero,
     child: TextFormField(
       controller: controller,
       keyboardType: keyboard,
@@ -229,7 +229,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         }),
         validator: (v) => v == null || v.isEmpty ? 'Select a distributor or publisher' : null,
       ),
-      const SizedBox(height: 12),
+      const SizedBox.shrink(),
       DropdownButtonFormField<String>(
         value: _labelName,
         isExpanded: true,
@@ -238,7 +238,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),
       ),
-      const SizedBox(height: 12),
+      const SizedBox.shrink(),
       _dateField(_periodStart, 'Royalty period start'),
       _dateField(_periodEnd, 'Royalty period end'),
       _dateField(_receivedDate, 'Received date'),
@@ -256,14 +256,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: _selectWallet,
         validator: (v) => v == null ? 'Select a receiving wallet' : null,
       ),
-      const SizedBox(height: 12),
+      const SizedBox.shrink(),
       OutlinedButton.icon(
         onPressed: _pickStatement,
         icon: const Icon(Icons.picture_as_pdf_outlined),
         label: Text(_statementPath == null ? 'Attach royalty statement (PDF)' : 'Change royalty statement'),
       ),
       if (_statementPath != null) Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 12),
+        padding: EdgeInsets.zero,
         child: Row(children: [
           const Icon(Icons.picture_as_pdf_outlined, size: 18),
           const SizedBox(width: 6),
@@ -296,7 +296,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           });
         },
       ),
-      const SizedBox(height: 12),
+      const SizedBox.shrink(),
       DropdownButtonFormField<String>(
         value: _holderId,
         isExpanded: true,
@@ -306,7 +306,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: (v) => setState(() { _holderId = v; _refreshSuggestedShare(); }),
         validator: (v) => v == null ? 'Select a rights holder' : null,
       ),
-      const SizedBox(height: 12),
+      const SizedBox.shrink(),
       DropdownButtonFormField<String>(
         value: _assetSelection,
         isExpanded: true,
@@ -335,7 +335,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         }),
         validator: (v) => v == null ? 'Select a release or track' : null,
       ),
-      const SizedBox(height: 12),
+      const SizedBox.shrink(),
       _textField(_share, 'Royalty share (%)', required: true,
         keyboard: const TextInputType.numberWithOptions(decimal: true)),
       Align(alignment: Alignment.centerRight, child: TextButton.icon(
@@ -348,7 +348,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       _textField(_currency, 'Currency code', required: true),
       _textField(_payableNotes, 'Notes', lines: 3),
       const Padding(
-        padding: EdgeInsets.only(bottom: 8),
+        padding: EdgeInsets.zero,
         child: Text('Payouts can be recorded in parts after this payable is saved.'),
       ),
     ];
@@ -439,7 +439,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ),
       Expanded(child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
-        children: _type == 'received' ? _receivedFields() : _payableFields(),
+        children: (_type == 'received' ? _receivedFields() : _payableFields())
+            .map((field) => Padding(
+              padding: const EdgeInsets.only(bottom: 10), child: field,
+            )).toList(),
       )),
       const Divider(height: 1),
       Padding(

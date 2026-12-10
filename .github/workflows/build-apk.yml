@@ -171,21 +171,21 @@ jobs:
               count=1,
           )
           source = re.sub(r"(?im)^\s*jcenter\s*\(\s*\)\s*$", "        mavenCentral()", source)
-          source = re.sub(r"(?m)^\s*apply plugin:\s*['\\"]com\\.android\\.library['\\"]\\s*\\n?", "", source)
-          source = re.sub(r"(?m)^\s*apply plugin:\s*['\\"]kotlin-android['\\"]\\s*\\n?", "", source)
-          marker = "apply plugin: 'com.android.library'\\napply plugin: 'kotlin-android'\\n"
-          android_block = re.search(r"(?m)^android\\s*\\{", source)
+          source = re.sub(r"(?m)^\s*apply plugin:\s*['\"]com\.android\.library['\"]\s*\n?", "", source)
+          source = re.sub(r"(?m)^\s*apply plugin:\s*['\"]kotlin-android['\"]\s*\n?", "", source)
+          marker = "apply plugin: 'com.android.library'\napply plugin: 'kotlin-android'\n"
+          android_block = re.search(r"(?m)^android\s*\{", source)
           if not android_block:
               raise SystemExit(f"Android configuration block missing in {gradle_file}")
-          source = source[:android_block.start()] + marker + "\\n" + source[android_block.start():]
+          source = source[:android_block.start()] + marker + "\n" + source[android_block.start():]
           android_block = re.search(r"(?m)^android\\s*\\{", source)
           block_start = android_block.end()
           block_end = source.find("\\n}", block_start)
           if block_end < 0:
               raise SystemExit(f"Could not locate end of Android block in {gradle_file}")
           android_config = source[block_start:block_end]
-          if re.search(r"(?m)^\\s*compileSdk(?:Version)?\\s+", android_config):
-              android_config = re.sub(r"(?m)^(\\s*)compileSdk(?:Version)?\\s+\\d+", r"\\g<1>compileSdkVersion 35", android_config, count=1)
+          if re.search(r"(?m)^\s*compileSdk(?:Version)?\s+", android_config):
+              android_config = re.sub(r"(?m)^(\s*)compileSdk(?:Version)?\s+\d+", r"\g<1>compileSdkVersion 35", android_config, count=1)
           else:
               android_config = "\\n    compileSdkVersion 35" + android_config
           source = source[:block_start] + android_config + source[block_end:]
@@ -208,7 +208,7 @@ jobs:
               raise SystemExit("Could not locate the resolved printing Android Gradle file")
           for gradle_file in candidates:
               source = gradle_file.read_text()
-              updated, count = re.subn(r"\\nbuildscript\\s*\\{.*?\\n\\}\\s*\\n", "\\n", source, count=1, flags=re.DOTALL)
+              updated, count = re.subn(r"\nbuildscript\s*\{.*?\n\}\s*\n", "\n", source, count=1, flags=re.DOTALL)
               if count:
                   gradle_file.write_text(updated)
                   print(f"Removed legacy plugin AGP classpath from {gradle_file}")

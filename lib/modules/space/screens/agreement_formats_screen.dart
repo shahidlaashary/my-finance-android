@@ -244,7 +244,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           ])),
           const SizedBox(width: 0),
           Transform.translate(
-            offset: const Offset(-5, 0),
+            offset: const Offset(-4, 0),
             child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Text('Required', style: TextStyle(fontSize: 10)),
               Transform.scale(

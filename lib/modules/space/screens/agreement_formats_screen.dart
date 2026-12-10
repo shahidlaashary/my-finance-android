@@ -201,22 +201,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
             ),
           ]),
-          IconButton(
-            tooltip: 'Remove field',
-            visualDensity: VisualDensity.compact,
-            constraints: const BoxConstraints.tightFor(width: 30, height: 34),
-            padding: EdgeInsets.zero,
-            icon: const Icon(Icons.close, size: 18),
-            onPressed: () {
-              final fields = _fields;
-              final itemIndex = fields.indexWhere((item) => item['key'] == key);
-              if (itemIndex >= 0) {
-                fields[itemIndex]['enabled'] = false;
-                fields[itemIndex]['visible'] = false;
-                setState(() => _config['fields'] = fields);
-              }
-            },
-          ),
         ]),
       ),
     );

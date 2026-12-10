@@ -405,18 +405,21 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Widget _artistPhotoField() => Padding(
     padding: EdgeInsets.zero,
-    child: Row(children: [
-        CircleAvatar(radius: 34, backgroundImage: _artistPhotoPath == null ? null : FileImage(File(_artistPhotoPath!)),
-          child: _artistPhotoPath == null ? const Icon(Icons.person_outline, size: 30) : null),
-        const SizedBox(width: 14),
-        Expanded(child: OutlinedButton.icon(onPressed: _pickArtistPhoto,
-          icon: const Icon(Icons.photo_library_outlined),
-          label: Text(_artistPhotoPath == null ? 'Choose photo' : 'Change photo'))),
-        if (_artistPhotoPath != null) IconButton(
-          tooltip: 'Remove photo',
-          onPressed: () => setState(() { _artistPhotoPath = null; _clearArtistPhoto = true; }),
-          icon: const Icon(Icons.delete_outline)),
-    ]),
+    child: Align(
+      alignment: Alignment.center,
+      child: GestureDetector(
+        onTap: _pickArtistPhoto,
+        child: CircleAvatar(
+          radius: 38,
+          backgroundImage: _artistPhotoPath == null
+              ? null
+              : FileImage(File(_artistPhotoPath!)),
+          child: _artistPhotoPath == null
+              ? const Icon(Icons.person_add_alt_1_outlined, size: 32)
+              : null,
+        ),
+      ),
+    ),
   );
 
   Widget _creditField(String role) {
@@ -927,9 +930,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     switch (widget.kind) {
       case 'Artist':
         return [
+          _artistPhotoField(),
           _field(_name, 'Artist Name', required: true),
           _field(_legal, 'Legal / Stage Name'),
-          _artistPhotoField(),
           _field(_phone, 'Phone Number', keyboard: TextInputType.phone),
           _field(_email, 'Email', keyboard: TextInputType.emailAddress),
           _field(_address, 'Address'),

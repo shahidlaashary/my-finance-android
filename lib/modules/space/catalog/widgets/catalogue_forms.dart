@@ -300,7 +300,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Widget _dateField(TextEditingController controller, String label,
       {bool required = false}) => Padding(
-    padding: EdgeInsets.only(bottom: widget.kind == 'Release' || widget.kind == 'Artist' || widget.kind == 'Composition' ? 0 : 12),
+    padding: EdgeInsets.zero,
     child: TextFormField(
       controller: controller,
       readOnly: true,
@@ -335,7 +335,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items,
       ValueChanged<T?> onChanged) => Padding(
-    padding: EdgeInsets.only(bottom: widget.kind == 'Release' ? 0 : 12),
+    padding: EdgeInsets.zero,
     child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
       decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
@@ -393,7 +393,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
   Widget _artistPhotoField() => Padding(
-    padding: EdgeInsets.only(bottom: widget.kind == 'Artist' ? 0 : 16),
+    padding: EdgeInsets.zero,
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('Profile Photo', style: TextStyle(fontWeight: FontWeight.w600)),
       const SizedBox(height: 8),
@@ -424,7 +424,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     final link = _creditFieldLinks.putIfAbsent(role, () => LayerLink());
     final fieldKey = _creditFieldKeys.putIfAbsent(role, () => GlobalKey());
     return Padding(
-      padding: EdgeInsets.only(bottom: widget.kind == 'Composition' ? 0 : 12),
+      padding: EdgeInsets.zero,
       child: CompositedTransformTarget(
         link: link,
         child: Material(
@@ -809,7 +809,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
   Widget _compositionTypeSelector() => Padding(
-    padding: EdgeInsets.only(bottom: widget.kind == 'Composition' ? 0 : 14),
+    padding: EdgeInsets.zero,
     child: SizedBox(
       width: double.infinity,
       child: SegmentedButton<String>(
@@ -1276,14 +1276,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     key: _formKey,
     child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 5, 18, 10),
-        children: widget.kind == 'Release' || widget.kind == 'Composition' || widget.kind == 'Artist'
-            ? _fields().asMap().entries.map((entry) => Padding(
-                padding: EdgeInsets.only(
-                  bottom: 10,
-                ),
-                child: entry.value,
-              )).toList()
-            : _fields())),
+        children: _fields().asMap().entries.map((entry) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: entry.value,
+        )).toList())),
       const Divider(height: 1),
       Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(

@@ -257,33 +257,55 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ),
           ),
           const SizedBox(width: 1),
-          Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('On / Off', style: TextStyle(fontSize: 10)),
-            Transform.scale(
-              scale: .68,
-              child: Switch.adaptive(
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                value: visible,
-                onChanged: (value) => _setFieldValue(key, 'visible', value),
-              ),
+          SizedBox(
+            width: 56,
+            height: 46,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('On / Off', style: TextStyle(fontSize: 10)),
+                SizedBox(
+                  width: 42,
+                  height: 28,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: Switch.adaptive(
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      value: visible,
+                      onChanged: (value) => _setFieldValue(key, 'visible', value),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ])),
+          ),
           const SizedBox(width: 0),
           Transform.translate(
             offset: const Offset(-4, 0),
-            child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('Required', style: TextStyle(fontSize: 10)),
-              Transform.scale(
-                  scale: .78,
-                  child: Checkbox(
-                    visualDensity: VisualDensity.compact,
-                    value: field['required'] == true,
-                    onChanged: visible
-                        ? (value) => _setFieldValue(key, 'required', value == true)
-                        : null,
+            child: SizedBox(
+              width: 56,
+              height: 46,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('Required', style: TextStyle(fontSize: 10)),
+                  SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: Checkbox(
+                        visualDensity: VisualDensity.compact,
+                        value: field['required'] == true,
+                        onChanged: visible
+                            ? (value) => _setFieldValue(key, 'required', value == true)
+                            : null,
+                      ),
+                    ),
                   ),
+                ],
               ),
-            ])),
+            ),
           ),
           if (field['custom'] == true)
             IconButton(

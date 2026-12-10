@@ -405,10 +405,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Widget _artistPhotoField() => Padding(
     padding: EdgeInsets.zero,
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Profile Photo', style: TextStyle(fontWeight: FontWeight.w600)),
-      const SizedBox(height: 8),
-      Row(children: [
+    child: Row(children: [
         CircleAvatar(radius: 34, backgroundImage: _artistPhotoPath == null ? null : FileImage(File(_artistPhotoPath!)),
           child: _artistPhotoPath == null ? const Icon(Icons.person_outline, size: 30) : null),
         const SizedBox(width: 14),
@@ -419,7 +416,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           tooltip: 'Remove photo',
           onPressed: () => setState(() { _artistPhotoPath = null; _clearArtistPhoto = true; }),
           icon: const Icon(Icons.delete_outline)),
-      ]),
     ]),
   );
 
@@ -931,22 +927,18 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     switch (widget.kind) {
       case 'Artist':
         return [
-          const Padding(padding: EdgeInsets.zero, child: Text('Basic Information', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_name, 'Artist Name', required: true),
           _field(_legal, 'Legal / Stage Name'),
           _artistPhotoField(),
-          const Padding(padding: EdgeInsets.zero, child: Text('Contact Information', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_phone, 'Phone Number', keyboard: TextInputType.phone),
           _field(_email, 'Email', keyboard: TextInputType.emailAddress),
           _field(_address, 'Address'),
           _field(_city, 'City'),
           _field(_country, 'Country'),
-          const Padding(padding: EdgeInsets.zero, child: Text('Music & Social Profiles', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _field(_youtubeChannel, 'YouTube Channel', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _field(_appleMusicProfile, 'Apple Music Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _field(_socialMediaLinks, 'Social Media Links', capitalization: TextCapitalization.none),
-          const Padding(padding: EdgeInsets.zero, child: Text('Additional Information', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_notes, 'Notes / Biography', lines: 2),
         ];
       case 'Label':

@@ -144,7 +144,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           readOnly: true,
           onTap: () => _pickDate(controller),
           decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(),
-            constraints: const BoxConstraints.tightFor(height: 48),
+            constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             suffixIcon: const Icon(Icons.calendar_today_outlined)),
@@ -164,7 +164,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),
-        constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
+        constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         suffixIcon: suffixIcon,
@@ -241,7 +241,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'From • Distributor / Publisher', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48),
+        decoration: const InputDecoration(labelText: 'From • Distributor / Publisher', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
         items: sources.map((r) => DropdownMenuItem<String>(
@@ -256,7 +256,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _labelName,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Label (optional)', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: const InputDecoration(labelText: 'Label (optional)', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
         items: [const DropdownMenuItem<String>(value: null, child: Text('No label')),
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),
@@ -276,7 +276,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<int>(
         value: _walletId,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Receiving wallet', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: const InputDecoration(labelText: 'Receiving wallet', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
         items: widget.wallets.map((w) => DropdownMenuItem<int>(
           value: (w['id'] as num).toInt(),
           child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),
@@ -341,7 +341,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _receivedId,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Linked received royalty (optional)', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: const InputDecoration(labelText: 'Linked received royalty (optional)', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
         items: [const DropdownMenuItem<String>(value: null, child: Text('Not linked')),
           ...widget.receivedRecords.map((r) => DropdownMenuItem<String>(
             value: r['id'].toString(),
@@ -359,7 +359,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _holderId,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Payable To • Rights Holder', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: const InputDecoration(labelText: 'Payable To • Rights Holder', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
         items: widget.rightsHolders.map((r) => DropdownMenuItem<String>(
           value: r['id'].toString(), child: Text(r['name'].toString()))).toList(),
         onChanged: (v) => setState(() { _holderId = v; _refreshSuggestedShare(); }),
@@ -368,7 +368,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _assetSelection,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Release / Track', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: const InputDecoration(labelText: 'Release / Track', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
         items: [
           ...widget.releases.map((r) => DropdownMenuItem<String>(
             value: 'release|${r['id']}',

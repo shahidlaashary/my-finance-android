@@ -398,6 +398,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _clauseBodySnapshot = '';
   late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
   final List<Map<String, TextEditingController>> _eStampTrackRows = [];
+  final List<Map<String, Object?>> _customFormatFields = [];
+  final Map<String, TextEditingController> _customFieldControllers = {};
   String _lastSyncedStampApplicant = '';
   final List<Map<String, String>> _selectedAttachments = [];
   final ImagePicker _imagePicker = ImagePicker();
@@ -457,6 +459,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _isTerminated = r['status']?.toString() == 'Terminated';
     final savedFormat = r['template_title_snapshot']?.toString() ?? '';
     _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
+    final savedCustomValues = agreementMeta['custom_field_values'];
+    if (savedCustomValues is Map) {
+      for (final entry in savedCustomValues.entries) {
+        _customFieldControllers[entry.key.toString()] =
+            TextEditingController(text: entry.value?.toString() ?? '');
+      }
+    }
+    if (_agreementFormat.isNotEmpty) _loadCustomFormatFields();
     _clauseBodySnapshot = '';
     _labelName = TextEditingController(text: r['label_name']?.toString() ?? '');
     _address = TextEditingController(text: r['address']?.toString() ?? '');
@@ -509,6 +519,41 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     _refreshStampVendorOptions();
   }
+
+  Future<void> _loadCustomFormatFields() async {
+    final format = _agreementFormat;
+    if (format != 'General' && format != 'E-Stamp') return;
+    final config = await AgreementFormatService.instance.getFormat(format);
+    final fields = (config['fields'] as List? ?? [])
+        .whereType<Map>()
+        .where((field) => field['custom'] == true)
+        .map((field) => Map<String, Object?>.from(field))
+        .toList();
+    for (final field in fields) {
+      final key = field['key'].toString();
+      _customFieldControllers.putIfAbsent(key, () => TextEditingController());
+    }
+    if (!mounted || _agreementFormat != format) return;
+    setState(() {
+      _customFormatFields..clear()..addAll(fields);
+    });
+  }
+
+  Map<String, String> get _customFieldValues => {
+    for (final entry in _customFieldControllers.entries)
+      entry.key: entry.value.text,
+  };
+
+  List<Widget> _customFieldsForStage(String stage) =>
+      _customFormatFields.where((field) =>
+        field['stage'] == stage && field['visible'] != false).map((field) {
+          final key = field['key'].toString();
+          return _field(
+            _customFieldControllers[key]!,
+            field['label']?.toString() ?? 'Custom Field',
+            required: field['required'] == true,
+          );
+        }).toList();
 
   Future<void> _refreshReasonOptions() async {
     final titles = await AgreementTemplateService.instance.getReasonTitles();
@@ -681,6 +726,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmount.removeListener(_syncStampAmountWords);
     _stampApplicant.removeListener(_syncApplicantToTrackArtists);
     for (final row in _eStampTrackRows) { for (final controller in row.values) { controller.dispose(); } }
+    for (final controller in _customFieldControllers.values) { controller.dispose(); }
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
       _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
@@ -1243,6 +1289,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       'amount_words': _stampAmountWords.text,
       'reason': _reason.text,
       'vendor': _stampVendor.text,
+      ..._customFieldValues,
     };
     final stage = _stageTwo ? 'Stage 2' : 'Stage 1';
     final fields = config['fields'];
@@ -1285,10 +1332,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       final agreementNotes = _isEStampFormat
           ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
               'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
-              'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
+              'applicant': _stampApplicant.text, 's/o': _stampFather.text,
+              'custom_field_values': _customFieldValues, 'agent': _stampAgent.text,
               'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
               'vendor': _stampVendor.text,
               'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
+              'custom_field_values': _customFieldValues,
             })))}]]'.trim()
           : '${_notes.text.trim()}\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
               'applicant': _stampApplicant.text, 's/o': _stampFather.text,
@@ -1318,6 +1367,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'first_party_role': _firstPartyRole.text,
         'second_party_role': _secondPartyRole.text,
         'witness_name': _witnessName.text,
+        'custom_field_values': _customFieldValues,
         'notes': agreementNotes,
       });
       var failures = 0;
@@ -1428,6 +1478,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'first_party_role': _firstPartyRole.text,
         'second_party_role': _secondPartyRole.text,
         'witness_name': _witnessName.text,
+        'custom_field_values': _customFieldValues,
       };
       if (!mounted) return;
       await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -1481,6 +1532,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       setState(() {
                         _agreementFormat = format;
                         _stampId = format == 'E-Stamp' ? _stampId : '';
+                        _customFormatFields.clear();
+                        _loadCustomFormatFields();
                       });
                       _loadReasonClauses();
                     },
@@ -1789,6 +1842,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             onPressed: () => setState(() => _selectedAttachments.removeAt(entry.key))),
         )),
         ],
+        ..._customFieldsForStage(_stageTwo ? 'Stage 2' : 'Stage 1'),
         const SizedBox(height: 12),
         Row(children: [
           Expanded(child: OutlinedButton.icon(

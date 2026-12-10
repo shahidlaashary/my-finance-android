@@ -309,7 +309,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         labelText: label,
         hintText: 'MM/DD/YYYY',
         border: const OutlineInputBorder(),
-        constraints: const BoxConstraints.tightFor(height: 48),
+        constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         suffixIcon: IconButton(
@@ -334,7 +334,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),
-          constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
+          constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
@@ -347,7 +347,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     padding: EdgeInsets.zero,
     child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 48),
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
       items: items, onChanged: onChanged,
@@ -448,7 +448,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     ? 'No artists yet — select to create one'
                     : 'Select artists or create new',
                 border: const OutlineInputBorder(),
-                constraints: const BoxConstraints.tightFor(height: 48),
+                constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 enabled: true,
@@ -692,7 +692,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       decoration: const InputDecoration(
         labelText: 'ISWC',
         border: OutlineInputBorder(),
-        constraints: BoxConstraints.tightFor(height: 48),
+        constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
@@ -715,7 +715,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       decoration: const InputDecoration(
         labelText: 'Publisher / Publishing Company',
         border: OutlineInputBorder(),
-        constraints: BoxConstraints.tightFor(height: 48),
+        constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
@@ -756,7 +756,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                   decoration: InputDecoration(
                     labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
                     border: const OutlineInputBorder(),
-                    constraints: const BoxConstraints.tightFor(height: 48),
+                    constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
@@ -771,7 +771,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                   decoration: const InputDecoration(
                     labelText: 'ISRC (optional)',
                     border: OutlineInputBorder(),
-                    constraints: BoxConstraints.tightFor(height: 48),
+                    constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
@@ -783,7 +783,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           DropdownButtonFormField<String?>(
             value: _releaseTrackMediaIds[i],
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Audio file (Media Library)', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48),
+            decoration: const InputDecoration(labelText: 'Audio file (Media Library)', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
             items: [
@@ -882,7 +882,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             decoration: InputDecoration(
               labelText: 'Composition ${i + 1} title',
               border: const OutlineInputBorder(),
-              constraints: const BoxConstraints.tightFor(height: 48),
+              constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
@@ -895,7 +895,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             decoration: const InputDecoration(
               labelText: 'Composer',
               border: OutlineInputBorder(),
-              constraints: BoxConstraints.tightFor(height: 48),
+              constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
@@ -1141,7 +1141,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     decoration: const InputDecoration(
                       labelText: 'Company',
                       border: OutlineInputBorder(),
-                      constraints: BoxConstraints.tightFor(height: 48),
+                      constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),

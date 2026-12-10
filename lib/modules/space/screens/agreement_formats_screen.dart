@@ -29,7 +29,6 @@ class AgreementFormatsScreen extends StatelessWidget {
           onTap: () => _open(context, format, 'preview'),
           trailing: PopupMenuButton<String>(
             position: PopupMenuPosition.under,
-            alignment: AlignmentDirectional.centerEnd,
             padding: EdgeInsets.zero,
             tooltip: 'Format options',
             onSelected: (value) => _open(context, format, value),

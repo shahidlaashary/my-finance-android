@@ -361,7 +361,9 @@ class CatalogueService {
           final year = (DateTime.now().year % 100).toString().padLeft(2, '0');
           code = 'UKJ8H$year${serial.toString().padLeft(5, '0')}';
         }
-        if (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7} = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
+        if (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) {
+          throw ArgumentError('ISRC must use the standard 12-character format.');
+        }
         final suppliedId = (track['id'] ?? '').toString();
         final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)
             ? suppliedId

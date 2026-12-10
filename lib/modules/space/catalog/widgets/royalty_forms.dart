@@ -396,6 +396,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       Expanded(child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 5, 18, 10),
         children: [
+          ...<Widget>[
           Padding(
             padding: const EdgeInsets.only(bottom: 5),
             child: SizedBox(
@@ -434,9 +435,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
               ),
             ),
           ),
-          ...(_type == 'received' ? _receivedFields() : _payableFields())
-              .asMap().entries.map((entry) => Padding(
-                padding: EdgeInsets.only(top: entry.key == 0 ? 5 : 0, bottom: 5),
+          ...(_type == 'received' ? _receivedFields() : _payableFields()),
+          ].asMap().entries.map((entry) => Padding(
+                padding: EdgeInsets.only(top: entry.key == 1 ? 5 : 0, bottom: 5),
                 child: entry.value,
               )),
         ],

@@ -298,7 +298,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             height: 24,
             child: _statementPath == null
                 ? Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: Alignment.centerRight,
                     child: TextButton.icon(
                       onPressed: _pickStatement,
                       icon: const Icon(Icons.attach_file, size: 16),

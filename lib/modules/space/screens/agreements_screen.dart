@@ -1365,7 +1365,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             const SizedBox(width: 10),
           ]),
         ),
-        validator: required ? (value) => value == null || value.trim().isEmpty ? 'Required' : null,
+        validator: required ? (value) => value == null || value.trim().isEmpty ? 'Required' : null : null,
       ),
     );
 

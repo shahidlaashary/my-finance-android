@@ -207,83 +207,82 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     final controller = _labels[key] ??=
         TextEditingController(text: field['label']?.toString() ?? '');
     final visible = field['visible'] == true;
+    final isCustom = field['custom'] == true;
     return Card(
       key: ValueKey(key),
       margin: const EdgeInsets.only(bottom: 6),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          ReorderableDragStartListener(
-            index: index,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 7),
-              child: SizedBox(
-                width: 14,
-                height: 20,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(4, (_) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 1),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _dragDot(),
-                        const SizedBox(width: 3),
-                        _dragDot(),
-                      ],
-                    ),
-                  )),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            ReorderableDragStartListener(
+              index: index,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 7),
+                child: SizedBox(
+                  width: 14,
+                  height: 20,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(4, (_) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 1),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _dragDot(),
+                          const SizedBox(width: 3),
+                          _dragDot(),
+                        ],
+                      ),
+                    )),
+                  ),
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: Center(
-              child: Transform.translate(
-                offset: const Offset(-2, 0),
+            Expanded(
+              child: SizedBox(
+                height: 46,
                 child: TextField(
                   controller: controller,
+                  expands: true,
+                  minLines: null,
+                  maxLines: null,
                   textAlignVertical: TextAlignVertical.center,
-                  maxLines: 1,
                   decoration: const InputDecoration(
                     hintText: 'Document label',
                     border: InputBorder.none,
                     isDense: true,
-                    constraints: BoxConstraints.tightFor(height: 46),
                     contentPadding: EdgeInsets.symmetric(horizontal: 8),
                   ),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 1),
-          SizedBox(
-            width: 62,
-            height: 46,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text('On / Off', style: TextStyle(fontSize: 10)),
-                SizedBox(
-                  width: 48,
-                  height: 24,
-                  child: FittedBox(
-                    fit: BoxFit.contain,
-                    child: Switch.adaptive(
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      value: visible,
-                      onChanged: (value) => _setFieldValue(key, 'visible', value),
+            const SizedBox(width: 1),
+            SizedBox(
+              width: 58,
+              height: 46,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('On / Off', style: TextStyle(fontSize: 10)),
+                  SizedBox(
+                    width: 46,
+                    height: 24,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: Switch.adaptive(
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        value: visible,
+                        onChanged: (value) => _setFieldValue(key, 'visible', value),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 0),
-          Transform.translate(
-            offset: const Offset(-4, 0),
-            child: SizedBox(
+            SizedBox(
               width: 56,
               height: 46,
               child: Column(
@@ -307,28 +306,28 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ],
               ),
             ),
-          ),
-          SizedBox(
-            width: 34,
-            height: 34,
-            child: field['custom'] == true
-                ? IconButton(
-                    tooltip: 'Delete custom field',
-                    visualDensity: VisualDensity.compact,
-                    constraints: const BoxConstraints.tightFor(width: 34, height: 34),
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.delete_outline, size: 19),
-                    color: Theme.of(context).colorScheme.error,
-                    onPressed: () => _deleteCustomField(
-                      key,
-                      controller.text.trim().isEmpty
-                          ? field['label']?.toString() ?? 'Custom field'
-                          : controller.text.trim(),
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ]),
+            SizedBox(
+              width: 26,
+              height: 34,
+              child: isCustom
+                  ? IconButton(
+                      tooltip: 'Delete custom field',
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints.tightFor(width: 26, height: 34),
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(Icons.delete_outline, size: 19),
+                      color: Theme.of(context).colorScheme.error,
+                      onPressed: () => _deleteCustomField(
+                        key,
+                        controller.text.trim().isEmpty
+                            ? field['label']?.toString() ?? 'Custom field'
+                            : controller.text.trim(),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
       ),
     );
   }

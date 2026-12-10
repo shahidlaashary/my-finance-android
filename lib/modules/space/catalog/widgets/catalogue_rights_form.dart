@@ -104,7 +104,7 @@ class _CatalogueRightsFormState extends State<CatalogueRightsForm> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.zero,
+          padding: const EdgeInsets.only(bottom: 10),
           child: SizedBox(
             width: double.infinity,
             child: SegmentedButton<String>(

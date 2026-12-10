@@ -108,9 +108,35 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
   }
 
   Future<void> _openForm({Map<String, Object?>? record}) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => _RightsEntryScreen(kind: widget.kind, record: record),
-    ));
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        final keyboard = MediaQuery.viewInsetsOf(sheetContext).bottom;
+        final height = MediaQuery.sizeOf(sheetContext).height;
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: keyboard > 0
+                  ? (height - keyboard).clamp(220.0, height).toDouble()
+                  : height * .9,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Theme.of(sheetContext).colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              child: _RightsEntryScreen(kind: widget.kind, record: record),
+            ),
+          ),
+        );
+      },
+    );
     if (mounted) await _refresh();
   }
 
@@ -401,16 +427,42 @@ class _RightsEntryScreenState extends State<_RightsEntryScreen> {
   @override
   Widget build(BuildContext context) {
     final editing = widget.record != null;
-    return Scaffold(
-      appBar: AppBar(title: Text('${editing ? 'Edit' : 'Add'} ${widget.kind}')),
-      body: _loading ? const Center(child: CircularProgressIndicator())
-        : SafeArea(child: RightsForms(
-            kind: widget.kind,
-            holders: _holders,
-            initialValues: _initialValues(),
-            isEditing: editing,
-            onSave: _save,
-          )),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 12, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${editing ? 'Edit' : 'Add'} ${widget.kind}',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close),
+                tooltip: 'Close',
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : SafeArea(
+                  top: false,
+                  child: RightsForms(
+                    kind: widget.kind,
+                    holders: _holders,
+                    initialValues: _initialValues(),
+                    isEditing: editing,
+                    onSave: _save,
+                  ),
+                ),
+        ),
+      ],
     );
   }
 }

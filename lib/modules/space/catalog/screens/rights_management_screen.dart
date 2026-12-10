@@ -15,6 +15,12 @@ class RightsManagementScreen extends StatelessWidget {
 
   static Widget sectionPage(String kind) => _RightsSectionScreen(kind: kind);
 
+  static Future<void> openSection(BuildContext context, String kind) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => _RightsSectionScreen(kind: kind),
+    ));
+  }
+
   Future<void> _open(BuildContext context, String kind) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => _RightsSectionScreen(kind: kind),

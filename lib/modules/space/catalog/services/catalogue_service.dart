@@ -208,6 +208,7 @@ class CatalogueService {
     String? distributorId,
     String? notes,
     String? artworkPath,
+    String? mainArtistId,
   }) async {
     final name = title.trim();
     final type = releaseType.trim().toLowerCase();
@@ -248,6 +249,7 @@ class CatalogueService {
         'label_id': labelId,
         'company_id': resolvedCompanyId,
         'distributor_id': distributorId,
+        'main_artist_id': mainArtistId?.trim().isNotEmpty == true ? mainArtistId!.trim() : null,
         'notes': notes,
         'created_at': now,
         'updated_at': now,
@@ -259,7 +261,8 @@ class CatalogueService {
   Future<void> updateRelease({
     required String id, required String title, required String releaseType,
     String? releaseDate, String? upc, String? labelId, String? companyId,
-    String? distributorId, String? notes, String? artworkPath, bool clearArtwork = false,
+    String? distributorId, String? notes, String? artworkPath,
+    String? mainArtistId, bool clearArtwork = false,
   }) async {
     final name = title.trim();
     final type = releaseType.trim().toLowerCase();
@@ -281,6 +284,7 @@ class CatalogueService {
       'upc':code == null || code.isEmpty ? null : code,
       'upc_source':code == null || code.isEmpty ? null : 'existing',
       'label_id':labelId,'company_id':resolvedCompanyId,'distributor_id':distributorId,
+      'main_artist_id': mainArtistId?.trim().isNotEmpty == true ? mainArtistId!.trim() : null,
       'notes':notes?.trim(),
       if (artworkPath != null || clearArtwork) 'artwork_path': clearArtwork ? null : artworkPath,
       'updated_at':_now(),
@@ -345,8 +349,9 @@ class CatalogueService {
   Future<void> replaceReleaseTracks(String releaseId, List<Map<String, Object?>> tracks) async {
     final db = await _db;
     await db.transaction((txn) async {
-      final release = await txn.query('releases', columns: ['id'], where: 'id = ?', whereArgs: [releaseId], limit: 1);
+      final release = await txn.query('releases', columns: ['id', 'release_type'], where: 'id = ?', whereArgs: [releaseId], limit: 1);
       if (release.isEmpty) throw ArgumentError('Release was not found.');
+      final isCompilation = release.first['release_type']?.toString() == 'compilation';
       final existing = await txn.query('release_tracks', columns: ['id'],
         where: 'release_id = ?', whereArgs: [releaseId]);
       final existingIds = existing.map((row) => row['id'].toString()).toSet();
@@ -377,6 +382,13 @@ class CatalogueService {
           'isrc_source': code.isEmpty ? null : 'existing',
           'media_file_id': mediaId.isEmpty ? null : mediaId,
           'ai_generated': track['aiGenerated'] == true ? 1 : track['aiGenerated'] == false ? 0 : null,
+          'artist_source': isCompilation && track['artistSource']?.toString() == 'other' ? 'other' : 'release',
+          'artist_id': isCompilation && track['artistSource']?.toString() == 'other'
+              ? (track['artistId']?.toString().trim().isNotEmpty == true ? track['artistId'].toString().trim() : null)
+              : null,
+          'composer_artist_id': track['composerArtistId']?.toString().trim().isNotEmpty == true ? track['composerArtistId'].toString().trim() : null,
+          'lyricist_artist_id': track['lyricistArtistId']?.toString().trim().isNotEmpty == true ? track['lyricistArtistId'].toString().trim() : null,
+          'feature_artist_id': track['featureArtistId']?.toString().trim().isNotEmpty == true ? track['featureArtistId'].toString().trim() : null,
           'notes': track['notes'],
           'updated_at': now,
         };

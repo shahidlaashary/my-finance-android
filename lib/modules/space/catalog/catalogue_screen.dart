@@ -757,6 +757,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   Future<void> _showRelease(Map<String, Object?> release) async {
     final id = release['id'].toString();
+    final releaseType = release['release_type']?.toString() ?? '';
+    final displayReleaseType = releaseType.isEmpty
+        ? releaseType
+        : '${releaseType[0].toUpperCase()}${releaseType.substring(1)}';
     final tracks = await _service.releaseTracks(id);
     if (!mounted) return;
     showModalBottomSheet<void>(
@@ -774,7 +778,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               const SizedBox(height: 10),
               Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
               const SizedBox(height: 6),
-              Text('${release['release_type']} • Release No. ${release['release_number']}'),
+              Text('$displayReleaseType • Release No. ${release['release_number']}'),
               if ((release['upc']?.toString() ?? '').isNotEmpty) Text('UPC/EAN: ${release['upc']}'),
               Text('Label: ${release['label_name'] ?? '—'}'),
               Text('Company: ${release['company_name'] ?? '—'}'),

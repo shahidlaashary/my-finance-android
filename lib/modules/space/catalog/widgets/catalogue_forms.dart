@@ -127,6 +127,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   };
   bool _saving = false;
   bool _releaseTitleRequiredError = false;
+  bool _showValidationErrors = false;
   String? _activeCreateArtistRole;
   String? _activePickerRole;
   OverlayEntry? _creditPickerEntry;
@@ -386,14 +387,23 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
   Widget _dateField(TextEditingController controller, String label,
-      {bool required = false}) => Padding(
+      {bool required = false}) {
+    final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
+    final errorColor = Theme.of(context).colorScheme.error;
+    final outline = OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
+    return Padding(
     padding: EdgeInsets.zero,
     child: TextFormField(
       controller: controller,
       readOnly: true,
       onTap: () => _pickDate(controller),
       decoration: InputDecoration(
-        labelText: label,
+        labelText: hasError ? 'Required' : label,
+        labelStyle: hasError ? TextStyle(color: errorColor) : null,
+        floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+        errorStyle: const TextStyle(height: 0, fontSize: 0),
+        border: outline, enabledBorder: outline,
+        focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
         hintText: 'MM/DD/YYYY',
         border: const OutlineInputBorder(),
         constraints: const BoxConstraints.tightFor(height: 52),
@@ -409,6 +419,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           required && (value == null || value.trim().isEmpty) ? 'Required' : null,
     ),
   );
+  }
 
   Widget _field(TextEditingController c, String label, {bool required = false,
     int lines = 1, TextInputType? keyboard,
@@ -419,12 +430,18 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         controller: c, maxLines: lines, keyboardType: keyboard,
         textCapitalization: capitalization,
         decoration: InputDecoration(
-          labelText: label,
-          border: const OutlineInputBorder(),
+          labelText: _showValidationErrors && required && c.text.trim().isEmpty ? 'Required' : label,
+          labelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+          floatingLabelStyle: _showValidationErrors && required && c.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+          border: OutlineInputBorder(borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+          enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+          focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: _showValidationErrors && required && c.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
+          errorStyle: const TextStyle(height: 0, fontSize: 0),
           constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
+        onChanged: (_) { if (_showValidationErrors) setState(() {}); },
         validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
       ),
     );
@@ -1677,6 +1694,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       setState(() => _releaseTitleRequiredError = true);
       return;
     }
+    setState(() => _showValidationErrors = true);
     if (!_formKey.currentState!.validate()) return;
     if (widget.kind == 'Label' && (_labelCompanyId == null || _labelCompanyId!.trim().isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a Company for this Label.')));

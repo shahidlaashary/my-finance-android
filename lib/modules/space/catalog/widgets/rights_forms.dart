@@ -492,12 +492,13 @@ class _RightsFormsState extends State<RightsForms> {
   Widget build(BuildContext context) => Form(
     key: _key,
     child: Column(children: [
-      Expanded(child: ListView(padding: EdgeInsets.fromLTRB(18, widget.onKindChanged != null ? 0 : 5, 18, 16),
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 5, 18, 16),
         children: [
           if (widget.onKindChanged != null)
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: _kindSelector()),
-          ..._fields().map((field) => Padding(
-            padding: const EdgeInsets.only(bottom: 10), child: field,
+            Padding(padding: const EdgeInsets.only(bottom: 5), child: _kindSelector()),
+          ..._fields().asMap().entries.map((entry) => Padding(
+            padding: EdgeInsets.only(top: entry.key == 0 ? 5 : 0, bottom: 10),
+            child: entry.value,
           )),
         ])),
       const Divider(height: 1),

@@ -300,7 +300,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Widget _dateField(TextEditingController controller, String label,
       {bool required = false}) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: EdgeInsets.only(bottom: widget.kind == 'Release' ? 0 : 12),
     child: TextFormField(
       controller: controller,
       readOnly: true,
@@ -324,7 +324,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     int lines = 1, TextInputType? keyboard,
     TextCapitalization capitalization = TextCapitalization.sentences,
     String? Function(String?)? validator}) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: widget.kind == 'Release' ? 0 : 12),
       child: TextFormField(
         controller: c, maxLines: lines, keyboardType: keyboard,
         textCapitalization: capitalization,
@@ -335,7 +335,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items,
       ValueChanged<T?> onChanged) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: EdgeInsets.only(bottom: widget.kind == 'Release' ? 0 : 12),
     child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
       decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
@@ -728,7 +728,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   List<Widget> _releaseTrackFields() => [
     for (var i = 0; i < _releaseTrackTitles.length; i++)
       Padding(
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: EdgeInsets.zero,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(
             children: [
@@ -757,7 +757,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           DropdownButtonFormField<String?>(
             value: _releaseTrackMediaIds[i],
             isExpanded: true,
@@ -995,7 +995,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           Padding(
             // The parent ListView already provides the same 18px horizontal
             // and 8px top inset used by the Royalty selector.
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 14),
+            padding: EdgeInsets.zero,
             child: SizedBox(
               width: double.infinity,
               child: SegmentedButton<String>(
@@ -1117,7 +1117,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: EdgeInsets.zero,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1159,7 +1159,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             ),
           ),
           _field(_notes, 'Notes', lines: 3),
-        ];
+        ].map((field) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: field,
+        )).toList();
       case 'Composition':
         return _compositionFields();
       default:

@@ -898,7 +898,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints.tightFor(width: 32, height: 40),
-                          icon: const Icon(Icons.edit_outlined, size: 20),
+                          icon: const Icon(Icons.edit_outlined, size: 24),
                           onPressed: () async {
                             await _editStampVendorCity(existing: row);
                             rows = await MySpaceService.instance.getEStampVendorCities();
@@ -910,7 +910,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints.tightFor(width: 32, height: 40),
-                          icon: const Icon(Icons.delete_outline, size: 20),
+                          icon: const Icon(Icons.delete_outline, size: 24),
                           onPressed: () async {
                             final confirmed = await showDialog<bool>(
                               context: dialogContext,

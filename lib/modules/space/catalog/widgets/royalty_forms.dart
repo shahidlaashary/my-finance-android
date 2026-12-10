@@ -286,11 +286,23 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       _textField(
         _reference,
         'Reference',
-        suffixIcon: IconButton(
-          tooltip: _statementPath == null ? 'Attach royalty statement (PDF)' : 'Change royalty statement',
-          onPressed: _pickStatement,
-          icon: Icon(
-            _statementPath == null ? Icons.attach_file : Icons.picture_as_pdf_outlined,
+        suffixIcon: Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: TextButton.icon(
+            onPressed: _pickStatement,
+            icon: Icon(
+              _statementPath == null
+                  ? Icons.attach_file
+                  : Icons.picture_as_pdf_outlined,
+              size: 17,
+            ),
+            label: Text(_statementPath == null ? 'Attach PDF' : 'Change PDF'),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(0, 36),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+            ),
           ),
         ),
         helperText: _statementPath == null

@@ -146,6 +146,7 @@ class WorkManagementScreen extends StatelessWidget {
   }
 
   Widget _entry({
+    required IconData icon,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
@@ -155,6 +156,7 @@ class WorkManagementScreen extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          leading: Icon(icon),
           title: Text(
             title,
             style: const TextStyle(fontWeight: FontWeight.w600),
@@ -172,18 +174,21 @@ class WorkManagementScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             _entry(
+              icon: Icons.description_outlined,
               title: 'Agreement Formats',
               subtitle: 'Manage General Format and E-Stamp Format',
               onTap: () => _open(context, const AgreementFormatsScreen()),
             ),
             const SizedBox(height: 8),
             _entry(
+              icon: Icons.library_books_outlined,
               title: 'Agreement Templates',
               subtitle: 'Manage reason-wise agreement templates',
               onTap: () => _open(context, const AgreementTemplatesScreen()),
             ),
             const SizedBox(height: 8),
             _entry(
+              icon: Icons.storefront_outlined,
               title: 'Manage Vendors',
               subtitle: 'Manage E-Stamp vendors and their associated cities',
               onTap: () => _open(context, const ManageVendorsScreen()),

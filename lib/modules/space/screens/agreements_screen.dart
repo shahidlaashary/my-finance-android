@@ -114,7 +114,6 @@ class AgreementsScreenState extends State<AgreementsScreen> {
             onTap: () => _showDetails(context, row),
             trailing: PopupMenuButton<String>(
               position: PopupMenuPosition.under,
-              alignment: AlignmentDirectional.centerEnd,
               padding: EdgeInsets.zero,
               onSelected: (value) async {
                 if (value == 'edit') {

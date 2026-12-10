@@ -262,11 +262,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             // Keep the control groups compact so the document-label field
             // gets more width while both groups stay aligned at the card's right.
             Container(
-              width: 62,
+              width: 68,
               height: 46,
               decoration: BoxDecoration(
                 border: Border(
-                  left: BorderSide(color: Theme.of(context).dividerColor),
                   right: BorderSide(color: Theme.of(context).dividerColor),
                 ),
               ),
@@ -275,8 +274,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('On / Off', style: TextStyle(fontSize: 10)),
+                  const SizedBox(height: 3),
                   SizedBox(
-                    width: 52,
+                    width: 62,
                     height: 24,
                     child: FittedBox(
                       fit: BoxFit.contain,

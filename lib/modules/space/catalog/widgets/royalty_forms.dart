@@ -393,50 +393,52 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   Widget build(BuildContext context) => Form(
     key: _formKey,
     child: Column(children: [
-      Padding(
-        padding: const EdgeInsets.only(bottom: 5),
-        child: SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<String>(
-            showSelectedIcon: false,
-            style: ButtonStyle(
-              visualDensity: VisualDensity.compact,
-              padding: const WidgetStatePropertyAll(
-                EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-              ),
-              textStyle: const WidgetStatePropertyAll(
-                TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      Expanded(child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                style: ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  ),
+                  textStyle: const WidgetStatePropertyAll(
+                    TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                segments: const [
+                  ButtonSegment(
+                    value: 'received',
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Received', maxLines: 1, softWrap: false),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: 'payable',
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Payable', maxLines: 1, softWrap: false),
+                    ),
+                  ),
+                ],
+                selected: {_type},
+                onSelectionChanged: widget.isEditing ? null : (value) {
+                  setState(() => _type = value.first);
+                },
               ),
             ),
-            segments: const [
-              ButtonSegment(
-                value: 'received',
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text('Received', maxLines: 1, softWrap: false),
-                ),
-              ),
-              ButtonSegment(
-                value: 'payable',
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text('Payable', maxLines: 1, softWrap: false),
-                ),
-              ),
-            ],
-            selected: {_type},
-            onSelectionChanged: widget.isEditing ? null : (value) {
-              setState(() => _type = value.first);
-            },
           ),
-        ),
-      ),
-      Expanded(child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 5, 18, 16),
-        children: (_type == 'received' ? _receivedFields() : _payableFields())
-            .map((field) => Padding(
-              padding: const EdgeInsets.only(bottom: 10), child: field,
-            )).toList(),
+          ...(_type == 'received' ? _receivedFields() : _payableFields())
+              .map((field) => Padding(
+                padding: const EdgeInsets.only(bottom: 10), child: field,
+              )),
+        ],
       )),
       const Divider(height: 1),
       Padding(

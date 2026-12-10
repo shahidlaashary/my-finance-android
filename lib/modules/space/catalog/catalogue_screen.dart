@@ -2053,7 +2053,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             ),
             itemBuilder: (context, index) => metricCard(sections[index]),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Row(children: [

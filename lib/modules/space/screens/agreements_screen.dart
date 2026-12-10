@@ -773,6 +773,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _editStampVendorCity({Map<String, Object?>? existing}) async {
     final cityController = TextEditingController(text: existing?['city']?.toString() ?? '');
+    final cityCodeController = TextEditingController(
+      text: existing?['city_code']?.toString() ?? _stampCityCode(existing?['city']?.toString() ?? ''),
+    );
     final vendorController = TextEditingController(text: existing?['vendor_name']?.toString() ?? '');
     var province = existing?['province']?.toString() ?? 'Punjab';
     final formKey = GlobalKey<FormState>();
@@ -797,9 +800,18 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: cityController,
-                    onChanged: (_) => setDialogState(() {}),
+                    onChanged: (_) => setDialogState(() {
+                      cityCodeController.text = _stampCityCode(cityController.text);
+                    }),
                     decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder()),
                     validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: cityCodeController,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(labelText: 'City Code', border: OutlineInputBorder()),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'City code is required' : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -807,9 +819,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder()),
                     validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
                   ),
-                  const SizedBox(height: 8),
-                  Text('City code: ${_stampCityCode(cityController.text)}',
-                    style: Theme.of(dialogContext).textTheme.bodySmall),
                 ]),
               ),
             ),
@@ -822,7 +831,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     final provinceCode = _stampProvinceCodes[province]!;
                     final values = {
                       'province': province, 'provinceCode': provinceCode,
-                      'city': cityController.text.trim(), 'cityCode': _stampCityCode(cityController.text),
+                      'city': cityController.text.trim(), 'cityCode': cityCodeController.text.trim().toUpperCase(),
                       'vendorName': vendorController.text.trim(),
                     };
                     if (existing == null) {
@@ -853,6 +862,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
     } finally {
       cityController.dispose();
+      cityCodeController.dispose();
       vendorController.dispose();
     }
   }

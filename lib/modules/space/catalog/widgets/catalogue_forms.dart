@@ -809,7 +809,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
   Widget _compositionTypeSelector() => Padding(
-    padding: EdgeInsets.only(bottom: widget.kind == 'Composition' ? 5 : 14),
+    padding: EdgeInsets.only(bottom: widget.kind == 'Composition' ? 0 : 14),
     child: SizedBox(
       width: double.infinity,
       child: SegmentedButton<String>(
@@ -1280,17 +1280,21 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   Widget build(BuildContext context) => Form(
     key: _formKey,
     child: Column(children: [
+      if (widget.kind == 'Release' || widget.kind == 'Composition')
+        Padding(
+          padding: const EdgeInsets.only(bottom: 5),
+          child: _fields().first,
+        ),
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 5, 18, 16),
-        children: widget.kind == 'Artist' || widget.kind == 'Composition' || widget.kind == 'Release'
-            ? _fields().asMap().entries.map((entry) =>
-                (widget.kind == 'Composition' || widget.kind == 'Release') && entry.key == 0
-                    ? entry.value
-                    : Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: entry.value,
-                      ),
-              ).toList()
-            : _fields())),
+        children: widget.kind == 'Release' || widget.kind == 'Composition'
+            ? _fields().skip(1).map((field) => Padding(
+                padding: const EdgeInsets.only(bottom: 10), child: field,
+              )).toList()
+            : widget.kind == 'Artist'
+                ? _fields().map((field) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10), child: field,
+                  )).toList()
+                : _fields())),
       const Divider(height: 1),
       Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(

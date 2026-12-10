@@ -32,6 +32,7 @@ class CatalogueForms extends StatefulWidget {
     this.onCreateArtist,
     this.onCreateCompany,
     this.onCreatePublisher,
+    this.onGenerateIsrc,
   });
 
   final String kind;
@@ -48,6 +49,7 @@ class CatalogueForms extends StatefulWidget {
   final CatalogueArtistCreate? onCreateArtist;
   final CatalogueCompanyCreate? onCreateCompany;
   final CataloguePublisherCreate? onCreatePublisher;
+  final Future<String> Function()? onGenerateIsrc;
 
   @override
   State<CatalogueForms> createState() => _CatalogueFormsState();
@@ -230,10 +232,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         }
       }
     }
-    for (final controller in _releaseTrackIsrcs) {
-      if (controller.text.trim().isEmpty) {
-        controller.text = _generateInternalIsrcReference();
-      }
+    if (widget.kind == 'Release') {
+      _assignMissingReleaseTrackIsrcs();
     }
     _status = v['status']?.toString() ?? 'pending';
     _releaseId = v['releaseId']?.toString();
@@ -689,6 +689,18 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
 
+  Future<void> _assignMissingReleaseTrackIsrcs() async {
+    for (final controller in _releaseTrackIsrcs) {
+      if (controller.text.trim().isNotEmpty) continue;
+      final code = widget.onGenerateIsrc == null
+          ? _generateInternalIsrcReference()
+          : await widget.onGenerateIsrc!();
+      if (!mounted) return;
+      if (controller.text.trim().isEmpty) controller.text = code;
+    }
+    if (mounted) setState(() {});
+  }
+
   String _generateInternalIsrcReference() {
     // ISRC layout: country (UK) + registrant (J8H) + year + designation.
     // Keep the code contiguous, matching the requested UKJ8H2602466 format.
@@ -921,12 +933,29 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       ),
     if (_releaseType != 'single')
       Align(alignment: Alignment.centerLeft, child: TextButton.icon(
-        onPressed: () => setState(() {
-          _releaseTrackTitles.add(TextEditingController());
-          _releaseTrackIsrcs.add(TextEditingController(text: _generateInternalIsrcReference()));
-          _releaseTrackMediaIds.add(null);
-          _releaseTrackIds.add(null);
-        }),
+        onPressed: () async {
+          final isrcController = TextEditingController();
+          setState(() {
+            _releaseTrackTitles.add(TextEditingController());
+            _releaseTrackIsrcs.add(isrcController);
+            _releaseTrackMediaIds.add(null);
+            _releaseTrackIds.add(null);
+          });
+          try {
+            final code = widget.onGenerateIsrc == null
+                ? _generateInternalIsrcReference()
+                : await widget.onGenerateIsrc!();
+            if (mounted && isrcController.text.trim().isEmpty) {
+              setState(() => isrcController.text = code);
+            }
+          } catch (error) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Could not generate ISRC: $error')),
+              );
+            }
+          }
+        },
         icon: const Icon(Icons.add), label: const Text('Add track'),
       )),
   ];

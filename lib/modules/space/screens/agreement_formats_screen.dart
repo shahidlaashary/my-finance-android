@@ -154,7 +154,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       key: ValueKey(key),
       margin: const EdgeInsets.only(bottom: 6),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
         child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           ReorderableDragStartListener(
             index: index,
@@ -170,16 +170,16 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 hintText: 'Document label',
                 border: InputBorder.none,
                 isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: 7),
+                contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 7),
               ),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 1),
           Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Show', style: TextStyle(fontSize: 10)),
             Transform.scale(
-              scale: .82,
+              scale: .72,
               child: Switch.adaptive(
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 value: visible,
@@ -187,13 +187,14 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
             ),
           ]),
-          const SizedBox(width: 2),
+          const SizedBox(width: 0),
           Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Required', style: TextStyle(fontSize: 10)),
             Transform.scale(
-              scale: .82,
+              scale: .76,
               child: Checkbox(
                 visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 value: field['required'] == true,
                 onChanged: visible
                     ? (value) => _setFieldValue(key, 'required', value == true)
@@ -204,9 +205,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           IconButton(
             tooltip: 'Remove field',
             visualDensity: VisualDensity.compact,
-            constraints: const BoxConstraints.tightFor(width: 30, height: 34),
+            constraints: const BoxConstraints.tightFor(width: 26, height: 30),
             padding: EdgeInsets.zero,
-            icon: const Icon(Icons.close, size: 18),
+            icon: const Icon(Icons.close, size: 17),
             onPressed: () {
               final fields = _fields;
               final itemIndex = fields.indexWhere((item) => item['key'] == key);

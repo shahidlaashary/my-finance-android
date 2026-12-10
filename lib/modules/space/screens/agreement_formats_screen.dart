@@ -283,63 +283,58 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
             ),
             SizedBox(
-              width: 56,
+              width: 82,
               height: 46,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('Required', style: TextStyle(fontSize: 10)),
                   SizedBox(
-                    width: 28,
                     height: 28,
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: Checkbox(
-                        visualDensity: VisualDensity.compact,
-                        value: field['required'] == true,
-                        onChanged: visible
-                            ? (value) => _setFieldValue(key, 'required', value == true)
-                            : null,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: FittedBox(
+                            fit: BoxFit.contain,
+                            child: Checkbox(
+                              visualDensity: VisualDensity.compact,
+                              value: field['required'] == true,
+                              onChanged: visible
+                                  ? (value) => _setFieldValue(key, 'required', value == true)
+                                  : null,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        SizedBox(
+                          width: 26,
+                          height: 28,
+                          child: isCustom
+                              ? IconButton(
+                                  tooltip: 'Delete custom field',
+                                  visualDensity: VisualDensity.compact,
+                                  constraints: const BoxConstraints.tightFor(width: 26, height: 28),
+                                  padding: EdgeInsets.zero,
+                                  icon: const Icon(Icons.delete_outline, size: 19),
+                                  color: Theme.of(context).colorScheme.error,
+                                  onPressed: () => _deleteCustomField(
+                                    key,
+                                    controller.text.trim().isEmpty
+                                        ? field['label']?.toString() ?? 'Custom field'
+                                        : controller.text.trim(),
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-            SizedBox(
-              width: 26,
-              height: 46,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Opacity(
-                    opacity: 0,
-                    child: const Text('Required', style: TextStyle(fontSize: 10)),
-                  ),
-                  SizedBox(
-                    width: 26,
-                    height: 28,
-                    child: isCustom
-                        ? IconButton(
-                            tooltip: 'Delete custom field',
-                            visualDensity: VisualDensity.compact,
-                            constraints: const BoxConstraints.tightFor(width: 26, height: 28),
-                            padding: EdgeInsets.zero,
-                            icon: const Icon(Icons.delete_outline, size: 19),
-                            color: Theme.of(context).colorScheme.error,
-                            onPressed: () => _deleteCustomField(
-                              key,
-                              controller.text.trim().isEmpty
-                                  ? field['label']?.toString() ?? 'Custom field'
-                                  : controller.text.trim(),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ),          ],
         ),
       ),
     );

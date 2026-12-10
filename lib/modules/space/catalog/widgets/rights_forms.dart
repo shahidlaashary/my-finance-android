@@ -376,7 +376,7 @@ class _RightsFormsState extends State<RightsForms> {
             const SizedBox(width: 10),
             Expanded(child: _dateField(_end, 'End date')),
           ]),
-          _field(_notes, 'Notes', required: false, lines: 3),
+          _field(_notes, 'Notes', required: false, lines: 2),
         ];
       case 'License':
         return [

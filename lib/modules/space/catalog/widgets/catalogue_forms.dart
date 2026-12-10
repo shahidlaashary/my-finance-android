@@ -1170,7 +1170,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     ));
     fields.addAll(_compositionCreditFields());
     fields.add(_field(_notes, 'Notes', lines: 3));
-    return fields;
         return fields;
       }
       default:

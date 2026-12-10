@@ -198,7 +198,6 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                 onTap: () => _preview(row),
                 trailing: PopupMenuButton<String>(
                   position: PopupMenuPosition.under,
-                  alignment: AlignmentDirectional.centerEnd,
                   padding: EdgeInsets.zero,
                   tooltip: 'Template options',
                   onSelected: (value) {

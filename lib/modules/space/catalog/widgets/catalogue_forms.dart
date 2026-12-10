@@ -892,42 +892,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     ),
   ];
 
-  List<Widget> _compositionFields() {
-    final fields = <Widget>[
-      _compositionTypeSelector(),
-      _field(_name, 'Composition title', required: true),
-    ];
-    switch (_compositionType) {
-      case 'adaptation':
-        fields.addAll([
-          _field(_originalWorkTitle, 'Original Work Title', required: true),
-          _field(_originalComposer, 'Original Composer', required: true),
-          _field(_adaptationDetails, 'Adaptation Details', lines: 2),
-        ]);
-        break;
-      case 'arrangement':
-        fields.addAll([
-          _field(_originalWorkTitle, 'Original Work Title', required: true),
-          _field(_originalComposer, 'Original Composer', required: true),
-          _field(_arrangementDetails, 'Arrangement Details', lines: 2),
-        ]);
-        break;
-      case 'medley':
-        fields.addAll(_medleyCompositionFields());
-        break;
-    }
-    fields.add(Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: _iswcField()),
-        const SizedBox(width: 10),
-        Expanded(child: _publisherField()),
-      ],
-    ));
-    fields.addAll(_compositionCreditFields());
-    fields.add(_field(_notes, 'Notes', lines: 3));
-    return fields;
-  }
 
   List<Widget> _fields() {
     switch (widget.kind) {
@@ -1172,8 +1136,43 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           padding: const EdgeInsets.only(bottom: 5),
           child: field,
         )).toList();
-      case 'Composition':
-        return _compositionFields();
+      case 'Composition': {
+    final fields = <Widget>[
+      _compositionTypeSelector(),
+      _field(_name, 'Composition title', required: true),
+    ];
+    switch (_compositionType) {
+      case 'adaptation':
+        fields.addAll([
+          _field(_originalWorkTitle, 'Original Work Title', required: true),
+          _field(_originalComposer, 'Original Composer', required: true),
+          _field(_adaptationDetails, 'Adaptation Details', lines: 2),
+        ]);
+        break;
+      case 'arrangement':
+        fields.addAll([
+          _field(_originalWorkTitle, 'Original Work Title', required: true),
+          _field(_originalComposer, 'Original Composer', required: true),
+          _field(_arrangementDetails, 'Arrangement Details', lines: 2),
+        ]);
+        break;
+      case 'medley':
+        fields.addAll(_medleyCompositionFields());
+        break;
+    }
+    fields.add(Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: _iswcField()),
+        const SizedBox(width: 10),
+        Expanded(child: _publisherField()),
+      ],
+    ));
+    fields.addAll(_compositionCreditFields());
+    fields.add(_field(_notes, 'Notes', lines: 3));
+    return fields;
+        return fields;
+      }
       default:
         return const [];
     }

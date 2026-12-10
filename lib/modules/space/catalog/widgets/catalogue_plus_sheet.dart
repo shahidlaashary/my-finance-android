@@ -124,7 +124,7 @@ class _CataloguePlusSheetState extends State<_CataloguePlusSheet> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 5),
                 Expanded(
                   child: KeyedSubtree(
                     key: ValueKey(selected.label),

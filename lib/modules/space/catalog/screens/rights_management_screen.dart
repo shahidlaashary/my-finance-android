@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../services/rights_management_service.dart';
-import '../widgets/rights_forms.dart';
 import 'rights_reports_screen.dart';
 
 class RightsManagementScreen extends StatelessWidget {

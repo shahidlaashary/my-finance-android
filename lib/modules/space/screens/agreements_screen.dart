@@ -909,7 +909,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             height: 480,
             child: Column(children: [
               Expanded(child: ListView.separated(
-                padding: const EdgeInsets.only(left: 0, right: 8),
+                padding: const EdgeInsets.only(left: 0, right: 2),
                 itemCount: rows.length,
                 separatorBuilder: (_, __) => const Divider(height: 1),
                 itemBuilder: (context, index) {

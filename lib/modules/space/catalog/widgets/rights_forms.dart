@@ -494,10 +494,12 @@ class _RightsFormsState extends State<RightsForms> {
     child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 5, 18, 10),
         children: [
-          if (widget.onKindChanged != null)
-            Padding(padding: const EdgeInsets.only(bottom: 5), child: _kindSelector()),
-          ..._fields().asMap().entries.map((entry) => Padding(
-            padding: EdgeInsets.only(top: entry.key == 0 ? 5 : 0, bottom: 5),
+          ...<Widget>[
+            if (widget.onKindChanged != null)
+              Padding(padding: const EdgeInsets.only(bottom: 5), child: _kindSelector()),
+            ..._fields(),
+          ].asMap().entries.map((entry) => Padding(
+            padding: EdgeInsets.only(top: entry.key == (widget.onKindChanged != null ? 1 : 0) ? 5 : 0, bottom: 5),
             child: entry.value,
           )),
         ])),

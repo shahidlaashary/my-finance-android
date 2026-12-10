@@ -690,11 +690,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
 
   String _generateInternalIsrcReference() {
-    // Draft reference using the ISRC segment layout. XXX is a placeholder
-    // registrant code and must be replaced with an officially assigned code.
+    // ISRC layout: country (UK) + registrant (J8H) + year + designation.
+    // Keep the code contiguous, matching the requested UKJ8H2602466 format.
     final year = (DateTime.now().year % 100).toString().padLeft(2, '0');
     final designation = Random.secure().nextInt(100000).toString().padLeft(5, '0');
-    return 'PK-XXX-$year-$designation';
+    return 'UKJ8H$year$designation';
   }
 
   String _generateInternalIswcReference() {

@@ -376,6 +376,7 @@ class CatalogueService {
           'isrc': code.isEmpty ? null : code,
           'isrc_source': code.isEmpty ? null : 'existing',
           'media_file_id': mediaId.isEmpty ? null : mediaId,
+          'ai_generated': track['aiGenerated'] == true ? 1 : track['aiGenerated'] == false ? 0 : null,
           'notes': track['notes'],
           'updated_at': now,
         };

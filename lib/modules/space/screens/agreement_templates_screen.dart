@@ -197,6 +197,9 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                 subtitle: Text(configured ? 'Template content added' : 'No template content added'),
                 onTap: () => _preview(row),
                 trailing: PopupMenuButton<String>(
+            position: PopupMenuPosition.under,
+            alignment: AlignmentDirectional.centerEnd,
+            padding: EdgeInsets.zero,
                   padding: EdgeInsets.zero,
                   tooltip: 'Template options',
                   onSelected: (value) {

@@ -1421,7 +1421,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'territory': _territory.text,
         'term_years': _termYears.text,
         'track_details': _eStampTrackDetailsJson(),
-          'first_party_role': _firstPartyRole.text,
+        'first_party_role': _firstPartyRole.text,
         'second_party_role': _secondPartyRole.text,
         'witness_name': _witnessName.text,
       };

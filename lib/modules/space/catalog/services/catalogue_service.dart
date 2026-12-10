@@ -364,6 +364,7 @@ class CatalogueService {
         if (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) {
           throw ArgumentError('ISRC must use the standard 12-character format.');
         }
+        final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
         final suppliedId = (track['id'] ?? '').toString();
         final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)
             ? suppliedId

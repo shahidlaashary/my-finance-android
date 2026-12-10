@@ -12,6 +12,38 @@ permissions:
   contents: write
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Run Flutter static analysis
+        run: flutter analyze lib --no-pub --no-fatal-warnings --no-fatal-infos
+      - name: Run tests individually with timeouts and clear progress logs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t test_files < <(find test -name '*_test.dart' -type f | sort)
+          if [ "${#test_files[@]}" -eq 0 ]; then
+            echo "No Flutter test files found."
+            exit 1
+          fi
+          for test_file in "${test_files[@]}"; do
+            echo "::group::TEST START: ${test_file}"
+            echo "Running ${test_file} with per-test timeout 2m and file timeout 5m."
+            timeout --signal=TERM --kill-after=30s 5m flutter test --timeout=2m "${test_file}"
+            echo "TEST PASS: ${test_file}"
+            echo "::endgroup::"
+          done
   build:
     runs-on: ubuntu-latest
     steps:
@@ -217,24 +249,6 @@ jobs:
           PY
       - name: Refresh Flutter package resolution for analyzer
         run: flutter pub get
-      - name: Run Flutter static analysis
-        run: flutter analyze lib --no-pub --no-fatal-warnings --no-fatal-infos
-      - name: Run tests individually with timeouts and clear progress logs
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -t test_files < <(find test -name '*_test.dart' -type f | sort)
-          if [ "${#test_files[@]}" -eq 0 ]; then
-            echo "No Flutter test files found."
-            exit 1
-          fi
-          for test_file in "${test_files[@]}"; do
-            echo "::group::TEST START: ${test_file}"
-            echo "Running ${test_file} with per-test timeout 2m and file timeout 5m."
-            timeout --signal=TERM --kill-after=30s 5m flutter test --timeout=2m "${test_file}"
-            echo "TEST PASS: ${test_file}"
-            echo "::endgroup::"
-          done
       - name: Build APK with increasing version code
         run: flutter build apk --release --target-platform android-arm64 --split-per-abi --no-tree-shake-icons --build-number "$GITHUB_RUN_NUMBER"
       - name: Audit release APK contents and native ABI footprint

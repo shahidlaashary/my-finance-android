@@ -166,7 +166,9 @@ class AgreementFormatService {
       'status': 'Draft',
       'agreement_date': '2026-12-08',
       'page_size': config['pageSize'],
-      'agreement_stage': 2,
+      // The built-in E-Stamp format preview represents Stage 1 only.
+      // Real agreements retain their own agreement_stage value and Stage 2 content.
+      'agreement_stage': format == 'E-Stamp' ? 1 : 2,
       'agreement_clauses': '1. Rights Holder & Authorization\nI, {{first_party}}, residing at {{address}}, authorize {{label_name}} as my exclusive digital content partner.\n\n2. Ownership Declaration\nThe rights holder confirms ownership of the listed content.',
       'template_body_snapshot': '1. Rights Holder & Authorization\nI, {{first_party}}, residing at {{address}}, authorize {{label_name}} as my exclusive digital content partner.\n\n2. Ownership Declaration\nThe rights holder confirms ownership of the listed content.',
       'address': 'Dera Ghazi Khan, Pakistan',

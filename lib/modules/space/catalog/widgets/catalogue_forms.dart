@@ -1369,7 +1369,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           const Padding(
             padding: EdgeInsets.only(top: 4),
             child: Text(
-              'Artwork: Min 1400 × 1400 px · Recommended 3000 × 3000 px',
+              'Recommended 3000 × 3000 px',
               style: TextStyle(fontSize: 10, color: Colors.grey),
             ),
           ),

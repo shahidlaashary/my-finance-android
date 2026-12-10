@@ -157,7 +157,7 @@ class AgreementPdfService {
     final territory = _value(data, 'territory', 'Worldwide');
     final replacements = <String, String>{
       '{{first_party}}': _fieldVisible(data, 'party_one') ? _value(data, 'party_one', '[First Party]') : '',
-      '{{father_name}}': _fieldVisible(data, 'stamp_father') ? _value(data, 'stamp_father', '[Father Name]') : '',
+      '{{father_name}}': _fieldVisible(data, 'stamp_father') ? _value(data, 'stamp_father', '[S/O]') : '',
       '{{second_party}}': _fieldVisible(data, 'party_two') ? _value(data, 'party_two', '[Second Party]') : '',
       '{{address}}': _fieldVisible(data, 'address') ? _value(data, 'address', '[Address]') : '',
       '{{label_name}}': _fieldVisible(data, 'label_name') ? _value(data, 'label_name', '[Label]') : '',
@@ -706,7 +706,7 @@ class AgreementPdfService {
       'stamp_amount': ['Amount', _value(data, 'stamp_amount', v('amount', 'Rs 100/-'))],
       'stamp_description': ['Description', _value(data, 'stamp_description', v('description', 'AFFIDAVIT-4'))],
       'stamp_applicant': ['Applicant', _value(data, 'stamp_applicant', v('applicant', '[Applicant Name]'))],
-      'stamp_father': ['S/O', _value(data, 'stamp_father', v('father', '[Father Name]'))],
+      'stamp_father': ['S/O', _value(data, 'stamp_father', v('father', '[S/O]'))],
       'stamp_agent': ['Agent', _value(data, 'stamp_agent', v('agent', 'Self'))],
       'address': ['Address', _value(data, 'address', '[Address]')],
       'stamp_issue_date': ['Issue Date', _formatEStampIssueDate(_value(data, 'stamp_issue_date', v('issue_date', '')))],

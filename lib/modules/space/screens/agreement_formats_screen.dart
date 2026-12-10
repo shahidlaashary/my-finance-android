@@ -239,21 +239,25 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             )),
           ]),
           const SizedBox(width: 0),
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Required', style: TextStyle(fontSize: 10)),
-            Transform.translate(
-              offset: const Offset(0, -3),
-              child: Transform.scale(
-              scale: .82,
-              child: Checkbox(
-                visualDensity: VisualDensity.compact,
-                value: field['required'] == true,
-                onChanged: visible
-                    ? (value) => _setFieldValue(key, 'required', value == true)
-                    : null,
+          Transform.translate(
+            offset: const Offset(-2, 0),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Required', style: TextStyle(fontSize: 10)),
+              Transform.translate(
+                offset: const Offset(0, -3),
+                child: Transform.scale(
+                  scale: .82,
+                  child: Checkbox(
+                    visualDensity: VisualDensity.compact,
+                    value: field['required'] == true,
+                    onChanged: visible
+                        ? (value) => _setFieldValue(key, 'required', value == true)
+                        : null,
+                  ),
+                ),
               ),
-            )),
-          ]),
+            ]),
+          ),
           if (field['custom'] == true)
             IconButton(
               tooltip: 'Delete custom field',

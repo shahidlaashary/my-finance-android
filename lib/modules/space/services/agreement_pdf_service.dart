@@ -297,7 +297,7 @@ class AgreementPdfService {
           pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             pw.Text('Name: ${_value(data, 'party_one')}'),
             pw.SizedBox(height: 8),
-            pw.Text('Designation: ${_value(data, 'designation', 'Artist / Producer / Owner')}'),
+            pw.Text('Role: ${_value(data, 'first_party_role', 'Owner / Rights Holder')}'),
             pw.SizedBox(height: 8),
             if (_value(data, 'signature_data').isNotEmpty)
               pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data'))), width: 145, height: 40, fit: pw.BoxFit.contain),
@@ -571,7 +571,7 @@ class AgreementPdfService {
     final partyChildren = <pw.Widget>[
       if (showFirstParty) partyBlock(
         name: _value(data, 'applicant', _value(data, 'party_one')),
-        role: _value(data, 'first_party_role', _value(data, 'designation', 'Owner / Rights Holder')),
+        role: _value(data, 'first_party_role', 'Owner / Rights Holder'),
         signature: _value(data, 'signature_data'),
         signedAt: _value(data, 'first_party_signed_at'),
         showName: _fieldVisible(data, 'party_one'),
@@ -584,7 +584,7 @@ class AgreementPdfService {
       if (showFirstParty && showSecondParty) pw.SizedBox(width: 55),
       if (showSecondParty) partyBlock(
         name: _value(data, 'party_two'),
-        role: _value(data, 'second_party_role', _value(data, 'designation', 'Exclusive Rights Licensee')),
+        role: _value(data, 'second_party_role', 'Exclusive Rights Licensee'),
         signature: _value(data, 'signature_data_two'),
         signedAt: _value(data, 'second_party_signed_at'),
         showName: _fieldVisible(data, 'party_two'),

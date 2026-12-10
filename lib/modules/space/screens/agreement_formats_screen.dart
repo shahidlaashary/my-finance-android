@@ -308,23 +308,36 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ),
             SizedBox(
               width: 26,
-              height: 34,
-              child: isCustom
-                  ? IconButton(
-                      tooltip: 'Delete custom field',
-                      visualDensity: VisualDensity.compact,
-                      constraints: const BoxConstraints.tightFor(width: 26, height: 34),
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.delete_outline, size: 19),
-                      color: Theme.of(context).colorScheme.error,
-                      onPressed: () => _deleteCustomField(
-                        key,
-                        controller.text.trim().isEmpty
-                            ? field['label']?.toString() ?? 'Custom field'
-                            : controller.text.trim(),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
+              height: 46,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Opacity(
+                    opacity: 0,
+                    child: const Text('Required', style: TextStyle(fontSize: 10)),
+                  ),
+                  SizedBox(
+                    width: 26,
+                    height: 28,
+                    child: isCustom
+                        ? IconButton(
+                            tooltip: 'Delete custom field',
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints.tightFor(width: 26, height: 28),
+                            padding: EdgeInsets.zero,
+                            icon: const Icon(Icons.delete_outline, size: 19),
+                            color: Theme.of(context).colorScheme.error,
+                            onPressed: () => _deleteCustomField(
+                              key,
+                              controller.text.trim().isEmpty
+                                  ? field['label']?.toString() ?? 'Custom field'
+                                  : controller.text.trim(),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

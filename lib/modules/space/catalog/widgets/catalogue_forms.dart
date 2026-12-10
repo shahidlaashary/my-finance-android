@@ -101,6 +101,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final List<TextEditingController> _releaseTrackIsrcs = [TextEditingController()];
   final List<String?> _releaseTrackMediaIds = [null];
   final List<String?> _releaseTrackIds = [null];
+  final List<String?> _releaseTrackAiGenerated = [null];
   final AudioPlayer _releaseTrackPlayer = AudioPlayer();
   StreamSubscription<void>? _releaseTrackPlaybackSubscription;
   int? _playingReleaseTrackIndex;
@@ -224,11 +225,13 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _releaseTrackIsrcs.first.text = isrc;
           _releaseTrackMediaIds[0] = item['media_file_id']?.toString();
           _releaseTrackIds[0] = item['id']?.toString();
+          _releaseTrackAiGenerated[0] = _aiGeneratedValue(item['ai_generated']);
         } else {
           _releaseTrackTitles.add(TextEditingController(text: title));
           _releaseTrackIsrcs.add(TextEditingController(text: isrc));
           _releaseTrackMediaIds.add(item['media_file_id']?.toString());
           _releaseTrackIds.add(item['id']?.toString());
+          _releaseTrackAiGenerated.add(_aiGeneratedValue(item['ai_generated']));
         }
       }
     }
@@ -258,6 +261,13 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     }
   }
 
+
+  String? _aiGeneratedValue(Object? value) {
+    if (value == null) return null;
+    if (value == true || value.toString() == '1' || value.toString().toLowerCase() == 'true') return 'Yes';
+    if (value == false || value.toString() == '0' || value.toString().toLowerCase() == 'false') return 'No';
+    return null;
+  }
 
   @override
   void dispose() {
@@ -918,6 +928,23 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               ),
             ],
           ),
+          DropdownButtonFormField<String>(
+            initialValue: _releaseTrackAiGenerated[i],
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'AI Content',
+              border: OutlineInputBorder(),
+              constraints: BoxConstraints.tightFor(height: 52),
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            ),
+            items: const [
+              DropdownMenuItem(value: 'Yes', child: Text('Yes')),
+              DropdownMenuItem(value: 'No', child: Text('No')),
+            ],
+            validator: (value) => _releaseTrackTitles[i].text.trim().isNotEmpty && value == null ? 'Required' : null,
+            onChanged: (value) => setState(() => _releaseTrackAiGenerated[i] = value),
+          ),
           if (_releaseType != 'single' && _releaseTrackTitles.length > 1)
             Align(alignment: Alignment.centerRight, child: IconButton(
               tooltip: 'Remove track',
@@ -926,6 +953,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                 _releaseTrackIsrcs.removeAt(i).dispose();
                 _releaseTrackMediaIds.removeAt(i);
                 _releaseTrackIds.removeAt(i);
+                _releaseTrackAiGenerated.removeAt(i);
               }),
               icon: const Icon(Icons.remove_circle_outline),
             )),
@@ -940,6 +968,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             _releaseTrackIsrcs.add(isrcController);
             _releaseTrackMediaIds.add(null);
             _releaseTrackIds.add(null);
+            _releaseTrackAiGenerated.add(null);
           });
           try {
             final code = widget.onGenerateIsrc == null
@@ -1361,7 +1390,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       'id': _releaseTrackIds[i],
       'title': _releaseTrackTitles[i].text.trim(),
       'isrc': _releaseTrackIsrcs[i].text.trim(),
-            'mediaFileId': _releaseTrackMediaIds[i],
+      'mediaFileId': _releaseTrackMediaIds[i],
+      'aiGenerated': _releaseTrackAiGenerated[i] == 'Yes' ? true : _releaseTrackAiGenerated[i] == 'No' ? false : null,
     }).where((track) => (track['title'] as String).isNotEmpty).toList(),
     if (widget.kind == 'Composition') ...{
       'compositionType': _compositionType,
@@ -1415,6 +1445,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       for (var i = 0; i < _releaseTrackMediaIds.length; i++) {
         _releaseTrackMediaIds[i] = null;
         _releaseTrackIds[i] = null;
+        _releaseTrackAiGenerated[i] = null;
       }
       if (_releaseType == 'single' && _releaseTrackTitles.length > 1) {
         for (final controller in _releaseTrackTitles.skip(1)) { controller.dispose(); }

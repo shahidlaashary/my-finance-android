@@ -276,7 +276,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   const Text('On / Off', style: TextStyle(fontSize: 10)),
                   const SizedBox(height: 2.5),
                   SizedBox(
-                    width: 62,
+                    width: 72,
                     height: 24,
                     child: FittedBox(
                       fit: BoxFit.contain,

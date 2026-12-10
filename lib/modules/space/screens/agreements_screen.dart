@@ -872,12 +872,18 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   onPressed: () async {
                     await _editStampVendorCity();
                     rows = await MySpaceService.instance.getEStampVendorCities();
                     setDialogState(() {});
                   },
-                  icon: const Icon(Icons.add), label: const Text('Add City & Vendor'),
+                  icon: const Icon(Icons.add, size: 18), label: const Text('Add City & Vendor'),
                 ),
               ),
               const SizedBox(height: 8),

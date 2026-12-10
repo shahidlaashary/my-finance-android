@@ -394,10 +394,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     key: _formKey,
     child: Column(children: [
       Expanded(child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+        padding: const EdgeInsets.fromLTRB(18, 5, 18, 16),
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 5),
             child: SizedBox(
               width: double.infinity,
               child: SegmentedButton<String>(
@@ -435,8 +435,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             ),
           ),
           ...(_type == 'received' ? _receivedFields() : _payableFields())
-              .map((field) => Padding(
-                padding: const EdgeInsets.only(bottom: 10), child: field,
+              .asMap().entries.map((entry) => Padding(
+                padding: EdgeInsets.only(top: entry.key == 0 ? 5 : 0, bottom: 10),
+                child: entry.value,
               )),
         ],
       )),

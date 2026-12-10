@@ -88,10 +88,18 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   }
 
   Future<void> _addHiddenFields() async {
-    final hidden = _fields.where((field) => field['visible'] != true).toList();
+    final hidden = _fields.where((field) => field['enabled'] == false).toList();
     if (hidden.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('All available fields are already included.')));
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('No More Fields'),
+          content: const Text('All available document fields are already added. Remove a field from its section if you want to add it again later.'),
+          actions: [TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('OK'))],
+        ),
+      );
       return;
     }
     final selected = <String>{};
@@ -99,7 +107,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Add Fields'),
+          title: const Text('Add Document Fields'),
           content: SizedBox(width: 420, child: ListView(
             shrinkWrap: true,
             children: hidden.map((field) => CheckboxListTile(
@@ -116,8 +124,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, selected.toList()),
-              child: const Text('Add')),
+            FilledButton(
+              onPressed: selected.isEmpty ? null : () => Navigator.pop(dialogContext, selected.toList()),
+              child: const Text('Add Selected')),
           ],
         ),
       ),
@@ -126,9 +135,130 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     final fields = _fields;
     for (final key in result) {
       final index = fields.indexWhere((field) => field['key'] == key);
-      if (index >= 0) fields[index]['visible'] = true;
+      if (index >= 0) {
+        fields[index]['enabled'] = true;
+        fields[index]['visible'] = true;
+      }
     }
     setState(() => _config['fields'] = fields);
+  }
+
+  Widget _fieldCard(Map<String, Object?> field, int index, List<Map<String, Object?>> stageFields) {
+    final key = field['key'].toString();
+    final controller = _labels[key] ??=
+        TextEditingController(text: field['label']?.toString() ?? '');
+    final visible = field['visible'] == true;
+    return Card(
+      key: ValueKey(key),
+      margin: const EdgeInsets.only(bottom: 6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          ReorderableDragStartListener(
+            index: index,
+            child: const Padding(
+              padding: EdgeInsets.only(right: 7),
+              child: Icon(Icons.drag_indicator, size: 20),
+            ),
+          ),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                hintText: 'Document label',
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(vertical: 7),
+              ),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('Show', style: TextStyle(fontSize: 10)),
+            Transform.scale(
+              scale: .82,
+              child: Switch.adaptive(
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                value: visible,
+                onChanged: (value) => _setFieldValue(key, 'visible', value),
+              ),
+            ),
+          ]),
+          const SizedBox(width: 2),
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('Required', style: TextStyle(fontSize: 10)),
+            Transform.scale(
+              scale: .82,
+              child: Checkbox(
+                visualDensity: VisualDensity.compact,
+                value: field['required'] == true,
+                onChanged: visible
+                    ? (value) => _setFieldValue(key, 'required', value == true)
+                    : null,
+              ),
+            ),
+          ]),
+          IconButton(
+            tooltip: 'Remove field',
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 30, height: 34),
+            padding: EdgeInsets.zero,
+            icon: const Icon(Icons.close, size: 18),
+            onPressed: () {
+              final fields = _fields;
+              final itemIndex = fields.indexWhere((item) => item['key'] == key);
+              if (itemIndex >= 0) {
+                fields[itemIndex]['enabled'] = false;
+                fields[itemIndex]['visible'] = false;
+                setState(() => _config['fields'] = fields);
+              }
+            },
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _stageSection(String stage, List<Map<String, Object?>> allFields) {
+    final stageFields = allFields.where((field) =>
+      field['stage']?.toString() == stage && field['enabled'] != false).toList();
+    if (stageFields.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 6),
+          child: Row(children: [
+            Text(stage, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(width: 8),
+            Expanded(child: Divider(color: Theme.of(context).dividerColor)),
+            const SizedBox(width: 8),
+            Text('${stageFields.length} fields', style: Theme.of(context).textTheme.labelSmall),
+          ]),
+        ),
+        ReorderableListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          itemCount: stageFields.length,
+          onReorder: (oldIndex, newIndex) {
+            final updated = _fields;
+            final fromKey = stageFields[oldIndex]['key'];
+            if (newIndex > oldIndex) newIndex--;
+            final toKey = stageFields[newIndex.clamp(0, stageFields.length - 1)]['key'];
+            final from = updated.indexWhere((field) => field['key'] == fromKey);
+            final to = updated.indexWhere((field) => field['key'] == toKey);
+            if (from < 0 || to < 0) return;
+            final item = updated.removeAt(from);
+            updated.insert(to, item);
+            setState(() => _config['fields'] = updated);
+          },
+          itemBuilder: (context, index) =>
+            _fieldCard(stageFields[index], index, stageFields),
+        ),
+      ],
+    );
   }
 
   Future<void> _save() async {
@@ -243,59 +373,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               TextButton.icon(onPressed: _addHiddenFields,
                 icon: const Icon(Icons.add), label: const Text('Add Field')),
             ]),
-            const Text('Stage 1 and Stage 2 fields are managed separately for each format. Hidden fields remain in saved agreements; only document display is changed.'),
-            const SizedBox(height: 8),
-            ReorderableListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              buildDefaultDragHandles: false,
-              itemCount: fields.length,
-              onReorder: (oldIndex, newIndex) {
-                final updated = _fields;
-                if (newIndex > oldIndex) newIndex--;
-                final item = updated.removeAt(oldIndex);
-                updated.insert(newIndex, item);
-                setState(() => _config['fields'] = updated);
-              },
-              itemBuilder: (context, index) {
-                final field = fields[index];
-                final key = field['key'].toString();
-                final controller = _labels[key] ??=
-                    TextEditingController(text: field['label']?.toString() ?? '');
-                final visible = field['visible'] == true;
-                return Card(
-                  key: ValueKey(key),
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                      ReorderableDragStartListener(index: index,
-                        child: const Padding(padding: EdgeInsets.only(right: 8),
-                          child: Icon(Icons.drag_indicator))),
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(field['stage']?.toString() ?? '',
-                          style: Theme.of(context).textTheme.labelSmall),
-                        TextField(controller: controller,
-                          decoration: const InputDecoration(labelText: 'Document Label',
-                            border: OutlineInputBorder(), isDense: true),
-                          onChanged: (_) {}),
-                        if (visible) CheckboxListTile(
-                          dense: true, contentPadding: EdgeInsets.zero,
-                          title: const Text('Required'),
-                          value: field['required'] == true,
-                          onChanged: (value) => _setFieldValue(key, 'required', value == true)),
-                      ])),
-                      const SizedBox(width: 4),
-                      Column(mainAxisSize: MainAxisSize.min, children: [
-                        const Text('Show', style: TextStyle(fontSize: 10)),
-                        Switch(value: visible,
-                          onChanged: (value) => _setFieldValue(key, 'visible', value)),
-                      ]),
-                    ]),
-                  ),
-                );
-              },
-            ),
+            const Text('Arrange fields by stage. Remove fields you do not need; you can add them again with the button above.'),
+            const SizedBox(height: 4),
+            _stageSection('Stage 1', fields),
+            _stageSection('Stage 2', fields),
           ],
         );
       },

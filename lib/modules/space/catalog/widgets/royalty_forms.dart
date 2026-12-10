@@ -314,7 +314,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                         child: TextButton.icon(
                           onPressed: _pickStatement,
                           icon: const Icon(Icons.attach_file, size: 16),
-                          label: const Text('ATTACH PDF', maxLines: 1, softWrap: false),
+                          label: const Text('Attach PDF', maxLines: 1, softWrap: false),
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 2),
                             minimumSize: const Size(0, 28),

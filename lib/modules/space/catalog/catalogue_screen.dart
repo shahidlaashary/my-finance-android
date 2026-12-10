@@ -290,6 +290,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'labelId': existing?['label_id'], 'companyId': existing?['company_id'],
        'distributorId': existing?['distributor_id'], 'artworkPath': existing?['artwork_path'],
       'releaseId': existing?['release_id'], 'mediaFileId': existing?['media_file_id'],
+      'mainArtistId': existing?['main_artist_id'],
       'isrc': existing?['isrc'],
       'iswc': existing?['iswc'], 'publisher': existing?['publisher_name'],
       'compositionType': existing?['composition_type'] ?? 'original',
@@ -1613,14 +1614,16 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         await _service.updateRelease(id: existing['id'].toString(), title: name,
           releaseType: releaseType, releaseDate: date.isEmpty ? null : date,
           upc: upc.isEmpty ? null : upc, labelId: labelId, companyId: companyId,
-          distributorId: distributorId, notes: notes, artworkPath: artworkPath, clearArtwork: data['clearArtwork'] == true);
+          distributorId: distributorId, notes: notes, artworkPath: artworkPath,
+          mainArtistId: data['mainArtistId']?.toString(),
+          clearArtwork: data['clearArtwork'] == true);
         await _service.replaceReleaseTracks(existing['id'].toString(),
           trackValues);
       } else {
         final releaseId = await _service.createRelease(title: name, releaseType: releaseType,
           releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
           labelId: labelId, companyId: companyId, distributorId: distributorId, notes: notes,
-          artworkPath: artworkPath);
+          artworkPath: artworkPath, mainArtistId: data['mainArtistId']?.toString());
         await _service.replaceReleaseTracks(releaseId,
           trackValues);
       }

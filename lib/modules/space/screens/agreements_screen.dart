@@ -884,7 +884,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Manage Vendors & Cities'),
+          title: const Text('Manage Vendors'),
           content: SizedBox(
             width: 460,
             height: 480,

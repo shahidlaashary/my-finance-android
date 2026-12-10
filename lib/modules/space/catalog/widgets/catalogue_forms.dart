@@ -1280,7 +1280,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             ? _fields().asMap().entries.map((entry) => Padding(
                 padding: EdgeInsets.only(
                   bottom: 10,
-                  top: widget.kind == 'Composition' && entry.key == 1 ? 5 : 0,
                 ),
                 child: entry.value,
               )).toList()

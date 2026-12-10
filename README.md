@@ -67,6 +67,7 @@ The central **+** action provides shortcuts for creating **Income, Expense, Tran
 - Record Income, Expense and Transfer transactions.
 - Transfer between wallets, including different-currency transfers.
 - Optional transfer fees.
+- Currency conversion details retained with supported transactions so historical records keep their original conversion context.
 - Transaction date, time, category, notes and supported attachments.
 - Edit, delete and inspect transaction details.
 - Transaction filters and wallet balance updates when records are changed.
@@ -139,8 +140,10 @@ The central **+** action provides shortcuts for creating **Income, Expense, Tran
 - Select a base currency for consolidated totals.
 - View currency-wise balances without treating different currencies as one amount.
 - Refresh exchange rates online where the configured provider is available.
-- Manually manage exchange rates and view conversion information.
+- Manually manage exchange rates and view conversion information, alongside provider-supplied automatic rates where available.
+- Use the app-wide base currency for consolidated reporting rather than assigning a separate base currency to each wallet.
 - Continue using locally saved exchange-rate information when an online refresh is unavailable; rates may become outdated while offline.
+- Store the applicable rate and conversion context with supported transactions; changing a rate later does not rewrite completed transaction history.
 - Change wallet currencies with the exchange-rate information required by the currency conversion flow.
 
 #### First-Install Base Currency Selection
@@ -164,9 +167,24 @@ My Space is the app's personal file and record area. Its current bottom-navigati
 - **Studio** — AI Music and recording workspace.
 - **Work** — agreement workspace for agreement records, parties, dates, terms, clauses and attachments.
 
-Catalog is owned by My Space under `lib/modules/space/catalog/`; it is not a second Studio catalogue. Content ID is owned by My Space under `lib/modules/space/content_id/`. Catalog can select/reference files from Content ID's Media Library when a release needs audio. Catalog's overview contains Artists, Labels, Companies, Publishers, Distributors, Releases, Compositions and Royalties sections, and its internal Back navigation returns through Catalog sections before leaving Catalog.
+Catalog is owned by My Space under `lib/modules/space/catalog/`; it is not a second Studio catalogue. Content ID is owned by My Space under `lib/modules/space/content_id/`. Catalog can select/reference files from Content ID's Media Library when a release needs audio. The Catalog at a Glance overview provides direct sections for Artists, Labels, Companies, Publishers, Distributors, Releases, Compositions, Royalties, Holders, Ownerships, Licenses and Claims; section navigation stays inside Catalog.
 
-Content ID is a dedicated My Space bottom-navigation tab, immediately to the right of the central Add button. It includes Audio Match, Composition Match, Visual Match, Media Comparison, Media Library, Reference Library, fingerprint storage, the processing queue, library-wide fingerprinting, system health and reports. Audio/video fingerprints are persistent reference records; Composition Match stores polyphonic note-event transcriptions and scan history in the existing My Space `space.db`, alongside its verified Basic Pitch ONNX model cache; comparison-only actions do not register new Audio Match reference fingerprints. Composition Match performs on-device 22.05 kHz polyphonic note transcription, detecting overlapping pitches with note timing and confidence, then compares pitch-class activity with transposition tolerance and dynamic time warping. The model is downloaded and verified on first use, then inference works offline. Results are similarity leads, not legal proof of ownership or infringement; dense mixes and unusual instruments can affect transcription accuracy.
+**Business Catalog**
+- Manage artist profiles and their contact, biography, social and streaming-profile information.
+- Manage labels, companies, publishers and distributors, and link catalogue records to the relevant business entities.
+- Manage releases and track-level metadata, including release type, artwork, UPC, ISRC and associated audio files.
+- Register compositions, composition types, original-work details and contributor/credit roles.
+- Maintain royalty records for relevant catalogue assets, including reporting, deductions, payment status and wallet-linked receipt workflows where supported.
+- Import and export catalogue data and review royalty reports.
+
+**Catalog Rights Management**
+- **Holders:** maintain individual or organization rights-holder records.
+- **Ownerships:** link a rights holder to a catalogue asset and record ownership shares, asset type and territory.
+- **Licenses:** record licensor/licensee permissions, scope and status for catalogue assets.
+- **Claims:** record ownership, copyright, licensing or content-match claims and their supporting details/evidence.
+- Review rights summaries and recent claim evidence in Rights Reports. Submitted claims are protected from ordinary editing.
+
+Content ID is a dedicated My Space bottom-navigation tab, immediately to the right of the central Add button. It includes Audio Match, Composition Match, Visual Match, Media Comparison, Media Library, Reference Library, fingerprint storage, the processing queue, library-wide fingerprinting, system health and reports. Audio/video fingerprints are persistent reference records; Composition Match stores polyphonic note-event transcriptions and scan history in the existing My Space `space.db`, alongside its verified Basic Pitch ONNX model cache. Media Comparison is comparison-only and does not create/register Audio Match reference fingerprints. Composition Match performs on-device 22.05 kHz polyphonic note transcription, detecting overlapping pitches with note timing and confidence, then compares pitch-class activity with transposition tolerance and dynamic time warping. The model is downloaded and verified on first use, then inference works offline. Results are similarity leads, not legal proof of ownership or infringement; dense mixes and unusual instruments can affect transcription accuracy.
 
 Additional My Space capabilities include:
 
@@ -177,11 +195,16 @@ Additional My Space capabilities include:
 - Store document details such as category, document number, issue date, expiry date, notes and favorites.
 - Add supported document attachments.
 - Use the dedicated in-app PDF reader.
-- Manage agreement records in the Work area.
+- Manage agreement records in the Work area, including Draft, Active, Expired and Terminated states.
+- Create and edit General and E-Stamp agreements using staged forms and configurable agreement fields.
+- Maintain agreement parties and roles, applicant/stamp details, agreement dates, terms, tracks, territories, witnesses, signatures and supporting attachments where applicable.
+- Terminate agreements with a recorded date and reason, and reinstate eligible terminated agreements.
+- Generate, preview and share agreement PDFs using the selected page size and saved format.
+- Configure General and E-Stamp layouts and field visibility, with live/sample PDF previews.
+- Maintain reason-based agreement clauses/templates and reuse the relevant clause content in agreements.
 - Import and export Business Catalog records and review royalty reports from Catalog.
-- Browse agreement templates, including music-rights, construction and split-sheet template categories.
+- Browse agreement template categories such as music-rights, construction and split sheets.
 - Manage territory selections using grouped territory data.
-- Preview agreement content and generate PDFs through the agreement PDF service.
 
 ### 13. Studio — Music Production Workspace
 
@@ -218,8 +241,11 @@ AI Music is part of Studio and uses a dedicated local project/generation databas
 - Saved draft/failed projects can be generated or retried from the Library.
 - Generated PCM audio is written as a local WAV master.
 - Generated audio is handed off to My Space Content ID Media Library and its fingerprint workflow, and can be previewed directly from the AI Music Library.
-- Basic multitrack DAW: audio import, track gain/pan/offset, mute/solo, trim, split, effects, WAV mixdown, MIDI note persistence and Standard MIDI export.
-- Local voice-consent records, original vocal-style profile descriptions and authorized ACE-Step reference-audio timbre conditioning.
+- Multitrack DAW: import audio tracks, arrange track gain/pan/offset, mute/solo, trim and split regions, apply track effects, use volume automation, and export a WAV mix.
+- MIDI piano-roll editing with General MIDI SoundFont instruments and percussion, saved note data, audio preview and Standard MIDI (.mid) export.
+- Offline AI stem-separation workflow in the DAW using the Demucs v4.1 `htdemucs_6s` model to extract vocals, drums, bass and other stems from a selected audio track.
+- RVC voice-conversion workflow in the DAW using user-imported synthesizer, HuBERT and RMVPE ONNX models, with explicit permission confirmation before conversion.
+- Local voice-consent records and authorized ACE-Step reference-audio conditioning for generated vocal timbre; these are separate from RVC conversion.
 - Saraiki and Urdu language instructions in the lyrics workflow.
 
 **Mobile-first and offline design**
@@ -235,8 +261,10 @@ AI Music is part of Studio and uses a dedicated local project/generation databas
 - Saraiki lyrics target natural Saraiki vocabulary and Shahmukhi script.
 - Urdu lyrics target native Urdu/Perso-Arabic script.
 - Built-in vocal profiles describe original vocal styles; they are not trained copies of famous singers.
-- Authorized voice-reference samples guide ACE-Step vocal timbre during generation with explicit, revocable consent; exact voice cloning, per-speaker LoRA training and RVC-style conversion are not included.
-- Dedicated Saraiki dialect fine-tuning, pronunciation/phonetic adaptation and prosody evaluation require further data/model work and native-speaker validation.
+- Authorized voice-reference samples guide ACE-Step vocal timbre during generation with explicit, revocable consent.
+- RVC conversion is a separate DAW workflow that requires the user to import a compatible, already-trained ONNX model pack and confirm permission to use the voice. The app does not train RVC models on-device.
+- Exact voice cloning, per-speaker LoRA training and unauthorized voice use are not supported.
+- Dedicated Saraiki dialect fine-tuning and comprehensive phonetic/prosody evaluation require further data/model work and native-speaker validation.
 - A real person's voice must not be cloned without explicit authorization.
 
 **Still awaiting physical-device validation**
@@ -246,6 +274,7 @@ AI Music is part of Studio and uses a dedicated local project/generation databas
 - Real model-memory fit, long-generation stability, cancellation and process-death recovery on physical devices; job-state recovery is implemented, but interrupted inference cannot resume automatically.
 - Saraiki pronunciation, dialect quality and vocal output quality.
 - End-to-end generated WAV persistence and Content ID fingerprinting on a physical device.
+- Demucs stem separation and RVC conversion performance, model compatibility, memory use and output quality across supported physical Android devices.
 
 AI Music is therefore **integrated in code and under device validation**, not yet a fully production-verified generation service. Detailed technical documents:
 - [AI Music engine setup and current status](docs/AI_MUSIC_ENGINE_SETUP.md)
@@ -353,6 +382,7 @@ The following areas should not be considered complete production integrations:
 
 - The app includes a WhatsApp Automation settings screen and reminder options.
 - The manual send action opens WhatsApp externally with a prepared message where supported.
+- Full official WhatsApp Business API onboarding and dependable automated delivery are not currently complete.
 - Verified WhatsApp Business account connection and reliable background automatic message delivery are not complete. The screen's connection state should not be treated as proof of an official WhatsApp API connection.
 
 ### Backup and Restore
@@ -390,7 +420,8 @@ The following areas should not be considered complete production integrations:
 - **PDF:** PDF generation, viewing and printing utilities
 - **Audio/video:** audioplayers, record, audio decoding, video_player and FFmpeg integration
 - **AI Music:** QVAC Android Media Kotlin SDK with ACE-Step 1.5 Turbo Q4 and Qwen3 1.7B Q4 integration
-- **Fingerprinting:** local audio spectral-landmark fingerprint engine and video fingerprint/matching components
+- **Audio production:** FFmpeg-based audio processing, Demucs stem separation and ONNX Runtime-based RVC conversion workflows
+- **Fingerprinting:** local audio spectral-landmark fingerprint engine, polyphonic composition matching and video fingerprint/matching components
 
 ## Data and Testing Notes
 

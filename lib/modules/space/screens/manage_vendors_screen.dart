@@ -21,6 +21,20 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
 
   List<Map<String, Object?>> _rows = [];
   bool _loading = true;
+  bool _searching = false;
+  String _searchQuery = '';
+
+  List<Map<String, Object?>> get _filteredRows {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return _rows;
+    return _rows.where((row) => [
+      row['city'],
+      row['province'],
+      row['province_code'],
+      row['city_code'],
+      row['vendor_name'],
+    ].any((value) => value?.toString().toLowerCase().contains(query) ?? false)).toList();
+  }
 
   @override
   void initState() {
@@ -168,17 +182,45 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Manage Vendors')),
+        appBar: AppBar(
+          title: _searching
+              ? TextField(
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                    hintText: 'Search vendors',
+                    border: InputBorder.none,
+                  ),
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                )
+              : const Text('Manage Vendors'),
+          actions: [
+            IconButton(
+              tooltip: _searching ? 'Close search' : 'Search vendors',
+              icon: Icon(_searching ? Icons.close : Icons.search),
+              onPressed: () => setState(() {
+                _searching = !_searching;
+                if (!_searching) _searchQuery = '';
+              }),
+            ),
+            IconButton(
+              tooltip: 'Add Vendor',
+              icon: const Icon(Icons.add),
+              onPressed: () => _edit(),
+            ),
+          ],
+        ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _rows.isEmpty
                 ? const Center(child: Text('No vendors added yet'))
-                : ListView.separated(
-                    padding: const EdgeInsets.only(top: 8, bottom: 16),
-                    itemCount: _rows.length,
+                : _filteredRows.isEmpty
+                    ? const Center(child: Text('No matching vendors'))
+                    : ListView.separated(
+                    padding: const EdgeInsets.only(top: 8, bottom: 24),
+                    itemCount: _filteredRows.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 6),
                     itemBuilder: (context, index) {
-                      final row = _rows[index];
+                      final row = _filteredRows[index];
                       return Card(
                         margin: const EdgeInsets.symmetric(horizontal: 12),
                         clipBehavior: Clip.antiAlias,
@@ -229,10 +271,5 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                       );
                     },
                   ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => _edit(),
-          icon: const Icon(Icons.add),
-          label: const Text('Add Vendor'),
-        ),
       );
 }

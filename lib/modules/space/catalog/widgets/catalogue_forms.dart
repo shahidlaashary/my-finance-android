@@ -102,6 +102,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final List<String?> _releaseTrackMediaIds = [null];
   final List<String?> _releaseTrackIds = [null];
   final List<String?> _releaseTrackAiGenerated = [null];
+  String? _releaseMainArtistId;
+  final List<String> _releaseTrackArtistModes = ['release'];
+  final List<String?> _releaseTrackArtistIds = [null];
+  final List<String?> _releaseTrackComposerIds = [null];
+  final List<String?> _releaseTrackLyricistIds = [null];
+  final List<String?> _releaseTrackFeatureArtistIds = [null];
   final AudioPlayer _releaseTrackPlayer = AudioPlayer();
   StreamSubscription<void>? _releaseTrackPlaybackSubscription;
   int? _playingReleaseTrackIndex;
@@ -214,6 +220,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _releaseType = const {'single', 'ep', 'album', 'compilation'}.contains(v['releaseType']?.toString().toLowerCase())
         ? v['releaseType']!.toString().toLowerCase()
         : 'single';
+    _releaseMainArtistId = v['mainArtistId']?.toString();
     final initialTracks = v['tracks'];
     if (initialTracks is Iterable) {
       for (final item in initialTracks) {
@@ -226,12 +233,22 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _releaseTrackMediaIds[0] = item['media_file_id']?.toString();
           _releaseTrackIds[0] = item['id']?.toString();
           _releaseTrackAiGenerated[0] = _aiGeneratedValue(item['ai_generated']);
+          _releaseTrackArtistModes[0] = item['artist_source']?.toString() == 'other' ? 'other' : 'release';
+          _releaseTrackArtistIds[0] = item['artist_id']?.toString();
+          _releaseTrackComposerIds[0] = item['composer_artist_id']?.toString();
+          _releaseTrackLyricistIds[0] = item['lyricist_artist_id']?.toString();
+          _releaseTrackFeatureArtistIds[0] = item['feature_artist_id']?.toString();
         } else {
           _releaseTrackTitles.add(TextEditingController(text: title));
           _releaseTrackIsrcs.add(TextEditingController(text: isrc));
           _releaseTrackMediaIds.add(item['media_file_id']?.toString());
           _releaseTrackIds.add(item['id']?.toString());
           _releaseTrackAiGenerated.add(_aiGeneratedValue(item['ai_generated']));
+          _releaseTrackArtistModes.add(item['artist_source']?.toString() == 'other' ? 'other' : 'release');
+          _releaseTrackArtistIds.add(item['artist_id']?.toString());
+          _releaseTrackComposerIds.add(item['composer_artist_id']?.toString());
+          _releaseTrackLyricistIds.add(item['lyricist_artist_id']?.toString());
+          _releaseTrackFeatureArtistIds.add(item['feature_artist_id']?.toString());
         }
       }
     }
@@ -380,6 +397,23 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       items: items, onChanged: onChanged,
     ),
   );
+
+  Widget _releaseArtistDropdown(String label, String? value, ValueChanged<String?> onChanged) =>
+      _dropdown<String?>(label, value, [
+        const DropdownMenuItem<String?>(value: null, child: Text('Select artist')),
+        ..._availableArtists.map((artist) => DropdownMenuItem<String?>(
+          value: artist['id']?.toString(),
+          child: Text(artist['display_name']?.toString() ?? '', overflow: TextOverflow.ellipsis),
+        )),
+      ], onChanged);
+
+  String _artistName(String? id) {
+    if (id == null || id.isEmpty) return 'Not selected';
+    for (final artist in _availableArtists) {
+      if (artist['id']?.toString() == id) return artist['display_name']?.toString() ?? 'Not selected';
+    }
+    return 'Not selected';
+  }
 
   Future<void> _pickArtwork() async {
     final file = await ImagePicker().pickImage(source: ImageSource.gallery);
@@ -943,6 +977,35 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               ),
             ],
           ),
+          if (_releaseType == 'compilation') ...[
+            _dropdown<String>('Track Artist', _releaseTrackArtistModes[i], const [
+              DropdownMenuItem(value: 'release', child: Text('Release Artist')),
+              DropdownMenuItem(value: 'other', child: Text('Other Artist')),
+            ], (value) => setState(() {
+              _releaseTrackArtistModes[i] = value ?? 'release';
+              if (_releaseTrackArtistModes[i] == 'release') _releaseTrackArtistIds[i] = null;
+            })),
+            if (_releaseTrackArtistModes[i] == 'other')
+              _releaseArtistDropdown('Other Artist', _releaseTrackArtistIds[i],
+                (value) => setState(() => _releaseTrackArtistIds[i] = value)),
+          ] else
+            InputDecorator(
+              decoration: const InputDecoration(
+                labelText: 'Track Artist', border: OutlineInputBorder(),
+                constraints: BoxConstraints.tightFor(height: 52), isDense: true,
+                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
+              child: Text(_artistName(_releaseMainArtistId)),
+            ),
+          Row(children: [
+            Expanded(child: _releaseArtistDropdown('Composer', _releaseTrackComposerIds[i],
+              (value) => setState(() => _releaseTrackComposerIds[i] = value))),
+            const SizedBox(width: 8),
+            Expanded(child: _releaseArtistDropdown('Lyricist', _releaseTrackLyricistIds[i],
+              (value) => setState(() => _releaseTrackLyricistIds[i] = value))),
+          ]),
+          _releaseArtistDropdown('Feature Artist', _releaseTrackFeatureArtistIds[i],
+            (value) => setState(() => _releaseTrackFeatureArtistIds[i] = value)),
           if (_releaseType != 'single' && _releaseTrackTitles.length > 1)
             Align(alignment: Alignment.centerRight, child: IconButton(
               tooltip: 'Remove track',
@@ -952,6 +1015,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                 _releaseTrackMediaIds.removeAt(i);
                 _releaseTrackIds.removeAt(i);
                 _releaseTrackAiGenerated.removeAt(i);
+                _releaseTrackArtistModes.removeAt(i);
+                _releaseTrackArtistIds.removeAt(i);
+                _releaseTrackComposerIds.removeAt(i);
+                _releaseTrackLyricistIds.removeAt(i);
+                _releaseTrackFeatureArtistIds.removeAt(i);
               }),
               icon: const Icon(Icons.remove_circle_outline),
             )),
@@ -967,6 +1035,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             _releaseTrackMediaIds.add(null);
             _releaseTrackIds.add(null);
             _releaseTrackAiGenerated.add(null);
+            _releaseTrackArtistModes.add('release');
+            _releaseTrackArtistIds.add(null);
+            _releaseTrackComposerIds.add(null);
+            _releaseTrackLyricistIds.add(null);
+            _releaseTrackFeatureArtistIds.add(null);
           });
           try {
             final code = widget.onGenerateIsrc == null
@@ -1210,11 +1283,19 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     _releaseTrackIsrcs.removeRange(1, _releaseTrackIsrcs.length);
                     _releaseTrackMediaIds.removeRange(1, _releaseTrackMediaIds.length);
                     _releaseTrackIds.removeRange(1, _releaseTrackIds.length);
+                    _releaseTrackAiGenerated.removeRange(1, _releaseTrackAiGenerated.length);
+                    _releaseTrackArtistModes.removeRange(1, _releaseTrackArtistModes.length);
+                    _releaseTrackArtistIds.removeRange(1, _releaseTrackArtistIds.length);
+                    _releaseTrackComposerIds.removeRange(1, _releaseTrackComposerIds.length);
+                    _releaseTrackLyricistIds.removeRange(1, _releaseTrackLyricistIds.length);
+                    _releaseTrackFeatureArtistIds.removeRange(1, _releaseTrackFeatureArtistIds.length);
                   }
                 }),
               ),
             ),
           ),
+          _releaseArtistDropdown('Main Artist', _releaseMainArtistId,
+            (value) => setState(() => _releaseMainArtistId = value)),
           _field(_name, 'Release title', required: true),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -1474,6 +1555,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'phone': _phone.text.trim(), 'address': _address.text.trim(),
     'country': _country.text.trim(), 'portalUrl': _portalUrl.text.trim(),
     'releaseType': _releaseType,
+    'mainArtistId': _releaseMainArtistId,
     'labelCompanyId': _labelCompanyId,
     'date': _storedDate(_date.text), 'upc': _upc.text.trim(), 'labelId': _labelId,
     'artworkPath': _artworkPath, 'clearArtwork': _clearArtwork,
@@ -1483,6 +1565,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       'isrc': _releaseTrackIsrcs[i].text.trim(),
       'mediaFileId': _releaseTrackMediaIds[i],
       'aiGenerated': _releaseTrackAiGenerated[i] == 'Yes' ? true : _releaseTrackAiGenerated[i] == 'No' ? false : null,
+      'artistSource': _releaseType == 'compilation' ? _releaseTrackArtistModes[i] : 'release',
+      'artistId': _releaseType == 'compilation' && _releaseTrackArtistModes[i] == 'other' ? _releaseTrackArtistIds[i] : null,
+      'composerArtistId': _releaseTrackComposerIds[i],
+      'lyricistArtistId': _releaseTrackLyricistIds[i],
+      'featureArtistId': _releaseTrackFeatureArtistIds[i],
     }).where((track) => (track['title'] as String).isNotEmpty).toList(),
     if (widget.kind == 'Composition') ...{
       'compositionType': _compositionType,

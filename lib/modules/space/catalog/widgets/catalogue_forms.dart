@@ -1080,19 +1080,18 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               child: OutlinedButton.icon(
                 onPressed: _pickArtwork,
                 icon: const Icon(Icons.photo_library_outlined),
-                label: Row(
+                label: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(_artworkPath == null ? 'Choose artwork' : 'Change artwork'),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'Min: 1400x1400px - Best: 3000×3000px',
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: TextStyle(fontSize: 10, color: Colors.grey),
-                      ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'Min: 1400x1400px - Best: 3000×3000px',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10, color: Colors.grey),
                     ),
                   ],
                 ),

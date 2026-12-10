@@ -238,35 +238,36 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ),
           ),
           Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
+            child: Center(
               child: Transform.translate(
                 offset: const Offset(-2, 0),
                 child: TextField(
-              controller: controller,
-              decoration: const InputDecoration(
-                hintText: 'Document label',
-                border: InputBorder.none,
-                isDense: true,
-                constraints: BoxConstraints.tightFor(height: 46),
-                contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              ),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+                  controller: controller,
+                  textAlignVertical: TextAlignVertical.center,
+                  maxLines: 1,
+                  decoration: const InputDecoration(
+                    hintText: 'Document label',
+                    border: InputBorder.none,
+                    isDense: true,
+                    constraints: BoxConstraints.tightFor(height: 46),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               ),
             ),
           ),
           const SizedBox(width: 1),
           SizedBox(
-            width: 56,
+            width: 62,
             height: 46,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Text('On / Off', style: TextStyle(fontSize: 10)),
                 SizedBox(
-                  width: 42,
-                  height: 28,
+                  width: 48,
+                  height: 24,
                   child: FittedBox(
                     fit: BoxFit.contain,
                     child: Switch.adaptive(
@@ -307,21 +308,26 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
             ),
           ),
-          if (field['custom'] == true)
-            IconButton(
-              tooltip: 'Delete custom field',
-              visualDensity: VisualDensity.compact,
-              constraints: const BoxConstraints.tightFor(width: 34, height: 34),
-              padding: EdgeInsets.zero,
-              icon: const Icon(Icons.delete_outline, size: 19),
-              color: Theme.of(context).colorScheme.error,
-              onPressed: () => _deleteCustomField(
-                key,
-                controller.text.trim().isEmpty
-                    ? field['label']?.toString() ?? 'Custom field'
-                    : controller.text.trim(),
-              ),
-            ),
+          SizedBox(
+            width: 34,
+            height: 34,
+            child: field['custom'] == true
+                ? IconButton(
+                    tooltip: 'Delete custom field',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.delete_outline, size: 19),
+                    color: Theme.of(context).colorScheme.error,
+                    onPressed: () => _deleteCustomField(
+                      key,
+                      controller.text.trim().isEmpty
+                          ? field['label']?.toString() ?? 'Custom field'
+                          : controller.text.trim(),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
         ]),
       ),
     );

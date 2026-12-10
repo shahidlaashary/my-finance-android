@@ -58,7 +58,8 @@ class CatalogDatabaseSchema {
         id TEXT PRIMARY KEY, release_number INTEGER NOT NULL UNIQUE CHECK (release_number > 0),
         title TEXT NOT NULL, release_type TEXT NOT NULL, release_date TEXT,
         label_id TEXT, company_id TEXT, distributor_id TEXT, upc TEXT UNIQUE, upc_source TEXT,
-        artwork_path TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        artwork_path TEXT, main_artist_id TEXT, notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        FOREIGN KEY (main_artist_id) REFERENCES artists(id) ON DELETE SET NULL,
         FOREIGN KEY (label_id) REFERENCES labels(id) ON DELETE SET NULL,
         FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL,
         FOREIGN KEY (distributor_id) REFERENCES distributors(id) ON DELETE SET NULL
@@ -68,8 +69,14 @@ class CatalogDatabaseSchema {
       CREATE TABLE IF NOT EXISTS release_tracks (
         id TEXT PRIMARY KEY, release_id TEXT NOT NULL, title TEXT NOT NULL,
         isrc TEXT UNIQUE, isrc_source TEXT,
-        media_file_id TEXT, ai_generated INTEGER, notes TEXT,
-        created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        media_file_id TEXT, ai_generated INTEGER,
+        artist_source TEXT NOT NULL DEFAULT 'release' CHECK (artist_source IN ('release', 'other')),
+        artist_id TEXT, composer_artist_id TEXT, lyricist_artist_id TEXT, feature_artist_id TEXT,
+        notes TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        FOREIGN KEY (artist_id) REFERENCES artists(id) ON DELETE SET NULL,
+        FOREIGN KEY (composer_artist_id) REFERENCES artists(id) ON DELETE SET NULL,
+        FOREIGN KEY (lyricist_artist_id) REFERENCES artists(id) ON DELETE SET NULL,
+        FOREIGN KEY (feature_artist_id) REFERENCES artists(id) ON DELETE SET NULL,
         FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE
       )
     ''');

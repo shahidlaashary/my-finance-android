@@ -2171,6 +2171,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         'Artists' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Artist'), icon: const Icon(Icons.add), label: const Text('Add Artist')),
         'Releases' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Release'), icon: const Icon(Icons.add), label: const Text('Add Release')),
         'Compositions' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Composition'), icon: const Icon(Icons.add), label: const Text('Add Composition')),
+        'Royalties' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Royalty'), icon: const Icon(Icons.add), label: const Text('Add Royalty')),
         'Companies' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Company'), icon: const Icon(Icons.add), label: const Text('Add Company')),
         'Publishers' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Publisher'), icon: const Icon(Icons.add), label: const Text('Add Publisher')),
         'Labels' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Label'), icon: const Icon(Icons.add), label: const Text('Add Label')),

@@ -467,7 +467,7 @@ class _RightsFormsState extends State<RightsForms> {
   Widget build(BuildContext context) => Form(
     key: _key,
     child: Column(children: [
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 5, 18, 16),
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
         children: _fields().map((field) => Padding(
           padding: const EdgeInsets.only(bottom: 10), child: field,
         )).toList())),

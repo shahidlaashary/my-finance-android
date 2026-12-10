@@ -324,7 +324,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     int lines = 1, TextInputType? keyboard,
     TextCapitalization capitalization = TextCapitalization.sentences,
     String? Function(String?)? validator}) => Padding(
-      padding: EdgeInsets.only(bottom: widget.kind == 'Release' ? 0 : 12),
+      padding: EdgeInsets.only(bottom: widget.kind == 'Release' || widget.kind == 'Artist' || widget.kind == 'Composition' ? 0 : 12),
       child: TextFormField(
         controller: c, maxLines: lines, keyboardType: keyboard,
         textCapitalization: capitalization,
@@ -1169,7 +1169,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           ),
           _field(_notes, 'Notes', lines: 3),
         ].map((field) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.only(bottom: 5),
           child: field,
         )).toList();
       case 'Composition':
@@ -1280,12 +1280,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   Widget build(BuildContext context) => Form(
     key: _formKey,
     child: Column(children: [
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 5, 18, 16),
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 5, 18, 10),
         children: widget.kind == 'Release' || widget.kind == 'Composition' || widget.kind == 'Artist'
             ? _fields().asMap().entries.map((entry) => Padding(
                 padding: EdgeInsets.only(
                   top: (widget.kind == 'Release' || widget.kind == 'Composition') && entry.key == 1 ? 5 : 0,
-                  bottom: (widget.kind == 'Release' || widget.kind == 'Composition') && entry.key == 0 ? 5 : 10,
+                  bottom: (widget.kind == 'Release' || widget.kind == 'Composition' || widget.kind == 'Artist') ? 5 : 10,
                 ),
                 child: entry.value,
               )).toList()

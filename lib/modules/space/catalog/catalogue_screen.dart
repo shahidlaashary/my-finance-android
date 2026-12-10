@@ -1943,8 +1943,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       (title: 'Claims', count: _rightsClaims.length, icon: Icons.gavel_rounded, tab: -4),
     ];
 
-    Widget heading(String title, {String? subtitle, String? inlineSubtitle, Widget? trailing}) => Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+    Widget heading(String title, {String? subtitle, String? inlineSubtitle, Widget? trailing, double bottomGap = 10}) => Padding(
+      padding: EdgeInsets.only(bottom: bottomGap),
       child: Row(children: [
         Expanded(
           child: inlineSubtitle == null
@@ -2095,6 +2095,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           ),
           const SizedBox(height: 12),
           heading('Recent Activity',
+            bottomGap: 6,
             trailing: TextButton(onPressed: _loadRecords, child: const Text('Refresh'))),
           Card(
             margin: EdgeInsets.zero,

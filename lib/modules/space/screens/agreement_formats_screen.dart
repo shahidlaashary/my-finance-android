@@ -212,41 +212,43 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ),
           ),
           Expanded(
-            child: TextField(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Transform.translate(
+                offset: const Offset(-2, 0),
+                child: TextField(
               controller: controller,
               decoration: const InputDecoration(
                 hintText: 'Document label',
                 border: InputBorder.none,
                 isDense: true,
-                constraints: BoxConstraints.tightFor(height: 48),
-                contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+                constraints: BoxConstraints.tightFor(height: 46),
+                contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               ),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
+              ),
+            ),
           ),
           const SizedBox(width: 1),
-          Column(mainAxisSize: MainAxisSize.min, children: [
+          Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('On / Off', style: TextStyle(fontSize: 10)),
-            Transform.translate(
-              offset: const Offset(0, -3),
-              child: Transform.scale(
-              scale: .72,
+            Transform.scale(
+              scale: .68,
               child: Switch.adaptive(
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 value: visible,
                 onChanged: (value) => _setFieldValue(key, 'visible', value),
               ),
-            )),
-          ]),
+            ),
+          ])),
           const SizedBox(width: 0),
           Transform.translate(
-            offset: const Offset(-2, 0),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            offset: const Offset(-5, 0),
+            child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Text('Required', style: TextStyle(fontSize: 10)),
-              Transform.translate(
-                offset: const Offset(0, -3),
-                child: Transform.scale(
-                  scale: .82,
+              Transform.scale(
+                  scale: .78,
                   child: Checkbox(
                     visualDensity: VisualDensity.compact,
                     value: field['required'] == true,
@@ -254,9 +256,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         ? (value) => _setFieldValue(key, 'required', value == true)
                         : null,
                   ),
-                ),
               ),
-            ]),
+            ])),
           ),
           if (field['custom'] == true)
             IconButton(

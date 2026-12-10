@@ -1077,20 +1077,29 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Center(child: Text('Artwork preview unavailable'))))),
           Row(children: [
             Expanded(
-              child: OutlinedButton.icon(
+              child: OutlinedButton(
                 onPressed: _pickArtwork,
-                icon: const Icon(Icons.photo_library_outlined),
-                label: Column(
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(_artworkPath == null ? 'Choose artwork' : 'Change artwork'),
+                    Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.photo_library_outlined),
+                          const SizedBox(width: 8),
+                          Text(_artworkPath == null ? 'Choose artwork' : 'Change artwork'),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 3),
                     const Text(
                       'Min: 1400x1400px - Best: 3000×3000px',
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 10, color: Colors.grey),
                     ),
                   ],

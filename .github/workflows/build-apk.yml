@@ -30,7 +30,6 @@ jobs:
         with:
           channel: stable
           cache: true
-          cache-key: flutter-${{ runner.os }}-stable
       - name: Create Android project only once
         run: |
           if [ ! -d android ]; then
@@ -128,8 +127,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ${ANDROID_HOME}/ndk/29.0.14206865
-            ${ANDROID_HOME}/cmake/3.22.1
+            /usr/local/lib/android/sdk/ndk/29.0.14206865
+            /usr/local/lib/android/sdk/cmake/3.22.1
           key: ${{ runner.os }}-android-native-tools-ndk-29.0.14206865-cmake-3.22.1
       - name: Install Android NDK and CMake for offline Demucs engine
         shell: bash

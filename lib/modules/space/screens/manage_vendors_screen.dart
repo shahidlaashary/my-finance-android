@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+
+class ManageVendorsScreen extends StatefulWidget {
+  const ManageVendorsScreen({super.key});
+
+  @override
+  State<ManageVendorsScreen> createState() => _ManageVendorsScreenState();
+}
+
+class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
+  static const Map<String, String> _provinceCodes = {
+    'Punjab': 'PB',
+    'Sindh': 'SD',
+    'Khyber Pakhtunkhwa': 'KPK',
+    'Balochistan': 'BL',
+    'Islamabad Capital Territory': 'ICT',
+    'Gilgit-Baltistan': 'GB',
+    'Azad Jammu & Kashmir': 'AJK',
+  };
+
+  List<Map<String, Object?>> _rows = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final rows = await MySpaceService.instance.getEStampVendorCities();
+    if (!mounted) return;
+    setState(() {
+      _rows = rows;
+      _loading = false;
+    });
+  }
+
+  String _cityCode(String city) {
+    final words = city.trim().split(RegExp(r'\\s+')).where((v) => v.isNotEmpty).toList();
+    if (words.length > 1) return words.take(3).map((v) => v[0]).join().toUpperCase();
+    return words.isEmpty ? '' : words.first.substring(0, words.first.length < 3 ? words.first.length : 3).toUpperCase();
+  }
+
+  Future<void> _edit({Map<String, Object?>? existing}) async {
+    final city = TextEditingController(text: existing?['city']?.toString() ?? '');
+    final cityCode = TextEditingController(
+      text: existing?['city_code']?.toString() ?? _cityCode(existing?['city']?.toString() ?? ''),
+    );
+    final vendor = TextEditingController(text: existing?['vendor_name']?.toString() ?? '');
+    var province = existing?['province']?.toString() ?? 'Punjab';
+    final formKey = GlobalKey<FormState>();
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: Text(existing == null ? 'Add Vendor' : 'Edit Vendor'),
+            content: SizedBox(
+              width: 420,
+              child: Form(
+                key: formKey,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  DropdownButtonFormField<String>(
+                    value: _provinceCodes.containsKey(province) ? province : 'Punjab',
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder()),
+                    items: _provinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                    onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: city,
+                          onChanged: (_) => setDialogState(() => cityCode.text = _cityCode(city.text)),
+                          decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder()),
+                          validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 112,
+                        child: TextFormField(
+                          controller: cityCode,
+                          textCapitalization: TextCapitalization.characters,
+                          decoration: const InputDecoration(labelText: 'City Code', border: OutlineInputBorder()),
+                          validator: (v) => v == null || v.trim().isEmpty ? 'City code is required' : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: vendor,
+                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder()),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
+                  ),
+                ]),
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+              FilledButton(
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) return;
+                  final values = {
+                    'province': province,
+                    'provinceCode': _provinceCodes[province]!,
+                    'city': city.text.trim(),
+                    'cityCode': cityCode.text.trim().toUpperCase(),
+                    'vendorName': vendor.text.trim(),
+                  };
+                  if (existing == null) {
+                    await MySpaceService.instance.addEStampVendorCity(
+                      province: values['province']!,
+                      provinceCode: values['provinceCode']!,
+                      city: values['city']!,
+                      cityCode: values['cityCode']!,
+                      vendorName: values['vendorName']!,
+                    );
+                  } else {
+                    await MySpaceService.instance.updateEStampVendorCity(
+                      id: existing['id'] as int,
+                      province: values['province']!,
+                      provinceCode: values['provinceCode']!,
+                      city: values['city']!,
+                      cityCode: values['cityCode']!,
+                      vendorName: values['vendorName']!,
+                    );
+                  }
+                  if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+                },
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (saved == true) await _load();
+    } finally {
+      city.dispose();
+      cityCode.dispose();
+      vendor.dispose();
+    }
+  }
+
+  Future<void> _delete(Map<String, Object?> row) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete vendor?'),
+        content: Text('Remove ${row['city']} and its vendor ${row['vendor_name']} from the selection list?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await MySpaceService.instance.deleteEStampVendorCity(row['id'] as int);
+      await _load();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Manage Vendors')),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _rows.isEmpty
+                ? const Center(child: Text('No vendors added yet'))
+                : ListView.separated(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: _rows.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final row = _rows[index];
+                      return ListTile(
+                        title: Text(row['city'].toString()),
+                        subtitle: Text('${row['province_code']}-${row['city_code']} • ${row['vendor_name']}'),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Edit',
+                              icon: const Icon(Icons.edit_outlined),
+                              onPressed: () => _edit(existing: row),
+                            ),
+                            IconButton(
+                              tooltip: 'Delete',
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () => _delete(row),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => _edit(),
+          icon: const Icon(Icons.add),
+          label: const Text('Add Vendor'),
+        ),
+      );
+}

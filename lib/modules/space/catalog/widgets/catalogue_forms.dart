@@ -896,7 +896,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                   controller: _releaseTrackIsrcs[i],
                   textCapitalization: TextCapitalization.characters,
                   decoration: const InputDecoration(
-                    labelText: 'ISRC (optional)',
+                    labelText: 'ISRC',
                     border: OutlineInputBorder(),
                     constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,

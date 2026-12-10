@@ -263,7 +263,6 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       );
       refreshAgreements();
       if (mounted) {
-        // Agreement actions do not display transient SnackBars.
       }
     } finally {
       dateController.dispose();
@@ -290,7 +289,6 @@ class AgreementsScreenState extends State<AgreementsScreen> {
     await MySpaceService.instance.reinstateAgreement(row['id'] as int);
     refreshAgreements();
     if (mounted) {
-      // Agreement actions do not display transient SnackBars.
     }
   }
 
@@ -1238,7 +1236,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       final key = item['key']?.toString() ?? '';
       // Applicant has its own visible TextFormField validator. Let that
       // field show the inline red border and "Required" message instead of
-      // duplicating the same validation in a bottom SnackBar.
       if (key == 'applicant') continue;
       if ((values[key] ?? '').trim().isEmpty) {
         return item['label']?.toString() ?? key;

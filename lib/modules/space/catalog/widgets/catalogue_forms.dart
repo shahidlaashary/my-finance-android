@@ -126,6 +126,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'lyricist': {}, 'composer': {},
   };
   bool _saving = false;
+  bool _releaseTitleRequiredError = false;
   String? _activeCreateArtistRole;
   String? _activePickerRole;
   OverlayEntry? _creditPickerEntry;
@@ -340,6 +341,48 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     if (picked != null && mounted) {
       setState(() => controller.text = _displayDate(picked));
     }
+  }
+
+  Widget _releaseTitleField() {
+    final errorColor = Theme.of(context).colorScheme.error;
+    final outline = OutlineInputBorder(
+      borderSide: BorderSide(
+        color: _releaseTitleRequiredError ? errorColor : Theme.of(context).colorScheme.outline,
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.zero,
+      child: TextFormField(
+        controller: _name,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          labelText: _releaseTitleRequiredError ? 'Required' : 'Release title',
+          labelStyle: _releaseTitleRequiredError
+              ? TextStyle(color: errorColor)
+              : null,
+          floatingLabelStyle: _releaseTitleRequiredError
+              ? TextStyle(color: errorColor)
+              : null,
+          border: outline,
+          enabledBorder: outline,
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(
+              color: _releaseTitleRequiredError
+                  ? errorColor
+                  : Theme.of(context).colorScheme.primary,
+            ),
+          ),
+          constraints: const BoxConstraints.tightFor(height: 52),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        ),
+        onChanged: (value) {
+          if (_releaseTitleRequiredError && value.trim().isNotEmpty) {
+            setState(() => _releaseTitleRequiredError = false);
+          }
+        },
+      ),
+    );
   }
 
   Widget _dateField(TextEditingController controller, String label,
@@ -1294,7 +1337,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               ),
             ),
           ),
-          _field(_name, 'Release title', required: true),
+          _releaseTitleField(),
           LayoutBuilder(
             builder: (context, constraints) {
               final artworkSize = (constraints.maxWidth - 10) * 0.4;
@@ -1630,6 +1673,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   };
 
   Future<void> _submit() async {
+    if (widget.kind == 'Release' && _name.text.trim().isEmpty) {
+      setState(() => _releaseTitleRequiredError = true);
+      return;
+    }
     if (!_formKey.currentState!.validate()) return;
     if (widget.kind == 'Label' && (_labelCompanyId == null || _labelCompanyId!.trim().isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a Company for this Label.')));

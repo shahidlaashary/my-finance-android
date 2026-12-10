@@ -67,7 +67,7 @@ class AgreementPdfService {
       (_formatConfig(data)['lineSpacing'] as num?)?.toDouble() ?? 3.0;
 
   bool _isCompactTemplate(Map<String, Object?> data) {
-    final reason = _value(data, 'stamp_reason', _value(data, 'category'));
+    final reason = _value(data, 'reason', _value(data, 'category'));
     return reason.isNotEmpty && reason != 'Music Rights Agreement' && reason != 'Other';
   }
 
@@ -157,7 +157,7 @@ class AgreementPdfService {
     final territory = _value(data, 'territory', 'Worldwide');
     final replacements = <String, String>{
       '{{first_party}}': _fieldVisible(data, 'party_one') ? _value(data, 'party_one', '[First Party]') : '',
-      '{{father_name}}': _fieldVisible(data, 'stamp_father') ? _value(data, 'stamp_father', '[S/O]') : '',
+      '{{father_name}}': _fieldVisible(data, 's/o') ? _value(data, 's/o', '[S/O]') : '',
       '{{second_party}}': _fieldVisible(data, 'party_two') ? _value(data, 'party_two', '[Second Party]') : '',
       '{{address}}': _fieldVisible(data, 'address') ? _value(data, 'address', '[Address]') : '',
       '{{label_name}}': _fieldVisible(data, 'label_name') ? _value(data, 'label_name', '[Label]') : '',
@@ -341,16 +341,16 @@ class AgreementPdfService {
         final metadata = Map<String, dynamic>.from(
           jsonDecode(utf8.decode(base64Decode(metadataMatch.group(1)!))),
         );
-        generalData['stamp_applicant'] = _value(
-          generalData, 'stamp_applicant', metadata['applicant']?.toString() ?? '');
-        generalData['stamp_father'] = _value(
-          generalData, 'stamp_father', metadata['father']?.toString() ?? '');
+        generalData['applicant'] = _value(
+          generalData, 'applicant', metadata['applicant']?.toString() ?? '');
+        generalData['s/o'] = _value(
+          generalData, 's/o', metadata['father']?.toString() ?? '');
       } catch (_) {
         // Optional applicant metadata must not prevent PDF generation.
       }
     }
     generalData['party_one'] = _value(
-      generalData, 'party_one', _value(generalData, 'stamp_applicant'));
+      generalData, 'party_one', _value(generalData, 'applicant'));
     generalData['agreement_heading'] = _value(
       generalData, 'agreement_heading', _value(generalData, 'category', 'Agreement'));
 
@@ -370,7 +370,7 @@ class AgreementPdfService {
 
   List<pw.Widget> _buildEStampAgreementSection(Map<String, Object?> data) {
     final clauseData = Map<String, Object?>.from(data)
-      ..['party_one'] = _value(data, 'party_one', _value(data, 'stamp_applicant'))
+      ..['party_one'] = _value(data, 'party_one', _value(data, 'applicant'))
       ..['template_body_snapshot'] = _value(data, 'agreement_clauses',
           'Agreement clauses have not been added.');
     final heading = _value(data, 'agreement_heading',
@@ -570,7 +570,7 @@ class AgreementPdfService {
         _fieldVisible(data, 'second_party_signed_at');
     final partyChildren = <pw.Widget>[
       if (showFirstParty) partyBlock(
-        name: _value(data, 'stamp_applicant', _value(data, 'party_one')),
+        name: _value(data, 'applicant', _value(data, 'party_one')),
         role: _value(data, 'first_party_role', _value(data, 'designation', 'Owner / Rights Holder')),
         signature: _value(data, 'signature_data'),
         signedAt: _value(data, 'first_party_signed_at'),
@@ -649,7 +649,7 @@ class AgreementPdfService {
     addParties();
     addWitness();
 
-    final headingFieldKey = _value(data, 'template_title_snapshot') == 'E-Stamp' ? 'stamp_reason' : 'category';
+    final headingFieldKey = _value(data, 'template_title_snapshot') == 'E-Stamp' ? 'reason' : 'category';
     return <pw.Widget>[
       if (_fieldVisible(data, headingFieldKey)) pw.Center(
         child: pw.Text(
@@ -673,7 +673,7 @@ class AgreementPdfService {
     Map<String, dynamic> meta = {};
     if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
-    final stampId = _value(data, 'stamp_id', v('id', 'PB-DGK-B428A25B637F5254'));
+    final stampId = _value(data, 'id', v('id', 'PB-DGK-B428A25B637F5254'));
     const barcodeWidth = 160.0; // Ends at the PB-DGK-B4 point in the ID value below.
     final stampBarcode = barcode.Barcode.code128();
 
@@ -701,19 +701,19 @@ class AgreementPdfService {
       return height;
     }
     final fieldsByKey = <String, List<String>>{
-      'stamp_id': ['ID', stampId],
-      'stamp_type': ['Type', _value(data, 'stamp_type', v('type', 'Low Denomination'))],
-      'stamp_amount': ['Amount', _value(data, 'stamp_amount', v('amount', 'Rs 100/-'))],
-      'stamp_description': ['Description', _value(data, 'stamp_description', v('description', 'AFFIDAVIT-4'))],
-      'stamp_applicant': ['Applicant', _value(data, 'stamp_applicant', v('applicant', '[Applicant Name]'))],
-      'stamp_father': ['S/O', _value(data, 'stamp_father', v('father', '[S/O]'))],
-      'stamp_agent': ['Agent', _value(data, 'stamp_agent', v('agent', 'Self'))],
+      'id': ['ID', stampId],
+      'type': ['Type', _value(data, 'type', v('type', 'Low Denomination'))],
+      'amount': ['Amount', _value(data, 'amount', v('amount', 'Rs 100/-'))],
+      'description': ['Description', _value(data, 'description', v('description', 'AFFIDAVIT-4'))],
+      'applicant': ['Applicant', _value(data, 'applicant', v('applicant', '[Applicant Name]'))],
+      's/o': ['S/O', _value(data, 's/o', v('father', '[S/O]'))],
+      'agent': ['Agent', _value(data, 'agent', v('agent', 'Self'))],
       'address': ['Address', _value(data, 'address', '[Address]')],
-      'stamp_issue_date': ['Issue Date', _formatEStampIssueDate(_value(data, 'stamp_issue_date', v('issue_date', '')))],
-      'stamp_validity': ['Delisted On/Validity', _formatEStampIssueDate(_value(data, 'stamp_validity', v('validity', '')))],
-      'stamp_amount_words': ['Amount in Words', _value(data, 'stamp_amount_words', v('amount_words', 'One Hundred Rupees Only'))],
-      'stamp_reason': ['Reason', _value(data, 'stamp_reason', v('reason', _value(data, 'category')))],
-      'stamp_vendor': ['Vender Information', _value(data, 'stamp_vendor', v('vendor', '[Vendor Information]'))],
+      'issue_date': ['Issue Date', _formatEStampIssueDate(_value(data, 'issue_date', v('issue_date', '')))],
+      'validity': ['Delisted On/Validity', _formatEStampIssueDate(_value(data, 'validity', v('validity', '')))],
+      'amount_words': ['Amount in Words', _value(data, 'amount_words', v('amount_words', 'One Hundred Rupees Only'))],
+      'reason': ['Reason', _value(data, 'reason', v('reason', _value(data, 'category')))],
+      'vendor': ['Vender Information', _value(data, 'vendor', v('vendor', '[Vendor Information]'))],
     };
     final configuredFields = _formatConfig(data)['fields'];
     final fields = <List<String>>[];

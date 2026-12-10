@@ -230,6 +230,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         }
       }
     }
+    for (final controller in _releaseTrackIsrcs) {
+      if (controller.text.trim().isEmpty) {
+        controller.text = _generateInternalIsrcReference();
+      }
+    }
     _status = v['status']?.toString() ?? 'pending';
     _releaseId = v['releaseId']?.toString();
     _mediaFileId = v['mediaFileId']?.toString();
@@ -684,6 +689,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
 
+  String _generateInternalIsrcReference() {
+    // Draft reference using the ISRC segment layout. XXX is a placeholder
+    // registrant code and must be replaced with an officially assigned code.
+    final year = (DateTime.now().year % 100).toString().padLeft(2, '0');
+    final designation = Random.secure().nextInt(100000).toString().padLeft(5, '0');
+    return 'PK-XXX-$year-$designation';
+  }
+
   String _generateInternalIswcReference() {
     final digits = Random.secure().nextInt(1000000000).toString().padLeft(9, '0');
     var sum = 0;
@@ -910,7 +923,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       Align(alignment: Alignment.centerLeft, child: TextButton.icon(
         onPressed: () => setState(() {
           _releaseTrackTitles.add(TextEditingController());
-          _releaseTrackIsrcs.add(TextEditingController());
+          _releaseTrackIsrcs.add(TextEditingController(text: _generateInternalIsrcReference()));
           _releaseTrackMediaIds.add(null);
           _releaseTrackIds.add(null);
         }),

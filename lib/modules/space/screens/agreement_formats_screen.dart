@@ -89,60 +89,74 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     setState(() => _config['fields'] = fields);
   }
 
-  Future<void> _addHiddenFields() async {
-    final hidden = _fields.where((field) => field['enabled'] == false).toList();
-    if (hidden.isEmpty) {
-      await showDialog<void>(
+  Future<void> _addCustomField() async {
+    final labelController = TextEditingController();
+    var stage = 'Stage 1';
+    try {
+      final result = await showDialog<Map<String, String>>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('No More Fields'),
-          content: const Text('All available document fields are already added. Remove a field from its section if you want to add it again later.'),
-          actions: [TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('OK'))],
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: const Text('Add Field'),
+            content: SizedBox(
+              width: 420,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                TextField(
+                  controller: labelController,
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Field Title',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: stage,
+                  decoration: const InputDecoration(
+                    labelText: 'Stage',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const ['Stage 1', 'Stage 2'].map((value) =>
+                    DropdownMenuItem(value: value, child: Text(value))).toList(),
+                  onChanged: (value) => setDialogState(() => stage = value ?? 'Stage 1'),
+                ),
+              ]),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  if (labelController.text.trim().isEmpty) return;
+                  Navigator.pop(dialogContext, {
+                    'label': labelController.text.trim(),
+                    'stage': stage,
+                  });
+                },
+                child: const Text('Add'),
+              ),
+            ],
+          ),
         ),
       );
-      return;
+      if (result == null || !mounted) return;
+      final key = 'custom_${DateTime.now().microsecondsSinceEpoch}';
+      final fields = _fields;
+      fields.add({
+        'key': key,
+        'label': result['label']!,
+        'stage': result['stage']!,
+        'custom': true,
+        'visible': true,
+        'required': false,
+      });
+      _labels[key] = TextEditingController(text: result['label']);
+      setState(() => _config['fields'] = fields);
+    } finally {
+      labelController.dispose();
     }
-    final selected = <String>{};
-    final result = await showDialog<List<String>>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Add Document Fields'),
-          content: SizedBox(width: 420, child: ListView(
-            shrinkWrap: true,
-            children: hidden.map((field) => CheckboxListTile(
-              dense: true, contentPadding: EdgeInsets.zero,
-              value: selected.contains(field['key']),
-              title: Text(field['label']?.toString() ?? ''),
-              subtitle: Text(field['stage']?.toString() ?? ''),
-              onChanged: (value) => setDialogState(() {
-                if (value == true) { selected.add(field['key'].toString()); }
-                else { selected.remove(field['key']); }
-              }),
-            )).toList(),
-          )),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel')),
-            FilledButton(
-              onPressed: selected.isEmpty ? null : () => Navigator.pop(dialogContext, selected.toList()),
-              child: const Text('Add Selected')),
-          ],
-        ),
-      ),
-    );
-    if (result == null || result.isEmpty) return;
-    final fields = _fields;
-    for (final key in result) {
-      final index = fields.indexWhere((field) => field['key'] == key);
-      if (index >= 0) {
-        fields[index]['enabled'] = true;
-        fields[index]['visible'] = true;
-      }
-    }
-    setState(() => _config['fields'] = fields);
   }
 
   Widget _fieldCard(Map<String, Object?> field, int index, List<Map<String, Object?>> stageFields) {
@@ -177,7 +191,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           ),
           const SizedBox(width: 1),
           Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Show', style: TextStyle(fontSize: 10)),
+            const Text('On / Off', style: TextStyle(fontSize: 10)),
             Transform.scale(
               scale: .72,
               child: Switch.adaptive(
@@ -360,10 +374,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             const SizedBox(height: 20),
             Row(children: [
               Expanded(child: Text('Document Fields', style: Theme.of(context).textTheme.titleMedium)),
-              TextButton.icon(onPressed: _addHiddenFields,
+              TextButton.icon(onPressed: _addCustomField,
                 icon: const Icon(Icons.add), label: const Text('Add Field')),
             ]),
-            const Text('Arrange fields by stage. Remove fields you do not need; you can add them again with the button above.'),
+            const Text('Arrange fields by stage. Use On / Off to include or exclude fields. Add Field creates a custom document field.'),
             const SizedBox(height: 4),
             _stageSection('Stage 1', fields),
             _stageSection('Stage 2', fields),

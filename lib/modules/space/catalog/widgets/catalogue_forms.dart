@@ -309,6 +309,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         labelText: label,
         hintText: 'MM/DD/YYYY',
         border: const OutlineInputBorder(),
+        constraints: const BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         suffixIcon: IconButton(
           tooltip: 'Choose date',
           onPressed: () => _pickDate(controller),
@@ -328,7 +331,13 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       child: TextFormField(
         controller: c, maxLines: lines, keyboardType: keyboard,
         textCapitalization: capitalization,
-        decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        ),
         validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
       ),
     );
@@ -338,7 +347,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     padding: EdgeInsets.zero,
     child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
       items: items, onChanged: onChanged,
     ),
   );
@@ -441,6 +452,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     ? 'No artists yet — select to create one'
                     : 'Select artists or create new',
                 border: const OutlineInputBorder(),
+                constraints: const BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 enabled: true,
                 suffixIcon: const Icon(Icons.arrow_drop_down),
               ),
@@ -682,6 +696,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       decoration: const InputDecoration(
         labelText: 'ISWC',
         border: OutlineInputBorder(),
+        constraints: BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       validator: (value) {
         final code = value?.trim().toUpperCase() ?? '';
@@ -702,6 +719,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       decoration: const InputDecoration(
         labelText: 'Publisher / Publishing Company',
         border: OutlineInputBorder(),
+        constraints: BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       items: [
         const DropdownMenuItem<String?>(value: null, child: Text('No publisher selected')),
@@ -740,6 +760,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                   decoration: InputDecoration(
                     labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
                     border: const OutlineInputBorder(),
+                    constraints: const BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                 ),
               ),
@@ -752,6 +775,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                   decoration: const InputDecoration(
                     labelText: 'ISRC (optional)',
                     border: OutlineInputBorder(),
+                    constraints: BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                 ),
               ),
@@ -761,7 +787,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           DropdownButtonFormField<String?>(
             value: _releaseTrackMediaIds[i],
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Audio file (Media Library)', border: OutlineInputBorder()),
+            decoration: const InputDecoration(labelText: 'Audio file (Media Library)', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
             items: [
               const DropdownMenuItem<String?>(value: null, child: Text('No audio selected')),
               ...widget.audioFiles.map((file) => DropdownMenuItem<String?>(
@@ -858,6 +886,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             decoration: InputDecoration(
               labelText: 'Composition ${i + 1} title',
               border: const OutlineInputBorder(),
+              constraints: const BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
             validator: (value) => _compositionType == 'medley' && (value == null || value.trim().isEmpty)
                 ? 'Required' : null,
@@ -868,6 +899,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             decoration: const InputDecoration(
               labelText: 'Composer',
               border: OutlineInputBorder(),
+              constraints: BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
           )),
           if (_medleyCompositions.length > 2)
@@ -913,7 +947,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_appleMusicProfile, 'Apple Music Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _field(_socialMediaLinks, 'Social Media Links', lines: 2, keyboard: TextInputType.multiline, capitalization: TextCapitalization.none),
           const Padding(padding: EdgeInsets.zero, child: Text('Additional Information', style: TextStyle(fontWeight: FontWeight.w700))),
-          _field(_notes, 'Notes / Biography', lines: 3),
+          _field(_notes, 'Notes / Biography', lines: 2),
         ];
       case 'Label':
         return [
@@ -1115,6 +1149,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     decoration: const InputDecoration(
                       labelText: 'Company',
                       border: OutlineInputBorder(),
+                      constraints: BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
                     child: Text(
                       () {

@@ -421,7 +421,6 @@ class _RightsFormsState extends State<RightsForms> {
                       child: Switch(
                         value: _exclusive,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        visualDensity: VisualDensity.compact,
                         onChanged: (v) => setState(() => _exclusive = v),
                       ),
                     ),

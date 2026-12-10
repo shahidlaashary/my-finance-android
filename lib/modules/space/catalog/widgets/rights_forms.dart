@@ -364,10 +364,13 @@ class _RightsFormsState extends State<RightsForms> {
       case 'Ownership':
         return [
           if (widget.holders.isEmpty) const Text('Add a rights holder first.'),
-          _dropdown<String>('Rights holder', _holderId, widget.holders.map((h) =>
-            DropdownMenuItem<String>(value: h['id'].toString(), child: Text(h['name'].toString()))).toList(),
-            (v) => setState(() => _holderId = v)),
-          _assetTypeDropdown(const ['release_track', 'release', 'composition']),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _dropdown<String>('Rights holder', _holderId, widget.holders.map((h) =>
+              DropdownMenuItem<String>(value: h['id'].toString(), child: Text(h['name'].toString()))).toList(),
+              (v) => setState(() => _holderId = v))),
+            const SizedBox(width: 10),
+            Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'composition'])),
+          ]),
           _field(_assetId, 'Catalogue asset ID'),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _field(_share, 'Ownership share (%)', keyboard: const TextInputType.numberWithOptions(decimal: true))),

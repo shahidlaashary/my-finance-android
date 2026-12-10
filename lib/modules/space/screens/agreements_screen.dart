@@ -882,6 +882,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ),
               const SizedBox(height: 8),
               Expanded(child: ListView.separated(
+                padding: const EdgeInsets.only(left: 8, right: 8),
                 itemCount: rows.length,
                 separatorBuilder: (_, __) => const Divider(height: 1),
                 itemBuilder: (context, index) {

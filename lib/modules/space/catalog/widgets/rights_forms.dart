@@ -4,11 +4,11 @@ import '../../services/agreement_territory_service.dart';
 typedef RightsFormSave = Future<void> Function(Map<String, Object?> values);
 
 class RightsForms extends StatefulWidget {
-  const RightsForms({super.key, required this.kind, required this.holders, required this.onSave, required this.onKindChanged, this.initialValues = const {}, this.isEditing = false});
+  const RightsForms({super.key, required this.kind, required this.holders, required this.onSave, this.onKindChanged, this.initialValues = const {}, this.isEditing = false});
   final String kind;
   final List<Map<String, Object?>> holders;
   final RightsFormSave onSave;
-  final ValueChanged<String> onKindChanged;
+  final ValueChanged<String>? onKindChanged;
   final Map<String, Object?> initialValues;
   final bool isEditing;
 
@@ -484,7 +484,7 @@ class _RightsFormsState extends State<RightsForms> {
         ButtonSegment(value: 'Claim', label: FittedBox(fit: BoxFit.scaleDown, child: Text('Claim', maxLines: 1, softWrap: false))),
       ],
       selected: {widget.kind},
-      onSelectionChanged: (value) => widget.onKindChanged(value.first),
+      onSelectionChanged: widget.onKindChanged == null ? null : (value) => widget.onKindChanged!(value.first),
     ),
   );
 
@@ -494,7 +494,8 @@ class _RightsFormsState extends State<RightsForms> {
     child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
         children: [
-          Padding(padding: const EdgeInsets.only(bottom: 10), child: _kindSelector()),
+          if (widget.onKindChanged != null)
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: _kindSelector()),
           ..._fields().map((field) => Padding(
             padding: const EdgeInsets.only(bottom: 10), child: field,
           )),

@@ -7,6 +7,7 @@ import 'package:my_finance/modules/space/screens/import_export_catalog_screen.da
 import 'package:my_finance/modules/space/screens/industry_partners_screen.dart';
 import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/rights_management_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
 import 'package:my_finance/modules/space/content_id/presentation/reports_screen.dart' as content_id_reports;
 
@@ -79,7 +80,7 @@ class ManagementScreen extends StatelessWidget {
             _entry(
               title: 'Rights Management',
               subtitle: 'Manage holders, ownership, licences, claims and reports',
-              onTap: () => catalogueKey?.currentState?.openRightsManagement(),
+              onTap: () => _open(context, const RightsManagementScreen()),
             ),
             const SizedBox(height: 8),
             _entry(

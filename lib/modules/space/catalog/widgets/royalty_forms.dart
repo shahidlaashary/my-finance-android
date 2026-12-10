@@ -229,7 +229,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         }),
         validator: (v) => v == null || v.isEmpty ? 'Select a distributor or publisher' : null,
       ),
-      const SizedBox.shrink(),
       DropdownButtonFormField<String>(
         value: _labelName,
         isExpanded: true,
@@ -238,7 +237,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),
       ),
-      const SizedBox.shrink(),
       _dateField(_periodStart, 'Royalty period start'),
       _dateField(_periodEnd, 'Royalty period end'),
       _dateField(_receivedDate, 'Received date'),
@@ -256,7 +254,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: _selectWallet,
         validator: (v) => v == null ? 'Select a receiving wallet' : null,
       ),
-      const SizedBox.shrink(),
       OutlinedButton.icon(
         onPressed: _pickStatement,
         icon: const Icon(Icons.picture_as_pdf_outlined),
@@ -296,7 +293,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           });
         },
       ),
-      const SizedBox.shrink(),
       DropdownButtonFormField<String>(
         value: _holderId,
         isExpanded: true,
@@ -306,7 +302,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: (v) => setState(() { _holderId = v; _refreshSuggestedShare(); }),
         validator: (v) => v == null ? 'Select a rights holder' : null,
       ),
-      const SizedBox.shrink(),
       DropdownButtonFormField<String>(
         value: _assetSelection,
         isExpanded: true,
@@ -335,7 +330,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         }),
         validator: (v) => v == null ? 'Select a release or track' : null,
       ),
-      const SizedBox.shrink(),
       _textField(_share, 'Royalty share (%)', required: true,
         keyboard: const TextInputType.numberWithOptions(decimal: true)),
       Align(alignment: Alignment.centerRight, child: TextButton.icon(

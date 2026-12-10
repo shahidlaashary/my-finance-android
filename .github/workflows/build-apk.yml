@@ -29,7 +29,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          cache: false
+          cache: true
+          cache-key: flutter-${{ runner.os }}-stable
       - name: Create Android project only once
         run: |
           if [ ! -d android ]; then
@@ -39,24 +40,33 @@ jobs:
           fi
       - name: Apply repository Android configuration
         run: python3 .github/scripts/configure_android.py
+      - name: Restore pinned QVAC Android runtime cache
+        uses: actions/cache@v4
+        with:
+          path: android/qvac-maven
+          key: qvac-android-0.25.2-f225f30adad309d0e23d8dc7e814f54b90c5f4ae0146c8afd83f9545414bfea8
       - name: Download and verify pinned QVAC Android all-capabilities runtime
         run: |
           set -euo pipefail
-          archive="$RUNNER_TEMP/qvac-sdk-android-0.25.2-maven.zip"
-          extracted="$RUNNER_TEMP/qvac-sdk-android"
-          mkdir -p "$extracted" android/qvac-maven
-          curl --fail --location --retry 3 --retry-delay 2 \
-            "https://github.com/tetherto/qvac/releases/download/sdk-v0.25.2/qvac-sdk-android-0.25.2-maven.zip" \
-            --output "$archive"
-          echo "f225f30adad309d0e23d8dc7e814f54b90c5f4ae0146c8afd83f9545414bfea8  $archive" | sha256sum --check
-          unzip -q "$archive" -d "$extracted"
-          pom="$(find "$extracted" -path '*/io/tether/qvac-sdk-android/0.25.2/*.pom' -print -quit)"
-          if [ -z "$pom" ]; then
-            echo "Pinned QVAC Android runtime Maven artifact was not found in the verified archive."
-            exit 1
+          if [ -s android/qvac-maven/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.pom ]; then
+            echo "Using checksum-keyed cached QVAC Maven runtime."
+          else
+            archive="$RUNNER_TEMP/qvac-sdk-android-0.25.2-maven.zip"
+            extracted="$RUNNER_TEMP/qvac-sdk-android"
+            mkdir -p "$extracted" android/qvac-maven
+            curl --fail --location --retry 3 --retry-delay 2 \
+              "https://github.com/tetherto/qvac/releases/download/sdk-v0.25.2/qvac-sdk-android-0.25.2-maven.zip" \
+              --output "$archive"
+            echo "f225f30adad309d0e23d8dc7e814f54b90c5f4ae0146c8afd83f9545414bfea8  $archive" | sha256sum --check
+            unzip -q "$archive" -d "$extracted"
+            pom="$(find "$extracted" -path '*/io/tether/qvac-sdk-android/0.25.2/*.pom' -print -quit)"
+            if [ -z "$pom" ]; then
+              echo "Pinned QVAC Android runtime Maven artifact was not found in the verified archive."
+              exit 1
+            fi
+            repository_root="\${pom%%/io/tether/qvac-sdk-android/*}"
+            cp -a "$repository_root"/. android/qvac-maven/
           fi
-          repository_root="${pom%%/io/tether/qvac-sdk-android/*}"
-          cp -a "$repository_root"/. android/qvac-maven/
           test -s android/qvac-maven/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.pom
       - name: Save generated Android project to repository
         run: |
@@ -114,15 +124,26 @@ jobs:
             echo "Incomplete Android signing secrets: configure all four secrets together, or remove all four for temporary test signing."
             exit 1
           fi
+      - name: Restore Android NDK and CMake cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            \${ANDROID_HOME}/ndk/29.0.14206865
+            \${ANDROID_HOME}/cmake/3.22.1
+          key: \${{ runner.os }}-android-native-tools-ndk-29.0.14206865-cmake-3.22.1
       - name: Install Android NDK and CMake for offline Demucs engine
         shell: bash
         run: |
           set -euo pipefail
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDK_ROOT="\${ANDROID_HOME:-\${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install "ndk;29.0.14206865" "cmake;3.22.1"
+          if [ ! -f "$SDK_ROOT/ndk/29.0.14206865/source.properties" ] || [ ! -d "$SDK_ROOT/cmake/3.22.1" ]; then
+            "$SDKMANAGER" --install "ndk;29.0.14206865" "cmake;3.22.1"
+          else
+            echo "Using cached Android NDK 29.0.14206865 and CMake 3.22.1."
+          fi
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v6
         with:

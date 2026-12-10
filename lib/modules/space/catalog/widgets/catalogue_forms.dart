@@ -1215,73 +1215,166 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               ),
             ),
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                flex: 3,
-                child: _field(_name, 'Release title', required: true),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: _field(_upc, 'UPC / EAN', keyboard: TextInputType.number),
-              ),
-            ],
-          ),
-          if (_artworkPath != null)
-            ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(_artworkPath!), height: 170, fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const SizedBox(height: 80, child: Center(child: Text('Artwork preview unavailable'))))),
-          Row(children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: _pickArtwork,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+          _field(_name, 'Release title', required: true),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final artworkSize = constraints.maxWidth * 0.4;
+              final fieldHeight = (artworkSize - 8) / 2;
+              final inputPadding = const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              );
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: SizedBox(
+                      height: artworkSize,
+                      child: Column(
                         children: [
-                          const Icon(Icons.photo_library_outlined),
-                          const SizedBox(width: 8),
-                          Text(_artworkPath == null ? 'Choose artwork' : 'Change artwork'),
+                          SizedBox(
+                            height: fieldHeight,
+                            child: TextFormField(
+                              controller: _upc,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: 'UPC',
+                                border: const OutlineInputBorder(),
+                                constraints: BoxConstraints.tightFor(
+                                  height: fieldHeight,
+                                ),
+                                isDense: true,
+                                contentPadding: inputPadding,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            height: fieldHeight,
+                            child: DropdownButtonFormField<String?>(
+                              initialValue: _distributorId,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: 'Distributor',
+                                border: const OutlineInputBorder(),
+                                constraints: BoxConstraints.tightFor(
+                                  height: fieldHeight,
+                                ),
+                                isDense: true,
+                                contentPadding: inputPadding,
+                              ),
+                              items: [
+                                const DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text('No distributor'),
+                                ),
+                                ...widget.distributors.map(
+                                  (r) => DropdownMenuItem<String?>(
+                                    value: r['id'].toString(),
+                                    child: Text(
+                                      r['name'].toString(),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (value) => setState(
+                                () => _distributorId = value,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    const Text(
-                      'Min: 1400x1400px - Best: 3000×3000px',
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 10, color: Colors.grey),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: SizedBox(
+                      width: artworkSize,
+                      height: artworkSize,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Material(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(10),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: _pickArtwork,
+                                child: _artworkPath == null
+                                    ? const Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.add_photo_alternate_outlined,
+                                            size: 30,
+                                          ),
+                                          SizedBox(height: 6),
+                                          Text(
+                                            'Add Artwork',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(fontSize: 12),
+                                          ),
+                                        ],
+                                      )
+                                    : Image.file(
+                                        File(_artworkPath!),
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) =>
+                                            const Center(
+                                          child: Text(
+                                            'Preview unavailable',
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ),
+                          if (_artworkPath != null)
+                            Positioned(
+                              top: 2,
+                              right: 2,
+                              child: Material(
+                                color: Colors.black54,
+                                shape: const CircleBorder(),
+                                child: IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  tooltip: 'Remove artwork',
+                                  onPressed: () => setState(() {
+                                    _artworkPath = null;
+                                    _clearArtwork = true;
+                                  }),
+                                  icon: const Icon(
+                                    Icons.close,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            if (_artworkPath != null) IconButton(onPressed: () => setState(() { _artworkPath = null; _clearArtwork = true; }), icon: const Icon(Icons.delete_outline)),
-          ]),
-          ..._releaseTrackFields(),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _dropdown<String?>('Distributor (optional)', _distributorId, [
-                  const DropdownMenuItem<String?>(value: null, child: Text('No distributor')),
-                  ...widget.distributors.map((r) => DropdownMenuItem<String?>(
-                    value: r['id'].toString(),
-                    child: Text(r['name'].toString(), overflow: TextOverflow.ellipsis),
-                  )),
-                ], (v) => setState(() => _distributorId = v)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(child: _dateField(_date, 'Release date')),
-            ],
+                  ),
+                ],
+              );
+            },
           ),
+          const Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: Text(
+              'Artwork: Min 1400 × 1400 px · Recommended 3000 × 3000 px',
+              style: TextStyle(fontSize: 10, color: Colors.grey),
+            ),
+          ),
+          ..._releaseTrackFields(),
+          _dateField(_date, 'Release date'),
           Padding(
             padding: EdgeInsets.zero,
             child: Row(

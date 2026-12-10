@@ -286,28 +286,47 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       _textField(
         _reference,
         'Reference',
+        suffixIconConstraints: const BoxConstraints(
+          minWidth: 0,
+          minHeight: 48,
+          maxWidth: 230,
+        ),
         suffixIcon: Padding(
           padding: const EdgeInsets.only(right: 6),
-          child: TextButton.icon(
-            onPressed: _pickStatement,
-            icon: Icon(
-              _statementPath == null
-                  ? Icons.attach_file
-                  : Icons.picture_as_pdf_outlined,
-              size: 17,
-            ),
-            label: const Text('Attach PDF'),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              minimumSize: const Size(0, 36),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              visualDensity: VisualDensity.compact,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_statementPath != null)
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Text(
+                      _statementPath!.split(RegExp(r'[/\\\\]')).last,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                    ),
+                  ),
+                ),
+              TextButton.icon(
+                onPressed: _pickStatement,
+                icon: Icon(
+                  _statementPath == null
+                      ? Icons.attach_file
+                      : Icons.picture_as_pdf_outlined,
+                  size: 17,
+                ),
+                label: const Text('Attach PDF'),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 36),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+            ],
           ),
         ),
-        helperText: _statementPath == null
-            ? null
-            : File(_statementPath!).uri.pathSegments.last,
       ),
       _textField(_receivedNotes, 'Notes', lines: 2),
     ];

@@ -798,20 +798,30 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: cityController,
-                    onChanged: (_) => setDialogState(() {
-                      cityCodeController.text = _stampCityCode(cityController.text);
-                    }),
-                    decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder()),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: cityCodeController,
-                    textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(labelText: 'City Code', border: OutlineInputBorder()),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'City code is required' : null,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: cityController,
+                          onChanged: (_) => setDialogState(() {
+                            cityCodeController.text = _stampCityCode(cityController.text);
+                          }),
+                          decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder()),
+                          validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 112,
+                        child: TextFormField(
+                          controller: cityCodeController,
+                          textCapitalization: TextCapitalization.characters,
+                          decoration: const InputDecoration(labelText: 'City Code', border: OutlineInputBorder()),
+                          validator: (v) => v == null || v.trim().isEmpty ? 'City code is required' : null,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   TextFormField(

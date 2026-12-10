@@ -890,39 +890,48 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     dense: true,
                     title: Text(row['city'].toString()),
                     subtitle: Text('${row['province_code']}-${row['city_code']} • ${row['vendor_name']}'),
-                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                      IconButton(
-                        tooltip: 'Edit',
-                        icon: const Icon(Icons.edit_outlined),
-                        onPressed: () async {
-                          await _editStampVendorCity(existing: row);
-                          rows = await MySpaceService.instance.getEStampVendorCities();
-                          setDialogState(() {});
-                        },
-                      ),
-                      IconButton(
-                        tooltip: 'Delete',
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () async {
-                          final confirmed = await showDialog<bool>(
-                            context: dialogContext,
-                            builder: (ctx) => AlertDialog(
-                              title: const Text('Delete city/vendor?'),
-                              content: Text('Remove ${row['city']} and its vendor ${row['vendor_name']} from the selection list?'),
-                              actions: [
-                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-                                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
-                              ],
-                            ),
-                          );
-                          if (confirmed == true) {
-                            await MySpaceService.instance.deleteEStampVendorCity(row['id'] as int);
+                    trailing: Transform.translate(
+                      offset: const Offset(16, 0),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        IconButton(
+                          tooltip: 'Edit',
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(width: 32, height: 40),
+                          icon: const Icon(Icons.edit_outlined, size: 20),
+                          onPressed: () async {
+                            await _editStampVendorCity(existing: row);
                             rows = await MySpaceService.instance.getEStampVendorCities();
                             setDialogState(() {});
-                          }
-                        },
-                      ),
-                    ]),
+                          },
+                        ),
+                        IconButton(
+                          tooltip: 'Delete',
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(width: 32, height: 40),
+                          icon: const Icon(Icons.delete_outline, size: 20),
+                          onPressed: () async {
+                            final confirmed = await showDialog<bool>(
+                              context: dialogContext,
+                              builder: (ctx) => AlertDialog(
+                                title: const Text('Delete city/vendor?'),
+                                content: Text('Remove ${row['city']} and its vendor ${row['vendor_name']} from the selection list?'),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+                                ],
+                              ),
+                            );
+                            if (confirmed == true) {
+                              await MySpaceService.instance.deleteEStampVendorCity(row['id'] as int);
+                              rows = await MySpaceService.instance.getEStampVendorCities();
+                              setDialogState(() {});
+                            }
+                          },
+                        ),
+                      ]),
+                    ),
                   );
                 },
               )),

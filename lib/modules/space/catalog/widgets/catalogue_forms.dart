@@ -324,7 +324,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     int lines = 1, TextInputType? keyboard,
     TextCapitalization capitalization = TextCapitalization.sentences,
     String? Function(String?)? validator}) => Padding(
-      padding: EdgeInsets.only(bottom: widget.kind == 'Release' || widget.kind == 'Artist' || widget.kind == 'Composition' ? 0 : 12),
+      padding: EdgeInsets.zero,
       child: TextFormField(
         controller: c, maxLines: lines, keyboardType: keyboard,
         textCapitalization: capitalization,
@@ -675,7 +675,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
   Widget _iswcField() => Padding(
-    padding: EdgeInsets.only(bottom: widget.kind == 'Composition' ? 0 : 12),
+    padding: EdgeInsets.zero,
     child: TextFormField(
       controller: _iswc,
       textCapitalization: TextCapitalization.characters,
@@ -694,7 +694,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   );
 
   Widget _publisherField() => Padding(
-    padding: EdgeInsets.only(bottom: widget.kind == 'Composition' ? 0 : 12),
+    padding: EdgeInsets.zero,
     child: DropdownButtonFormField<String?>(
       initialValue: _availablePublishers.any((publisher) => publisher['id']?.toString() == _publisherId)
           ? _publisherId : null,

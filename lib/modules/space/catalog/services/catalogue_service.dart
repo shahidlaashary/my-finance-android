@@ -666,7 +666,3 @@ class CatalogueService {
   }
 
 }
-).hasMatch(code)) {
-          throw ArgumentError('ISRC must use the standard 12-character format.');
-        }
-        final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();

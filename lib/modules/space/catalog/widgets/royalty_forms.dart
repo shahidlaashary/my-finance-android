@@ -74,6 +74,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   String? _assetSelection;
   String? _assetName;
   bool _saving = false;
+  bool _showValidationErrors = false;
 
   @override
   void initState() {
@@ -136,14 +137,23 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     }
   }
 
-  Widget _dateField(TextEditingController controller, String label, {bool required = true}) =>
-      Padding(
+  Widget _dateField(TextEditingController controller, String label, {bool required = true}) {
+    final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
+    final errorColor = Theme.of(context).colorScheme.error;
+    final outline = OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
+    return Padding(
         padding: EdgeInsets.zero,
         child: TextFormField(
           controller: controller,
           readOnly: true,
           onTap: () => _pickDate(controller),
-          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: hasError ? 'Required' : label,
+            labelStyle: hasError ? TextStyle(color: errorColor) : null,
+            floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+            border: outline, enabledBorder: outline,
+            focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
+            errorStyle: const TextStyle(height: 0, fontSize: 0),
             constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -151,6 +161,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
         ),
       );
+  }
 
   Widget _textField(TextEditingController controller, String label, {
     bool required = false, TextInputType? keyboard, int lines = 1,
@@ -162,8 +173,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       keyboardType: keyboard,
       maxLines: lines,
       decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
+        labelText: _showValidationErrors && required && controller.text.trim().isEmpty ? 'Required' : label,
+        labelStyle: _showValidationErrors && required && controller.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+        floatingLabelStyle: _showValidationErrors && required && controller.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+        border: OutlineInputBorder(borderSide: BorderSide(color: _showValidationErrors && required && controller.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+        enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: _showValidationErrors && required && controller.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+        focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: _showValidationErrors && required && controller.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
+        errorStyle: const TextStyle(height: 0, fontSize: 0),
         constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -171,6 +187,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         suffixIconConstraints: suffixIconConstraints,
         helperText: helperText,
       ),
+      onChanged: (_) { if (_showValidationErrors) setState(() {}); },
       validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
     ),
   );
@@ -428,6 +445,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   Future<void> _submit() async {
+    setState(() => _showValidationErrors = true);
     if (!_formKey.currentState!.validate()) return;
     final gross = double.tryParse(_gross.text.trim());
     final deductions = double.tryParse(_deductions.text.trim());

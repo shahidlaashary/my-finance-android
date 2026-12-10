@@ -1932,10 +1932,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
     final sections = <({String title, int count, IconData icon, int tab})>[
       (title: 'Artists', count: _artists.length, icon: Icons.person_outline, tab: 1),
-      (title: 'Labels', count: _labels.length, icon: Icons.label_outline, tab: 2),
-      (title: 'Companies', count: _companies.length, icon: Icons.business_outlined, tab: 3),
-      (title: 'Publishers', count: _publishers.length, icon: Icons.account_balance_outlined, tab: 4),
-      (title: 'Distributors', count: _distributors.length, icon: Icons.local_shipping_outlined, tab: 5),
       (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 6),
       (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 7),
       (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 8),

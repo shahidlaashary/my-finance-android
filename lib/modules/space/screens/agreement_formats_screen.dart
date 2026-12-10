@@ -334,7 +334,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   ),
                 ],
               ),
-            ),          ],
+            ),
+          ],
         ),
       ),
     );

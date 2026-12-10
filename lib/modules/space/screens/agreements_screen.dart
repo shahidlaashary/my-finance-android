@@ -908,13 +908,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ),
               const SizedBox(height: 8),
               Expanded(child: ListView.separated(
-                padding: const EdgeInsets.only(left: 8, right: 8),
+                padding: const EdgeInsets.only(left: 0, right: 8),
                 itemCount: rows.length,
                 separatorBuilder: (_, __) => const Divider(height: 1),
                 itemBuilder: (context, index) {
                   final row = rows[index];
                   return ListTile(
                     dense: true,
+                    contentPadding: EdgeInsets.zero,
                     title: Text(row['city'].toString()),
                     subtitle: Text('${row['province_code']}-${row['city_code']} • ${row['vendor_name']}'),
                     trailing: Transform.translate(

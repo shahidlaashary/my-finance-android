@@ -159,6 +159,40 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     }
   }
 
+  Future<void> _deleteCustomField(String key, String label) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Custom Field?'),
+        content: Text(
+          '“$label” will be permanently removed from this format and will no longer appear in the Agreement Form or PDFs. Saved values in existing agreements will be preserved.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final fields = _fields;
+    final index = fields.indexWhere((item) =>
+        item['key'] == key && item['custom'] == true);
+    if (index < 0) return;
+    fields.removeAt(index);
+    _labels.remove(key)?.dispose();
+    setState(() => _config['fields'] = fields);
+  }
+
   Widget _fieldCard(Map<String, Object?> field, int index, List<Map<String, Object?>> stageFields) {
     final key = field['key'].toString();
     final controller = _labels[key] ??=
@@ -215,6 +249,21 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
             ),
           ]),
+          if (field['custom'] == true)
+            IconButton(
+              tooltip: 'Delete custom field',
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+              padding: EdgeInsets.zero,
+              icon: const Icon(Icons.delete_outline, size: 19),
+              color: Theme.of(context).colorScheme.error,
+              onPressed: () => _deleteCustomField(
+                key,
+                controller.text.trim().isEmpty
+                    ? field['label']?.toString() ?? 'Custom field'
+                    : controller.text.trim(),
+              ),
+            ),
         ]),
       ),
     );

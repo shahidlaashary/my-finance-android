@@ -1823,7 +1823,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   Future<void> openRightsManagement() async {
     if (!mounted) return;
-    _showCatalogueSection('Holders');
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => const RightsManagementScreen(),
+    ));
   }
 
   Future<void> _openPlusSheet({int initialIndex = 1}) async {

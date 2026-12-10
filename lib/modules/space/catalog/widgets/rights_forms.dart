@@ -41,6 +41,7 @@ class _RightsFormsState extends State<RightsForms> {
   String _licenseStatus = 'active';
   bool _exclusive = false;
   bool _saving = false;
+  bool _showValidationErrors = false;
 
   @override
   void initState() {
@@ -117,14 +118,23 @@ class _RightsFormsState extends State<RightsForms> {
   }
 
   Widget _dateField(TextEditingController controller, String label,
-      {bool required = false}) => Padding(
+      {bool required = false}) {
+    final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
+    final errorColor = Theme.of(context).colorScheme.error;
+    final outline = OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
+    return Padding(
     padding: EdgeInsets.zero,
     child: TextFormField(
       controller: controller,
       readOnly: true,
       onTap: () => _pickDate(controller),
       decoration: InputDecoration(
-        labelText: label,
+        labelText: hasError ? 'Required' : label,
+        labelStyle: hasError ? TextStyle(color: errorColor) : null,
+        floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+        border: outline, enabledBorder: outline,
+        focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
+        errorStyle: const TextStyle(height: 0, fontSize: 0),
         hintText: 'DD/MM/YYYY',
         border: const OutlineInputBorder(),
         constraints: const BoxConstraints.tightFor(height: 52),
@@ -140,6 +150,7 @@ class _RightsFormsState extends State<RightsForms> {
           required && (value == null || value.trim().isEmpty) ? 'Required' : null,
     ),
   );
+  }
 
   Widget _territoryField() => Padding(
     padding: EdgeInsets.zero,
@@ -324,18 +335,27 @@ class _RightsFormsState extends State<RightsForms> {
     ),
   );
 
-  Widget _field(TextEditingController c, String label, {bool required = true, int lines = 1, TextInputType? keyboard}) =>
-    Padding(padding: EdgeInsets.zero, child: TextFormField(
+  Widget _field(TextEditingController c, String label, {bool required = true, int lines = 1, TextInputType? keyboard}) {
+    final hasError = _showValidationErrors && required && c.text.trim().isEmpty;
+    final errorColor = Theme.of(context).colorScheme.error;
+    final outline = OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
+    return Padding(padding: EdgeInsets.zero, child: TextFormField(
       controller: c, maxLines: lines, keyboardType: keyboard,
       decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
+        labelText: hasError ? 'Required' : label,
+        labelStyle: hasError ? TextStyle(color: errorColor) : null,
+        floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+        border: outline, enabledBorder: outline,
+        focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
+        errorStyle: const TextStyle(height: 0, fontSize: 0),
         constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
+      onChanged: (_) { if (_showValidationErrors) setState(() {}); },
       validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
     ));
+  }
 
   Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> change) =>
     Padding(padding: EdgeInsets.zero, child: DropdownButtonFormField<T>(
@@ -489,6 +509,7 @@ class _RightsFormsState extends State<RightsForms> {
   };
 
   Future<void> _submit() async {
+    setState(() => _showValidationErrors = true);
     if (!_key.currentState!.validate()) return;
     if (widget.kind == 'Ownership' && _holderId == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add a rights holder first.')));

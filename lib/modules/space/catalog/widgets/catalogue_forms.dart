@@ -1298,7 +1298,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           LayoutBuilder(
             builder: (context, constraints) {
               final artworkSize = (constraints.maxWidth - 10) * 0.4;
-              final fieldHeight = (artworkSize - 8) / 2;
+              final fieldHeight = (artworkSize - 16) / 3;
               final inputPadding = const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 8,
@@ -1360,6 +1360,39 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                               ],
                               onChanged: (value) => setState(
                                 () => _distributorId = value,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            height: fieldHeight,
+                            child: DropdownButtonFormField<String?>(
+                              initialValue: _releaseMainArtistId,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: 'Main Artist',
+                                border: const OutlineInputBorder(),
+                                constraints: BoxConstraints.tightFor(height: fieldHeight),
+                                isDense: true,
+                                contentPadding: inputPadding,
+                              ),
+                              items: [
+                                const DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text('Select artist'),
+                                ),
+                                ..._availableArtists.map(
+                                  (artist) => DropdownMenuItem<String?>(
+                                    value: artist['id']?.toString(),
+                                    child: Text(
+                                      artist['display_name']?.toString() ?? '',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (value) => setState(
+                                () => _releaseMainArtistId = value,
                               ),
                             ),
                           ),
@@ -1452,8 +1485,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               style: TextStyle(fontSize: 10, color: Colors.grey),
             ),
           ),
-          _releaseArtistDropdown('Main Artist', _releaseMainArtistId,
-            (value) => setState(() => _releaseMainArtistId = value)),
           ..._releaseTrackFields(),
           _dateField(_date, 'Release date'),
           Padding(

@@ -92,6 +92,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   static const _catalogueTabNames = [
     'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Compositions', 'Royalties',
+    'Holders', 'Ownerships', 'Licenses', 'Claims',
   ];
 
   @override
@@ -1822,9 +1823,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   Future<void> openRightsManagement() async {
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const RightsManagementScreen(),
-    ));
+    _showCatalogueSection('Holders');
   }
 
   Future<void> _openPlusSheet({int initialIndex = 1}) async {
@@ -1983,7 +1982,12 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               -3 => 'License',
               _ => 'Claim',
             };
-            RightsManagementScreen.openSection(context, kind);
+            _showCatalogueSection(switch (kind) {
+              'Holder' => 'Holders',
+              'Ownership' => 'Ownerships',
+              'License' => 'Licenses',
+              _ => 'Claims',
+            });
           } else {
             _openCatalogueSection(item.tab);
           }
@@ -2266,6 +2270,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         tabName: 'Compositions',
         listLayout: true,
       ),
+      'Holders' => RightsManagementScreen.sectionPage('Holder'),
+      'Ownerships' => RightsManagementScreen.sectionPage('Ownership'),
+      'Licenses' => RightsManagementScreen.sectionPage('License'),
+      'Claims' => RightsManagementScreen.sectionPage('Claim'),
       'Royalties' => _catalogueList(
         _visibleRows(_royalties, 'Royalties'),
         (royalty) => _namedEntityListTile(

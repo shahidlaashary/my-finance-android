@@ -461,8 +461,16 @@ class CatalogueService {
 
   Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
       (await _db).rawQuery('''
-        SELECT rt.*
-        FROM release_tracks rt WHERE rt.release_id = ? ORDER BY rt.created_at, rt.id
+        SELECT rt.*, r.main_artist_id, r.release_type,
+          CASE
+            WHEN r.release_type = 'compilation' AND rt.artist_source = 'other'
+              THEN rt.artist_id
+            ELSE r.main_artist_id
+          END AS effective_artist_id
+        FROM release_tracks rt
+        INNER JOIN releases r ON r.id = rt.release_id
+        WHERE rt.release_id = ?
+        ORDER BY rt.created_at, rt.id
       ''',[releaseId]);
 
   Future<List<Map<String,Object?>>> royalties() async =>

@@ -887,7 +887,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           title: Row(
             children: [
               const Expanded(child: Text('Manage Vendors')),
-              FilledButton(
+              FilledButton.icon(
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 32),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -899,7 +899,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   rows = await MySpaceService.instance.getEStampVendorCities();
                   setDialogState(() {});
                 },
-                child: const Text('Add Vendor'),
+                icon: const Icon(Icons.add_circle_outline_rounded, size: 17),
+                label: const Text('Add Vendor'),
               ),
             ],
           ),

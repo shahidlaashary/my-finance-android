@@ -101,15 +101,13 @@ class _CatalogueRightsFormState extends State<CatalogueRightsForm> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    return Expanded(
-      child: KeyedSubtree(
-        key: ValueKey(_kind),
-        child: RightsForms(
+    return KeyedSubtree(
+      key: ValueKey(_kind),
+      child: RightsForms(
           kind: _kind,
           holders: _holders,
           onSave: _save,
-          onKindChanged: (value) => setState(() => _kind = value),
-        ),
+        onKindChanged: (value) => setState(() => _kind = value),
       ),
     );
   }

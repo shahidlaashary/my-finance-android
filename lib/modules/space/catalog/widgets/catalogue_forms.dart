@@ -760,8 +760,36 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     labelText: _releaseTrackTitles.length == 1 ? 'Track title' : 'Track ${i + 1}',
                     border: const OutlineInputBorder(),
                     constraints: const BoxConstraints.tightFor(height: 52),
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    suffixIcon: PopupMenuButton<String?>(
+                      tooltip: _releaseTrackMediaIds[i] == null
+                          ? 'Attach audio file'
+                          : widget.audioFiles
+                              .where((file) => file['id']?.toString() == _releaseTrackMediaIds[i])
+                              .map((file) => file['original_name']?.toString() ?? 'Audio attached')
+                              .firstOrNull ?? 'Audio attached',
+                      icon: Icon(
+                        Icons.audio_file_outlined,
+                        color: _releaseTrackMediaIds[i] == null
+                            ? null
+                            : Theme.of(context).colorScheme.primary,
+                      ),
+                      onSelected: (value) => setState(() => _releaseTrackMediaIds[i] = value),
+                      itemBuilder: (context) => [
+                        const PopupMenuItem<String?>(
+                          value: null,
+                          child: Text('No audio selected'),
+                        ),
+                        ...widget.audioFiles.map((file) => PopupMenuItem<String?>(
+                          value: file['id'].toString(),
+                          child: Text(
+                            file['original_name'].toString(),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        )),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -781,22 +809,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<String?>(
-            value: _releaseTrackMediaIds[i],
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Audio file (Media Library)', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52),
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
-            items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('No audio selected')),
-              ...widget.audioFiles.map((file) => DropdownMenuItem<String?>(
-                value: file['id'].toString(),
-                child: Text(file['original_name'].toString(), overflow: TextOverflow.ellipsis),
-              )),
-            ],
-            onChanged: (value) => setState(() => _releaseTrackMediaIds[i] = value),
           ),
           if (_releaseType != 'single' && _releaseTrackTitles.length > 1)
             Align(alignment: Alignment.centerRight, child: IconButton(

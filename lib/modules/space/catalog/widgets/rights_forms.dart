@@ -383,10 +383,42 @@ class _RightsFormsState extends State<RightsForms> {
         ];
       case 'License':
         return [
-          _assetTypeDropdown(const ['release_track', 'release', 'composition']),
-          _field(_assetId, 'Catalogue asset ID'),
-          _field(_licensor, 'Licensor'),
-          _field(_licensee, 'Licensee'),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'composition'])),
+            const SizedBox(width: 10),
+            Expanded(child: _field(_assetId, 'Catalogue asset ID')),
+          ]),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _field(_licensor, 'Licensor')),
+            const SizedBox(width: 10),
+            Expanded(child: _field(_licensee, 'Licensee')),
+          ]),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _dropdown<String>('License status', _licenseStatus, const [
+              DropdownMenuItem(value: 'active', child: Text('Active')),
+              DropdownMenuItem(value: 'expired', child: Text('Expired')),
+              DropdownMenuItem(value: 'terminated', child: Text('Terminated')),
+            ], (v) => setState(() => _licenseStatus = v ?? 'active'))),
+            const SizedBox(width: 10),
+            Expanded(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Exclusive license'),
+                const SizedBox(height: 2),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Transform.scale(
+                    scale: 0.85,
+                    alignment: Alignment.centerLeft,
+                    child: Switch(
+                      value: _exclusive,
+                      onChanged: (v) => setState(() => _exclusive = v),
+                    ),
+                  ),
+                ),
+              ],
+            )),
+          ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _field(_usage, 'Usage type')),
             const SizedBox(width: 10),
@@ -397,13 +429,6 @@ class _RightsFormsState extends State<RightsForms> {
             const SizedBox(width: 10),
             Expanded(child: _dateField(_end, 'End date')),
           ]),
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Exclusive license'),
-            value: _exclusive, onChanged: (v) => setState(() => _exclusive = v)),
-          _dropdown<String>('License status', _licenseStatus, const [
-            DropdownMenuItem(value: 'active', child: Text('Active')),
-            DropdownMenuItem(value: 'expired', child: Text('Expired')),
-            DropdownMenuItem(value: 'terminated', child: Text('Terminated')),
-          ], (v) => setState(() => _licenseStatus = v ?? 'active')),
           _field(_notes, 'Notes', required: false, lines: 2),
         ];
       default:

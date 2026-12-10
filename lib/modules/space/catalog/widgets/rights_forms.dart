@@ -127,7 +127,7 @@ class _RightsFormsState extends State<RightsForms> {
         labelText: label,
         hintText: 'DD/MM/YYYY',
         border: const OutlineInputBorder(),
-        constraints: const BoxConstraints.tightFor(height: 48),
+        constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         suffixIcon: IconButton(
@@ -150,7 +150,7 @@ class _RightsFormsState extends State<RightsForms> {
         decoration: const InputDecoration(
           labelText: 'Territory',
           border: OutlineInputBorder(),
-          constraints: BoxConstraints.tightFor(height: 48),
+          constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           suffixIcon: Icon(Icons.arrow_drop_down),
@@ -311,7 +311,7 @@ class _RightsFormsState extends State<RightsForms> {
     child: DropdownButtonFormField<String>(
       initialValue: types.contains(_assetType.text) ? _assetType.text : types.first,
       isExpanded: true,
-      decoration: const InputDecoration(labelText: 'Asset type', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48),
+      decoration: const InputDecoration(labelText: 'Asset type', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
       items: types.map((type) => DropdownMenuItem(
@@ -330,7 +330,7 @@ class _RightsFormsState extends State<RightsForms> {
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),
-        constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
+        constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
@@ -340,7 +340,7 @@ class _RightsFormsState extends State<RightsForms> {
   Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> change) =>
     Padding(padding: EdgeInsets.zero, child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 48),
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
       items: items, onChanged: change,

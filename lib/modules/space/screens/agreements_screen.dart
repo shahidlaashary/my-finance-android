@@ -263,9 +263,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       );
       refreshAgreements();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Agreement terminated successfully.')),
-        );
+        // Agreement actions do not display transient SnackBars.
       }
     } finally {
       dateController.dispose();
@@ -292,9 +290,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
     await MySpaceService.instance.reinstateAgreement(row['id'] as int);
     refreshAgreements();
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Agreement reinstated successfully.')),
-      );
+      // Agreement actions do not display transient SnackBars.
     }
   }
 
@@ -782,8 +778,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     if (dialogContext.mounted) Navigator.pop(dialogContext, true);
                   } catch (error) {
                     if (dialogContext.mounted) {
-                      ScaffoldMessenger.of(dialogContext).showSnackBar(
-                        SnackBar(content: Text('Unable to save city/vendor: $error')));
+                      debugPrint('Unable to save city/vendor: $error');
                     }
                   }
                 },
@@ -1256,13 +1251,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     final missingFormatField = await _missingRequiredFormatField();
     if (missingFormatField != null) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(missingFormatField + ' is required by this Agreement Format.')),
-      );
+      _formKey.currentState?.validate();
       return;
     }
     if (_isTerminated && _terminationDate.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Termination Date is required.')));
+      _formKey.currentState?.validate();
       return;
     }
     setState(() => _saving = true);
@@ -1330,19 +1323,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _stageTwo = true;
         _selectedAttachments.clear();
         setState(() {});
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(_isEStampFormat
-              ? 'E-Stamp saved. Continue with the agreement details.'
-              : 'General details saved. Continue with the agreement details.'),
-        ));
         return;
       }
-      if (failures > 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$failures attachment(s) could not be added.')));
-      }
+      if (failures > 0) debugPrint('$failures agreement attachment(s) could not be added.');
       Navigator.pop(context, true);
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Unable to save: $error')));
+      debugPrint('Unable to save agreement: $error');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1436,14 +1422,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     } catch (error, stackTrace) {
       debugPrint('Agreement PDF preview failed: $error');
       debugPrintStack(stackTrace: stackTrace);
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(
-            content: Text('Unable to preview agreement: $error'),
-            duration: const Duration(seconds: 8),
-          ));
-      }
+      // Preview errors are logged without displaying a transient popup.
     } finally {
       if (mounted) setState(() => _previewing = false);
     }

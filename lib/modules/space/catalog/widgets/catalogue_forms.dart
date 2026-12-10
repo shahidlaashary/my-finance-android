@@ -938,14 +938,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           const Padding(padding: EdgeInsets.zero, child: Text('Contact Information', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_phone, 'Phone Number', keyboard: TextInputType.phone),
           _field(_email, 'Email', keyboard: TextInputType.emailAddress),
-          _field(_address, 'Address', lines: 3),
+          _field(_address, 'Address'),
           _field(_city, 'City'),
           _field(_country, 'Country'),
           const Padding(padding: EdgeInsets.zero, child: Text('Music & Social Profiles', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _field(_youtubeChannel, 'YouTube Channel', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _field(_appleMusicProfile, 'Apple Music Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
-          _field(_socialMediaLinks, 'Social Media Links', lines: 3, keyboard: TextInputType.multiline, capitalization: TextCapitalization.none),
+          _field(_socialMediaLinks, 'Social Media Links', capitalization: TextCapitalization.none),
           const Padding(padding: EdgeInsets.zero, child: Text('Additional Information', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_notes, 'Notes / Biography', lines: 2),
         ];
@@ -1180,14 +1180,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         fields.addAll([
           _field(_originalWorkTitle, 'Original Work Title', required: true),
           _field(_originalComposer, 'Original Composer', required: true),
-          _field(_adaptationDetails, 'Adaptation Details', lines: 3),
+          _field(_adaptationDetails, 'Adaptation Details'),
         ]);
         break;
       case 'arrangement':
         fields.addAll([
           _field(_originalWorkTitle, 'Original Work Title', required: true),
           _field(_originalComposer, 'Original Composer', required: true),
-          _field(_arrangementDetails, 'Arrangement Details', lines: 3),
+          _field(_arrangementDetails, 'Arrangement Details'),
         ]);
         break;
       case 'medley':

@@ -176,26 +176,55 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                 : ListView.separated(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     itemCount: _rows.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, __) => const SizedBox(height: 6),
                     itemBuilder: (context, index) {
                       final row = _rows[index];
-                      return ListTile(
-                        title: Text(row['city'].toString()),
-                        subtitle: Text('${row['province_code']}-${row['city_code']} • ${row['vendor_name']}'),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              tooltip: 'Edit',
-                              icon: const Icon(Icons.edit_outlined),
-                              onPressed: () => _edit(existing: row),
-                            ),
-                            IconButton(
-                              tooltip: 'Delete',
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () => _delete(row),
-                            ),
-                          ],
+                      return Card(
+                        margin: const EdgeInsets.symmetric(horizontal: 12),
+                        clipBehavior: Clip.antiAlias,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 12, top: 6, bottom: 6, right: 4),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      row['city'].toString(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontWeight: FontWeight.w600),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${row['province_code']}-${row['city_code']} • ${row['vendor_name']}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Edit',
+                                visualDensity: VisualDensity.compact,
+                                constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                                padding: EdgeInsets.zero,
+                                icon: const Icon(Icons.edit_outlined, size: 20),
+                                onPressed: () => _edit(existing: row),
+                              ),
+                              IconButton(
+                                tooltip: 'Delete',
+                                visualDensity: VisualDensity.compact,
+                                constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                                padding: EdgeInsets.zero,
+                                icon: const Icon(Icons.delete_outline, size: 20),
+                                onPressed: () => _delete(row),
+                              ),
+                            ],
+                          ),
                         ),
                       );
                     },

@@ -1815,7 +1815,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     }
   }
 
-  Future<void> openAddSheet({int initialIndex = 1}) async => _openPlusSheet(initialIndex: initialIndex);
+  Future<void> openAddSheet({int initialIndex = 2}) async => _openPlusSheet(initialIndex: initialIndex);
 
   Future<void> importCatalogue() async => _importCatalogueCsv();
   Future<void> exportCatalogue() async => _exportCatalogueCsv();
@@ -1828,11 +1828,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     ));
   }
 
-  Future<void> _openPlusSheet({int initialIndex = 1}) async {
+  Future<void> _openPlusSheet({int initialIndex = 2}) async {
     final actions = <String, IconData>{
-      'Artist': Icons.person_outline, 'Release': Icons.album_outlined,
-      'Composition': Icons.library_music_outlined, 'Royalty': Icons.payments_outlined,
+      'Artist': Icons.person_outline,
+      'Composition': Icons.library_music_outlined,
+      'Release': Icons.album_outlined,
       'Rights': Icons.verified_user_outlined,
+      'Royalty': Icons.payments_outlined,
     };
     await showCataloguePlusSheet(
       context: context,

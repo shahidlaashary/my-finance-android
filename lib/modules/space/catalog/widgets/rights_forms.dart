@@ -449,10 +449,16 @@ class _RightsFormsState extends State<RightsForms> {
               DropdownMenuItem(value: 'urgent', child: Text('Urgent')),
             ], (v) => setState(() => _priority = v ?? 'normal'))),
           ]),
-          _assetTypeDropdown(const ['release_track', 'release', 'video', 'composition']),
-          _field(_assetId, 'Catalogue asset ID'),
-          _field(_claimant, 'Claimant name'),
-          _field(_respondent, 'Respondent name', required: false),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'video', 'composition'])),
+            const SizedBox(width: 10),
+            Expanded(child: _field(_assetId, 'Catalogue asset ID')),
+          ]),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _field(_claimant, 'Claimant name')),
+            const SizedBox(width: 10),
+            Expanded(child: _field(_respondent, 'Respondent name', required: false)),
+          ]),
           _field(_title, 'Claim title'),
           _field(_description, 'Claim description and basis', lines: 4),
         ];

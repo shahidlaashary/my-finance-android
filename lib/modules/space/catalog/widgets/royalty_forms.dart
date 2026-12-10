@@ -154,6 +154,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   Widget _textField(TextEditingController controller, String label, {
     bool required = false, TextInputType? keyboard, int lines = 1,
+    Widget? suffixIcon, String? helperText,
   }) => Padding(
     padding: EdgeInsets.zero,
     child: TextFormField(
@@ -166,9 +167,20 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        suffixIcon: suffixIcon,
+        helperText: helperText,
       ),
       validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
     ),
+  );
+
+  Widget _fieldRow(Widget first, Widget second) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: first),
+      const SizedBox(width: 10),
+      Expanded(child: second),
+    ],
   );
 
   Future<void> _pickStatement() async {
@@ -248,12 +260,18 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),
       ),
-      _dateField(_periodStart, 'Royalty period start'),
-      _dateField(_periodEnd, 'Royalty period end'),
-      _dateField(_receivedDate, 'Received date'),
-      _textField(_currency, 'Currency code', required: true),
-      _textField(_gross, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true)),
-      _textField(_deductions, 'Deductions', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true)),
+      _fieldRow(
+        _dateField(_periodStart, 'Period start'),
+        _dateField(_periodEnd, 'Period end'),
+      ),
+      _fieldRow(
+        _dateField(_receivedDate, 'Receiving date'),
+        _textField(_currency, 'Currency code', required: true),
+      ),
+      _fieldRow(
+        _textField(_gross, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true)),
+        _textField(_deductions, 'Deduction', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true)),
+      ),
       DropdownButtonFormField<int>(
         value: _walletId,
         isExpanded: true,
@@ -265,21 +283,20 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: _selectWallet,
         validator: (v) => v == null ? 'Select a receiving wallet' : null,
       ),
-      OutlinedButton.icon(
-        onPressed: _pickStatement,
-        icon: const Icon(Icons.picture_as_pdf_outlined),
-        label: Text(_statementPath == null ? 'Attach royalty statement (PDF)' : 'Change royalty statement'),
+      _textField(
+        _reference,
+        'Reference',
+        suffixIcon: IconButton(
+          tooltip: _statementPath == null ? 'Attach royalty statement (PDF)' : 'Change royalty statement',
+          onPressed: _pickStatement,
+          icon: Icon(
+            _statementPath == null ? Icons.attach_file : Icons.picture_as_pdf_outlined,
+          ),
+        ),
+        helperText: _statementPath == null
+            ? null
+            : File(_statementPath!).uri.pathSegments.last,
       ),
-      if (_statementPath != null) Padding(
-        padding: EdgeInsets.zero,
-        child: Row(children: [
-          const Icon(Icons.picture_as_pdf_outlined, size: 18),
-          const SizedBox(width: 6),
-          Expanded(child: Text(File(_statementPath!).uri.pathSegments.last, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          IconButton(onPressed: () => setState(() => _statementPath = null), icon: const Icon(Icons.close)),
-        ]),
-      ),
-      _textField(_reference, 'Reference'),
       _textField(_receivedNotes, 'Notes', lines: 2),
     ];
   }

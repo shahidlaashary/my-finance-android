@@ -344,7 +344,7 @@ class AgreementPdfService {
         generalData['applicant'] = _value(
           generalData, 'applicant', metadata['applicant']?.toString() ?? '');
         generalData['s/o'] = _value(
-          generalData, 's/o', metadata['father']?.toString() ?? '');
+          generalData, 's/o', metadata['s/o']?.toString() ?? metadata['father']?.toString() ?? '');
       } catch (_) {
         // Optional applicant metadata must not prevent PDF generation.
       }
@@ -706,7 +706,7 @@ class AgreementPdfService {
       'amount': ['Amount', _value(data, 'amount', v('amount', 'Rs 100/-'))],
       'description': ['Description', _value(data, 'description', v('description', 'AFFIDAVIT-4'))],
       'applicant': ['Applicant', _value(data, 'applicant', v('applicant', '[Applicant Name]'))],
-      's/o': ['S/O', _value(data, 's/o', v('father', '[S/O]'))],
+      's/o': ['S/O', _value(data, 's/o', v('s/o', v('father', '[S/O]')))],
       'agent': ['Agent', _value(data, 'agent', v('agent', 'Self'))],
       'address': ['Address', _value(data, 'address', '[Address]')],
       'issue_date': ['Issue Date', _formatEStampIssueDate(_value(data, 'issue_date', v('issue_date', '')))],

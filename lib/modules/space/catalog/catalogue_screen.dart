@@ -2055,7 +2055,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           ),
           const SizedBox(height: 12),
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Row(children: [
               Expanded(
                 child: Text(

@@ -1200,7 +1200,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final config = await AgreementFormatService.instance.getFormat(_agreementFormat);
     final values = <String, String>{
       'agreement_heading': _reason.text,
-      'party_one': _agreementFormat == 'General' ? _stampApplicant.text : _partyOne.text,
+      'party_one': _stageTwo ? _partyOne.text : _stampApplicant.text,
       's/o': _stampFather.text,
       'address': _address.text,
       'category': _reason.text,
@@ -1349,7 +1349,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
   }
 
-  Widget _dateField(TextEditingController controller, String label, {bool optional = false}) =>
+  Widget _dateField(TextEditingController controller, String label, {bool optional = false, bool required = false}) =>
     Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextFormField(
@@ -1368,6 +1368,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             const SizedBox(width: 10),
           ]),
         ),
+        validator: required ? (value) => value == null || value.trim().isEmpty ? 'Required' : null,
       ),
     );
 
@@ -1649,7 +1650,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyOne, 'Name'),
+              _field(_partyOne, 'Name', required: _isEStampFormat),
               if (_stageTwo) ...[
                 DropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,
@@ -1736,7 +1737,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _dateField(_agreementDate, 'Agreement Date')),
+            Expanded(child: _dateField(_agreementDate, 'Agreement Date', required: true)),
             const SizedBox(width: 10),
             Expanded(child: _dateField(_end, 'End / Expiry Date', optional: true)),
           ]),

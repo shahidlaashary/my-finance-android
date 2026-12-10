@@ -1132,10 +1132,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             ),
           ),
           _field(_notes, 'Notes', lines: 3),
-        ].map((field) => Padding(
-          padding: const EdgeInsets.only(bottom: 5),
-          child: field,
-        )).toList();
+        ];
       case 'Composition': {
     final fields = <Widget>[
       _compositionTypeSelector(),
@@ -1282,8 +1279,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         children: widget.kind == 'Release' || widget.kind == 'Composition' || widget.kind == 'Artist'
             ? _fields().asMap().entries.map((entry) => Padding(
                 padding: EdgeInsets.only(
-                  top: (widget.kind == 'Release' || widget.kind == 'Composition') && entry.key == 1 ? 5 : 0,
-                  bottom: (widget.kind == 'Release' || widget.kind == 'Composition' || widget.kind == 'Artist') ? 5 : 10,
+                  bottom: widget.kind == 'Composition' ? 5 : 12,
+                  top: widget.kind == 'Composition' && entry.key == 1 ? 5 : 0,
                 ),
                 child: entry.value,
               )).toList()

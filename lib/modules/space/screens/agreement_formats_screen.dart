@@ -191,10 +191,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('Required', style: TextStyle(fontSize: 10)),
             Transform.scale(
-              scale: .76,
+              scale: .82,
               child: Checkbox(
                 visualDensity: VisualDensity.compact,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 value: field['required'] == true,
                 onChanged: visible
                     ? (value) => _setFieldValue(key, 'required', value == true)
@@ -205,9 +204,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           IconButton(
             tooltip: 'Remove field',
             visualDensity: VisualDensity.compact,
-            constraints: const BoxConstraints.tightFor(width: 26, height: 30),
+            constraints: const BoxConstraints.tightFor(width: 30, height: 34),
             padding: EdgeInsets.zero,
-            icon: const Icon(Icons.close, size: 17),
+            icon: const Icon(Icons.close, size: 18),
             onPressed: () {
               final fields = _fields;
               final itemIndex = fields.indexWhere((item) => item['key'] == key);

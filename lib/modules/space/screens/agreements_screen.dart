@@ -113,6 +113,8 @@ class AgreementsScreenState extends State<AgreementsScreen> {
               maxLines: 2, overflow: TextOverflow.ellipsis),
             onTap: () => _showDetails(context, row),
             trailing: PopupMenuButton<String>(
+              position: PopupMenuPosition.under,
+              alignment: AlignmentDirectional.centerEnd,
               onSelected: (value) async {
                 if (value == 'edit') {
                   await _openForm(row);
@@ -138,7 +140,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 }
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                const PopupMenuItem(
+                  value: 'edit',
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.edit_outlined, size: 18),
+                    SizedBox(width: 10),
+                    Text('Edit'),
+                  ]),
+                ),
                 const PopupMenuItem(
                   value: 'share',
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -165,7 +174,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                       Text('Terminate'),
                     ]),
                   ),
-                const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.delete_outline_rounded, size: 18),
+                    SizedBox(width: 10),
+                    Text('Delete'),
+                  ]),
+                ),
               ],
             ),
           ));

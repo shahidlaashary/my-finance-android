@@ -350,11 +350,14 @@ class _RightsFormsState extends State<RightsForms> {
     switch (widget.kind) {
       case 'Holder':
         return [
-          _field(_name, 'Rights holder name'),
-          _dropdown<String>('Holder type', _holderType, const [
-            DropdownMenuItem(value: 'individual', child: Text('Individual')),
-            DropdownMenuItem(value: 'business', child: Text('Business')),
-          ], (v) => setState(() => _holderType = v ?? 'individual')),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _dropdown<String>('Holder type', _holderType, const [
+              DropdownMenuItem(value: 'individual', child: Text('Individual')),
+              DropdownMenuItem(value: 'business', child: Text('Business')),
+            ], (v) => setState(() => _holderType = v ?? 'individual'))),
+            const SizedBox(width: 10),
+            Expanded(child: _field(_name, 'Rights holder name')),
+          ]),
           _field(_contact, 'Contact details', required: false),
           _field(_notes, 'Notes', required: false, lines: 2),
         ];

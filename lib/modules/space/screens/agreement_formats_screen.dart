@@ -193,6 +193,15 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     setState(() => _config['fields'] = fields);
   }
 
+  Widget _dragDot() => Container(
+        width: 3,
+        height: 3,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          shape: BoxShape.circle,
+        ),
+      );
+
   Widget _fieldCard(Map<String, Object?> field, int index, List<Map<String, Object?>> stageFields) {
     final key = field['key'].toString();
     final controller = _labels[key] ??=
@@ -208,7 +217,24 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             index: index,
             child: const Padding(
               padding: EdgeInsets.only(right: 7),
-              child: Icon(Icons.drag_indicator, size: 20),
+              child: SizedBox(
+                width: 14,
+                height: 20,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(4, (_) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 1),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _dragDot(),
+                        const SizedBox(width: 3),
+                        _dragDot(),
+                      ],
+                    ),
+                  )),
+                ),
+              ),
             ),
           ),
           Expanded(
@@ -436,7 +462,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               TextButton.icon(onPressed: _addCustomField,
                 icon: const Icon(Icons.add), label: const Text('Add Field')),
             ]),
-            const Text('Arrange fields by stage. Use On / Off to include or exclude fields. Add Field creates a custom document field.'),
+            const Text('Arrange fields by stage. Toggle fields On / Off or add a custom field.'),
             const SizedBox(height: 4),
             _stageSection('Stage 1', fields),
             _stageSection('Stage 2', fields),

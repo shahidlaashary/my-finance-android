@@ -215,8 +215,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           ReorderableDragStartListener(
             index: index,
-            child: const Padding(
-              padding: EdgeInsets.only(right: 7),
+            child: Padding(
+              padding: const EdgeInsets.only(right: 7),
               child: SizedBox(
                 width: 14,
                 height: 20,

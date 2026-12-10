@@ -597,8 +597,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         ('Email', 'email'),
         ('Phone', 'phone'),
         ('Website', 'website'),
-        ('Address', 'address'),
-        ('Country', 'country'),
+        ('Address', 'address'),        ('Country', 'country'),
         ('Notes', 'notes'),
       ],
       'Publisher' => <(String, String)>[
@@ -1197,8 +1196,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.search_off_rounded, size: 48, color: Theme.of(context).colorScheme.primary),
-                      const SizedBox(height: 12),
-                      Text('No matching records',
+                      const SizedBox(height: 12),                      Text('No matching records',
                         style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 6),
                       Text('Try another search or filter.',
@@ -1797,8 +1795,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     addRows(_royalties, 'Royalty', (r) => ((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'] ?? '').toString(),
       (r) => [((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'])?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
         r['currency_code']?.toString(), r['net_amount']?.toString(), r['payable_amount']?.toString(), r['status']?.toString(),
-        r['reference']?.toString(), r['period_start']?.toString(), r['period_end']?.toString(), r['notes']?.toString()],
-      (r) => [r['asset_type']?.toString(), r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString()]
+        r['reference']?.toString(), r['period_start']?.toString(), r['period_end']?.toString(), r['notes']?.toString()],      (r) => [r['asset_type']?.toString(), r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString()]
           .where((v) => (v ?? '').isNotEmpty).join(' • '));
     return results;
   }
@@ -2171,6 +2168,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 ))
               : _catalogueSectionPage(),
       floatingActionButton: switch (_activeTabName) {
+        'Artists' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Artist'), icon: const Icon(Icons.add), label: const Text('Add Artist')),
         'Companies' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Company'), icon: const Icon(Icons.add), label: const Text('Add Company')),
         'Publishers' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Publisher'), icon: const Icon(Icons.add), label: const Text('Add Publisher')),
         'Labels' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Label'), icon: const Icon(Icons.add), label: const Text('Add Label')),

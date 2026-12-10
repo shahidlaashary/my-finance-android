@@ -296,7 +296,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                   : Icons.picture_as_pdf_outlined,
               size: 17,
             ),
-            label: const Text('Attached PDF'),
+            label: const Text('Attach PDF'),
             style: TextButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               minimumSize: const Size(0, 36),

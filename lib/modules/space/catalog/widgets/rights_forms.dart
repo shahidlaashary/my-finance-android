@@ -401,7 +401,7 @@ class _RightsFormsState extends State<RightsForms> {
             DropdownMenuItem(value: 'expired', child: Text('Expired')),
             DropdownMenuItem(value: 'terminated', child: Text('Terminated')),
           ], (v) => setState(() => _licenseStatus = v ?? 'active')),
-          _field(_notes, 'Notes', required: false, lines: 3),
+          _field(_notes, 'Notes', required: false, lines: 2),
         ];
       default:
         return [

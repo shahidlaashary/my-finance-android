@@ -64,7 +64,7 @@ jobs:
               echo "Pinned QVAC Android runtime Maven artifact was not found in the verified archive."
               exit 1
             fi
-            repository_root="\${pom%%/io/tether/qvac-sdk-android/*}"
+            repository_root="${pom%%/io/tether/qvac-sdk-android/*}"
             cp -a "$repository_root"/. android/qvac-maven/
           fi
           test -s android/qvac-maven/io/tether/qvac-sdk-android/0.25.2/qvac-sdk-android-0.25.2.pom
@@ -128,14 +128,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            \${ANDROID_HOME}/ndk/29.0.14206865
-            \${ANDROID_HOME}/cmake/3.22.1
-          key: \${{ runner.os }}-android-native-tools-ndk-29.0.14206865-cmake-3.22.1
+            ${ANDROID_HOME}/ndk/29.0.14206865
+            ${ANDROID_HOME}/cmake/3.22.1
+          key: ${{ runner.os }}-android-native-tools-ndk-29.0.14206865-cmake-3.22.1
       - name: Install Android NDK and CMake for offline Demucs engine
         shell: bash
         run: |
           set -euo pipefail
-          SDK_ROOT="\${ANDROID_HOME:-\${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true

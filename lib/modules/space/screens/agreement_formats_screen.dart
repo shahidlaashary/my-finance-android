@@ -28,6 +28,9 @@ class AgreementFormatsScreen extends StatelessWidget {
           subtitle: const Text('Document layout and PDF appearance'),
           onTap: () => _open(context, format, 'preview'),
           trailing: PopupMenuButton<String>(
+            position: PopupMenuPosition.under,
+            alignment: AlignmentDirectional.centerEnd,
+            padding: EdgeInsets.zero,
             tooltip: 'Format options',
             onSelected: (value) => _open(context, format, value),
             itemBuilder: (_) => const [

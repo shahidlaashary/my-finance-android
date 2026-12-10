@@ -35,12 +35,12 @@ class AgreementFormatService {
       {'key': 'witness_name', 'label': 'Witness', 'stage': 'Stage 2'},
     ],
     'E-Stamp': [
-      {'key': 'stamp_id', 'label': 'Stamp ID', 'stage': 'Stage 1'},
-      {'key': 'stamp_type', 'label': 'Stamp Paper Value', 'stage': 'Stage 1'},
+      {'key': 'stamp_id', 'label': 'ID', 'stage': 'Stage 1'},
+      {'key': 'stamp_type', 'label': 'Type', 'stage': 'Stage 1'},
       {'key': 'stamp_amount', 'label': 'Amount', 'stage': 'Stage 1'},
       {'key': 'stamp_description', 'label': 'Description', 'stage': 'Stage 1'},
       {'key': 'stamp_applicant', 'label': 'Applicant', 'stage': 'Stage 1'},
-      {'key': 'stamp_father', 'label': 'Father Name (S/O)', 'stage': 'Stage 1'},
+      {'key': 'stamp_father', 'label': 'S/O', 'stage': 'Stage 1'},
       {'key': 'stamp_agent', 'label': 'Agent', 'stage': 'Stage 1'},
       {'key': 'address', 'label': 'Address', 'stage': 'Stage 1'},
       {'key': 'stamp_issue_date', 'label': 'Issue Date', 'stage': 'Stage 1'},
@@ -106,11 +106,23 @@ class AgreementFormatService {
       };
       final mergedFields = <Map<String, Object?>>[];
       // Keep the user's saved field order; append newly introduced defaults.
+      const legacyEStampLabels = {
+        'stamp_id': 'Stamp ID',
+        'stamp_type': 'Stamp Paper Value',
+        'stamp_father': 'Father Name (S/O)',
+      };
       for (final saved in savedFields) {
         final key = saved['key']?.toString() ?? '';
         final defaultField = defaultsByKey.remove(key);
         if (defaultField != null) {
-          mergedFields.add(<String, Object?>{...defaultField, ...saved});
+          final merged = <String, Object?>{...defaultField, ...saved};
+          // Replace only the previous built-in labels. Keep any labels the
+          // user has intentionally customized in Agreement Formats.
+          if (format == 'E-Stamp' &&
+              saved['label'] == legacyEStampLabels[key]) {
+            merged['label'] = defaultField['label'];
+          }
+          mergedFields.add(merged);
         }
       }
       for (final field in defaultFields) {

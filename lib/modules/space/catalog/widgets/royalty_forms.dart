@@ -330,6 +330,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                     ),
                   ],
                 ),
+        ),
       ),
       _textField(_receivedNotes, 'Notes', lines: 2),
     ];

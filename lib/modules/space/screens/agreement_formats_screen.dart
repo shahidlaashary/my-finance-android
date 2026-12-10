@@ -242,7 +242,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ),
             Expanded(
               child: SizedBox(
-                height: 46,
+                height: 42,
                 child: TextField(
                   controller: controller,
                   expands: true,
@@ -259,16 +259,24 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ),
               ),
             ),
-            const SizedBox(width: 1),
-            SizedBox(
-              width: 58,
+            // Keep the control groups compact so the document-label field
+            // gets more width while both groups stay aligned at the card's right.
+            Container(
+              width: 62,
               height: 46,
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: Theme.of(context).dividerColor),
+                  right: BorderSide(color: Theme.of(context).dividerColor),
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('On / Off', style: TextStyle(fontSize: 10)),
                   SizedBox(
-                    width: 46,
+                    width: 52,
                     height: 24,
                     child: FittedBox(
                       fit: BoxFit.contain,
@@ -283,24 +291,25 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
             ),
             SizedBox(
-              width: 82,
+              width: 72,
               height: 46,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('Required', style: TextStyle(fontSize: 10)),
                   SizedBox(
-                    height: 28,
+                    height: 30,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         SizedBox(
-                          width: 28,
-                          height: 28,
+                          width: 30,
+                          height: 30,
                           child: FittedBox(
                             fit: BoxFit.contain,
                             child: Checkbox(
                               visualDensity: VisualDensity.compact,
+                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               value: field['required'] == true,
                               onChanged: visible
                                   ? (value) => _setFieldValue(key, 'required', value == true)
@@ -308,15 +317,15 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                             ),
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 2),
                         SizedBox(
-                          width: 26,
+                          width: 24,
                           height: 28,
                           child: isCustom
                               ? IconButton(
                                   tooltip: 'Delete custom field',
                                   visualDensity: VisualDensity.compact,
-                                  constraints: const BoxConstraints.tightFor(width: 26, height: 28),
+                                  constraints: const BoxConstraints.tightFor(width: 24, height: 28),
                                   padding: EdgeInsets.zero,
                                   icon: const Icon(Icons.delete_outline, size: 19),
                                   color: Theme.of(context).colorScheme.error,

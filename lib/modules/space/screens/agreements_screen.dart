@@ -476,7 +476,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _lastSyncedStampApplicant = _stampApplicant.text.trim();
     _stampApplicant.addListener(_syncApplicantToTrackArtists);
     if (_partyOne.text.trim().isEmpty) _partyOne.text = _stampApplicant.text;
-    _stampFather = TextEditingController(text: stampMeta['s/o']?.toString() ?? stampMeta['father']?.toString() ?? agreementMeta['s/o']?.toString() ?? agreementMeta['father']?.toString() ?? '');
+    _stampFather = TextEditingController(text: stampMeta['s/o']?.toString() ?? agreementMeta['s/o']?.toString() ?? '');
     final savedStampAgent = stampMeta['agent']?.toString() ?? 'Self';
     _stampAgent = TextEditingController(
       text: _stampAgentOptions.contains(savedStampAgent) ? savedStampAgent : 'Self',

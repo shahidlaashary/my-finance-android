@@ -1218,7 +1218,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_name, 'Release title', required: true),
           LayoutBuilder(
             builder: (context, constraints) {
-              final artworkSize = constraints.maxWidth * 0.4;
+              final artworkSize = (constraints.maxWidth - 10) * 0.4;
               final fieldHeight = (artworkSize - 8) / 2;
               final inputPadding = const EdgeInsets.symmetric(
                 horizontal: 12,

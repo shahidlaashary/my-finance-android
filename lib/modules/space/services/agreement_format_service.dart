@@ -106,22 +106,11 @@ class AgreementFormatService {
       };
       final mergedFields = <Map<String, Object?>>[];
       // Keep the user's saved field order; append newly introduced defaults.
-      const legacyEStampLabels = {
-        'stamp_id': 'Stamp ID',
-        'stamp_type': 'Stamp Paper Value',
-        'stamp_father': 'Father Name (S/O)',
-      };
       for (final saved in savedFields) {
         final key = saved['key']?.toString() ?? '';
         final defaultField = defaultsByKey.remove(key);
         if (defaultField != null) {
           final merged = <String, Object?>{...defaultField, ...saved};
-          // Replace only the previous built-in labels. Keep any labels the
-          // user has intentionally customized in Agreement Formats.
-          if (format == 'E-Stamp' &&
-              saved['label'] == legacyEStampLabels[key]) {
-            merged['label'] = defaultField['label'];
-          }
           mergedFields.add(merged);
         }
       }

@@ -903,7 +903,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     rows = await MySpaceService.instance.getEStampVendorCities();
                     setDialogState(() {});
                   },
-                  icon: const Icon(Icons.add, size: 18), label: const Text('Add City & Vendor'),
+                  icon: const Icon(Icons.add, size: 18), label: const Text('Add Vendor'),
                 ),
               ),
               const SizedBox(height: 8),

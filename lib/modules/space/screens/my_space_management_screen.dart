@@ -31,6 +31,7 @@ class ManagementScreen extends StatelessWidget {
 
 
   Widget _entry({
+    required IconData icon,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
@@ -40,6 +41,7 @@ class ManagementScreen extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          leading: Icon(icon),
           title: Text(
             title,
             style: const TextStyle(fontWeight: FontWeight.w600),
@@ -57,12 +59,14 @@ class ManagementScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             _entry(
+              icon: Icons.folder_open_rounded,
               title: 'Space Tools',
               subtitle: 'Manage book folders and view My Space and device storage',
               onTap: () => _open(context, const SpaceToolsScreen()),
             ),
             const SizedBox(height: 8),
             _entry(
+              icon: Icons.business_center_rounded,
               title: 'Industry Partners',
               subtitle: 'Manage companies, publishers, labels and distributors',
               onTap: () => _open(
@@ -78,12 +82,14 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _entry(
+              icon: Icons.gavel_rounded,
               title: 'Rights Management',
               subtitle: 'Manage holders, ownership, licences, claims and reports',
               onTap: () => _open(context, const RightsManagementScreen()),
             ),
             const SizedBox(height: 8),
             _entry(
+              icon: Icons.import_export_rounded,
               title: 'Import & Export Catalog',
               subtitle: 'Import catalogue records from CSV or export your catalog',
               onTap: () => _open(
@@ -96,6 +102,7 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _entry(
+              icon: Icons.assessment_rounded,
               title: 'Reports Center',
               subtitle: 'Open royalty and Content ID reports',
               onTap: () => _open(
@@ -111,12 +118,14 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             _entry(
+              icon: Icons.fingerprint_rounded,
               title: 'Content ID Management',
               subtitle: 'Fingerprint storage health and processing queue',
               onTap: () => _open(context, const content_id.ManagementScreen()),
             ),
             const SizedBox(height: 8),
             _entry(
+              icon: Icons.handshake_rounded,
               title: 'Work',
               subtitle: 'Manage agreement formats and templates',
               onTap: () => _open(context, const WorkManagementScreen()),

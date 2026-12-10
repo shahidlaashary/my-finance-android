@@ -284,34 +284,36 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: _selectWallet,
         validator: (v) => v == null ? 'Select a receiving wallet' : null,
       ),
-      _textField(
-        _reference,
-        'Reference',
-        suffixIconConstraints: const BoxConstraints(
-          minWidth: 0,
-          minHeight: 48,
-          maxWidth: 230,
-        ),
-        suffixIcon: Padding(
-          padding: const EdgeInsets.only(right: 6),
-          child: _statementPath == null
-              ? TextButton.icon(
-                  onPressed: _pickStatement,
-                  icon: const Icon(Icons.attach_file, size: 17),
-                  label: const Text('Attach PDF'),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    minimumSize: const Size(0, 36),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 4),
+      _fieldRow(
+        _textField(_reference, 'Reference'),
+        InputDecorator(
+          decoration: const InputDecoration(
+            labelText: 'Attached PDF',
+            border: OutlineInputBorder(),
+            constraints: BoxConstraints.tightFor(height: 52),
+            isDense: true,
+            contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          ),
+          child: SizedBox(
+            height: 24,
+            child: _statementPath == null
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: _pickStatement,
+                      icon: const Icon(Icons.attach_file, size: 16),
+                      label: const Text('Attach PDF', maxLines: 1, softWrap: false),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  )
+                : Row(
+                    children: [
+                      Expanded(
                         child: Text(
                           _statementPath!.split(RegExp(r'[/\\\\]')).last,
                           maxLines: 1,
@@ -319,17 +321,17 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                           softWrap: false,
                         ),
                       ),
-                    ),
-                    IconButton(
-                      onPressed: () => setState(() => _statementPath = null),
-                      icon: const Icon(Icons.close, size: 18),
-                      tooltip: 'Remove attached PDF',
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 32, height: 36),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ],
-                ),
+                      IconButton(
+                        onPressed: () => setState(() => _statementPath = null),
+                        icon: const Icon(Icons.close, size: 16),
+                        tooltip: 'Remove attached PDF',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24, height: 24),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ],
+                  ),
+          ),
         ),
       ),
       _textField(_receivedNotes, 'Notes', lines: 2),

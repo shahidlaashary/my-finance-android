@@ -38,7 +38,7 @@ class AgreementPdfService {
       return direct.map((key, value) => MapEntry(key.toString(), value?.toString() ?? ''));
     }
     final notes = _value(data, 'notes');
-    final match = RegExp(r'\\[\\[(?:ESTAMP|AGREEMENT)_DATA:([^\\]]+)\\]\\]').firstMatch(notes);
+    final match = RegExp(r'\[\[(?:ESTAMP|AGREEMENT)_DATA:([^\]]+)\]\]').firstMatch(notes);
     if (match != null) {
       try {
         final decoded = Map<String, dynamic>.from(

@@ -209,6 +209,14 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
                 const SizedBox(height: 6),
                 Text('Tap Add ${widget.kind} to create your first record.', textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 18),
+                Center(
+                  child: FilledButton.icon(
+                    onPressed: () => _openForm(),
+                    icon: const Icon(Icons.add),
+                    label: Text('Add ${widget.kind}'),
+                  ),
+                ),
               ],
             ),
           );

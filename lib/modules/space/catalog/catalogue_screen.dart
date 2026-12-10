@@ -2042,32 +2042,23 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             itemBuilder: (context, index) => metricCard(sections[index]),
           ),
           const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(children: [
-              Expanded(
-                child: Text(
-                  healthIssues == 0
-                      ? 'No metadata issues detected'
-                      : '$healthIssues metadata checks need attention',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
+          heading(
+            healthIssues == 0
+                ? 'No metadata issues detected'
+                : '$healthIssues metadata checks need attention',
+            bottomGap: 8,
+            trailing: Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: (healthIssues == 0 ? scheme.tertiary : scheme.error).withValues(alpha: .10),
+                borderRadius: BorderRadius.circular(10),
               ),
-              Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: (healthIssues == 0 ? scheme.tertiary : scheme.error).withValues(alpha: .10),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  healthIssues == 0 ? Icons.check_circle_outline : Icons.health_and_safety_outlined,
-                  size: 20,
-                  color: healthIssues == 0 ? scheme.tertiary : scheme.error,
-                ),
+              child: Icon(
+                healthIssues == 0 ? Icons.check_circle_outline : Icons.health_and_safety_outlined,
+                size: 20,
+                color: healthIssues == 0 ? scheme.tertiary : scheme.error,
               ),
-            ]),
+            ),
           ),
           Card(
             margin: EdgeInsets.zero,

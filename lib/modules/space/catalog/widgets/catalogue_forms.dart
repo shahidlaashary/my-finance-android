@@ -970,7 +970,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_phone, 'Phone', keyboard: TextInputType.phone),
           _field(_website, 'Website', keyboard: TextInputType.url),
           _field(_address, 'Address', lines: 2),
-          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
+          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 2)];
       case 'Publisher':
         return [_field(_name, 'Publisher name', required: true),
           _field(_contactPerson, 'Contact Person'),
@@ -978,7 +978,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_phone, 'Phone', keyboard: TextInputType.phone),
           _field(_website, 'Website', keyboard: TextInputType.url),
           _field(_address, 'Address', lines: 2),
-          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
+          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 2)];
       case 'Distributor':
         return [_field(_name, 'Distributor name', required: true),
           _field(_contactPerson, 'Contact Person'),
@@ -987,7 +987,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_website, 'Website', keyboard: TextInputType.url),
           _field(_portalUrl, 'Distribution Portal / Account URL', keyboard: TextInputType.url),
           _field(_address, 'Address', lines: 2),
-          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 3)];
+          _field(_country, 'Country'), _field(_notes, 'Notes', lines: 2)];
       case 'Release':
         return [
           Padding(
@@ -1168,7 +1168,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               ],
             ),
           ),
-          _field(_notes, 'Notes', lines: 3),
+          _field(_notes, 'Notes', lines: 2),
         ];
       case 'Composition': {
     final fields = <Widget>[
@@ -1203,7 +1203,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       ],
     ));
     fields.addAll(_compositionCreditFields());
-    fields.add(_field(_notes, 'Notes', lines: 3));
+    fields.add(_field(_notes, 'Notes', lines: 2));
         return fields;
       }
       default:

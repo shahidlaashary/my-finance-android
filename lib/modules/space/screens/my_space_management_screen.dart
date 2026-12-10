@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
+import 'package:my_finance/modules/space/screens/manage_vendors_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/screens/import_export_catalog_screen.dart';
 import 'package:my_finance/modules/space/screens/industry_partners_screen.dart';
@@ -170,6 +171,12 @@ class WorkManagementScreen extends StatelessWidget {
               title: 'Agreement Templates',
               subtitle: 'Manage reason-wise agreement templates',
               onTap: () => _open(context, const AgreementTemplatesScreen()),
+            ),
+            const SizedBox(height: 8),
+            _entry(
+              title: 'Manage Vendors',
+              subtitle: 'Manage E-Stamp vendors and their associated cities',
+              onTap: () => _open(context, const ManageVendorsScreen()),
             ),
           ],
         ),

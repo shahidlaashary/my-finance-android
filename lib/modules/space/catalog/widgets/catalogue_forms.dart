@@ -763,12 +763,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     suffixIcon: PopupMenuButton<String?>(
-                      tooltip: _releaseTrackMediaIds[i] == null
-                          ? 'Attach audio file'
-                          : widget.audioFiles
-                              .where((file) => file['id']?.toString() == _releaseTrackMediaIds[i])
-                              .map((file) => file['original_name']?.toString() ?? 'Audio attached')
-                              .firstOrNull ?? 'Audio attached',
+                      tooltip: 'Select audio file',
                       icon: Icon(
                         Icons.audio_file_outlined,
                         color: _releaseTrackMediaIds[i] == null

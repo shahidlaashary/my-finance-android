@@ -459,7 +459,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _isTerminated = r['status']?.toString() == 'Terminated';
     final savedFormat = r['template_title_snapshot']?.toString() ?? '';
     _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
-    final savedCustomValues = agreementMeta['custom_field_values'];
+    final savedCustomValues = agreementMeta['custom_field_values'] ?? stampMeta['custom_field_values'];
     if (savedCustomValues is Map) {
       for (final entry in savedCustomValues.entries) {
         _customFieldControllers[entry.key.toString()] =
@@ -1332,8 +1332,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       final agreementNotes = _isEStampFormat
           ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
               'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
-              'applicant': _stampApplicant.text, 's/o': _stampFather.text,
-              'custom_field_values': _customFieldValues, 'agent': _stampAgent.text,
+              'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
               'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
               'vendor': _stampVendor.text,
               'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
@@ -1341,6 +1340,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             })))}]]'.trim()
           : '${_notes.text.trim()}\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
               'applicant': _stampApplicant.text, 's/o': _stampFather.text,
+              'custom_field_values': _customFieldValues,
             })))}]]'.trim();
       final id = await MySpaceService.instance.saveAgreement({
         'id': _recordId ?? widget.record?['id'], 'title': _isEStampFormat ? 'E-Stamp' : (_title.text.trim().isEmpty ? _reason.text : _title.text), 'category': _reason.text,

@@ -1206,7 +1206,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final config = await AgreementFormatService.instance.getFormat(_agreementFormat);
     final values = <String, String>{
       'agreement_heading': _reason.text,
-      'party_one': _partyOne.text,
+      'party_one': _agreementFormat == 'General' ? _stampApplicant.text : _partyOne.text,
       's/o': _stampFather.text,
       'address': _address.text,
       'category': _reason.text,
@@ -1669,12 +1669,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyOne, 'First Party Name'),
+              _field(_partyOne, 'Name'),
               if (_stageTwo) ...[
                 DropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'First Party Role', border: OutlineInputBorder(), isDense: true),
+                  decoration: const InputDecoration(labelText: 'Role', border: OutlineInputBorder(), isDense: true),
                   items: _firstPartyRoleOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
                   onChanged: _saving ? null : (v) => setState(() => _firstPartyRole.text = v ?? _firstPartyRoleOptions.first),
                 ),
@@ -1685,7 +1685,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureSignature(secondParty: false),
                   icon: const Icon(Icons.draw_outlined),
-                  label: Text(_signatureData.isEmpty ? 'First Party Signature' : 'Update First Signature'),
+                  label: Text(_signatureData.isEmpty ? 'Signature' : 'Update Signature'),
                 ),
                 if (_signatureData.isNotEmpty)
                   const Text('Signature captured.', style: TextStyle(fontSize: 12)),
@@ -1693,12 +1693,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ])),
             const SizedBox(width: 10),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyTwo, 'Second Party Name'),
+              _field(_partyTwo, 'Name'),
               if (_stageTwo) ...[
                 DropdownButtonFormField<String>(
                   value: _secondPartyRoleOptions.contains(_secondPartyRole.text) ? _secondPartyRole.text : _secondPartyRoleOptions.first,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Second Party Role', border: OutlineInputBorder(), isDense: true),
+                  decoration: const InputDecoration(labelText: 'Role', border: OutlineInputBorder(), isDense: true),
                   items: _secondPartyRoleOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
                   onChanged: _saving ? null : (v) => setState(() => _secondPartyRole.text = v ?? _secondPartyRoleOptions.first),
                 ),
@@ -1709,7 +1709,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureSignature(secondParty: true),
                   icon: const Icon(Icons.draw_outlined),
-                  label: Text(_signatureDataTwo.isEmpty ? 'Second Party Signature' : 'Update Second Signature'),
+                  label: Text(_signatureDataTwo.isEmpty ? 'Signature' : 'Update Signature'),
                 ),
                 if (_signatureDataTwo.isNotEmpty)
                   const Text('Signature captured.', style: TextStyle(fontSize: 12)),

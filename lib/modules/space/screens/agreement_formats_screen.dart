@@ -303,8 +303,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         SizedBox(
-                          width: 30,
-                          height: 30,
+                          width: 28,
+                          height: 28,
                           child: FittedBox(
                             fit: BoxFit.contain,
                             child: Checkbox(
@@ -327,7 +327,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                   visualDensity: VisualDensity.compact,
                                   constraints: const BoxConstraints.tightFor(width: 24, height: 28),
                                   padding: EdgeInsets.zero,
-                                  icon: const Icon(Icons.delete_outline, size: 19),
+                                  icon: const Icon(Icons.delete_outline, size: 20),
                                   color: Theme.of(context).colorScheme.error,
                                   onPressed: () => _deleteCustomField(
                                     key,

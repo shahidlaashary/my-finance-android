@@ -15,7 +15,7 @@ class AgreementFormatService {
   static const Map<String, List<Map<String, String>>> fieldCatalog = {
     'General': [
       {'key': 'party_one', 'label': 'Name', 'stage': 'Stage 1'},
-      {'key': 'stamp_father', 'label': 'Father Name', 'stage': 'Stage 1'},
+      {'key': 'stamp_father', 'label': 'S/O', 'stage': 'Stage 1'},
       {'key': 'address', 'label': 'Address', 'stage': 'Stage 1'},
       {'key': 'category', 'label': 'Reason', 'stage': 'Stage 1'},
       {'key': 'agreement_clauses', 'label': 'Agreement Clauses', 'stage': 'Stage 2'},

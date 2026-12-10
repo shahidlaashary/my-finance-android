@@ -928,22 +928,20 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               ),
             ],
           ),
-          DropdownButtonFormField<String>(
-            initialValue: _releaseTrackAiGenerated[i],
-            isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'AI Content',
-              border: OutlineInputBorder(),
-              constraints: BoxConstraints.tightFor(height: 52),
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            ),
-            items: const [
-              DropdownMenuItem(value: 'Yes', child: Text('Yes')),
-              DropdownMenuItem(value: 'No', child: Text('No')),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'AI Content',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              ),
+              Switch(
+                value: _releaseTrackAiGenerated[i] == 'Yes',
+                onChanged: (value) => setState(
+                  () => _releaseTrackAiGenerated[i] = value ? 'Yes' : 'No',
+                ),
+              ),
             ],
-            validator: (value) => _releaseTrackTitles[i].text.trim().isNotEmpty && value == null ? 'Required' : null,
-            onChanged: (value) => setState(() => _releaseTrackAiGenerated[i] = value),
           ),
           if (_releaseType != 'single' && _releaseTrackTitles.length > 1)
             Align(alignment: Alignment.centerRight, child: IconButton(

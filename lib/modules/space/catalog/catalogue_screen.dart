@@ -2062,7 +2062,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   healthIssues == 0
                       ? '(No metadata issues detected)'
                       : '($healthIssues metadata checks need attention)',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),

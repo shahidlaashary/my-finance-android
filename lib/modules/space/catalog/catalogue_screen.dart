@@ -2093,7 +2093,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               ]),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           heading('Recent Activity',
             trailing: TextButton(onPressed: _loadRecords, child: const Text('Refresh'))),
           Card(

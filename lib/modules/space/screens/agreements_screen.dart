@@ -386,7 +386,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _isTerminated = false;
   String _agreementFormat = '';
   String _clauseBodySnapshot = '';
-  late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
+  late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
   final List<Map<String, TextEditingController>> _eStampTrackRows = [];
   String _lastSyncedStampApplicant = '';
   final List<Map<String, String>> _selectedAttachments = [];
@@ -453,7 +453,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _territory = TextEditingController(text: r['territory']?.toString() ?? 'Worldwide');
     _termYears = TextEditingController(text: r['term_years']?.toString() ?? '10');
     _tracks = TextEditingController(text: r['track_details']?.toString() ?? '');
-    _designation = TextEditingController(text: r['designation']?.toString() ?? '');
     _firstPartyRole = TextEditingController(text: r['first_party_role']?.toString() ?? _firstPartyRoleOptions.first);
     _secondPartyRole = TextEditingController(text: r['second_party_role']?.toString() ?? _secondPartyRoleOptions.first);
     _agreementDate = TextEditingController(text: r['agreement_date']?.toString() ?? '');
@@ -673,7 +672,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampApplicant.removeListener(_syncApplicantToTrackArtists);
     for (final row in _eStampTrackRows) { for (final controller in row.values) { controller.dispose(); } }
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
-      _labelName, _address, _territory, _termYears, _tracks, _designation, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
+      _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
   }
 
@@ -1217,7 +1216,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       'agreement_date': _agreementDate.text,
       'track_details': _eStampTrackDetailsJson(),
       'agreement_clauses': _agreementClauses.text,
-      'designation': _designation.text,
       'first_party_role': _firstPartyRole.text,
       'second_party_role': _secondPartyRole.text,
       'signature_data': _signatureData,
@@ -1306,7 +1304,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'signature_label': _signatureLabel.text,
         'label_name': _labelName.text, 'address': _address.text,
         'territory': _territory.text, 'term_years': _termYears.text,
-        'track_details': _eStampTrackDetailsJson(), 'designation': _designation.text,
+        'track_details': _eStampTrackDetailsJson(),
         'first_party_role': _firstPartyRole.text,
         'second_party_role': _secondPartyRole.text,
         'witness_name': _witnessName.text,
@@ -1423,8 +1421,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'territory': _territory.text,
         'term_years': _termYears.text,
         'track_details': _eStampTrackDetailsJson(),
-        'designation': _designation.text,
-        'first_party_role': _firstPartyRole.text,
+          'first_party_role': _firstPartyRole.text,
         'second_party_role': _secondPartyRole.text,
         'witness_name': _witnessName.text,
       };

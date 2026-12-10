@@ -32,6 +32,56 @@ class AgreementPdfService {
     return true;
   }
 
+  Map<String, String> _customFieldValues(Map<String, Object?> data) {
+    final direct = data['custom_field_values'];
+    if (direct is Map) {
+      return direct.map((key, value) => MapEntry(key.toString(), value?.toString() ?? ''));
+    }
+    final notes = _value(data, 'notes');
+    final match = RegExp(r'\\[\\[(?:ESTAMP|AGREEMENT)_DATA:([^\\]]+)\\]\\]').firstMatch(notes);
+    if (match != null) {
+      try {
+        final decoded = Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(base64Decode(match.group(1)!))),
+        );
+        final values = decoded['custom_field_values'];
+        if (values is Map) {
+          return values.map((key, value) => MapEntry(key.toString(), value?.toString() ?? ''));
+        }
+      } catch (_) {}
+    }
+    return {};
+  }
+
+  List<pw.Widget> _customFieldWidgetsForItem(
+    Map<String, Object?> data, Map item,
+  ) {
+    if (item['visible'] == false) return [];
+    final values = _customFieldValues(data);
+    final key = item['key']?.toString() ?? '';
+    final label = item['label']?.toString() ?? 'Custom Field';
+    return [
+      pw.Padding(
+        padding: const pw.EdgeInsets.only(bottom: 7),
+        child: pw.RichText(text: pw.TextSpan(children: [
+          pw.TextSpan(text: '$label: ',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+          pw.TextSpan(text: values[key] ?? ''),
+        ])),
+      ),
+    ];
+  }
+
+  List<pw.Widget> _customFieldWidgets(Map<String, Object?> data, String stage) {
+    final configured = _formatConfig(data)['fields'];
+    if (configured is! List) return [];
+    return configured.whereType<Map>().where((field) =>
+      field['custom'] == true &&
+      field['stage'] == stage &&
+      field['visible'] != false
+    ).expand((field) => _customFieldWidgetsForItem(data, field)).toList();
+  }
+
   String _fieldLabel(Map<String, Object?> data, String key, String fallback) {
     final fields = _formatConfig(data)['fields'];
     if (fields is List) {
@@ -348,6 +398,7 @@ class AgreementPdfService {
           generalData, 'applicant', metadata['applicant']?.toString() ?? '');
         generalData['s/o'] = _value(
           generalData, 's/o', metadata['s/o']?.toString() ?? '');
+        generalData['custom_field_values'] ??= metadata['custom_field_values'];
       } catch (_) {
         // Optional applicant metadata must not prevent PDF generation.
       }
@@ -604,6 +655,9 @@ class AgreementPdfService {
     );
     final showWitness = witnessName.isNotEmpty && _fieldVisible(data, 'witness_name');
     final sections = <pw.Widget>[];
+    if (_value(data, 'template_title_snapshot') == 'General') {
+      sections.addAll(_customFieldWidgets(data, 'Stage 1'));
+    }
     var clausesAdded = false;
     var partiesAdded = false;
     var witnessAdded = false;
@@ -635,7 +689,9 @@ class AgreementPdfService {
       for (final item in configuredFields.whereType<Map>()) {
         if (item['stage'] != 'Stage 2' || item['visible'] == false) continue;
         final key = item['key']?.toString() ?? '';
-        if (key == 'agreement_clauses') {
+        if (item['custom'] == true) {
+          sections.addAll(_customFieldWidgetsForItem(data, item));
+        } else if (key == 'agreement_clauses') {
           addClauses();
         } else if (const {
           'party_one', 'party_two', 'first_party_role', 'second_party_role',
@@ -675,6 +731,7 @@ class AgreementPdfService {
     final match = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> meta = {};
     if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
+    data['custom_field_values'] ??= meta['custom_field_values'];
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = _value(data, 'id', v('id', 'PB-DGK-B428A25B637F5254'));
     const barcodeWidth = 160.0; // Ends at the PB-DGK-B4 point in the ID value below.
@@ -718,14 +775,23 @@ class AgreementPdfService {
       'reason': ['Reason', _value(data, 'reason', v('reason', _value(data, 'category')))],
       'vendor': ['Vender Information', _value(data, 'vendor', v('vendor', '[Vendor Information]'))],
     };
+    data['custom_field_values'] = _customFieldValues(data);
     final configuredFields = _formatConfig(data)['fields'];
     final fields = <List<String>>[];
     if (configuredFields is List) {
       for (final item in configuredFields.whereType<Map>()) {
         final key = item['key']?.toString() ?? '';
         final source = fieldsByKey[key];
-        if (item['stage'] == 'Stage 1' && item['visible'] != false && source != null) {
-          fields.add([item['label']?.toString() ?? source[0], source[1]]);
+        if (item['stage'] == 'Stage 1' && item['visible'] != false) {
+          if (item['custom'] == true) {
+            final key = item['key']?.toString() ?? '';
+            fields.add([
+              item['label']?.toString() ?? 'Custom Field',
+              _customFieldValues(data)[key] ?? '',
+            ]);
+          } else if (source != null) {
+            fields.add([item['label']?.toString() ?? source[0], source[1]]);
+          }
         }
       }
     }

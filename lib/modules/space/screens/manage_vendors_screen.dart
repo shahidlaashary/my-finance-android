@@ -174,7 +174,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
             : _rows.isEmpty
                 ? const Center(child: Text('No vendors added yet'))
                 : ListView.separated(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.only(top: 8, bottom: 16),
                     itemCount: _rows.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 6),
                     itemBuilder: (context, index) {

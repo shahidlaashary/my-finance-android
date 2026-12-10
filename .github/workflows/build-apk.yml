@@ -178,7 +178,7 @@ jobs:
           if not android_block:
               raise SystemExit(f"Android configuration block missing in {gradle_file}")
           source = source[:android_block.start()] + marker + "\n" + source[android_block.start():]
-          android_block = re.search(r"(?m)^android\\s*\\{", source)
+          android_block = re.search(r"(?m)^android\s*\{", source)
           block_start = android_block.end()
           block_end = source.find("\\n}", block_start)
           if block_end < 0:

@@ -1271,7 +1271,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   Widget build(BuildContext context) => Form(
     key: _formKey,
     child: Column(children: [
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 5, 18, 16),
         children: widget.kind == 'Artist' || widget.kind == 'Composition'
             ? _fields().map((field) => Padding(
                 padding: const EdgeInsets.only(bottom: 10), child: field,

@@ -360,8 +360,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             DropdownButtonFormField<String>(
               value: _config['fontFamily']?.toString() ?? 'Helvetica',
               decoration: const InputDecoration(labelText: 'Font Family', border: OutlineInputBorder()),
-              items: const ['Helvetica', 'Times', 'Courier'].map((value) =>
-                DropdownMenuItem(value: value, child: Text(value))).toList(),
+              items: const [
+                DropdownMenuItem(value: 'Helvetica', child: Text('Helvetica')),
+                DropdownMenuItem(value: 'Arial', child: Text('Arial')),
+                DropdownMenuItem(value: 'Times', child: Text('Times Roman')),
+                DropdownMenuItem(value: 'Courier', child: Text('Courier')),
+              ],
               onChanged: (value) => setState(() => _config['fontFamily'] = value ?? 'Helvetica')),
             const SizedBox(height: 10),
             _slider('Body Font Size', 'bodyFontSize', 8, 16, .5),

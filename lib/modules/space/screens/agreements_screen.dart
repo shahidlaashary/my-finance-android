@@ -476,7 +476,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _lastSyncedStampApplicant = _stampApplicant.text.trim();
     _stampApplicant.addListener(_syncApplicantToTrackArtists);
     if (_partyOne.text.trim().isEmpty) _partyOne.text = _stampApplicant.text;
-    _stampFather = TextEditingController(text: stampMeta['father']?.toString() ?? agreementMeta['father']?.toString() ?? '');
+    _stampFather = TextEditingController(text: stampMeta['s/o']?.toString() ?? stampMeta['father']?.toString() ?? agreementMeta['s/o']?.toString() ?? agreementMeta['father']?.toString() ?? '');
     final savedStampAgent = stampMeta['agent']?.toString() ?? 'Self';
     _stampAgent = TextEditingController(
       text: _stampAgentOptions.contains(savedStampAgent) ? savedStampAgent : 'Self',
@@ -1277,13 +1277,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       final agreementNotes = _isEStampFormat
           ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
               'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
-              'applicant': _stampApplicant.text, 'father': _stampFather.text, 'agent': _stampAgent.text,
+              'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
               'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
               'vendor': _stampVendor.text,
               'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
             })))}]]'.trim()
           : '${_notes.text.trim()}\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
-              'applicant': _stampApplicant.text, 'father': _stampFather.text,
+              'applicant': _stampApplicant.text, 's/o': _stampFather.text,
             })))}]]'.trim();
       final id = await MySpaceService.instance.saveAgreement({
         'id': _recordId ?? widget.record?['id'], 'title': _isEStampFormat ? 'E-Stamp' : (_title.text.trim().isEmpty ? _reason.text : _title.text), 'category': _reason.text,

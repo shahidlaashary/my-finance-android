@@ -1294,8 +1294,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               ),
             ),
           ),
-          _releaseArtistDropdown('Main Artist', _releaseMainArtistId,
-            (value) => setState(() => _releaseMainArtistId = value)),
           _field(_name, 'Release title', required: true),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -1454,6 +1452,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               style: TextStyle(fontSize: 10, color: Colors.grey),
             ),
           ),
+          _releaseArtistDropdown('Main Artist', _releaseMainArtistId,
+            (value) => setState(() => _releaseMainArtistId = value)),
           ..._releaseTrackFields(),
           _dateField(_date, 'Release date'),
           Padding(

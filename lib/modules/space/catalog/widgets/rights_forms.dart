@@ -127,6 +127,9 @@ class _RightsFormsState extends State<RightsForms> {
         labelText: label,
         hintText: 'DD/MM/YYYY',
         border: const OutlineInputBorder(),
+        constraints: const BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         suffixIcon: IconButton(
           tooltip: 'Choose date',
           onPressed: () => _pickDate(controller),
@@ -147,6 +150,9 @@ class _RightsFormsState extends State<RightsForms> {
         decoration: const InputDecoration(
           labelText: 'Territory',
           border: OutlineInputBorder(),
+          constraints: BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           suffixIcon: Icon(Icons.arrow_drop_down),
         ),
         child: Text(
@@ -305,7 +311,9 @@ class _RightsFormsState extends State<RightsForms> {
     child: DropdownButtonFormField<String>(
       initialValue: types.contains(_assetType.text) ? _assetType.text : types.first,
       isExpanded: true,
-      decoration: const InputDecoration(labelText: 'Asset type', border: OutlineInputBorder()),
+      decoration: const InputDecoration(labelText: 'Asset type', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
       items: types.map((type) => DropdownMenuItem(
         value: type,
         child: Text(type.replaceAll('_', ' ').toUpperCase()),
@@ -319,14 +327,22 @@ class _RightsFormsState extends State<RightsForms> {
   Widget _field(TextEditingController c, String label, {bool required = true, int lines = 1, TextInputType? keyboard}) =>
     Padding(padding: EdgeInsets.zero, child: TextFormField(
       controller: c, maxLines: lines, keyboardType: keyboard,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+        constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
       validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
     ));
 
   Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> change) =>
     Padding(padding: EdgeInsets.zero, child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
       items: items, onChanged: change,
     ));
 
@@ -340,7 +356,7 @@ class _RightsFormsState extends State<RightsForms> {
             DropdownMenuItem(value: 'business', child: Text('Business')),
           ], (v) => setState(() => _holderType = v ?? 'individual')),
           _field(_contact, 'Contact details', required: false),
-          _field(_notes, 'Notes', required: false, lines: 3),
+          _field(_notes, 'Notes', required: false, lines: 2),
         ];
       case 'Ownership':
         return [

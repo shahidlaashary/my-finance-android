@@ -300,7 +300,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Widget _dateField(TextEditingController controller, String label,
       {bool required = false}) => Padding(
-    padding: EdgeInsets.only(bottom: widget.kind == 'Release' ? 0 : 12),
+    padding: EdgeInsets.only(bottom: widget.kind == 'Release' || widget.kind == 'Artist' || widget.kind == 'Composition' ? 0 : 12),
     child: TextFormField(
       controller: controller,
       readOnly: true,
@@ -393,7 +393,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
   Widget _artistPhotoField() => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
+    padding: EdgeInsets.only(bottom: widget.kind == 'Artist' ? 0 : 16),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('Profile Photo', style: TextStyle(fontWeight: FontWeight.w600)),
       const SizedBox(height: 8),
@@ -424,7 +424,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     final link = _creditFieldLinks.putIfAbsent(role, () => LayerLink());
     final fieldKey = _creditFieldKeys.putIfAbsent(role, () => GlobalKey());
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: widget.kind == 'Composition' ? 0 : 12),
       child: CompositedTransformTarget(
         link: link,
         child: Material(
@@ -675,7 +675,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
   Widget _iswcField() => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: EdgeInsets.only(bottom: widget.kind == 'Composition' ? 0 : 12),
     child: TextFormField(
       controller: _iswc,
       textCapitalization: TextCapitalization.characters,
@@ -694,7 +694,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   );
 
   Widget _publisherField() => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: EdgeInsets.only(bottom: widget.kind == 'Composition' ? 0 : 12),
     child: DropdownButtonFormField<String?>(
       initialValue: _availablePublishers.any((publisher) => publisher['id']?.toString() == _publisherId)
           ? _publisherId : null,
@@ -719,7 +719,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   );
 
   List<Widget> _compositionCreditFields() => [
-    const Padding(padding: EdgeInsets.only(top: 4, bottom: 8), child: Text('Composition credits',
+    const Padding(padding: EdgeInsets.only(top: 0, bottom: 0), child: Text('Composition credits',
       style: TextStyle(fontWeight: FontWeight.w600))),
     _creditField('composer'),
     _creditField('lyricist'),
@@ -809,7 +809,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
   Widget _compositionTypeSelector() => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
+    padding: EdgeInsets.only(bottom: widget.kind == 'Composition' ? 0 : 14),
     child: SizedBox(
       width: double.infinity,
       child: SegmentedButton<String>(
@@ -851,7 +851,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     ),
     for (var i = 0; i < _medleyCompositions.length; i++)
       Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: EdgeInsets.zero,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(flex: 6, child: TextFormField(
             controller: _medleyCompositions[i]['title'],
@@ -933,22 +933,22 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     switch (widget.kind) {
       case 'Artist':
         return [
-          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Basic Information', style: TextStyle(fontWeight: FontWeight.w700))),
+          const Padding(padding: EdgeInsets.zero, child: Text('Basic Information', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_name, 'Artist Name', required: true),
           _field(_legal, 'Legal / Stage Name'),
           _artistPhotoField(),
-          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Contact Information', style: TextStyle(fontWeight: FontWeight.w700))),
+          const Padding(padding: EdgeInsets.zero, child: Text('Contact Information', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_phone, 'Phone Number', keyboard: TextInputType.phone),
           _field(_email, 'Email', keyboard: TextInputType.emailAddress),
           _field(_address, 'Address', lines: 2),
           _field(_city, 'City'),
           _field(_country, 'Country'),
-          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Music & Social Profiles', style: TextStyle(fontWeight: FontWeight.w700))),
+          const Padding(padding: EdgeInsets.zero, child: Text('Music & Social Profiles', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_spotifyProfile, 'Spotify Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _field(_youtubeChannel, 'YouTube Channel', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _field(_appleMusicProfile, 'Apple Music Profile', keyboard: TextInputType.url, capitalization: TextCapitalization.none),
           _field(_socialMediaLinks, 'Social Media Links', lines: 2, keyboard: TextInputType.multiline, capitalization: TextCapitalization.none),
-          const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('Additional Information', style: TextStyle(fontWeight: FontWeight.w700))),
+          const Padding(padding: EdgeInsets.zero, child: Text('Additional Information', style: TextStyle(fontWeight: FontWeight.w700))),
           _field(_notes, 'Notes / Biography', lines: 3),
         ];
       case 'Label':
@@ -1272,7 +1272,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     key: _formKey,
     child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
-        children: _fields())),
+        children: widget.kind == 'Artist' || widget.kind == 'Composition'
+            ? _fields().map((field) => Padding(
+                padding: const EdgeInsets.only(bottom: 10), child: field,
+              )).toList()
+            : _fields())),
       const Divider(height: 1),
       Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(

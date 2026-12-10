@@ -498,7 +498,7 @@ class _RightsFormsState extends State<RightsForms> {
             if (widget.onKindChanged != null) _kindSelector(),
             ..._fields(),
           ].asMap().entries.map((entry) => Padding(
-            padding: EdgeInsets.only(top: entry.key == (widget.onKindChanged != null ? 1 : 0) ? 5 : 0, bottom: 5),
+            padding: const EdgeInsets.only(bottom: 10),
             child: entry.value,
           )),
         ])),

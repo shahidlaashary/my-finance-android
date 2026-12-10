@@ -403,24 +403,32 @@ class _RightsFormsState extends State<RightsForms> {
               DropdownMenuItem(value: 'terminated', child: Text('Terminated')),
             ], (v) => setState(() => _licenseStatus = v ?? 'active'))),
             const SizedBox(width: 10),
-            Expanded(child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Exclusive license'),
-                const SizedBox(height: 2),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Transform.scale(
-                    scale: 0.85,
-                    alignment: Alignment.centerLeft,
-                    child: Switch(
-                      value: _exclusive,
-                      onChanged: (v) => setState(() => _exclusive = v),
+            Expanded(
+              child: SizedBox(
+                height: 52,
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Exclusive\\nLicense',
+                        maxLines: 2,
+                        softWrap: false,
+                      ),
                     ),
-                  ),
+                    Transform.scale(
+                      scale: 0.8,
+                      alignment: Alignment.centerRight,
+                      child: Switch(
+                        value: _exclusive,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        onChanged: (v) => setState(() => _exclusive = v),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            )),
+              ),
+            ),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _field(_usage, 'Usage type')),

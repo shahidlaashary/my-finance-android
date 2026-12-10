@@ -117,7 +117,7 @@ class _RightsFormsState extends State<RightsForms> {
 
   Widget _dateField(TextEditingController controller, String label,
       {bool required = false}) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: EdgeInsets.zero,
     child: TextFormField(
       controller: controller,
       readOnly: true,
@@ -138,7 +138,7 @@ class _RightsFormsState extends State<RightsForms> {
   );
 
   Widget _territoryField() => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: EdgeInsets.zero,
     child: InkWell(
       onTap: _selectTerritories,
       borderRadius: BorderRadius.circular(4),
@@ -300,7 +300,7 @@ class _RightsFormsState extends State<RightsForms> {
   }
 
   Widget _assetTypeDropdown(List<String> types) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: EdgeInsets.zero,
     child: DropdownButtonFormField<String>(
       initialValue: types.contains(_assetType.text) ? _assetType.text : types.first,
       isExpanded: true,
@@ -316,14 +316,14 @@ class _RightsFormsState extends State<RightsForms> {
   );
 
   Widget _field(TextEditingController c, String label, {bool required = true, int lines = 1, TextInputType? keyboard}) =>
-    Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(
+    Padding(padding: EdgeInsets.zero, child: TextFormField(
       controller: c, maxLines: lines, keyboardType: keyboard,
       decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
       validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
     ));
 
   Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> change) =>
-    Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<T>(
+    Padding(padding: EdgeInsets.zero, child: DropdownButtonFormField<T>(
       initialValue: value, isExpanded: true,
       decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
       items: items, onChanged: change,
@@ -467,7 +467,10 @@ class _RightsFormsState extends State<RightsForms> {
   Widget build(BuildContext context) => Form(
     key: _key,
     child: Column(children: [
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 16), children: _fields())),
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+        children: _fields().map((field) => Padding(
+          padding: const EdgeInsets.only(bottom: 10), child: field,
+        )).toList())),
       const Divider(height: 1),
       Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(

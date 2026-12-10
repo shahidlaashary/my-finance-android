@@ -144,6 +144,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           readOnly: true,
           onTap: () => _pickDate(controller),
           decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(),
+            constraints: const BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             suffixIcon: const Icon(Icons.calendar_today_outlined)),
           validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
         ),
@@ -157,7 +160,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       controller: controller,
       keyboardType: keyboard,
       maxLines: lines,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+        constraints: lines == 1 ? const BoxConstraints.tightFor(height: 48) : null,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
       validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
     ),
   );
@@ -219,7 +228,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'From • Distributor / Publisher', border: OutlineInputBorder()),
+        decoration: const InputDecoration(labelText: 'From • Distributor / Publisher', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 48),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
         items: sources.map((r) => DropdownMenuItem<String>(
           value: '${r['type']}|${r['name']}', child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})"))).toList(),
         onChanged: (value) => setState(() {
@@ -269,7 +280,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         ]),
       ),
       _textField(_reference, 'Reference'),
-      _textField(_receivedNotes, 'Notes', lines: 3),
+      _textField(_receivedNotes, 'Notes', lines: 2),
     ];
   }
 

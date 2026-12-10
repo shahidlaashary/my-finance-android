@@ -1,10 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
+import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
 typedef CatalogueFormSave = Future<void> Function(Map<String, Object?> values);
 typedef CatalogueArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
@@ -95,6 +99,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   final List<TextEditingController> _releaseTrackIsrcs = [TextEditingController()];
   final List<String?> _releaseTrackMediaIds = [null];
   final List<String?> _releaseTrackIds = [null];
+  final AudioPlayer _releaseTrackPlayer = AudioPlayer();
+  StreamSubscription<void>? _releaseTrackPlaybackSubscription;
+  int? _playingReleaseTrackIndex;
   String _releaseType = 'single';
   String _status = 'pending';
   String? _releaseId;
@@ -125,6 +132,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   @override
   void initState() {
     super.initState();
+    _releaseTrackPlaybackSubscription = _releaseTrackPlayer.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _playingReleaseTrackIndex = null);
+    });
     _availableArtists = List<Map<String, Object?>>.of(widget.artists);
     _availableCompanies = List<Map<String, Object?>>.of(widget.companies);
     _availablePublishers = List<Map<String, Object?>>.of(widget.publishers);
@@ -256,6 +266,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       row['composer']!.dispose();
     }
     _closeCreditPicker();
+    _releaseTrackPlaybackSubscription?.cancel();
+    _releaseTrackPlayer.dispose();
     super.dispose();
   }
 
@@ -744,6 +756,51 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     _creditField('lyricist'),
   ];
 
+  Future<void> _toggleReleaseTrackPlayback(int index) async {
+    final mediaId = _releaseTrackMediaIds[index];
+    if (mediaId == null) return;
+    if (_playingReleaseTrackIndex == index) {
+      await _releaseTrackPlayer.pause();
+      if (mounted) setState(() => _playingReleaseTrackIndex = null);
+      return;
+    }
+    final matches = widget.audioFiles.where((file) => file['id']?.toString() == mediaId).toList();
+    if (matches.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('The linked audio file is no longer available.')),
+      );
+      return;
+    }
+    final path = matches.first['storage_path']?.toString();
+    if (path == null || path.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('The linked audio file path is unavailable.')),
+      );
+      return;
+    }
+    try {
+      await _releaseTrackPlayer.stop();
+      if (!await StorageManager().fileExists(path)) {
+        throw StateError('The audio file could not be found.');
+      }
+      await _releaseTrackPlayer.play(DeviceFileSource(path));
+      if (mounted) setState(() => _playingReleaseTrackIndex = index);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _playingReleaseTrackIndex = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not play audio: $error')),
+        );
+      }
+    }
+  }
+
+  Future<void> _stopReleaseTrackPlayback(int index) async {
+    if (_playingReleaseTrackIndex != index) return;
+    await _releaseTrackPlayer.stop();
+    if (mounted) setState(() => _playingReleaseTrackIndex = null);
+  }
+
   List<Widget> _releaseTrackFields() => [
     for (var i = 0; i < _releaseTrackTitles.length; i++)
       Padding(
@@ -762,27 +819,58 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     constraints: const BoxConstraints.tightFor(height: 52),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    suffixIcon: PopupMenuButton<String?>(
-                      tooltip: 'Select audio file',
-                      icon: Icon(
-                        Icons.audio_file_outlined,
-                        color: _releaseTrackMediaIds[i] == null
-                            ? null
-                            : Theme.of(context).colorScheme.primary,
-                      ),
-                      onSelected: (value) => setState(() => _releaseTrackMediaIds[i] = value),
-                      itemBuilder: (context) => [
-                        const PopupMenuItem<String?>(
-                          value: null,
-                          child: Text('No audio selected'),
-                        ),
-                        ...widget.audioFiles.map((file) => PopupMenuItem<String?>(
-                          value: file['id'].toString(),
-                          child: Text(
-                            file['original_name'].toString(),
-                            overflow: TextOverflow.ellipsis,
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_releaseTrackMediaIds[i] != null)
+                          IconButton(
+                            tooltip: _playingReleaseTrackIndex == i ? 'Pause track audio' : 'Play track audio',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _toggleReleaseTrackPlayback(i),
+                            icon: Icon(_playingReleaseTrackIndex == i
+                                ? Icons.pause_circle_outline_rounded
+                                : Icons.play_circle_outline_rounded),
                           ),
-                        )),
+                        PopupMenuButton<String?>(
+                          tooltip: _releaseTrackMediaIds[i] == null ? 'Select audio file' : 'Change or unlink audio',
+                          icon: Icon(
+                            Icons.audio_file_outlined,
+                            color: _releaseTrackMediaIds[i] == null
+                                ? null
+                                : Theme.of(context).colorScheme.primary,
+                          ),
+                          onSelected: (value) async {
+                            if (value == '__unlink_audio__') {
+                              await _stopReleaseTrackPlayback(i);
+                              if (mounted) setState(() => _releaseTrackMediaIds[i] = null);
+                            } else {
+                              if (_releaseTrackMediaIds[i] != value) {
+                                await _stopReleaseTrackPlayback(i);
+                              }
+                              if (mounted) setState(() => _releaseTrackMediaIds[i] = value);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            ...widget.audioFiles.map((file) => PopupMenuItem<String?>(
+                              value: file['id'].toString(),
+                              child: Text(
+                                file['original_name'].toString(),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            )),
+                            if (_releaseTrackMediaIds[i] != null)
+                              const PopupMenuItem<String?>(
+                                value: '__unlink_audio__',
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.link_off_rounded, size: 18),
+                                    SizedBox(width: 9),
+                                    Text('Unlink audio'),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
                   ),

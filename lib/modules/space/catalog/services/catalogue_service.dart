@@ -361,7 +361,1226 @@ class CatalogueService {
           final year = (DateTime.now().year % 100).toString().padLeft(2, '0');
           code = 'UKJ8H$year${serial.toString().padLeft(5, '0')}';
         }
-        if (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}
+        if (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7} = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
+        final suppliedId = (track['id'] ?? '').toString();
+        final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)
+            ? suppliedId
+            : _id('release_tracks');
+        final now = _now();
+        final values = {
+          'release_id': releaseId,
+          'title': title,
+          'isrc': code.isEmpty ? null : code,
+          'isrc_source': code.isEmpty ? null : 'existing',
+          'media_file_id': mediaId.isEmpty ? null : mediaId,
+          'notes': track['notes'],
+          'updated_at': now,
+        };
+        if (existingIds.contains(trackId)) {
+          await txn.update('release_tracks', values, where: 'id = ?', whereArgs: [trackId]);
+        } else {
+          await txn.insert('release_tracks', {
+            'id': trackId, ...values, 'created_at': now,
+          });
+        }
+        retainedIds.add(trackId);
+      }
+      final removedIds = existingIds.difference(retainedIds).toList();
+      if (removedIds.isNotEmpty) {
+        final marks = List.filled(removedIds.length, '?').join(',');
+        await txn.delete('release_tracks', where: 'id IN ($marks)', whereArgs: removedIds);
+      }
+      await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
+    });
+  }
+
+  Future<List<Map<String,Object?>>> releaseCatalogue() async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        ORDER BY r.release_number DESC
+      ''');
+
+
+  Future<List<Map<String,Object?>>> releasesForLabel(String labelId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.label_id = ? ORDER BY r.release_number DESC
+      ''', [labelId]);
+
+  Future<List<Map<String,Object?>>> releasesForCompany(String companyId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.company_id = ? ORDER BY r.release_number DESC
+      ''', [companyId]);
+
+  Future<List<Map<String,Object?>>> releasesForDistributor(String distributorId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.distributor_id = ? ORDER BY r.release_number DESC
+      ''', [distributorId]);
+
+  Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
+      (await _db).rawQuery('''
+        SELECT rt.*
+        FROM release_tracks rt WHERE rt.release_id = ? ORDER BY rt.created_at, rt.id
+      ''',[releaseId]);
+
+  Future<List<Map<String,Object?>>> royalties() async =>
+      (await _db).query('royalty_records', orderBy: 'period_end DESC, created_at DESC');
+
+  Future<void> createRoyalty({
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    final now = _now();
+    await (await _db).insert('royalty_records', {
+      'id': _id('royalty'), 'asset_type': asset, 'asset_id': assetKey,
+      'payee_name': payee, 'period_start': periodStart, 'period_end': periodEnd,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(),
+      'created_at': now, 'updated_at': now,
+    });
+  }
+
+  Future<void> updateRoyalty({
+    required String id,
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (id.trim().isEmpty || asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Record ID, asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    await (await _db).update('royalty_records', {
+      'asset_type': asset, 'asset_id': assetKey, 'payee_name': payee,
+      'period_start': start?.toIso8601String().split('T').first,
+      'period_end': end?.toIso8601String().split('T').first,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteCatalogueRecord(String kind, String id) async {
+    if (id.trim().isEmpty) throw ArgumentError('Record ID is required.');
+    final db = await _db;
+    await db.transaction((txn) async {
+      switch (kind) {
+        case 'Artist':
+          await txn.delete('composition_credits', where: 'artist_id = ?', whereArgs: [id]);
+          await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Release':
+          await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
+          await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Label':
+          await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
+            where: 'label_id = ?', whereArgs: [id]);
+          await txn.delete('labels', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Company':
+          await txn.delete('companies', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Distributor':
+          await txn.delete('distributors', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Publisher':
+          await txn.rawUpdate('''
+            UPDATE compositions SET publisher_name = NULL
+            WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id = ?)
+          ''', [id]);
+          await txn.delete('publishers', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Royalty':
+          await txn.delete('royalty_records', where: 'id = ?', whereArgs: [id]);
+          break;
+        default:
+          throw ArgumentError('Unsupported catalogue record type.');
+      }
+    });
+  }
+
+  Future<void> bulkDeleteCatalogueRecords(Map<String, List<String>> selections) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      for (final entry in selections.entries) {
+        final ids = entry.value.toSet().where((id) => id.trim().isNotEmpty).toList();
+        if (ids.isEmpty) continue;
+        final marks = List.filled(ids.length, '?').join(',');
+        switch (entry.key) {
+          case 'Artist':
+            await txn.delete('composition_credits', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Release':
+            await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
+            await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Label':
+            await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
+              where: 'label_id IN ($marks)', whereArgs: ids);
+            await txn.delete('labels', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Company':
+            await txn.update('releases', {'company_id': null}, where: 'company_id IN ($marks)', whereArgs: ids);
+            await txn.delete('companies', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Distributor':
+            await txn.update('releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
+            await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Publisher':
+            await txn.rawUpdate('''
+              UPDATE compositions SET publisher_name = NULL
+              WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id IN ($marks))
+            ''', ids);
+            await txn.update('composition_publishers', {'publisher_id': null}, where: 'publisher_id IN ($marks)', whereArgs: ids);
+            await txn.delete('publishers', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Royalty':
+            await txn.delete('royalty_records', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          default:
+            throw ArgumentError('Unsupported catalogue record type: ${entry.key}');
+        }
+      }
+    });
+  }
+
+  Future<void> bulkUpdateNotes(String kind, List<String> ids, String notes) async {
+    if (ids.isEmpty) return;
+    final table = switch (kind) {
+      'Artist' => 'artists',
+      'Label' => 'labels',
+      'Company' => 'companies',
+      'Distributor' => 'distributors',
+      'Publisher' => 'publishers',
+      'Release' => 'releases',
+      _ => throw ArgumentError('Bulk notes update is not supported for $kind.'),
+    };
+    final cleanIds = ids.toSet().toList();
+    final marks = List.filled(cleanIds.length, '?').join(',');
+    await (await _db).update(table, {'notes': notes.trim().isEmpty ? null : notes.trim(), 'updated_at': _now()},
+      where: 'id IN ($marks)', whereArgs: cleanIds);
+  }
+
+  Future<List<Map<String, Object?>>> recentCatalogueActivity({int limit = 12}) async =>
+      (await _db).rawQuery('''
+        SELECT * FROM (
+          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM artists
+          UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM labels
+          UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM companies
+          UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM distributors
+          UNION ALL SELECT 'Publisher', id, name, created_at, updated_at FROM publishers
+          UNION ALL SELECT 'Release', id, title, created_at, updated_at FROM releases
+          UNION ALL SELECT 'Composition', id, title, created_at, updated_at FROM compositions
+        ) ORDER BY COALESCE(updated_at, created_at) DESC LIMIT ?
+      ''', [limit]);
+
+  DateTime? _ownershipDate(String? value, String field) {
+    if (value == null || value.trim().isEmpty) return null;
+    final parsed = DateTime.tryParse(value.trim());
+    if (parsed == null) throw ArgumentError('Invalid ownership $field.');
+    return DateTime.utc(parsed.year, parsed.month, parsed.day);
+  }
+
+}
+).hasMatch(code)) {
+          throw ArgumentError('ISRC must use the standard 12-character format.');
+        }
+        final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
+        final suppliedId = (track['id'] ?? '').toString();
+        final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)
+            ? suppliedId
+            : _id('release_tracks');
+        final now = _now();
+        final values = {
+          'release_id': releaseId,
+          'title': title,
+          'isrc': code.isEmpty ? null : code,
+          'isrc_source': code.isEmpty ? null : 'existing',
+          'media_file_id': mediaId.isEmpty ? null : mediaId,
+          'notes': track['notes'],
+          'updated_at': now,
+        };
+        if (existingIds.contains(trackId)) {
+          await txn.update('release_tracks', values, where: 'id = ?', whereArgs: [trackId]);
+        } else {
+          await txn.insert('release_tracks', {
+            'id': trackId, ...values, 'created_at': now,
+          });
+        }
+        retainedIds.add(trackId);
+      }
+      final removedIds = existingIds.difference(retainedIds).toList();
+      if (removedIds.isNotEmpty) {
+        final marks = List.filled(removedIds.length, '?').join(',');
+        await txn.delete('release_tracks', where: 'id IN ($marks)', whereArgs: removedIds);
+      }
+      await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
+    });
+  }
+
+  Future<List<Map<String,Object?>>> releaseCatalogue() async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        ORDER BY r.release_number DESC
+      ''');
+
+
+  Future<List<Map<String,Object?>>> releasesForLabel(String labelId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.label_id = ? ORDER BY r.release_number DESC
+      ''', [labelId]);
+
+  Future<List<Map<String,Object?>>> releasesForCompany(String companyId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.company_id = ? ORDER BY r.release_number DESC
+      ''', [companyId]);
+
+  Future<List<Map<String,Object?>>> releasesForDistributor(String distributorId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.distributor_id = ? ORDER BY r.release_number DESC
+      ''', [distributorId]);
+
+  Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
+      (await _db).rawQuery('''
+        SELECT rt.*
+        FROM release_tracks rt WHERE rt.release_id = ? ORDER BY rt.created_at, rt.id
+      ''',[releaseId]);
+
+  Future<List<Map<String,Object?>>> royalties() async =>
+      (await _db).query('royalty_records', orderBy: 'period_end DESC, created_at DESC');
+
+  Future<void> createRoyalty({
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    final now = _now();
+    await (await _db).insert('royalty_records', {
+      'id': _id('royalty'), 'asset_type': asset, 'asset_id': assetKey,
+      'payee_name': payee, 'period_start': periodStart, 'period_end': periodEnd,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(),
+      'created_at': now, 'updated_at': now,
+    });
+  }
+
+  Future<void> updateRoyalty({
+    required String id,
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (id.trim().isEmpty || asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Record ID, asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    await (await _db).update('royalty_records', {
+      'asset_type': asset, 'asset_id': assetKey, 'payee_name': payee,
+      'period_start': start?.toIso8601String().split('T').first,
+      'period_end': end?.toIso8601String().split('T').first,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteCatalogueRecord(String kind, String id) async {
+    if (id.trim().isEmpty) throw ArgumentError('Record ID is required.');
+    final db = await _db;
+    await db.transaction((txn) async {
+      switch (kind) {
+        case 'Artist':
+          await txn.delete('composition_credits', where: 'artist_id = ?', whereArgs: [id]);
+          await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Release':
+          await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
+          await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Label':
+          await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
+            where: 'label_id = ?', whereArgs: [id]);
+          await txn.delete('labels', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Company':
+          await txn.delete('companies', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Distributor':
+          await txn.delete('distributors', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Publisher':
+          await txn.rawUpdate('''
+            UPDATE compositions SET publisher_name = NULL
+            WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id = ?)
+          ''', [id]);
+          await txn.delete('publishers', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Royalty':
+          await txn.delete('royalty_records', where: 'id = ?', whereArgs: [id]);
+          break;
+        default:
+          throw ArgumentError('Unsupported catalogue record type.');
+      }
+    });
+  }
+
+  Future<void> bulkDeleteCatalogueRecords(Map<String, List<String>> selections) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      for (final entry in selections.entries) {
+        final ids = entry.value.toSet().where((id) => id.trim().isNotEmpty).toList();
+        if (ids.isEmpty) continue;
+        final marks = List.filled(ids.length, '?').join(',');
+        switch (entry.key) {
+          case 'Artist':
+            await txn.delete('composition_credits', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Release':
+            await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
+            await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Label':
+            await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
+              where: 'label_id IN ($marks)', whereArgs: ids);
+            await txn.delete('labels', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Company':
+            await txn.update('releases', {'company_id': null}, where: 'company_id IN ($marks)', whereArgs: ids);
+            await txn.delete('companies', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Distributor':
+            await txn.update('releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
+            await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Publisher':
+            await txn.rawUpdate('''
+              UPDATE compositions SET publisher_name = NULL
+              WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id IN ($marks))
+            ''', ids);
+            await txn.update('composition_publishers', {'publisher_id': null}, where: 'publisher_id IN ($marks)', whereArgs: ids);
+            await txn.delete('publishers', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Royalty':
+            await txn.delete('royalty_records', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          default:
+            throw ArgumentError('Unsupported catalogue record type: ${entry.key}');
+        }
+      }
+    });
+  }
+
+  Future<void> bulkUpdateNotes(String kind, List<String> ids, String notes) async {
+    if (ids.isEmpty) return;
+    final table = switch (kind) {
+      'Artist' => 'artists',
+      'Label' => 'labels',
+      'Company' => 'companies',
+      'Distributor' => 'distributors',
+      'Publisher' => 'publishers',
+      'Release' => 'releases',
+      _ => throw ArgumentError('Bulk notes update is not supported for $kind.'),
+    };
+    final cleanIds = ids.toSet().toList();
+    final marks = List.filled(cleanIds.length, '?').join(',');
+    await (await _db).update(table, {'notes': notes.trim().isEmpty ? null : notes.trim(), 'updated_at': _now()},
+      where: 'id IN ($marks)', whereArgs: cleanIds);
+  }
+
+  Future<List<Map<String, Object?>>> recentCatalogueActivity({int limit = 12}) async =>
+      (await _db).rawQuery('''
+        SELECT * FROM (
+          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM artists
+          UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM labels
+          UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM companies
+          UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM distributors
+          UNION ALL SELECT 'Publisher', id, name, created_at, updated_at FROM publishers
+          UNION ALL SELECT 'Release', id, title, created_at, updated_at FROM releases
+          UNION ALL SELECT 'Composition', id, title, created_at, updated_at FROM compositions
+        ) ORDER BY COALESCE(updated_at, created_at) DESC LIMIT ?
+      ''', [limit]);
+
+  DateTime? _ownershipDate(String? value, String field) {
+    if (value == null || value.trim().isEmpty) return null;
+    final parsed = DateTime.tryParse(value.trim());
+    if (parsed == null) throw ArgumentError('Invalid ownership $field.');
+    return DateTime.utc(parsed.year, parsed.month, parsed.day);
+  }
+
+}
+).hasMatch(code)) {
+          throw ArgumentError('ISRC must use the standard 12-character format.');
+        }
+        final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
+        final suppliedId = (track['id'] ?? '').toString();
+        final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)
+            ? suppliedId
+            : _id('release_tracks');
+        final now = _now();
+        final values = {
+          'release_id': releaseId,
+          'title': title,
+          'isrc': code.isEmpty ? null : code,
+          'isrc_source': code.isEmpty ? null : 'existing',
+          'media_file_id': mediaId.isEmpty ? null : mediaId,
+          'notes': track['notes'],
+          'updated_at': now,
+        };
+        if (existingIds.contains(trackId)) {
+          await txn.update('release_tracks', values, where: 'id = ?', whereArgs: [trackId]);
+        } else {
+          await txn.insert('release_tracks', {
+            'id': trackId, ...values, 'created_at': now,
+          });
+        }
+        retainedIds.add(trackId);
+      }
+      final removedIds = existingIds.difference(retainedIds).toList();
+      if (removedIds.isNotEmpty) {
+        final marks = List.filled(removedIds.length, '?').join(',');
+        await txn.delete('release_tracks', where: 'id IN ($marks)', whereArgs: removedIds);
+      }
+      await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
+    });
+  }
+
+  Future<List<Map<String,Object?>>> releaseCatalogue() async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        ORDER BY r.release_number DESC
+      ''');
+
+
+  Future<List<Map<String,Object?>>> releasesForLabel(String labelId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.label_id = ? ORDER BY r.release_number DESC
+      ''', [labelId]);
+
+  Future<List<Map<String,Object?>>> releasesForCompany(String companyId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.company_id = ? ORDER BY r.release_number DESC
+      ''', [companyId]);
+
+  Future<List<Map<String,Object?>>> releasesForDistributor(String distributorId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.distributor_id = ? ORDER BY r.release_number DESC
+      ''', [distributorId]);
+
+  Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
+      (await _db).rawQuery('''
+        SELECT rt.*
+        FROM release_tracks rt WHERE rt.release_id = ? ORDER BY rt.created_at, rt.id
+      ''',[releaseId]);
+
+  Future<List<Map<String,Object?>>> royalties() async =>
+      (await _db).query('royalty_records', orderBy: 'period_end DESC, created_at DESC');
+
+  Future<void> createRoyalty({
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    final now = _now();
+    await (await _db).insert('royalty_records', {
+      'id': _id('royalty'), 'asset_type': asset, 'asset_id': assetKey,
+      'payee_name': payee, 'period_start': periodStart, 'period_end': periodEnd,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(),
+      'created_at': now, 'updated_at': now,
+    });
+  }
+
+  Future<void> updateRoyalty({
+    required String id,
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (id.trim().isEmpty || asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Record ID, asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    await (await _db).update('royalty_records', {
+      'asset_type': asset, 'asset_id': assetKey, 'payee_name': payee,
+      'period_start': start?.toIso8601String().split('T').first,
+      'period_end': end?.toIso8601String().split('T').first,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteCatalogueRecord(String kind, String id) async {
+    if (id.trim().isEmpty) throw ArgumentError('Record ID is required.');
+    final db = await _db;
+    await db.transaction((txn) async {
+      switch (kind) {
+        case 'Artist':
+          await txn.delete('composition_credits', where: 'artist_id = ?', whereArgs: [id]);
+          await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Release':
+          await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
+          await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Label':
+          await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
+            where: 'label_id = ?', whereArgs: [id]);
+          await txn.delete('labels', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Company':
+          await txn.delete('companies', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Distributor':
+          await txn.delete('distributors', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Publisher':
+          await txn.rawUpdate('''
+            UPDATE compositions SET publisher_name = NULL
+            WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id = ?)
+          ''', [id]);
+          await txn.delete('publishers', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Royalty':
+          await txn.delete('royalty_records', where: 'id = ?', whereArgs: [id]);
+          break;
+        default:
+          throw ArgumentError('Unsupported catalogue record type.');
+      }
+    });
+  }
+
+  Future<void> bulkDeleteCatalogueRecords(Map<String, List<String>> selections) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      for (final entry in selections.entries) {
+        final ids = entry.value.toSet().where((id) => id.trim().isNotEmpty).toList();
+        if (ids.isEmpty) continue;
+        final marks = List.filled(ids.length, '?').join(',');
+        switch (entry.key) {
+          case 'Artist':
+            await txn.delete('composition_credits', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Release':
+            await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
+            await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Label':
+            await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
+              where: 'label_id IN ($marks)', whereArgs: ids);
+            await txn.delete('labels', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Company':
+            await txn.update('releases', {'company_id': null}, where: 'company_id IN ($marks)', whereArgs: ids);
+            await txn.delete('companies', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Distributor':
+            await txn.update('releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
+            await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Publisher':
+            await txn.rawUpdate('''
+              UPDATE compositions SET publisher_name = NULL
+              WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id IN ($marks))
+            ''', ids);
+            await txn.update('composition_publishers', {'publisher_id': null}, where: 'publisher_id IN ($marks)', whereArgs: ids);
+            await txn.delete('publishers', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Royalty':
+            await txn.delete('royalty_records', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          default:
+            throw ArgumentError('Unsupported catalogue record type: ${entry.key}');
+        }
+      }
+    });
+  }
+
+  Future<void> bulkUpdateNotes(String kind, List<String> ids, String notes) async {
+    if (ids.isEmpty) return;
+    final table = switch (kind) {
+      'Artist' => 'artists',
+      'Label' => 'labels',
+      'Company' => 'companies',
+      'Distributor' => 'distributors',
+      'Publisher' => 'publishers',
+      'Release' => 'releases',
+      _ => throw ArgumentError('Bulk notes update is not supported for $kind.'),
+    };
+    final cleanIds = ids.toSet().toList();
+    final marks = List.filled(cleanIds.length, '?').join(',');
+    await (await _db).update(table, {'notes': notes.trim().isEmpty ? null : notes.trim(), 'updated_at': _now()},
+      where: 'id IN ($marks)', whereArgs: cleanIds);
+  }
+
+  Future<List<Map<String, Object?>>> recentCatalogueActivity({int limit = 12}) async =>
+      (await _db).rawQuery('''
+        SELECT * FROM (
+          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM artists
+          UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM labels
+          UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM companies
+          UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM distributors
+          UNION ALL SELECT 'Publisher', id, name, created_at, updated_at FROM publishers
+          UNION ALL SELECT 'Release', id, title, created_at, updated_at FROM releases
+          UNION ALL SELECT 'Composition', id, title, created_at, updated_at FROM compositions
+        ) ORDER BY COALESCE(updated_at, created_at) DESC LIMIT ?
+      ''', [limit]);
+
+  DateTime? _ownershipDate(String? value, String field) {
+    if (value == null || value.trim().isEmpty) return null;
+    final parsed = DateTime.tryParse(value.trim());
+    if (parsed == null) throw ArgumentError('Invalid ownership $field.');
+    return DateTime.utc(parsed.year, parsed.month, parsed.day);
+  }
+
+}
+).hasMatch(code)) {
+          throw ArgumentError('ISRC must use the standard 12-character format.');
+        }
+        final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
+        final suppliedId = (track['id'] ?? '').toString();
+        final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)
+            ? suppliedId
+            : _id('release_tracks');
+        final now = _now();
+        final values = {
+          'release_id': releaseId,
+          'title': title,
+          'isrc': code.isEmpty ? null : code,
+          'isrc_source': code.isEmpty ? null : 'existing',
+          'media_file_id': mediaId.isEmpty ? null : mediaId,
+          'notes': track['notes'],
+          'updated_at': now,
+        };
+        if (existingIds.contains(trackId)) {
+          await txn.update('release_tracks', values, where: 'id = ?', whereArgs: [trackId]);
+        } else {
+          await txn.insert('release_tracks', {
+            'id': trackId, ...values, 'created_at': now,
+          });
+        }
+        retainedIds.add(trackId);
+      }
+      final removedIds = existingIds.difference(retainedIds).toList();
+      if (removedIds.isNotEmpty) {
+        final marks = List.filled(removedIds.length, '?').join(',');
+        await txn.delete('release_tracks', where: 'id IN ($marks)', whereArgs: removedIds);
+      }
+      await txn.update('releases', {'updated_at': _now()}, where: 'id = ?', whereArgs: [releaseId]);
+    });
+  }
+
+  Future<List<Map<String,Object?>>> releaseCatalogue() async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        ORDER BY r.release_number DESC
+      ''');
+
+
+  Future<List<Map<String,Object?>>> releasesForLabel(String labelId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.label_id = ? ORDER BY r.release_number DESC
+      ''', [labelId]);
+
+  Future<List<Map<String,Object?>>> releasesForCompany(String companyId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.company_id = ? ORDER BY r.release_number DESC
+      ''', [companyId]);
+
+  Future<List<Map<String,Object?>>> releasesForDistributor(String distributorId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.distributor_id = ? ORDER BY r.release_number DESC
+      ''', [distributorId]);
+
+  Future<List<Map<String,Object?>>> releaseTracks(String releaseId) async =>
+      (await _db).rawQuery('''
+        SELECT rt.*
+        FROM release_tracks rt WHERE rt.release_id = ? ORDER BY rt.created_at, rt.id
+      ''',[releaseId]);
+
+  Future<List<Map<String,Object?>>> royalties() async =>
+      (await _db).query('royalty_records', orderBy: 'period_end DESC, created_at DESC');
+
+  Future<void> createRoyalty({
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    final now = _now();
+    await (await _db).insert('royalty_records', {
+      'id': _id('royalty'), 'asset_type': asset, 'asset_id': assetKey,
+      'payee_name': payee, 'period_start': periodStart, 'period_end': periodEnd,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(),
+      'created_at': now, 'updated_at': now,
+    });
+  }
+
+  Future<void> updateRoyalty({
+    required String id,
+    required String assetType,
+    required String assetId,
+    required String payeeName,
+    required double grossAmount,
+    double deductions = 0,
+    required String currencyCode,
+    String? periodStart,
+    String? periodEnd,
+    String status = 'pending',
+    String? paidAt,
+    String? reference,
+    String? notes,
+  }) async {
+    const statuses = {'pending','approved','paid','disputed'};
+    final asset = assetType.trim().toLowerCase();
+    final assetKey = assetId.trim();
+    final payee = payeeName.trim();
+    final currency = currencyCode.trim().toUpperCase();
+    if (id.trim().isEmpty || asset.isEmpty || assetKey.isEmpty || payee.isEmpty || currency.length != 3) {
+      throw ArgumentError('Record ID, asset, payee and a 3-letter currency code are required.');
+    }
+    if (!grossAmount.isFinite || !deductions.isFinite || grossAmount < 0 || deductions < 0 || deductions > grossAmount) {
+      throw ArgumentError('Royalty amounts must be valid and deductions cannot exceed gross.');
+    }
+    if (!statuses.contains(status)) throw ArgumentError('Invalid royalty status.');
+    final start = _ownershipDate(periodStart, 'royalty period start');
+    final end = _ownershipDate(periodEnd, 'royalty period end');
+    if (start != null && end != null && end.isBefore(start)) throw ArgumentError('Royalty period end cannot be before its start.');
+    final paidDate = _ownershipDate(paidAt, 'paid date');
+    if (status == 'paid' && paidDate == null) throw ArgumentError('Paid date is required for paid royalties.');
+    await (await _db).update('royalty_records', {
+      'asset_type': asset, 'asset_id': assetKey, 'payee_name': payee,
+      'period_start': start?.toIso8601String().split('T').first,
+      'period_end': end?.toIso8601String().split('T').first,
+      'gross_amount': grossAmount, 'deductions': deductions,
+      'net_amount': grossAmount - deductions, 'currency_code': currency,
+      'status': status, 'paid_at': paidDate?.toIso8601String().split('T').first,
+      'reference': reference?.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
+    }, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteCatalogueRecord(String kind, String id) async {
+    if (id.trim().isEmpty) throw ArgumentError('Record ID is required.');
+    final db = await _db;
+    await db.transaction((txn) async {
+      switch (kind) {
+        case 'Artist':
+          await txn.delete('composition_credits', where: 'artist_id = ?', whereArgs: [id]);
+          await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Release':
+          await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
+          await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Label':
+          await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
+            where: 'label_id = ?', whereArgs: [id]);
+          await txn.delete('labels', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Company':
+          await txn.delete('companies', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Distributor':
+          await txn.delete('distributors', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Publisher':
+          await txn.rawUpdate('''
+            UPDATE compositions SET publisher_name = NULL
+            WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id = ?)
+          ''', [id]);
+          await txn.delete('publishers', where: 'id = ?', whereArgs: [id]);
+          break;
+        case 'Royalty':
+          await txn.delete('royalty_records', where: 'id = ?', whereArgs: [id]);
+          break;
+        default:
+          throw ArgumentError('Unsupported catalogue record type.');
+      }
+    });
+  }
+
+  Future<void> bulkDeleteCatalogueRecords(Map<String, List<String>> selections) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      for (final entry in selections.entries) {
+        final ids = entry.value.toSet().where((id) => id.trim().isNotEmpty).toList();
+        if (ids.isEmpty) continue;
+        final marks = List.filled(ids.length, '?').join(',');
+        switch (entry.key) {
+          case 'Artist':
+            await txn.delete('composition_credits', where: 'artist_id IN ($marks)', whereArgs: ids);
+            await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Release':
+            await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
+            await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Label':
+            await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
+              where: 'label_id IN ($marks)', whereArgs: ids);
+            await txn.delete('labels', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Company':
+            await txn.update('releases', {'company_id': null}, where: 'company_id IN ($marks)', whereArgs: ids);
+            await txn.delete('companies', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Distributor':
+            await txn.update('releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
+            await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Publisher':
+            await txn.rawUpdate('''
+              UPDATE compositions SET publisher_name = NULL
+              WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id IN ($marks))
+            ''', ids);
+            await txn.update('composition_publishers', {'publisher_id': null}, where: 'publisher_id IN ($marks)', whereArgs: ids);
+            await txn.delete('publishers', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Royalty':
+            await txn.delete('royalty_records', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          default:
+            throw ArgumentError('Unsupported catalogue record type: ${entry.key}');
+        }
+      }
+    });
+  }
+
+  Future<void> bulkUpdateNotes(String kind, List<String> ids, String notes) async {
+    if (ids.isEmpty) return;
+    final table = switch (kind) {
+      'Artist' => 'artists',
+      'Label' => 'labels',
+      'Company' => 'companies',
+      'Distributor' => 'distributors',
+      'Publisher' => 'publishers',
+      'Release' => 'releases',
+      _ => throw ArgumentError('Bulk notes update is not supported for $kind.'),
+    };
+    final cleanIds = ids.toSet().toList();
+    final marks = List.filled(cleanIds.length, '?').join(',');
+    await (await _db).update(table, {'notes': notes.trim().isEmpty ? null : notes.trim(), 'updated_at': _now()},
+      where: 'id IN ($marks)', whereArgs: cleanIds);
+  }
+
+  Future<List<Map<String, Object?>>> recentCatalogueActivity({int limit = 12}) async =>
+      (await _db).rawQuery('''
+        SELECT * FROM (
+          SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM artists
+          UNION ALL SELECT 'Label', id, name, created_at, updated_at FROM labels
+          UNION ALL SELECT 'Company', id, name, created_at, updated_at FROM companies
+          UNION ALL SELECT 'Distributor', id, name, created_at, updated_at FROM distributors
+          UNION ALL SELECT 'Publisher', id, name, created_at, updated_at FROM publishers
+          UNION ALL SELECT 'Release', id, title, created_at, updated_at FROM releases
+          UNION ALL SELECT 'Composition', id, title, created_at, updated_at FROM compositions
+        ) ORDER BY COALESCE(updated_at, created_at) DESC LIMIT ?
+      ''', [limit]);
+
+  DateTime? _ownershipDate(String? value, String field) {
+    if (value == null || value.trim().isEmpty) return null;
+    final parsed = DateTime.tryParse(value.trim());
+    if (parsed == null) throw ArgumentError('Invalid ownership $field.');
+    return DateTime.utc(parsed.year, parsed.month, parsed.day);
+  }
+
+}
+).hasMatch(code)) {
+          throw ArgumentError('ISRC must use the standard 12-character format.');
+        }
         final mediaId = (track['mediaFileId'] ?? track['media_file_id'] ?? '').toString().trim();
         final suppliedId = (track['id'] ?? '').toString();
         final trackId = suppliedId.isNotEmpty && existingIds.contains(suppliedId)

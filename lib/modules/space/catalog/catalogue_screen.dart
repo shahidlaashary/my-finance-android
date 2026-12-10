@@ -343,6 +343,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   kind: formKind, artists: _artists, labels: _labels, companies: _companies,
                   publishers: _publishers, distributors: _distributors, releases: _releases, audioFiles: _audioFiles,
                   initialValues: initialValues, isEditing: editing,
+                  onGenerateIsrc: _service.nextReleaseTrackIsrc,
                   onCreateArtist: (name) async {
                     await _service.createArtist(name);
                     final updated = await _service.artists();
@@ -469,6 +470,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                       distributors: _distributors,
                       releases: _releases,
                       audioFiles: _audioFiles,
+                      onGenerateIsrc: _service.nextReleaseTrackIsrc,
                       onCreateArtist: (name) async {
                     await _service.createArtist(name);
                     final updated = await _service.artists();

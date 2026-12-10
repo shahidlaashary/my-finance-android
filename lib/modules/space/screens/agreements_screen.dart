@@ -1241,6 +1241,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     for (final item in fields.whereType<Map>()) {
       if (item['stage'] != stage || item['visible'] == false || item['required'] != true) continue;
       final key = item['key']?.toString() ?? '';
+      // Applicant has its own visible TextFormField validator. Let that
+      // field show the inline red border and "Required" message instead of
+      // duplicating the same validation in a bottom SnackBar.
+      if (key == 'applicant') continue;
       if ((values[key] ?? '').trim().isEmpty) {
         return item['label']?.toString() ?? key;
       }
@@ -1567,7 +1571,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               )),
             ]),
           ),
-          _field(_stampApplicant, 'Applicant'), _field(_stampFather, 'S/O'),
+          _field(_stampApplicant, 'Applicant', required: true), _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

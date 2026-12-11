@@ -129,25 +129,43 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                     'province': province,
                     'provinceCode': _provinceCodes[province]!,
                   };
-                  if (existing == null) {
-                    await MySpaceService.instance.addEStampVendorCity(
-                      vendorName: values['vendorName']!,
-                      city: values['city']!,
-                      cityCode: values['cityCode']!,
-                      province: values['province']!,
-                      provinceCode: values['provinceCode']!,
-                    );
-                  } else {
-                    await MySpaceService.instance.updateEStampVendorCity(
-                      id: existing['id'] as int,
-                      vendorName: values['vendorName']!,
-                      city: values['city']!,
-                      cityCode: values['cityCode']!,
-                      province: values['province']!,
-                      provinceCode: values['provinceCode']!,
+                  try {
+                    if (existing == null) {
+                      await MySpaceService.instance.addEStampVendorCity(
+                        vendorName: values['vendorName']!,
+                        city: values['city']!,
+                        cityCode: values['cityCode']!,
+                        province: values['province']!,
+                        provinceCode: values['provinceCode']!,
+                      );
+                    } else {
+                      await MySpaceService.instance.updateEStampVendorCity(
+                        id: existing['id'] as int,
+                        vendorName: values['vendorName']!,
+                        city: values['city']!,
+                        cityCode: values['cityCode']!,
+                        province: values['province']!,
+                        provinceCode: values['provinceCode']!,
+                      );
+                    }
+                    if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+                  } catch (error) {
+                    if (!dialogContext.mounted) return;
+                    final message = error is FormatException ? error.message.toString() : error.toString();
+                    await showDialog<void>(
+                      context: dialogContext,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Unable to save vendor'),
+                        content: Text(message),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: const Text('OK'),
+                          ),
+                        ],
+                      ),
                     );
                   }
-                  if (dialogContext.mounted) Navigator.pop(dialogContext, true);
                 },
                 child: const Text('Save'),
               ),
@@ -302,7 +320,6 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                             value: (row['is_active'] as int? ?? 1) == 1,
                                             onChanged: (value) => _setVendorActive(row, value),
                                             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                            visualDensity: VisualDensity.compact,
                                           ),
                                         ),
                                       ),

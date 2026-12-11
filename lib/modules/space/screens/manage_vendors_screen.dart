@@ -323,21 +323,46 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                           ),
                                         ),
                                       ),
-                                      IconButton(
-                                        tooltip: 'Edit',
-                                        visualDensity: VisualDensity.compact,
-                                        constraints: const BoxConstraints.tightFor(width: 28, height: 36),
-                                        padding: EdgeInsets.zero,
-                                        icon: const Icon(Icons.edit_outlined, size: 22),
-                                        onPressed: () => _edit(existing: row),
-                                      ),
-                                      IconButton(
-                                        tooltip: 'Delete',
-                                        visualDensity: VisualDensity.compact,
-                                        constraints: const BoxConstraints.tightFor(width: 28, height: 36),
-                                        padding: EdgeInsets.zero,
-                                        icon: const Icon(Icons.delete_outline, size: 22),
-                                        onPressed: () => _delete(row),
+                                      SizedBox(
+                                        width: 36,
+                                        height: 36,
+                                        child: PopupMenuButton<String>(
+                                          tooltip: 'More options',
+                                          padding: EdgeInsets.zero,
+                                          iconSize: 22,
+                                          icon: const Icon(Icons.more_vert),
+                                          onSelected: (value) {
+                                            if (value == 'edit') {
+                                              _edit(existing: row);
+                                            } else if (value == 'delete') {
+                                              _delete(row);
+                                            }
+                                          },
+                                          itemBuilder: (context) => [
+                                            const PopupMenuItem<String>(
+                                              value: 'edit',
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(Icons.edit_outlined, size: 20),
+                                                  SizedBox(width: 12),
+                                                  Text('Edit'),
+                                                ],
+                                              ),
+                                            ),
+                                            const PopupMenuItem<String>(
+                                              value: 'delete',
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(Icons.delete_outline, size: 20),
+                                                  SizedBox(width: 12),
+                                                  Text('Delete'),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   ),

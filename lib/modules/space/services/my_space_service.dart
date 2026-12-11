@@ -174,10 +174,11 @@ class MySpaceService {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         province TEXT NOT NULL,
         province_code TEXT NOT NULL,
-        city TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        city TEXT NOT NULL COLLATE NOCASE,
         city_code TEXT NOT NULL,
-        vendor_name TEXT NOT NULL COLLATE NOCASE UNIQUE,
-        next_serial INTEGER NOT NULL
+        vendor_name TEXT NOT NULL COLLATE NOCASE,
+        next_serial INTEGER NOT NULL,
+        UNIQUE (province COLLATE NOCASE, city COLLATE NOCASE, vendor_name COLLATE NOCASE)
       )
     ''');
     await db.execute('''
@@ -368,18 +369,48 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String cityCode,
     required String vendorName,
   }) async {
+    final cleanProvince = province.trim();
     final cleanCity = city.trim();
     final cleanVendor = vendorName.trim();
     if (cleanCity.isEmpty || cleanVendor.isEmpty) {
       throw const FormatException('City and vendor name are required.');
     }
     final db = await database;
-    final maxRows = await db.rawQuery('SELECT MAX(next_serial) AS maximum FROM space_estamp_city_vendors');
+    final existingCity = await db.query(
+      'space_estamp_city_vendors',
+      where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE',
+      whereArgs: [cleanProvince, cleanCity],
+      limit: 1,
+    );
+    final sharedProvinceCode = existingCity.isNotEmpty
+        ? existingCity.first['province_code'].toString()
+        : provinceCode.trim().toUpperCase();
+    final sharedCityCode = existingCity.isNotEmpty
+        ? existingCity.first['city_code'].toString()
+        : cityCode.trim().toUpperCase();
+
+    final duplicate = await db.query(
+      'space_estamp_city_vendors',
+      columns: ['id'],
+      where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND vendor_name = ? COLLATE NOCASE',
+      whereArgs: [cleanProvince, cleanCity, cleanVendor],
+      limit: 1,
+    );
+    if (duplicate.isNotEmpty) {
+      throw const FormatException('This vendor already exists in this city.');
+    }
+
+    final maxRows = await db.rawQuery(
+      'SELECT MAX(next_serial) AS maximum FROM space_estamp_city_vendors',
+    );
     final maximum = (maxRows.first['maximum'] as int?) ?? 1;
     return db.insert('space_estamp_city_vendors', {
-      'province': province.trim(), 'province_code': provinceCode.trim().toUpperCase(),
-      'city': cleanCity, 'city_code': cityCode.trim().toUpperCase(),
-      'vendor_name': cleanVendor, 'next_serial': maximum + 1000,
+      'province': cleanProvince,
+      'province_code': sharedProvinceCode,
+      'city': cleanCity,
+      'city_code': sharedCityCode,
+      'vendor_name': cleanVendor,
+      'next_serial': maximum + 1000,
     });
   }
 
@@ -391,14 +422,42 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String cityCode,
     required String vendorName,
   }) async {
+    final cleanProvince = province.trim();
     final cleanCity = city.trim();
     final cleanVendor = vendorName.trim();
     if (cleanCity.isEmpty || cleanVendor.isEmpty) {
       throw const FormatException('City and vendor name are required.');
     }
-    await (await database).update('space_estamp_city_vendors', {
-      'province': province.trim(), 'province_code': provinceCode.trim().toUpperCase(),
-      'city': cleanCity, 'city_code': cityCode.trim().toUpperCase(),
+    final db = await database;
+    final existingCity = await db.query(
+      'space_estamp_city_vendors',
+      where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND id != ?',
+      whereArgs: [cleanProvince, cleanCity, id],
+      limit: 1,
+    );
+    final sharedProvinceCode = existingCity.isNotEmpty
+        ? existingCity.first['province_code'].toString()
+        : provinceCode.trim().toUpperCase();
+    final sharedCityCode = existingCity.isNotEmpty
+        ? existingCity.first['city_code'].toString()
+        : cityCode.trim().toUpperCase();
+
+    final duplicate = await db.query(
+      'space_estamp_city_vendors',
+      columns: ['id'],
+      where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND vendor_name = ? COLLATE NOCASE AND id != ?',
+      whereArgs: [cleanProvince, cleanCity, cleanVendor, id],
+      limit: 1,
+    );
+    if (duplicate.isNotEmpty) {
+      throw const FormatException('This vendor already exists in this city.');
+    }
+
+    await db.update('space_estamp_city_vendors', {
+      'province': cleanProvince,
+      'province_code': sharedProvinceCode,
+      'city': cleanCity,
+      'city_code': sharedCityCode,
       'vendor_name': cleanVendor,
     }, where: 'id = ?', whereArgs: [id]);
   }

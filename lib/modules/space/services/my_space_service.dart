@@ -188,14 +188,38 @@ class MySpaceService {
         FOREIGN KEY (vendor_id) REFERENCES space_estamp_city_vendors(id) ON DELETE CASCADE
       )
     ''');
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS space_estamp_identifiers (
-        e_stamp_id TEXT PRIMARY KEY COLLATE BINARY,
-        barcode_value TEXT NOT NULL UNIQUE COLLATE BINARY,
-        agreement_id INTEGER NOT NULL UNIQUE,
-        created_at TEXT NOT NULL
-      )
-    ''');
+    final identifierTables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?)",
+      ['space_estamp_identifiers', 'estamp_identifiers'],
+    );
+    final hasLegacyIdentifierTable = identifierTables.any(
+      (row) => row['name'] == 'space_estamp_identifiers',
+    );
+    final hasIdentifierTable = identifierTables.any(
+      (row) => row['name'] == 'estamp_identifiers',
+    );
+    if (hasLegacyIdentifierTable && !hasIdentifierTable) {
+      await db.execute(
+        'ALTER TABLE space_estamp_identifiers RENAME TO estamp_identifiers',
+      );
+    } else {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS estamp_identifiers (
+          e_stamp_id TEXT PRIMARY KEY COLLATE BINARY,
+          barcode_value TEXT NOT NULL UNIQUE COLLATE BINARY,
+          agreement_id INTEGER NOT NULL UNIQUE,
+          created_at TEXT NOT NULL
+        )
+      ''');
+      if (hasLegacyIdentifierTable) {
+        await db.execute('''
+          INSERT OR IGNORE INTO estamp_identifiers
+            (e_stamp_id, barcode_value, agreement_id, created_at)
+          SELECT e_stamp_id, barcode_value, agreement_id, created_at
+          FROM space_estamp_identifiers
+        ''');
+      }
+    }
     final vendorCityCount = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM space_estamp_city_vendors')) ?? 0;
     if (vendorCityCount == 0) {
@@ -230,7 +254,7 @@ class MySpaceService {
             ? metadata['barcode_value'].toString().trim()
             : (vendorSerialPattern.firstMatch(vendorInfo)?.group(1) ??
                 ('LEGACY-' + agreement['id'].toString()));
-        await db.insert('space_estamp_identifiers', {
+        await db.insert('estamp_identifiers', {
           'e_stamp_id': stampId,
           'barcode_value': barcodeValue,
           'agreement_id': agreement['id'],
@@ -368,7 +392,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
           if (stampId.isEmpty || barcodeValue.isEmpty) {
             throw const FormatException('E-Stamp identifiers are missing.');
           }
-          await txn.insert('space_estamp_identifiers', {
+          await txn.insert('estamp_identifiers', {
             'e_stamp_id': stampId,
             'barcode_value': barcodeValue,
             'agreement_id': newId,
@@ -387,14 +411,14 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
             throw const FormatException('E-Stamp identifiers are missing.');
           }
           final registered = await txn.query(
-            'space_estamp_identifiers',
+            'estamp_identifiers',
             columns: ['agreement_id'],
             where: 'agreement_id = ?',
             whereArgs: [id],
             limit: 1,
           );
           if (registered.isEmpty) {
-            await txn.insert('space_estamp_identifiers', {
+            await txn.insert('estamp_identifiers', {
               'e_stamp_id': stampId,
               'barcode_value': barcodeValue,
               'agreement_id': id,
@@ -402,7 +426,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
             });
           } else {
             await txn.update(
-              'space_estamp_identifiers',
+              'estamp_identifiers',
               {'e_stamp_id': stampId, 'barcode_value': barcodeValue},
               where: 'agreement_id = ?',
               whereArgs: [id],

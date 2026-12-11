@@ -161,7 +161,7 @@ class WorkManagementScreen extends StatelessWidget {
             title,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          subtitle: Text(subtitle),
+          subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: onTap,
         ),

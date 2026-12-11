@@ -206,7 +206,7 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
       padding: const EdgeInsets.only(bottom: 66),
       child: FloatingActionButton.extended(
         onPressed: () => _openForm(),
-      icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
         label: Text('Add ${widget.kind}'),
       ),
     ),

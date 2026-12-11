@@ -404,6 +404,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   final List<Map<String, String>> _selectedAttachments = [];
   final ImagePicker _imagePicker = ImagePicker();
   String _stampId = '';
+  String _stampBarcodeValue = '';
   late final TextEditingController _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor;
   int? _stampVendorCityId;
   int? _stampSerial;
@@ -448,6 +449,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     Map<String, dynamic> agreementMeta = {};
     if (agreementMetaMatch != null) { try { agreementMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(agreementMetaMatch.group(1)!)))); } catch (_) {} }
     _stampId = stampMeta['id']?.toString() ?? '';
+    _stampBarcodeValue = stampMeta['barcode_value']?.toString() ?? '';
     _notes = TextEditingController(text: rawNotes
       .replaceAll(RegExp(r'\n?\[\[ESTAMP_DATA:[^\]]+\]\]'), '')
       .replaceAll(RegExp(r'\n?\[\[AGREEMENT_DATA:[^\]]+\]\]'), '').trim());
@@ -513,6 +515,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampVendor = TextEditingController(text: stampMeta['vendor']?.toString() ?? '');
     _stampVendorCityId = (stampMeta['vendor_city_id'] as num?)?.toInt();
     _stampSerial = (stampMeta['vendor_serial'] as num?)?.toInt();
+    if (_stampBarcodeValue.isEmpty) {
+      _stampBarcodeValue = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-\d+)')
+          .firstMatch(_stampVendor.text)?.group(1) ?? '';
+    }
     if (!_isEStampFormat && _title.text.trim().isEmpty) _title.text = _reason.text;
     if (_agreementFormat.isNotEmpty) {
       _loadReasonClauses();
@@ -1382,56 +1388,85 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     setState(() => _saving = true);
     try {
+      Map<String, Object?>? selectedVendor;
       if (_isEStampFormat) {
         final cityVendorId = _stampVendorCityId;
-        if (cityVendorId == null) throw const FormatException('Please select a Vendor Information city.');
+        if (cityVendorId == null) {
+          throw const FormatException('Please select a Vendor Information city.');
+        }
         _stampSerial ??= await MySpaceService.instance.allocateEStampSerial(cityVendorId);
         final vendorRows = await MySpaceService.instance.getEStampVendorCities();
-        final selectedVendor = vendorRows.firstWhere((row) => row['id'] == cityVendorId);
+        selectedVendor = vendorRows.firstWhere((row) => row['id'] == cityVendorId);
         _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
+        _stampBarcodeValue =
+            '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
         _syncStampIdPrefix(selectedVendor);
       }
-      final agreementNotes = _isEStampFormat
-          ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
-              'id': _stampId, 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
+
+      String buildAgreementNotes() => _isEStampFormat
+          ? '${_notes.text.trim()}\\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
+              'id': _stampId, 'barcode_value': _stampBarcodeValue,
+              'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
               'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
               'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
               'vendor': _stampVendor.text,
               'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
               'custom_field_values': _customFieldValues,
             })))}]]'.trim()
-          : '${_notes.text.trim()}\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
+          : '${_notes.text.trim()}\\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
               'applicant': _stampApplicant.text, 's/o': _stampFather.text,
               'custom_field_values': _customFieldValues,
             })))}]]'.trim();
-      final id = await MySpaceService.instance.saveAgreement({
-        'id': _recordId ?? widget.record?['id'], 'title': _isEStampFormat ? 'E-Stamp' : (_title.text.trim().isEmpty ? _reason.text : _title.text), 'category': _reason.text,
+
+      Future<int> persistAgreement() => MySpaceService.instance.saveAgreement({
+        'id': _recordId ?? widget.record?['id'],
+        'title': _isEStampFormat ? 'E-Stamp' : (_title.text.trim().isEmpty ? _reason.text : _title.text),
+        'category': _reason.text,
         'party_one': _partyOne.text, 'party_two': _partyTwo.text, 'status': _effectiveStatus,
-        'end_date': _end.text,
-        'description': _description.text,
-        'signature_data': _signatureData,
-        'signature_data_two': _signatureDataTwo,
-        'first_party_signed_at': _firstPartySignedAt,
-        'second_party_signed_at': _secondPartySignedAt,
-        'agreement_date': _agreementDate.text,
-        'termination_date': _terminationDate.text,
-        'termination_reason': _terminationReason.text,
-        'template_id': null,
-        'page_size': _pageSize,
-        'template_title_snapshot': _agreementFormat,
+        'end_date': _end.text, 'description': _description.text,
+        'signature_data': _signatureData, 'signature_data_two': _signatureDataTwo,
+        'first_party_signed_at': _firstPartySignedAt, 'second_party_signed_at': _secondPartySignedAt,
+        'agreement_date': _agreementDate.text, 'termination_date': _terminationDate.text,
+        'termination_reason': _terminationReason.text, 'template_id': null,
+        'page_size': _pageSize, 'template_title_snapshot': _agreementFormat,
         'template_body_snapshot': _isEStampFormat ? 'E-STAMP' : _agreementClauses.text,
-        'agreement_stage': _stageTwo ? 2 : 1,
-        'agreement_clauses': _agreementClauses.text,
-        'signature_label': _signatureLabel.text,
-        'label_name': _labelName.text, 'address': _address.text,
-        'territory': _territory.text, 'term_years': _termYears.text,
-        'track_details': _eStampTrackDetailsJson(),
-        'first_party_role': _firstPartyRole.text,
-        'second_party_role': _secondPartyRole.text,
-        'witness_name': _witnessName.text,
-        'custom_field_values': _customFieldValues,
-        'notes': agreementNotes,
+        'agreement_stage': _stageTwo ? 2 : 1, 'agreement_clauses': _agreementClauses.text,
+        'signature_label': _signatureLabel.text, 'label_name': _labelName.text,
+        'address': _address.text, 'territory': _territory.text, 'term_years': _termYears.text,
+        'track_details': _eStampTrackDetailsJson(), 'first_party_role': _firstPartyRole.text,
+        'second_party_role': _secondPartyRole.text, 'witness_name': _witnessName.text,
+        'custom_field_values': _customFieldValues, 'notes': buildAgreementNotes(),
+        'e_stamp_id': _isEStampFormat ? _stampId : null,
+        'barcode_value': _isEStampFormat ? _stampBarcodeValue : null,
       });
+
+      int? savedId;
+      for (var attempt = 0; attempt < 8; attempt++) {
+        try {
+          savedId = await persistAgreement();
+          break;
+        } catch (error) {
+          final message = error.toString().toLowerCase();
+          final isUniqueCollision = message.contains('unique constraint failed') ||
+              message.contains('constraint failed');
+          if (!_isEStampFormat || !isUniqueCollision || attempt == 7 ||
+              _recordId != null || selectedVendor == null) {
+            rethrow;
+          }
+          // Retry silently; duplicate checking is never exposed in the UI.
+          if (message.contains('barcode_value')) {
+            _stampSerial = await MySpaceService.instance.allocateEStampSerial(_stampVendorCityId!);
+            _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
+            _stampBarcodeValue =
+                '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
+          } else {
+            _stampId = _newStampId(selectedVendor);
+          }
+        }
+      }
+      final id = savedId;
+      if (id == null) throw StateError('Unable to generate unique E-Stamp identifiers.');
+
       var failures = 0;
       for (final file in _selectedAttachments) {
         try {
@@ -1508,6 +1543,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'category': _reason.text,
         'reason': _reason.text,
         'id': _stampId,
+        'barcode_value': _stampBarcodeValue,
         'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
         'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
         'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text,

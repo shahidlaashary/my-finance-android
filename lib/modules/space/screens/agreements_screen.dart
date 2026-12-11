@@ -7,6 +7,8 @@ import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image/image.dart' as img;
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
@@ -1349,7 +1351,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   Future<void> _captureSignature({required bool secondParty}) async {
     final result = await showDialog<String>(
       context: context,
-      builder: (_) => const _AgreementSignatureDialog(),
+      builder: (_) => _AgreementSignatureDialog(partyName: secondParty ? _partyTwo.text : _partyOne.text),
     );
     if (result != null && mounted) setState(() {
       final signedAt = DateTime.now().toIso8601String();
@@ -2123,75 +2125,265 @@ class AgreementDocumentPreviewScreen extends StatelessWidget {
 }
 
 class _AgreementSignatureDialog extends StatefulWidget {
-  const _AgreementSignatureDialog();
-
+  const _AgreementSignatureDialog({required this.partyName});
+  final String partyName;
   @override
   State<_AgreementSignatureDialog> createState() => _AgreementSignatureDialogState();
 }
 
 class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   final _key = GlobalKey();
-  final List<Offset?> _points = [];
-
-  Future<void> _finish() async {
-    final boundary = _key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    if (boundary == null || _points.whereType<Offset>().isEmpty) return;
-    final image = await boundary.toImage(pixelRatio: 3);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    if (bytes == null || !mounted) return;
-    Navigator.pop(context, base64Encode(bytes.buffer.asUint8List()));
-  }
+  final _picker = ImagePicker();
+  final List<List<Offset>> _strokes = [];
+  final List<List<Offset>> _redo = [];
+  final List<Map<String, String>> _saved = [];
+  int _mode = 0;
+  Color _ink = Colors.black;
+  double _width = 2.4;
+  bool _eraser = false;
+  bool _busy = false;
+  String? _captured;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Draw Signature'),
-    content: SizedBox(width: 420, child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const Text('Sign inside the box using your finger or stylus.'),
-      const SizedBox(height: 10),
-      Container(
-        height: 170,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: Colors.grey),
-        ),
-        child: GestureDetector(
-          onPanStart: (d) => setState(() => _points.add(d.localPosition)),
-          onPanUpdate: (d) => setState(() => _points.add(d.localPosition)),
-          onPanEnd: (_) => setState(() => _points.add(null)),
-          child: RepaintBoundary(
-            key: _key,
-            child: CustomPaint(
-              painter: _AgreementSignaturePainter(_points),
-              child: const SizedBox.expand(),
-            ),
+  void initState() { super.initState(); _loadSaved(); }
+
+  Future<void> _loadSaved() async {
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final value = jsonDecode(prefs.getString('agreement_saved_signatures_v1') ?? '[]');
+      if (value is List) {
+        _saved.addAll(value.whereType<Map>().map((e) => {
+          'name': e['name']?.toString() ?? 'Signature',
+          'data': e['data']?.toString() ?? '',
+        }).where((e) => e['data']!.isNotEmpty));
+      }
+      if (mounted) setState(() {});
+    } catch (_) {}
+  }
+
+  Future<void> _persist() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('agreement_saved_signatures_v1', jsonEncode(_saved));
+  }
+
+  Future<String?> _drawData() async {
+    final boundary = _key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    if (boundary == null || _strokes.isEmpty) return null;
+    final image = await boundary.toImage(pixelRatio: 3);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    return data == null ? null : base64Encode(data.buffer.asUint8List());
+  }
+
+  Future<void> _saveToLibrary() async {
+    final data = _mode == 0 ? await _drawData() : _captured;
+    if (data == null || !mounted) return;
+    final c = TextEditingController(text: widget.partyName.trim().isEmpty ? 'My Signature' : widget.partyName.trim());
+    final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
+      title: const Text('Save Signature'),
+      content: TextField(controller: c, autofocus: true, decoration: const InputDecoration(labelText: 'Name')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Save')),
+      ],
+    ));
+    c.dispose();
+    if (name == null || name.isEmpty) return;
+    _saved.insert(0, {'name': name, 'data': data});
+    await _persist();
+    if (mounted) setState(() => _mode = 2);
+  }
+
+  Future<void> _capture() async {
+    final file = await _picker.pickImage(source: ImageSource.camera, imageQuality: 100);
+    if (file == null) return;
+    setState(() => _busy = true);
+    try {
+      final decoded = img.decodeImage(await file.readAsBytes());
+      if (decoded == null) throw Exception('Could not read captured image.');
+      final source = img.bakeOrientation(decoded);
+      final bg = source.getPixel(0, 0);
+      final br = bg.r.toDouble(), bgG = bg.g.toDouble(), bgB = bg.b.toDouble();
+      var left = source.width, top = source.height, right = -1, bottom = -1;
+      for (var y = 0; y < source.height; y++) {
+        for (var x = 0; x < source.width; x++) {
+          final p = source.getPixel(x, y);
+          final distance = (p.r - br).abs() + (p.g - bgG).abs() + (p.b - bgB).abs();
+          final dark = (p.r + p.g + p.b) / 3 < 155;
+          if (distance > 55 && dark) {
+            if (x < left) left = x;
+            if (x > right) right = x;
+            if (y < top) top = y;
+            if (y > bottom) bottom = y;
+          }
+        }
+      }
+      if (right < left || bottom < top) throw Exception('Signature not detected. Retake with dark ink on plain paper.');
+      final px = ((right - left) * 0.06).round().clamp(8, 80);
+      final py = ((bottom - top) * 0.12).round().clamp(8, 80);
+      left = (left - px).clamp(0, source.width - 1);
+      right = (right + px).clamp(0, source.width - 1);
+      top = (top - py).clamp(0, source.height - 1);
+      bottom = (bottom + py).clamp(0, source.height - 1);
+      final cropped = img.copyCrop(source, x: left, y: top, width: right-left+1, height: bottom-top+1);
+      for (var y = 0; y < cropped.height; y++) {
+        for (var x = 0; x < cropped.width; x++) {
+          final p = cropped.getPixel(x, y);
+          final lum = p.r * 0.299 + p.g * 0.587 + p.b * 0.114;
+          final alpha = ((205 - lum) * 2.2).round().clamp(0, 255);
+          cropped.setPixelRgba(x, y, 0, 0, 0, alpha);
+        }
+      }
+      _captured = base64Encode(img.encodePng(cropped));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _manageSaved(int index, String action) async {
+    if (action == 'select') { Navigator.pop(context, _saved[index]['data']); return; }
+    if (action == 'delete') {
+      _saved.removeAt(index);
+    } else {
+      final c = TextEditingController(text: _saved[index]['name']);
+      final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
+        title: const Text('Rename Signature'),
+        content: TextField(controller: c, decoration: const InputDecoration(labelText: 'Name')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Save')),
+        ],
+      ));
+      c.dispose();
+      if (name == null || name.isEmpty) return;
+      _saved[index]['name'] = name;
+    }
+    await _persist();
+    if (mounted) setState(() {});
+  }
+
+  Widget _drawPanel() => Column(mainAxisSize: MainAxisSize.min, children: [
+    const Text('Sign inside the box using your finger or stylus.'),
+    const SizedBox(height: 10),
+    Container(
+      height: 170, width: double.infinity,
+      decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey)),
+      child: GestureDetector(
+        onPanStart: (d) => setState(() { _strokes.add([d.localPosition]); _redo.clear(); }),
+        onPanUpdate: (d) => setState(() => _strokes.last.add(d.localPosition)),
+        child: RepaintBoundary(
+          key: _key,
+          child: CustomPaint(
+            painter: _AgreementSignaturePainter(_strokes, color: _ink, strokeWidth: _width, eraser: _eraser),
+            child: const SizedBox.expand(),
           ),
         ),
       ),
-      Align(alignment: Alignment.centerRight, child: TextButton.icon(
-        onPressed: () => setState(_points.clear),
-        icon: const Icon(Icons.refresh), label: const Text('Clear')),
+    ),
+    Wrap(spacing: 2, children: [
+      IconButton(tooltip: 'Undo', onPressed: _strokes.isEmpty ? null : () => setState(() => _redo.add(_strokes.removeLast())), icon: const Icon(Icons.undo)),
+      IconButton(tooltip: 'Redo', onPressed: _redo.isEmpty ? null : () => setState(() => _strokes.add(_redo.removeLast())), icon: const Icon(Icons.redo)),
+      IconButton(tooltip: 'Eraser', onPressed: () => setState(() => _eraser = !_eraser), icon: const Icon(Icons.auto_fix_normal)),
+      IconButton(tooltip: 'Clear', onPressed: () => setState(_strokes.clear), icon: const Icon(Icons.delete_outline)),
+      IconButton(tooltip: 'Black', onPressed: () => setState(() { _ink = Colors.black; _eraser = false; }), icon: const Icon(Icons.circle, color: Colors.black, size: 17)),
+      IconButton(tooltip: 'Blue', onPressed: () => setState(() { _ink = Colors.blue; _eraser = false; }), icon: const Icon(Icons.circle, color: Colors.blue, size: 17)),
+    ]),
+    Row(children: [
+      const Text('Pen size'),
+      Expanded(child: Slider(value: _width, min: 1, max: 6, onChanged: (v) => setState(() => _width = v))),
+    ]),
+  ]);
+
+  Widget _capturePanel() => Column(mainAxisSize: MainAxisSize.min, children: [
+    const Text('Capture a signature on paper. Use dark ink and plain paper for best results.'),
+    const SizedBox(height: 10),
+    Container(
+      height: 170, width: double.infinity, alignment: Alignment.center,
+      decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey)),
+      child: _captured == null ? const Icon(Icons.draw_outlined, size: 48, color: Colors.black45) : Image.memory(base64Decode(_captured!), fit: BoxFit.contain),
+    ),
+    const SizedBox(height: 8),
+    OutlinedButton.icon(onPressed: _busy ? null : _capture, icon: const Icon(Icons.camera_alt_outlined), label: Text(_captured == null ? 'Capture' : 'Retake')),
+  ]);
+
+  Widget _savedPanel() => _saved.isEmpty
+    ? const Padding(padding: EdgeInsets.all(18), child: Text('No saved signatures yet.'))
+    : SizedBox(height: 230, child: ListView.builder(
+        itemCount: _saved.length,
+        itemBuilder: (context, i) => ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: SizedBox(width: 72, child: Image.memory(base64Decode(_saved[i]['data']!), fit: BoxFit.contain)),
+          title: Text(_saved[i]['name']!),
+          onTap: () => _manageSaved(i, 'select'),
+          trailing: PopupMenuButton<String>(
+            onSelected: (v) => _manageSaved(i, v),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'rename', child: Text('Rename')),
+              PopupMenuItem(value: 'delete', child: Text('Delete')),
+            ],
+          ),
+        ),
+      ));
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Signature'),
+    content: SizedBox(width: 440, child: Column(mainAxisSize: MainAxisSize.min, children: [
+      SegmentedButton<int>(
+        segments: const [
+          ButtonSegment(value: 0, label: Text('Draw'), icon: Icon(Icons.draw_outlined)),
+          ButtonSegment(value: 1, label: Text('Capture'), icon: Icon(Icons.camera_alt_outlined)),
+          ButtonSegment(value: 2, label: Text('Saved'), icon: Icon(Icons.bookmark_outline)),
+        ],
+        selected: {_mode},
+        onSelectionChanged: (v) => setState(() => _mode = v.first),
       ),
+      const SizedBox(height: 12),
+      if (_mode == 0) _drawPanel(),
+      if (_mode == 1) _capturePanel(),
+      if (_mode == 2) _savedPanel(),
     ])),
     actions: [
       TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-      FilledButton(onPressed: _points.whereType<Offset>().isEmpty ? null : _finish,
-        child: const Text('Use Signature')),
+      if (_mode == 0 || (_mode == 1 && _captured != null))
+        TextButton(onPressed: _saveToLibrary, child: const Text('Save to Library')),
+      if (_mode == 0)
+        FilledButton(onPressed: _strokes.isEmpty ? null : () async {
+          final data = await _drawData();
+          if (data != null && mounted) Navigator.pop(context, data);
+        }, child: const Text('Use Signature')),
+      if (_mode == 1 && _captured != null)
+        FilledButton(onPressed: () => Navigator.pop(context, _captured), child: const Text('Use Signature')),
     ],
   );
 }
 
 class _AgreementSignaturePainter extends CustomPainter {
-  const _AgreementSignaturePainter(this.points);
-  final List<Offset?> points;
+  const _AgreementSignaturePainter(this.strokes, {required this.color, required this.strokeWidth, required this.eraser});
+  final List<List<Offset>> strokes;
+  final Color color;
+  final double strokeWidth;
+  final bool eraser;
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.black..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round..style = PaintingStyle.stroke;
-    for (var i = 0; i < points.length - 1; i++) {
-      final a = points[i], b = points[i + 1];
-      if (a != null && b != null) canvas.drawLine(a, b, paint);
+    for (final stroke in strokes) {
+      if (stroke.isEmpty) continue;
+      final paint = Paint()
+        ..color = eraser ? Colors.transparent : color
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke
+        ..blendMode = eraser ? BlendMode.clear : BlendMode.srcOver;
+      if (stroke.length == 1) {
+        canvas.drawPoints(ui.PointMode.points, stroke, paint..style = PaintingStyle.fill);
+      } else {
+        final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
+        for (final point in stroke.skip(1)) { path.lineTo(point.dx, point.dy); }
+        canvas.drawPath(path, paint);
+      }
     }
   }
   @override

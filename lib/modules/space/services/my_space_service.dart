@@ -178,7 +178,7 @@ class MySpaceService {
     );
     if (legacyVendorTable.isNotEmpty) {
       await db.execute('DROP TABLE IF EXISTS space_estamp_inactive_vendors');
-      await db.execute('DROP TABLE estamp_vendors');
+      await db.execute('DROP TABLE IF EXISTS estamp_vendors');
     }
     final vendorTableInfo = await db.rawQuery(
       "PRAGMA table_info(estamp_vendors)",

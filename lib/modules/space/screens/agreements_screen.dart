@@ -961,9 +961,26 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                               ),
                             );
                             if (confirmed == true) {
-                              await MySpaceService.instance.deleteEStampVendorCity(row['id'] as int);
-                              rows = await MySpaceService.instance.getEStampVendorCities();
-                              setDialogState(() {});
+                              try {
+                                await MySpaceService.instance.deleteEStampVendorCity(row['id'] as int);
+                                rows = await MySpaceService.instance.getEStampVendorCities();
+                                setDialogState(() {});
+                              } on StateError catch (error) {
+                                if (!dialogContext.mounted) return;
+                                await showDialog<void>(
+                                  context: dialogContext,
+                                  builder: (ctx) => AlertDialog(
+                                    title: const Text('Vendor is in use'),
+                                    content: Text(error.message),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(ctx),
+                                        child: const Text('OK'),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }
                             }
                           },
                         ),

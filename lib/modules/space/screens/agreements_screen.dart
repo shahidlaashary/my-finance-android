@@ -9,6 +9,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image/image.dart' as img;
+import 'package:google_fonts/google_fonts.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
@@ -2138,6 +2139,19 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   final List<List<Offset>> _redo = [];
   final Set<int> _erasedStrokeIndexes = {};
   final List<Map<String, String>> _saved = [];
+  final _typeController = TextEditingController();
+  final _typeKey = GlobalKey();
+  static const List<String> _handwritingFonts = [
+    'Allura', 'Alex Brush', 'Caveat', 'Cedarville Cursive', 'Cookie', 'Courgette',
+    'Dancing Script', 'Great Vibes', 'Kaushan Script', 'Marck Script', 'Monsieur La Doulaise', 'Mr Dafoe',
+    'Pacifico', 'Parisienne', 'Petit Formal Script', 'Pinyon Script', 'Qwitcher Grypen', 'Rouge Script',
+    'Sacramento', 'Satisfy', 'Tangerine', 'Yellowtail', 'Style Script', 'Momo Signature',
+  ];
+  int _selectedFont = 0;
+  int _visibleFonts = 6;
+  double _typeSize = 44;
+  bool _typeBold = false;
+  Color _typeColor = Colors.black;
   int _mode = 0;
   Color _ink = Colors.black;
   double _width = 2.4;
@@ -2146,7 +2160,10 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   String? _captured;
 
   @override
-  void initState() { super.initState(); _loadSaved(); }
+  void initState() { super.initState(); _typeController.text = widget.partyName; _loadSaved(); }
+
+  @override
+  void dispose() { _typeController.dispose(); super.dispose(); }
 
   Future<void> _loadSaved() async {
     final prefs = await SharedPreferences.getInstance();
@@ -2177,7 +2194,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   }
 
   Future<void> _saveToLibrary() async {
-    final data = _mode == 0 ? await _drawData() : _captured;
+    final data = _mode == 0 ? await _drawData() : (_mode == 1 ? await _typeData() : _captured);
     if (data == null || !mounted) return;
     final c = TextEditingController(text: widget.partyName.trim().isEmpty ? 'My Signature' : widget.partyName.trim());
     final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
@@ -2194,6 +2211,83 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     await _persist();
     if (mounted) setState(() => _mode = 2);
   }
+
+  TextStyle _typedStyle() => GoogleFonts.getFont(
+    _handwritingFonts[_selectedFont],
+    textStyle: TextStyle(
+      fontSize: _typeSize,
+      fontWeight: _typeBold ? FontWeight.bold : FontWeight.normal,
+      color: _typeColor,
+    ),
+  );
+
+  Future<String?> _typeData() async {
+    if (_typeController.text.trim().isEmpty) return null;
+    await GoogleFonts.pendingFonts();
+    final boundary = _typeKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    if (boundary == null) return null;
+    final image = await boundary.toImage(pixelRatio: 3);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    return data == null ? null : base64Encode(data.buffer.asUint8List());
+  }
+
+  Widget _typePanel() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    TextField(
+      controller: _typeController,
+      onChanged: (_) => setState(() {}),
+      decoration: const InputDecoration(labelText: 'Signature name', border: OutlineInputBorder(), isDense: true),
+    ),
+    const SizedBox(height: 10),
+    Container(
+      key: _typeKey,
+      height: 100,
+      width: double.infinity,
+      alignment: Alignment.center,
+      color: Colors.white,
+      child: Text(
+        _typeController.text.trim().isEmpty ? 'Your Signature' : _typeController.text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: _typedStyle(),
+      ),
+    ),
+    const SizedBox(height: 8),
+    Row(children: [
+      const Text('Bold'),
+      Switch(value: _typeBold, onChanged: (v) => setState(() => _typeBold = v)),
+      const Spacer(),
+      const Text('Size'),
+      SizedBox(width: 125, child: Slider(value: _typeSize, min: 24, max: 68, onChanged: (v) => setState(() => _typeSize = v))),
+    ]),
+    Row(children: [
+      const Text('Color'),
+      const SizedBox(width: 10),
+      ChoiceChip(label: const Text('Black'), selected: _typeColor == Colors.black, onSelected: (_) => setState(() => _typeColor = Colors.black)),
+      const SizedBox(width: 8),
+      ChoiceChip(label: const Text('Blue'), selected: _typeColor == Colors.blue, onSelected: (_) => setState(() => _typeColor = Colors.blue)),
+    ]),
+    const Align(alignment: Alignment.centerLeft, child: Text('Handwritten fonts', style: TextStyle(fontWeight: FontWeight.w600))),
+    SizedBox(
+      height: 148,
+      child: ListView.builder(
+        itemCount: _visibleFonts,
+        itemBuilder: (context, index) => ListTile(
+          dense: true,
+          selected: _selectedFont == index,
+          title: Text(_handwritingFonts[index], style: GoogleFonts.getFont(_handwritingFonts[index], fontSize: 21)),
+          subtitle: Text(_typeController.text.trim().isEmpty ? 'Your Signature' : _typeController.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.getFont(_handwritingFonts[index], fontSize: 20, color: _typeColor, fontWeight: _typeBold ? FontWeight.bold : FontWeight.normal)),
+          onTap: () => setState(() => _selectedFont = index),
+        ),
+      ),
+    ),
+    if (_visibleFonts < _handwritingFonts.length)
+      TextButton.icon(
+        onPressed: () => setState(() => _visibleFonts = (_visibleFonts + 6).clamp(0, _handwritingFonts.length)),
+        icon: const Icon(Icons.expand_more),
+        label: const Text('View More'),
+      ),
+  ]);
 
   Future<void> _capture() async {
     final file = await _picker.pickImage(source: ImageSource.camera, imageQuality: 100);
@@ -2332,30 +2426,37 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Signature'),
     content: SizedBox(width: 440, child: Column(mainAxisSize: MainAxisSize.min, children: [
-      SegmentedButton<int>(
-        segments: const [
-          ButtonSegment(value: 0, label: Text('Draw'), icon: Icon(Icons.draw_outlined)),
-          ButtonSegment(value: 1, label: Text('Capture'), icon: Icon(Icons.camera_alt_outlined)),
-          ButtonSegment(value: 2, label: Text('Saved'), icon: Icon(Icons.bookmark_outline)),
-        ],
-        selected: {_mode},
-        onSelectionChanged: (v) => setState(() => _mode = v.first),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SegmentedButton<int>(
+          segments: const [
+            ButtonSegment(value: 0, label: Text('Draw'), icon: Icon(Icons.draw_outlined)),
+            ButtonSegment(value: 1, label: Text('Type'), icon: Icon(Icons.text_fields)),
+            ButtonSegment(value: 2, label: Text('Capture'), icon: Icon(Icons.camera_alt_outlined)),
+            ButtonSegment(value: 3, label: Text('Saved'), icon: Icon(Icons.bookmark_outline)),
+          ],
+          selected: {_mode},
+          onSelectionChanged: (v) => setState(() => _mode = v.first),
+        ),
       ),
       const SizedBox(height: 12),
       if (_mode == 0) _drawPanel(),
-      if (_mode == 1) _capturePanel(),
-      if (_mode == 2) _savedPanel(),
+      if (_mode == 1) _typePanel(),
+      if (_mode == 2) _capturePanel(),
+      if (_mode == 3) _savedPanel(),
     ])),
     actions: [
       TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-      if (_mode == 0 || (_mode == 1 && _captured != null))
+      if (_mode == 0 || (_mode == 1 && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
         TextButton(onPressed: _saveToLibrary, child: const Text('Save to Library')),
       if (_mode == 0)
         FilledButton(onPressed: _strokes.isEmpty ? null : () async {
           final data = await _drawData();
           if (data != null && mounted) Navigator.pop(context, data);
         }, child: const Text('Use Signature')),
-      if (_mode == 1 && _captured != null)
+      if (_mode == 1 && _typeController.text.trim().isNotEmpty)
+        FilledButton(onPressed: () async { final data = await _typeData(); if (data != null && mounted) Navigator.pop(context, data); }, child: const Text('Use Signature')),
+      if (_mode == 2 && _captured != null)
         FilledButton(onPressed: () => Navigator.pop(context, _captured), child: const Text('Use Signature')),
     ],
   );

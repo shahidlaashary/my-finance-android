@@ -44,7 +44,8 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
 
   Future<void> showAddDocumentForm() => _showDocumentForm();
 
-  void openDocumentFromSearch(SpaceDocumentModel document) => _openDetails(document);
+  void openDocumentFromSearch(SpaceDocumentModel document, {NavigatorState? navigator}) =>
+      _openDetails(document, navigator: navigator);
 
   void _onAppDataChanged() {
     if (mounted) _loadDocuments();
@@ -534,9 +535,8 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
     }
   }
 
-  void _openDetails(SpaceDocumentModel document) {
-    Navigator.push(
-      context,
+  void _openDetails(SpaceDocumentModel document, {NavigatorState? navigator}) {
+    (navigator ?? Navigator.of(context)).push(
       MaterialPageRoute(
         builder: (_) => _DocumentDetailsScreen(
           document: document,

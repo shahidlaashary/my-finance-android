@@ -1560,6 +1560,27 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (_previewing) return;
     setState(() => _previewing = true);
     try {
+      // Allocate the real vendor serial on the first preview for a new
+      // E-Stamp. Keep it in form state so Save persists this exact barcode
+      // instead of allocating a different serial later.
+      if (_isEStampFormat &&
+          _recordId == null &&
+          widget.record?['id'] == null &&
+          _stampSerial == null) {
+        final cityVendorId = _stampVendorCityId;
+        if (cityVendorId == null) {
+          throw const FormatException('Please select a Vendor Information city.');
+        }
+        final vendorRows = await MySpaceService.instance.getEStampVendorCities();
+        final selectedVendor = vendorRows.firstWhere(
+          (row) => row['id'] == cityVendorId,
+        );
+        _stampSerial = await MySpaceService.instance.allocateEStampSerial(cityVendorId);
+        _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
+        _stampBarcodeValue =
+            '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
+        _syncStampIdPrefix(selectedVendor);
+      }
       final data = <String, Object?>{
         'title': _isEStampFormat ? 'E-Stamp' : _title.text,
         'template_title_snapshot': _agreementFormat,

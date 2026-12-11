@@ -210,7 +210,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       final value = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Add E-Stamp Description'),
+          title: const Text('Add Description'),
           content: TextField(
             controller: controller,
             autofocus: true,

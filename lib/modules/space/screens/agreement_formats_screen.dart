@@ -273,8 +273,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('On / Off', style: TextStyle(fontSize: 10)),
-                  const SizedBox(height: 3),
+                  Transform.translate(
+                    offset: const Offset(0, -2),
+                    child: const Text('On / Off', style: TextStyle(fontSize: 10)),
+                  ),
                   SizedBox(
                     height: 24,
                     child: FittedBox(

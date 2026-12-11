@@ -801,18 +801,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
-            title: Text(existing == null ? 'Add City & Vendor' : 'Edit City & Vendor'),
+            title: Text(existing == null ? 'Add Vendor' : 'Edit Vendor'),
             content: SizedBox(
               width: 420,
               child: Form(
                 key: formKey,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  DropdownButtonFormField<String>(
-                    value: _stampProvinceCodes.containsKey(province) ? province : 'Punjab',
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder()),
-                    items: _stampProvinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                    onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
+                  TextFormField(
+                    controller: vendorController,
+                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder()),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -821,9 +819,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       Expanded(
                         child: TextFormField(
                           controller: cityController,
-                          onChanged: (_) => setDialogState(() {
-                            cityCodeController.text = _stampCityCode(cityController.text);
-                          }),
+                          onChanged: (_) => setDialogState(() { cityCodeController.text = _stampCityCode(cityController.text); }),
                           decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder()),
                           validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
                         ),
@@ -841,12 +837,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: vendorController,
-                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder()),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
-                  ),
-                ]),
+                  DropdownButtonFormField<String>(
+                    value: _stampProvinceCodes.containsKey(province) ? province : 'Punjab',
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder()),
+                    items: _stampProvinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                    onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
+                  ),                ]),
               ),
             ),
             actions: [

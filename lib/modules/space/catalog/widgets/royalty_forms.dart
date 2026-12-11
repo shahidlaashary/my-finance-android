@@ -166,31 +166,66 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   Widget _textField(TextEditingController controller, String label, {
     bool required = false, TextInputType? keyboard, int lines = 1,
     Widget? suffixIcon, BoxConstraints? suffixIconConstraints, String? helperText,
-  }) => Padding(
-    padding: EdgeInsets.zero,
-    child: TextFormField(
-      controller: controller,
-      keyboardType: keyboard,
-      maxLines: lines,
-      decoration: InputDecoration(
-        labelText: _showValidationErrors && required && controller.text.trim().isEmpty ? 'Required' : label,
-        labelStyle: _showValidationErrors && required && controller.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-        floatingLabelStyle: _showValidationErrors && required && controller.text.trim().isEmpty ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-        border: OutlineInputBorder(borderSide: BorderSide(color: _showValidationErrors && required && controller.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-        enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: _showValidationErrors && required && controller.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-        focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: _showValidationErrors && required && controller.text.trim().isEmpty ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
-        errorStyle: const TextStyle(height: 0, fontSize: 0),
-        constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        suffixIcon: suffixIcon,
-        suffixIconConstraints: suffixIconConstraints,
-        helperText: helperText,
+    String? Function(String?)? validator,
+  }) {
+    final currentError = _showValidationErrors
+        ? (validator?.call(controller.text) ??
+            (required && controller.text.trim().isEmpty ? 'Required' : null))
+        : null;
+    final hasError = currentError != null;
+    final errorColor = Theme.of(context).colorScheme.error;
+    final outline = OutlineInputBorder(borderSide: BorderSide(
+      color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
+    ));
+    return Padding(
+      padding: EdgeInsets.zero,
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboard,
+        maxLines: lines,
+        decoration: InputDecoration(
+          labelText: hasError ? (controller.text.trim().isEmpty ? 'Required' : 'Invalid') : label,
+          labelStyle: hasError ? TextStyle(color: errorColor) : null,
+          floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+          border: outline,
+          enabledBorder: outline,
+          focusedBorder: OutlineInputBorder(borderSide: BorderSide(
+            color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
+          )),
+          errorStyle: const TextStyle(height: 0, fontSize: 0),
+          constraints: lines == 1 ? const BoxConstraints.tightFor(height: 52) : null,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          suffixIcon: suffixIcon,
+          suffixIconConstraints: suffixIconConstraints,
+          helperText: helperText,
+        ),
+        onChanged: (_) { if (_showValidationErrors) setState(() {}); },
+        validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
       ),
-      onChanged: (_) { if (_showValidationErrors) setState(() {}); },
-      validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
-    ),
-  );
+    );
+  }
+
+  InputDecoration _validationDropdownDecoration(String label, {required bool hasError}) {
+    final errorColor = Theme.of(context).colorScheme.error;
+    final outline = OutlineInputBorder(borderSide: BorderSide(
+      color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
+    ));
+    return InputDecoration(
+      labelText: hasError ? 'Required' : label,
+      labelStyle: hasError ? TextStyle(color: errorColor) : null,
+      floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+      border: outline,
+      enabledBorder: outline,
+      focusedBorder: OutlineInputBorder(borderSide: BorderSide(
+        color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
+      )),
+      errorStyle: const TextStyle(height: 0, fontSize: 0),
+      constraints: const BoxConstraints.tightFor(height: 52),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    );
+  }
 
   Widget _fieldRow(Widget first, Widget second) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -258,9 +293,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'From • Distributor / Publisher', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52),
-        isDense: true,
-        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
+        decoration: _validationDropdownDecoration('From • Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty)),)
         items: sources.map((r) => DropdownMenuItem<String>(
           value: '${r['type']}|${r['name']}', child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})"))).toList(),
         onChanged: (value) => setState(() {
@@ -287,13 +320,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         _textField(_currency, 'Currency code', required: true),
       ),
       _fieldRow(
-        _textField(_gross, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true)),
-        _textField(_deductions, 'Deduction', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true)),
+        _textField(_gross, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
+        _textField(_deductions, 'Deduction', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_gross.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid deduction' : null; }),
       ),
       DropdownButtonFormField<int>(
         value: _walletId,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Receiving wallet', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: _validationDropdownDecoration('Receiving wallet', hasError: _showValidationErrors && _walletId == null),
         items: widget.wallets.map((w) => DropdownMenuItem<int>(
           value: (w['id'] as num).toInt(),
           child: Text('${w['name']} • ${w['currency'] ?? 'PKR'}'),
@@ -392,7 +425,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _holderId,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Payable To • Rights Holder', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: _validationDropdownDecoration('Payable To • Rights Holder', hasError: _showValidationErrors && _holderId == null),
         items: widget.rightsHolders.map((r) => DropdownMenuItem<String>(
           value: r['id'].toString(), child: Text(r['name'].toString()))).toList(),
         onChanged: (v) => setState(() { _holderId = v; _refreshSuggestedShare(); }),
@@ -401,7 +434,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _assetSelection,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Release / Track', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: _validationDropdownDecoration('Release / Track', hasError: _showValidationErrors && _assetSelection == null),
         items: [
           ...widget.releases.map((r) => DropdownMenuItem<String>(
             value: 'release|${r['id']}',
@@ -427,14 +460,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         validator: (v) => v == null ? 'Select a release or track' : null,
       ),
       _textField(_share, 'Royalty share (%)', required: true,
-        keyboard: const TextInputType.numberWithOptions(decimal: true)),
+        keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 || n > 100 ? 'Enter a share from 0 to 100%' : null; }),
       Align(alignment: Alignment.centerRight, child: TextButton.icon(
         onPressed: _calculatePayable,
         icon: const Icon(Icons.calculate_outlined, size: 18),
         label: const Text('Calculate from linked received amount'),
       )),
       _textField(_payableAmount, 'Total payable amount', required: true,
-        keyboard: const TextInputType.numberWithOptions(decimal: true)),
+        keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid payable amount' : null; }),
       _textField(_currency, 'Currency code', required: true),
       _textField(_payableNotes, 'Notes', lines: 2),
       const Padding(

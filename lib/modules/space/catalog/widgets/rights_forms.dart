@@ -136,7 +136,6 @@ class _RightsFormsState extends State<RightsForms> {
         focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
         errorStyle: const TextStyle(height: 0, fontSize: 0),
         hintText: 'DD/MM/YYYY',
-        border: const OutlineInputBorder(),
         constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -335,14 +334,22 @@ class _RightsFormsState extends State<RightsForms> {
     ),
   );
 
-  Widget _field(TextEditingController c, String label, {bool required = true, int lines = 1, TextInputType? keyboard}) {
-    final hasError = _showValidationErrors && required && c.text.trim().isEmpty;
+  Widget _field(TextEditingController c, String label, {
+    bool required = true, int lines = 1, TextInputType? keyboard,
+    String? Function(String?)? validator,
+  }) {
+    final currentError = _showValidationErrors
+        ? (validator?.call(c.text) ?? (required && c.text.trim().isEmpty ? 'Required' : null))
+        : null;
+    final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
-    final outline = OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
+    final outline = OutlineInputBorder(borderSide: BorderSide(
+      color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
+    ));
     return Padding(padding: EdgeInsets.zero, child: TextFormField(
       controller: c, maxLines: lines, keyboardType: keyboard,
       decoration: InputDecoration(
-        labelText: hasError ? 'Required' : label,
+        labelText: hasError ? (c.text.trim().isEmpty ? 'Required' : 'Invalid') : label,
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
         border: outline, enabledBorder: outline,
@@ -353,18 +360,37 @@ class _RightsFormsState extends State<RightsForms> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       onChanged: (_) { if (_showValidationErrors) setState(() {}); },
-      validator: (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
+      validator: validator ?? (v) => required && (v == null || v.trim().isEmpty) ? 'Required' : null,
     ));
   }
 
-  Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, ValueChanged<T?> change) =>
-    Padding(padding: EdgeInsets.zero, child: DropdownButtonFormField<T>(
-      initialValue: value, isExpanded: true,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 52),
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),),
-      items: items, onChanged: change,
+  Widget _dropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items,
+      ValueChanged<T?> change, {bool required = false}) {
+    final hasError = _showValidationErrors && required && value == null;
+    final errorColor = Theme.of(context).colorScheme.error;
+    final outline = OutlineInputBorder(borderSide: BorderSide(
+      color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
     ));
+    return Padding(padding: EdgeInsets.zero, child: DropdownButtonFormField<T>(
+      initialValue: value, isExpanded: true,
+      decoration: InputDecoration(
+        labelText: hasError ? 'Required' : label,
+        labelStyle: hasError ? TextStyle(color: errorColor) : null,
+        floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
+        border: outline, enabledBorder: outline,
+        focusedBorder: OutlineInputBorder(borderSide: BorderSide(
+          color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
+        )),
+        errorStyle: const TextStyle(height: 0, fontSize: 0),
+        constraints: const BoxConstraints.tightFor(height: 52),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      items: items,
+      onChanged: (next) { change(next); if (_showValidationErrors) setState(() {}); },
+      validator: (v) => required && v == null ? 'Required' : null,
+    ));
+  }
 
   List<Widget> _fields() {
     switch (widget.kind) {
@@ -387,7 +413,7 @@ class _RightsFormsState extends State<RightsForms> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _dropdown<String>('Rights holder', _holderId, widget.holders.map((h) =>
               DropdownMenuItem<String>(value: h['id'].toString(), child: Text(h['name'].toString()))).toList(),
-              (v) => setState(() => _holderId = v))),
+              (v) => setState(() => _holderId = v), required: true)),
             const SizedBox(width: 10),
             Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'composition'])),
           ]),

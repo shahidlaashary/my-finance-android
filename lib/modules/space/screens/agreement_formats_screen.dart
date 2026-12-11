@@ -338,25 +338,41 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 isExpanded: true,
                 value: _selectedEStampDescription,
                 hint: const Text('No descriptions'),
-                items: _eStampDescriptions.map((value) =>
-                  DropdownMenuItem(value: value, child: Text(value, overflow: TextOverflow.ellipsis))).toList(),
-                onChanged: (value) => setState(() => _selectedEStampDescription = value),
+                items: [
+                  ..._eStampDescriptions.map((value) =>
+                    DropdownMenuItem(value: value, child: Text(value, overflow: TextOverflow.ellipsis))),
+                  const DropdownMenuItem(
+                    value: '__add_e_stamp_description__',
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.add, size: 18), SizedBox(width: 8), Text('Add Description'),
+                    ]),
+                  ),
+                  const DropdownMenuItem(
+                    value: '__edit_e_stamp_description__',
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.edit_outlined, size: 18), SizedBox(width: 8), Text('Edit Description'),
+                    ]),
+                  ),
+                  const DropdownMenuItem(
+                    value: '__delete_e_stamp_description__',
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.delete_outline, size: 18), SizedBox(width: 8), Text('Delete Description'),
+                    ]),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value == '__add_e_stamp_description__') {
+                    _addEStampDescription();
+                  } else if (value == '__edit_e_stamp_description__') {
+                    _editEStampDescription();
+                  } else if (value == '__delete_e_stamp_description__') {
+                    _deleteEStampDescription();
+                  } else if (value != null) {
+                    setState(() => _selectedEStampDescription = value);
+                  }
+                },
               ),
             ),
-          ),
-          PopupMenuButton<String>(
-            tooltip: 'Description options',
-            onSelected: (value) {
-              if (value == 'add') _addEStampDescription();
-              if (value == 'edit') _editEStampDescription();
-              if (value == 'delete') _deleteEStampDescription();
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'add', child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.add), title: Text('Add Description'))),
-              PopupMenuItem(value: 'edit', child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.edit_outlined), title: Text('Edit Description'))),
-              PopupMenuItem(value: 'delete', child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.delete_outline), title: Text('Delete Description'))),
-            ],
-            icon: const Icon(Icons.arrow_drop_down_circle_outlined),
           ),
         ]),
       ),
@@ -366,10 +382,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         title: const Text('Allow Add on Agreement Form'),
         subtitle: const Text('Show “+ Add” in the Agreement Form description dropdown.'),
         value: _allowEStampDescriptionAddOnForm,
-        onChanged: (value) async {
-          setState(() => _allowEStampDescriptionAddOnForm = value);
-          await _service.setAllowEStampDescriptionAddOnAgreementForm(value);
-        },
+        onChanged: (value) => setState(() => _allowEStampDescriptionAddOnForm = value),
       ),
       const SizedBox(height: 16),
     ],
@@ -599,6 +612,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         _config[entry.key] = value;
       }
       await _service.saveFormat(widget.format, _config);
+      if (widget.format == 'E-Stamp') {
+        await _service.setAllowEStampDescriptionAddOnAgreementForm(
+          _allowEStampDescriptionAddOnForm);
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Agreement format saved. Existing and future agreements will use this format.')));

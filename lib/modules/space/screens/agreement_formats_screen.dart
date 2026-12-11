@@ -449,8 +449,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               child: Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: SizedBox(
-                  width: 20,
-                  height: 26,
+                  width: 26,
+                  height: 32,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(4, (_) => Padding(

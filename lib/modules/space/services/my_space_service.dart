@@ -515,6 +515,15 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         whereArgs: [cleanProvince, cleanCity, id],
         limit: 1,
       );
+      if (existingCity.isNotEmpty &&
+          cityCode.trim().toUpperCase() !=
+              existingCity.first['city_code'].toString().toUpperCase()) {
+        throw const FormatException(
+          'This City Code is shared by all vendors in this city. '
+          'To keep the city consistent, the code cannot be changed from a single vendor record.',
+        );
+      }
+
       final sharedProvinceCode = existingCity.isNotEmpty
           ? existingCity.first['province_code'].toString()
           : provinceCode.trim().toUpperCase();

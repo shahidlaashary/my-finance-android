@@ -38,10 +38,12 @@ void main() {
     final tables = rows.map((row) => row['name']).toSet();
 
     expect(tables, containsAll([
+    expect(tables, isNot(contains('space_estamp_inactive_vendors')));
       'space_items',
       'space_agreements',
       'agreement_templates',
       'estamp_vendors',
+      'estamp_inactive_vendors',
       'space_documents',
       'artists',
       'releases',

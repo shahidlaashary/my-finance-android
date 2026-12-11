@@ -13,7 +13,8 @@ class RightsManagementScreen extends StatelessWidget {
     (title: 'Claim', subtitle: 'Manage rights claims and evidence', kind: 'Claim', icon: Icons.gavel_rounded),
   ];
 
-  static Widget sectionPage(String kind) => _RightsSectionScreen(kind: kind);
+  static Widget sectionPage(String kind, {bool embedded = false}) =>
+      _RightsSectionScreen(kind: kind, embedded: embedded);
 
   static Future<void> openSection(BuildContext context, String kind) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -77,8 +78,9 @@ class RightsManagementScreen extends StatelessWidget {
 }
 
 class _RightsSectionScreen extends StatefulWidget {
-  const _RightsSectionScreen({required this.kind});
+  const _RightsSectionScreen({required this.kind, this.embedded = false});
   final String kind;
+  final bool embedded;
 
   @override
   State<_RightsSectionScreen> createState() => _RightsSectionScreenState();
@@ -201,7 +203,7 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.kind)),
+    appBar: widget.embedded ? null : AppBar(title: Text(widget.kind)),
     floatingActionButton: Padding(
       padding: const EdgeInsets.only(bottom: 66),
       child: FloatingActionButton.extended(

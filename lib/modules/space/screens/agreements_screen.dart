@@ -843,7 +843,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder()),
                     items: _stampProvinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                     onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
-                  ),                ]),
+                  ),
+                ]),
               ),
             ),
             actions: [

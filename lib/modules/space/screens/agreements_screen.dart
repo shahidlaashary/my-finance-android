@@ -1819,11 +1819,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   if (_allowEStampDescriptionAddOnForm)
                     const DropdownMenuItem<String>(
                       value: '__add_e_stamp_description__',
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.add_circle_outline, size: 18),
-                        SizedBox(width: 8),
-                        Text('Add Description'),
-                      ]),
+                      child: Text('+ Add Another'),
                     ),
                 ],
                 onChanged: _saving ? null : (value) {

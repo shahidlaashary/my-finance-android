@@ -323,68 +323,81 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   Widget _eStampSettingsSection() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'E-Stamp Description',
-          border: OutlineInputBorder(),
-          isDense: true,
-        ),
-        child: Row(children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
           Expanded(
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                value: _selectedEStampDescription,
-                hint: const Text('No descriptions'),
-                items: [
-                  ..._eStampDescriptions.map((value) =>
-                    DropdownMenuItem(value: value, child: Text(value, overflow: TextOverflow.ellipsis))),
-                  const DropdownMenuItem(
-                    value: '__add_e_stamp_description__',
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.add, size: 18), SizedBox(width: 8), Text('Add Description'),
-                    ]),
-                  ),
-                  const DropdownMenuItem(
-                    value: '__edit_e_stamp_description__',
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.edit_outlined, size: 18), SizedBox(width: 8), Text('Edit Description'),
-                    ]),
-                  ),
-                  const DropdownMenuItem(
-                    value: '__delete_e_stamp_description__',
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.delete_outline, size: 18), SizedBox(width: 8), Text('Delete Description'),
-                    ]),
-                  ),
-                ],
-                onChanged: (value) {
-                  if (value == '__add_e_stamp_description__') {
-                    _addEStampDescription();
-                  } else if (value == '__edit_e_stamp_description__') {
-                    _editEStampDescription();
-                  } else if (value == '__delete_e_stamp_description__') {
-                    _deleteEStampDescription();
-                  } else if (value != null) {
-                    setState(() => _selectedEStampDescription = value);
-                  }
-                },
+            child: InputDecorator(
+              decoration: const InputDecoration(
+                labelText: 'E-Stamp Description',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value: _selectedEStampDescription,
+                  hint: const Text('No descriptions'),
+                  items: [
+                    ..._eStampDescriptions.map((value) =>
+                      DropdownMenuItem(value: value, child: Text(value, overflow: TextOverflow.ellipsis))),
+                    const DropdownMenuItem(
+                      value: '__add_e_stamp_description__',
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.add, size: 18), SizedBox(width: 8), Text('Add Description'),
+                      ]),
+                    ),
+                    const DropdownMenuItem(
+                      value: '__edit_e_stamp_description__',
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.edit_outlined, size: 18), SizedBox(width: 8), Text('Edit Description'),
+                      ]),
+                    ),
+                    const DropdownMenuItem(
+                      value: '__delete_e_stamp_description__',
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.delete_outline, size: 18), SizedBox(width: 8), Text('Delete Description'),
+                      ]),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value == '__add_e_stamp_description__') {
+                      _addEStampDescription();
+                    } else if (value == '__edit_e_stamp_description__') {
+                      _editEStampDescription();
+                    } else if (value == '__delete_e_stamp_description__') {
+                      _deleteEStampDescription();
+                    } else if (value != null) {
+                      setState(() => _selectedEStampDescription = value);
+                    }
+                  },
+                ),
               ),
             ),
           ),
-        ]),
-      ),
-      const SizedBox(height: 8),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: const Text('Allow Adding\nDescriptions'),
-        value: _allowEStampDescriptionAddOnForm,
-        onChanged: (value) => setState(() => _allowEStampDescriptionAddOnForm = value),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 112,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Allow Adding\nDescriptions',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12),
+                ),
+                Switch(
+                  value: _allowEStampDescriptionAddOnForm,
+                  onChanged: (value) => setState(() => _allowEStampDescriptionAddOnForm = value),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
       const SizedBox(height: 16),
     ],
   );
-
   Widget _dragDot() => Container(
         width: 3,
         height: 3,

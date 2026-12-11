@@ -270,7 +270,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                             margin: EdgeInsets.zero,
                             clipBehavior: Clip.antiAlias,
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
+                              padding: const EdgeInsets.fromLTRB(14, 13, 6, 13),
                               child: Row(
                                 children: [
                                   Container(
@@ -312,31 +312,31 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       SizedBox(
-                                        width: 36,
-                                        height: 30,
-                                        child: Transform.scale(
-                                          scale: 0.72,
-                                          child: Switch(
-                                            value: (row['is_active'] as int? ?? 1) == 1,
-                                            onChanged: (value) => _setVendorActive(row, value),
-                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        width: 32,
+                                        height: 36,
+                                        child: Center(
+                                          child: Transform.scale(
+                                            scale: 0.72,
+                                            child: Switch(
+                                              value: (row['is_active'] as int? ?? 1) == 1,
+                                              onChanged: (value) => _setVendorActive(row, value),
+                                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 4),
                                       IconButton(
                                         tooltip: 'Edit',
                                         visualDensity: VisualDensity.compact,
-                                        constraints: const BoxConstraints.tightFor(width: 28, height: 36),
+                                        constraints: const BoxConstraints.tightFor(width: 32, height: 36),
                                         padding: EdgeInsets.zero,
                                         icon: const Icon(Icons.edit_outlined, size: 22),
                                         onPressed: () => _edit(existing: row),
                                       ),
-                                      const SizedBox(width: 4),
                                       IconButton(
                                         tooltip: 'Delete',
                                         visualDensity: VisualDensity.compact,
-                                        constraints: const BoxConstraints.tightFor(width: 28, height: 36),
+                                        constraints: const BoxConstraints.tightFor(width: 32, height: 36),
                                         padding: EdgeInsets.zero,
                                         icon: const Icon(Icons.delete_outline, size: 22),
                                         onPressed: () => _delete(row),

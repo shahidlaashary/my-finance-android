@@ -39,16 +39,46 @@ class ManagementScreen extends StatelessWidget {
       Card(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          leading: Icon(icon),
-          title: Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Text(subtitle),
-          trailing: const Icon(Icons.chevron_right_rounded),
+        child: InkWell(
           onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: Theme.of(context).colorScheme.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
         ),
       );
 
@@ -64,7 +94,7 @@ class ManagementScreen extends StatelessWidget {
               subtitle: 'Manage folders and storage',
               onTap: () => _open(context, const SpaceToolsScreen()),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.business_center_rounded,
               title: 'Industry Partners',
@@ -80,14 +110,14 @@ class ManagementScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.gavel_rounded,
               title: 'Rights Management',
               subtitle: 'Manage rights and licences',
               onTap: () => _open(context, const RightsManagementScreen()),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.import_export_rounded,
               title: 'Import & Export Catalog',
@@ -100,7 +130,7 @@ class ManagementScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.assessment_rounded,
               title: 'Reports Center',
@@ -116,14 +146,14 @@ class ManagementScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.fingerprint_rounded,
               title: 'Content ID Management',
               subtitle: 'Manage fingerprints and queue',
               onTap: () => _open(context, const content_id.ManagementScreen()),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.handshake_rounded,
               title: 'Work',
@@ -154,16 +184,46 @@ class WorkManagementScreen extends StatelessWidget {
       Card(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          leading: Icon(icon),
-          title: Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Text(subtitle),
-          trailing: const Icon(Icons.chevron_right_rounded),
+        child: InkWell(
           onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: Theme.of(context).colorScheme.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
         ),
       );
 
@@ -179,14 +239,14 @@ class WorkManagementScreen extends StatelessWidget {
               subtitle: 'Edit agreement formats',
               onTap: () => _open(context, const AgreementFormatsScreen()),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.library_books_outlined,
               title: 'Agreement Templates',
               subtitle: 'Manage agreement templates',
               onTap: () => _open(context, const AgreementTemplatesScreen()),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.storefront_outlined,
               title: 'Manage Vendors',

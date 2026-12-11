@@ -189,7 +189,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
             final configured = (row['body']?.toString() ?? '').trim().isNotEmpty;
             return Card(
               child: ListTile(
-                contentPadding: const EdgeInsets.only(left: 16, right: 0),
+                contentPadding: const EdgeInsets.only(left: 16, right: 2),
                 leading: CircleAvatar(
                   child: Icon(configured ? Icons.description_outlined : Icons.post_add_outlined),
                 ),

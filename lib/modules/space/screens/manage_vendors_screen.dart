@@ -290,29 +290,39 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                       ],
                                     ),
                                   ),
-                                  Transform.scale(
-                                    scale: 0.82,
-                                    child: Switch(
-                                      value: (row['is_active'] as int? ?? 1) == 1,
-                                      onChanged: (value) => _setVendorActive(row, value),
-                                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Edit',
-                                    visualDensity: VisualDensity.compact,
-                                    constraints: const BoxConstraints.tightFor(width: 32, height: 36),
-                                    padding: EdgeInsets.zero,
-                                    icon: const Icon(Icons.edit_outlined, size: 22),
-                                    onPressed: () => _edit(existing: row),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Delete',
-                                    visualDensity: VisualDensity.compact,
-                                    constraints: const BoxConstraints.tightFor(width: 32, height: 36),
-                                    padding: EdgeInsets.zero,
-                                    icon: const Icon(Icons.delete_outline, size: 22),
-                                    onPressed: () => _delete(row),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: 42,
+                                        height: 30,
+                                        child: Transform.scale(
+                                          scale: 0.72,
+                                          child: Switch(
+                                            value: (row['is_active'] as int? ?? 1) == 1,
+                                            onChanged: (value) => _setVendorActive(row, value),
+                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                            visualDensity: VisualDensity.compact,
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Edit',
+                                        visualDensity: VisualDensity.compact,
+                                        constraints: const BoxConstraints.tightFor(width: 32, height: 36),
+                                        padding: EdgeInsets.zero,
+                                        icon: const Icon(Icons.edit_outlined, size: 22),
+                                        onPressed: () => _edit(existing: row),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Delete',
+                                        visualDensity: VisualDensity.compact,
+                                        constraints: const BoxConstraints.tightFor(width: 32, height: 36),
+                                        padding: EdgeInsets.zero,
+                                        icon: const Icon(Icons.delete_outline, size: 22),
+                                        onPressed: () => _delete(row),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),

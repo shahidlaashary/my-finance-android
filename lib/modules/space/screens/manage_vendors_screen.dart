@@ -194,7 +194,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete vendor?'),
-        content: Text('Remove ${row['city']} and its vendor ${row['vendor_name']} from the selection list?'),
+        content: Text('Remove vendor ${row['vendor_name']} and its associated city details from the vendor selection list?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),

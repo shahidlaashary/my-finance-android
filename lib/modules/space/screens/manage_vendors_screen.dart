@@ -184,8 +184,25 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
       ),
     );
     if (confirmed == true) {
-      await MySpaceService.instance.deleteEStampVendorCity(row['id'] as int);
-      await _load();
+      try {
+        await MySpaceService.instance.deleteEStampVendorCity(row['id'] as int);
+        await _load();
+      } on StateError catch (error) {
+        if (!mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Vendor is in use'),
+            content: Text(error.message),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('OK'),
+              ),
+            ],
+          ),
+        );
+      }
     }
   }
 

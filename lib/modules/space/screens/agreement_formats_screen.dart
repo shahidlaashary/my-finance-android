@@ -243,9 +243,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     }
   }
 
-  Future<void> _editEStampDescription() async {
-    if (_eStampDescriptions.isEmpty) return;
-    var selected = _selectedEStampDescription ?? _eStampDescriptions.first;
+  Future<void> _editEStampDescription(String description) async {
+    if (!_eStampDescriptions.contains(description)) return;
+    final selected = description;
     final controller = TextEditingController(text: selected);
     try {
       final result = await showDialog<String>(
@@ -283,7 +283,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       final values = await _service.getEStampDescriptions();
       if (mounted) setState(() {
         _eStampDescriptions = values;
-        _selectedEStampDescription = result.trim();
+        if (_selectedEStampDescription == selected) {
+          _selectedEStampDescription = result.trim();
+        }
       });
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -293,9 +295,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     }
   }
 
-  Future<void> _deleteEStampDescription() async {
-    if (_eStampDescriptions.isEmpty) return;
-    final selected = _selectedEStampDescription ?? _eStampDescriptions.first;
+  Future<void> _deleteEStampDescription(String description) async {
+    if (!_eStampDescriptions.contains(description)) return;
+    final selected = description;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -316,7 +318,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     final values = await _service.getEStampDescriptions();
     if (mounted) setState(() {
       _eStampDescriptions = values;
-      _selectedEStampDescription = values.isEmpty ? null : values.first;
+      if (_selectedEStampDescription == selected) {
+        _selectedEStampDescription = values.isEmpty ? null : values.first;
+      }
     });
   }
 
@@ -339,34 +343,46 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   value: _selectedEStampDescription,
                   hint: const Text('No descriptions'),
                   items: [
-                    ..._eStampDescriptions.map((value) =>
-                      DropdownMenuItem(value: value, child: Text(value, overflow: TextOverflow.ellipsis))),
+                    ..._eStampDescriptions.map((value) => DropdownMenuItem(
+                      value: value,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(value, overflow: TextOverflow.ellipsis),
+                          ),
+                          IconButton(
+                            tooltip: 'Edit description',
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints.tightFor(width: 32, height: 36),
+                            padding: EdgeInsets.zero,
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            onPressed: () => _editEStampDescription(value),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete description',
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints.tightFor(width: 32, height: 36),
+                            padding: EdgeInsets.zero,
+                            icon: Icon(
+                              Icons.delete_outline,
+                              size: 18,
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                            onPressed: () => _deleteEStampDescription(value),
+                          ),
+                        ],
+                      ),
+                    )),
                     const DropdownMenuItem(
                       value: '__add_e_stamp_description__',
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.add, size: 18), SizedBox(width: 8), Text('Add Description'),
                       ]),
                     ),
-                    const DropdownMenuItem(
-                      value: '__edit_e_stamp_description__',
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.edit_outlined, size: 18), SizedBox(width: 8), Text('Edit Description'),
-                      ]),
-                    ),
-                    const DropdownMenuItem(
-                      value: '__delete_e_stamp_description__',
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.delete_outline, size: 18), SizedBox(width: 8), Text('Delete Description'),
-                      ]),
-                    ),
                   ],
                   onChanged: (value) {
                     if (value == '__add_e_stamp_description__') {
                       _addEStampDescription();
-                    } else if (value == '__edit_e_stamp_description__') {
-                      _editEStampDescription();
-                    } else if (value == '__delete_e_stamp_description__') {
-                      _deleteEStampDescription();
                     } else if (value != null) {
                       setState(() => _selectedEStampDescription = value);
                     }

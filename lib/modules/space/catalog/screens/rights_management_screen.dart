@@ -4,7 +4,9 @@ import '../services/rights_management_service.dart';
 import 'rights_reports_screen.dart';
 
 class RightsManagementScreen extends StatelessWidget {
-  const RightsManagementScreen({super.key});
+  const RightsManagementScreen({super.key, this.onOpenSection});
+
+  final ValueChanged<String>? onOpenSection;
 
   static const _sections = <({String title, String subtitle, String kind, IconData icon})>[
     (title: 'Holder', subtitle: 'Manage rights holders', kind: 'Holder', icon: Icons.people_outline_rounded),
@@ -16,13 +18,13 @@ class RightsManagementScreen extends StatelessWidget {
   static Widget sectionPage(String kind, {bool embedded = false}) =>
       _RightsSectionScreen(kind: kind, embedded: embedded);
 
-  static Future<void> openSection(BuildContext context, String kind) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => _RightsSectionScreen(kind: kind),
-    ));
-  }
-
   Future<void> _open(BuildContext context, String kind) async {
+    final onOpenSection = this.onOpenSection;
+    if (onOpenSection != null) {
+      Navigator.of(context).pop();
+      onOpenSection(kind);
+      return;
+    }
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => _RightsSectionScreen(kind: kind),
     ));

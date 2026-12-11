@@ -13,10 +13,17 @@ import 'package:my_finance/modules/space/content_id/presentation/reports_screen.
 
 /// Shared management hub for My Space tools and section-specific administration.
 class ManagementScreen extends StatefulWidget {
-  const ManagementScreen({super.key, this.catalogueKey, this.onOpenCatalogEntity, this.openIndustryPartnersOnStart = false});
+  const ManagementScreen({
+    super.key,
+    this.catalogueKey,
+    this.onOpenCatalogEntity,
+    this.onOpenRightsSection,
+    this.openIndustryPartnersOnStart = false,
+  });
 
   final GlobalKey<CatalogueScreenState>? catalogueKey;
   final ValueChanged<String>? onOpenCatalogEntity;
+  final ValueChanged<String>? onOpenRightsSection;
   final bool openIndustryPartnersOnStart;
 
   @override
@@ -135,7 +142,15 @@ class _ManagementScreenState extends State<ManagementScreen> {
               icon: Icons.gavel_rounded,
               title: 'Rights Management',
               subtitle: 'Manage rights and licences',
-              onTap: () => _open(context, const RightsManagementScreen()),
+              onTap: () => _open(
+                context,
+                RightsManagementScreen(
+                  onOpenSection: (kind) {
+                    Navigator.of(context).pop();
+                    widget.onOpenRightsSection?.call(kind);
+                  },
+                ),
+              ),
             ),
             const SizedBox(height: 9),
             _entry(

@@ -346,6 +346,19 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       builder: (_) => ManagementScreen(
         catalogueKey: _catalogueKey,
         openIndustryPartnersOnStart: openIndustryPartners,
+        onOpenRightsSection: (kind) {
+          if (!mounted) return;
+          _selectTab(5);
+          setState(() {
+            _catalogueReturnTabIndex = null;
+            _returnToManagement = true;
+            _returnToIndustryPartners = false;
+          });
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            _catalogueKey.currentState?.openRightsSection(kind, addToHistory: false);
+          });
+        },
         onOpenCatalogEntity: (entity) {
           if (!mounted) return;
           _selectTab(5);

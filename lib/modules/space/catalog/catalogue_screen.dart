@@ -115,6 +115,19 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     _showCatalogueSection('Catalog', addToHistory: false);
   }
 
+  void openRightsSection(String kind, {bool addToHistory = true}) {
+    final section = switch (kind) {
+      'Holder' => 'Holders',
+      'Ownership' => 'Ownerships',
+      'License' => 'Licenses',
+      'Claim' => 'Claims',
+      _ => null,
+    };
+    if (section != null) {
+      _showCatalogueSection(section, addToHistory: addToHistory);
+    }
+  }
+
   void _showCatalogueSection(String section, {bool addToHistory = true}) {
     if (!_catalogueTabNames.contains(section) || section == _activeTabName) return;
     if (addToHistory) _sectionHistory.add(_activeTabName);
@@ -1931,7 +1944,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   Future<void> openRightsManagement() async {
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const RightsManagementScreen(),
+      builder: (_) => RightsManagementScreen(
+        onOpenSection: (kind) => openRightsSection(kind),
+      ),
     ));
   }
 
@@ -2081,20 +2096,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          final rightsKind = switch (item.tab) {
-            9 => 'Holder',
-            10 => 'Ownership',
-            11 => 'License',
-            12 => 'Claim',
-            _ => null,
-          };
-          if (rightsKind != null) {
-            RightsManagementScreen.openSection(context, rightsKind);
-          } else {
-            _openCatalogueSection(item.tab);
-          }
-        },
+        onTap: () => _openCatalogueSection(item.tab),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

@@ -377,7 +377,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       const SizedBox(height: 8),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Allow Adding Descriptions'),
+        title: const Text('Allow Adding\nDescriptions'),
         value: _allowEStampDescriptionAddOnForm,
         onChanged: (value) => setState(() => _allowEStampDescriptionAddOnForm = value),
       ),

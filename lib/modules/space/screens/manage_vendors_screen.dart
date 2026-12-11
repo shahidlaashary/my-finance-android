@@ -270,7 +270,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                             margin: EdgeInsets.zero,
                             clipBehavior: Clip.antiAlias,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                              padding: const EdgeInsets.fromLTRB(12, 13, 8, 13),
                               child: Row(
                                 children: [
                                   Container(
@@ -323,6 +323,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                           ),
                                         ),
                                       ),
+                                      const SizedBox(width: 4),
                                       IconButton(
                                         tooltip: 'Edit',
                                         visualDensity: VisualDensity.compact,
@@ -331,6 +332,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                         icon: const Icon(Icons.edit_outlined, size: 22),
                                         onPressed: () => _edit(existing: row),
                                       ),
+                                      const SizedBox(width: 4),
                                       IconButton(
                                         tooltip: 'Delete',
                                         visualDensity: VisualDensity.compact,

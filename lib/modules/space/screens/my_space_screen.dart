@@ -35,6 +35,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
     for (final index in const [1, 2, 3, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
   };
+  late final Map<int, _SpaceTabNavigatorObserver> _tabNavigatorObservers = {
+    for (final index in const [1, 2, 3, 4, 5, 6])
+      index: _SpaceTabNavigatorObserver(_onTabNavigationChanged),
+  };
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 1;
   bool _suppressNextPageHaptic = false;
@@ -104,6 +108,12 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       _suppressNextPageHaptic = false;
       setState(() => _selectedTabIndex = index);
     }
+  }
+
+  void _onTabNavigationChanged() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   void _refresh() {
@@ -513,6 +523,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       keepAlive: true,
       child: Navigator(
       key: _tabNavigatorKeys[index],
+      observers: [_tabNavigatorObservers[index]!],
       onGenerateInitialRoutes: (navigator, initialRoute) => [
         MaterialPageRoute<void>(
           settings: RouteSettings(name: 'my-space-tab-$index'),
@@ -584,6 +595,24 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         ),
     );
   }
+}
+
+class _SpaceTabNavigatorObserver extends NavigatorObserver {
+  _SpaceTabNavigatorObserver(this.onChanged);
+
+  final VoidCallback onChanged;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => onChanged();
 }
 
 class _SpaceSearchScreen extends StatefulWidget {

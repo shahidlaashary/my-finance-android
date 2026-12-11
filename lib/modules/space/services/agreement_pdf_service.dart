@@ -744,6 +744,10 @@ class AgreementPdfService {
         : dataBarcodeValue.isNotEmpty
             ? dataBarcodeValue
             : vendorBarcode;
+    final savedAgent = _value(data, 'agent', v('agent', 'Self'));
+    final signatoryValue = savedAgent == 'Authorized Representative'
+        ? 'Signatory'
+        : savedAgent;
     const barcodeWidth = 160.0; // Keep the existing barcode dimensions.
     final stampBarcode = barcode.Barcode.code128();
 
@@ -777,7 +781,7 @@ class AgreementPdfService {
       'description': ['Description', _value(data, 'description', v('description', 'AFFIDAVIT-4'))],
       'applicant': ['Applicant', _value(data, 'applicant', v('applicant', '[Applicant Name]'))],
       's/o': ['S/O', _value(data, 's/o', v('s/o', '[S/O]'))],
-      'agent': ['Agent', _value(data, 'agent', v('agent', 'Self'))],
+      'agent': ['Agent', signatoryValue],
       'address': ['Address', _value(data, 'address', '[Address]')],
       'issue_date': ['Issue Date', _formatEStampIssueDate(_value(data, 'issue_date', v('issue_date', '')))],
       'validity': ['Delisted On/Validity', _formatEStampIssueDate(_value(data, 'validity', v('validity', '')))],

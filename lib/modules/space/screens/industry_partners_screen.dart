@@ -9,7 +9,8 @@ class IndustryPartnersScreen extends StatelessWidget {
 
   final ValueChanged<String> onOpenEntity;
 
-  Widget _entry({
+  Widget _entry(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
@@ -68,6 +69,7 @@ class IndustryPartnersScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             _entry(
+              context,
               icon: Icons.business_outlined,
               title: 'Companies',
               subtitle: 'Manage your own companies',
@@ -75,6 +77,7 @@ class IndustryPartnersScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.queue_music_outlined,
               title: 'Distributors',
               subtitle: 'Manage external distribution partners',
@@ -82,6 +85,7 @@ class IndustryPartnersScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.library_music_outlined,
               title: 'Labels',
               subtitle: 'Manage labels linked to your companies',
@@ -89,6 +93,7 @@ class IndustryPartnersScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.account_balance_outlined,
               title: 'Publishers',
               subtitle: 'Manage independent publishing companies',

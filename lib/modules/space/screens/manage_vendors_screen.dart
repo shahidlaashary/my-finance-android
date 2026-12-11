@@ -270,7 +270,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                             margin: EdgeInsets.zero,
                             clipBehavior: Clip.antiAlias,
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 13, 8, 13),
+                              padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
                               child: Row(
                                 children: [
                                   Container(

@@ -416,7 +416,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         ],
       ),
       bottomNavigationBar: (_selectedTabIndex == 5 &&
-              const {'Companies', 'Distributors', 'Labels', 'Publishers'}.contains(_catalogueSectionTitle))
+              const {
+                'Companies', 'Distributors', 'Labels', 'Publishers',
+                'Holders', 'Ownerships', 'Licenses', 'Claims',
+              }.contains(_catalogueSectionTitle))
           ? null
           : Container(
         decoration: BoxDecoration(

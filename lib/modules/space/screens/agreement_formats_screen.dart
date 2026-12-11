@@ -301,7 +301,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete E-Stamp Description?'),
+        title: const Text('Delete Description?'),
         content: Text('Deleting “$selected” will not affect existing agreements.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),

@@ -344,9 +344,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         onOpenCatalogEntity: (entity) {
           if (!mounted) return;
           _selectTab(5);
-          _catalogueReturnTabIndex = null;
-          _returnToManagement = true;
-          _returnToIndustryPartners = true;
+          setState(() {
+            _catalogueReturnTabIndex = null;
+            _returnToManagement = true;
+            _returnToIndustryPartners = true;
+          });
           // PageView may not have built the Catalog child yet. Wait until the
           // next frame so its GlobalKey has a mounted State before opening
           // the requested management section.

@@ -32,6 +32,7 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
   bool _suppressNextPageHaptic = false;
+  bool _skipHistoryForNextPageChange = false;
   late final List<Widget> _pages;
   late final PageController _pageController;
   final GlobalKey<LoansScreenState> _loansScreenKey = GlobalKey<LoansScreenState>();
@@ -64,6 +65,7 @@ class _MainScreenState extends State<MainScreen> {
     if (index < 0 || index >= _pages.length || index == selectedIndex) return;
 
     _tabHistory.add(selectedIndex);
+    _skipHistoryForNextPageChange = true;
     _suppressNextPageHaptic = true;
     _pageController.jumpToPage(index);
     setState(() => selectedIndex = index);
@@ -79,6 +81,7 @@ class _MainScreenState extends State<MainScreen> {
     if (!mounted) return;
     if (selectedIndex == index) {
       _suppressNextPageHaptic = false;
+      _skipHistoryForNextPageChange = false;
       return;
     }
     if (_suppressNextPageHaptic) {
@@ -86,7 +89,11 @@ class _MainScreenState extends State<MainScreen> {
     } else {
       HapticFeedback.selectionClick();
     }
-    _tabHistory.add(selectedIndex);
+    if (_skipHistoryForNextPageChange) {
+      _skipHistoryForNextPageChange = false;
+    } else {
+      _tabHistory.add(selectedIndex);
+    }
     setState(() => selectedIndex = index);
   }
 
@@ -109,6 +116,7 @@ class _MainScreenState extends State<MainScreen> {
     }
     if (_tabHistory.isNotEmpty) {
       final previousIndex = _tabHistory.removeLast();
+      _skipHistoryForNextPageChange = true;
       _suppressNextPageHaptic = true;
       _pageController.jumpToPage(previousIndex);
       setState(() => selectedIndex = previousIndex);

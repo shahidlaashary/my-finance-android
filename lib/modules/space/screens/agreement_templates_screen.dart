@@ -183,7 +183,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
           itemCount: rows.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          separatorBuilder: (_, __) => const SizedBox(height: 1),
           itemBuilder: (context, index) {
             final row = rows[index];
             final configured = (row['body']?.toString() ?? '').trim().isNotEmpty;

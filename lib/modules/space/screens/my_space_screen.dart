@@ -32,11 +32,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _documentsKey = GlobalKey<SpaceDocumentsScreenState>();
   final _workKey = GlobalKey<WorkScreenState>();
   final _catalogueKey = GlobalKey<CatalogueScreenState>();
+  final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
+    for (final index in const [1, 2, 3, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
+  };
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 1;
   bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
-  static const List<int> _swipeOrder = [1, 2, 6, 5, 4];
+  static const List<int> _swipeOrder = [1, 2, 6, 5, 3, 4];
   int? _catalogueReturnTabIndex;
   bool _returnToManagement = false;
   bool _returnToIndustryPartners = false;
@@ -80,32 +83,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     super.dispose();
   }
 
-  bool _openingAiMusic = false;
-
-  Future<void> _openAiMusic() async {
-    if (_openingAiMusic || !mounted) return;
-    _openingAiMusic = true;
-    try {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(builder: (_) => const AiMusicScreen()),
-      );
-    } finally {
-      _openingAiMusic = false;
-    }
-  }
-
   void _selectTab(int index) {
-    if (index == 3) {
-      _openAiMusic();
-      return;
-    }
     final page = _swipeOrder.indexOf(index);
     if (page < 0) return;
-    if (index == 5) {
-      _catalogueReturnTabIndex = null;
-      _returnToManagement = false;
-      _catalogueKey.currentState?.showCatalogueOverview();
-    }
     if (_pageController.hasClients && _pageController.page?.round() != page) {
       _suppressNextPageHaptic = true;
       _pageController.jumpToPage(page);
@@ -117,11 +97,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     if (!mounted) return;
     if (page < 0 || page >= _swipeOrder.length) return;
     final index = _swipeOrder[page];
-    if (index == 5) {
-      _catalogueReturnTabIndex = null;
-      _returnToManagement = false;
-      _catalogueKey.currentState?.showCatalogueOverview();
-    }
     if (mounted && _selectedTabIndex != index) {
       if (fromSwipe && !_suppressNextPageHaptic) {
         HapticFeedback.selectionClick();
@@ -138,7 +113,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Future<void> _openAgreementForm() async {
     if (!mounted) return;
     _selectTab(4);
-    await Navigator.push(context, MaterialPageRoute(
+    await _tabNavigatorKeys[4]!.currentState?.push<void>(MaterialPageRoute(
       builder: (_) => const AgreementFormScreen(),
     ));
     if (!mounted) return;
@@ -146,8 +121,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   Future<void> _openSpaceSearch() async {
-    await Navigator.push<void>(
-      context,
+    await _tabNavigatorKeys[_selectedTabIndex]!.currentState?.push<void>(
       MaterialPageRoute(
         builder: (_) => _SpaceSearchScreen(
           space: _space,
@@ -200,7 +174,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     }
     final extension = p.extension(path).toLowerCase();
     if (extension == '.pdf') {
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => SpacePdfReaderScreen(item: item)));
+      await _tabNavigatorKeys[1]!.currentState?.push<void>(MaterialPageRoute(builder: (_) => SpacePdfReaderScreen(item: item)));
     } else {
       await OpenFilex.open(path);
     }
@@ -342,7 +316,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   Future<void> _openManagement({bool openIndustryPartners = false}) async {
-    await Navigator.push(context, MaterialPageRoute(
+    await _tabNavigatorKeys[_selectedTabIndex]!.currentState?.push<void>(MaterialPageRoute(
       builder: (_) => ManagementScreen(
         catalogueKey: _catalogueKey,
         openIndustryPartnersOnStart: openIndustryPartners,
@@ -384,6 +358,18 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       ((_catalogueKey.currentState?.canGoBack ?? false) ||
           _returnToManagement || _catalogueReturnTabIndex != null);
 
+  bool get _activeTabCanPop => _tabNavigatorKeys[_selectedTabIndex]?.currentState?.canPop() ?? false;
+  bool get _canHandleBack => _activeTabCanPop || _canHandleCatalogueBack;
+
+  void _handleBack() {
+    final navigator = _tabNavigatorKeys[_selectedTabIndex]?.currentState;
+    if (navigator?.canPop() ?? false) {
+      navigator!.pop();
+      return;
+    }
+    _handleCatalogueBack();
+  }
+
   void _handleCatalogueBack() {
     if (_catalogueKey.currentState?.canGoBack ?? false) {
       _catalogueKey.currentState?.goBack();
@@ -404,18 +390,18 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope<Object?>(
-      canPop: !_canHandleCatalogueBack,
+      canPop: !_canHandleBack,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && _canHandleCatalogueBack) _handleCatalogueBack();
+        if (!didPop && _canHandleBack) _handleBack();
       },
       child: Scaffold(
-      appBar: AppBar(
+      appBar: _activeTabCanPop ? null : AppBar(
         leading: _selectedTabIndex == 5 &&
                 ((_catalogueKey.currentState?.canGoBack ?? false) || _returnToManagement || _catalogueReturnTabIndex != null)
             ? IconButton(
                 tooltip: 'Back',
                 icon: const Icon(Icons.arrow_back),
-                onPressed: _handleCatalogueBack,
+                onPressed: _handleBack,
               )
             : null,
         title: Text(_appBarTitle),
@@ -515,10 +501,23 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         controller: _pageController,
         physics: const PageScrollPhysics(),
         onPageChanged: _onPageChanged,
-        children: _swipeOrder.map((index) {
-          return switch (index) {
+        children: _swipeOrder.map(_buildTabNavigator).toList(),
+      ),
+      ),
+    );
+  }
+
+  
+  Widget _buildTabNavigator(int index) {
+    return Navigator(
+      key: _tabNavigatorKeys[index],
+      onGenerateInitialRoutes: (navigator, initialRoute) => [
+        MaterialPageRoute<void>(
+          settings: RouteSettings(name: 'my-space-tab-$index'),
+          builder: (_) => switch (index) {
             1 => _buildItems(_bookItems),
             2 => SpaceDocumentsScreen(key: _documentsKey),
+            3 => const AiMusicScreen(),
             4 => WorkScreen(key: _workKey),
             5 => CatalogueScreen(
               key: _catalogueKey,
@@ -529,14 +528,12 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             ),
             6 => const ContentIdScreen(embedded: true),
             _ => const SizedBox.shrink(),
-          };
-        }).toList(),
-      ),
-      ),
+          },
+        ),
+      ],
     );
   }
 
-  
   PopupMenuItem<String> _addMenuItem(String value, IconData icon, String label) {
     final colors = Theme.of(context).colorScheme;
     return PopupMenuItem<String>(

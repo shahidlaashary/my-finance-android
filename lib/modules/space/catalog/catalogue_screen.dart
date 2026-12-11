@@ -2351,10 +2351,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         tabName: 'Compositions',
         listLayout: true,
       ),
-      'Holders' => RightsManagementScreen.sectionPage('Holder'),
-      'Ownerships' => RightsManagementScreen.sectionPage('Ownership'),
-      'Licenses' => RightsManagementScreen.sectionPage('License'),
-      'Claims' => RightsManagementScreen.sectionPage('Claim'),
+      'Holders' => RightsManagementScreen.sectionPage('Holder', embedded: true),
+      'Ownerships' => RightsManagementScreen.sectionPage('Ownership', embedded: true),
+      'Licenses' => RightsManagementScreen.sectionPage('License', embedded: true),
+      'Claims' => RightsManagementScreen.sectionPage('Claim', embedded: true),
       'Royalties' => _catalogueList(
         _visibleRows(_royalties, 'Royalties'),
         (royalty) => _namedEntityListTile(

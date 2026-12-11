@@ -140,6 +140,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             document, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState,
           ),
           catalogueKey: _catalogueKey,
+          onOpenCatalogueRecord: (record) {
+            final returnTab = _selectedTabIndex;
+            setState(() => _catalogueReturnTabIndex = returnTab);
+            _selectTab(5);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _catalogueKey.currentState?.openSearchResult(record);
+            });
+          },
           showEStampScanner: _selectedTabIndex == 4,
           onOpenAgreement: (record) async {
             await _workKey.currentState?.openAgreementDetails(record);
@@ -619,11 +627,12 @@ class _SpaceTabNavigatorObserver extends NavigatorObserver {
 }
 
 class _SpaceSearchScreen extends StatefulWidget {
-  const _SpaceSearchScreen({required this.space, required this.onOpen, required this.onOpenDocument, required this.catalogueKey, required this.showEStampScanner, required this.onOpenAgreement});
+  const _SpaceSearchScreen({required this.space, required this.onOpen, required this.onOpenDocument, required this.catalogueKey, required this.onOpenCatalogueRecord, required this.showEStampScanner, required this.onOpenAgreement});
   final MySpaceService space;
   final Future<void> Function(Map<String, Object?> item) onOpen;
   final void Function(SpaceDocumentModel document) onOpenDocument;
   final GlobalKey<CatalogueScreenState> catalogueKey;
+  final void Function(Map<String, Object?> record) onOpenCatalogueRecord;
   final bool showEStampScanner;
   final Future<void> Function(Map<String, Object?> agreement) onOpenAgreement;
   @override
@@ -867,14 +876,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
         leading: CircleAvatar(child: Icon(icon)),
         title: Text(record['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text('Catalog • $detail', maxLines: 2, overflow: TextOverflow.ellipsis),
-        onTap: () {
-          final returnTab = _selectedTabIndex;
-          setState(() => _catalogueReturnTabIndex = returnTab);
-          _selectTab(5);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) widget.catalogueKey.currentState?.openSearchResult(record);
-          });
-        },
+        onTap: () => widget.onOpenCatalogueRecord(record),
       );
     }
     if (result.document != null) {

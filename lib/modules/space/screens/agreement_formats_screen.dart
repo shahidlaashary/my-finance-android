@@ -720,8 +720,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: [
-            Text('Page Setup', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 10),
             SizedBox(
               height: 52,
               child: DropdownButtonFormField<String>(
@@ -748,8 +746,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             if (widget.format == 'E-Stamp') ...[
               _eStampSettingsSection(),
             ],
-            Text('Typography', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 10),
             SizedBox(
               height: 50,
               child: DropdownButtonFormField<String>(

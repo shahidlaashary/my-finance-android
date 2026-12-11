@@ -136,7 +136,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         builder: (_) => _SpaceSearchScreen(
           space: _space,
           onOpen: (item) => _openItem(item, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState),
-          onOpenDocument: (document) => _documentsKey.currentState?.openDocumentFromSearch(document),
+          onOpenDocument: (document) => _documentsKey.currentState?.openDocumentFromSearch(
+            document, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState,
+          ),
           catalogueKey: _catalogueKey,
           showEStampScanner: _selectedTabIndex == 4,
           onOpenAgreement: (record) async {
@@ -865,8 +867,12 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
         title: Text(record['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text('Catalog • $detail', maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () {
-          Navigator.pop(context);
-          widget.catalogueKey.currentState?.openSearchResult(record);
+          final returnTab = _selectedTabIndex;
+          setState(() => _catalogueReturnTabIndex = returnTab);
+          _selectTab(5);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) widget.catalogueKey.currentState?.openSearchResult(record);
+          });
         },
       );
     }
@@ -881,7 +887,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
         leading: const CircleAvatar(child: Icon(Icons.description_outlined)),
         title: Text(document.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis),
-        onTap: () { Navigator.pop(context); widget.onOpenDocument(document); },
+        onTap: () => widget.onOpenDocument(document),
       );
     }
     if (result.section != null) {
@@ -897,7 +903,6 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
         subtitle: Text('Agreement' + (detail.isEmpty ? '' : ' • ' + detail),
             maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () {
-          Navigator.pop(context);
           showModalBottomSheet<void>(
             context: context, isScrollControlled: true, showDragHandle: true,
             builder: (ctx) => SafeArea(

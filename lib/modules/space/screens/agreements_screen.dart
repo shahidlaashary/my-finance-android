@@ -887,25 +887,22 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           title: Row(
             children: [
               const Expanded(child: Text('Manage Vendors')),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
+              IconButton(
+                tooltip: 'Add Vendor',
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(width: 36, height: 36),
                 onPressed: () async {
                   await _editStampVendorCity();
                   rows = await MySpaceService.instance.getEStampVendorCities();
                   setDialogState(() {});
                 },
-                icon: const Icon(Icons.add_circle_outline_rounded, size: 17),
-                label: const Text('Add Vendor'),
+                icon: const Icon(Icons.add_circle_outline_rounded, size: 24),
               ),
             ],
           ),
           content: SizedBox(
-            width: 460,
+            width: 480,
             height: 480,
             child: Column(children: [
               Expanded(child: ListView.separated(
@@ -926,7 +923,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           tooltip: 'Edit',
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(width: 28, height: 40),
+                          constraints: const BoxConstraints.tightFor(width: 26, height: 40),
                           icon: const Icon(Icons.edit_outlined, size: 24),
                           onPressed: () async {
                             await _editStampVendorCity(existing: row);
@@ -938,7 +935,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           tooltip: 'Delete',
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(width: 32, height: 40),
+                          constraints: const BoxConstraints.tightFor(width: 26, height: 40),
                           icon: const Icon(Icons.delete_outline, size: 24),
                           onPressed: () async {
                             final confirmed = await showDialog<bool>(

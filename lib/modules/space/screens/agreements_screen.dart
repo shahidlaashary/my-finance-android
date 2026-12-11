@@ -829,7 +829,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       ),
                       const SizedBox(width: 8),
                       SizedBox(
-                        width: 112,
+                        width: 104,
                         child: TextFormField(
                           controller: cityCodeController,
                           textCapitalization: TextCapitalization.characters,

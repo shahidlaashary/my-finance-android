@@ -618,12 +618,14 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     await db.transaction((txn) async {
       final agreements = await txn.query(
         'space_agreements',
-        columns: ['id', 'notes', 'template_title_snapshot'],
+        columns: ['id', 'title', 'notes', 'template_title_snapshot'],
       );
       final marker = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]');
       for (final agreement in agreements) {
         final notes = agreement['notes']?.toString() ?? '';
-        final isEStamp = agreement['template_title_snapshot']?.toString() == 'E-Stamp' ||
+        final isEStamp =
+            agreement['title']?.toString().toLowerCase() == 'e-stamp' ||
+            agreement['template_title_snapshot']?.toString().toUpperCase() == 'E-STAMP' ||
             notes.contains('[[ESTAMP_DATA:');
         if (!isEStamp) continue;
 

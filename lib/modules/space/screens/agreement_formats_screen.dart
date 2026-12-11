@@ -323,8 +323,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   Widget _eStampSettingsSection() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text('E-Stamp Settings', style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 10),
       InputDecorator(
         decoration: const InputDecoration(
           labelText: 'E-Stamp Description',

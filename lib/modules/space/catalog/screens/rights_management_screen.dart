@@ -202,17 +202,8 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
   bool _claimEditable(Map<String, Object?> row) => widget.kind != 'Claim' || row['status'] == 'draft';
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: widget.embedded ? null : AppBar(title: Text(widget.kind)),
-    floatingActionButton: Padding(
-      padding: const EdgeInsets.only(bottom: 66),
-      child: FloatingActionButton.extended(
-        onPressed: () => _openForm(),
-        icon: const Icon(Icons.add),
-        label: Text('Add ${widget.kind}'),
-      ),
-    ),
-    body: FutureBuilder<List<Map<String, Object?>>>(
+  Widget build(BuildContext context) {
+    final content = FutureBuilder<List<Map<String, Object?>>>(
       future: _records,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
@@ -292,8 +283,40 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
           ),
         );
       },
-    ),
-  );
+    ),;
+    if (!widget.embedded) {
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.kind)),
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.only(bottom: 66),
+          child: FloatingActionButton.extended(
+            onPressed: () => _openForm(),
+            icon: const Icon(Icons.add),
+            label: Text('Add ${widget.kind}'),
+          ),
+        ),
+        body: content,
+      );
+    }
+
+    // Catalogue owns the page Scaffold and AppBar. Render only this section's
+    // content here, with its action button, to avoid nesting another Scaffold.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        content,
+        Positioned(
+          right: 16,
+          bottom: 66,
+          child: FloatingActionButton.extended(
+            onPressed: () => _openForm(),
+            icon: const Icon(Icons.add),
+            label: Text('Add ${widget.kind}'),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _RightsEntryScreen extends StatefulWidget {

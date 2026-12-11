@@ -737,7 +737,18 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       '${row['vendor_name']} | ${row['province_code']}-${row['city_code']}-$serial | District Courts, ${row['city']}';
 
   void _refreshStampVendorOptions() {
-    _stampVendorOptions = MySpaceService.instance.getEStampVendorCities();
+    _stampVendorOptions = MySpaceService.instance.getEStampVendorCities().then((allRows) {
+      final previousVendor = _stampVendor.text.split('|').first.trim().toLowerCase();
+      return allRows.where((row) {
+        final isActive = (row['is_active'] as int? ?? 1) == 1;
+        final isCurrentSelection = _stampVendorCityId != null &&
+            row['id'] == _stampVendorCityId;
+        final isSavedVendorBeingEdited = _recordId != null &&
+            previousVendor.isNotEmpty &&
+            row['vendor_name'].toString().toLowerCase() == previousVendor;
+        return isActive || isCurrentSelection || isSavedVendorBeingEdited;
+      }).toList();
+    });
     _stampVendorOptions.then((rows) {
       if (!mounted || rows.isEmpty) return;
       Map<String, Object?>? selected;

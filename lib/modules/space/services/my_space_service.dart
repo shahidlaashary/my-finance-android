@@ -177,7 +177,7 @@ class MySpaceService {
       ['space_estamp_city_vendors'],
     );
     if (legacyVendorTable.isNotEmpty) {
-      await db.execute('DROP TABLE IF EXISTS space_estamp_inactive_vendors');
+      await db.execute('DROP TABLE IF EXISTS estamp_inactive_vendors');
       await db.execute('DROP TABLE IF EXISTS estamp_vendors');
     }
     final vendorTableInfo = await db.rawQuery(
@@ -201,7 +201,7 @@ class MySpaceService {
               expectedVendorColumns.length,
               (index) => actualVendorColumns[index] == expectedVendorColumns[index],
             ).any((matches) => !matches))) {
-      await db.execute('DROP TABLE IF EXISTS space_estamp_inactive_vendors');
+      await db.execute('DROP TABLE IF EXISTS estamp_inactive_vendors');
       await db.execute('DROP TABLE estamp_vendors');
     }
     await db.execute('''
@@ -216,8 +216,15 @@ class MySpaceService {
         UNIQUE (province COLLATE NOCASE, city COLLATE NOCASE, vendor_name COLLATE NOCASE)
       )
     ''');
+    final legacyInactiveVendorTable = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      ['space_estamp_inactive_vendors'],
+    );
+    if (legacyInactiveVendorTable.isNotEmpty) {
+      await db.execute('DROP TABLE space_estamp_inactive_vendors');
+    }
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS space_estamp_inactive_vendors (
+      CREATE TABLE IF NOT EXISTS estamp_inactive_vendors (
         vendor_id INTEGER PRIMARY KEY,
         FOREIGN KEY (vendor_id) REFERENCES estamp_vendors(id) ON DELETE CASCADE
       )
@@ -488,7 +495,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
           vendors.next_serial,
           CASE WHEN inactive.vendor_id IS NULL THEN 1 ELSE 0 END AS is_active
         FROM estamp_vendors AS vendors
-        LEFT JOIN space_estamp_inactive_vendors AS inactive
+        LEFT JOIN estamp_inactive_vendors AS inactive
           ON inactive.vendor_id = vendors.id
         ORDER BY vendors.vendor_name COLLATE NOCASE,
           vendors.city COLLATE NOCASE,
@@ -502,13 +509,13 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final db = await database;
     if (isActive) {
       await db.delete(
-        'space_estamp_inactive_vendors',
+        'estamp_inactive_vendors',
         where: 'vendor_id = ?',
         whereArgs: [id],
       );
     } else {
       await db.insert(
-        'space_estamp_inactive_vendors',
+        'estamp_inactive_vendors',
         {'vendor_id': id},
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
@@ -700,7 +707,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       }
 
       await txn.delete(
-        'space_estamp_inactive_vendors',
+        'estamp_inactive_vendors',
         where: 'vendor_id = ?',
         whereArgs: [id],
       );

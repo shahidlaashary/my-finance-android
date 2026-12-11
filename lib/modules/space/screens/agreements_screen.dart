@@ -388,10 +388,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   static const List<String> _pageSizes = ['Legal', 'A4', 'Letter'];
   static const List<String> _firstPartyRoleOptions = ['Owner / Rights Holder', 'Authorized Representative'];
   static const List<String> _secondPartyRoleOptions = ['Exclusive Rights Licensee', 'Authorized Representative'];
-  static const List<String> _stampDescriptions = [
-    'Affidavit', 'Agreement', 'Declaration',
-    'Lease / Rent Deed', 'Power of Attorney', 'Other', 'Undertaking',
-  ];
+  List<String> _stampDescriptions = [];
+  bool _allowEStampDescriptionAddOnForm = true;
   static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
   List<String> _reasonOptions = List<String>.from(AgreementTemplateService.reasons);
   String _signatureData = '';
@@ -491,9 +489,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampType = TextEditingController(text: stampMeta['type']?.toString() ?? 'Low Denomination');
     _stampAmount = TextEditingController(text: stampMeta['amount']?.toString() ?? 'Rs 500/-');
     final savedStampDescription = stampMeta['description']?.toString() ?? 'Affidavit';
-    _stampDescription = TextEditingController(
-      text: _stampDescriptions.contains(savedStampDescription) ? savedStampDescription : 'Affidavit',
-    );
+    _stampDescription = TextEditingController(text: savedStampDescription);
+    _loadEStampDescriptionSettings();
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? agreementMeta['applicant']?.toString() ?? r['party_one']?.toString() ?? '');
     _loadEStampTrackRows(_tracks.text);
     for (final row in _eStampTrackRows) {
@@ -1104,6 +1101,61 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _stampIssueDate.text = _formatStampDateTime(selected);
       _stampValidity.text = _formatStampDateTime(validity);
     });
+  }
+
+  Future<void> _loadEStampDescriptionSettings() async {
+    final service = AgreementFormatService.instance;
+    final descriptions = await service.getEStampDescriptions();
+    final allowAdd = await service.getAllowEStampDescriptionAddOnAgreementForm();
+    final saved = _stampDescription.text.trim();
+    if (saved.isNotEmpty && !descriptions.contains(saved)) {
+      // Preserve the saved value while editing an older agreement.
+      descriptions.add(saved);
+    }
+    if (!mounted) return;
+    setState(() {
+      _stampDescriptions = descriptions;
+      _allowEStampDescriptionAddOnForm = allowAdd;
+      if (_stampDescription.text.trim().isEmpty && descriptions.isNotEmpty) {
+        _stampDescription.text = descriptions.first;
+      }
+    });
+  }
+
+  Future<void> _addStampDescriptionFromForm() async {
+    final controller = TextEditingController();
+    try {
+      final value = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Add E-Stamp Description'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Description',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+              child: const Text('Add'),
+            ),
+          ],
+        ),
+      );
+      if (value == null || value.trim().isEmpty || !mounted) return;
+      await AgreementFormatService.instance.addEStampDescription(value);
+      await _loadEStampDescriptionSettings();
+      if (mounted) setState(() => _stampDescription.text = value.trim());
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())));
+    } finally {
+      controller.dispose();
+    }
   }
 
   Future<void> _addAttachment(String path, String name) async {
@@ -1752,8 +1804,26 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 value: _stampDescriptions.contains(_stampDescription.text) ? _stampDescription.text : 'Affidavit',
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder(), isDense: true),
-                items: _stampDescriptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
-                onChanged: _saving ? null : (value) => setState(() => _stampDescription.text = value ?? 'Affidavit'),
+                items: [
+                  ..._stampDescriptions.map((value) =>
+                    DropdownMenuItem<String>(value: value, child: Text(value))),
+                  if (_allowEStampDescriptionAddOnForm)
+                    const DropdownMenuItem<String>(
+                      value: '__add_e_stamp_description__',
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.add_circle_outline, size: 18),
+                        SizedBox(width: 8),
+                        Text('Add Description'),
+                      ]),
+                    ),
+                ],
+                onChanged: _saving ? null : (value) {
+                  if (value == '__add_e_stamp_description__') {
+                    _addStampDescriptionFromForm();
+                  } else if (value != null) {
+                    setState(() => _stampDescription.text = value);
+                  }
+                },
               )),
               const SizedBox(width: 10),
               Expanded(child: DropdownButtonFormField<String>(

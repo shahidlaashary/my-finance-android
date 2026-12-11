@@ -87,7 +87,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     super.dispose();
   }
 
-  void _selectTab(int index, {bool recordHistory = true}) {
+  void _selectTab(int index) {
     final page = _swipeOrder.indexOf(index);
     if (page < 0 || index == _selectedTabIndex) return;
     if (_pageController.hasClients && _pageController.page?.round() != page) {
@@ -406,7 +406,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     } else if (_catalogueReturnTabIndex != null) {
       final target = _catalogueReturnTabIndex!;
       _catalogueReturnTabIndex = null;
-      _selectTab(target, recordHistory: false);
+      _selectTab(target);
     }
   }
 

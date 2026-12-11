@@ -17,7 +17,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
     'Islamabad Capital Territory': 'ICT',
     'Gilgit-Baltistan': 'GB',
     'Azad Jammu & Kashmir': 'AJK',
-    'Saraikistan': 'SK',
+    'Saraikistan': 'SRK',
   };
 
   List<Map<String, Object?>> _rows = [];

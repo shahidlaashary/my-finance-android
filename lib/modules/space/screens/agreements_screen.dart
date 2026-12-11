@@ -1404,7 +1404,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
 
       String buildAgreementNotes() => _isEStampFormat
-          ? '${_notes.text.trim()}\\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
+          ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
               'id': _stampId, 'barcode_value': _stampBarcodeValue,
               'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
               'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
@@ -1413,7 +1413,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
               'custom_field_values': _customFieldValues,
             })))}]]'.trim()
-          : '${_notes.text.trim()}\\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
+          : '${_notes.text.trim()}\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
               'applicant': _stampApplicant.text, 's/o': _stampFather.text,
               'custom_field_values': _customFieldValues,
             })))}]]'.trim();
@@ -1543,6 +1543,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'category': _reason.text,
         'reason': _reason.text,
         'id': _stampId,
+        'barcode_value': _stampBarcodeValue,
         'barcode_value': _stampBarcodeValue,
         'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
         'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,

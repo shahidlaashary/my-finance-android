@@ -2081,7 +2081,20 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _openCatalogueSection(item.tab),
+        onTap: () {
+          final rightsKind = switch (item.tab) {
+            9 => 'Holder',
+            10 => 'Ownership',
+            11 => 'License',
+            12 => 'Claim',
+            _ => null,
+          };
+          if (rightsKind != null) {
+            RightsManagementScreen.openSection(context, rightsKind);
+          } else {
+            _openCatalogueSection(item.tab);
+          }
+        },
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

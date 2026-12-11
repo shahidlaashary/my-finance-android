@@ -180,6 +180,12 @@ class MySpaceService {
         next_serial INTEGER NOT NULL
       )
     ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS space_estamp_inactive_vendors (
+        vendor_id INTEGER PRIMARY KEY,
+        FOREIGN KEY (vendor_id) REFERENCES space_estamp_city_vendors(id) ON DELETE CASCADE
+      )
+    ''');
     final vendorCityCount = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM space_estamp_city_vendors')) ?? 0;
     if (vendorCityCount == 0) {
@@ -324,7 +330,36 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
 
   Future<List<Map<String, Object?>>> getEStampVendorCities() async =>
-      (await database).query('space_estamp_city_vendors', orderBy: 'province COLLATE NOCASE, city COLLATE NOCASE');
+      (await database).rawQuery('''
+        SELECT vendors.*,
+          CASE WHEN inactive.vendor_id IS NULL THEN 1 ELSE 0 END AS is_active
+        FROM space_estamp_city_vendors AS vendors
+        LEFT JOIN space_estamp_inactive_vendors AS inactive
+          ON inactive.vendor_id = vendors.id
+        ORDER BY vendors.province COLLATE NOCASE,
+          vendors.city COLLATE NOCASE,
+          vendors.vendor_name COLLATE NOCASE
+      ''');
+
+  Future<void> setEStampVendorActive({
+    required int id,
+    required bool isActive,
+  }) async {
+    final db = await database;
+    if (isActive) {
+      await db.delete(
+        'space_estamp_inactive_vendors',
+        where: 'vendor_id = ?',
+        whereArgs: [id],
+      );
+    } else {
+      await db.insert(
+        'space_estamp_inactive_vendors',
+        {'vendor_id': id},
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    }
+  }
 
   Future<int> addEStampVendorCity({
     required String province,

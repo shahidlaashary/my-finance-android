@@ -12,11 +12,27 @@ import 'package:my_finance/modules/space/content_id/presentation/management_scre
 import 'package:my_finance/modules/space/content_id/presentation/reports_screen.dart' as content_id_reports;
 
 /// Shared management hub for My Space tools and section-specific administration.
-class ManagementScreen extends StatelessWidget {
-  const ManagementScreen({super.key, this.catalogueKey, this.onOpenCatalogEntity});
+class ManagementScreen extends StatefulWidget {
+  const ManagementScreen({super.key, this.catalogueKey, this.onOpenCatalogEntity, this.openIndustryPartnersOnStart = false});
 
   final GlobalKey<CatalogueScreenState>? catalogueKey;
   final ValueChanged<String>? onOpenCatalogEntity;
+  final bool openIndustryPartnersOnStart;
+
+  @override
+  State<ManagementScreen> createState() => _ManagementScreenState();
+}
+
+class _ManagementScreenState extends State<ManagementScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openIndustryPartnersOnStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openIndustryPartners(context);
+      });
+    }
+  }
 
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context).push(
@@ -24,10 +40,16 @@ class ManagementScreen extends StatelessWidget {
     );
   }
 
-  void _openCatalogEntity(BuildContext context, String entity) {
-    Navigator.of(context).pop();
-    onOpenCatalogEntity?.call(entity);
-  }
+  Widget _industryPartnersScreen(BuildContext context) => IndustryPartnersScreen(
+        onOpenEntity: (entity) {
+          Navigator.of(context).pop();
+          Navigator.of(context).pop();
+          widget.onOpenCatalogEntity?.call(entity);
+        },
+      );
+
+  Future<void> _openIndustryPartners(BuildContext context) =>
+      _open(context, _industryPartnersScreen(context));
 
 
   Widget _entry(
@@ -104,13 +126,7 @@ class ManagementScreen extends StatelessWidget {
               subtitle: 'Manage companies and labels',
               onTap: () => _open(
                 context,
-                IndustryPartnersScreen(
-                  onOpenEntity: (entity) {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pop();
-                    onOpenCatalogEntity?.call(entity);
-                  },
-                ),
+                _industryPartnersScreen(context),
               ),
             ),
             const SizedBox(height: 9),
@@ -130,7 +146,7 @@ class ManagementScreen extends StatelessWidget {
               onTap: () => _open(
                 context,
                 ImportExportCatalogScreen(
-                  onImport: () => catalogueKey?.currentState?.importCatalogue(),
+                  onImport: () => widget.catalogueKey?.currentState?.importCatalogue(),
                   onExport: () => catalogueKey?.currentState?.exportCatalogue(),
                 ),
               ),

@@ -123,28 +123,28 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                 onPressed: () async {
                   if (!formKey.currentState!.validate()) return;
                   final values = {
-                    'province': province,
-                    'provinceCode': _provinceCodes[province]!,
+                    'vendorName': vendor.text.trim(),
                     'city': city.text.trim(),
                     'cityCode': cityCode.text.trim().toUpperCase(),
-                    'vendorName': vendor.text.trim(),
+                    'province': province,
+                    'provinceCode': _provinceCodes[province]!,
                   };
                   if (existing == null) {
                     await MySpaceService.instance.addEStampVendorCity(
-                      province: values['province']!,
-                      provinceCode: values['provinceCode']!,
+                      vendorName: values['vendorName']!,
                       city: values['city']!,
                       cityCode: values['cityCode']!,
-                      vendorName: values['vendorName']!,
+                      province: values['province']!,
+                      provinceCode: values['provinceCode']!,
                     );
                   } else {
                     await MySpaceService.instance.updateEStampVendorCity(
                       id: existing['id'] as int,
-                      province: values['province']!,
-                      provinceCode: values['provinceCode']!,
+                      vendorName: values['vendorName']!,
                       city: values['city']!,
                       cityCode: values['cityCode']!,
-                      vendorName: values['vendorName']!,
+                      province: values['province']!,
+                      provinceCode: values['provinceCode']!,
                     );
                   }
                   if (dialogContext.mounted) Navigator.pop(dialogContext, true);

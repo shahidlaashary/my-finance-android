@@ -378,8 +378,39 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         return newId;
       });
     } else {
-      await db.update(table, values, where: 'id = ?', whereArgs: [id]);
-      return id;
+      return db.transaction((txn) async {
+        await txn.update(table, values, where: 'id = ?', whereArgs: [id]);
+        if (record['template_title_snapshot']?.toString() == 'E-Stamp') {
+          final stampId = record['e_stamp_id']?.toString().trim() ?? '';
+          final barcodeValue = record['barcode_value']?.toString().trim() ?? '';
+          if (stampId.isEmpty || barcodeValue.isEmpty) {
+            throw const FormatException('E-Stamp identifiers are missing.');
+          }
+          final registered = await txn.query(
+            'space_estamp_identifiers',
+            columns: ['agreement_id'],
+            where: 'agreement_id = ?',
+            whereArgs: [id],
+            limit: 1,
+          );
+          if (registered.isEmpty) {
+            await txn.insert('space_estamp_identifiers', {
+              'e_stamp_id': stampId,
+              'barcode_value': barcodeValue,
+              'agreement_id': id,
+              'created_at': now,
+            });
+          } else {
+            await txn.update(
+              'space_estamp_identifiers',
+              {'e_stamp_id': stampId, 'barcode_value': barcodeValue},
+              where: 'agreement_id = ?',
+              whereArgs: [id],
+            );
+          }
+        }
+        return id;
+      });
     }
   }
 

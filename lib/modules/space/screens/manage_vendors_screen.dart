@@ -79,7 +79,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   TextFormField(
                     controller: vendor,
-                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 52)),
+                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 48)),
                     validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
                   ),
                   const SizedBox(height: 12),
@@ -90,7 +90,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                         child: TextFormField(
                           controller: city,
                           onChanged: (_) => setDialogState(() => cityCode.text = _cityCode(city.text)),
-                          decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 52)),
+                          decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 48)),
                           validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
                         ),
                       ),
@@ -100,7 +100,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                         child: TextFormField(
                           controller: cityCode,
                           textCapitalization: TextCapitalization.characters,
-                          decoration: const InputDecoration(labelText: 'City Code', border: OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 52)),
+                          decoration: const InputDecoration(labelText: 'City Code', border: OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 48)),
                           validator: (v) => v == null || v.trim().isEmpty ? 'City code is required' : null,
                         ),
                       ),
@@ -110,7 +110,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                   DropdownButtonFormField<String>(
                     value: _provinceCodes.containsKey(province) ? province : 'Punjab',
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 52)),
+                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder(), constraints: const BoxConstraints.tightFor(height: 48)),
                     items: _provinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                     onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
                   ),

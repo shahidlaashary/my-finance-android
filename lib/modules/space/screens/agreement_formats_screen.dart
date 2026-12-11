@@ -331,67 +331,66 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: InputDecorator(
-              decoration: const InputDecoration(
-                labelText: 'E-Stamp Description',
-                border: OutlineInputBorder(),
+            child: SizedBox(
+              height: 50,
+              child: DropdownButtonFormField<String>(
+                value: _selectedEStampDescription,
+                isExpanded: true,
                 isDense: true,
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  isExpanded: true,
-                  value: _selectedEStampDescription,
-                  hint: const Text('No descriptions'),
-                  items: [
-                    ..._eStampDescriptions.map((value) => DropdownMenuItem(
-                      value: value,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(value, overflow: TextOverflow.ellipsis),
-                          ),
-                          IconButton(
-                            tooltip: 'Edit description',
-                            visualDensity: VisualDensity.compact,
-                            constraints: const BoxConstraints.tightFor(width: 32, height: 36),
-                            padding: EdgeInsets.zero,
-                            icon: const Icon(Icons.edit_outlined, size: 18),
-                            onPressed: () => _editEStampDescription(value),
-                          ),
-                          IconButton(
-                            tooltip: 'Delete description',
-                            visualDensity: VisualDensity.compact,
-                            constraints: const BoxConstraints.tightFor(width: 32, height: 36),
-                            padding: EdgeInsets.zero,
-                            icon: Icon(
-                              Icons.delete_outline,
-                              size: 18,
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                            onPressed: () => _deleteEStampDescription(value),
-                          ),
-                        ],
-                      ),
-                    )),
-                    const DropdownMenuItem(
-                      value: '__add_e_stamp_description__',
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.add, size: 18), SizedBox(width: 8), Text('Add Description'),
-                      ]),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value == '__add_e_stamp_description__') {
-                      _addEStampDescription();
-                    } else if (value != null) {
-                      setState(() => _selectedEStampDescription = value);
-                    }
-                  },
+                decoration: const InputDecoration(
+                  labelText: 'E-Stamp Description',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
+                items: [
+                  ..._eStampDescriptions.map((value) => DropdownMenuItem(
+                    value: value,
+                    child: Text(value, overflow: TextOverflow.ellipsis),
+                  )),
+                  const DropdownMenuItem(
+                    value: '__add_e_stamp_description__',
+                    child: Text('+ Add Description'),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value == '__add_e_stamp_description__') {
+                    _addEStampDescription();
+                  } else if (value != null) {
+                    setState(() => _selectedEStampDescription = value);
+                  }
+                },
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          PopupMenuButton<String>(
+            tooltip: 'Manage descriptions',
+            padding: EdgeInsets.zero,
+            onSelected: (action) {
+              final selected = _selectedEStampDescription;
+              if (selected == null || !_eStampDescriptions.contains(selected)) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Select a description first.')),
+                );
+                return;
+              }
+              if (action == 'edit') {
+                _editEStampDescription(selected);
+              } else {
+                _deleteEStampDescription(selected);
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'edit', child: Text('Edit Description')),
+              PopupMenuItem(value: 'delete', child: Text('Delete Description')),
+            ],
+            child: const SizedBox(
+              width: 36,
+              height: 50,
+              child: Icon(Icons.more_vert, size: 20),
+            ),
+          ),
+          const SizedBox(width: 6),
           SizedBox(
             width: 112,
             child: Column(
@@ -661,12 +660,23 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     super.dispose();
   }
 
-  Widget _marginInput(String label, String key) => Expanded(child: TextField(
-    controller: _margins[key],
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    decoration: InputDecoration(labelText: label, suffixText: 'pt',
-      border: const OutlineInputBorder(), isDense: true),
-  ));
+  Widget _marginInput(String label, String key) => Expanded(
+    child: SizedBox(
+      height: 50,
+      child: TextField(
+        controller: _margins[key],
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textAlignVertical: TextAlignVertical.center,
+        decoration: InputDecoration(
+          labelText: label,
+          suffixText: 'pt',
+          border: const OutlineInputBorder(),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        ),
+      ),
+    ),
+  );
 
   Widget _slider(String label, String key, double min, double max, double step) {
     final value = ((_config[key] as num?)?.toDouble() ?? min).clamp(min, max).toDouble();
@@ -704,12 +714,22 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           children: [
             Text('Page Setup', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              value: _config['pageSize']?.toString() ?? 'A4',
-              decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder()),
-              items: const ['Legal', 'A4', 'Letter'].map((value) =>
-                DropdownMenuItem(value: value, child: Text(value))).toList(),
-              onChanged: (value) => setState(() => _config['pageSize'] = value ?? 'A4')),
+            SizedBox(
+              height: 50,
+              child: DropdownButtonFormField<String>(
+                value: _config['pageSize']?.toString() ?? 'A4',
+                isDense: true,
+                decoration: const InputDecoration(
+                  labelText: 'Page Size',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                items: const ['Legal', 'A4', 'Letter'].map((value) =>
+                  DropdownMenuItem(value: value, child: Text(value))).toList(),
+                onChanged: (value) => setState(() => _config['pageSize'] = value ?? 'A4'),
+              ),
+            ),
             const SizedBox(height: 12),
             Row(children: [_marginInput('Left Margin', 'marginLeft'),
               const SizedBox(width: 8), _marginInput('Top Margin', 'marginTop')]),
@@ -722,16 +742,26 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ],
             Text('Typography', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              value: _config['fontFamily']?.toString() ?? 'Helvetica',
-              decoration: const InputDecoration(labelText: 'Font Family', border: OutlineInputBorder()),
-              items: const [
-                DropdownMenuItem(value: 'Helvetica', child: Text('Helvetica')),
-                DropdownMenuItem(value: 'Arial', child: Text('Arial')),
-                DropdownMenuItem(value: 'Times', child: Text('Times Roman')),
-                DropdownMenuItem(value: 'Courier', child: Text('Courier')),
-              ],
-              onChanged: (value) => setState(() => _config['fontFamily'] = value ?? 'Helvetica')),
+            SizedBox(
+              height: 50,
+              child: DropdownButtonFormField<String>(
+                value: _config['fontFamily']?.toString() ?? 'Helvetica',
+                isDense: true,
+                decoration: const InputDecoration(
+                  labelText: 'Font Family',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'Helvetica', child: Text('Helvetica')),
+                  DropdownMenuItem(value: 'Arial', child: Text('Arial')),
+                  DropdownMenuItem(value: 'Times', child: Text('Times Roman')),
+                  DropdownMenuItem(value: 'Courier', child: Text('Courier')),
+                ],
+                onChanged: (value) => setState(() => _config['fontFamily'] = value ?? 'Helvetica'),
+              ),
+            ),
             const SizedBox(height: 10),
             _slider('Body Font Size', 'bodyFontSize', 8, 16, .5),
             _slider('Heading Font Size', 'headingFontSize', 10, 24, .5),

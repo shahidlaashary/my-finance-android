@@ -403,7 +403,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  'Allow Adding\\nDescriptions',
+                  'Allow Adding\nDescriptions',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12),
                 ),

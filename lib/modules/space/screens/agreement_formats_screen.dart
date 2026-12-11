@@ -343,20 +343,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
-                items: [
-                  ..._eStampDescriptions.map((value) => DropdownMenuItem(
-                    value: value,
-                    child: Text(value, overflow: TextOverflow.ellipsis),
-                  )),
-                  const DropdownMenuItem(
-                    value: '__add_e_stamp_description__',
-                    child: Text('+ Add Description'),
-                  ),
-                ],
+                items: _eStampDescriptions.map((value) => DropdownMenuItem(
+                  value: value,
+                  child: Text(value, overflow: TextOverflow.ellipsis),
+                )).toList(),
                 onChanged: (value) {
-                  if (value == '__add_e_stamp_description__') {
-                    _addEStampDescription();
-                  } else if (value != null) {
+                  if (value != null) {
                     setState(() => _selectedEStampDescription = value);
                   }
                 },

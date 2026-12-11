@@ -163,6 +163,14 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
     }
   }
 
+  Future<void> _setVendorActive(Map<String, Object?> row, bool isActive) async {
+    await MySpaceService.instance.setEStampVendorActive(
+      id: row['id'] as int,
+      isActive: isActive,
+    );
+    await _load();
+  }
+
   Future<void> _delete(Map<String, Object?> row) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -246,7 +254,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                          row['city'].toString(),
+                                          '${row['vendor_name']} (${(row['is_active'] as int? ?? 1) == 1 ? 'Active' : 'Inactive'})',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -255,7 +263,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          '${row['province_code']}-${row['city_code']} • ${row['vendor_name']}',
+                                          '${row['province_code']}-${row['city_code']} • ${row['city']}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -263,6 +271,15 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                               ),
                                         ),
                                       ],
+                                    ),
+                                  ),
+                                  Transform.scale(
+                                    scale: 0.82,
+                                    child: Switch(
+                                      value: (row['is_active'] as int? ?? 1) == 1,
+                                      onChanged: (value) => _setVendorActive(row, value),
+                                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
                                     ),
                                   ),
                                   IconButton(

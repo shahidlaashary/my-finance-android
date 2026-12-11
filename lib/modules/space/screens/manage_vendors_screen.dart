@@ -96,7 +96,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                       ),
                       const SizedBox(width: 8),
                       SizedBox(
-                        width: 112,
+                        width: 104,
                         child: TextFormField(
                           controller: cityCode,
                           textCapitalization: TextCapitalization.characters,

@@ -1433,17 +1433,33 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                         children: [
                           SizedBox(
                             height: fieldHeight,
-                            child: TextFormField(
-                              controller: _upc,
-                              keyboardType: TextInputType.number,
+                            child: DropdownButtonFormField<String?>(
+                              initialValue: _releaseMainArtistId,
+                              isExpanded: true,
                               decoration: InputDecoration(
-                                labelText: 'UPC',
+                                labelText: 'Main Artist',
                                 border: const OutlineInputBorder(),
-                                constraints: BoxConstraints.tightFor(
-                                  height: fieldHeight,
-                                ),
+                                constraints: BoxConstraints.tightFor(height: fieldHeight),
                                 isDense: true,
                                 contentPadding: inputPadding,
+                              ),
+                              items: [
+                                const DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text('Select artist'),
+                                ),
+                                ..._availableArtists.map(
+                                  (artist) => DropdownMenuItem<String?>(
+                                    value: artist['id']?.toString(),
+                                    child: Text(
+                                      artist['display_name']?.toString() ?? '',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              onChanged: (value) => setState(
+                                () => _releaseMainArtistId = value,
                               ),
                             ),
                           ),
@@ -1485,33 +1501,17 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                           const SizedBox(height: 8),
                           SizedBox(
                             height: fieldHeight,
-                            child: DropdownButtonFormField<String?>(
-                              initialValue: _releaseMainArtistId,
-                              isExpanded: true,
+                            child: TextFormField(
+                              controller: _upc,
+                              keyboardType: TextInputType.number,
                               decoration: InputDecoration(
-                                labelText: 'Main Artist',
+                                labelText: 'UPC',
                                 border: const OutlineInputBorder(),
-                                constraints: BoxConstraints.tightFor(height: fieldHeight),
+                                constraints: BoxConstraints.tightFor(
+                                  height: fieldHeight,
+                                ),
                                 isDense: true,
                                 contentPadding: inputPadding,
-                              ),
-                              items: [
-                                const DropdownMenuItem<String?>(
-                                  value: null,
-                                  child: Text('Select artist'),
-                                ),
-                                ..._availableArtists.map(
-                                  (artist) => DropdownMenuItem<String?>(
-                                    value: artist['id']?.toString(),
-                                    child: Text(
-                                      artist['display_name']?.toString() ?? '',
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (value) => setState(
-                                () => _releaseMainArtistId = value,
                               ),
                             ),
                           ),

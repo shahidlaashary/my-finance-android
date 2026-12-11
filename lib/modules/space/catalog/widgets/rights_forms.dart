@@ -118,8 +118,12 @@ class _RightsFormsState extends State<RightsForms> {
   }
 
   Widget _dateField(TextEditingController controller, String label,
-      {bool required = false}) {
-    final hasError = _showValidationErrors && required && controller.text.trim().isEmpty;
+      {bool required = false, String? Function(String?)? validator}) {
+    final currentError = _showValidationErrors
+        ? (validator?.call(controller.text) ??
+            (required && controller.text.trim().isEmpty ? 'Required' : null))
+        : null;
+    final hasError = currentError != null;
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.outline));
     return Padding(
@@ -129,7 +133,7 @@ class _RightsFormsState extends State<RightsForms> {
       readOnly: true,
       onTap: () => _pickDate(controller),
       decoration: InputDecoration(
-        labelText: hasError ? 'Required' : label,
+        labelText: hasError ? (controller.text.trim().isEmpty ? 'Required' : 'Invalid') : label,
         labelStyle: hasError ? TextStyle(color: errorColor) : null,
         floatingLabelStyle: hasError ? TextStyle(color: errorColor) : null,
         border: outline, enabledBorder: outline,
@@ -145,7 +149,7 @@ class _RightsFormsState extends State<RightsForms> {
           icon: const Icon(Icons.calendar_today_outlined),
         ),
       ),
-      validator: (value) =>
+      validator: validator ?? (value) =>
           required && (value == null || value.trim().isEmpty) ? 'Required' : null,
     ),
   );
@@ -426,7 +430,12 @@ class _RightsFormsState extends State<RightsForms> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _dateField(_start, 'Start date')),
             const SizedBox(width: 10),
-            Expanded(child: _dateField(_end, 'End date')),
+            Expanded(child: _dateField(_end, 'End date', validator: (value) {
+              final start = _parseDateValue(_start.text);
+              final end = _parseDateValue(value ?? '');
+              return start != null && end != null && end.isBefore(start)
+                  ? 'End date cannot be before start date.' : null;
+            })),
           ]),
           _field(_notes, 'Notes', required: false, lines: 2),
         ];
@@ -483,7 +492,12 @@ class _RightsFormsState extends State<RightsForms> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _dateField(_start, 'Start date')),
             const SizedBox(width: 10),
-            Expanded(child: _dateField(_end, 'End date')),
+            Expanded(child: _dateField(_end, 'End date', validator: (value) {
+              final start = _parseDateValue(_start.text);
+              final end = _parseDateValue(value ?? '');
+              return start != null && end != null && end.isBefore(start)
+                  ? 'End date cannot be before start date.' : null;
+            })),
           ]),
           _field(_notes, 'Notes', required: false, lines: 2),
         ];

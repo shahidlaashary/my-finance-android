@@ -734,6 +734,10 @@ class AgreementPdfService {
     data['custom_field_values'] ??= meta['custom_field_values'];
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = _value(data, 'id', v('id', 'PB-DGK-B428A25B637F5254'));
+    final vendorInfo = v('vendor', '');
+    final legacyBarcode = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-\\d+)')
+        .firstMatch(vendorInfo)?.group(1) ?? ('LEGACY-' + (data['id']?.toString() ?? stampId));
+    final stampBarcodeValue = v('barcode_value', legacyBarcode);
     const barcodeWidth = 160.0; // Ends at the PB-DGK-B4 point in the ID value below.
     final stampBarcode = barcode.Barcode.code128();
 
@@ -839,7 +843,7 @@ class AgreementPdfService {
                 children: [
                   pw.BarcodeWidget(
                     barcode: stampBarcode,
-                    data: stampId,
+                    data: stampBarcodeValue,
                     width: barcodeWidth,
                     height: barcodeHeight,
                     drawText: false,

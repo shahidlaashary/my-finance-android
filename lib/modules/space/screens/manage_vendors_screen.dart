@@ -10,14 +10,14 @@ class ManageVendorsScreen extends StatefulWidget {
 
 class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
   static const Map<String, String> _provinceCodes = {
-    'Punjab': 'PB',
-    'Sindh': 'SD',
-    'Khyber Pakhtunkhwa': 'KPK',
-    'Balochistan': 'BL',
-    'Islamabad Capital Territory': 'ICT',
-    'Gilgit-Baltistan': 'GB',
     'Azad Jammu & Kashmir': 'AJK',
+    'Balochistan': 'BL',
+    'Gilgit-Baltistan': 'GB',
+    'Islamabad Capital Territory': 'ICT',
+    'Khyber Pakhtunkhwa': 'KPK',
+    'Punjab': 'PB',
     'Saraikistan': 'SRK',
+    'Sindh': 'SD',
   };
 
   List<Map<String, Object?>> _rows = [];

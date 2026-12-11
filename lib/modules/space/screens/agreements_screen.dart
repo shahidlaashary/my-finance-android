@@ -757,6 +757,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     });
     _stampVendorOptions.then((rows) {
       if (!mounted || rows.isEmpty) return;
+      // Issued Agreements keep their saved vendor metadata and identifier
+      // prefix unchanged. Vendor edits only affect newly created Agreements.
+      if (_recordId != null || widget.record?['id'] != null) return;
       Map<String, Object?>? selected;
       if (_stampVendorCityId != null) {
         for (final row in rows) {
@@ -874,9 +877,21 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     }
                     if (dialogContext.mounted) Navigator.pop(dialogContext, true);
                   } catch (error) {
-                    if (dialogContext.mounted) {
-                      debugPrint('Unable to save city/vendor: $error');
-                    }
+                    if (!dialogContext.mounted) return;
+                    final message = error is FormatException ? error.message.toString() : error.toString();
+                    await showDialog<void>(
+                      context: dialogContext,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Unable to save vendor'),
+                        content: Text(message),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: const Text('OK'),
+                          ),
+                        ],
+                      ),
+                    );
                   }
                 },
                 child: const Text('Save'),

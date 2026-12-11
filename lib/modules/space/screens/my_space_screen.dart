@@ -414,7 +414,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     } else if (_catalogueReturnTabIndex != null) {
       final target = _catalogueReturnTabIndex!;
       _catalogueReturnTabIndex = null;
-      _selectTab(target);
+      _selectTab(target, recordHistory: false);
     }
   }
 
@@ -426,7 +426,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         if (!didPop && _canHandleBack) _handleBack();
       },
       child: Scaffold(
-      appBar: (_activeTabCanPop || _selectedTabIndex == 3) ? null : AppBar(
+      appBar: (_activeTabCanPop || (_selectedTabIndex == 3 && _tabHistory.isEmpty)) ? null : AppBar(
         leading: _selectedTabIndex == 5 &&
                 ((_catalogueKey.currentState?.canGoBack ?? false) || _returnToManagement || _catalogueReturnTabIndex != null)
             ? IconButton(

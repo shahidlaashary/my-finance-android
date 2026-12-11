@@ -2271,15 +2271,49 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     ]),
     const Align(alignment: Alignment.centerLeft, child: Text('Handwritten fonts', style: TextStyle(fontWeight: FontWeight.w600))),
     SizedBox(
-      height: 148,
-      child: ListView.builder(
+      height: 204,
+      child: GridView.builder(
         itemCount: _visibleFonts,
-        itemBuilder: (context, index) => ListTile(
-          dense: true,
-          selected: _selectedFont == index,
-          title: Text(_handwritingFonts[index], style: GoogleFonts.getFont(_handwritingFonts[index], fontSize: 21)),
-          subtitle: Text(_typeController.text.trim().isEmpty ? 'Your Signature' : _typeController.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.getFont(_handwritingFonts[index], fontSize: 20, color: _typeColor, fontWeight: _typeBold ? FontWeight.bold : FontWeight.normal)),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 2.9,
+          crossAxisSpacing: 7,
+          mainAxisSpacing: 6,
+        ),
+        itemBuilder: (context, index) => InkWell(
+          borderRadius: BorderRadius.circular(8),
           onTap: () => setState(() => _selectedFont = index),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: _selectedFont == index ? Theme.of(context).colorScheme.primary : Theme.of(context).dividerColor,
+                width: _selectedFont == index ? 2 : 1,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      _typeController.text.trim().isEmpty ? 'Signature' : _typeController.text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.getFont(
+                        _handwritingFonts[index],
+                        fontSize: 22,
+                        color: _typeColor,
+                        fontWeight: _typeBold ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                  ),
+                ),
+                Text(_handwritingFonts[index], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9)),
+              ],
+            ),
+          ),
         ),
       ),
     ),

@@ -170,40 +170,7 @@ class MySpaceService {
         updated_at TEXT NOT NULL
       )
     ''');
-    // Development uses a fresh-data policy. Remove the previous table name
-    // and recreate the vendor table with its canonical name and column order.
-    final legacyVendorTable = await db.rawQuery(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
-      ['space_estamp_city_vendors'],
-    );
-    if (legacyVendorTable.isNotEmpty) {
-      await db.execute('DROP TABLE IF EXISTS estamp_inactive_vendors');
-      await db.execute('DROP TABLE IF EXISTS estamp_vendors');
-    }
-    final vendorTableInfo = await db.rawQuery(
-      "PRAGMA table_info(estamp_vendors)",
-    );
-    const expectedVendorColumns = [
-      'id',
-      'vendor_name',
-      'city',
-      'city_code',
-      'province',
-      'province_code',
-      'next_serial',
-    ];
-    final actualVendorColumns = vendorTableInfo
-        .map((column) => column['name']?.toString())
-        .toList();
-    if (vendorTableInfo.isNotEmpty &&
-        (actualVendorColumns.length != expectedVendorColumns.length ||
-            List.generate(
-              expectedVendorColumns.length,
-              (index) => actualVendorColumns[index] == expectedVendorColumns[index],
-            ).any((matches) => !matches))) {
-      await db.execute('DROP TABLE IF EXISTS estamp_inactive_vendors');
-      await db.execute('DROP TABLE estamp_vendors');
-    }
+    // E-Stamp vendor tables are created directly from the fresh schema.
     await db.execute('''
       CREATE TABLE IF NOT EXISTS estamp_vendors (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -216,13 +183,6 @@ class MySpaceService {
         UNIQUE (province COLLATE NOCASE, city COLLATE NOCASE, vendor_name COLLATE NOCASE)
       )
     ''');
-    final legacyInactiveVendorTable = await db.rawQuery(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
-      ['space_estamp_inactive_vendors'],
-    );
-    if (legacyInactiveVendorTable.isNotEmpty) {
-      await db.execute('DROP TABLE space_estamp_inactive_vendors');
-    }
     await db.execute('''
       CREATE TABLE IF NOT EXISTS estamp_inactive_vendors (
         vendor_id INTEGER PRIMARY KEY,

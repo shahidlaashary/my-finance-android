@@ -405,7 +405,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         border: outline, enabledBorder: outline,
         focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: hasError ? errorColor : Theme.of(context).colorScheme.primary)),
         hintText: 'MM/DD/YYYY',
-        border: const OutlineInputBorder(),
         constraints: const BoxConstraints.tightFor(height: 52),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

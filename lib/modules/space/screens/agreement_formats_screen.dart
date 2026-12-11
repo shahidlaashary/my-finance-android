@@ -345,7 +345,33 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ),
                 items: _eStampDescriptions.map((value) => DropdownMenuItem(
                   value: value,
-                  child: Text(value, overflow: TextOverflow.ellipsis),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(value, overflow: TextOverflow.ellipsis),
+                      ),
+                      IconButton(
+                        tooltip: 'Edit description',
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        onPressed: () => _editEStampDescription(value),
+                      ),
+                      IconButton(
+                        tooltip: 'Delete description',
+                        visualDensity: VisualDensity.compact,
+                        constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
+                          Icons.delete_outline,
+                          size: 18,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        onPressed: () => _deleteEStampDescription(value),
+                      ),
+                    ],
+                  ),
                 )).toList(),
                 onChanged: (value) {
                   if (value != null) {
@@ -356,35 +382,18 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ),
           ),
           PopupMenuButton<String>(
-            tooltip: 'Manage descriptions',
+            tooltip: 'Add description',
             padding: EdgeInsets.zero,
             onSelected: (action) {
-              if (action == 'add') {
-                _addEStampDescription();
-                return;
-              }
-              final selected = _selectedEStampDescription;
-              if (selected == null || !_eStampDescriptions.contains(selected)) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Select a description first.')),
-                );
-                return;
-              }
-              if (action == 'edit') {
-                _editEStampDescription(selected);
-              } else if (action == 'delete') {
-                _deleteEStampDescription(selected);
-              }
+              if (action == 'add') _addEStampDescription();
             },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'add', child: Text('Add Description')),
-              PopupMenuItem(value: 'edit', child: Text('Edit Description')),
-              PopupMenuItem(value: 'delete', child: Text('Delete Description')),
             ],
             child: const SizedBox(
               width: 36,
               height: 50,
-              child: Icon(Icons.more_vert, size: 20),
+              child: Icon(Icons.add_circle_outline, size: 20),
             ),
           ),
           const SizedBox(width: 6),
@@ -394,7 +403,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  'Allow Adding\nDescriptions',
+                  'Allow Adding\\nDescriptions',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12),
                 ),

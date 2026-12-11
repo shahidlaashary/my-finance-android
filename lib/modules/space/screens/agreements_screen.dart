@@ -390,6 +390,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   static const List<String> _secondPartyRoleOptions = ['Exclusive Rights Licensee', 'Authorized Representative'];
   List<String> _stampDescriptions = [];
   bool _allowEStampDescriptionAddOnForm = true;
+  int _stampDescriptionDropdownRevision = 0;
   static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
   List<String> _reasonOptions = List<String>.from(AgreementTemplateService.reasons);
   String _signatureData = '';
@@ -1801,6 +1802,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: DropdownButtonFormField<String>(
+                key: ValueKey('stamp-description-$_stampDescriptionDropdownRevision-${_stampDescription.text}'),
                 value: _stampDescriptions.contains(_stampDescription.text)
                     ? _stampDescription.text
                     : (_stampDescriptions.isNotEmpty ? _stampDescriptions.first : null),
@@ -1821,6 +1823,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ],
                 onChanged: _saving ? null : (value) {
                   if (value == '__add_e_stamp_description__') {
+                    setState(() => _stampDescriptionDropdownRevision++);
                     _addStampDescriptionFromForm();
                   } else if (value != null) {
                     setState(() => _stampDescription.text = value);

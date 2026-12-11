@@ -495,7 +495,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
         ],
       ),
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: 66),
         child: PopupMenuButton<MediaType>(
           tooltip: 'Import media',
           onSelected: _pickAndImport,

@@ -170,6 +170,35 @@ class MySpaceService {
         updated_at TEXT NOT NULL
       )
     ''');
+    // Development is using a fresh-data policy. If an older development
+    // database still has the previous physical column order, reset only the
+    // vendor tables once so SQLite recreates them in the canonical order.
+    // This is intentionally not a data-preserving migration.
+    final vendorTableInfo = await db.rawQuery(
+      "PRAGMA table_info(space_estamp_city_vendors)",
+    );
+    const expectedVendorColumns = [
+      'id',
+      'vendor_name',
+      'city',
+      'city_code',
+      'province',
+      'province_code',
+      'next_serial',
+    ];
+    final actualVendorColumns = vendorTableInfo
+        .map((column) => column['name']?.toString())
+        .toList();
+    if (vendorTableInfo.isNotEmpty &&
+        (actualVendorColumns.length != expectedVendorColumns.length ||
+            List.generate(
+              expectedVendorColumns.length,
+              (index) => actualVendorColumns[index] == expectedVendorColumns[index],
+            ).any((matches) => !matches))) {
+      // Drop the dependent table first because it references vendor IDs.
+      await db.execute('DROP TABLE IF EXISTS space_estamp_inactive_vendors');
+      await db.execute('DROP TABLE space_estamp_city_vendors');
+    }
     await db.execute('''
       CREATE TABLE IF NOT EXISTS space_estamp_city_vendors (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

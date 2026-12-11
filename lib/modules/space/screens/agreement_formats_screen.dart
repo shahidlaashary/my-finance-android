@@ -274,7 +274,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('On / Off', style: TextStyle(fontSize: 10)),
-                  const SizedBox(height: 2.5),
+                  const SizedBox(height: 3),
                   SizedBox(
                     height: 24,
                     child: FittedBox(

@@ -147,7 +147,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 context,
                 ImportExportCatalogScreen(
                   onImport: () => widget.catalogueKey?.currentState?.importCatalogue(),
-                  onExport: () => catalogueKey?.currentState?.exportCatalogue(),
+                  onExport: () => widget.catalogueKey?.currentState?.exportCatalogue(),
                 ),
               ),
             ),
@@ -160,7 +160,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               onTap: () => _open(
                 context,
                 ReportsCenterScreen(
-                  onOpenRoyaltyReport: () => catalogueKey?.currentState?.openRoyaltyReports(),
+                  onOpenRoyaltyReport: () => widget.catalogueKey?.currentState?.openRoyaltyReports(),
                   onOpenContentIdReports: () => _open(
                     context,
                     const content_id_reports.ReportsScreen(),

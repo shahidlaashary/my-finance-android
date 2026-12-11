@@ -836,6 +836,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   Future<void> _recordRoyaltyPayment(Map<String, Object?> record) async {
     final amountController = TextEditingController();
     final dateController = TextEditingController(text: DateTime.now().toIso8601String().split('T').first);
+    final formKey = GlobalKey<FormState>();
+    bool showValidationErrors = false;
+    final remainingAmount = (record['remaining_amount'] as num?)?.toDouble() ?? 0;
     final currency = record['currency_code']?.toString().toUpperCase() ?? '';
     final wallets = _wallets.where((wallet) =>
       (wallet['currency'] ?? 'PKR').toString().toUpperCase() == currency).toList();
@@ -845,33 +848,132 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: const Text('Record Royalty Payout'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('Remaining: ${(record['remaining_amount'] as num?)?.toStringAsFixed(2) ?? '0.00'} $currency'),
-            const SizedBox(height: 12),
-            TextField(controller: amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Payment amount', border: OutlineInputBorder())),
-            const SizedBox(height: 10),
-            TextField(controller: dateController,
-              decoration: const InputDecoration(labelText: 'Payment date (YYYY-MM-DD)', border: OutlineInputBorder())),
-            const SizedBox(height: 10),
-            DropdownButtonFormField<int>(
-              value: walletId, isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Payment wallet', border: OutlineInputBorder()),
-              items: wallets.map((wallet) => DropdownMenuItem<int>(
-                value: (wallet['id'] as num).toInt(),
-                child: Text(wallet['name']?.toString() ?? 'Wallet'),
-              )).toList(),
-              onChanged: (value) => setDialogState(() => walletId = value),
-            ),
-            if (wallets.isEmpty)
-              const Padding(padding: EdgeInsets.only(top: 8),
-                child: Text('No wallet with matching currency is available.')),
-          ]),
+          content: Form(
+            key: formKey,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('Remaining: ${remainingAmount.toStringAsFixed(2)} $currency'),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: amountController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: showValidationErrors && amountController.text.trim().isEmpty ? 'Required' :
+                      showValidationErrors && (double.tryParse(amountController.text.trim()) == null ||
+                        (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
+                        (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
+                        ? 'Invalid amount' : 'Payment amount',
+                  labelStyle: showValidationErrors && (amountController.text.trim().isEmpty ||
+                    double.tryParse(amountController.text.trim()) == null ||
+                    (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
+                    (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
+                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+                  floatingLabelStyle: showValidationErrors && (amountController.text.trim().isEmpty ||
+                    double.tryParse(amountController.text.trim()) == null ||
+                    (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
+                    (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
+                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+                  border: OutlineInputBorder(borderSide: BorderSide(color:
+                    showValidationErrors && (amountController.text.trim().isEmpty ||
+                      double.tryParse(amountController.text.trim()) == null ||
+                      (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
+                      (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
+                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color:
+                    showValidationErrors && (amountController.text.trim().isEmpty ||
+                      double.tryParse(amountController.text.trim()) == null ||
+                      (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
+                      (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
+                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color:
+                    showValidationErrors && (amountController.text.trim().isEmpty ||
+                      double.tryParse(amountController.text.trim()) == null ||
+                      (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
+                      (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
+                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
+                  errorStyle: const TextStyle(height: 0, fontSize: 0),
+                  constraints: const BoxConstraints.tightFor(height: 52),
+                ),
+                onChanged: (_) { if (showValidationErrors) setDialogState(() {}); },
+                validator: (value) {
+                  final amount = double.tryParse(value?.trim() ?? '');
+                  if (amount == null || !amount.isFinite || amount <= 0) return 'Enter a valid payment amount.';
+                  if (amount > remainingAmount) return 'Payment exceeds remaining amount.';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: dateController,
+                decoration: InputDecoration(
+                  labelText: showValidationErrors && dateController.text.trim().isEmpty ? 'Required' :
+                      showValidationErrors && DateTime.tryParse(dateController.text.trim()) == null ? 'Invalid date' :
+                      'Payment date (YYYY-MM-DD)',
+                  labelStyle: showValidationErrors && (dateController.text.trim().isEmpty ||
+                    DateTime.tryParse(dateController.text.trim()) == null)
+                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+                  floatingLabelStyle: showValidationErrors && (dateController.text.trim().isEmpty ||
+                    DateTime.tryParse(dateController.text.trim()) == null)
+                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+                  border: OutlineInputBorder(borderSide: BorderSide(color:
+                    showValidationErrors && (dateController.text.trim().isEmpty ||
+                      DateTime.tryParse(dateController.text.trim()) == null)
+                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color:
+                    showValidationErrors && (dateController.text.trim().isEmpty ||
+                      DateTime.tryParse(dateController.text.trim()) == null)
+                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color:
+                    showValidationErrors && (dateController.text.trim().isEmpty ||
+                      DateTime.tryParse(dateController.text.trim()) == null)
+                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
+                  errorStyle: const TextStyle(height: 0, fontSize: 0),
+                  constraints: const BoxConstraints.tightFor(height: 52),
+                ),
+                onChanged: (_) { if (showValidationErrors) setDialogState(() {}); },
+                validator: (value) => DateTime.tryParse(value?.trim() ?? '') == null
+                    ? 'Enter a valid payment date.' : null,
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<int>(
+                value: walletId, isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: showValidationErrors && walletId == null ? 'Required' : 'Payment wallet',
+                  labelStyle: showValidationErrors && walletId == null
+                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+                  floatingLabelStyle: showValidationErrors && walletId == null
+                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
+                  border: OutlineInputBorder(borderSide: BorderSide(color:
+                    showValidationErrors && walletId == null
+                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color:
+                    showValidationErrors && walletId == null
+                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
+                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color:
+                    showValidationErrors && walletId == null
+                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
+                  errorStyle: const TextStyle(height: 0, fontSize: 0),
+                  constraints: const BoxConstraints.tightFor(height: 52),
+                ),
+                items: wallets.map((wallet) => DropdownMenuItem<int>(
+                  value: (wallet['id'] as num).toInt(),
+                  child: Text(wallet['name']?.toString() ?? 'Wallet'),
+                )).toList(),
+                onChanged: (value) => setDialogState(() => walletId = value),
+                validator: (value) => value == null ? 'Select a payment wallet.' : null,
+              ),
+              if (wallets.isEmpty)
+                const Padding(padding: EdgeInsets.only(top: 8),
+                  child: Text('No wallet with matching currency is available.')),
+            ]),
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
             FilledButton(
-              onPressed: walletId == null ? null : () => Navigator.pop(dialogContext, true),
+              onPressed: () {
+                setDialogState(() => showValidationErrors = true);
+                if (!formKey.currentState!.validate()) return;
+                Navigator.pop(dialogContext, true);
+              },
               child: const Text('Save payout'),            ),
           ],
         ),

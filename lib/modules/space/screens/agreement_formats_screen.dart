@@ -292,6 +292,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   ),
                 ],
               ),
+              ),
             ),
             Transform.translate(
               offset: const Offset(2, 0),

@@ -14,6 +14,10 @@ class WorkScreenState extends State<WorkScreen> {
 
   void refreshAgreements() => _agreementsKey.currentState?.refreshAgreements();
 
+  Future<void> openAgreementDetails(Map<String, Object?> record) async {
+    await _agreementsKey.currentState?.openAgreementDetails(record);
+  }
+
   @override
   Widget build(BuildContext context) =>
       AgreementsScreen(key: _agreementsKey);

@@ -390,6 +390,74 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   }
 
 
+  Future<Map<String, Object?>?> getEStampVendorByBarcode(String barcodeValue) async {
+    final cleanValue = barcodeValue.trim();
+    if (cleanValue.isEmpty) return null;
+    final db = await database;
+    final identifiers = await db.query(
+      'estamp_identifiers',
+      columns: ['agreement_id'],
+      where: 'barcode_value = ?',
+      whereArgs: [cleanValue],
+      limit: 1,
+    );
+    if (identifiers.isEmpty) return null;
+
+    final agreements = await db.query(
+      'space_agreements',
+      columns: ['notes'],
+      where: 'id = ?',
+      whereArgs: [identifiers.first['agreement_id']],
+      limit: 1,
+    );
+    if (agreements.isEmpty) return null;
+
+    final notes = agreements.first['notes']?.toString() ?? '';
+    final marker = RegExp(r'\\[\\[ESTAMP_DATA:([^\\]]+)\\]\\]');
+    final match = marker.firstMatch(notes);
+    if (match == null) return null;
+
+    try {
+      final decoded = jsonDecode(utf8.decode(base64Decode(match.group(1)!)));
+      if (decoded is! Map || decoded['vendor_city_id'] is! num) return null;
+      final vendors = await db.query(
+        'estamp_vendors',
+        where: 'id = ?',
+        whereArgs: [(decoded['vendor_city_id'] as num).toInt()],
+        limit: 1,
+      );
+      if (vendors.isEmpty) return null;
+      return {
+        ...Map<String, Object?>.from(vendors.first),
+        'barcode_value': cleanValue,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Map<String, Object?>?> getAgreementByEStampId(String eStampId) async {
+    final cleanId = eStampId.trim();
+    if (cleanId.isEmpty) return null;
+    final db = await database;
+    final identifiers = await db.query(
+      'estamp_identifiers',
+      columns: ['agreement_id'],
+      where: 'e_stamp_id = ?',
+      whereArgs: [cleanId],
+      limit: 1,
+    );
+    if (identifiers.isEmpty) return null;
+    final agreements = await db.query(
+      'space_agreements',
+      where: 'id = ?',
+      whereArgs: [identifiers.first['agreement_id']],
+      limit: 1,
+    );
+    if (agreements.isEmpty) return null;
+    return Map<String, Object?>.from(agreements.first);
+  }
+
   Future<List<Map<String, Object?>>> getEStampVendorCities() async =>
       (await database).rawQuery('''
         SELECT vendors.id, vendors.vendor_name, vendors.city,

@@ -308,6 +308,11 @@ class AgreementsScreenState extends State<AgreementsScreen> {
     }
   }
 
+  Future<void> openAgreementDetails(Map<String, Object?> row) async {
+    if (!mounted) return;
+    await _showDetails(context, row);
+  }
+
   Future<void> _showDetails(BuildContext context, Map<String, Object?> row) async {
     final pageFormat = await AgreementPdfService.instance.resolvePageFormat(row);
     if (!context.mounted) return;

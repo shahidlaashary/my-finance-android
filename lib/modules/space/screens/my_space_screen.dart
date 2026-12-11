@@ -9,6 +9,7 @@ import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
 import 'package:my_finance/modules/space/screens/work_screen.dart';
 import 'package:my_finance/modules/space/screens/agreements_screen.dart';
+import 'package:my_finance/modules/space/screens/e_stamp_scanner_screen.dart';
 import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
@@ -153,6 +154,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           onOpen: _openItem,
           onOpenDocument: (document) => _documentsKey.currentState?.openDocumentFromSearch(document),
           catalogueKey: _catalogueKey,
+          showEStampScanner: _selectedTabIndex == 4,
+          onOpenAgreement: (record) async {
+            await _workKey.currentState?.openAgreementDetails(record);
+          },
         ),
       ),
     );
@@ -566,11 +571,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 }
 
 class _SpaceSearchScreen extends StatefulWidget {
-  const _SpaceSearchScreen({required this.space, required this.onOpen, required this.onOpenDocument, required this.catalogueKey});
+  const _SpaceSearchScreen({required this.space, required this.onOpen, required this.onOpenDocument, required this.catalogueKey, required this.showEStampScanner, required this.onOpenAgreement});
   final MySpaceService space;
   final Future<void> Function(Map<String, Object?> item) onOpen;
   final void Function(SpaceDocumentModel document) onOpenDocument;
   final GlobalKey<CatalogueScreenState> catalogueKey;
+  final bool showEStampScanner;
+  final Future<void> Function(Map<String, Object?> agreement) onOpenAgreement;
   @override
   State<_SpaceSearchScreen> createState() => _SpaceSearchScreenState();
 }
@@ -671,6 +678,84 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   void _changeType(String value) {
     setState(() => _type = value);
     if (_controller.text.trim().isNotEmpty) _runSearch();
+  }
+
+  Future<void> _openEStampScanner() async {
+    final scanned = await Navigator.push<EStampScanResult>(
+      context,
+      MaterialPageRoute(builder: (_) => const EStampScannerScreen()),
+    );
+    if (scanned == null || !mounted) return;
+
+    try {
+      if (scanned.isQrCode) {
+        final agreement = await widget.space.getAgreementByEStampId(scanned.value);
+        if (!mounted) return;
+        if (agreement == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('No matching E-Stamp Agreement found in this application.')),
+          );
+          return;
+        }
+        Navigator.pop(context);
+        await widget.onOpenAgreement(agreement);
+        return;
+      }
+
+      final vendor = await widget.space.getEStampVendorByBarcode(scanned.value);
+      if (!mounted) return;
+      if (vendor == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No matching Vendor Information found for this barcode.')),
+        );
+        return;
+      }
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          final fields = <String, String>{
+            'Vendor Name': 'vendor_name',
+            'City': 'city',
+            'Province': 'province',
+            'Province Code': 'province_code',
+            'City Code': 'city_code',
+            'Barcode Serial': 'barcode_value',
+          };
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Vendor Information', style: Theme.of(sheetContext).textTheme.titleLarge),
+                  const SizedBox(height: 14),
+                  for (final field in fields.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(field.key, style: Theme.of(sheetContext).textTheme.labelMedium),
+                          const SizedBox(height: 3),
+                          Text(vendor[field.value]?.toString() ?? '—'),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to process the scanned code: $error')),
+      );
+    }
   }
 
   Future<void> _showFilters() async {
@@ -829,10 +914,22 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
             onSubmitted: (_) { _debounce?.cancel(); _runSearch(); },
             decoration: InputDecoration(              hintText: 'Search My Space',
               prefixIcon: const Icon(Icons.search_rounded),
-              suffixIcon: _controller.text.isEmpty ? null : IconButton(
-                tooltip: 'Clear search',
-                onPressed: () { _controller.clear(); _onQueryChanged(''); },
-                icon: const Icon(Icons.close_rounded),
+              suffixIcon: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.showEStampScanner)
+                    IconButton(
+                      tooltip: 'Scan E-Stamp Barcode or QR Code',
+                      onPressed: _openEStampScanner,
+                      icon: const Icon(Icons.qr_code_scanner_rounded),
+                    ),
+                  if (_controller.text.isNotEmpty)
+                    IconButton(
+                      tooltip: 'Clear search',
+                      onPressed: () { _controller.clear(); _onQueryChanged(''); },
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                ],
               ),
               isDense: true, filled: true,
               fillColor: colors.surfaceContainerHighest.withValues(alpha: .45),

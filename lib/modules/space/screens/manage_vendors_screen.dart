@@ -279,7 +279,6 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                       value: (row['is_active'] as int? ?? 1) == 1,
                                       onChanged: (value) => _setVendorActive(row, value),
                                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
                                     ),
                                   ),
                                   IconButton(

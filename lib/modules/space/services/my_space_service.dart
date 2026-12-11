@@ -574,6 +574,21 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         ? existingCity.first['city_code'].toString()
         : cityCode.trim().toUpperCase();
 
+    if (existingCity.isEmpty) {
+      final codeOwner = await db.query(
+        'space_estamp_city_vendors',
+        columns: ['id'],
+        where: 'province_code = ? COLLATE NOCASE AND city_code = ? COLLATE NOCASE AND id != ?',
+        whereArgs: [sharedProvinceCode, sharedCityCode, id],
+        limit: 1,
+      );
+      if (codeOwner.isNotEmpty) {
+        throw const FormatException(
+          'This City Code is already assigned to another city in this province.',
+        );
+      }
+    }
+
     final duplicate = await db.query(
       'space_estamp_city_vendors',
       columns: ['id'],

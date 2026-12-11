@@ -252,7 +252,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                               IconButton(
                                 tooltip: 'Edit',
                                 visualDensity: VisualDensity.compact,
-                                constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                                constraints: const BoxConstraints.tightFor(width: 32, height: 36),
                                 padding: EdgeInsets.zero,
                                 icon: const Icon(Icons.edit_outlined, size: 20),
                                 onPressed: () => _edit(existing: row),
@@ -260,7 +260,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                               IconButton(
                                 tooltip: 'Delete',
                                 visualDensity: VisualDensity.compact,
-                                constraints: const BoxConstraints.tightFor(width: 36, height: 36),
+                                constraints: const BoxConstraints.tightFor(width: 32, height: 36),
                                 padding: EdgeInsets.zero,
                                 icon: const Icon(Icons.delete_outline, size: 20),
                                 onPressed: () => _delete(row),

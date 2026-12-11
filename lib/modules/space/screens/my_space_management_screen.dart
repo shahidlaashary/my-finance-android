@@ -30,7 +30,8 @@ class ManagementScreen extends StatelessWidget {
   }
 
 
-  Widget _entry({
+  Widget _entry(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
@@ -89,6 +90,7 @@ class ManagementScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             _entry(
+              context,
               icon: Icons.folder_open_rounded,
               title: 'Space Tools',
               subtitle: 'Manage folders and storage',
@@ -96,6 +98,7 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.business_center_rounded,
               title: 'Industry Partners',
               subtitle: 'Manage companies and labels',
@@ -112,6 +115,7 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.gavel_rounded,
               title: 'Rights Management',
               subtitle: 'Manage rights and licences',
@@ -119,6 +123,7 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.import_export_rounded,
               title: 'Import & Export Catalog',
               subtitle: 'Import or export catalog CSV',
@@ -132,6 +137,7 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.assessment_rounded,
               title: 'Reports Center',
               subtitle: 'Open royalty and Content ID reports',
@@ -148,6 +154,7 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.fingerprint_rounded,
               title: 'Content ID Management',
               subtitle: 'Manage fingerprints and queue',
@@ -155,6 +162,7 @@ class ManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.handshake_rounded,
               title: 'Work',
               subtitle: 'Manage formats and templates',

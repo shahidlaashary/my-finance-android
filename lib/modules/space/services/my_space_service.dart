@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -462,8 +463,48 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     }, where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<void> deleteEStampVendorCity(int id) async =>
-      (await database).delete('space_estamp_city_vendors', where: 'id = ?', whereArgs: [id]);
+  Future<void> deleteEStampVendorCity(int id) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final agreements = await txn.query(
+        'space_agreements',
+        columns: ['id', 'notes'],
+      );
+      final marker = RegExp(r'\\[\\[ESTAMP_DATA:([^\\]]+)\\]\\]');
+      for (final agreement in agreements) {
+        final notes = agreement['notes']?.toString() ?? '';
+        final match = marker.firstMatch(notes);
+        if (match == null) continue;
+        try {
+          final metadata = jsonDecode(
+            utf8.decode(base64Decode(match.group(1)!)),
+          );
+          if (metadata is Map &&
+              (metadata['vendor_city_id'] as num?)?.toInt() == id) {
+            throw StateError(
+              'This vendor is linked to an existing Agreement and cannot be permanently deleted. '
+              'Mark it Inactive in Manage Vendors to hide it from new Agreements.',
+            );
+          }
+        } on StateError {
+          rethrow;
+        } catch (_) {
+          // Ignore unrelated or malformed legacy metadata; only a confirmed ID match blocks deletion.
+        }
+      }
+
+      await txn.delete(
+        'space_estamp_inactive_vendors',
+        where: 'vendor_id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete(
+        'space_estamp_city_vendors',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
+  }
 
   Future<int> allocateEStampSerial(int cityVendorId) async {
     final db = await database;

@@ -53,7 +53,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
   }
 
   String _cityCode(String city) {
-    final words = city.trim().split(RegExp(r'\\s+')).where((v) => v.isNotEmpty).toList();
+    final words = city.trim().split(RegExp(r'\s+')).where((v) => v.isNotEmpty).toList();
     if (words.length > 1) return words.take(3).map((v) => v[0]).join().toUpperCase();
     return words.isEmpty ? '' : words.first.substring(0, words.first.length < 3 ? words.first.length : 3).toUpperCase();
   }

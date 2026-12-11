@@ -332,7 +332,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         children: [
           Expanded(
             child: SizedBox(
-              height: 50,
+              height: 52,
               child: DropdownButtonFormField<String>(
                 value: _selectedEStampDescription,
                 isExpanded: true,
@@ -668,7 +668,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Widget _marginInput(String label, String key) => Expanded(
     child: SizedBox(
-      height: 50,
+      height: 52,
       child: TextField(
         controller: _margins[key],
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -721,7 +721,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Text('Page Setup', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
             SizedBox(
-              height: 50,
+              height: 52,
               child: DropdownButtonFormField<String>(
                 value: _config['pageSize']?.toString() ?? 'A4',
                 isDense: true,

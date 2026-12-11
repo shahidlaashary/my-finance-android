@@ -262,7 +262,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                       color: colors.primaryContainer,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: Icon(Icons.location_city_outlined, color: colors.primary),
+                                    child: Icon(Icons.storefront_outlined, color: colors.primary),
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(

@@ -812,7 +812,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   TextFormField(
                     controller: vendorController,
-                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder()),
+                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
                     validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
                   ),
                   const SizedBox(height: 12),
@@ -823,7 +823,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         child: TextFormField(
                           controller: cityController,
                           onChanged: (_) => setDialogState(() { cityCodeController.text = _stampCityCode(cityController.text); }),
-                          decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder()),
+                          decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
                           validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
                         ),
                       ),
@@ -833,7 +833,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         child: TextFormField(
                           controller: cityCodeController,
                           textCapitalization: TextCapitalization.characters,
-                          decoration: const InputDecoration(labelText: 'City Code', border: OutlineInputBorder()),
+                          decoration: const InputDecoration(labelText: 'City Code', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
                           validator: (v) => v == null || v.trim().isEmpty ? 'City code is required' : null,
                         ),
                       ),
@@ -843,7 +843,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   DropdownButtonFormField<String>(
                     value: _stampProvinceCodes.containsKey(province) ? province : 'Punjab',
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder()),
+                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
                     items: _stampProvinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                     onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
                   ),

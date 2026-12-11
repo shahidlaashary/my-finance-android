@@ -855,19 +855,22 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   try {
                     final provinceCode = _stampProvinceCodes[province]!;
                     final values = {
-                      'province': province, 'provinceCode': provinceCode,
-                      'city': cityController.text.trim(), 'cityCode': cityCodeController.text.trim().toUpperCase(),
                       'vendorName': vendorController.text.trim(),
+                      'city': cityController.text.trim(),
+                      'cityCode': cityCodeController.text.trim().toUpperCase(),
+                      'province': province,
+                      'provinceCode': provinceCode,
                     };
                     if (existing == null) {
                       await MySpaceService.instance.addEStampVendorCity(
-                        province: values['province']!, provinceCode: values['provinceCode']!,
-                        city: values['city']!, cityCode: values['cityCode']!, vendorName: values['vendorName']!);
+                        vendorName: values['vendorName']!, city: values['city']!,
+                        cityCode: values['cityCode']!, province: values['province']!,
+                        provinceCode: values['provinceCode']!);
                     } else {
                       await MySpaceService.instance.updateEStampVendorCity(
-                        id: existing['id'] as int, province: values['province']!,
-                        provinceCode: values['provinceCode']!, city: values['city']!,
-                        cityCode: values['cityCode']!, vendorName: values['vendorName']!);
+                        id: existing['id'] as int, vendorName: values['vendorName']!,
+                        city: values['city']!, cityCode: values['cityCode']!,
+                        province: values['province']!, provinceCode: values['provinceCode']!);
                     }
                     if (dialogContext.mounted) Navigator.pop(dialogContext, true);
                   } catch (error) {
@@ -929,8 +932,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   return ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text(row['city'].toString()),
-                    subtitle: Text('${row['province_code']}-${row['city_code']} • ${row['vendor_name']}'),
+                    title: Text(row['vendor_name'].toString()),
+                    subtitle: Text('${row['province_code']}-${row['city_code']} • ${row['city']}'),
                     trailing: Transform.translate(
                       offset: const Offset(16, 0),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [

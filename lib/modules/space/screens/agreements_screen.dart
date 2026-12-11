@@ -1450,7 +1450,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           final isUniqueCollision = message.contains('unique constraint failed') ||
               message.contains('constraint failed');
           if (!_isEStampFormat || !isUniqueCollision || attempt == 7 ||
-              _recordId != null || selectedVendor == null) {
+              selectedVendor == null) {
             rethrow;
           }
           // Retry silently; duplicate checking is never exposed in the UI.

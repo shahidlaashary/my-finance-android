@@ -470,7 +470,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ),
             Expanded(
               child: SizedBox(
-                height: 42,
+                height: 40,
                 child: TextField(
                   controller: controller,
                   expands: true,

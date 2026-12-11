@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -38,7 +39,6 @@ void main() {
     final tables = rows.map((row) => row['name']).toSet();
 
     expect(tables, containsAll([
-    expect(tables, isNot(contains('space_estamp_inactive_vendors')));
       'space_items',
       'space_agreements',
       'agreement_templates',
@@ -51,7 +51,85 @@ void main() {
       'compositions',
       'royalty_records',
     ]));
+    expect(tables, isNot(contains('space_estamp_inactive_vendors')));
+    expect(tables, isNot(contains('space_estamp_identifiers')));
     expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'activity_logs', 'metadata']));
+  });
+
+  test('enforces vendor name and city-code uniqueness', () async {
+    final firstVendorId = await service.addEStampVendorCity(
+      vendorName: 'Test Vendor',
+      city: 'Test Town',
+      cityCode: 'TST',
+      province: 'Punjab',
+      provinceCode: 'PB',
+    );
+
+    await expectLater(
+      service.addEStampVendorCity(
+        vendorName: 'test vendor',
+        city: 'test town',
+        cityCode: 'TST',
+        province: 'Punjab',
+        provinceCode: 'PB',
+      ),
+      throwsFormatException,
+    );
+
+    await expectLater(
+      service.addEStampVendorCity(
+        vendorName: 'Another Vendor',
+        city: 'Different Town',
+        cityCode: 'TST',
+        province: 'Punjab',
+        provinceCode: 'PB',
+      ),
+      throwsFormatException,
+    );
+
+    final secondVendorId = await service.addEStampVendorCity(
+      vendorName: 'Second Vendor',
+      city: 'Test Town',
+      cityCode: 'IGNORED',
+      province: 'Punjab',
+      provinceCode: 'PB',
+    );
+    final vendors = await service.getEStampVendorCities();
+    final first = vendors.singleWhere((row) => row['id'] == firstVendorId);
+    final second = vendors.singleWhere((row) => row['id'] == secondVendorId);
+    expect(first['city_code'], 'TST');
+    expect(second['city_code'], 'TST');
+    expect(second['next_serial'], isNot(first['next_serial']));
+  });
+
+  test('prevents deleting a vendor linked to an E-Stamp Agreement', () async {
+    final vendorId = await service.addEStampVendorCity(
+      vendorName: 'Protected Vendor',
+      city: 'Protected Town',
+      cityCode: 'PRT',
+      province: 'Punjab',
+      provinceCode: 'PB',
+    );
+    final stampId = 'PB-PRT-0123456789ABCDEF';
+    final barcode = 'PB-PRT-1001';
+    final metadata = base64Encode(utf8.encode(jsonEncode({
+      'id': stampId,
+      'barcode_value': barcode,
+      'vendor_city_id': vendorId,
+      'vendor_serial': 1001,
+    })));
+    await service.saveAgreement({
+      'title': 'E-Stamp',
+      'template_title_snapshot': 'E-Stamp',
+      'notes': '[[ESTAMP_DATA:$metadata]]',
+      'e_stamp_id': stampId,
+      'barcode_value': barcode,
+    });
+
+    await expectLater(
+      service.deleteEStampVendorCity(vendorId),
+      throwsStateError,
+    );
   });
 
   test('creates, terminates and reinstates an agreement in space.db', () async {

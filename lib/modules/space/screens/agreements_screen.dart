@@ -1108,7 +1108,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final descriptions = await service.getEStampDescriptions();
     final allowAdd = await service.getAllowEStampDescriptionAddOnAgreementForm();
     final saved = _stampDescription.text.trim();
-    if (saved.isNotEmpty && !descriptions.contains(saved)) {
+    if (widget.record != null && saved.isNotEmpty && !descriptions.contains(saved)) {
       // Preserve the saved value while editing an older agreement.
       descriptions.add(saved);
     }
@@ -1116,8 +1116,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     setState(() {
       _stampDescriptions = descriptions;
       _allowEStampDescriptionAddOnForm = allowAdd;
-      if (_stampDescription.text.trim().isEmpty && descriptions.isNotEmpty) {
-        _stampDescription.text = descriptions.first;
+      if (widget.record == null) {
+        _stampDescription.text = descriptions.isNotEmpty ? descriptions.first : '';
       }
     });
   }
@@ -1801,7 +1801,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: DropdownButtonFormField<String>(
-                value: _stampDescriptions.contains(_stampDescription.text) ? _stampDescription.text : 'Affidavit',
+                value: _stampDescriptions.contains(_stampDescription.text)
+                    ? _stampDescription.text
+                    : (_stampDescriptions.isNotEmpty ? _stampDescriptions.first : null),
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder(), isDense: true),
                 items: [

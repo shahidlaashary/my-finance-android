@@ -173,11 +173,11 @@ class MySpaceService {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS space_estamp_city_vendors (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        province TEXT NOT NULL,
-        province_code TEXT NOT NULL,
+        vendor_name TEXT NOT NULL COLLATE NOCASE,
         city TEXT NOT NULL COLLATE NOCASE,
         city_code TEXT NOT NULL,
-        vendor_name TEXT NOT NULL COLLATE NOCASE,
+        province TEXT NOT NULL,
+        province_code TEXT NOT NULL,
         next_serial INTEGER NOT NULL,
         UNIQUE (province COLLATE NOCASE, city COLLATE NOCASE, vendor_name COLLATE NOCASE)
       )
@@ -449,14 +449,16 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
   Future<List<Map<String, Object?>>> getEStampVendorCities() async =>
       (await database).rawQuery('''
-        SELECT vendors.*,
+        SELECT vendors.id, vendors.vendor_name, vendors.city,
+          vendors.city_code, vendors.province, vendors.province_code,
+          vendors.next_serial,
           CASE WHEN inactive.vendor_id IS NULL THEN 1 ELSE 0 END AS is_active
         FROM space_estamp_city_vendors AS vendors
         LEFT JOIN space_estamp_inactive_vendors AS inactive
           ON inactive.vendor_id = vendors.id
-        ORDER BY vendors.province COLLATE NOCASE,
+        ORDER BY vendors.vendor_name COLLATE NOCASE,
           vendors.city COLLATE NOCASE,
-          vendors.vendor_name COLLATE NOCASE
+          vendors.province COLLATE NOCASE
       ''');
 
   Future<void> setEStampVendorActive({
@@ -480,17 +482,17 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   }
 
   Future<int> addEStampVendorCity({
-    required String province,
-    required String provinceCode,
+    required String vendorName,
     required String city,
     required String cityCode,
-    required String vendorName,
+    required String province,
+    required String provinceCode,
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
     final cleanVendor = vendorName.trim();
     if (cleanCity.isEmpty || cleanVendor.isEmpty) {
-      throw const FormatException('City and vendor name are required.');
+      throw const FormatException('Vendor name and city are required.');
     }
     final db = await database;
     return db.transaction((txn) async {
@@ -538,11 +540,11 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       );
       final maximum = (maxRows.first['maximum'] as int?) ?? 1;
       return txn.insert('space_estamp_city_vendors', {
-        'province': cleanProvince,
-        'province_code': sharedProvinceCode,
+        'vendor_name': cleanVendor,
         'city': cleanCity,
         'city_code': sharedCityCode,
-        'vendor_name': cleanVendor,
+        'province': cleanProvince,
+        'province_code': sharedProvinceCode,
         'next_serial': maximum + 1000,
       });
     });
@@ -550,11 +552,11 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
   Future<void> updateEStampVendorCity({
     required int id,
-    required String province,
-    required String provinceCode,
+    required String vendorName,
     required String city,
     required String cityCode,
-    required String vendorName,
+    required String province,
+    required String provinceCode,
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
@@ -604,11 +606,11 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       }
 
       await txn.update('space_estamp_city_vendors', {
-        'province': cleanProvince,
-        'province_code': sharedProvinceCode,
+        'vendor_name': cleanVendor,
         'city': cleanCity,
         'city_code': sharedCityCode,
-        'vendor_name': cleanVendor,
+        'province': cleanProvince,
+        'province_code': sharedProvinceCode,
       }, where: 'id = ?', whereArgs: [id]);
     });
   }

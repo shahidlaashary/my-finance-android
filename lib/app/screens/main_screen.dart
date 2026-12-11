@@ -35,6 +35,14 @@ class _MainScreenState extends State<MainScreen> {
   late final List<Widget> _pages;
   late final PageController _pageController;
   final GlobalKey<LoansScreenState> _loansScreenKey = GlobalKey<LoansScreenState>();
+  final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
+    for (var i = 0; i < 8; i++) i: GlobalKey<NavigatorState>(),
+  };
+  final List<int> _tabHistory = [];
+  late final Map<int, _MainTabNavigatorObserver> _tabObservers = {
+    for (var i = 0; i < 8; i++)
+      i: _MainTabNavigatorObserver(_onTabNavigationChanged),
+  };
 
   @override
   void initState() {
@@ -55,6 +63,7 @@ class _MainScreenState extends State<MainScreen> {
   void selectPage(int index) {
     if (index < 0 || index >= _pages.length || index == selectedIndex) return;
 
+    _tabHistory.add(selectedIndex);
     _suppressNextPageHaptic = true;
     _pageController.jumpToPage(index);
     setState(() => selectedIndex = index);
@@ -77,7 +86,33 @@ class _MainScreenState extends State<MainScreen> {
     } else {
       HapticFeedback.selectionClick();
     }
+    _tabHistory.add(selectedIndex);
     setState(() => selectedIndex = index);
+  }
+
+  void _onTabNavigationChanged() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  bool get _activeTabCanPop =>
+      _tabNavigatorKeys[selectedIndex]?.currentState?.canPop() ?? false;
+
+  bool get _canHandleBack => _activeTabCanPop || _tabHistory.isNotEmpty;
+
+  void _handleBack() {
+    final navigator = _tabNavigatorKeys[selectedIndex]?.currentState;
+    if (navigator?.canPop() ?? false) {
+      navigator!.pop();
+      return;
+    }
+    if (_tabHistory.isNotEmpty) {
+      final previousIndex = _tabHistory.removeLast();
+      _suppressNextPageHaptic = true;
+      _pageController.jumpToPage(previousIndex);
+      setState(() => selectedIndex = previousIndex);
+    }
   }
 
   void openPlusSheet() {
@@ -115,8 +150,20 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final pageTitle = _pageTitle(context);
-    return Scaffold(
-      appBar: AppBar(
+    return PopScope<Object?>(
+      canPop: !_canHandleBack,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _canHandleBack) _handleBack();
+      },
+      child: Scaffold(
+      appBar: _activeTabCanPop ? null : AppBar(
+        leading: _tabHistory.isNotEmpty
+            ? IconButton(
+                tooltip: 'Back',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: _handleBack,
+              )
+            : null,
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
@@ -145,7 +192,19 @@ class _MainScreenState extends State<MainScreen> {
         controller: _pageController,
         physics: const PageScrollPhysics(),
         onPageChanged: _onPageChanged,
-        children: _pages,
+        children: List.generate(
+          _pages.length,
+          (index) => Navigator(
+            key: _tabNavigatorKeys[index],
+            observers: [_tabObservers[index]!],
+            onGenerateInitialRoutes: (navigator, initialRoute) => [
+              MaterialPageRoute<void>(
+                settings: RouteSettings(name: 'main-tab-$index'),
+                builder: (_) => _pages[index],
+              ),
+            ],
+          ),
+        ),
       ),
 
       // Nau jagah: aath navigation tabs aur darmiyan mein Plus.
@@ -250,6 +309,7 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -527,3 +587,19 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
 // ============================================================
 // Assets ka safha
 // ============================================================
+
+
+class _MainTabNavigatorObserver extends NavigatorObserver {
+  _MainTabNavigatorObserver(this.onChanged);
+
+  final VoidCallback onChanged;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+}

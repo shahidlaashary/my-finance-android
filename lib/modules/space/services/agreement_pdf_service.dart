@@ -735,18 +735,15 @@ class AgreementPdfService {
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = v('id', data['id']?.toString() ?? 'PB-DGK-B428A25B637F5254');
     final vendorInfo = v('vendor', _value(data, 'vendor'));
-    final legacyBarcode = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-[0-9]+)')
-        .firstMatch(vendorInfo)?.group(1) ?? ('LEGACY-' + (data['id']?.toString() ?? stampId));
-    // New agreements can be previewed before a serial is allocated and saved.
-    // In that case, an empty barcode_value must fall back to the vendor's
-    // Province-City-Serial code instead of passing an empty string to BarcodeWidget.
+    final vendorBarcode = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-[0-9]+)')
+        .firstMatch(vendorInfo)?.group(1) ?? '';
     final metaBarcodeValue = meta['barcode_value']?.toString().trim() ?? '';
     final dataBarcodeValue = _value(data, 'barcode_value');
     final stampBarcodeValue = metaBarcodeValue.isNotEmpty
         ? metaBarcodeValue
         : dataBarcodeValue.isNotEmpty
             ? dataBarcodeValue
-            : legacyBarcode;
+            : vendorBarcode;
     const barcodeWidth = 160.0; // Keep the existing barcode dimensions.
     final stampBarcode = barcode.Barcode.code128();
 
@@ -850,14 +847,16 @@ class AgreementPdfService {
               pw.Expanded(child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.BarcodeWidget(
-                    barcode: stampBarcode,
-                    data: stampBarcodeValue,
-                    width: barcodeWidth,
-                    height: barcodeHeight,
-                    drawText: false,
-                  ),
-                  pw.SizedBox(height: barcodeFieldGap),
+                  if (stampBarcodeValue.isNotEmpty) ...[
+                    pw.BarcodeWidget(
+                      barcode: stampBarcode,
+                      data: stampBarcodeValue,
+                      width: barcodeWidth,
+                      height: barcodeHeight,
+                      drawText: false,
+                    ),
+                    pw.SizedBox(height: barcodeFieldGap),
+                  ],
                   ...fields.take(3).toList().asMap().entries
                     .map((entry) => fieldRow(entry.value, entry.key)),
                 ],

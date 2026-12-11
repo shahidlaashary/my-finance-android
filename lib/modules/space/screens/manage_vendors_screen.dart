@@ -77,12 +77,10 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
               child: Form(
                 key: formKey,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  DropdownButtonFormField<String>(
-                    value: _provinceCodes.containsKey(province) ? province : 'Punjab',
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder()),
-                    items: _provinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                    onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
+                  TextFormField(
+                    controller: vendor,
+                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder()),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -109,12 +107,13 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: vendor,
-                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder()),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
-                  ),
-                ]),
+                  DropdownButtonFormField<String>(
+                    value: _provinceCodes.containsKey(province) ? province : 'Punjab',
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder()),
+                    items: _provinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                    onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
+                  ),                ]),
               ),
             ),
             actions: [

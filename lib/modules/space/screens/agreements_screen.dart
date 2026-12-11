@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -9,7 +11,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image/image.dart' as img;
-import 'package:google_fonts/google_fonts.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
@@ -2147,6 +2148,23 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     'Pacifico', 'Parisienne', 'Petit Formal Script', 'Pinyon Script', 'Qwitcher Grypen', 'Rouge Script',
     'Sacramento', 'Satisfy', 'Tangerine', 'Yellowtail', 'Style Script', 'Momo Signature',
   ];
+  static const List<String> _signatureFontKeys = [
+    'allura', 'alexbrush', 'caveat', 'cedarvillecursive', 'cookie', 'courgette',
+    'dancingscript', 'greatvibes', 'kaushanscript', 'marckscript', 'monsieurladoulaise', 'mrdafoe',
+    'pacifico', 'parisienne', 'petitformalscript', 'pinyonscript', 'qwitchergrypen', 'rougescript',
+    'sacramento', 'satisfy', 'tangerine', 'yellowtail', 'stylescript', 'momosignature',
+  ];
+  static const List<String> _signatureFontAssets = [
+    'assets/fonts/signatures/signature_fonts_01.json',
+    'assets/fonts/signatures/signature_fonts_02.json',
+    'assets/fonts/signatures/signature_fonts_03.json',
+    'assets/fonts/signatures/signature_fonts_04.json',
+    'assets/fonts/signatures/signature_fonts_05.json',
+    'assets/fonts/signatures/signature_fonts_06.json',
+  ];
+  Future<void>? _fontLoadFuture;
+  bool _fontsLoaded = false;
+  String? _fontLoadError;
   int _selectedFont = 0;
   int _visibleFonts = 6;
   double _typeSize = 44;
@@ -2160,10 +2178,39 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   String? _captured;
 
   @override
-  void initState() { super.initState(); _typeController.text = widget.partyName; _loadSaved(); }
+  void initState() {
+    super.initState();
+    _typeController.text = widget.partyName;
+    _fontLoadFuture = _loadBundledFonts();
+    _loadSaved();
+  }
 
   @override
   void dispose() { _typeController.dispose(); super.dispose(); }
+
+  Future<void> _loadBundledFonts() async {
+    try {
+      final fontAssets = <String, dynamic>{};
+      for (final assetPath in _signatureFontAssets) {
+        final decoded = jsonDecode(await rootBundle.loadString(assetPath));
+        if (decoded is! Map) throw const FormatException('Invalid bundled signature font data.');
+        fontAssets.addAll(Map<String, dynamic>.from(decoded));
+      }
+      for (var index = 0; index < _signatureFontKeys.length; index++) {
+        final encoded = fontAssets[_signatureFontKeys[index]];
+        if (encoded is! String) {
+          throw StateError('Missing bundled font: ${_signatureFontKeys[index]}');
+        }
+        final fontBytes = base64Decode(encoded);
+        final loader = FontLoader('AgreementSignatureFont$index')
+          ..addFont(Future<ByteData>.value(ByteData.sublistView(fontBytes)));
+        await loader.load();
+      }
+      if (mounted) setState(() => _fontsLoaded = true);
+    } catch (error) {
+      if (mounted) setState(() => _fontLoadError = error.toString());
+    }
+  }
 
   Future<void> _loadSaved() async {
     final prefs = await SharedPreferences.getInstance();
@@ -2212,18 +2259,18 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     if (mounted) setState(() => _mode = 2);
   }
 
-  TextStyle _typedStyle() => GoogleFonts.getFont(
-    _handwritingFonts[_selectedFont],
-    textStyle: TextStyle(
-      fontSize: _typeSize,
-      fontWeight: _typeBold ? FontWeight.bold : FontWeight.normal,
-      color: _typeColor,
-    ),
+  TextStyle _typedStyle() => TextStyle(
+    fontFamily: 'AgreementSignatureFont$_selectedFont',
+    fontSize: _typeSize,
+    fontWeight: _typeBold ? FontWeight.bold : FontWeight.normal,
+    color: _typeColor,
   );
 
   Future<String?> _typeData() async {
     if (_typeController.text.trim().isEmpty) return null;
-    await GoogleFonts.pendingFonts();
+    await (_fontLoadFuture ??= _loadBundledFonts());
+    if (!_fontsLoaded) return null;
+    await WidgetsBinding.instance.endOfFrame;
     final boundary = _typeKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     if (boundary == null) return null;
     final image = await boundary.toImage(pixelRatio: 3);
@@ -2246,12 +2293,14 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         width: double.infinity,
         alignment: Alignment.center,
         color: Colors.transparent,
-        child: Text(
-          _typeController.text.trim().isEmpty ? 'Your Signature' : _typeController.text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: _typedStyle(),
-        ),
+        child: _fontsLoaded
+            ? Text(
+                _typeController.text.trim().isEmpty ? 'Your Signature' : _typeController.text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _typedStyle(),
+              )
+            : const CircularProgressIndicator(),
       ),
     ),
     const SizedBox(height: 8),
@@ -2270,9 +2319,26 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       ChoiceChip(label: const Text('Blue'), selected: _typeColor == Colors.blue, onSelected: (_) => setState(() => _typeColor = Colors.blue)),
     ]),
     const Align(alignment: Alignment.centerLeft, child: Text('Handwritten fonts', style: TextStyle(fontWeight: FontWeight.w600))),
-    SizedBox(
-      height: 204,
-      child: GridView.builder(
+    if (!_fontsLoaded)
+      SizedBox(
+        height: 204,
+        child: Center(
+          child: _fontLoadError == null
+              ? const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 8),
+                    Text('Loading built-in fonts…'),
+                  ],
+                )
+              : Text('Unable to load built-in fonts: $_fontLoadError', textAlign: TextAlign.center),
+        ),
+      )
+    else
+      SizedBox(
+        height: 204,
+        child: GridView.builder(
         itemCount: _visibleFonts,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
@@ -2301,8 +2367,8 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
                       _typeController.text.trim().isEmpty ? 'Signature' : _typeController.text,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.getFont(
-                        _handwritingFonts[index],
+                      style: TextStyle(
+                        fontFamily: 'AgreementSignatureFont$index',
                         fontSize: 22,
                         color: _typeColor,
                         fontWeight: _typeBold ? FontWeight.bold : FontWeight.normal,
@@ -2483,14 +2549,14 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     ])),
     actions: [
       TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-      if (_mode == 0 || (_mode == 1 && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
+      if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
         TextButton(onPressed: _saveToLibrary, child: const Text('Save to Library')),
       if (_mode == 0)
         FilledButton(onPressed: _strokes.isEmpty ? null : () async {
           final data = await _drawData();
           if (data != null && mounted) Navigator.pop(context, data);
         }, child: const Text('Use Signature')),
-      if (_mode == 1 && _typeController.text.trim().isNotEmpty)
+      if (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty)
         FilledButton(onPressed: () async { final data = await _typeData(); if (data != null && mounted) Navigator.pop(context, data); }, child: const Text('Use Signature')),
       if (_mode == 2 && _captured != null)
         FilledButton(onPressed: () => Navigator.pop(context, _captured), child: const Text('Use Signature')),

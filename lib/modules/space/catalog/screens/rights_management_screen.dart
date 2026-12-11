@@ -201,6 +201,7 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.kind)),
     floatingActionButton: FloatingActionButton.extended(
       onPressed: () => _openForm(),
       icon: const Icon(Icons.add),

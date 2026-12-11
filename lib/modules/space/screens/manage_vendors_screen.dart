@@ -216,60 +216,75 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                 : _filteredRows.isEmpty
                     ? const Center(child: Text('No matching vendors'))
                     : ListView.separated(
-                    padding: const EdgeInsets.only(top: 8, bottom: 24),
-                    itemCount: _filteredRows.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 6),
-                    itemBuilder: (context, index) {
-                      final row = _filteredRows[index];
-                      return Card(
-                        margin: const EdgeInsets.symmetric(horizontal: 12),
-                        clipBehavior: Clip.antiAlias,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 12, top: 6, bottom: 6, right: 4),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      row['city'].toString(),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontWeight: FontWeight.w600),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        itemCount: _filteredRows.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 9),
+                        itemBuilder: (context, index) {
+                          final row = _filteredRows[index];
+                          final colors = Theme.of(context).colorScheme;
+                          return Card(
+                            margin: EdgeInsets.zero,
+                            clipBehavior: Clip.antiAlias,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 42,
+                                    height: 42,
+                                    decoration: BoxDecoration(
+                                      color: colors.primaryContainer,
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${row['province_code']}-${row['city_code']} • ${row['vendor_name']}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context).textTheme.bodySmall,
+                                    child: Icon(Icons.location_city_outlined, color: colors.primary),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          row['city'].toString(),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          '${row['province_code']}-${row['city_code']} • ${row['vendor_name']}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                                color: colors.onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Edit',
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints.tightFor(width: 32, height: 36),
+                                    padding: EdgeInsets.zero,
+                                    icon: const Icon(Icons.edit_outlined, size: 22),
+                                    onPressed: () => _edit(existing: row),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Delete',
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints.tightFor(width: 32, height: 36),
+                                    padding: EdgeInsets.zero,
+                                    icon: const Icon(Icons.delete_outline, size: 22),
+                                    onPressed: () => _delete(row),
+                                  ),
+                                ],
                               ),
-                              IconButton(
-                                tooltip: 'Edit',
-                                visualDensity: VisualDensity.compact,
-                                constraints: const BoxConstraints.tightFor(width: 32, height: 36),
-                                padding: EdgeInsets.zero,
-                                icon: const Icon(Icons.edit_outlined, size: 22),
-                                onPressed: () => _edit(existing: row),
-                              ),
-                              IconButton(
-                                tooltip: 'Delete',
-                                visualDensity: VisualDensity.compact,
-                                constraints: const BoxConstraints.tightFor(width: 32, height: 36),
-                                padding: EdgeInsets.zero,
-                                icon: const Icon(Icons.delete_outline, size: 22),
-                                onPressed: () => _delete(row),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                            ),
+                          );
+                        },
+                      ),
       );
 }

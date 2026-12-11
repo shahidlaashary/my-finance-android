@@ -391,7 +391,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   List<String> _stampDescriptions = [];
   bool _allowEStampDescriptionAddOnForm = true;
   int _stampDescriptionDropdownRevision = 0;
-  static const List<String> _stampAgentOptions = ['Self', 'Authorized Representative'];
+  static const List<String> _stampAgentOptions = ['Self', 'Signatory'];
   List<String> _reasonOptions = List<String>.from(AgreementTemplateService.reasons);
   String _signatureData = '';
   String _signatureDataTwo = '';
@@ -502,8 +502,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (_partyOne.text.trim().isEmpty) _partyOne.text = _stampApplicant.text;
     _stampFather = TextEditingController(text: stampMeta['s/o']?.toString() ?? agreementMeta['s/o']?.toString() ?? '');
     final savedStampAgent = stampMeta['agent']?.toString() ?? 'Self';
+    final normalizedStampAgent = savedStampAgent == 'Authorized Representative'
+        ? 'Signatory'
+        : savedStampAgent;
     _stampAgent = TextEditingController(
-      text: _stampAgentOptions.contains(savedStampAgent) ? savedStampAgent : 'Self',
+      text: _stampAgentOptions.contains(normalizedStampAgent)
+          ? normalizedStampAgent
+          : 'Self',
     );
     _stampIssueDate = TextEditingController(text: stampMeta['issue_date']?.toString() ?? '');
     _stampValidity = TextEditingController(text: stampMeta['validity']?.toString() ?? '');

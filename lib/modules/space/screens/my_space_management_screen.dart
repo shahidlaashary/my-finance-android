@@ -175,7 +175,8 @@ class WorkManagementScreen extends StatelessWidget {
     );
   }
 
-  Widget _entry({
+  Widget _entry(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
@@ -234,6 +235,7 @@ class WorkManagementScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             _entry(
+              context,
               icon: Icons.description_outlined,
               title: 'Agreement Formats',
               subtitle: 'Edit agreement formats',
@@ -241,6 +243,7 @@ class WorkManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.library_books_outlined,
               title: 'Agreement Templates',
               subtitle: 'Manage agreement templates',
@@ -248,6 +251,7 @@ class WorkManagementScreen extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             _entry(
+              context,
               icon: Icons.storefront_outlined,
               title: 'Manage Vendors',
               subtitle: 'Manage E-Stamp vendors',

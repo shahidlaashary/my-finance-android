@@ -413,7 +413,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     if (agreements.isEmpty) return null;
 
     final notes = agreements.first['notes']?.toString() ?? '';
-    final marker = RegExp(r'\\[\\[ESTAMP_DATA:([^\\]]+)\\]\\]');
+    final marker = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]');
     final match = marker.firstMatch(notes);
     if (match == null) return null;
 

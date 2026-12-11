@@ -195,14 +195,29 @@ class _ManagementScreenState extends State<ManagementScreen>
     final colors = Theme.of(context).colorScheme;
     return Card(
       margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
-            Icon(icon, color: colors.primary, size: 21),
-            const SizedBox(width: 10),
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: colors.primary),
+            ),
+            const SizedBox(width: 12),
             Expanded(
-              child: Text(label, style: Theme.of(context).textTheme.bodyMedium),            ),
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ),
             Text(
               value,
               style: Theme.of(context)
@@ -308,45 +323,45 @@ class _ManagementScreenState extends State<ManagementScreen>
               _metric(context, 'Content ID database',
                   'Connected',
                   Icons.storage_rounded),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Database schema', 'Fresh V1',
                   Icons.data_object_rounded),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Managed storage', _size(health.totalManagedBytes),
                   Icons.folder_open_rounded),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Media records',
                   health.registeredMediaCount.toString(),
                   Icons.perm_media_outlined),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Healthy media',
                   health.healthyMediaCount.toString(),
                   Icons.verified_outlined),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Missing media files',
                   health.missingMediaIds.length.toString(),
                   Icons.link_off_rounded),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Corrupt media files',
                   health.corruptMediaIds.length.toString(),
                   Icons.gpp_bad_outlined),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Fingerprint records',
                   health.registeredFingerprintCount.toString(),
                   Icons.fingerprint_rounded),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Healthy fingerprint artifacts',
                   health.healthyFingerprintCount.toString(),
                   Icons.verified_user_outlined),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Missing fingerprint artifacts',
                   health.missingFingerprintIds.length.toString(),
                   Icons.broken_image_outlined),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Corrupt fingerprint artifacts',
                   health.corruptFingerprintIds.length.toString(),
                   Icons.warning_amber_rounded),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Orphaned fingerprint artifacts',
                   health.orphanedFingerprintArtifactPaths.length.toString(),
                   Icons.delete_sweep_outlined),
@@ -386,7 +401,7 @@ class _ManagementScreenState extends State<ManagementScreen>
               const SizedBox(height: 9),
               _metric(context, 'Total media', report.media.toString(),
                   Icons.perm_media_rounded),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Fingerprints', report.fingerprints.toString(),
                   Icons.fingerprint_rounded),
               const SizedBox(height: 8),
@@ -394,7 +409,7 @@ class _ManagementScreenState extends State<ManagementScreen>
               _metric(context, 'Active processing jobs',
                   report.pendingJobs.toString(),
                   Icons.pending_actions_rounded),
-              const SizedBox(height: 8),
+              const SizedBox(height: 9),
               _metric(context, 'Failed processing jobs',
                   report.failedJobs.toString(),
                   Icons.error_outline_rounded),
@@ -465,7 +480,7 @@ class _ManagementScreenState extends State<ManagementScreen>
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
             itemCount: jobs.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, __) => const SizedBox(height: 9),
             itemBuilder: (context, index) {
               final job = jobs[index];
               final status = job['status'].toString();
@@ -474,8 +489,9 @@ class _ManagementScreenState extends State<ManagementScreen>
               final canCancel = {'pending', 'queued', 'running'}.contains(status);
               return Card(
                 margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

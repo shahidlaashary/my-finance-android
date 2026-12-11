@@ -43,16 +43,23 @@ Future<void> main() async {
 /// Loads the bundled Urdu Nastaleeq font from its JSON-encoded TTF data.
 Future<void> _loadJameelNooriNastaleeq() async {
   const assets = [
-    'assets/fonts/signatures/jameel_noori_nastaleeq_01.json',
-    'assets/fonts/signatures/jameel_noori_nastaleeq_02.json',
-    'assets/fonts/signatures/jameel_noori_nastaleeq_03.json',
-    'assets/fonts/signatures/jameel_noori_nastaleeq_04.json',
-    'assets/fonts/signatures/jameel_noori_nastaleeq_05.json',
+    'assets/fonts/languages/jameel_noori_nastaleeq_01.json',
+    'assets/fonts/languages/jameel_noori_nastaleeq_02.json',
+    'assets/fonts/languages/jameel_noori_nastaleeq_03.json',
+    'assets/fonts/languages/jameel_noori_nastaleeq_04.json',
+    'assets/fonts/languages/jameel_noori_nastaleeq_05.json',
   ];
   final encoded = StringBuffer();
   for (final asset in assets) {
-    final data = jsonDecode(await rootBundle.loadString(asset)) as Map<String, dynamic>;
-    encoded.write(data['part'] as String);
+    final decoded = jsonDecode(await rootBundle.loadString(asset));
+    if (decoded is! Map<String, dynamic>) {
+      throw FormatException('Invalid Jameel Noori Nastaleeq font part: $asset');
+    }
+    final part = decoded['part'];
+    if (part is! String || part.isEmpty) {
+      throw FormatException('Missing font data in Jameel Noori Nastaleeq part: $asset');
+    }
+    encoded.write(part);
   }
   final fontBytes = base64Decode(encoded.toString());
   final loader = FontLoader('JameelNooriNastaleeq')

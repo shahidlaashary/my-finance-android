@@ -390,7 +390,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: (_selectedTabIndex == 5 &&
+              const {'Companies', 'Distributors', 'Labels', 'Publishers'}.contains(_catalogueSectionTitle))
+          ? null
+          : Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.055), blurRadius: 14, offset: const Offset(0, -3))],

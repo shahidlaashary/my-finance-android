@@ -546,24 +546,50 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     }
   }
 
-  Widget _artistPhotoField() => Padding(
-    padding: EdgeInsets.zero,
-    child: Align(
-      alignment: Alignment.center,
-      child: GestureDetector(
-        onTap: _pickArtistPhoto,
-        child: CircleAvatar(
-          radius: 38,
-          backgroundImage: _artistPhotoPath == null
-              ? null
-              : FileImage(File(_artistPhotoPath!)),
-          child: _artistPhotoPath == null
-              ? const Icon(Icons.person_add_alt_1_outlined, size: 32)
-              : null,
+  Widget _artistHeaderFields() {
+    const fieldHeight = 52.0;
+    const fieldGap = 8.0;
+    const photoSize = fieldHeight * 2 + fieldGap;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: _pickArtistPhoto,
+          child: SizedBox(
+            width: photoSize,
+            height: photoSize,
+            child: ClipOval(
+              child: Material(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                child: _artistPhotoPath == null
+                    ? const Center(
+                        child: Icon(Icons.person_add_alt_1_outlined, size: 36),
+                      )
+                    : Image.file(
+                        File(_artistPhotoPath!),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const Center(
+                          child: Icon(Icons.person_outline, size: 36),
+                        ),
+                      ),
+              ),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            children: [
+              _field(_name, 'Artist Name', required: true),
+              const SizedBox(height: fieldGap),
+              _field(_legal, 'Legal / Stage Name'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _creditField(String role) {
     final selectedIds = _compositionCredits[role]!;
@@ -1286,9 +1312,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     switch (widget.kind) {
       case 'Artist':
         return [
-          _artistPhotoField(),
-          _field(_name, 'Artist Name', required: true),
-          _field(_legal, 'Legal / Stage Name'),
+          _artistHeaderFields(),
           _field(_phone, 'Phone Number', keyboard: TextInputType.phone),
           _field(_email, 'Email', keyboard: TextInputType.emailAddress),
           _field(_address, 'Address'),

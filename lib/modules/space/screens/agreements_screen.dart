@@ -976,8 +976,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                             final confirmed = await showDialog<bool>(
                               context: dialogContext,
                               builder: (ctx) => AlertDialog(
-                                title: const Text('Delete city/vendor?'),
-                                content: Text('Remove ${row['city']} and its vendor ${row['vendor_name']} from the selection list?'),
+                                title: const Text('Delete vendor?'),
+                                content: Text('Delete ${row['vendor_name']} and its associated city details from the vendor list?'),
                                 actions: [
                                   TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
                                   FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),

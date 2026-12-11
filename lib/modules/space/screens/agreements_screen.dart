@@ -1394,13 +1394,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (cityVendorId == null) {
           throw const FormatException('Please select a Vendor Information city.');
         }
-        _stampSerial ??= await MySpaceService.instance.allocateEStampSerial(cityVendorId);
         final vendorRows = await MySpaceService.instance.getEStampVendorCities();
         selectedVendor = vendorRows.firstWhere((row) => row['id'] == cityVendorId);
-        _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
-        _stampBarcodeValue =
-            '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
-        _syncStampIdPrefix(selectedVendor);
+        final isExistingAgreement = _recordId != null || widget.record?['id'] != null;
+        if (!isExistingAgreement) {
+          _stampSerial ??= await MySpaceService.instance.allocateEStampSerial(cityVendorId);
+          _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
+          _stampBarcodeValue =
+              '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
+          _syncStampIdPrefix(selectedVendor);
+        }
       }
 
       String buildAgreementNotes() => _isEStampFormat
@@ -1447,14 +1450,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           break;
         } catch (error) {
           final message = error.toString().toLowerCase();
-          final isUniqueCollision = message.contains('unique constraint failed') ||
-              message.contains('constraint failed');
-          if (!_isEStampFormat || !isUniqueCollision || attempt == 7 ||
-              selectedVendor == null) {
+          final isBarcodeCollision =
+              message.contains('unique constraint failed: estamp_identifiers.barcode_value');
+          final isStampIdCollision =
+              message.contains('unique constraint failed: estamp_identifiers.e_stamp_id');
+          if (!_isEStampFormat || (!isBarcodeCollision && !isStampIdCollision) ||
+              attempt == 7 || selectedVendor == null) {
             rethrow;
           }
-          // Retry silently; duplicate checking is never exposed in the UI.
-          if (message.contains('barcode_value')) {
+          // Retry only actual identifier collisions, silently and against the
+          // same selected vendor. The allocator skips already-registered values.
+          if (isBarcodeCollision) {
             _stampSerial = await MySpaceService.instance.allocateEStampSerial(_stampVendorCityId!);
             _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
             _stampBarcodeValue =
@@ -1766,16 +1772,18 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     value: row['id'] as int,
                     child: Text('${row['vendor_name']} • ${row['city']}', overflow: TextOverflow.ellipsis),
                   )).toList(),
-                  onChanged: _saving ? null : (id) {
-                    if (id == null) return;
-                    final selected = vendors.firstWhere((row) => row['id'] == id);
-                    setState(() {
-                      _stampVendorCityId = id;
-                      _stampSerial = null;
-                      _stampVendor.text = _stampVendorInformation(selected, selected['next_serial'] as int);
-                      _syncStampIdPrefix(selected);
-                    });
-                  },
+                  onChanged: (_saving || _recordId != null || widget.record?['id'] != null)
+                      ? null
+                      : (id) {
+                          if (id == null) return;
+                          final selected = vendors.firstWhere((row) => row['id'] == id);
+                          setState(() {
+                            _stampVendorCityId = id;
+                            _stampSerial = null;
+                            _stampVendor.text = _stampVendorInformation(selected, selected['next_serial'] as int);
+                            _syncStampIdPrefix(selected);
+                          });
+                        },
                 );
               },
             )),

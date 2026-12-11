@@ -125,7 +125,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       MaterialPageRoute(
         builder: (_) => _SpaceSearchScreen(
           space: _space,
-          onOpen: _openItem,
+          onOpen: (item) => _openItem(item, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState),
           onOpenDocument: (document) => _documentsKey.currentState?.openDocumentFromSearch(document),
           catalogueKey: _catalogueKey,
           showEStampScanner: _selectedTabIndex == 4,
@@ -165,7 +165,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     }
   }
 
-  Future<void> _openItem(Map<String, Object?> item) async {
+  Future<void> _openItem(Map<String, Object?> item, {NavigatorState? navigator}) async {
     final path = item['file_path'] as String;
     if (!await File(path).exists()) {
       if (!mounted) return;
@@ -174,7 +174,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     }
     final extension = p.extension(path).toLowerCase();
     if (extension == '.pdf') {
-      await _tabNavigatorKeys[1]!.currentState?.push<void>(MaterialPageRoute(builder: (_) => SpacePdfReaderScreen(item: item)));
+      await (navigator ?? _tabNavigatorKeys[1]!.currentState)?.push<void>(MaterialPageRoute(builder: (_) => SpacePdfReaderScreen(item: item)));
     } else {
       await OpenFilex.open(path);
     }
@@ -395,7 +395,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         if (!didPop && _canHandleBack) _handleBack();
       },
       child: Scaffold(
-      appBar: _activeTabCanPop ? null : AppBar(
+      appBar: (_activeTabCanPop || _selectedTabIndex == 3) ? null : AppBar(
         leading: _selectedTabIndex == 5 &&
                 ((_catalogueKey.currentState?.canGoBack ?? false) || _returnToManagement || _catalogueReturnTabIndex != null)
             ? IconButton(
@@ -509,7 +509,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   
   Widget _buildTabNavigator(int index) {
-    return Navigator(
+    return KeepAlive(
+      keepAlive: true,
+      child: Navigator(
       key: _tabNavigatorKeys[index],
       onGenerateInitialRoutes: (navigator, initialRoute) => [
         MaterialPageRoute<void>(
@@ -531,6 +533,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           },
         ),
       ],
+      ),
     );
   }
 

@@ -2239,17 +2239,19 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       decoration: const InputDecoration(labelText: 'Signature name', border: OutlineInputBorder(), isDense: true),
     ),
     const SizedBox(height: 10),
-    Container(
+    RepaintBoundary(
       key: _typeKey,
-      height: 100,
-      width: double.infinity,
-      alignment: Alignment.center,
-      color: Colors.white,
-      child: Text(
-        _typeController.text.trim().isEmpty ? 'Your Signature' : _typeController.text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: _typedStyle(),
+      child: Container(
+        height: 100,
+        width: double.infinity,
+        alignment: Alignment.center,
+        color: Colors.white,
+        child: Text(
+          _typeController.text.trim().isEmpty ? 'Your Signature' : _typeController.text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _typedStyle(),
+        ),
       ),
     ),
     const SizedBox(height: 8),
@@ -2283,7 +2285,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     ),
     if (_visibleFonts < _handwritingFonts.length)
       TextButton.icon(
-        onPressed: () => setState(() => _visibleFonts = (_visibleFonts + 6).clamp(0, _handwritingFonts.length)),
+        onPressed: () => setState(() => _visibleFonts = (_visibleFonts + 6).clamp(0, _handwritingFonts.length).toInt()),
         icon: const Icon(Icons.expand_more),
         label: const Text('View More'),
       ),

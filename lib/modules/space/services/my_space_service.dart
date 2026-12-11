@@ -470,7 +470,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'space_agreements',
         columns: ['id', 'notes'],
       );
-      final marker = RegExp(r'\\[\\[ESTAMP_DATA:([^\\]]+)\\]\\]');
+      final marker = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]');
       for (final agreement in agreements) {
         final notes = agreement['notes']?.toString() ?? '';
         final match = marker.firstMatch(notes);

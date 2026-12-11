@@ -188,6 +188,14 @@ class MySpaceService {
         FOREIGN KEY (vendor_id) REFERENCES space_estamp_city_vendors(id) ON DELETE CASCADE
       )
     ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS space_estamp_identifiers (
+        e_stamp_id TEXT PRIMARY KEY COLLATE BINARY,
+        barcode_value TEXT NOT NULL UNIQUE COLLATE BINARY,
+        agreement_id INTEGER NOT NULL UNIQUE,
+        created_at TEXT NOT NULL
+      )
+    ''');
     final vendorCityCount = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM space_estamp_city_vendors')) ?? 0;
     if (vendorCityCount == 0) {
@@ -203,6 +211,35 @@ class MySpaceService {
       where: 'province = ?', whereArgs: ['Khyber Pakhtunkhwa']);
     await db.update('space_estamp_city_vendors', {'city_code': 'QTA'},
       where: 'city = ? AND city_code = ?', whereArgs: ['Quetta', 'UET']);
+
+    // Index saved E-Stamp identifiers without changing Agreement content.
+    final existingStampAgreements = await db.query(
+      'space_agreements', columns: ['id', 'notes'], orderBy: 'id ASC');
+    final stampMarker = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]');
+    final vendorSerialPattern = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-\d+)');
+    for (final agreement in existingStampAgreements) {
+      final match = stampMarker.firstMatch(agreement['notes']?.toString() ?? '');
+      if (match == null) continue;
+      try {
+        final metadata = Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(base64Decode(match.group(1)!))));
+        final stampId = metadata['id']?.toString().trim() ?? '';
+        if (stampId.isEmpty) continue;
+        final vendorInfo = metadata['vendor']?.toString() ?? '';
+        final barcodeValue = metadata['barcode_value']?.toString().trim().isNotEmpty == true
+            ? metadata['barcode_value'].toString().trim()
+            : (vendorSerialPattern.firstMatch(vendorInfo)?.group(1) ??
+                ('LEGACY-' + agreement['id'].toString()));
+        await db.insert('space_estamp_identifiers', {
+          'e_stamp_id': stampId,
+          'barcode_value': barcodeValue,
+          'agreement_id': agreement['id'],
+          'created_at': DateTime.now().toIso8601String(),
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      } catch (_) {
+        // Leave malformed legacy records untouched; new records are strictly checked.
+      }
+    }
 
     final templateCount = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM agreement_templates')) ?? 0;
@@ -323,7 +360,23 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final id = record['id'] as int?;
     if (id == null) {
       values['created_at'] = now;
-      return await db.insert(table, values);
+      return db.transaction((txn) async {
+        final newId = await txn.insert(table, values);
+        if (record['template_title_snapshot']?.toString() == 'E-Stamp') {
+          final stampId = record['e_stamp_id']?.toString().trim() ?? '';
+          final barcodeValue = record['barcode_value']?.toString().trim() ?? '';
+          if (stampId.isEmpty || barcodeValue.isEmpty) {
+            throw const FormatException('E-Stamp identifiers are missing.');
+          }
+          await txn.insert('space_estamp_identifiers', {
+            'e_stamp_id': stampId,
+            'barcode_value': barcodeValue,
+            'agreement_id': newId,
+            'created_at': now,
+          });
+        }
+        return newId;
+      });
     } else {
       await db.update(table, values, where: 'id = ?', whereArgs: [id]);
       return id;

@@ -735,10 +735,10 @@ class AgreementPdfService {
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = v('id', data['id']?.toString() ?? 'PB-DGK-B428A25B637F5254');
     final vendorInfo = v('vendor', '');
-    final legacyBarcode = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-\\d+)')
+    final legacyBarcode = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-[0-9]+)')
         .firstMatch(vendorInfo)?.group(1) ?? ('LEGACY-' + (data['id']?.toString() ?? stampId));
-    final stampBarcodeValue = v('barcode_value', legacyBarcode);
-    const barcodeWidth = 160.0; // Ends at the PB-DGK-B4 point in the ID value below.
+    final stampBarcodeValue = v('barcode_value', data['barcode_value']?.toString() ?? legacyBarcode);
+    const barcodeWidth = 160.0; // Keep the existing barcode dimensions.
     final stampBarcode = barcode.Barcode.code128();
 
     // Keep the first three data rows at their existing font and padding.

@@ -202,10 +202,13 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.kind)),
-    floatingActionButton: FloatingActionButton.extended(
-      onPressed: () => _openForm(),
+    floatingActionButton: Padding(
+      padding: const EdgeInsets.only(bottom: 66),
+      child: FloatingActionButton.extended(
+        onPressed: () => _openForm(),
       icon: const Icon(Icons.add),
-      label: Text('Add ${widget.kind}'),
+        label: Text('Add ${widget.kind}'),
+      ),
     ),
     body: FutureBuilder<List<Map<String, Object?>>>(
       future: _records,

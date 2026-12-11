@@ -302,7 +302,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete E-Stamp Description?'),
-        content: Text('Delete “$selected” from the available E-Stamp descriptions? Existing agreements keep their saved description.'),
+        content: Text('Deleting “$selected” will not affect existing agreements.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           FilledButton(

@@ -283,7 +283,7 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
           ),
         );
       },
-    ),;
+    );
     if (!widget.embedded) {
       return Scaffold(
         appBar: AppBar(title: Text(widget.kind)),

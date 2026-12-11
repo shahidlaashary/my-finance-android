@@ -18,13 +18,46 @@ class IndustryPartnersScreen extends StatelessWidget {
       Card(
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          leading: Icon(icon),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text(subtitle),
-          trailing: const Icon(Icons.chevron_right_rounded),
+        child: InkWell(
           onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: Theme.of(context).colorScheme.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
         ),
       );
 
@@ -40,21 +73,21 @@ class IndustryPartnersScreen extends StatelessWidget {
               subtitle: 'Manage your own companies',
               onTap: () => onOpenEntity('Company'),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.queue_music_outlined,
               title: 'Distributors',
               subtitle: 'Manage external distribution partners',
               onTap: () => onOpenEntity('Distributor'),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.library_music_outlined,
               title: 'Labels',
               subtitle: 'Manage labels linked to your companies',
               onTap: () => onOpenEntity('Label'),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 9),
             _entry(
               icon: Icons.account_balance_outlined,
               title: 'Publishers',

@@ -49,7 +49,7 @@ void main() {
       'space_agreements',
       'agreement_templates',
       'agreement_template_exclusions',
-      'space_estamp_city_vendors',
+      'estamp_vendors',
       'space_documents',
       'artists',
       'releases',

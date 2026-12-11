@@ -105,9 +105,9 @@ flutter:
     - assets/fonts/signatures/yellowtail.json
     - assets/fonts/signatures/stylescript.json
     - assets/fonts/signatures/momosignature.json
-    - assets/fonts/signatures/jameel_noori_nastaleeq_01.json
-    - assets/fonts/signatures/jameel_noori_nastaleeq_02.json
-    - assets/fonts/signatures/jameel_noori_nastaleeq_03.json
-    - assets/fonts/signatures/jameel_noori_nastaleeq_04.json
-    - assets/fonts/signatures/jameel_noori_nastaleeq_05.json
+    - assets/fonts/languages/jameel_noori_nastaleeq_01.json
+    - assets/fonts/languages/jameel_noori_nastaleeq_02.json
+    - assets/fonts/languages/jameel_noori_nastaleeq_03.json
+    - assets/fonts/languages/jameel_noori_nastaleeq_04.json
+    - assets/fonts/languages/jameel_noori_nastaleeq_05.json
     - assets/fonts/signatures/LICENSES.txt

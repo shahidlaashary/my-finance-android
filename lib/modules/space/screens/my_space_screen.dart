@@ -427,6 +427,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         ],
       ),
       bottomNavigationBar: (_selectedTabIndex == 5 &&
+              !_activeTabCanPop &&
               const {
                 'Companies', 'Distributors', 'Labels', 'Publishers',
                 'Holders', 'Ownerships', 'Licenses', 'Claims',

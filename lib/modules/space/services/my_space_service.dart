@@ -425,12 +425,20 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
               'created_at': now,
             });
           } else {
-            await txn.update(
+            final savedIdentifiers = await txn.query(
               'estamp_identifiers',
-              {'e_stamp_id': stampId, 'barcode_value': barcodeValue},
+              columns: ['e_stamp_id', 'barcode_value'],
               where: 'agreement_id = ?',
               whereArgs: [id],
+              limit: 1,
             );
+            if (savedIdentifiers.isNotEmpty &&
+                (savedIdentifiers.first['e_stamp_id'] != stampId ||
+                    savedIdentifiers.first['barcode_value'] != barcodeValue)) {
+              throw StateError(
+                'An issued E-Stamp ID and Barcode cannot be changed when editing an Agreement.',
+              );
+            }
           }
         }
         return id;
@@ -497,6 +505,21 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final sharedCityCode = existingCity.isNotEmpty
         ? existingCity.first['city_code'].toString()
         : cityCode.trim().toUpperCase();
+
+    if (existingCity.isEmpty) {
+      final codeOwner = await db.query(
+        'space_estamp_city_vendors',
+        columns: ['id'],
+        where: 'province_code = ? COLLATE NOCASE AND city_code = ? COLLATE NOCASE',
+        whereArgs: [sharedProvinceCode, sharedCityCode],
+        limit: 1,
+      );
+      if (codeOwner.isNotEmpty) {
+        throw const FormatException(
+          'This City Code is already assigned to another city in this province.',
+        );
+      }
+    }
 
     final duplicate = await db.query(
       'space_estamp_city_vendors',
@@ -576,19 +599,34 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     await db.transaction((txn) async {
       final agreements = await txn.query(
         'space_agreements',
-        columns: ['id', 'notes'],
+        columns: ['id', 'notes', 'template_title_snapshot'],
       );
       final marker = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]');
       for (final agreement in agreements) {
         final notes = agreement['notes']?.toString() ?? '';
-        final match = marker.firstMatch(notes);
-        if (match == null) continue;
-        try {
-          final metadata = jsonDecode(
-            utf8.decode(base64Decode(match.group(1)!)),
+        final isEStamp = agreement['template_title_snapshot']?.toString() == 'E-Stamp' ||
+            notes.contains('[[ESTAMP_DATA:');
+        if (!isEStamp) continue;
+
+        final matches = marker.allMatches(notes).toList();
+        if (matches.length != 1) {
+          throw StateError(
+            'This vendor cannot be safely deleted because an existing E-Stamp Agreement has missing or incomplete vendor information. '
+            'Mark the vendor Inactive instead.',
           );
-          if (metadata is Map &&
-              (metadata['vendor_city_id'] as num?)?.toInt() == id) {
+        }
+
+        try {
+          final decoded = jsonDecode(
+            utf8.decode(base64Decode(matches.single.group(1)!)),
+          );
+          if (decoded is! Map || decoded['vendor_city_id'] is! num) {
+            throw StateError(
+              'This vendor cannot be safely deleted because an existing E-Stamp Agreement has incomplete vendor information. '
+              'Mark the vendor Inactive instead.',
+            );
+          }
+          if ((decoded['vendor_city_id'] as num).toInt() == id) {
             throw StateError(
               'This vendor is linked to an existing Agreement and cannot be permanently deleted. '
               'Mark it Inactive in Manage Vendors to hide it from new Agreements.',
@@ -597,7 +635,10 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         } on StateError {
           rethrow;
         } catch (_) {
-          // Ignore unrelated or malformed legacy metadata; only a confirmed ID match blocks deletion.
+          throw StateError(
+            'This vendor cannot be safely deleted because an existing E-Stamp Agreement has unreadable vendor information. '
+            'Mark the vendor Inactive instead.',
+          );
         }
       }
 
@@ -617,12 +658,42 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   Future<int> allocateEStampSerial(int cityVendorId) async {
     final db = await database;
     return db.transaction((txn) async {
-      final rows = await txn.query('space_estamp_city_vendors',
-        columns: ['next_serial'], where: 'id = ?', whereArgs: [cityVendorId], limit: 1);
-      if (rows.isEmpty) throw StateError('Selected city/vendor could not be found.');
-      final serial = rows.first['next_serial'] as int;
-      await txn.update('space_estamp_city_vendors', {'next_serial': serial + 1},
-        where: 'id = ?', whereArgs: [cityVendorId]);
+      final rows = await txn.query(
+        'space_estamp_city_vendors',
+        columns: ['province_code', 'city_code', 'next_serial'],
+        where: 'id = ?',
+        whereArgs: [cityVendorId],
+        limit: 1,
+      );
+      if (rows.isEmpty) {
+        throw StateError('Selected city/vendor could not be found.');
+      }
+
+      final provinceCode = rows.first['province_code'].toString();
+      final cityCode = rows.first['city_code'].toString();
+      var serial = rows.first['next_serial'] as int;
+
+      // Different vendors in one city have independent counters. Skip any
+      // serial already used by another vendor for this same barcode prefix.
+      while (true) {
+        final barcodeValue = '$provinceCode-$cityCode-$serial';
+        final existing = await txn.query(
+          'estamp_identifiers',
+          columns: ['agreement_id'],
+          where: 'barcode_value = ?',
+          whereArgs: [barcodeValue],
+          limit: 1,
+        );
+        if (existing.isEmpty) break;
+        serial++;
+      }
+
+      await txn.update(
+        'space_estamp_city_vendors',
+        {'next_serial': serial + 1},
+        where: 'id = ?',
+        whereArgs: [cityVendorId],
+      );
       return serial;
     });
   }

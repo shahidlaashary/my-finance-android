@@ -50,6 +50,7 @@ void main() {
       'agreement_templates',
       'agreement_template_exclusions',
       'estamp_vendors',
+      'estamp_inactive_vendors',
       'space_documents',
       'artists',
       'releases',
@@ -59,6 +60,7 @@ void main() {
     ]));
     expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'composition_fingerprints', 'composition_match_histories', 'activity_logs', 'metadata']));
     expect(tables, isNot(contains('ai_music_projects')));
+    expect(tables, isNot(contains('space_estamp_inactive_vendors')));
 
     final templates = await database.query('agreement_templates');
     expect(templates, hasLength(1));

@@ -252,7 +252,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
-            title: const Text('Edit E-Stamp Description'),
+            title: const Text('Edit Description'),
             content: Column(mainAxisSize: MainAxisSize.min, children: [
               DropdownButtonFormField<String>(
                 value: selected,

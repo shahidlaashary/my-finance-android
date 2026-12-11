@@ -2136,6 +2136,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   final _picker = ImagePicker();
   final List<List<Offset>> _strokes = [];
   final List<List<Offset>> _redo = [];
+  final Set<int> _erasedStrokeIndexes = {};
   final List<Map<String, String>> _saved = [];
   int _mode = 0;
   Color _ink = Colors.black;
@@ -2271,12 +2272,12 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       height: 170, width: double.infinity,
       decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey)),
       child: GestureDetector(
-        onPanStart: (d) => setState(() { _strokes.add([d.localPosition]); _redo.clear(); }),
+        onPanStart: (d) => setState(() { _strokes.add([d.localPosition]); if (_eraser) _erasedStrokeIndexes.add(_strokes.length - 1); _redo.clear(); }),
         onPanUpdate: (d) => setState(() => _strokes.last.add(d.localPosition)),
         child: RepaintBoundary(
           key: _key,
           child: CustomPaint(
-            painter: _AgreementSignaturePainter(_strokes, color: _ink, strokeWidth: _width, eraser: _eraser),
+            painter: _AgreementSignaturePainter(_strokes, color: _ink, strokeWidth: _width, erasedStrokeIndexes: _erasedStrokeIndexes),
             child: const SizedBox.expand(),
           ),
         ),
@@ -2361,22 +2362,23 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
 }
 
 class _AgreementSignaturePainter extends CustomPainter {
-  const _AgreementSignaturePainter(this.strokes, {required this.color, required this.strokeWidth, required this.eraser});
+  const _AgreementSignaturePainter(this.strokes, {required this.color, required this.strokeWidth, required this.erasedStrokeIndexes});
   final List<List<Offset>> strokes;
   final Color color;
   final double strokeWidth;
-  final bool eraser;
+  final Set<int> erasedStrokeIndexes;
   @override
   void paint(Canvas canvas, Size size) {
-    for (final stroke in strokes) {
+    for (var strokeIndex = 0; strokeIndex < strokes.length; strokeIndex++) {
+      final stroke = strokes[strokeIndex];
       if (stroke.isEmpty) continue;
       final paint = Paint()
-        ..color = eraser ? Colors.transparent : color
+        ..color = color
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke
-        ..blendMode = eraser ? BlendMode.clear : BlendMode.srcOver;
+        ..blendMode = erasedStrokeIndexes.contains(strokeIndex) ? BlendMode.clear : BlendMode.srcOver;
       if (stroke.length == 1) {
         canvas.drawPoints(ui.PointMode.points, stroke, paint..style = PaintingStyle.fill);
       } else {

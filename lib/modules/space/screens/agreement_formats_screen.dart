@@ -245,7 +245,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _editEStampDescription(String description) async {
     if (!_eStampDescriptions.contains(description)) return;
-    final selected = description;
+    var selected = description;
     final controller = TextEditingController(text: selected);
     try {
       final result = await showDialog<String>(

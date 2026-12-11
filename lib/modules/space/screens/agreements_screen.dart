@@ -2245,7 +2245,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         height: 100,
         width: double.infinity,
         alignment: Alignment.center,
-        color: Colors.white,
+        color: Colors.transparent,
         child: Text(
           _typeController.text.trim().isEmpty ? 'Your Signature' : _typeController.text,
           maxLines: 1,

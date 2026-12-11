@@ -2155,12 +2155,30 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     'sacramento', 'satisfy', 'tangerine', 'yellowtail', 'stylescript', 'momosignature',
   ];
   static const List<String> _signatureFontAssets = [
-    'assets/fonts/signatures/signature_fonts_01.json',
-    'assets/fonts/signatures/signature_fonts_02.json',
-    'assets/fonts/signatures/signature_fonts_03.json',
-    'assets/fonts/signatures/signature_fonts_04.json',
-    'assets/fonts/signatures/signature_fonts_05.json',
-    'assets/fonts/signatures/signature_fonts_06.json',
+    'assets/fonts/signatures/allura.json',
+    'assets/fonts/signatures/alexbrush.json',
+    'assets/fonts/signatures/caveat.json',
+    'assets/fonts/signatures/cedarvillecursive.json',
+    'assets/fonts/signatures/cookie.json',
+    'assets/fonts/signatures/courgette.json',
+    'assets/fonts/signatures/dancingscript.json',
+    'assets/fonts/signatures/greatvibes.json',
+    'assets/fonts/signatures/kaushanscript.json',
+    'assets/fonts/signatures/marckscript.json',
+    'assets/fonts/signatures/monsieurladoulaise.json',
+    'assets/fonts/signatures/mrdafoe.json',
+    'assets/fonts/signatures/pacifico.json',
+    'assets/fonts/signatures/parisienne.json',
+    'assets/fonts/signatures/petitformalscript.json',
+    'assets/fonts/signatures/pinyonscript.json',
+    'assets/fonts/signatures/qwitchergrypen.json',
+    'assets/fonts/signatures/rougescript.json',
+    'assets/fonts/signatures/sacramento.json',
+    'assets/fonts/signatures/satisfy.json',
+    'assets/fonts/signatures/tangerine.json',
+    'assets/fonts/signatures/yellowtail.json',
+    'assets/fonts/signatures/stylescript.json',
+    'assets/fonts/signatures/momosignature.json',
   ];
   Future<void>? _fontLoadFuture;
   bool _fontsLoaded = false;
@@ -2190,14 +2208,10 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
 
   Future<void> _loadBundledFonts() async {
     try {
-      final fontAssets = <String, dynamic>{};
-      for (final assetPath in _signatureFontAssets) {
-        final decoded = jsonDecode(await rootBundle.loadString(assetPath));
-        if (decoded is! Map) throw const FormatException('Invalid bundled signature font data.');
-        fontAssets.addAll(Map<String, dynamic>.from(decoded));
-      }
       for (var index = 0; index < _signatureFontKeys.length; index++) {
-        final encoded = fontAssets[_signatureFontKeys[index]];
+        final decoded = jsonDecode(await rootBundle.loadString(_signatureFontAssets[index]));
+        if (decoded is! Map) throw const FormatException('Invalid bundled signature font data.');
+        final encoded = decoded[_signatureFontKeys[index]];
         if (encoded is! String) {
           throw StateError('Missing bundled font: ${_signatureFontKeys[index]}');
         }

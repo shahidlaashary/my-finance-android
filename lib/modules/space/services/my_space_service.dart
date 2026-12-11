@@ -189,38 +189,14 @@ class MySpaceService {
         FOREIGN KEY (vendor_id) REFERENCES estamp_vendors(id) ON DELETE CASCADE
       )
     ''');
-    final identifierTables = await db.rawQuery(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (?, ?)",
-      ['space_estamp_identifiers', 'estamp_identifiers'],
-    );
-    final hasLegacyIdentifierTable = identifierTables.any(
-      (row) => row['name'] == 'space_estamp_identifiers',
-    );
-    final hasIdentifierTable = identifierTables.any(
-      (row) => row['name'] == 'estamp_identifiers',
-    );
-    if (hasLegacyIdentifierTable && !hasIdentifierTable) {
-      await db.execute(
-        'ALTER TABLE space_estamp_identifiers RENAME TO estamp_identifiers',
-      );
-    } else {
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS estamp_identifiers (
-          e_stamp_id TEXT PRIMARY KEY COLLATE BINARY,
-          barcode_value TEXT NOT NULL UNIQUE COLLATE BINARY,
-          agreement_id INTEGER NOT NULL UNIQUE,
-          created_at TEXT NOT NULL
-        )
-      ''');
-      if (hasLegacyIdentifierTable) {
-        await db.execute('''
-          INSERT OR IGNORE INTO estamp_identifiers
-            (e_stamp_id, barcode_value, agreement_id, created_at)
-          SELECT e_stamp_id, barcode_value, agreement_id, created_at
-          FROM space_estamp_identifiers
-        ''');
-      }
-    }
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS estamp_identifiers (
+        e_stamp_id TEXT PRIMARY KEY COLLATE BINARY,
+        barcode_value TEXT NOT NULL UNIQUE COLLATE BINARY,
+        agreement_id INTEGER NOT NULL UNIQUE,
+        created_at TEXT NOT NULL
+      )
+    ''');
     final vendorCityCount = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM estamp_vendors')) ?? 0;
     if (vendorCityCount == 0) {
@@ -232,40 +208,6 @@ class MySpaceService {
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
-    await db.update('estamp_vendors', {'province_code': 'KPK'},
-      where: 'province = ?', whereArgs: ['Khyber Pakhtunkhwa']);
-    await db.update('estamp_vendors', {'city_code': 'QTA'},
-      where: 'city = ? AND city_code = ?', whereArgs: ['Quetta', 'UET']);
-
-    // Index saved E-Stamp identifiers without changing Agreement content.
-    final existingStampAgreements = await db.query(
-      'space_agreements', columns: ['id', 'notes'], orderBy: 'id ASC');
-    final stampMarker = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]');
-    final vendorSerialPattern = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-\d+)');
-    for (final agreement in existingStampAgreements) {
-      final match = stampMarker.firstMatch(agreement['notes']?.toString() ?? '');
-      if (match == null) continue;
-      try {
-        final metadata = Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(base64Decode(match.group(1)!))));
-        final stampId = metadata['id']?.toString().trim() ?? '';
-        if (stampId.isEmpty) continue;
-        final vendorInfo = metadata['vendor']?.toString() ?? '';
-        final barcodeValue = metadata['barcode_value']?.toString().trim().isNotEmpty == true
-            ? metadata['barcode_value'].toString().trim()
-            : (vendorSerialPattern.firstMatch(vendorInfo)?.group(1) ??
-                ('LEGACY-' + agreement['id'].toString()));
-        await db.insert('estamp_identifiers', {
-          'e_stamp_id': stampId,
-          'barcode_value': barcodeValue,
-          'agreement_id': agreement['id'],
-          'created_at': DateTime.now().toIso8601String(),
-        }, conflictAlgorithm: ConflictAlgorithm.ignore);
-      } catch (_) {
-        // Leave malformed legacy records untouched; new records are strictly checked.
-      }
-    }
-
     final templateCount = Sqflite.firstIntValue(
       await db.rawQuery('SELECT COUNT(*) FROM agreement_templates')) ?? 0;
     if (templateCount == 0) {

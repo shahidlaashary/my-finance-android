@@ -252,7 +252,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                             margin: EdgeInsets.zero,
                             clipBehavior: Clip.antiAlias,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                               child: Row(
                                 children: [
                                   Container(
@@ -264,7 +264,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                     ),
                                     child: Icon(Icons.location_city_outlined, color: colors.primary),
                                   ),
-                                  const SizedBox(width: 12),
+                                  const SizedBox(width: 8),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,7 +294,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       SizedBox(
-                                        width: 42,
+                                        width: 36,
                                         height: 30,
                                         child: Transform.scale(
                                           scale: 0.72,
@@ -309,7 +309,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                       IconButton(
                                         tooltip: 'Edit',
                                         visualDensity: VisualDensity.compact,
-                                        constraints: const BoxConstraints.tightFor(width: 32, height: 36),
+                                        constraints: const BoxConstraints.tightFor(width: 28, height: 36),
                                         padding: EdgeInsets.zero,
                                         icon: const Icon(Icons.edit_outlined, size: 22),
                                         onPressed: () => _edit(existing: row),
@@ -317,7 +317,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                       IconButton(
                                         tooltip: 'Delete',
                                         visualDensity: VisualDensity.compact,
-                                        constraints: const BoxConstraints.tightFor(width: 32, height: 36),
+                                        constraints: const BoxConstraints.tightFor(width: 28, height: 36),
                                         padding: EdgeInsets.zero,
                                         icon: const Icon(Icons.delete_outline, size: 22),
                                         onPressed: () => _delete(row),

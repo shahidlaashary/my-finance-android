@@ -60,6 +60,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   bool _saving = false;
   final Map<String, TextEditingController> _labels = {};
   final Map<String, TextEditingController> _margins = {};
+  List<String> _eStampDescriptions = [];
+  String? _selectedEStampDescription;
+  bool _allowEStampDescriptionAddOnForm = true;
 
   @override
   void initState() {
@@ -69,6 +72,13 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
+    if (widget.format == 'E-Stamp') {
+      _eStampDescriptions = await _service.getEStampDescriptions();
+      _selectedEStampDescription =
+          _eStampDescriptions.isEmpty ? null : _eStampDescriptions.first;
+      _allowEStampDescriptionAddOnForm =
+          await _service.getAllowEStampDescriptionAddOnAgreementForm();
+    }
     for (final field in _fields) {
       _labels[field['key'].toString()] =
           TextEditingController(text: field['label']?.toString() ?? '');
@@ -193,6 +203,177 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     _labels.remove(key)?.dispose();
     setState(() => _config['fields'] = fields);
   }
+
+  Future<void> _addEStampDescription() async {
+    final controller = TextEditingController();
+    try {
+      final value = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Add E-Stamp Description'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Description',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+              child: const Text('Add'),
+            ),
+          ],
+        ),
+      );
+      if (value == null || value.trim().isEmpty || !mounted) return;
+      await _service.addEStampDescription(value);
+      final values = await _service.getEStampDescriptions();
+      if (mounted) setState(() {
+        _eStampDescriptions = values;
+        _selectedEStampDescription = value.trim();
+      });
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())));
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  Future<void> _editEStampDescription() async {
+    if (_eStampDescriptions.isEmpty) return;
+    var selected = _selectedEStampDescription ?? _eStampDescriptions.first;
+    final controller = TextEditingController(text: selected);
+    try {
+      final result = await showDialog<String>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            title: const Text('Edit E-Stamp Description'),
+            content: Column(mainAxisSize: MainAxisSize.min, children: [
+              DropdownButtonFormField<String>(
+                value: selected,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder()),
+                items: _eStampDescriptions.map((v) =>
+                  DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
+                onChanged: (v) {
+                  if (v == null) return;
+                  setDialogState(() {
+                    selected = v;
+                    controller.text = v;
+                  });
+                },
+              ),
+              const SizedBox(height: 12),
+              TextField(controller: controller, decoration: const InputDecoration(labelText: 'New Description', border: OutlineInputBorder())),
+            ]),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+              FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Save')),
+            ],
+          ),
+        ),
+      );
+      if (result == null || result.trim().isEmpty || !mounted) return;
+      await _service.updateEStampDescription(selected, result);
+      final values = await _service.getEStampDescriptions();
+      if (mounted) setState(() {
+        _eStampDescriptions = values;
+        _selectedEStampDescription = result.trim();
+      });
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())));
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  Future<void> _deleteEStampDescription() async {
+    if (_eStampDescriptions.isEmpty) return;
+    final selected = _selectedEStampDescription ?? _eStampDescriptions.first;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete E-Stamp Description?'),
+        content: Text('Delete “$selected” from the available E-Stamp descriptions? Existing agreements keep their saved description.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _service.deleteEStampDescription(selected);
+    final values = await _service.getEStampDescriptions();
+    if (mounted) setState(() {
+      _eStampDescriptions = values;
+      _selectedEStampDescription = values.isEmpty ? null : values.first;
+    });
+  }
+
+  Widget _eStampSettingsSection() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('E-Stamp Settings', style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 10),
+      InputDecorator(
+        decoration: const InputDecoration(
+          labelText: 'E-Stamp Description',
+          border: OutlineInputBorder(),
+          isDense: true,
+        ),
+        child: Row(children: [
+          Expanded(
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                isExpanded: true,
+                value: _selectedEStampDescription,
+                hint: const Text('No descriptions'),
+                items: _eStampDescriptions.map((value) =>
+                  DropdownMenuItem(value: value, child: Text(value, overflow: TextOverflow.ellipsis))).toList(),
+                onChanged: (value) => setState(() => _selectedEStampDescription = value),
+              ),
+            ),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'Description options',
+            onSelected: (value) {
+              if (value == 'add') _addEStampDescription();
+              if (value == 'edit') _editEStampDescription();
+              if (value == 'delete') _deleteEStampDescription();
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'add', child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.add), title: Text('Add Description'))),
+              PopupMenuItem(value: 'edit', child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.edit_outlined), title: Text('Edit Description'))),
+              PopupMenuItem(value: 'delete', child: ListTile(dense: true, contentPadding: EdgeInsets.zero, leading: Icon(Icons.delete_outline), title: Text('Delete Description'))),
+            ],
+            icon: const Icon(Icons.arrow_drop_down_circle_outlined),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 8),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('Allow Add on Agreement Form'),
+        subtitle: const Text('Show “+ Add” in the Agreement Form description dropdown.'),
+        value: _allowEStampDescriptionAddOnForm,
+        onChanged: (value) async {
+          setState(() => _allowEStampDescriptionAddOnForm = value);
+          await _service.setAllowEStampDescriptionAddOnAgreementForm(value);
+        },
+      ),
+      const SizedBox(height: 16),
+    ],
+  );
 
   Widget _dragDot() => Container(
         width: 3,
@@ -493,6 +674,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Row(children: [_marginInput('Right Margin', 'marginRight'),
               const SizedBox(width: 8), _marginInput('Bottom Margin', 'marginBottom')]),
             const SizedBox(height: 20),
+            if (widget.format == 'E-Stamp') ...[
+              _eStampSettingsSection(),
+            ],
             Text('Typography', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(

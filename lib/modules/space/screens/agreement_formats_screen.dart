@@ -398,14 +398,16 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           ),
           const SizedBox(width: 6),
           SizedBox(
-            width: 112,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            width: 170,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Text(
-                  'Allow Adding\nDescriptions',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12),
+                const Expanded(
+                  child: Text(
+                    'Allow Adding\nDescriptions',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(fontSize: 12),
+                  ),
                 ),
                 Switch(
                   value: _allowEStampDescriptionAddOnForm,

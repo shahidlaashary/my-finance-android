@@ -41,6 +41,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   };
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 1;
+  final List<int> _tabHistory = [];
   bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
   static const List<int> _swipeOrder = [1, 2, 6, 5, 3, 4];
@@ -87,9 +88,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     super.dispose();
   }
 
-  void _selectTab(int index) {
+  void _selectTab(int index, {bool recordHistory = true}) {
     final page = _swipeOrder.indexOf(index);
-    if (page < 0) return;
+    if (page < 0 || index == _selectedTabIndex) return;
+    if (recordHistory) _tabHistory.add(_selectedTabIndex);
     if (_pageController.hasClients && _pageController.page?.round() != page) {
       _suppressNextPageHaptic = true;
       _pageController.jumpToPage(page);
@@ -106,6 +108,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         HapticFeedback.selectionClick();
       }
       _suppressNextPageHaptic = false;
+      if (fromSwipe) _tabHistory.add(_selectedTabIndex);
       setState(() => _selectedTabIndex = index);
     }
   }
@@ -379,7 +382,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           _returnToManagement || _catalogueReturnTabIndex != null);
 
   bool get _activeTabCanPop => _tabNavigatorKeys[_selectedTabIndex]?.currentState?.canPop() ?? false;
-  bool get _canHandleBack => _activeTabCanPop || _canHandleCatalogueBack;
+  bool get _canHandleBack =>
+      _activeTabCanPop || _canHandleCatalogueBack || _tabHistory.isNotEmpty;
 
   void _handleBack() {
     final navigator = _tabNavigatorKeys[_selectedTabIndex]?.currentState;
@@ -387,7 +391,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       navigator!.pop();
       return;
     }
-    _handleCatalogueBack();
+    if (_canHandleCatalogueBack) {
+      _handleCatalogueBack();
+      return;
+    }
+    if (_tabHistory.isNotEmpty) {
+      final previousTab = _tabHistory.removeLast();
+      _selectTab(previousTab, recordHistory: false);
+    }
   }
 
   void _handleCatalogueBack() {
@@ -423,7 +434,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 icon: const Icon(Icons.arrow_back),
                 onPressed: _handleBack,
               )
-            : null,
+            : (_tabHistory.isNotEmpty
+                ? IconButton(
+                    tooltip: 'Back',
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: _handleBack,
+                  )
+                : null),
         title: Text(_appBarTitle),
         actions: [
           IconButton(tooltip: 'Search My Space', icon: const Icon(Icons.search_rounded), onPressed: _openSpaceSearch),

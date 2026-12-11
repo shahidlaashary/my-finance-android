@@ -917,6 +917,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
+          titlePadding: const EdgeInsets.fromLTRB(24, 8, 16, 0),
+          contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           title: Row(
             children: [
               const Expanded(child: Text('Manage Vendors')),

@@ -343,57 +343,57 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
-                items: _eStampDescriptions.map((value) => DropdownMenuItem(
-                  value: value,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(value, overflow: TextOverflow.ellipsis),
-                      ),
-                      IconButton(
-                        tooltip: 'Edit description',
-                        visualDensity: VisualDensity.compact,
-                        constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                        padding: EdgeInsets.zero,
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        onPressed: () => _editEStampDescription(value),
-                      ),
-                      IconButton(
-                        tooltip: 'Delete description',
-                        visualDensity: VisualDensity.compact,
-                        constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                        padding: EdgeInsets.zero,
-                        icon: Icon(
-                          Icons.delete_outline,
-                          size: 18,
-                          color: Theme.of(context).colorScheme.error,
+                items: [
+                  ..._eStampDescriptions.map((value) => DropdownMenuItem<String>(
+                    value: value,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(value, overflow: TextOverflow.ellipsis),
                         ),
-                        onPressed: () => _deleteEStampDescription(value),
-                      ),
-                    ],
+                        IconButton(
+                          tooltip: 'Edit description',
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          onPressed: () => _editEStampDescription(value),
+                        ),
+                        IconButton(
+                          tooltip: 'Delete description',
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                          padding: EdgeInsets.zero,
+                          icon: Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                          onPressed: () => _deleteEStampDescription(value),
+                        ),
+                      ],
+                    ),
+                  )),
+                  DropdownMenuItem<String>(
+                    value: '__add_another__',
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.add_circle_outline, size: 18),
+                        SizedBox(width: 8),
+                        Text('Add Another'),
+                      ],
+                    ),
                   ),
-                )).toList(),
+                ],
                 onChanged: (value) {
-                  if (value != null) {
+                  if (value == '__add_another__') {
+                    _addEStampDescription();
+                  } else if (value != null) {
                     setState(() => _selectedEStampDescription = value);
                   }
                 },
               ),
-            ),
-          ),
-          PopupMenuButton<String>(
-            tooltip: 'Add description',
-            padding: EdgeInsets.zero,
-            onSelected: (action) {
-              if (action == 'add') _addEStampDescription();
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'add', child: Text('Add Description')),
-            ],
-            child: const SizedBox(
-              width: 36,
-              height: 50,
-              child: Icon(Icons.add_circle_outline, size: 20),
             ),
           ),
           const SizedBox(width: 6),

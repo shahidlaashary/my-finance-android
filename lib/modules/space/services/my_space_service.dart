@@ -493,56 +493,58 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       throw const FormatException('City and vendor name are required.');
     }
     final db = await database;
-    final existingCity = await db.query(
-      'space_estamp_city_vendors',
-      where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE',
-      whereArgs: [cleanProvince, cleanCity],
-      limit: 1,
-    );
-    final sharedProvinceCode = existingCity.isNotEmpty
-        ? existingCity.first['province_code'].toString()
-        : provinceCode.trim().toUpperCase();
-    final sharedCityCode = existingCity.isNotEmpty
-        ? existingCity.first['city_code'].toString()
-        : cityCode.trim().toUpperCase();
-
-    if (existingCity.isEmpty) {
-      final codeOwner = await db.query(
+    return db.transaction((txn) async {
+      final existingCity = await txn.query(
         'space_estamp_city_vendors',
-        columns: ['id'],
-        where: 'province_code = ? COLLATE NOCASE AND city_code = ? COLLATE NOCASE',
-        whereArgs: [sharedProvinceCode, sharedCityCode],
+        where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE',
+        whereArgs: [cleanProvince, cleanCity],
         limit: 1,
       );
-      if (codeOwner.isNotEmpty) {
-        throw const FormatException(
-          'This City Code is already assigned to another city in this province.',
+      final sharedProvinceCode = existingCity.isNotEmpty
+          ? existingCity.first['province_code'].toString()
+          : provinceCode.trim().toUpperCase();
+      final sharedCityCode = existingCity.isNotEmpty
+          ? existingCity.first['city_code'].toString()
+          : cityCode.trim().toUpperCase();
+
+      if (existingCity.isEmpty) {
+        final codeOwner = await txn.query(
+          'space_estamp_city_vendors',
+          columns: ['id'],
+          where: 'province_code = ? COLLATE NOCASE AND city_code = ? COLLATE NOCASE',
+          whereArgs: [sharedProvinceCode, sharedCityCode],
+          limit: 1,
         );
+        if (codeOwner.isNotEmpty) {
+          throw const FormatException(
+            'This City Code is already assigned to another city in this province.',
+          );
+        }
       }
-    }
 
-    final duplicate = await db.query(
-      'space_estamp_city_vendors',
-      columns: ['id'],
-      where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND vendor_name = ? COLLATE NOCASE',
-      whereArgs: [cleanProvince, cleanCity, cleanVendor],
-      limit: 1,
-    );
-    if (duplicate.isNotEmpty) {
-      throw const FormatException('This vendor already exists in this city.');
-    }
+      final duplicate = await txn.query(
+        'space_estamp_city_vendors',
+        columns: ['id'],
+        where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND vendor_name = ? COLLATE NOCASE',
+        whereArgs: [cleanProvince, cleanCity, cleanVendor],
+        limit: 1,
+      );
+      if (duplicate.isNotEmpty) {
+        throw const FormatException('This vendor already exists in this city.');
+      }
 
-    final maxRows = await db.rawQuery(
-      'SELECT MAX(next_serial) AS maximum FROM space_estamp_city_vendors',
-    );
-    final maximum = (maxRows.first['maximum'] as int?) ?? 1;
-    return db.insert('space_estamp_city_vendors', {
-      'province': cleanProvince,
-      'province_code': sharedProvinceCode,
-      'city': cleanCity,
-      'city_code': sharedCityCode,
-      'vendor_name': cleanVendor,
-      'next_serial': maximum + 1000,
+      final maxRows = await txn.rawQuery(
+        'SELECT MAX(next_serial) AS maximum FROM space_estamp_city_vendors',
+      );
+      final maximum = (maxRows.first['maximum'] as int?) ?? 1;
+      return txn.insert('space_estamp_city_vendors', {
+        'province': cleanProvince,
+        'province_code': sharedProvinceCode,
+        'city': cleanCity,
+        'city_code': sharedCityCode,
+        'vendor_name': cleanVendor,
+        'next_serial': maximum + 1000,
+      });
     });
   }
 
@@ -561,52 +563,54 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       throw const FormatException('City and vendor name are required.');
     }
     final db = await database;
-    final existingCity = await db.query(
-      'space_estamp_city_vendors',
-      where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND id != ?',
-      whereArgs: [cleanProvince, cleanCity, id],
-      limit: 1,
-    );
-    final sharedProvinceCode = existingCity.isNotEmpty
-        ? existingCity.first['province_code'].toString()
-        : provinceCode.trim().toUpperCase();
-    final sharedCityCode = existingCity.isNotEmpty
-        ? existingCity.first['city_code'].toString()
-        : cityCode.trim().toUpperCase();
-
-    if (existingCity.isEmpty) {
-      final codeOwner = await db.query(
+    await db.transaction((txn) async {
+      final existingCity = await txn.query(
         'space_estamp_city_vendors',
-        columns: ['id'],
-        where: 'province_code = ? COLLATE NOCASE AND city_code = ? COLLATE NOCASE AND id != ?',
-        whereArgs: [sharedProvinceCode, sharedCityCode, id],
+        where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND id != ?',
+        whereArgs: [cleanProvince, cleanCity, id],
         limit: 1,
       );
-      if (codeOwner.isNotEmpty) {
-        throw const FormatException(
-          'This City Code is already assigned to another city in this province.',
+      final sharedProvinceCode = existingCity.isNotEmpty
+          ? existingCity.first['province_code'].toString()
+          : provinceCode.trim().toUpperCase();
+      final sharedCityCode = existingCity.isNotEmpty
+          ? existingCity.first['city_code'].toString()
+          : cityCode.trim().toUpperCase();
+
+      if (existingCity.isEmpty) {
+        final codeOwner = await txn.query(
+          'space_estamp_city_vendors',
+          columns: ['id'],
+          where: 'province_code = ? COLLATE NOCASE AND city_code = ? COLLATE NOCASE AND id != ?',
+          whereArgs: [sharedProvinceCode, sharedCityCode, id],
+          limit: 1,
         );
+        if (codeOwner.isNotEmpty) {
+          throw const FormatException(
+            'This City Code is already assigned to another city in this province.',
+          );
+        }
       }
-    }
 
-    final duplicate = await db.query(
-      'space_estamp_city_vendors',
-      columns: ['id'],
-      where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND vendor_name = ? COLLATE NOCASE AND id != ?',
-      whereArgs: [cleanProvince, cleanCity, cleanVendor, id],
-      limit: 1,
-    );
-    if (duplicate.isNotEmpty) {
-      throw const FormatException('This vendor already exists in this city.');
-    }
+      final duplicate = await txn.query(
+        'space_estamp_city_vendors',
+        columns: ['id'],
+        where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND vendor_name = ? COLLATE NOCASE AND id != ?',
+        whereArgs: [cleanProvince, cleanCity, cleanVendor, id],
+        limit: 1,
+      );
+      if (duplicate.isNotEmpty) {
+        throw const FormatException('This vendor already exists in this city.');
+      }
 
-    await db.update('space_estamp_city_vendors', {
-      'province': cleanProvince,
-      'province_code': sharedProvinceCode,
-      'city': cleanCity,
-      'city_code': sharedCityCode,
-      'vendor_name': cleanVendor,
-    }, where: 'id = ?', whereArgs: [id]);
+      await txn.update('space_estamp_city_vendors', {
+        'province': cleanProvince,
+        'province_code': sharedProvinceCode,
+        'city': cleanCity,
+        'city_code': sharedCityCode,
+        'vendor_name': cleanVendor,
+      }, where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   Future<void> deleteEStampVendorCity(int id) async {

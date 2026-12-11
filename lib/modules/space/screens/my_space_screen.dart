@@ -38,6 +38,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   static const List<int> _swipeOrder = [1, 2, 6, 5, 4];
   int? _catalogueReturnTabIndex;
   bool _returnToManagement = false;
+  bool _returnToIndustryPartners = false;
   String _catalogueSectionTitle = 'Catalog';
 
   // Shared labels keep the bottom navigation and AppBar in sync.
@@ -335,15 +336,17 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  Future<void> _openManagement() async {
+  Future<void> _openManagement({bool openIndustryPartners = false}) async {
     await Navigator.push(context, MaterialPageRoute(
       builder: (_) => ManagementScreen(
         catalogueKey: _catalogueKey,
+        openIndustryPartnersOnStart: openIndustryPartners,
         onOpenCatalogEntity: (entity) {
           if (!mounted) return;
-          _catalogueReturnTabIndex = _selectedTabIndex;
-          _returnToManagement = true;
           _selectTab(5);
+          _catalogueReturnTabIndex = null;
+          _returnToManagement = true;
+          _returnToIndustryPartners = true;
           // PageView may not have built the Catalog child yet. Wait until the
           // next frame so its GlobalKey has a mounted State before opening
           // the requested management section.
@@ -357,27 +360,42 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
 
+  bool get _canHandleCatalogueBack => _selectedTabIndex == 5 &&
+      ((_catalogueKey.currentState?.canGoBack ?? false) ||
+          _returnToManagement || _catalogueReturnTabIndex != null);
+
+  void _handleCatalogueBack() {
+    if (_catalogueKey.currentState?.canGoBack ?? false) {
+      _catalogueKey.currentState?.goBack();
+    } else if (_returnToManagement) {
+      final reopenIndustryPartners = _returnToIndustryPartners;
+      setState(() {
+        _returnToManagement = false;
+        _returnToIndustryPartners = false;
+      });
+      _openManagement(openIndustryPartners: reopenIndustryPartners);
+    } else if (_catalogueReturnTabIndex != null) {
+      final target = _catalogueReturnTabIndex!;
+      _catalogueReturnTabIndex = null;
+      _selectTab(target);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope<Object?>(
+      canPop: !_canHandleCatalogueBack,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _canHandleCatalogueBack) _handleCatalogueBack();
+      },
+      child: Scaffold(
       appBar: AppBar(
         leading: _selectedTabIndex == 5 &&
                 ((_catalogueKey.currentState?.canGoBack ?? false) || _returnToManagement || _catalogueReturnTabIndex != null)
             ? IconButton(
                 tooltip: 'Back',
                 icon: const Icon(Icons.arrow_back),
-                onPressed: () {
-                  if (_catalogueKey.currentState?.canGoBack ?? false) {
-                    _catalogueKey.currentState?.goBack();
-                  } else if (_returnToManagement) {
-                    setState(() => _returnToManagement = false);
-                    _openManagement();
-                  } else if (_catalogueReturnTabIndex != null) {
-                    final target = _catalogueReturnTabIndex!;
-                    _catalogueReturnTabIndex = null;
-                    _selectTab(target);
-                  }
-                },
+                onPressed: _handleCatalogueBack,
               )
             : null,
         title: Text(_appBarTitle),
@@ -491,8 +509,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           };
         }).toList(),
       ),
+      ),
     );
-}
+  }
 
   
   PopupMenuItem<String> _addMenuItem(String value, IconData icon, String label) {

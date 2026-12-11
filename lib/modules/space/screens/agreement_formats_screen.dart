@@ -776,7 +776,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               TextButton.icon(onPressed: _addCustomField,
                 icon: const Icon(Icons.add), label: const Text('Add Field')),
             ]),
-            const Text('Arrange fields by stage. Toggle fields On / Off or add a custom field.'),
             const SizedBox(height: 4),
             _stageSection('Stage 1', fields),
             _stageSection('Stage 2', fields),

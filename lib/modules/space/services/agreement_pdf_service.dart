@@ -733,7 +733,7 @@ class AgreementPdfService {
     if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
     data['custom_field_values'] ??= meta['custom_field_values'];
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
-    final stampId = _value(data, 'id', v('id', 'PB-DGK-B428A25B637F5254'));
+    final stampId = v('id', data['id']?.toString() ?? 'PB-DGK-B428A25B637F5254');
     final vendorInfo = v('vendor', '');
     final legacyBarcode = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-\\d+)')
         .firstMatch(vendorInfo)?.group(1) ?? ('LEGACY-' + (data['id']?.toString() ?? stampId));

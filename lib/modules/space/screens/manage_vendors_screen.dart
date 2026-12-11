@@ -113,7 +113,8 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                     decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder()),
                     items: _provinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                     onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
-                  ),                ]),
+                  ),
+                ]),
               ),
             ),
             actions: [

@@ -22,7 +22,7 @@ class AgreementFormatsScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: AgreementFormatService.formats.map((format) => Card(
         child: ListTile(
-          contentPadding: const EdgeInsets.only(left: 16, right: 0),
+          contentPadding: const EdgeInsets.only(left: 16, right: 2),
           leading: CircleAvatar(child: Icon(format == 'E-Stamp'
               ? Icons.receipt_long_outlined : Icons.description_outlined)),
           title: Text(format),

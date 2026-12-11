@@ -377,7 +377,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       const SizedBox(height: 8),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Allow On Dropdown'),
+        title: const Text('Allow Addition On Dropdown'),
         value: _allowEStampDescriptionAddOnForm,
         onChanged: (value) => setState(() => _allowEStampDescriptionAddOnForm = value),
       ),

@@ -170,12 +170,18 @@ class MySpaceService {
         updated_at TEXT NOT NULL
       )
     ''');
-    // Development is using a fresh-data policy. If an older development
-    // database still has the previous physical column order, reset only the
-    // vendor tables once so SQLite recreates them in the canonical order.
-    // This is intentionally not a data-preserving migration.
+    // Development uses a fresh-data policy. Remove the previous table name
+    // and recreate the vendor table with its canonical name and column order.
+    final legacyVendorTable = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      ['space_estamp_city_vendors'],
+    );
+    if (legacyVendorTable.isNotEmpty) {
+      await db.execute('DROP TABLE IF EXISTS space_estamp_inactive_vendors');
+      await db.execute('DROP TABLE estamp_vendors');
+    }
     final vendorTableInfo = await db.rawQuery(
-      "PRAGMA table_info(space_estamp_city_vendors)",
+      "PRAGMA table_info(estamp_vendors)",
     );
     const expectedVendorColumns = [
       'id',
@@ -195,12 +201,11 @@ class MySpaceService {
               expectedVendorColumns.length,
               (index) => actualVendorColumns[index] == expectedVendorColumns[index],
             ).any((matches) => !matches))) {
-      // Drop the dependent table first because it references vendor IDs.
       await db.execute('DROP TABLE IF EXISTS space_estamp_inactive_vendors');
-      await db.execute('DROP TABLE space_estamp_city_vendors');
+      await db.execute('DROP TABLE estamp_vendors');
     }
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS space_estamp_city_vendors (
+      CREATE TABLE IF NOT EXISTS estamp_vendors (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         vendor_name TEXT NOT NULL COLLATE NOCASE,
         city TEXT NOT NULL COLLATE NOCASE,
@@ -214,7 +219,7 @@ class MySpaceService {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS space_estamp_inactive_vendors (
         vendor_id INTEGER PRIMARY KEY,
-        FOREIGN KEY (vendor_id) REFERENCES space_estamp_city_vendors(id) ON DELETE CASCADE
+        FOREIGN KEY (vendor_id) REFERENCES estamp_vendors(id) ON DELETE CASCADE
       )
     ''');
     final identifierTables = await db.rawQuery(
@@ -250,19 +255,19 @@ class MySpaceService {
       }
     }
     final vendorCityCount = Sqflite.firstIntValue(
-      await db.rawQuery('SELECT COUNT(*) FROM space_estamp_city_vendors')) ?? 0;
+      await db.rawQuery('SELECT COUNT(*) FROM estamp_vendors')) ?? 0;
     if (vendorCityCount == 0) {
       const defaults = [["Punjab","PB","Dera Ghazi Khan","DGK","Ahmad Ali",1001],["Punjab","PB","Lahore","LHR","Muhammad Usman",2001],["Punjab","PB","Multan","MUL","Ali Hassan",3001],["Punjab","PB","Faisalabad","FSD","Muhammad Ahmed",4001],["Punjab","PB","Rawalpindi","RWP","Usman Tariq",5001],["Punjab","PB","Bahawalpur","BWP","Bilal Hussain",6001],["Punjab","PB","Gujranwala","GRW","Imran Abbas",7001],["Punjab","PB","Sialkot","SKT","Ahsan Raza",8001],["Punjab","PB","Sargodha","SGD","Salman Malik",9001],["Sindh","SD","Karachi","KHI","Hamza Iqbal",10001],["Sindh","SD","Hyderabad","HYD","Shahid Mehmood",11001],["Sindh","SD","Sukkur","SKR","Faisal Ahmed",12001],["Sindh","SD","Larkana","LRK","Naveed Akhtar",13001],["Sindh","SD","Mirpur Khas","MPK","Zeeshan Ali",14001],["Khyber Pakhtunkhwa","KPK","Peshawar","PEW","Fahad Ali",15001],["Khyber Pakhtunkhwa","KPK","Mardan","MRD","Kashif Hussain",16001],["Khyber Pakhtunkhwa","KPK","Abbottabad","ATD","Tariq Mehmood",17001],["Khyber Pakhtunkhwa","KPK","Swat","SWT","Asad Khan",18001],["Khyber Pakhtunkhwa","KPK","Kohat","KHT","Rizwan Ali",19001],["Balochistan","BL","Quetta","QTA","Noman Shah",20001],["Balochistan","BL","Gwadar","GWD","Arslan Ahmed",21001],["Balochistan","BL","Khuzdar","KZD","Junaid Iqbal",22001],["Balochistan","BL","Turbat","TBT","Sajid Hussain",23001],["Islamabad Capital Territory","ICT","Islamabad","ISB","Muneeb Ahmed",24001],["Gilgit-Baltistan","GB","Gilgit","GLT","Irfan Ali",25001],["Gilgit-Baltistan","GB","Skardu","SKD","Danish Khan",26001],["Azad Jammu & Kashmir","AJK","Muzaffarabad","MZD","Shahbaz Ahmed",27001],["Azad Jammu & Kashmir","AJK","Mirpur","MPR","Rashid Mehmood",28001],["Azad Jammu & Kashmir","AJK","Kotli","KTL","Adeel Hussain",29001]];
       for (final item in defaults) {
-        await db.insert('space_estamp_city_vendors', {
+        await db.insert('estamp_vendors', {
           'province': item[0], 'province_code': item[1], 'city': item[2],
           'city_code': item[3], 'vendor_name': item[4], 'next_serial': item[5],
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
-    await db.update('space_estamp_city_vendors', {'province_code': 'KPK'},
+    await db.update('estamp_vendors', {'province_code': 'KPK'},
       where: 'province = ?', whereArgs: ['Khyber Pakhtunkhwa']);
-    await db.update('space_estamp_city_vendors', {'city_code': 'QTA'},
+    await db.update('estamp_vendors', {'city_code': 'QTA'},
       where: 'city = ? AND city_code = ?', whereArgs: ['Quetta', 'UET']);
 
     // Index saved E-Stamp identifiers without changing Agreement content.
@@ -482,7 +487,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
           vendors.city_code, vendors.province, vendors.province_code,
           vendors.next_serial,
           CASE WHEN inactive.vendor_id IS NULL THEN 1 ELSE 0 END AS is_active
-        FROM space_estamp_city_vendors AS vendors
+        FROM estamp_vendors AS vendors
         LEFT JOIN space_estamp_inactive_vendors AS inactive
           ON inactive.vendor_id = vendors.id
         ORDER BY vendors.vendor_name COLLATE NOCASE,
@@ -526,7 +531,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final db = await database;
     return db.transaction((txn) async {
       final existingCity = await txn.query(
-        'space_estamp_city_vendors',
+        'estamp_vendors',
         where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE',
         whereArgs: [cleanProvince, cleanCity],
         limit: 1,
@@ -540,7 +545,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
       if (existingCity.isEmpty) {
         final codeOwner = await txn.query(
-          'space_estamp_city_vendors',
+          'estamp_vendors',
           columns: ['id'],
           where: 'province_code = ? COLLATE NOCASE AND city_code = ? COLLATE NOCASE',
           whereArgs: [sharedProvinceCode, sharedCityCode],
@@ -554,7 +559,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       }
 
       final duplicate = await txn.query(
-        'space_estamp_city_vendors',
+        'estamp_vendors',
         columns: ['id'],
         where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND vendor_name = ? COLLATE NOCASE',
         whereArgs: [cleanProvince, cleanCity, cleanVendor],
@@ -565,10 +570,10 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       }
 
       final maxRows = await txn.rawQuery(
-        'SELECT MAX(next_serial) AS maximum FROM space_estamp_city_vendors',
+        'SELECT MAX(next_serial) AS maximum FROM estamp_vendors',
       );
       final maximum = (maxRows.first['maximum'] as int?) ?? 1;
-      return txn.insert('space_estamp_city_vendors', {
+      return txn.insert('estamp_vendors', {
         'vendor_name': cleanVendor,
         'city': cleanCity,
         'city_code': sharedCityCode,
@@ -596,7 +601,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final db = await database;
     await db.transaction((txn) async {
       final existingCity = await txn.query(
-        'space_estamp_city_vendors',
+        'estamp_vendors',
         where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND id != ?',
         whereArgs: [cleanProvince, cleanCity, id],
         limit: 1,
@@ -610,7 +615,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
       if (existingCity.isEmpty) {
         final codeOwner = await txn.query(
-          'space_estamp_city_vendors',
+          'estamp_vendors',
           columns: ['id'],
           where: 'province_code = ? COLLATE NOCASE AND city_code = ? COLLATE NOCASE AND id != ?',
           whereArgs: [sharedProvinceCode, sharedCityCode, id],
@@ -624,7 +629,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       }
 
       final duplicate = await txn.query(
-        'space_estamp_city_vendors',
+        'estamp_vendors',
         columns: ['id'],
         where: 'province = ? COLLATE NOCASE AND city = ? COLLATE NOCASE AND vendor_name = ? COLLATE NOCASE AND id != ?',
         whereArgs: [cleanProvince, cleanCity, cleanVendor, id],
@@ -634,7 +639,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         throw const FormatException('This vendor already exists in this city.');
       }
 
-      await txn.update('space_estamp_city_vendors', {
+      await txn.update('estamp_vendors', {
         'vendor_name': cleanVendor,
         'city': cleanCity,
         'city_code': sharedCityCode,
@@ -700,7 +705,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         whereArgs: [id],
       );
       await txn.delete(
-        'space_estamp_city_vendors',
+        'estamp_vendors',
         where: 'id = ?',
         whereArgs: [id],
       );
@@ -711,7 +716,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final db = await database;
     return db.transaction((txn) async {
       final rows = await txn.query(
-        'space_estamp_city_vendors',
+        'estamp_vendors',
         columns: ['province_code', 'city_code', 'next_serial'],
         where: 'id = ?',
         whereArgs: [cityVendorId],
@@ -741,7 +746,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       }
 
       await txn.update(
-        'space_estamp_city_vendors',
+        'estamp_vendors',
         {'next_serial': serial + 1},
         where: 'id = ?',
         whereArgs: [cityVendorId],

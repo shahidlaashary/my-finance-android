@@ -367,6 +367,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             tooltip: 'Manage descriptions',
             padding: EdgeInsets.zero,
             onSelected: (action) {
+              if (action == 'add') {
+                _addEStampDescription();
+                return;
+              }
               final selected = _selectedEStampDescription;
               if (selected == null || !_eStampDescriptions.contains(selected)) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -376,11 +380,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               }
               if (action == 'edit') {
                 _editEStampDescription(selected);
-              } else {
+              } else if (action == 'delete') {
                 _deleteEStampDescription(selected);
               }
             },
             itemBuilder: (_) => const [
+              PopupMenuItem(value: 'add', child: Text('Add Description')),
               PopupMenuItem(value: 'edit', child: Text('Edit Description')),
               PopupMenuItem(value: 'delete', child: Text('Delete Description')),
             ],

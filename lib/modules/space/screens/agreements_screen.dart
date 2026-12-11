@@ -1544,7 +1544,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'reason': _reason.text,
         'id': _stampId,
         'barcode_value': _stampBarcodeValue,
-        'barcode_value': _stampBarcodeValue,
         'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
         'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
         'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text,

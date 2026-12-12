@@ -109,6 +109,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     value: _provinceCodes.containsKey(province) ? province : 'Punjab',
+                    style: Theme.of(dialogContext).textTheme.titleMedium,
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
                     items: _provinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),

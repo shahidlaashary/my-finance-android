@@ -16,8 +16,13 @@ class AgreementPdfService {
   AgreementPdfService._();
   static final instance = AgreementPdfService._();
   static Future<ml.MultilingualFont>? _urduFontLoading;
+  static final Map<String, Future<ml.MultilingualFont>> _customUrduFonts = {};
 
-  Future<ml.MultilingualFont> _loadUrduFont() async {
+  Future<ml.MultilingualFont> _loadUrduFont({String? encodedFont}) async {
+    if (encodedFont != null && encodedFont.isNotEmpty) {
+      final bytes = base64Decode(encodedFont);
+      return ml.MultilingualFont(ByteData.sublistView(bytes), language: 'ur');
+    }
     const assets = [
       'assets/fonts/languages/jameel_noori_nastaleeq_01.json',
       'assets/fonts/languages/jameel_noori_nastaleeq_02.json',
@@ -39,8 +44,21 @@ class AgreementPdfService {
     return ml.MultilingualFont(ByteData.sublistView(bytes), language: 'ur');
   }
 
-  Future<ml.MultilingualFont> _urduFont() =>
-      _urduFontLoading ??= _loadUrduFont();
+  Future<ml.MultilingualFont> _urduFont(Map<String, Object?> config) {
+    final selected = config['declarationUrduFont']?.toString() ??
+        'jameel_noori_nastaleeq';
+    if (selected == 'jameel_noori_nastaleeq') {
+      return _urduFontLoading ??= _loadUrduFont();
+    }
+    final encoded = config['declarationUrduFontData']?.toString() ?? '';
+    if (encoded.isEmpty) {
+      throw StateError('Import the selected Urdu font file in Declaration Content settings.');
+    }
+    return _customUrduFonts.putIfAbsent(
+      selected,
+      () => _loadUrduFont(encodedFont: encoded),
+    );
+  }
 
   String _value(Map<String, Object?> data, String key, [String fallback = '']) {
     final value = data[key]?.toString().trim() ?? '';
@@ -1172,7 +1190,7 @@ class AgreementPdfService {
       if ((declarationLanguage == 'Urdu' ||
               declarationLanguage == 'Both') &&
           declarationUrdu.isNotEmpty) {
-        final urduFont = await _urduFont();
+        final urduFont = await _urduFont(displayConfig);
         declarationContent.add(pw.Directionality(
           textDirection: pw.TextDirection.rtl,
           child: ml.MlText(

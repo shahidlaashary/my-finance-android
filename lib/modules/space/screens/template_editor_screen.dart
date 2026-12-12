@@ -41,6 +41,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     '{{term_years}}': 'Agreement Term',
     '{{agreement_date}}': 'Agreement Date',
     '{{track_details_table}}': 'Track Details Table',
+    '{{first_party_role}}': 'First Party Role',
+    '{{second_party_role}}': 'Second Party Role',
+    '{{witness_name}}': 'Witness Name',
+    '{{first_party_signed_at}}': 'First Party Signature Date',
+    '{{second_party_signed_at}}': 'Second Party Signature Date',
   };
 
   static List<MapEntry<String, String>> get _fields =>

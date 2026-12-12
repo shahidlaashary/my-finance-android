@@ -867,7 +867,6 @@ class AgreementPdfService {
       ),
       build: (_) => [
         ..._buildEStampAgreementSection(generalData),
-        if (_visualStampWidget(data) != null) _visualStampWidget(data)!,
       ],
     ));
     return document.save();

@@ -66,6 +66,63 @@ void main() {
     expect(rendered, contains('{{track_details_table}}'));
   });
 
+  test('builds General PDF using applicant and S/O saved in agreement metadata', () async {
+    final metadata = base64Encode(utf8.encode(jsonEncode({
+      'applicant': 'General Applicant',
+      's/o': 'General Father',
+      'custom_field_values': {'registration_no': 'REG-100'},
+    })));
+    final bytes = await AgreementPdfService.instance.build({
+      'title': 'General Metadata Test',
+      'template_title_snapshot': 'General',
+      'page_size': 'A4',
+      'agreement_stage': 2,
+      'category': 'Copyright Authorization',
+      'agreement_clauses': 'I, {{first_party}}, son of {{father_name}}.',
+      'party_one': '',
+      'party_two': 'Second Person',
+      'notes': '[[AGREEMENT_DATA:$metadata]]',
+      'template_body_snapshot': 'I, {{first_party}}, son of {{father_name}}.',
+      'agreement_date': '2026-12-12',
+    });
+
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    expect(bytes.length, greaterThan(500));
+  });
+
+  test('builds E-Stamp PDF using applicant and S/O saved in stamp metadata', () async {
+    final metadata = base64Encode(utf8.encode(jsonEncode({
+      'id': 'PB-DGK-0123456789ABCDEF',
+      'barcode_value': 'PB-DGK-1001',
+      'type': 'Low Denomination',
+      'amount': 'Rs 500/-',
+      'description': 'Affidavit',
+      'applicant': 'Stamp Applicant',
+      's/o': 'Stamp Father',
+      'agent': 'Self',
+      'vendor': 'Test Vendor | PB-DGK-1001 | District Courts, Dera Ghazi Khan',
+      'custom_field_values': {},
+    })));
+    final bytes = await AgreementPdfService.instance.build({
+      'title': 'E-Stamp Metadata Test',
+      'template_title_snapshot': 'E-Stamp',
+      'page_size': 'Legal',
+      'agreement_stage': 2,
+      'category': 'Copyright Authorization',
+      'reason': 'Copyright Authorization',
+      'agreement_clauses': 'I, {{first_party}}, son of {{father_name}}.',
+      'party_one': '',
+      'party_two': 'Second Person',
+      'notes': '[[ESTAMP_DATA:$metadata]]',
+      'template_body_snapshot': 'I, {{first_party}}, son of {{father_name}}.',
+      'agreement_date': '2026-12-12',
+      'track_details': '[]',
+    });
+
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    expect(bytes.length, greaterThan(500));
+  });
+
   test('builds a PDF from rich template field and track-table embeds', () async {
     final field = (String code, String label) => {
       'agreementTemplate': jsonEncode({

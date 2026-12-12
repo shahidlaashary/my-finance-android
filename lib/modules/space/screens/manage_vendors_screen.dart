@@ -302,7 +302,6 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                           '${row['vendor_name']} (${(row['is_active'] as int? ?? 1) == 1 ? 'Active' : 'Inactive'})',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context).textTheme.titleSmall,
                                         ),
                                         const SizedBox(height: 2),
                                         Text(

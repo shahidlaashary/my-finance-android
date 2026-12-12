@@ -338,7 +338,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 isExpanded: true,
                 isDense: true,
                 decoration: const InputDecoration(
-                  labelText: 'E-Stamp Description',
+                  labelText: 'Description',
                   border: OutlineInputBorder(),
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),

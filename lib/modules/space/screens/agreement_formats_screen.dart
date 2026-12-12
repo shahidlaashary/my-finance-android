@@ -1,7 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
@@ -78,6 +74,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     'nafees_naskh': 'Nafees Naskh',
     'kaneez': 'Kaneez',
   };
+  static const _urduFontAssets = <String, String>{
+    'nafees_naskh': 'assets/fonts/Nafees Regular.ttf',
+    'kaneez': 'assets/fonts/Kaneez.ttf',
+  };
 
   @override
   void initState() {
@@ -120,50 +120,19 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       _urduPreviewFontFamily = 'JameelNooriNastaleeq';
       return;
     }
-    final encoded = _config['declarationUrduFontData_$selected']?.toString() ?? '';
-    if (encoded.isEmpty) return;
-    final bytes = base64Decode(encoded);
-    final family = 'DeclarationUrdu_${selected}_${encoded.hashCode}';
-    final loader = FontLoader(family)
-      ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+    final asset = _urduFontAssets[selected];
+    if (asset == null) {
+      throw FormatException('Unsupported Urdu declaration font: $selected');
+    }
+    final family = switch (selected) {
+      'nafees_naskh' => 'NafeesNaskh',
+      'kaneez' => 'Kaneez',
+      _ => throw FormatException('Unsupported Urdu declaration font: $selected'),
+    };
+    final fontData = await rootBundle.load(asset);
+    final loader = FontLoader(family)..addFont(Future<ByteData>.value(fontData));
     await loader.load();
     _urduPreviewFontFamily = family;
-  }
-
-  Future<void> _importUrduFont() async {
-    try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: const ['ttf', 'otf'],
-        withData: true,
-      );
-      if (result == null || result.files.isEmpty) return;
-      final bytes = result.files.single.bytes;
-      if (bytes == null || bytes.isEmpty) {
-        throw const FormatException('The selected font file could not be read.');
-      }
-      final selected = _config['declarationUrduFont']?.toString() ??
-          'jameel_noori_nastaleeq';
-      final encoded = base64Encode(bytes);
-      final family = 'DeclarationUrdu_${selected}_${encoded.hashCode}';
-      final loader = FontLoader(family)
-        ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
-      await loader.load();
-      if (!mounted) return;
-      setState(() {
-        _config['declarationUrduFontData_$selected'] = encoded;
-        _urduPreviewFontFamily = family;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${_urduFontOptions[selected]} font imported.')),
-      );
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Unable to import font: $error')),
-        );
-      }
-    }
   }
 
   List<Map<String, Object?>> get _fields => (_config['fields'] as List? ?? [])
@@ -651,17 +620,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         }
                       },
                     ),
-                    if (_config['declarationUrduFont'] !=
-                        'jameel_noori_nastaleeq') ...[
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: _importUrduFont,
-                        icon: const Icon(Icons.upload_file, size: 18),
-                        label: Text((_config['declarationUrduFontData_$selectedUrduFont'] == null)
-                            ? 'Import ${_urduFontOptions[_config['declarationUrduFont']]} Font'
-                            : 'Replace Imported Font'),
-                      ),
-                    ],
                     const SizedBox(height: 12),
                     TextField(
                       controller: _declarationUrduController,
@@ -922,10 +880,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       if (widget.format == 'E-Stamp') {
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
             'jameel_noori_nastaleeq';
-        if (selectedUrduFont != 'jameel_noori_nastaleeq' &&
-            (_config['declarationUrduFontData_$selectedUrduFont']?.toString().isNotEmpty != true)) {
-          throw const FormatException('Import the selected Urdu font before saving.');
-        }
         _config['declarationTextEnglish'] =
             _declarationEnglishController.text.trim();
         _config['declarationTextUrdu'] =

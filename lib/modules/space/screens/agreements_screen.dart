@@ -2765,7 +2765,6 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
                   Expanded(
                     child: DefaultTextStyle.merge(
                       style: TextStyle(
-                        fontSize: 12,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         color: isSelected ? colors.primary : colors.onSurface,
                       ),

@@ -2875,7 +2875,13 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
     Animation<double> secondaryAnimation,
   ) {
     const screenEdgeGap = 8.0;
-    final overlayWidth = MediaQuery.sizeOf(context).width;
+    // fieldRect is measured in Navigator-overlay coordinates, so use that
+    // same overlay's width when clamping the popup horizontally. MediaQuery
+    // width can differ from the overlay width and cause a small sideways shift.
+    final overlayBox =
+        Navigator.of(context).overlay?.context.findRenderObject() as RenderBox?;
+    final overlayWidth =
+        overlayBox?.size.width ?? MediaQuery.sizeOf(context).width;
     final left = fieldRect.left
         .clamp(0.0, math.max(0.0, overlayWidth - menuWidth))
         .toDouble();

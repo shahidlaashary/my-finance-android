@@ -255,7 +255,11 @@ class AgreementPdfService {
     };
 
     final widgets = <pw.Widget>[];
-    final spans = <pw.TextSpan>[];
+    // Keep inline run attributes separate from block attributes. Quill stores
+    // heading and line-height attributes on the terminating newline, not
+    // necessarily on the preceding text operation.
+    final spans = <MapEntry<String, Map<String, dynamic>>>[];
+    final paragraphBlockAttributes = <String, dynamic>{};
     var paragraphAlignment = pw.TextAlign.left;
     var orderedListIndex = 0;
     final baseSize = _clauseFontSize(data);
@@ -316,42 +320,60 @@ class AgreementPdfService {
     void flushParagraph() {
       if (spans.isEmpty) {
         widgets.add(pw.SizedBox(height: lineSpacing + 2));
+        paragraphBlockAttributes.clear();
+        paragraphAlignment = pw.TextAlign.left;
         return;
       }
+      final paragraphSpans = spans.map((entry) {
+        final attributes = <String, dynamic>{
+          ...entry.value,
+          ...paragraphBlockAttributes,
+        };
+        return pw.TextSpan(text: entry.key, style: runStyle(attributes));
+      }).toList();
       widgets.add(pw.Padding(
         padding: pw.EdgeInsets.only(bottom: _clauseBottomSpacing(data)),
         child: pw.RichText(
           textAlign: paragraphAlignment,
-          text: pw.TextSpan(children: List<pw.TextSpan>.from(spans)),
+          text: pw.TextSpan(children: paragraphSpans),
         ),
       ));
       spans.clear();
+      paragraphBlockAttributes.clear();
       paragraphAlignment = pw.TextAlign.left;
     }
 
     void addText(String value, Map? attributes) {
+      final runAttributes = attributes == null
+          ? <String, dynamic>{}
+          : Map<String, dynamic>.from(attributes);
       final pieces = value.split('\n');
       for (var i = 0; i < pieces.length; i++) {
         if (pieces[i].isNotEmpty) {
-          spans.add(pw.TextSpan(text: pieces[i], style: runStyle(attributes)));
+          spans.add(MapEntry(pieces[i], runAttributes));
         }
         if (i < pieces.length - 1) {
-          final align = attributes?['align']?.toString();
+          for (final key in const ['header', 'lineHeight']) {
+            if (runAttributes.containsKey(key)) {
+              paragraphBlockAttributes[key] = runAttributes[key];
+            }
+          }
+          final align = runAttributes['align']?.toString();
           paragraphAlignment = switch (align) {
             'center' => pw.TextAlign.center,
             'right' => pw.TextAlign.right,
             'justify' => pw.TextAlign.justify,
             _ => pw.TextAlign.left,
           };
-          final listType = attributes?['list']?.toString();
+          final listType = runAttributes['list']?.toString();
           if (listType == 'bullet') {
-            spans.insert(0, pw.TextSpan(text: '• ', style: runStyle(const {})));
+            spans.insert(0, MapEntry('• ', <String, dynamic>{}));
             orderedListIndex = 0;
           } else if (listType == 'ordered') {
             orderedListIndex++;
-            spans.insert(0, pw.TextSpan(
-              text: orderedListIndex.toString() + '. ',
-              style: runStyle(const {}),
+            spans.insert(0, MapEntry(
+              orderedListIndex.toString() + '. ',
+              <String, dynamic>{},
             ));
           } else {
             orderedListIndex = 0;

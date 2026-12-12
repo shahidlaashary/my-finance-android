@@ -803,6 +803,17 @@ class _AgreementTableEmbed extends StatelessWidget {
   final bool readOnly;
   final void Function(List<List<String>>, Map<String, dynamic>) onSave;
 
+  static const _tableFieldTokens = <String, String>{
+    'First Party': '{{first_party}}',
+    'Second Party': '{{second_party}}',
+    'Father Name': '{{father_name}}',
+    'Address': '{{address}}',
+    'Label Name': '{{label_name}}',
+    'Territory': '{{territory}}',
+    'Agreement Term': '{{term_years}}',
+    'Agreement Date': '{{agreement_date}}',
+  };
+
   Future<void> _edit(BuildContext context) async {
     if (readOnly) return;
     final cells = rows.map((row) => row.map(TextEditingController.new).toList()).toList();
@@ -834,8 +845,27 @@ class _AgreementTableEmbed extends StatelessWidget {
                               isDense: true,
                               labelText: r == 0 ? 'Header ${col + 1}' : 'Cell',
                               border: const OutlineInputBorder(),
+                              suffixIcon: PopupMenuButton<String>(
+                                tooltip: 'Insert field',
+                                icon: const Icon(Icons.data_object, size: 18),
+                                onSelected: (token) {
+                                  final selection = cells[r][col].selection;
+                                  final start = selection.start.clamp(0, cells[r][col].text.length);
+                                  final end = selection.end.clamp(start, cells[r][col].text.length);
+                                  final next = cells[r][col].text.replaceRange(start, end, token);
+                                  cells[r][col].value = TextEditingValue(
+                                    text: next,
+                                    selection: TextSelection.collapsed(offset: start + token.length),
+                                  );
+                                  setDialogState(() {});
+                                },
+                                itemBuilder: (_) => _tableFieldTokens.entries.map((entry) =>
+                                  PopupMenuItem<String>(
+                                    value: entry.value,
+                                    child: Text(entry.key),
+                                  )).toList(),
+                              ),
                             ),
-                          ),
                         ),
                       ),
                   ]),

@@ -914,6 +914,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         selected, _stampSerial ?? selected['next_serial'] as int);
       _syncStampIdPrefix(selected);
       setState(() {});
+      _loadVendorStampOptions();
     });
   }
 

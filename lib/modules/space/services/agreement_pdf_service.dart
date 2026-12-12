@@ -6,6 +6,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
+import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
 
 /// Agreement-specific saved data aur latest saved Agreement Format settings se PDF banata hai.
 
@@ -206,7 +207,11 @@ class AgreementPdfService {
 
   String renderClauses(Map<String, Object?> data) {
     var body = _value(data, 'template_body_snapshot',
-        'Agreement terms have not been added.');
+        _value(data, 'agreement_clauses', 'Agreement terms have not been added.'));
+    // Rich template snapshots are decoded to semantic text before resolving
+    // agreement fields. This keeps PDF generation compatible with both the
+    // new Quill Delta format and legacy plain-text snapshots.
+    body = AgreementTemplateDocumentService.toPlainText(body);
     final territory = _value(data, 'territory', 'Worldwide');
     final replacements = <String, String>{
       '{{first_party}}': _fieldVisible(data, 'party_one') ? _value(data, 'party_one', '[First Party]') : '',

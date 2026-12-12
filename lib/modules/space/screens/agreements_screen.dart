@@ -1520,7 +1520,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'agreement_date': _agreementDate.text, 'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text, 'template_id': null,
         'page_size': _pageSize, 'template_title_snapshot': _agreementFormat,
-        'template_body_snapshot': _isEStampFormat ? 'E-STAMP' : _agreementClauses.text,
+        'template_body_snapshot': _clauseBodySnapshot,
         'agreement_stage': _stageTwo ? 2 : 1, 'agreement_clauses': _agreementClauses.text,
         'signature_label': _signatureLabel.text, 'label_name': _labelName.text,
         'address': _address.text, 'territory': _territory.text, 'term_years': _termYears.text,

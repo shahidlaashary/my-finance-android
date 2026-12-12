@@ -42,7 +42,44 @@ class AgreementTemplateDocumentService {
       } catch (_) {}
     }
     final legacy = value.endsWith('\n') ? value : '$value\n';
-    return Document.fromJson(<dynamic>[<String, dynamic>{'insert': legacy}]);
+    const labels = <String, String>{
+      '{{first_party}}': 'First Party',
+      '{{second_party}}': 'Second Party',
+      '{{father_name}}': 'Father Name',
+      '{{address}}': 'Address',
+      '{{label_name}}': 'Label Name',
+      '{{territory}}': 'Territory',
+      '{{term_years}}': 'Agreement Term',
+      '{{agreement_date}}': 'Agreement Date',
+      '{{track_details_table}}': 'Track Details Table',
+      '{{first_party_role}}': 'First Party Role',
+      '{{second_party_role}}': 'Second Party Role',
+      '{{witness_name}}': 'Witness Name',
+      '{{first_party_signed_at}}': 'First Party Signature Date',
+      '{{second_party_signed_at}}': 'Second Party Signature Date',
+    };
+    final operations = <dynamic>[];
+    final tokenPattern = RegExp(r'\{\{[^{}]+\}\}');
+    var cursor = 0;
+    for (final match in tokenPattern.allMatches(legacy)) {
+      if (match.start > cursor) {
+        operations.add(<String, dynamic>{'insert': legacy.substring(cursor, match.start)});
+      }
+      final code = match.group(0)!;
+      final label = labels[code];
+      if (label == null) {
+        operations.add(<String, dynamic>{'insert': code});
+      } else {
+        operations.add(<String, dynamic>{
+          'insert': BlockEmbed.custom(AgreementTemplateEmbed.field(code, label)).toJson(),
+        });
+      }
+      cursor = match.end;
+    }
+    if (cursor < legacy.length) {
+      operations.add(<String, dynamic>{'insert': legacy.substring(cursor)});
+    }
+    return Document.fromJson(operations);
   }
 
   /// Retains up to 20 previous document versions in the same TEXT value.

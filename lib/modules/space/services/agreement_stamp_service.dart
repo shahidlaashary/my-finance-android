@@ -32,6 +32,10 @@ class AgreementStampService {
         updated_at TEXT NOT NULL
       )
     ''');
+    final columns = await db.rawQuery('PRAGMA table_info($_table)');
+    if (!columns.any((column) => column['name'] == 'size_scale')) {
+      await db.execute('ALTER TABLE $_table ADD COLUMN size_scale REAL NOT NULL DEFAULT 1');
+    }
   }
 
   Future<List<Map<String, Object?>>> getStamps() async {

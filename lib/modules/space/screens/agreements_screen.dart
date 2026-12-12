@@ -2917,7 +2917,7 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
                 child: SizedBox(
                   height: 42,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: DefaultTextStyle.merge(

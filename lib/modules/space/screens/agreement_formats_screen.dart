@@ -63,6 +63,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   List<String> _descriptions = [];
   String? _selectedDescription;
   bool _allowDescriptionAddOnForm = true;
+  final TextEditingController _declarationEnglishController =
+      TextEditingController();
+  final TextEditingController _declarationUrduController =
+      TextEditingController();
 
   @override
   void initState() {
@@ -72,6 +76,13 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
+    _declarationEnglishController.text =
+        _config['declarationTextEnglish']?.toString() ??
+        AgreementFormatService.defaultDeclarationEnglish;
+    _declarationUrduController.text =
+        _config['declarationTextUrdu']?.toString() ??
+        AgreementFormatService.defaultDeclarationUrdu;
+    _config['declarationLanguage'] ??= 'English';
     if (widget.format == 'E-Stamp') {
       _descriptions = await _service.getDescriptions();
       _selectedDescription =
@@ -476,6 +487,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       ('showDeclaration', 'Show Declaration'),
       ('showPageNumbers', 'Show Page Numbers'),
     ];
+    final declarationLanguage =
+        _config['declarationLanguage']?.toString() ?? 'English';
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -498,6 +511,80 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 () => _config[option.$1] = value,
               ),
             )),
+            const Divider(height: 12),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Declaration Content',
+                    style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: declarationLanguage,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Declaration Language',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'English', child: Text('English')),
+                      DropdownMenuItem(value: 'Urdu', child: Text('Urdu')),
+                      DropdownMenuItem(value: 'Both', child: Text('Both')),
+                    ],
+                    onChanged: (value) => setState(() =>
+                      _config['declarationLanguage'] = value ?? 'English'),
+                  ),
+                  if (declarationLanguage == 'English' ||
+                      declarationLanguage == 'Both') ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _declarationEnglishController,
+                      minLines: 3,
+                      maxLines: 5,
+                      textAlignVertical: TextAlignVertical.top,
+                      decoration: const InputDecoration(
+                        labelText: 'English Declaration',
+                        alignLabelWithHint: true,
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
+                  if (declarationLanguage == 'Urdu' ||
+                      declarationLanguage == 'Both') ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _declarationUrduController,
+                      minLines: 3,
+                      maxLines: 5,
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      textAlignVertical: TextAlignVertical.top,
+                      decoration: const InputDecoration(
+                        labelText: 'Urdu Declaration',
+                        alignLabelWithHint: true,
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () => setState(() {
+                        _config['declarationLanguage'] = 'English';
+                        _declarationEnglishController.text =
+                            AgreementFormatService.defaultDeclarationEnglish;
+                        _declarationUrduController.text =
+                            AgreementFormatService.defaultDeclarationUrdu;
+                      }),
+                      icon: const Icon(Icons.restart_alt, size: 18),
+                      label: const Text('Reset to Default'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -720,6 +807,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         if (label.isNotEmpty) field['label'] = label;
       }
       _config['fields'] = fields;
+      if (widget.format == 'E-Stamp') {
+        _config['declarationTextEnglish'] =
+            _declarationEnglishController.text.trim();
+        _config['declarationTextUrdu'] =
+            _declarationUrduController.text.trim();
+      }
       for (final entry in _margins.entries) {
         final value = double.tryParse(entry.value.text.trim());
         if (value == null || value < 0 || value > 144) {

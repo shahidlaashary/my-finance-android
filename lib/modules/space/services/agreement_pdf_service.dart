@@ -1097,6 +1097,13 @@ class AgreementPdfService {
     final match = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> meta = {};
     if (match != null) { try { meta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(match.group(1)!)))); } catch (_) {} }
+    // Applicant and S/O are retained in the E-Stamp metadata envelope rather
+    // than dedicated agreement columns. Hydrate them before rendering rich
+    // template embeds so {{first_party}} and {{father_name}} resolve identically
+    // in preview and in the saved PDF.
+    data['applicant'] = _value(data, 'applicant', meta['applicant']?.toString() ?? '');
+    data['party_one'] = _value(data, 'party_one', data['applicant']?.toString() ?? '');
+    data['s/o'] = _value(data, 's/o', meta['s/o']?.toString() ?? '');
     data['custom_field_values'] ??= meta['custom_field_values'];
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final stampId = v('id', data['id']?.toString() ?? 'PB-DGK-B428A25B637F5254');

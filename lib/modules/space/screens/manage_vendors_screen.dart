@@ -330,20 +330,11 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                       SizedBox(
                                         width: 36,
                                         height: 36,
-                                        child: PopupMenuButton<String>(
+                                        child: CompactAnchoredPopupMenuButton<String>(
                                           tooltip: 'More options',
-                                          padding: EdgeInsets.zero,
-                                          iconSize: 22,
                                           icon: const Icon(Icons.more_vert),
-                                          onSelected: (value) {
-                                            if (value == 'edit') {
-                                              _edit(existing: row);
-                                            } else if (value == 'delete') {
-                                              _delete(row);
-                                            }
-                                          },
-                                          itemBuilder: (context) => [
-                                            const PopupMenuItem<String>(
+                                          items: [
+                                            const DropdownMenuItem<String>(
                                               value: 'edit',
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
@@ -354,7 +345,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                                 ],
                                               ),
                                             ),
-                                            const PopupMenuItem<String>(
+                                            const DropdownMenuItem<String>(
                                               value: 'delete',
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
@@ -366,6 +357,13 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                               ),
                                             ),
                                           ],
+                                          onSelected: (value) {
+                                            if (value == 'edit') {
+                                              _edit(existing: row);
+                                            } else if (value == 'delete') {
+                                              _delete(row);
+                                            }
+                                          },
                                         ),
                                       ),
                                     ],
@@ -533,6 +531,116 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
   }
 }
 
+/// Compact anchored overflow menu using the same placement and animation
+/// behavior as Agreement dropdowns.
+class CompactAnchoredPopupMenuButton<T> extends StatelessWidget {
+  const CompactAnchoredPopupMenuButton({
+    super.key,
+    required this.items,
+    required this.onSelected,
+    required this.icon,
+    this.tooltip,
+  });
+
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T> onSelected;
+  final Widget icon;
+  final String? tooltip;
+
+  Future<void> _openMenu(BuildContext context, Rect fieldRect) async {
+    if (items.isEmpty) return;
+    const itemHeight = 42.0;
+    const menuVerticalPadding = 8.0;
+    const screenEdgeGap = 8.0;
+    const menuWidth = 160.0;
+
+    final navigator = Navigator.of(context);
+    final overlayBox =
+        navigator.overlay?.context.findRenderObject() as RenderBox?;
+    final overlayHeight =
+        overlayBox?.size.height ?? MediaQuery.sizeOf(context).height;
+    final availableAbove = (fieldRect.top - screenEdgeGap)
+        .clamp(0.0, overlayHeight)
+        .toDouble();
+    final availableBelow = (overlayHeight - fieldRect.bottom - screenEdgeGap)
+        .clamp(0.0, overlayHeight)
+        .toDouble();
+    final desiredMenuHeight = math.min(
+      items.length * itemHeight + menuVerticalPadding,
+      overlayHeight * .65,
+    );
+
+    // Match Agreement: lower-screen anchors open upward.
+    final isInLowerScreenHalf = fieldRect.center.dy >= overlayHeight / 2;
+    final openAbove = availableAbove > 0 &&
+        (isInLowerScreenHalf ||
+            (availableBelow < desiredMenuHeight &&
+                availableAbove > availableBelow));
+    final availableOnChosenSide =
+        openAbove ? availableAbove : availableBelow;
+    final maxMenuHeight = math.min(
+      overlayHeight * .65,
+      math.max(0.0, availableOnChosenSide),
+    );
+    final menuHeight = math.min(desiredMenuHeight, maxMenuHeight);
+    final colors = Theme.of(context).colorScheme;
+    final textStyle =
+        Theme.of(context).textTheme.titleMedium ?? const TextStyle();
+
+    await navigator.push<T>(
+      _AnchoredDropdownMenuRoute<T>(
+        items: items,
+        selectedValue: null,
+        fieldRect: fieldRect,
+        overlayHeight: overlayHeight,
+        maxMenuHeight: maxMenuHeight,
+        menuHeight: menuHeight,
+        menuWidth: menuWidth,
+        openAbove: openAbove,
+        colors: colors,
+        textStyle: textStyle,
+        barrierLabel: MaterialLocalizations.of(context).menuDismissLabel,
+        alignRight: true,
+      ),
+    ).then((value) {
+      if (value != null) onSelected(value);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final overlayBox =
+            Navigator.of(context).overlay?.context.findRenderObject() as RenderBox?;
+        final fieldBox = context.findRenderObject() as RenderBox?;
+        var fieldRect = Rect.fromLTWH(0, 0, constraints.maxWidth, 36);
+        if (fieldBox != null &&
+            overlayBox != null &&
+            fieldBox.hasSize &&
+            overlayBox.hasSize) {
+          final topLeft =
+              fieldBox.localToGlobal(Offset.zero, ancestor: overlayBox);
+          fieldRect = topLeft & fieldBox.size;
+        }
+
+        return Tooltip(
+          message: tooltip ?? '',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => _openMenu(context, fieldRect),
+            child: SizedBox(
+              width: 36,
+              height: 36,
+              child: Center(child: icon),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// Popup route with an anchored size transition. When the menu opens above
 /// its field, the bottom edge stays anchored beside the field and the menu
 /// expands upward instead of growing down from its top edge.
@@ -549,6 +657,7 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
     required this.colors,
     required this.textStyle,
     required this.barrierLabel,
+    this.alignRight = false,
   });
 
   final List<DropdownMenuItem<T>> items;
@@ -561,6 +670,7 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
   final bool openAbove;
   final ColorScheme colors;
   final TextStyle textStyle;
+  final bool alignRight;
 
   @override
   final String barrierLabel;
@@ -592,7 +702,9 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
         Navigator.of(context).overlay?.context.findRenderObject() as RenderBox?;
     final overlayWidth =
         overlayBox?.size.width ?? MediaQuery.sizeOf(context).width;
-    final left = fieldRect.left
+    final requestedLeft =
+        alignRight ? fieldRect.right - menuWidth : fieldRect.left;
+    final left = requestedLeft
         .clamp(0.0, math.max(0.0, overlayWidth - menuWidth))
         .toDouble();
     final top = (openAbove

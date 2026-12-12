@@ -426,11 +426,15 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           const SizedBox(width: 8),
           Expanded(
             child: Container(
-              height: 52,
+              height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                border: Border.all(color: Theme.of(context).colorScheme.outline),
-                borderRadius: const BorderRadius.all(Radius.circular(4)),
+              decoration: ShapeDecoration(
+                shape: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(4),
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+                ),
               ),
               child: Row(
                 children: [

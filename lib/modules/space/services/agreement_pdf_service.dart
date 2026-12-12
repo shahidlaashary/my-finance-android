@@ -418,7 +418,7 @@ class AgreementPdfService {
                   .where((line) => line.trim().isNotEmpty)
                   .map((line) => [line, '', '', '']));
             }
-            if (rows.isNotEmpty) {
+            if (rows.isNotEmpty && _fieldVisible(data, 'track_details')) {
               widgets.add(pw.Table(
                 border: pw.TableBorder.all(color: PdfColors.grey700, width: .6),
                 children: [
@@ -465,6 +465,11 @@ class AgreementPdfService {
             final columnCount = rows.map((row) => row.length).reduce((a, b) => a > b ? a : b);
             final columnWidth = (payload['columnWidth'] as num?)?.toDouble() ?? 120;
             final rowHeight = (payload['rowHeight'] as num?)?.toDouble() ?? 38;
+            final margins = _pageMargins(data);
+            final availableWidth = _pageFormat(data).width - margins.left - margins.right;
+            final fittedColumnWidth = columnWidth < availableWidth / columnCount
+                ? columnWidth
+                : availableWidth / columnCount;
             final tableBorderColor = switch (payload['borderColor']?.toString()) {
               'black' => PdfColors.black,
               'blue' => PdfColors.blue,
@@ -487,7 +492,7 @@ class AgreementPdfService {
                 (payload['borderWidth'] as num?)?.toDouble() ?? .7),
               columnWidths: {
                 for (var column = 0; column < columnCount; column++)
-                  column: pw.FixedColumnWidth(columnWidth),
+                  column: pw.FixedColumnWidth(fittedColumnWidth),
               },
               children: rows.asMap().entries.map((entry) => pw.TableRow(
                 decoration: entry.key == 0

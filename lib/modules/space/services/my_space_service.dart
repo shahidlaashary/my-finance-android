@@ -161,19 +161,6 @@ class MySpaceService {
         )
       ''');
     }
-    // Existing space.db files predate party-role persistence. Add the columns
-    // idempotently so existing agreements remain readable and editable.
-    final agreementColumns = await db.rawQuery('PRAGMA table_info(space_agreements)');
-    final existingAgreementColumns = agreementColumns
-        .map((column) => column['name']?.toString())
-        .whereType<String>()
-        .toSet();
-    if (!existingAgreementColumns.contains('first_party_role')) {
-      await db.execute("ALTER TABLE space_agreements ADD COLUMN first_party_role TEXT NOT NULL DEFAULT 'Owner / Rights Holder'");
-    }
-    if (!existingAgreementColumns.contains('second_party_role')) {
-      await db.execute("ALTER TABLE space_agreements ADD COLUMN second_party_role TEXT NOT NULL DEFAULT 'Exclusive Rights Licensee'");
-    }
     await db.execute('CREATE TABLE IF NOT EXISTS agreement_template_exclusions (title TEXT PRIMARY KEY COLLATE NOCASE)');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS agreement_templates (

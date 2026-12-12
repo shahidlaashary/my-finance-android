@@ -6,29 +6,32 @@ import '../services/vendor_stamp_service.dart';
 import '../services/my_space_service.dart';
 
 /// Stamp library opened from My Space > Work > Agreement Format Settings.
-class AgreementStampManagerScreen extends StatefulWidget {
-  const AgreementStampManagerScreen({super.key});
+class VendorStampsScreen extends StatefulWidget {
+  const VendorStampsScreen({super.key});
   @override
-  State<AgreementStampManagerScreen> createState() => _AgreementStampManagerScreenState();
+  State<VendorStampsScreen> createState() => _VendorStampsScreenState();
 }
 
-class _AgreementStampManagerScreenState extends State<AgreementStampManagerScreen> {
+class _VendorStampsScreenState extends State<VendorStampsScreen> {
   Future<List<Map<String, Object?>>>? _stamps;
   List<Map<String, Object?>> _vendors = [];
-  int? _vendorCityId;
+  bool _loadingVendors = true;
   final _service = VendorStampService.instance;
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {
     _vendors = await MySpaceService.instance.getEStampVendorCities();
     _refresh();
+    _loadingVendors = false;
     if (mounted) setState(() {});
   }
   void _refresh() => _stamps = _service.getVendorStamps();
 
   String _vendorLabel(Object? id) {
-    final vendor = _vendors.where((item) => item['id'] == id).firstOrNull;
-    return vendor == null ? 'Vendor unavailable' : '${vendor['vendor_name']} • ${vendor['city']}';
+    for (final vendor in _vendors) {
+      if (vendor['id'] == id) return '${vendor['vendor_name']} • ${vendor['city']}';
+    }
+    return 'Vendor unavailable';
   }
 
   Color _color(String value) {
@@ -63,7 +66,7 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
                 value: vendorCityId,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'E-Stamp Vendor', border: OutlineInputBorder()),
-                items: _vendors.where((vendor) => (vendor['is_active'] as int? ?? 1) == 1).map((vendor) => DropdownMenuItem<int>(
+                items: _vendors.map((vendor) => DropdownMenuItem<int>(
                   value: vendor['id'] as int,
                   child: Text('${vendor['vendor_name']} • ${vendor['city']}', overflow: TextOverflow.ellipsis),
                 )).toList(),
@@ -164,6 +167,7 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
     appBar: AppBar(title: const Text('Vendor Stamps'), actions:[IconButton(onPressed:()=>_edit(),icon:const Icon(Icons.add))]),
     floatingActionButton: FloatingActionButton.extended(onPressed:()=>_edit(),icon:const Icon(Icons.add),label:const Text('Add Vendor Stamp')),
     body: FutureBuilder<List<Map<String,Object?>>>(future:_stamps,builder:(context,snapshot){
+      if (_loadingVendors) return const Center(child:CircularProgressIndicator());
       if (_vendors.isEmpty) return const Center(child:Text('Add an E-Stamp vendor before creating vendor stamps.'));
       if(snapshot.connectionState!=ConnectionState.done)return const Center(child:CircularProgressIndicator());
       if(snapshot.hasError)return Center(child:Text('Unable to load stamps: ${snapshot.error}'));

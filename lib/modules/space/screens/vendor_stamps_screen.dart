@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../services/vendor_stamp_vendorStampService.dart';
-import '../services/my_space_vendorStampService.dart';
+import '../services/vendor_stamp_service.dart';
+import '../services/my_space_service.dart';
 
 /// Stamp library opened from My Space > Work > Agreement Format Settings.
 class VendorStampsScreen extends StatefulWidget {

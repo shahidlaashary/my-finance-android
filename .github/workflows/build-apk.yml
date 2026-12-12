@@ -215,6 +215,43 @@ jobs:
               else:
                   print(f"No legacy buildscript block found in {gradle_file}")
           PY
+      - name: Align flutter_keyboard_visibility Android plugin with host Gradle configuration
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import re
+
+          cache = Path(os.environ.get("PUB_CACHE", str(Path.home() / ".pub-cache")))
+          candidates = list(cache.glob("hosted/pub.dev/flutter_keyboard_visibility_temp_fork-*/android/build.gradle"))
+          candidates += list(cache.glob("hosted/pub.dartlang.org/flutter_keyboard_visibility_temp_fork-*/android/build.gradle"))
+          if not candidates:
+              print("No legacy flutter_keyboard_visibility fork Gradle file found; skipping.")
+          for gradle_file in candidates:
+              source = gradle_file.read_text()
+              source, _ = re.subn(r"(?ms)^buildscript\s*\{.*?^\}\s*", "", source, count=1)
+              source = re.sub(r"(?im)^\s*jcenter\s*\(\s*\)\s*$", "        mavenCentral()", source)
+              source = re.sub(r"(?m)^\s*apply plugin:\s*['\"]com\.android\.library['\"]\s*\n?", "", source)
+              source = re.sub(r"(?m)^\s*apply plugin:\s*['\"]kotlin-android['\"]\s*\n?", "", source)
+              marker = "apply plugin: 'com.android.library'\napply plugin: 'kotlin-android'\n"
+              android_block = re.search(r"(?m)^android\s*\{", source)
+              if not android_block:
+                  raise SystemExit(f"Android configuration block missing in {gradle_file}")
+              source = source[:android_block.start()] + marker + "\n" + source[android_block.start():]
+              android_block = re.search(r"(?m)^android\s*\{", source)
+              block_start = android_block.end()
+              block_end = source.find("\n}", block_start)
+              if block_end < 0:
+                  raise SystemExit(f"Could not locate end of Android block in {gradle_file}")
+              android_config = source[block_start:block_end]
+              if re.search(r"(?m)^\s*compileSdk(?:Version)?\s+", android_config):
+                  android_config = re.sub(r"(?m)^(\s*)compileSdk(?:Version)?\s+\d+", r"\g<1>compileSdkVersion 35", android_config, count=1)
+              else:
+                  android_config = "\n    compileSdkVersion 35" + android_config
+              source = source[:block_start] + android_config + source[block_end:]
+              gradle_file.write_text(source)
+              print(f"Normalized legacy Android/Kotlin plugin configuration in {gradle_file}")
+          PY
       - name: Refresh Flutter package resolution for analyzer
         run: flutter pub get
       - name: Build APK with increasing version code

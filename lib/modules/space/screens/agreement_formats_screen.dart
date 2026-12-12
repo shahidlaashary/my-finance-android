@@ -560,6 +560,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       maxLines: 5,
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
+                      style: const TextStyle(
+                        fontFamily: 'JameelNooriNastaleeq',
+                      ),
                       textAlignVertical: TextAlignVertical.top,
                       decoration: const InputDecoration(
                         labelText: 'Urdu Declaration',

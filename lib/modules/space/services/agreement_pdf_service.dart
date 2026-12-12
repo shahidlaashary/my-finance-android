@@ -232,6 +232,11 @@ class AgreementPdfService {
       '{{territory}}': _fieldVisible(data, 'territory') ? territory : '',
       '{{term_years}}': _fieldVisible(data, 'term_years') ? _value(data, 'term_years', '10') : '',
       '{{agreement_date}}': _fieldVisible(data, 'agreement_date') ? _formatEStampDate(_value(data, 'agreement_date', '[Agreement Date]')) : '',
+      '{{first_party_role}}': _fieldVisible(data, 'first_party_role') ? _value(data, 'first_party_role') : '',
+      '{{second_party_role}}': _fieldVisible(data, 'second_party_role') ? _value(data, 'second_party_role') : '',
+      '{{witness_name}}': _fieldVisible(data, 'witness_name') ? _value(data, 'witness_name') : '',
+      '{{first_party_signed_at}}': _fieldVisible(data, 'first_party_signed_at') ? _formatEStampDate(_value(data, 'first_party_signed_at')) : '',
+      '{{second_party_signed_at}}': _fieldVisible(data, 'second_party_signed_at') ? _formatEStampDate(_value(data, 'second_party_signed_at')) : '',
     };
 
     final widgets = <pw.Widget>[];
@@ -430,6 +435,11 @@ class AgreementPdfService {
       '{{territory}}': _fieldVisible(data, 'territory') ? territory : '',
       '{{term_years}}': _fieldVisible(data, 'term_years') ? _value(data, 'term_years', '10') : '',
       '{{agreement_date}}': _fieldVisible(data, 'agreement_date') ? _formatEStampDate(_value(data, 'agreement_date', '[Agreement Date]')) : '',
+      '{{first_party_role}}': _fieldVisible(data, 'first_party_role') ? _value(data, 'first_party_role') : '',
+      '{{second_party_role}}': _fieldVisible(data, 'second_party_role') ? _value(data, 'second_party_role') : '',
+      '{{witness_name}}': _fieldVisible(data, 'witness_name') ? _value(data, 'witness_name') : '',
+      '{{first_party_signed_at}}': _fieldVisible(data, 'first_party_signed_at') ? _formatEStampDate(_value(data, 'first_party_signed_at')) : '',
+      '{{second_party_signed_at}}': _fieldVisible(data, 'second_party_signed_at') ? _formatEStampDate(_value(data, 'second_party_signed_at')) : '',
     };
     replacements.forEach((key, value) => body = body.replaceAll(key, value));
     // Older saved template snapshots may contain a literal "worldwide"

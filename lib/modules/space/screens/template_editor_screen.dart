@@ -234,7 +234,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           savedClauses.add(<String, String>{
             'title': item['title']?.toString().trim().isNotEmpty == true
                 ? item['title'].toString().trim()
-                : body.split('\n').first.trim(),
+                : _clausePreviewText(body).split('\n').first.trim(),
             'body': body,
           });
         }
@@ -432,7 +432,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       return;
     }
     final nameController = TextEditingController(
-      text: body.split('\n').first.trim().replaceFirst(RegExp(r'^\d+\.\s*'), ''),
+      text: _clausePreviewText(body).split('\n').first.trim().replaceFirst(RegExp(r'^\d+\.\s*'), ''),
     );
     final name = await showDialog<String>(
       context: context,

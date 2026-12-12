@@ -144,61 +144,76 @@ class AgreementFormatService {
     await prefs.setString('$_storagePrefix$format', jsonEncode(merged));
   }
 
-  static const List<String> defaultEStampDescriptions = [
+  static const List<String> defaultDescriptions = [
     'Affidavit', 'Agreement', 'Declaration',
     'Lease / Rent Deed', 'Power of Attorney', 'Undertaking',
   ];
-  static const _eStampDescriptionsKey = 'space_e_stamp_descriptions_v1';
-  static const _eStampFormAddKey = 'space_e_stamp_allow_form_add_v1';
+  static const _descriptionsKey = 'space_agreement_descriptions_v1';
+  static const _allowDescriptionAddOnFormKey = 'space_agreement_allow_description_add_on_form_v1';
 
-  Future<List<String>> getEStampDescriptions() async {
+  Future<List<String>> getDescriptions() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getStringList(_eStampDescriptionsKey) ?? defaultEStampDescriptions;
+    var values = prefs.getStringList(_descriptionsKey);
+    if (values == null) {
+      // Migrate existing installations without losing their saved descriptions.
+      values = prefs.getStringList('space_e_stamp_descriptions_v1') ??
+          defaultDescriptions;
+      await prefs.setStringList(_descriptionsKey, values);
+      await prefs.remove('space_e_stamp_descriptions_v1');
+    }
+    return values;
   }
 
-  Future<void> addEStampDescription(String description) async {
+  Future<void> addDescription(String description) async {
     final clean = description.trim();
     if (clean.isEmpty) throw const FormatException('Description is required.');
-    final values = await getEStampDescriptions();
+    final values = await getDescriptions();
     if (values.any((value) => value.toLowerCase() == clean.toLowerCase())) {
-      throw const FormatException('This E-Stamp Description already exists.');
+      throw const FormatException('This Description already exists.');
     }
     values.add(clean);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_eStampDescriptionsKey, values);
+    await prefs.setStringList(_descriptionsKey, values);
   }
 
-  Future<void> updateEStampDescription(String oldValue, String newValue) async {
+  Future<void> updateDescription(String oldValue, String newValue) async {
     final clean = newValue.trim();
     if (clean.isEmpty) throw const FormatException('Description is required.');
-    final values = await getEStampDescriptions();
+    final values = await getDescriptions();
     if (values.any((value) =>
         value.toLowerCase() == clean.toLowerCase() &&
         value.toLowerCase() != oldValue.toLowerCase())) {
-      throw const FormatException('This E-Stamp Description already exists.');
+      throw const FormatException('This Description already exists.');
     }
     final index = values.indexWhere((value) => value == oldValue);
     if (index < 0) throw const FormatException('Description was not found.');
     values[index] = clean;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_eStampDescriptionsKey, values);
+    await prefs.setStringList(_descriptionsKey, values);
   }
 
-  Future<void> deleteEStampDescription(String description) async {
-    final values = await getEStampDescriptions();
+  Future<void> deleteDescription(String description) async {
+    final values = await getDescriptions();
     values.removeWhere((value) => value == description);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_eStampDescriptionsKey, values);
+    await prefs.setStringList(_descriptionsKey, values);
   }
 
-  Future<bool> getAllowEStampDescriptionAddOnAgreementForm() async {
+  Future<bool> getAllowDescriptionAddOnForm() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_eStampFormAddKey) ?? true;
+    var value = prefs.getBool(_allowDescriptionAddOnFormKey);
+    if (value == null) {
+      // Preserve the previous toggle preference during the key rename.
+      value = prefs.getBool('space_e_stamp_allow_form_add_v1') ?? true;
+      await prefs.setBool(_allowDescriptionAddOnFormKey, value);
+      await prefs.remove('space_e_stamp_allow_form_add_v1');
+    }
+    return value;
   }
 
-  Future<void> setAllowEStampDescriptionAddOnAgreementForm(bool value) async {
+  Future<void> setAllowDescriptionAddOnForm(bool value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_eStampFormAddKey, value);
+    await prefs.setBool(_allowDescriptionAddOnFormKey, value);
   }
 
   Future<Map<String, Object?>> sampleAgreement(String format) async {

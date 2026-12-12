@@ -225,7 +225,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         row == 0 ? 'Header ${column + 1}' : ''),
     );
     final selection = _document.selection;
-    final start = selection.start.clamp(0, _document.document.length - 1);
+    final start = selection.start.clamp(0, _document.document.length - 1).toInt();
     _document.replaceText(
       start,
       selection.end - selection.start,

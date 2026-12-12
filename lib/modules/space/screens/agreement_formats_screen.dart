@@ -89,12 +89,17 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
-    _declarationEnglishController.text =
-        _config['declarationTextEnglish']?.toString() ??
-        AgreementFormatService.defaultDeclarationEnglish;
-    _declarationUrduController.text =
-        _config['declarationTextUrdu']?.toString() ??
-        AgreementFormatService.defaultDeclarationUrdu;
+    final declarationType = _config['declarationType']?.toString() ?? 'standard';
+    _declarationEnglishController.text = declarationType == 'accuracy'
+        ? (_config['declarationAccuracyTextEnglish']?.toString() ??
+            AgreementFormatService.defaultAccuracyDeclarationEnglish)
+        : (_config['declarationTextEnglish']?.toString() ??
+            AgreementFormatService.defaultDeclarationEnglish);
+    _declarationUrduController.text = declarationType == 'accuracy'
+        ? (_config['declarationAccuracyTextUrdu']?.toString() ??
+            AgreementFormatService.defaultAccuracyDeclarationUrdu)
+        : (_config['declarationTextUrdu']?.toString() ??
+            AgreementFormatService.defaultDeclarationUrdu);
     _config['declarationLanguage'] ??= 'English';
     _config['declarationUrduFont'] ??= 'jameel_noori_nastaleeq';
     await _loadUrduPreviewFont();
@@ -560,6 +565,52 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    value: _config['declarationType']?.toString() == 'accuracy'
+                        ? 'accuracy' : 'standard',
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Declaration',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'standard',
+                        child: Text('Standard Declaration')),
+                      DropdownMenuItem(value: 'accuracy',
+                        child: Text('Information Accuracy Declaration')),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setState(() {
+                        final current = _config['declarationType']?.toString() ?? 'standard';
+                        if (current == 'accuracy') {
+                          _config['declarationAccuracyTextEnglish'] =
+                              _declarationEnglishController.text;
+                          _config['declarationAccuracyTextUrdu'] =
+                              _declarationUrduController.text;
+                        } else {
+                          _config['declarationTextEnglish'] =
+                              _declarationEnglishController.text;
+                          _config['declarationTextUrdu'] =
+                              _declarationUrduController.text;
+                        }
+                        _config['declarationType'] = value;
+                        final accuracy = value == 'accuracy';
+                        _declarationEnglishController.text = accuracy
+                            ? (_config['declarationAccuracyTextEnglish']?.toString() ??
+                                AgreementFormatService.defaultAccuracyDeclarationEnglish)
+                            : (_config['declarationTextEnglish']?.toString() ??
+                                AgreementFormatService.defaultDeclarationEnglish);
+                        _declarationUrduController.text = accuracy
+                            ? (_config['declarationAccuracyTextUrdu']?.toString() ??
+                                AgreementFormatService.defaultAccuracyDeclarationUrdu)
+                            : (_config['declarationTextUrdu']?.toString() ??
+                                AgreementFormatService.defaultDeclarationUrdu);
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
                     value: declarationLanguage,
                     isExpanded: true,
                     decoration: const InputDecoration(
@@ -645,10 +696,14 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     child: TextButton.icon(
                       onPressed: () => setState(() {
                         _config['declarationLanguage'] = 'English';
-                        _declarationEnglishController.text =
-                            AgreementFormatService.defaultDeclarationEnglish;
-                        _declarationUrduController.text =
-                            AgreementFormatService.defaultDeclarationUrdu;
+                        final accuracy =
+                            _config['declarationType']?.toString() == 'accuracy';
+                        _declarationEnglishController.text = accuracy
+                            ? AgreementFormatService.defaultAccuracyDeclarationEnglish
+                            : AgreementFormatService.defaultDeclarationEnglish;
+                        _declarationUrduController.text = accuracy
+                            ? AgreementFormatService.defaultAccuracyDeclarationUrdu
+                            : AgreementFormatService.defaultDeclarationUrdu;
                       }),
                       icon: const Icon(Icons.restart_alt, size: 18),
                       label: const Text('Reset to Default'),
@@ -882,10 +937,17 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       if (widget.format == 'E-Stamp') {
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
             'jameel_noori_nastaleeq';
-        _config['declarationTextEnglish'] =
-            _declarationEnglishController.text.trim();
-        _config['declarationTextUrdu'] =
-            _declarationUrduController.text.trim();
+        if (_config['declarationType']?.toString() == 'accuracy') {
+          _config['declarationAccuracyTextEnglish'] =
+              _declarationEnglishController.text.trim();
+          _config['declarationAccuracyTextUrdu'] =
+              _declarationUrduController.text.trim();
+        } else {
+          _config['declarationTextEnglish'] =
+              _declarationEnglishController.text.trim();
+          _config['declarationTextUrdu'] =
+              _declarationUrduController.text.trim();
+        }
       }
       for (final entry in _margins.entries) {
         final value = double.tryParse(entry.value.text.trim());

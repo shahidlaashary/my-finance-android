@@ -446,8 +446,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     ),
                   ),
                   Transform.scale(
-                    scaleX: 1,
-                    scaleY: 0.78,
+                    scale: 0.78,
                     child: Switch(
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>

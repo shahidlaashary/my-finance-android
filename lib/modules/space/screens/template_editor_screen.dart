@@ -534,7 +534,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       try {
         final payload = jsonDecode(insert['agreementTemplate'].toString());
         if (payload is! Map) continue;
-        if (payload['kind'] == 'conditional') {
+        if (payload['kind'] == 'field') {
+          collectTokens(payload['code']?.toString() ?? '');
+        } else if (payload['kind'] == 'conditional') {
           collectTokens(payload['content']?.toString() ?? '');
         } else if (payload['kind'] == 'table') {
           final rows = (payload['rows'] as List? ?? const []);

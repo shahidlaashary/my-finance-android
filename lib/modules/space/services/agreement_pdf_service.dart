@@ -772,8 +772,6 @@ class AgreementPdfService {
         // Optional applicant metadata must not prevent PDF generation.
       }
     }
-    generalData['party_one'] = _value(
-      generalData, 'party_one', _value(generalData, 'applicant'));
     generalData['agreement_heading'] = _value(
       generalData, 'agreement_heading', _value(generalData, 'category', 'Agreement'));
 
@@ -800,7 +798,6 @@ class AgreementPdfService {
 
   List<pw.Widget> _buildEStampAgreementSection(Map<String, Object?> data) {
     final clauseData = Map<String, Object?>.from(data)
-      ..['party_one'] = _value(data, 'party_one', _value(data, 'applicant'))
       ..['template_body_snapshot'] = _value(data, 'agreement_clauses',
           'Agreement clauses have not been added.');
     final heading = _value(data, 'agreement_heading',
@@ -1005,7 +1002,7 @@ class AgreementPdfService {
         _fieldVisible(data, 'second_party_signed_at');
     final partyChildren = <pw.Widget>[
       if (showFirstParty) partyBlock(
-        name: _value(data, 'party_one', _value(data, 'applicant')),
+        name: _value(data, 'party_one'),
         role: _value(data, 'first_party_role', 'Owner / Rights Holder'),
         signature: _value(data, 'signature_data'),
         signedAt: _value(data, 'first_party_signed_at'),
@@ -1117,7 +1114,6 @@ class AgreementPdfService {
     // template embeds so {{first_party}} and {{father_name}} resolve identically
     // in preview and in the saved PDF.
     data['applicant'] = _value(data, 'applicant', meta['applicant']?.toString() ?? '');
-    data['party_one'] = _value(data, 'party_one', data['applicant']?.toString() ?? '');
     data['s/o'] = _value(data, 's/o', meta['s/o']?.toString() ?? '');
     data['custom_field_values'] ??= meta['custom_field_values'];
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;

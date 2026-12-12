@@ -388,6 +388,15 @@ class AgreementPdfService {
           } else {
             addText(replacements[code] ?? code, const {});
           }
+        } else if (payload['kind'] == 'conditional') {
+          final field = payload['field']?.toString() ?? '';
+          if (_fieldVisible(data, field) && _value(data, field).trim().isNotEmpty) {
+            var content = payload['content']?.toString() ?? '';
+            replacements.forEach((key, replacement) {
+              content = content.replaceAll(key, replacement);
+            });
+            addText(content, const {});
+          }
         } else if (payload['kind'] == 'table') {
           final rows = (payload['rows'] as List? ?? const [])
               .map((row) => (row as List).map((cell) {
@@ -418,6 +427,7 @@ class AgreementPdfService {
               _ => pw.TextAlign.left,
             };
             widgets.add(pw.Table(
+              headerCount: 1,
               border: pw.TableBorder.all(color: tableBorderColor, width:
                 (payload['borderWidth'] as num?)?.toDouble() ?? .7),
               children: rows.asMap().entries.map((entry) => pw.TableRow(

@@ -14,10 +14,9 @@ class AgreementStampManagerScreen extends StatefulWidget {
 
 class _AgreementStampManagerScreenState extends State<AgreementStampManagerScreen> {
   Future<List<Map<String, Object?>>>? _stamps;
-  late Future<List<Map<String, Object?>>> _vendors;
   final _service = AgreementStampService.instance;
   @override
-  void initState() { super.initState(); _vendors = MySpaceService.instance.getEStampVendorCities(); _refresh(); }
+  void initState() { super.initState(); _refresh(); }
   void _refresh() => _stamps = _service.getStamps();
 
   Color _color(String value) {
@@ -94,7 +93,7 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
           ))),
           actions: [
             TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
-            FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Save')),
+            FilledButton(onPressed:vendorCityId == null ? null : ()=>Navigator.pop(ctx,true),child:const Text('Save')),
           ],
         )),
       );

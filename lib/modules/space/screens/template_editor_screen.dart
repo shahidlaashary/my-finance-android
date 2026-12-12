@@ -1056,11 +1056,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       children: [
         AnimatedBuilder(
           animation: _document,
-          builder: (context, _) => Wrap(
-          alignment: WrapAlignment.spaceEvenly,
-          spacing: 0,
-          runSpacing: 0,
-          children: [
+          builder: (context, _) => SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
           IconButton(
             tooltip: 'Insert Field',
             visualDensity: VisualDensity.compact,
@@ -1109,8 +1109,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             onPressed: _findReplace,
             icon: const Icon(Icons.find_replace),
           ),
-          ],
-        ),
+              ],
+            ),
+          ),
         ),
         quill.QuillSimpleToolbar(
           controller: _document,
@@ -1123,14 +1124,14 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             showSmallButton: false,
             showStrikeThrough: false,
             showInlineCode: false,
-            showColorButton: false,
+            showColorButton: true,
             showBackgroundColorButton: false,
             showClearFormat: true,
             showAlignmentButtons: true,
             showLeftAlignment: true,
             showCenterAlignment: true,
             showRightAlignment: true,
-            showJustifyAlignment: false,
+            showJustifyAlignment: true,
             showHeaderStyle: true,
             showListNumbers: true,
             showListBullets: true,
@@ -1141,9 +1142,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             showLink: false,
             showUndo: false,
             showRedo: false,
-            showDirection: false,
-            showSearchButton: false,
+            showDirection: true,
+            showSearchButton: true,
             showLineHeightButton: true,
+            showSuperscript: false,
+            showSubscript: false,
             multiRowsDisplay: false,
             toolbarIconAlignment: WrapAlignment.spaceEvenly,
             toolbarIconCrossAlignment: WrapCrossAlignment.center,

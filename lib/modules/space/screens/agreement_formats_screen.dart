@@ -7,6 +7,7 @@ import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_stamp_service.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'agreement_stamp_manager_screen.dart';
 
 class AgreementFormatsScreen extends StatelessWidget {

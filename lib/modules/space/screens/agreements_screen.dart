@@ -1124,12 +1124,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     });
   }
 
+  Widget _withCompactDropdownWidth(Widget Function(double width) builder) =>
+      LayoutBuilder(builder: (context, constraints) => builder(constraints.maxWidth));
+
   Future<void> _loadEStampDescriptionSettings() async {
     final service = AgreementFormatService.instance;
-    final descriptions = await service.getEStampDescriptions();
+    final descriptions = (await service.getEStampDescriptions())
+        .where((value) => value.trim().toLowerCase() != 'other')
+        .toList();
     final allowAdd = await service.getAllowEStampDescriptionAddOnAgreementForm();
     final saved = _stampDescription.text.trim();
-    if (widget.record != null && saved.isNotEmpty && !descriptions.contains(saved)) {
+    if (widget.record != null && saved.isNotEmpty && saved.trim().toLowerCase() != 'other' && !descriptions.contains(saved)) {
       // Preserve the saved value while editing an older agreement.
       descriptions.add(saved);
     }
@@ -1137,7 +1142,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     setState(() {
       _stampDescriptions = descriptions;
       _allowEStampDescriptionAddOnForm = allowAdd;
-      if (widget.record == null) {
+      if (widget.record == null || _stampDescription.text.trim().toLowerCase() == 'other') {
         _stampDescription.text = descriptions.isNotEmpty ? descriptions.first : '';
       }
     });
@@ -1746,7 +1751,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
+                  child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
+                    menuWidth: menuWidth,
                     value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true),
@@ -1772,11 +1778,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       });
                       _loadReasonClauses();
                     },
-                  ),
+                  )),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: DropdownButtonFormField<String>(
+                  child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
+                    menuWidth: menuWidth,
                     value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
@@ -1786,7 +1793,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     onChanged: _saving ? null : (size) {
                       if (size != null) setState(() => _pageSize = size);
                     },
-                  ),
+                  )),
                 ),
               ],
             ),
@@ -1835,7 +1842,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: DropdownButtonFormField<String>(
+              Expanded(child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
+                menuWidth: menuWidth,
                 key: ValueKey('stamp-description-$_stampDescriptionDropdownRevision-${_stampDescription.text}'),
                 value: _stampDescriptions.contains(_stampDescription.text)
                     ? _stampDescription.text
@@ -1859,15 +1867,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     setState(() => _stampDescription.text = value);
                   }
                 },
-              )),
+              ))),
               const SizedBox(width: 10),
-              Expanded(child: DropdownButtonFormField<String>(
+              Expanded(child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
+                menuWidth: menuWidth,
                 value: _stampAgentOptions.contains(_stampAgent.text) ? _stampAgent.text : 'Self',
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Agent', border: OutlineInputBorder(), isDense: true),
                 items: _stampAgentOptions.map((value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
                 onChanged: _saving ? null : (value) => setState(() => _stampAgent.text = value ?? 'Self'),
-              )),
+              ))),
             ]),
           ),
           _field(_stampApplicant, 'Applicant', required: true), _field(_stampFather, 'S/O'),
@@ -1891,7 +1900,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               )),
             ]),
           ),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
+            menuWidth: menuWidth,
             value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
@@ -1905,14 +1915,15 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               });
               _loadReasonClauses();
             },
-          )),
+          ))),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: FutureBuilder<List<Map<String, Object?>>>(
               future: _stampVendorOptions,
               builder: (context, snapshot) {
                 final vendors = snapshot.data ?? [];
                 final selectedExists = vendors.any((row) => row['id'] == _stampVendorCityId);
-                return DropdownButtonFormField<int>(
+                return LayoutBuilder(builder: (context, constraints) => DropdownButtonFormField<int>(
+                  menuWidth: constraints.maxWidth,
                   value: selectedExists ? _stampVendorCityId : null,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Vendor Information', border: OutlineInputBorder(), isDense: true),
@@ -1933,7 +1944,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                             _syncStampIdPrefix(selected);
                           });
                         },
-                );
+                ));
               },
             )),
             IconButton(
@@ -1955,7 +1966,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   flex: 1,
-                  child: DropdownButtonFormField<String>(
+                  child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
+                    menuWidth: menuWidth,
                     value: _stampAgentOptions.contains(_stampAgent.text)
                         ? _stampAgent.text
                         : 'Self',
@@ -1975,14 +1987,15 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     onChanged: _saving
                         ? null
                         : (value) => setState(() => _stampAgent.text = value ?? 'Self'),
-                  ),
+                  )),
                 ),
               ],
             ),
           ),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
+            menuWidth: menuWidth,
             value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
@@ -2001,7 +2014,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               });
               _loadReasonClauses();
             },
-          )),
+          ))),
         ] else ...[
         Padding(
           padding: const EdgeInsets.only(bottom: 12),

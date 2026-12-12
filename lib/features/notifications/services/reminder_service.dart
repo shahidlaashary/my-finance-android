@@ -29,7 +29,7 @@ class ReminderService {
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       iOS: DarwinInitializationSettings(),
     );
-    await _notifications.initialize(settings);
+    await _notifications.initialize(settings: settings);
     final android = _notifications.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     await android?.requestNotificationsPermission();
@@ -92,13 +92,13 @@ class ReminderService {
       iOS: const DarwinNotificationDetails(),
     );
     await _notifications.zonedSchedule(
-      id,
-      item['title'] as String,
-      (item['note'] as String).isEmpty
+      id: id,
+      title: item['title'] as String,
+      body: (item['note'] as String).isEmpty
           ? 'My Finance reminder'
           : item['note'] as String,
-      tz.TZDateTime.from(when, tz.local),
-      details,
+      scheduledDate: tz.TZDateTime.from(when, tz.local),
+      notificationDetails: details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
     reminders.add(item);
@@ -141,7 +141,7 @@ class ReminderService {
       if (same) {
         retained.add(existing);
       } else {
-        await _notifications.cancel((existing['id'] as num).toInt());
+        await _notifications.cancel(id: (existing['id'] as num).toInt());
         changed = true;
       }
     }
@@ -165,9 +165,11 @@ class ReminderService {
         'when': when.toIso8601String(),
       };
       await _notifications.zonedSchedule(
-        id, record['title'] as String,
-        (record['note'] as String).isEmpty ? 'My Finance reminder' : record['note'] as String,
-        tz.TZDateTime.from(when, tz.local), details,
+        id: id,
+        title: record['title'] as String,
+        body: (record['note'] as String).isEmpty ? 'My Finance reminder' : record['note'] as String,
+        scheduledDate: tz.TZDateTime.from(when, tz.local),
+        notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
       retained.add(record);
@@ -193,7 +195,7 @@ class ReminderService {
       id: id,
       record: record,
     );
-    await _notifications.cancel(id);
+    await _notifications.cancel(id: id);
     reminders.removeAt(index);
     await _save(reminders);
     AppRefreshController.notifyChanged();
@@ -218,10 +220,12 @@ class ReminderService {
         iOS: const DarwinNotificationDetails(),
       );
       await _notifications.zonedSchedule(
-        id, record['title']?.toString() ?? 'Reminder',
-        (record['note'] ?? '').toString().isEmpty
+        id: id,
+        title: record['title']?.toString() ?? 'Reminder',
+        body: (record['note'] ?? '').toString().isEmpty
             ? 'My Finance reminder' : record['note'].toString(),
-        tz.TZDateTime.from(when, tz.local), details,
+        scheduledDate: tz.TZDateTime.from(when, tz.local),
+        notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }

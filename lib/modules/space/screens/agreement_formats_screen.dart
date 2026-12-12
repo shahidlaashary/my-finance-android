@@ -320,10 +320,45 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Flexible(
-            fit: FlexFit.loose,
+          Expanded(
+            child: Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                border: Border.all(color: Theme.of(context).colorScheme.outline),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Allow Adding\\nOn Form',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Transform.scale(
+                    scale: 0.82,
+                    child: Switch(
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                      thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
+                        states.contains(MaterialState.selected)
+                            ? const Icon(Icons.check, size: 14)
+                            : null),
+                      value: _allowEStampDescriptionAddOnForm,
+                      onChanged: (value) => setState(
+                        () => _allowEStampDescriptionAddOnForm = value,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
             child: SizedBox(
-              width: 220,
               height: 52,
               child: DropdownButtonFormField<String>(
                 value: _selectedEStampDescription,
@@ -353,46 +388,49 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         Expanded(
                           child: Text(value, overflow: TextOverflow.ellipsis),
                         ),
-                        SizedBox(
-                          width: 44,
-                          height: 32,
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: SizedBox(
-                              width: 32,
-                              height: 32,
-                              child: PopupMenuButton<String>(
-                            tooltip: 'More options',
-                            useRootNavigator: true,
-                            position: PopupMenuPosition.under,
-                            padding: EdgeInsets.zero,
-                            iconSize: 18,
-                          onSelected: (action) {
-                            if (action == 'edit') {
-                              _editEStampDescription(value);
-                            } else if (action == 'delete') {
-                              _deleteEStampDescription(value);
-                            }
-                          },
-                          itemBuilder: (context) => [
-                            const PopupMenuItem<String>(
-                              value: 'edit',
-                              child: Row(children: [
-                                Icon(Icons.edit_outlined, size: 18),
-                                SizedBox(width: 8),
-                                Text('Edit'),
-                              ]),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'delete',
-                              child: Row(children: [
-                                Icon(Icons.delete_outline, size: 18,
-                                  color: Theme.of(context).colorScheme.error),
-                                const SizedBox(width: 8),
-                                const Text('Delete'),
-                              ]),
-                            ),
-                            ],
+                        Transform.translate(
+                          offset: const Offset(6, 0),
+                          child: SizedBox(
+                            width: 44,
+                            height: 32,
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: SizedBox(
+                                width: 32,
+                                height: 32,
+                                child: PopupMenuButton<String>(
+                                  tooltip: 'More options',
+                                  useRootNavigator: true,
+                                  position: PopupMenuPosition.under,
+                                  padding: EdgeInsets.zero,
+                                  iconSize: 18,
+                                  onSelected: (action) {
+                                    if (action == 'edit') {
+                                      _editEStampDescription(value);
+                                    } else if (action == 'delete') {
+                                      _deleteEStampDescription(value);
+                                    }
+                                  },
+                                  itemBuilder: (context) => [
+                                    const PopupMenuItem<String>(
+                                      value: 'edit',
+                                      child: Row(children: [
+                                        Icon(Icons.edit_outlined, size: 18),
+                                        SizedBox(width: 8),
+                                        Text('Edit'),
+                                      ]),
+                                    ),
+                                    PopupMenuItem<String>(
+                                      value: 'delete',
+                                      child: Row(children: [
+                                        Icon(Icons.delete_outline, size: 18,
+                                          color: Theme.of(context).colorScheme.error),
+                                        const SizedBox(width: 8),
+                                        const Text('Delete'),
+                                      ]),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -400,11 +438,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       ],
                     ),
                   )),
-                  DropdownMenuItem<String>(
+                  const DropdownMenuItem<String>(
                     value: '__add_another__',
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
+                      children: [
                         Icon(Icons.add_circle_outline, size: 18),
                         SizedBox(width: 8),
                         Text('Add Another'),
@@ -419,33 +457,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     setState(() => _selectedEStampDescription = value);
                   }
                 },
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: SizedBox(
-              height: 52,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                const Expanded(
-                  child: Text(
-                    'Allow Adding\nOn Form',
-                    textAlign: TextAlign.left,
-                    style: TextStyle(fontSize: 12),
-                  ),
-                ),
-                Switch(
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
-                    states.contains(MaterialState.selected)
-                        ? const Icon(Icons.check, size: 14)
-                        : null),
-                  value: _allowEStampDescriptionAddOnForm,
-                  onChanged: (value) => setState(() => _allowEStampDescriptionAddOnForm = value),
-                ),
-                ],
               ),
             ),
           ),

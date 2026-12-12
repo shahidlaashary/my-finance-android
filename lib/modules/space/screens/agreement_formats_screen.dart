@@ -841,6 +841,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   void dispose() {
     for (final controller in _labels.values) { controller.dispose(); }
     for (final controller in _margins.values) { controller.dispose(); }
+    _declarationEnglishController.dispose();
+    _declarationUrduController.dispose();
     super.dispose();
   }
 

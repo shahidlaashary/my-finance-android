@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:my_finance/core/preferences/language_settings_service.dart';
 
 import 'package:my_finance/app/theme/app_theme.dart';
@@ -42,7 +43,10 @@ class MyFinanceApp extends StatelessWidget {
               Locale('bal'),
               Locale('ps'),
             ],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            localizationsDelegates: [
+              ...GlobalMaterialLocalizations.delegates,
+              quill.FlutterQuillLocalizations.delegate,
+            ],
             debugShowCheckedModeBanner: false,
             theme: AppTheme.forPreset(
               preset,

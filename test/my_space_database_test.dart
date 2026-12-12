@@ -46,7 +46,7 @@ void main() {
       'space_items',
       'space_collections',
       'space_collection_items',
-      'space_agreements',
+      'work_agreements',
       'agreement_templates',
       'agreement_template_exclusions',
       'estamp_vendors',

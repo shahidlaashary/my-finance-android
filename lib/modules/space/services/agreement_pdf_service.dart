@@ -242,6 +242,7 @@ class AgreementPdfService {
     final widgets = <pw.Widget>[];
     final spans = <pw.TextSpan>[];
     var paragraphAlignment = pw.TextAlign.left;
+    var orderedListIndex = 0;
     final baseSize = _clauseFontSize(data);
     final lineSpacing = _clauseLineSpacing(data);
 
@@ -303,7 +304,6 @@ class AgreementPdfService {
           spans.add(pw.TextSpan(text: pieces[i], style: runStyle(attributes)));
         }
         if (i < pieces.length - 1) {
-          flushParagraph();
           final align = attributes?['align']?.toString();
           paragraphAlignment = switch (align) {
             'center' => pw.TextAlign.center,
@@ -311,6 +311,20 @@ class AgreementPdfService {
             'justify' => pw.TextAlign.justify,
             _ => pw.TextAlign.left,
           };
+          final listType = attributes?['list']?.toString();
+          if (listType == 'bullet') {
+            spans.insert(0, pw.TextSpan(text: '• ', style: runStyle(const {})));
+            orderedListIndex = 0;
+          } else if (listType == 'ordered') {
+            orderedListIndex++;
+            spans.insert(0, pw.TextSpan(
+              text: orderedListIndex.toString() + '. ',
+              style: runStyle(const {}),
+            ));
+          } else {
+            orderedListIndex = 0;
+          }
+          flushParagraph();
         }
       }
     }

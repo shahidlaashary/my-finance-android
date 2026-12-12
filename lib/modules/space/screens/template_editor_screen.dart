@@ -312,8 +312,73 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           icon: const Icon(Icons.add_circle_outline)),
       ]);
 
+  Future<void> _showVersionHistory() async {
+    final versions = AgreementTemplateDocumentService.versionHistory(widget.initialBody);
+    if (versions.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No saved versions are available yet.')),
+      );
+      return;
+    }
+    final selected = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
+              child: Text('Version History',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            ),
+            ...versions.map((version) {
+              final savedAt = DateTime.tryParse(version['savedAt']?.toString() ?? '');
+              final label = savedAt == null
+                  ? 'Previous version'
+                  : savedAt.toLocal().toString().split('.').first;
+              return ListTile(
+                leading: const Icon(Icons.history),
+                title: Text(label),
+                subtitle: const Text('Restore this saved document version'),
+                onTap: () => Navigator.pop(sheetContext, version),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+    if (selected == null || selected['document'] is! List) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Restore version?'),
+        content: const Text('The current unsaved editor content will be replaced. Save after restoring to keep this version.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Restore')),
+        ],
+      ),
+    );
+    if (confirm == true) {
+      _document.document = quill.Document.fromJson(
+        List<dynamic>.from(selected['document'] as List),
+      );
+      _document.updateSelection(
+        const TextSelection.collapsed(offset: 0),
+        quill.ChangeSource.local,
+      );
+      setState(() {});
+    }
+  }
+
   Future<void> _save() async {
-    final body = AgreementTemplateDocumentService.encode(_document.document);
+    final body = AgreementTemplateDocumentService.encode(
+      _document.document,
+      previousBody: widget.initialBody,
+    );
     if (_title.text.trim().isEmpty ||
         AgreementTemplateDocumentService.toPlainText(body).trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -343,6 +408,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       appBar: AppBar(
         title: const Text('Template Editor'),
         actions: [
+          IconButton(
+            tooltip: 'Version History',
+            onPressed: _showVersionHistory,
+            icon: const Icon(Icons.history),
+          ),
           IconButton(
             tooltip: _previewMode ? 'Edit document' : 'Preview document',
             onPressed: () => _setPreview(!_previewMode),

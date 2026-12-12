@@ -141,22 +141,37 @@ class AgreementPdfService {
     );
   }
 
-  pw.Font _font(Map<String, Object?> data, {bool bold = false, bool italic = false}) {
-    switch (_formatConfig(data)['fontFamily']) {
-      case 'Times':
-      case 'Times Roman':
+  pw.Font _font(
+    Map<String, Object?> data, {
+    bool bold = false,
+    bool italic = false,
+    String? family,
+  }) {
+    final configured = _formatConfig(data)['fontFamily']?.toString() ?? 'Arial';
+    final selected = (family?.trim().isNotEmpty == true ? family! : configured)
+        .trim()
+        .toLowerCase();
+    switch (selected) {
+      case 'times':
+      case 'times roman':
+      case 'times new roman':
+      case 'serif':
         if (bold && italic) return pw.Font.timesBoldItalic();
         if (bold) return pw.Font.timesBold();
         if (italic) return pw.Font.timesItalic();
         return pw.Font.times();
-      case 'Courier':
+      case 'courier':
+      case 'courier new':
+      case 'monospace':
         if (bold && italic) return pw.Font.courierBoldOblique();
         if (bold) return pw.Font.courierBold();
         if (italic) return pw.Font.courierOblique();
         return pw.Font.courier();
-      case 'Arial':
+      case 'arial':
+      case 'helvetica':
+      case 'sans-serif':
       default:
-        // Arial is metrically compatible with Helvetica in the built-in PDF fonts.
+        // Arial and sans-serif are metrically compatible with Helvetica.
         if (bold && italic) return pw.Font.helveticaBoldOblique();
         if (bold) return pw.Font.helveticaBold();
         if (italic) return pw.Font.helveticaOblique();
@@ -261,23 +276,40 @@ class AgreementPdfService {
     pw.TextStyle runStyle(Map? attributes) {
       final attrs = attributes ?? const {};
       final sizeValue = attrs['size']?.toString();
+      final headerLevel = int.tryParse(attrs['header']?.toString() ?? '');
       final size = switch (sizeValue) {
         'small' => baseSize - 1,
         'large' => baseSize + 2,
         'huge' => baseSize + 5,
-        _ => double.tryParse(sizeValue ?? '') ?? baseSize,
+        _ => double.tryParse(sizeValue ?? '') ??
+            switch (headerLevel) {
+              1 => baseSize + 6,
+              2 => baseSize + 4,
+              3 => baseSize + 2,
+              _ => baseSize,
+            },
       };
       final highlight = pdfColor(attrs['background']);
+      final lineHeightMultiplier =
+          double.tryParse(attrs['lineHeight']?.toString() ?? '') ?? 1.0;
       return pw.TextStyle(
+        font: _font(
+          data,
+          bold: attrs['bold'] == true || headerLevel != null,
+          italic: attrs['italic'] == true,
+          family: attrs['font']?.toString(),
+        ),
         fontSize: size.clamp(6, 48).toDouble(),
-        fontWeight: attrs['bold'] == true ? pw.FontWeight.bold : pw.FontWeight.normal,
+        fontWeight: attrs['bold'] == true || headerLevel != null
+            ? pw.FontWeight.bold
+            : pw.FontWeight.normal,
         fontStyle: attrs['italic'] == true ? pw.FontStyle.italic : pw.FontStyle.normal,
         decoration: attrs['underline'] == true
             ? pw.TextDecoration.underline
             : attrs['strike'] == true ? pw.TextDecoration.lineThrough : pw.TextDecoration.none,
         color: pdfColor(attrs['color']),
         background: highlight == null ? null : pw.BoxDecoration(color: highlight),
-        lineSpacing: lineSpacing,
+        lineSpacing: (lineSpacing * lineHeightMultiplier).clamp(0, 24).toDouble(),
       );
     }
 

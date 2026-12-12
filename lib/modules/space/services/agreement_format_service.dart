@@ -81,7 +81,7 @@ class AgreementFormatService {
     final catalog = fieldCatalog[format] ?? fieldCatalog['General']!;
     return {
       'format': format,
-      'pageSize': format == 'E-Stamp' ? 'Legal' : 'A4',
+      'pageSize': 'Legal',
       'customPageWidthMm': 210.0,
       'customPageHeightMm': 297.0,
       'marginLeft': 57.6,

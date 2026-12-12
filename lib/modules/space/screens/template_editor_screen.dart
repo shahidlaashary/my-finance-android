@@ -129,6 +129,37 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     _editorFocus.requestFocus();
   }
 
+  void _insertClauseAtCursor(String value) {
+    final selection = _document.selection;
+    final start = selection.start.clamp(0, _document.document.length - 1).toInt();
+    final length = selection.end - selection.start;
+    _document.replaceText(
+      start,
+      length < 0 ? 0 : length,
+      value,
+      TextSelection.collapsed(offset: start + value.length),
+    );
+    var cursor = start + value.length;
+    final matches = RegExp(r'\\{\\{[^{}]+\\}\\}').allMatches(value).toList();
+    for (final match in matches.reversed) {
+      final code = match.group(0)!;
+      final label = _fieldLabels[code];
+      if (label == null) continue;
+      _document.replaceText(
+        start + match.start,
+        code.length,
+        quill.BlockEmbed.custom(AgreementTemplateEmbed.field(code, label)),
+        null,
+      );
+      cursor -= code.length - 1;
+    }
+    _document.updateSelection(
+      TextSelection.collapsed(offset: cursor.clamp(0, _document.document.length - 1).toInt()),
+      quill.ChangeSource.local,
+    );
+    _editorFocus.requestFocus();
+  }
+
   Future<void> _openClauseLibrary() async {
     final clauses = <String>{};
     void collect(String source) {
@@ -293,7 +324,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         ),
       ),
     );
-    if (selected != null) _insertTextAtCursor('\n$selected\n');
+    if (selected != null) _insertClauseAtCursor('\n$selected\n');
   }
 
   String _selectedClauseText() {

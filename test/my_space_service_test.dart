@@ -163,6 +163,18 @@ void main() {
     expect(records.single['status'], 'Active');
   });
 
+  test('persists first and second party roles in the agreement database row', () async {
+    final id = await service.saveAgreement({
+      'title': 'Role Persistence Test',
+      'first_party_role': 'Authorized Representative',
+      'second_party_role': 'Exclusive Rights Licensee',
+    });
+    final rows = await service.getAgreements();
+    final saved = rows.singleWhere((row) => row['id'] == id);
+    expect(saved['first_party_role'], 'Authorized Representative');
+    expect(saved['second_party_role'], 'Exclusive Rights Licensee');
+  });
+
   test('rejects an agreement without a title', () async {
     await expectLater(
       service.saveAgreement({'title': '   '}),

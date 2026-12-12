@@ -142,39 +142,154 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       collect(value);
     }
     final prefs = await SharedPreferences.getInstance();
+    final savedClauses = <Map<String, String>>[];
     for (final saved in prefs.getStringList('space_agreement_template_clauses_v1') ?? const <String>[]) {
       try {
         final item = Map<String, dynamic>.from(jsonDecode(saved) as Map);
         final body = item['body']?.toString().trim() ?? '';
-        if (body.isNotEmpty) clauses.add(body);
+        if (body.isNotEmpty) {
+          savedClauses.add(<String, String>{
+            'title': item['title']?.toString().trim().isNotEmpty == true
+                ? item['title'].toString().trim()
+                : body.split('\n').first.trim(),
+            'body': body,
+          });
+        }
       } catch (_) {}
     }
     final selected = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-              child: Text('Clause Library',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            ),
-            ...clauses.map((clause) {
-              final lines = clause.split('\n');
-              final heading = lines.first.trim();
-              return ListTile(
-                leading: const Icon(Icons.library_books_outlined),
-                title: Text(heading, maxLines: 2, overflow: TextOverflow.ellipsis),
-                subtitle: Text(lines.skip(1).join(' ').trim(),
-                  maxLines: 2, overflow: TextOverflow.ellipsis),
-                onTap: () => Navigator.pop(context, clause),
-              );
-            }),
-          ],
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
+                child: Text('Clause Library',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              ),
+              ...clauses.map((clause) {
+                final lines = clause.split('\n');
+                final heading = lines.first.trim();
+                return ListTile(
+                  leading: const Icon(Icons.library_books_outlined),
+                  title: Text(heading, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(lines.skip(1).join(' ').trim(),
+                    maxLines: 2, overflow: TextOverflow.ellipsis),
+                  onTap: () => Navigator.pop(sheetContext, clause),
+                );
+              }),
+              if (savedClauses.isNotEmpty) ...[
+                const Divider(height: 24),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(8, 0, 8, 4),
+                  child: Text('My Reusable Clauses',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+                ),
+                ...savedClauses.map((clause) {
+                  final body = clause['body']!;
+                  final title = clause['title']!;
+                  return ListTile(
+                    leading: const Icon(Icons.bookmark_outline),
+                    title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    onTap: () => Navigator.pop(sheetContext, body),
+                    trailing: PopupMenuButton<String>(
+                      tooltip: 'Manage clause',
+                      onSelected: (action) async {
+                        final current = prefs.getStringList('space_agreement_template_clauses_v1') ?? <String>[];
+                        final index = current.indexWhere((value) {
+                          try {
+                            final item = Map<String, dynamic>.from(jsonDecode(value) as Map);
+                            final storedTitle = item['title']?.toString().trim();
+                            return item['body']?.toString().trim() == body &&
+                                (storedTitle?.isNotEmpty == true
+                                    ? storedTitle
+                                    : body.split('\n').first.trim()) == title;
+                          } catch (_) {
+                            return false;
+                          }
+                        });
+                        if (index < 0) return;
+                        if (action == 'rename') {
+                          final controller = TextEditingController(text: title);
+                          final nextTitle = await showDialog<String>(
+                            context: sheetContext,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text('Rename Clause'),
+                              content: TextField(
+                                controller: controller,
+                                autofocus: true,
+                                decoration: const InputDecoration(
+                                  labelText: 'Clause name',
+                                  border: OutlineInputBorder(),
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialogContext),
+                                  child: const Text('Cancel'),
+                                ),
+                                FilledButton(
+                                  onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+                                  child: const Text('Save'),
+                                ),
+                              ],
+                            ),
+                          );
+                          controller.dispose();
+                          if (nextTitle == null || nextTitle.trim().isEmpty) return;
+                          final item = Map<String, dynamic>.from(jsonDecode(current[index]) as Map);
+                          item['title'] = nextTitle.trim();
+                          current[index] = jsonEncode(item);
+                          await prefs.setStringList('space_agreement_template_clauses_v1', current);
+                          setSheetState(() {
+                            final savedIndex = savedClauses.indexOf(clause);
+                            if (savedIndex >= 0) {
+                              savedClauses[savedIndex] = <String, String>{
+                                'title': nextTitle.trim(),
+                                'body': body,
+                              };
+                            }
+                          });
+                        } else if (action == 'delete') {
+                          final confirm = await showDialog<bool>(
+                            context: sheetContext,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text('Delete Clause?'),
+                              content: Text('Delete "$title" from your reusable clauses?'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialogContext, false),
+                                  child: const Text('Cancel'),
+                                ),
+                                FilledButton(
+                                  onPressed: () => Navigator.pop(dialogContext, true),
+                                  child: const Text('Delete'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirm != true) return;
+                          current.removeAt(index);
+                          await prefs.setStringList('space_agreement_template_clauses_v1', current);
+                          setSheetState(() => savedClauses.remove(clause));
+                        }
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: 'rename', child: Text('Rename')),
+                        PopupMenuItem(value: 'delete', child: Text('Delete')),
+                      ],
+                    ),
+                  );
+                }),
+              ],
+            ],
+          ),
         ),
       ),
     );

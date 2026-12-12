@@ -148,7 +148,7 @@ class AgreementFormatService {
     'Affidavit', 'Agreement', 'Declaration',
     'Lease / Rent Deed', 'Power of Attorney', 'Undertaking',
   ];
-  static const _descriptionsKey = 'space_agreement_descriptions_v1';
+  static const _descriptionsKey = 'agreement_descriptions';
   static const _allowDescriptionAddOnFormKey = 'space_agreement_allow_description_add_on_form_v1';
 
   Future<List<String>> getDescriptions() async {

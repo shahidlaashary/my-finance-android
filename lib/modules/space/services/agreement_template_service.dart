@@ -123,10 +123,6 @@ Both parties confirm that they have read, understood and voluntarily accepted th
   Future<List<Map<String, Object?>>> getReasonTemplates() async {
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
-    // Remove the retired built-in Other reason and its exclusion marker so it
-    // cannot reappear in Agreement Templates or reason selection.
-    await db.delete('agreement_templates', where: 'title = ? COLLATE NOCASE', whereArgs: ['Other']);
-    await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: ['Other']);
     final excludedRows = await db.query('agreement_template_exclusions', columns: ['title']);
     final excluded = excludedRows.map((row) => row['title'].toString().toLowerCase()).toSet();
     for (final title in reasons) {
@@ -169,7 +165,6 @@ Both parties confirm that they have read, understood and voluntarily accepted th
   }
 
   Future<Map<String, Object?>?> getTemplateRecordForReason(String reason) async {
-    if (reason.trim().toLowerCase() == 'other') return null;
     // Ensure built-in reason rows exist before resolving their database IDs.
     await getReasonTemplates();
     final rows = await (await MySpaceService.instance.database).query(
@@ -183,7 +178,6 @@ Both parties confirm that they have read, understood and voluntarily accepted th
   }
 
   Future<String> getTemplateForReason(String reason) async {
-    if (reason.trim().toLowerCase() == 'other') return '';
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates', columns: ['body'],
       where: 'title = ? COLLATE NOCASE', whereArgs: [reason], limit: 1);

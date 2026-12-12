@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 
 /// Mobile-first editor used by both Add Template and Edit Template.
 class TemplateEditorScreen extends StatefulWidget {
@@ -25,17 +26,25 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   double _fontSize = 15;
   bool _showFormatting = false;
 
-  static const Map<String, String> _fields = {
-    'First Party': '{{first_party}}',
-    'Second Party': '{{second_party}}',
-    'Father Name': '{{father_name}}',
-    'Address': '{{address}}',
-    'Label Name': '{{label_name}}',
-    'Territory': '{{territory}}',
-    'Agreement Term': '{{term_years}}',
-    'Agreement Date': '{{agreement_date}}',
-    'Track Details Table': '{{track_details_table}}',
+  static const Map<String, String> _fieldLabels = {
+    '{{first_party}}': 'First Party',
+    '{{second_party}}': 'Second Party',
+    '{{father_name}}': 'Father Name',
+    '{{address}}': 'Address',
+    '{{label_name}}': 'Label Name',
+    '{{territory}}': 'Territory',
+    '{{term_years}}': 'Agreement Term',
+    '{{agreement_date}}': 'Agreement Date',
+    '{{track_details_table}}': 'Track Details Table',
   };
+
+  // Use the same canonical placeholder list consumed by agreement templates
+  // and agreement generation, rather than maintaining a second field schema.
+  static List<MapEntry<String, String>> get _fields =>
+      AgreementTemplateService.placeholders
+          .where(_fieldLabels.containsKey)
+          .map((code) => MapEntry(_fieldLabels[code]!, code))
+          .toList(growable: false);
 
   @override
   void initState() {
@@ -46,7 +55,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
 
   String _readable(String raw) {
     var value = raw;
-    for (final entry in _fields.entries) {
+    for (final entry in _fields) {
       value = value.replaceAll(entry.value, '[${entry.key}]');
     }
     return value;
@@ -102,7 +111,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               padding: EdgeInsets.only(bottom: 10),
               child: Text('Insert Field', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             ),
-            ..._fields.entries.map((entry) => ListTile(
+            ..._fields.map((entry) => ListTile(
               dense: true,
               leading: const Icon(Icons.data_object),
               title: Text(entry.key),

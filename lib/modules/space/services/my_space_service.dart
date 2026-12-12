@@ -186,6 +186,24 @@ class MySpaceService {
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS vendor_stamps (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        vendor_city_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        stamp_type TEXT NOT NULL DEFAULT 'Rubber Stamp',
+        shape TEXT NOT NULL DEFAULT 'Round',
+        text_value TEXT NOT NULL DEFAULT '',
+        image_data TEXT NOT NULL DEFAULT '',
+        ink_color TEXT NOT NULL DEFAULT '#B3261E',
+        rotation REAL NOT NULL DEFAULT 0,
+        size_scale REAL NOT NULL DEFAULT 1,
+        opacity REAL NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (vendor_city_id) REFERENCES estamp_vendors(id) ON DELETE RESTRICT
+      )
+    ''');
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS estamp_inactive_vendors (
         vendor_id INTEGER PRIMARY KEY,
         FOREIGN KEY (vendor_id) REFERENCES estamp_vendors(id) ON DELETE CASCADE

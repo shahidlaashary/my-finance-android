@@ -25,6 +25,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   bool _rawMode = false;
   double _fontSize = 15;
   bool _showFormatting = false;
+  final List<String> _undoStack = <String>[];
+  final List<String> _redoStack = <String>[];
+  String _lastBodyText = '';
 
   static const Map<String, String> _fieldLabels = {
     '{{first_party}}': 'First Party',
@@ -51,6 +54,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     super.initState();
     _title = TextEditingController(text: widget.initialTitle);
     _body = TextEditingController(text: widget.initialBody);
+    _lastBodyText = _body.text;
   }
 
   String _readable(String raw) {
@@ -63,7 +67,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
 
   String _raw(String readable) {
     var value = readable;
-    for (final entry in _fields.entries) {
+    for (final entry in _fields) {
       value = value.replaceAll('[${entry.key}]', entry.value);
     }
     return value;
@@ -84,16 +88,48 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     });
   }
 
+  void _recordEdit(String nextText, TextSelection selection) {
+    if (nextText == _body.text) return;
+    _undoStack.add(_body.text);
+    if (_undoStack.length > 100) _undoStack.removeAt(0);
+    _redoStack.clear();
+    _body.value = TextEditingValue(text: nextText, selection: selection);
+    _lastBodyText = nextText;
+  }
+
+  void _onBodyChanged(String value) {
+    if (value == _lastBodyText) return;
+    _undoStack.add(_lastBodyText);
+    if (_undoStack.length > 100) _undoStack.removeAt(0);
+    _redoStack.clear();
+    _lastBodyText = value;
+  }
+
+  void _undo() {
+    if (_undoStack.isEmpty) return;
+    _redoStack.add(_body.text);
+    final previous = _undoStack.removeLast();
+    _body.value = TextEditingValue(text: previous, selection: TextSelection.collapsed(offset: previous.length));
+    _lastBodyText = previous;
+    _bodyFocus.requestFocus();
+  }
+
+  void _redo() {
+    if (_redoStack.isEmpty) return;
+    _undoStack.add(_body.text);
+    final next = _redoStack.removeLast();
+    _body.value = TextEditingValue(text: next, selection: TextSelection.collapsed(offset: next.length));
+    _lastBodyText = next;
+    _bodyFocus.requestFocus();
+  }
+
   void _insertAtCursor(String value) {
     final selection = _body.selection;
     final start = selection.isValid ? selection.start : _body.text.length;
     final end = selection.isValid ? selection.end : _body.text.length;
     final replacement = _rawMode ? value : _readable(value);
     final text = _body.text.replaceRange(start, end, replacement);
-    _body.value = TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: start + replacement.length),
-    );
+    _recordEdit(text, TextSelection.collapsed(offset: start + replacement.length));
     _bodyFocus.requestFocus();
   }
 
@@ -125,12 +161,69 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     if (selected != null) _insertAtCursor(selected);
   }
 
-  void _insertTable() {
-    _insertAtCursor(
-      '\n| Column 1 | Column 2 | Column 3 |\n'
-      '| --- | --- | --- |\n'
-      '| Value | Value | Value |\n',
+  Future<void> _insertTable() async {
+    final dimensions = await showDialog<List<int>>(
+      context: context,
+      builder: (dialogContext) {
+        int rows = 3;
+        int columns = 3;
+        return StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: const Text('Insert Table'),
+            content: Column(mainAxisSize: MainAxisSize.min, children: [
+              _dimensionControl('Rows', rows, 1, 20, (v) => setDialogState(() => rows = v)),
+              _dimensionControl('Columns', columns, 1, 8, (v) => setDialogState(() => columns = v)),
+              const Text('A text-based table will be inserted at the current cursor position.', style: TextStyle(fontSize: 12)),
+            ]),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, [rows, columns]), child: const Text('Insert')),
+            ],
+          ),
+        );
+      },
     );
+    if (dimensions == null) return;
+    final rows = dimensions[0];
+    final columns = dimensions[1];
+    final lines = <String>[];
+    for (var row = 0; row < rows; row++) {
+      lines.add(List.generate(columns, (column) => row == 0 ? 'Header ${column + 1}' : 'Cell').join(' | '));
+      if (row == 0) lines.add(List.filled(columns, '---').join(' | '));
+    }
+    _insertAtCursor('\\n${lines.join('\\n')}\\n');
+  }
+
+  Widget _dimensionControl(String label, int value, int min, int max, ValueChanged<int> onChanged) =>
+      Row(children: [
+        Expanded(child: Text(label)),
+        IconButton(onPressed: value > min ? () => onChanged(value - 1) : null, icon: const Icon(Icons.remove_circle_outline)),
+        Text('$value', style: const TextStyle(fontWeight: FontWeight.w600)),
+        IconButton(onPressed: value < max ? () => onChanged(value + 1) : null, icon: const Icon(Icons.add_circle_outline)),
+      ]);
+
+  Future<void> _findReplace() async {
+    final find = TextEditingController();
+    final replace = TextEditingController();
+    final result = await showDialog<List<String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Find & Replace'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: find, autofocus: true, decoration: const InputDecoration(labelText: 'Find text')),
+          const SizedBox(height: 8),
+          TextField(controller: replace, decoration: const InputDecoration(labelText: 'Replace with')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, [find.text, replace.text]), child: const Text('Replace all')),
+        ],
+      ),
+    );
+    if (result == null || result[0].isEmpty) return;
+    final next = _body.text.replaceAll(result[0], result[1]);
+    _recordEdit(next, TextSelection.collapsed(offset: next.length));
+    _bodyFocus.requestFocus();
   }
 
   void _save() {
@@ -241,6 +334,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                     Expanded(
                       child: TextField(
                         controller: _body,
+                        onChanged: _onBodyChanged,
                         focusNode: _bodyFocus,
                         expands: true,
                         minLines: null,
@@ -292,6 +386,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      tool(Icons.undo, 'Undo', _undo),
+                      tool(Icons.redo, 'Redo', _redo),
                       tool(Icons.data_object, 'Insert Field', _insertField),
                       tool(Icons.table_chart_outlined, 'Insert Table', _insertTable),
                       tool(Icons.format_size, 'Font Size', () => setState(() => _showFormatting = !_showFormatting)),

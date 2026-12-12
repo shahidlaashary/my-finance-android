@@ -82,6 +82,8 @@ class AgreementFormatService {
     return {
       'format': format,
       'pageSize': format == 'E-Stamp' ? 'Legal' : 'A4',
+      'customPageWidthMm': 210.0,
+      'customPageHeightMm': 297.0,
       'marginLeft': 57.6,
       'marginTop': 21.6,
       'marginRight': 57.6,
@@ -152,9 +154,18 @@ class AgreementFormatService {
   Future<void> saveFormat(String format, Map<String, Object?> value) async {
     if (!formats.contains(format)) throw ArgumentError.value(format, 'format');
     final merged = <String, Object?>{...defaults(format), ...value, 'format': format};
-    final allowedSizes = ['Legal', 'A4', 'Letter'];
+    final allowedSizes = ['Legal', 'A4', 'Letter', 'A3', 'A5', 'Custom Size'];
     if (!allowedSizes.contains(merged['pageSize'])) {
       throw const FormatException('Select a supported page size.');
+    }
+    if (merged['pageSize'] == 'Custom Size') {
+      final width = (merged['customPageWidthMm'] as num?)?.toDouble() ?? 210;
+      final height = (merged['customPageHeightMm'] as num?)?.toDouble() ?? 297;
+      if (width < 50 || width > 1000 || height < 50 || height > 1500) {
+        throw const FormatException('Custom page width must be 50–1000 mm and height 50–1500 mm.');
+      }
+      merged['customPageWidthMm'] = width;
+      merged['customPageHeightMm'] = height;
     }
     for (final key in ['marginLeft', 'marginTop', 'marginRight', 'marginBottom']) {
       final margin = (merged[key] as num?)?.toDouble() ?? 0;

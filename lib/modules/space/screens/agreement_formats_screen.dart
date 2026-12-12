@@ -466,6 +466,41 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       const SizedBox(height: 16),
     ],
   );
+  Widget _eStampPdfDisplaySettings() {
+    const options = [
+      ('showBarcode', 'Show Barcode'),
+      ('showQrCode', 'Show QR Code'),
+      ('showDeclaration', 'Show Declaration'),
+      ('showPageNumbers', 'Show Page Numbers'),
+    ];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
+              child: Text(
+                'PDF Display',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            ...options.map((option) => SwitchListTile(
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+              title: Text(option.$2),
+              value: _config[option.$1] != false,
+              onChanged: (value) => setState(
+                () => _config[option.$1] = value,
+              ),
+            )),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _dragDot() => Container(
         width: 3,
         height: 3,
@@ -790,6 +825,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             const SizedBox(height: 8),
             if (widget.format == 'E-Stamp') ...[
               _eStampSettingsSection(),
+              _eStampPdfDisplaySettings(),
             ],
             SizedBox(
               height: 50,

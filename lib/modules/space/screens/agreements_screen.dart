@@ -1679,7 +1679,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'template_id': null,
         'page_size': _pageSize,
         'template_title_snapshot': _agreementFormat,
-        'template_body_snapshot': _isEStampFormat ? 'E-STAMP' : _clauseBodySnapshot,
+        'template_body_snapshot': _clauseBodySnapshot,
         'agreement_stage': _isEStampFormat ? (_stageTwo ? 2 : 1) : 2,
         'agreement_clauses': _agreementClauses.text,
         'signature_label': _signatureLabel.text,

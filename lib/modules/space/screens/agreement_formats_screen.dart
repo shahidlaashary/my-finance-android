@@ -6,9 +6,9 @@ import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
-import 'package:my_finance/modules/space/services/agreement_stamp_service.dart';
+import 'package:my_finance/modules/space/services/vendor_stamp_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'agreement_stamp_manager_screen.dart';
+import 'vendor_stamps_screen.dart';
 
 class AgreementFormatsScreen extends StatelessWidget {
   const AgreementFormatsScreen({super.key});
@@ -74,7 +74,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   int? _selectedStampVendorId;
 
   Map<String, Object?> get _stampDefaults =>
-      Map<String, Object?>.from(_config['defaultStampByVendor'] as Map? ?? const {});
+      Map<String, Object?>.from(_config['defaultVendorStampByVendor'] as Map? ?? const {});
   final TextEditingController _declarationEnglishController =
       TextEditingController();
   final TextEditingController _declarationUrduController =
@@ -108,9 +108,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       if (_selectedStampVendorId! <= 0) _selectedStampVendorId = null;
       _availableStamps = _selectedStampVendorId == null
           ? []
-          : await AgreementStampService.instance.getStamps(vendorCityId: _selectedStampVendorId);
-      _config['stampEnabled'] ??= false;
-      _config['defaultStampByVendor'] ??= <String, Object?>{};
+          : await VendorStampService.instance.getVendorStamps(vendorCityId: _selectedStampVendorId);
+      _config['vendorStampEnabled'] ??= false;
+      _config['defaultVendorStampByVendor'] ??= <String, Object?>{};
     }
     final declarationType = _config['declarationType']?.toString() ?? 'standard';
     _declarationEnglishController.text = declarationType == 'accuracy'
@@ -1097,10 +1097,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 padding: const EdgeInsets.all(12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    const Expanded(child: Text('E-Stamp Visual Stamp', style: TextStyle(fontWeight: FontWeight.w600))),
+                    const Expanded(child: Text('E-Stamp Vendor Stamp', style: TextStyle(fontWeight: FontWeight.w600))),
                     Switch.adaptive(
-                      value: _config['stampEnabled'] == true,
-                      onChanged: (value) => setState(() => _config['stampEnabled'] = value),
+                      value: _config['vendorStampEnabled'] == true,
+                      onChanged: (value) => setState(() => _config['vendorStampEnabled'] = value),
                     ),
                   ]),
                   DropdownButtonFormField<int>(
@@ -1114,7 +1114,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     )).toList(),
                     onChanged: (id) async {
                       if (id == null) return;
-                      final stamps = await AgreementStampService.instance.getStamps(vendorCityId: id);
+                      final stamps = await VendorStampService.instance.getVendorStamps(vendorCityId: id);
                       if (!mounted) return;
                       setState(() { _selectedStampVendorId = id; _availableStamps = stamps; });
                     },
@@ -1140,22 +1140,22 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         if (value == null) defaults.remove('$_selectedStampVendorId');
                         else defaults['$_selectedStampVendorId'] = value;
                       }
-                      _config['defaultStampByVendor'] = defaults;
+                      _config['defaultVendorStampByVendor'] = defaults;
                     }),
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: () async {
                       await Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) => const AgreementStampManagerScreen(),
+                        builder: (_) => const VendorStampsScreen(),
                       ));
                       final stamps = _selectedStampVendorId == null
                           ? <Map<String, Object?>>[]
-                          : await AgreementStampService.instance.getStamps(vendorCityId: _selectedStampVendorId);
+                          : await VendorStampService.instance.getVendorStamps(vendorCityId: _selectedStampVendorId);
                       if (mounted) setState(() => _availableStamps = stamps);
                     },
                     icon: const Icon(Icons.verified_outlined),
-                    label: const Text('Manage My Stamps'),
+                    label: const Text('Manage Vendor Stamps'),
                   ),
                 ]),
               ),

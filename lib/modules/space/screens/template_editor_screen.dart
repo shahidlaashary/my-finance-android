@@ -501,6 +501,13 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 leading: const Icon(Icons.history),
                 title: Text(label),
                 subtitle: const Text('Restore this saved document version'),
+                trailing: TextButton(
+                  onPressed: () => Navigator.pop(
+                    sheetContext,
+                    <String, dynamic>{'_compare': version},
+                  ),
+                  child: const Text('Compare'),
+                ),
                 onTap: () => Navigator.pop(sheetContext, version),
               );
             }),
@@ -508,7 +515,43 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         ),
       ),
     );
-    if (selected == null || selected['document'] is! List) return;
+    if (selected == null) return;
+    if (selected['_compare'] is Map) {
+      final version = Map<String, dynamic>.from(selected['_compare'] as Map);
+      final previousText = quill.Document.fromJson(
+        List<dynamic>.from(version['document'] as List),
+      ).toPlainText();
+      final currentText = AgreementTemplateDocumentService.toPlainText(widget.initialBody);
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Compare Versions'),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Saved version', style: TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  SelectableText(previousText),
+                  const Divider(height: 24),
+                  const Text('Current saved version', style: TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  SelectableText(currentText),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Close')),
+          ],
+        ),
+      );
+      return;
+    }
+    if (selected['document'] is! List) return;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(

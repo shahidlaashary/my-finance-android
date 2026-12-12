@@ -427,7 +427,6 @@ class AgreementPdfService {
               _ => pw.TextAlign.left,
             };
             widgets.add(pw.Table(
-              headerCount: 1,
               border: pw.TableBorder.all(color: tableBorderColor, width:
                 (payload['borderWidth'] as num?)?.toDouble() ?? .7),
               children: rows.asMap().entries.map((entry) => pw.TableRow(

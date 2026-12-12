@@ -1,0 +1,78 @@
+import 'package:sqflite/sqflite.dart';
+import 'my_space_service.dart';
+
+/// Reusable visual stamps stored in the My Space database.
+class AgreementStampService {
+  AgreementStampService._();
+  static final instance = AgreementStampService._();
+  static const _table = 'agreement_stamps';
+  Future<Database>? _ready;
+
+  Future<Database> get _database async {
+    final db = await MySpaceService.instance.database;
+    _ready ??= _ensureTable(db);
+    await _ready;
+    return db;
+  }
+
+  Future<void> _ensureTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $_table (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        stamp_type TEXT NOT NULL DEFAULT 'Rubber Stamp',
+        shape TEXT NOT NULL DEFAULT 'Round',
+        text_value TEXT NOT NULL DEFAULT '',
+        image_data TEXT NOT NULL DEFAULT '',
+        ink_color TEXT NOT NULL DEFAULT '#B3261E',
+        rotation REAL NOT NULL DEFAULT 0,
+        opacity REAL NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  Future<List<Map<String, Object?>>> getStamps() async {
+    final db = await _database;
+    return (await db.query(_table, orderBy: 'updated_at DESC'))
+        .map((row) => Map<String, Object?>.from(row)).toList();
+  }
+
+  Future<int> saveStamp(Map<String, Object?> stamp) async {
+    final db = await _database;
+    final now = DateTime.now().toIso8601String();
+    final values = <String, Object?>{
+      'name': (stamp['name'] ?? '').toString().trim(),
+      'stamp_type': stamp['stamp_type'] ?? 'Rubber Stamp',
+      'shape': stamp['shape'] ?? 'Round',
+      'text_value': stamp['text_value'] ?? '',
+      'image_data': stamp['image_data'] ?? '',
+      'ink_color': stamp['ink_color'] ?? '#B3261E',
+      'rotation': stamp['rotation'] ?? 0,
+      'opacity': stamp['opacity'] ?? 1,
+      'updated_at': now,
+    };
+    if ((values['name'] as String).isEmpty) {
+      throw const FormatException('Stamp name is required.');
+    }
+    final id = stamp['id'] as int?;
+    if (id == null) {
+      values['created_at'] = now;
+      return db.insert(_table, values);
+    }
+    await db.update(_table, values, where: 'id = ?', whereArgs: [id]);
+    return id;
+  }
+
+  Future<void> deleteStamp(int id) async {
+    final db = await _database;
+    await db.delete(_table, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<Map<String, Object?>?> getStamp(int id) async {
+    final db = await _database;
+    final rows = await db.query(_table, where: 'id = ?', whereArgs: [id], limit: 1);
+    return rows.isEmpty ? null : Map<String, Object?>.from(rows.first);
+  }
+}

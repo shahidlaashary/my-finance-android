@@ -1864,7 +1864,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               )),
             ]),
           ),
-          _field(_stampApplicant, 'First Party Name', required: true), _field(_stampFather, 'S/O'),
+          _field(_stampApplicant, 'Applicant', required: true), _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -1937,7 +1937,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
           ])),
         ] else if (!_stageTwo) ...[
-          _field(_stampApplicant, 'First Party Name', required: true),
+          _field(_stampApplicant, 'Applicant', required: true),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(
@@ -1965,7 +1965,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyOne, 'First Party Name', required: _isEStampFormat),
+              _field(_partyOne, 'First Party', required: _isEStampFormat),
               if (_stageTwo) ...[
                 DropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,
@@ -1989,7 +1989,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ])),
             const SizedBox(width: 10),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyTwo, 'Second Party Name'),
+              _field(_partyTwo, 'Second Party'),
               if (_stageTwo) ...[
                 DropdownButtonFormField<String>(
                   value: _secondPartyRoleOptions.contains(_secondPartyRole.text) ? _secondPartyRole.text : _secondPartyRoleOptions.first,

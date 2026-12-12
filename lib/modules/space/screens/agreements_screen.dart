@@ -1134,12 +1134,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _loadEStampDescriptionSettings() async {
     final service = AgreementFormatService.instance;
-    final descriptions = (await service.getEStampDescriptions())
-        .where((value) => value.trim().toLowerCase() != 'other')
-        .toList();
+    final descriptions = await service.getEStampDescriptions();
     final allowAdd = await service.getAllowEStampDescriptionAddOnAgreementForm();
     final saved = _stampDescription.text.trim();
-    if (widget.record != null && saved.isNotEmpty && saved.trim().toLowerCase() != 'other' && !descriptions.contains(saved)) {
+    if (widget.record != null && saved.isNotEmpty &&
+        saved.toLowerCase() != 'other' && !descriptions.contains(saved)) {
       // Preserve the saved value while editing an older agreement.
       descriptions.add(saved);
     }
@@ -1147,7 +1146,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     setState(() {
       _stampDescriptions = descriptions;
       _allowEStampDescriptionAddOnForm = allowAdd;
-      if (widget.record == null || _stampDescription.text.trim().toLowerCase() == 'other') {
+      if (widget.record == null ||
+          !_stampDescriptions.contains(_stampDescription.text.trim())) {
         _stampDescription.text = descriptions.isNotEmpty ? descriptions.first : '';
       }
     });

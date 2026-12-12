@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/agreement_stamp_service.dart';
+import '../services/my_space_service.dart';
 
 /// Stamp library opened from My Space > Work > Agreement Format Settings.
 class AgreementStampManagerScreen extends StatefulWidget {
@@ -13,9 +14,10 @@ class AgreementStampManagerScreen extends StatefulWidget {
 
 class _AgreementStampManagerScreenState extends State<AgreementStampManagerScreen> {
   Future<List<Map<String, Object?>>>? _stamps;
+  late Future<List<Map<String, Object?>>> _vendors;
   final _service = AgreementStampService.instance;
   @override
-  void initState() { super.initState(); _refresh(); }
+  void initState() { super.initState(); _vendors = MySpaceService.instance.getEStampVendorCities(); _refresh(); }
   void _refresh() => _stamps = _service.getStamps();
 
   Color _color(String value) {
@@ -43,6 +45,17 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
             mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextField(controller: name, decoration: const InputDecoration(labelText: 'Stamp Name', border: OutlineInputBorder())),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<int>(
+                value: vendorCityId,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'E-Stamp Vendor', border: OutlineInputBorder()),
+                items: vendors.map((vendor) => DropdownMenuItem<int>(
+                  value: vendor['id'] as int,
+                  child: Text('${vendor['vendor_name']} • ${vendor['city']}', overflow: TextOverflow.ellipsis),
+                )).toList(),
+                onChanged: (value) => setDialogState(() => vendorCityId = value),
+              ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'Stamp Type', border: OutlineInputBorder()),
                 items: const ['Rubber Stamp','Digital Stamp'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(), onChanged:(v)=>setDialogState(()=>type=v??type)),
@@ -88,7 +101,7 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
       if (saved != true || !mounted) return;
       await _service.saveStamp({
         if (stamp?['id'] != null) 'id': stamp!['id'],
-        'name': name.text, 'stamp_type': type, 'shape': shape,
+        'name': name.text, 'vendor_city_id': vendorCityId, 'stamp_type': type, 'shape': shape,
         'text_value': text.text, 'image_data': imageData,
         'ink_color': color, 'rotation': rotation, 'opacity': opacity, 'size_scale': sizeScale,
       });
@@ -147,7 +160,7 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
         itemBuilder:(context,index){final row=rows[index];return Card(child:ListTile(
           leading:CircleAvatar(backgroundColor:_color(row['ink_color']?.toString()??'#B3261E').withValues(alpha:.12),
             child:Icon(Icons.verified_outlined,color:_color(row['ink_color']?.toString()??'#B3261E'))),
-          title:Text(row['name']?.toString()??''), subtitle:Text('${row['stamp_type']} • ${row['shape']}'),
+          title:Text(row['name']?.toString()??''), subtitle:Text('${row['stamp_type']} • ${row['shape']} • Vendor #${row['vendor_city_id']}'),
           trailing:PopupMenuButton<String>(onSelected:(v){if(v=='view')_view(row);if(v=='edit')_edit(row);if(v=='delete')_delete(row);},
             itemBuilder:(_)=>const [PopupMenuItem(value:'view',child:Text('View')),PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Delete'))]),
         ));});

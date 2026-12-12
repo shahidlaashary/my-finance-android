@@ -398,9 +398,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _allowEStampDescriptionAddOnForm = true;
   int _stampDescriptionDropdownRevision = 0;
   static const List<String> _stampAgentOptions = ['Self', 'Signatory'];
-  List<String> _reasonOptions = AgreementTemplateService.reasons
-      .where((reason) => reason.trim().toLowerCase() != 'other')
-      .toList();
+  List<String> _reasonOptions = AgreementTemplateService.reasons.toList();
   String _signatureData = '';
   String _signatureDataTwo = '';
   String _firstPartySignedAt = '';
@@ -579,17 +577,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         }).toList();
 
   Future<void> _refreshReasonOptions() async {
-    final titles = (await AgreementTemplateService.instance.getReasonTitles())
-        .where((title) => title.trim().toLowerCase() != 'other')
-        .toList();
+    final titles = await AgreementTemplateService.instance.getReasonTitles();
     if (!mounted) return;
     final selected = _reason.text.trim();
-    if (_recordId != null && selected.isNotEmpty &&
-        selected.toLowerCase() != 'other' && !titles.contains(selected)) {
+    if (_recordId != null && selected.isNotEmpty && !titles.contains(selected)) {
       // Keep a deleted/renamed Reason visible only while editing its existing agreement.
       titles.add(selected);
     }
-    if (selected.isEmpty || selected.toLowerCase() == 'other' || !titles.contains(selected)) {
+    if (selected.isEmpty || !titles.contains(selected)) {
       _reason.text = titles.contains('Music Rights Agreement')
           ? 'Music Rights Agreement'
           : (titles.isNotEmpty ? titles.first : AgreementTemplateService.defaultTitle);

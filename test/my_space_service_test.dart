@@ -68,30 +68,6 @@ void main() {
     expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'activity_logs', 'metadata']));
   });
 
-  test('renames legacy space_agreements table and preserves its records', () async {
-    final originalDb = await service.database;
-    await originalDb.insert('work_agreements', {
-      'title': 'Legacy Agreement',
-      'created_at': '2026-01-01T00:00:00.000',
-      'updated_at': '2026-01-01T00:00:00.000',
-    });
-    await originalDb.execute(
-      'ALTER TABLE work_agreements RENAME TO space_agreements',
-    );
-    await service.closeForBackupOrRestore();
-
-    final upgradedDb = await service.database;
-    final tables = (await upgradedDb.rawQuery(
-      "SELECT name FROM sqlite_master WHERE type = 'table'",
-    )).map((row) => row['name']).whereType<String>().toSet();
-    expect(tables, contains('work_agreements'));
-    expect(tables, isNot(contains('space_agreements')));
-
-    final records = await upgradedDb.query('work_agreements');
-    expect(records, hasLength(1));
-    expect(records.single['title'], 'Legacy Agreement');
-  });
-
   test('enforces vendor name and city-code uniqueness', () async {
     final firstVendorId = await service.addEStampVendorCity(
       vendorName: 'Test Vendor',

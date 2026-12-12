@@ -1164,7 +1164,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             SizedBox(
               height: 52,
               child: DropdownButtonFormField<String>(
-                value: _config['pageSize']?.toString() ?? 'A4',
+                value: const ['Legal', 'A4', 'Letter', 'A3', 'A5', 'Custom Size'].contains(_config['pageSize']?.toString()) ? _config['pageSize']?.toString() : 'A4',
                 isDense: true,
                 decoration: const InputDecoration(
                   labelText: 'Page Size',
@@ -1172,11 +1172,30 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
-                items: const ['Legal', 'A4', 'Letter'].map((value) =>
+                items: const ['Legal', 'A4', 'Letter', 'A3', 'A5', 'Custom Size'].map((value) =>
                   DropdownMenuItem(value: value, child: Text(value))).toList(),
                 onChanged: (value) => setState(() => _config['pageSize'] = value ?? 'A4'),
               ),
             ),
+
+            if (_config['pageSize'] == 'Custom Size') ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: TextFormField(
+                  initialValue: (_config['customPageWidthMm'] as num? ?? 210).toString(),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Custom Width (mm)', border: OutlineInputBorder(), isDense: true),
+                  onChanged: (value) => _config['customPageWidthMm'] = double.tryParse(value) ?? _config['customPageWidthMm'] ?? 210,
+                )),
+                const SizedBox(width: 8),
+                Expanded(child: TextFormField(
+                  initialValue: (_config['customPageHeightMm'] as num? ?? 297).toString(),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Custom Height (mm)', border: OutlineInputBorder(), isDense: true),
+                  onChanged: (value) => _config['customPageHeightMm'] = double.tryParse(value) ?? _config['customPageHeightMm'] ?? 297,
+                )),
+              ]),
+            ],
             const SizedBox(height: 8),
             Row(children: [_marginInput('Left Margin', 'marginLeft'),
               const SizedBox(width: 8), _marginInput('Top Margin', 'marginTop')]),

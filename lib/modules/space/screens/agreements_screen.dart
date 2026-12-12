@@ -1754,7 +1754,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                     openBelow: true,
                     value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
-                    decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true),
+                    decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true, floatingLabelBehavior: FloatingLabelBehavior.always),
                     hint: const Text('Select format'),
                     items: const ['E-Stamp', 'General'].map((format) => DropdownMenuItem<String>(
                       value: format, child: Text(format, overflow: TextOverflow.ellipsis),
@@ -2689,25 +2689,6 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
   final Widget? hint;
   final bool openBelow;
 
-  IconData _optionIcon(T? option) {
-    final label = option?.toString().toLowerCase() ?? '';
-    if (label == '__add_e_stamp_description__' || label.contains('add another')) {
-      return Icons.add_circle_outline_rounded;
-    }
-    if (label == 'e-stamp') return Icons.verified_outlined;
-    if (label == 'general') return Icons.description_outlined;
-    if (label == 'legal' || label == 'a4' || label == 'letter') return Icons.article_outlined;
-    if (label == 'self') return Icons.person_outline_rounded;
-    if (label == 'signatory') return Icons.draw_outlined;
-    if (label.contains('vendor') || label.contains('city')) return Icons.storefront_outlined;
-    if (label.contains('mutual')) return Icons.handshake_outlined;
-    if (label.contains('breach')) return Icons.gavel_outlined;
-    if (label.contains('payment')) return Icons.payments_outlined;
-    if (label.contains('reversion') || label.contains('rights')) return Icons.assignment_return_outlined;
-    if (label.contains('early')) return Icons.schedule_outlined;
-    if (label.contains('other')) return Icons.more_horiz_rounded;
-    return Icons.tune_rounded;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -2754,26 +2735,17 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
               value: item.value,
               height: itemHeight,
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  Icon(
-                    _optionIcon(item.value),
-                    size: 17,
-                    color: isSelected ? colors.primary : colors.onSurfaceVariant,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: DefaultTextStyle.merge(
+                  style: (Theme.of(menuContext).textTheme.titleMedium ??
+                          const TextStyle())
+                      .copyWith(
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? colors.primary : colors.onSurface,
                   ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: DefaultTextStyle.merge(
-                      style: TextStyle(
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? colors.primary : colors.onSurface,
-                      ),
-                      child: item.child,
-                    ),
-                  ),
-                  if (isSelected)
-                    Icon(Icons.check_rounded, size: 17, color: colors.primary),
-                ],
+                  child: item.child,
+                ),
               ),
             );
           }).toList(),

@@ -427,6 +427,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   };
   bool get _isEStampFormat => _agreementFormat == 'E-Stamp';
   bool _applyVisualStamp = false;
+  bool _visualStampFeatureEnabled = false;
   int? _selectedVisualStampId;
   List<Map<String, Object?>> _visualStampOptions = [];
   Map<String, Object?>? _visualStampSnapshot;
@@ -563,6 +564,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         : await AgreementFormatService.instance.getFormat(_agreementFormat));
     if (!mounted) return;
     setState(() {
+      _visualStampFeatureEnabled = config['stampEnabled'] == true;
       _visualStampOptions = stamps;
       if (_selectedVisualStampId == null && config['stampEnabled'] == true) {
         final defaultId = (config['defaultStampId'] as num?)?.toInt();
@@ -1906,9 +1908,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Apply Stamp'),
-                    subtitle: const Text('Optional stamp on the final agreement PDF'),
+                    subtitle: Text(_visualStampFeatureEnabled
+                        ? 'Optional stamp on the final agreement PDF'
+                        : 'Enable stamps in Agreement Format Settings first'),
                     value: _applyVisualStamp,
-                    onChanged: _saving ? null : (value) => setState(() => _applyVisualStamp = value),
+                    onChanged: _saving || !_visualStampFeatureEnabled ? null : (value) => setState(() => _applyVisualStamp = value),
                   ),
                   if (_applyVisualStamp) ...[
                     DropdownButtonFormField<int>(

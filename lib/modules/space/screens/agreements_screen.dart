@@ -1859,6 +1859,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       final formatConfig = await AgreementFormatService.instance.getFormat(format);
                       if (!mounted) return;
                       setState(() {
+                        if (_recordId == null && widget.record?['id'] == null) {
+                          _selectedVisualStampId = null;
+                          _visualStampSnapshot = null;
+                          _applyVisualStamp = false;
+                        }
                         _agreementFormat = format;
                         if (_recordId == null && widget.record?['id'] == null) {
                           final configuredPageSize = formatConfig['pageSize']?.toString();

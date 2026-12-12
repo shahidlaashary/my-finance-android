@@ -13,32 +13,85 @@ class AgreementTemplateDocumentService {
 
   static bool isRichDocument(String value) => value.startsWith(_prefix);
 
-  static Document decode(String value) {
-    if (isRichDocument(value)) {
-      try {
-        final decoded = jsonDecode(value.substring(_prefix.length));
-        if (decoded is List) return Document.fromJson(decoded);
-      } catch (_) {
-        // A damaged/newer document should not prevent opening the template.
+  static Map<String, dynamic>? _envelope(String value) {
+    if (!isRichDocument(value)) return null;
+    try {
+      final decoded = jsonDecode(value.substring(_prefix.length));
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+    return null;
+  }
+
+  static List<dynamic>? _documentJson(String value) {
+    if (!isRichDocument(value)) return null;
+    try {
+      final decoded = jsonDecode(value.substring(_prefix.length));
+      if (decoded is List) return decoded;
+      if (decoded is Map && decoded['document'] is List) {
+        return List<dynamic>.from(decoded['document'] as List);
       }
+    } catch (_) {}
+    return null;
+  }
+
+  static Document decode(String value) {
+    final delta = _documentJson(value);
+    if (delta != null) {
+      try {
+        return Document.fromJson(delta);
+      } catch (_) {}
     }
     final legacy = value.endsWith('\n') ? value : '$value\n';
     return Document.fromJson(<dynamic>[<String, dynamic>{'insert': legacy}]);
   }
 
-  static String encode(Document document) =>
-      '$_prefix${jsonEncode(document.toDelta().toJson())}';
+  /// Retains up to 20 previous document versions in the same TEXT value.
+  /// No schema or database migration is required.
+  static String encode(Document document, {String previousBody = ''}) {
+    final current = document.toDelta().toJson();
+    final versions = <Map<String, dynamic>>[];
+    final previous = _envelope(previousBody);
+    final oldVersions = previous?['versions'];
+    if (oldVersions is List) {
+      for (final item in oldVersions.whereType<Map>()) {
+        versions.add(Map<String, dynamic>.from(item));
+      }
+    }
+    final previousDelta = _documentJson(previousBody);
+    if (previousDelta != null &&
+        jsonEncode(previousDelta) != jsonEncode(current)) {
+      versions.add(<String, dynamic>{
+        'savedAt': DateTime.now().toIso8601String(),
+        'document': previousDelta,
+      });
+    }
+    if (versions.length > 20) {
+      versions.removeRange(0, versions.length - 20);
+    }
+    return _prefix + jsonEncode(<String, dynamic>{
+      'document': current,
+      'versions': versions,
+    });
+  }
 
-  /// Converts rich documents to the legacy clause text expected by agreement
-  /// generation and the existing PDF layout. Inline formatting is retained in
-  /// the saved template; the legacy agreement renderer receives semantic text.
+  static List<Map<String, dynamic>> versionHistory(String value) {
+    final raw = _envelope(value)?['versions'];
+    if (raw is! List) return [];
+    return raw.whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList()
+        .reversed
+        .toList();
+  }
+
+  /// Converts rich documents to the semantic text expected by agreement forms.
+  /// Protected fields are emitted as their original internal token.
   static String toPlainText(String value) {
-    if (!isRichDocument(value)) return value;
+    final delta = _documentJson(value);
+    if (delta == null) return value;
     try {
-      final decoded = jsonDecode(value.substring(_prefix.length));
-      if (decoded is! List) return value;
       final output = StringBuffer();
-      for (final operation in decoded.whereType<Map>()) {
+      for (final operation in delta.whereType<Map>()) {
         final insert = operation['insert'];
         if (insert is String) {
           output.write(insert);
@@ -85,6 +138,8 @@ class AgreementTemplateEmbed extends CustomBlockEmbed {
     double cellPadding = 7,
     double borderWidth = 1,
     String alignment = 'left',
+    String borderColor = 'outline',
+    String headerColor = 'surface',
   }) => AgreementTemplateEmbed(jsonEncode(<String, dynamic>{
     'kind': 'table',
     'rows': rows,
@@ -93,5 +148,7 @@ class AgreementTemplateEmbed extends CustomBlockEmbed {
     'cellPadding': cellPadding,
     'borderWidth': borderWidth,
     'alignment': alignment,
+    'borderColor': borderColor,
+    'headerColor': headerColor,
   }));
 }

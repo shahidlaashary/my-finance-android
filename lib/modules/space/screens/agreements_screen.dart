@@ -2697,7 +2697,10 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final selected = items.where((item) => item.value == value).firstOrNull;
+        DropdownMenuItem<T>? selected;
+        for (final item in items) {
+          if (item.value == value) { selected = item; break; }
+        }
         return MenuAnchor(
           menuChildren: items.map((item) {
             return MenuItemButton(

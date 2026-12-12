@@ -850,8 +850,8 @@ class _AgreementTableEmbed extends StatelessWidget {
                                 icon: const Icon(Icons.data_object, size: 18),
                                 onSelected: (token) {
                                   final selection = cells[r][col].selection;
-                                  final start = selection.start.clamp(0, cells[r][col].text.length);
-                                  final end = selection.end.clamp(start, cells[r][col].text.length);
+                                  final start = selection.start.clamp(0, cells[r][col].text.length).toInt();
+                                  final end = selection.end.clamp(start, cells[r][col].text.length).toInt();
                                   final next = cells[r][col].text.replaceRange(start, end, token);
                                   cells[r][col].value = TextEditingValue(
                                     text: next,

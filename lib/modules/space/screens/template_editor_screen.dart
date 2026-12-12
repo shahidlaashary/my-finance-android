@@ -296,36 +296,38 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   }
 
   Widget _buildToolbar(ColorScheme colors) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
     decoration: BoxDecoration(
       border: Border.symmetric(horizontal: BorderSide(color: colors.outlineVariant)),
     ),
-    child: Column(children: [
-      SizedBox(
-        height: 46,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(
-              tooltip: 'Insert Field',
-              onPressed: _chooseField,
-              icon: const Icon(Icons.data_object),
-            ),
-            IconButton(
-              tooltip: 'Insert Table',
-              onPressed: _insertTable,
-              icon: const Icon(Icons.table_chart_outlined),
-            ),
-            const VerticalDivider(width: 8, indent: 9, endIndent: 9),
-            quill.QuillSimpleToolbar(
-              controller: _document,
-              config: const quill.QuillSimpleToolbarConfig(),
-            ),
-          ]),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(children: [
+          IconButton(
+            tooltip: 'Insert Field',
+            visualDensity: VisualDensity.compact,
+            onPressed: _chooseField,
+            icon: const Icon(Icons.data_object),
+          ),
+          IconButton(
+            tooltip: 'Insert Table',
+            visualDensity: VisualDensity.compact,
+            onPressed: _insertTable,
+            icon: const Icon(Icons.table_chart_outlined),
+          ),
+          const Spacer(),
+          const Text('Formatting tools', style: TextStyle(fontSize: 11)),
+        ]),
+        quill.QuillSimpleToolbar(
+          controller: _document,
+          config: const quill.QuillSimpleToolbarConfig(),
         ),
-      ),
-    ]),
+      ],
+    ),
   );
+
 }
 
 class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
@@ -466,7 +468,6 @@ class _AgreementTableEmbed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final border = Border.all(color: Theme.of(context).colorScheme.outlineVariant);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

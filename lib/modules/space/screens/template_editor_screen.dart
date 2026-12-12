@@ -954,7 +954,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         ],
       ),
       body: SafeArea(
-        child: Column(children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           if (MediaQuery.of(context).viewInsets.bottom == 0 || _titleFocus.hasFocus)
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -974,13 +976,16 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           if (!_previewMode) _buildToolbar(colors),
           Expanded(
             child: Container(
+              width: double.infinity,
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               decoration: BoxDecoration(
                 color: colors.surface,
                 border: Border.all(color: colors.outlineVariant),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Column(children: [
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),

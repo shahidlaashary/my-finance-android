@@ -945,9 +945,7 @@ class _AgreementTableEmbed extends StatelessWidget {
             defaultColumnWidth: FixedColumnWidth(columnWidth),
             border: TableBorder.all(color: color, width: borderWidth),
             children: rows.asMap().entries.map((entry) => TableRow(
-              decoration: entry.key == 0
-                ? BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest)
-                : null,
+              decoration: entry.key == 0 ? BoxDecoration(color: header) : null,
               children: entry.value.map((cell) => SizedBox(
                 height: rowHeight,
                 child: Padding(

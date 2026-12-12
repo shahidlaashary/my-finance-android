@@ -38,6 +38,18 @@ void main() {
     );
     final tables = rows.map((row) => row['name']).toSet();
 
+    final agreementColumns = await db.rawQuery('PRAGMA table_info(space_agreements)');
+    final agreementColumnNames = agreementColumns
+        .map((column) => column['name']?.toString())
+        .whereType<String>()
+        .toSet();
+    expect(agreementColumnNames, containsAll([
+      'first_party_role',
+      'second_party_role',
+      'template_id',
+      'template_body_snapshot',
+    ]));
+
     expect(tables, containsAll([
       'space_items',
       'space_agreements',

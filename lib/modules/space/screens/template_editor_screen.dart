@@ -821,7 +821,7 @@ class _AgreementTableEmbed extends StatelessWidget {
 
   Future<void> _edit(BuildContext context) async {
     if (readOnly) return;
-    final cells = rows.map((row) => row.map(TextEditingController.new).toList()).toList();
+    final cells = rows.map((row) => row.map((cell) => TextEditingController(text: cell)).toList()).toList();
     var nextColumnWidth = columnWidth;
     var nextRowHeight = rowHeight;
     var nextCellPadding = cellPadding;

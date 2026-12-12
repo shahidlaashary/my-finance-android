@@ -430,7 +430,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 border: Border.all(color: Theme.of(context).colorScheme.outline),
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: const BorderRadius.all(Radius.circular(4)),
               ),
               child: Row(
                 children: [
@@ -441,8 +441,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       style: TextStyle(fontSize: 12),
                     ),
                   ),
-                  Switch(
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  Transform.scale(
+                    scaleX: 1,
+                    scaleY: 0.78,
+                    child: Switch(
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
                         states.contains(MaterialState.selected)
                             ? const Icon(Icons.check, size: 14)
@@ -450,6 +453,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       value: _allowDescriptionAddOnForm,
                       onChanged: (value) => setState(
                         () => _allowDescriptionAddOnForm = value,
+                      ),
                     ),
                   ),
                 ],

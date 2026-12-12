@@ -354,6 +354,70 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     _editorFocus.requestFocus();
   }
 
+  Future<void> _insertConditionalSection() async {
+    const fields = <String, String>{
+      'First Party': 'party_one',
+      'Second Party': 'party_two',
+      'Address': 'address',
+      'Label Name': 'label_name',
+      'Territory': 'territory',
+      'Agreement Term': 'term_years',
+      'Witness Name': 'witness_name',
+      'First Party Role': 'first_party_role',
+      'Second Party Role': 'second_party_role',
+    };
+    var selectedLabel = fields.keys.first;
+    final contentController = TextEditingController();
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Conditional Section'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              value: selectedLabel,
+              decoration: const InputDecoration(labelText: 'Show section when', isDense: true),
+              items: fields.keys.map((label) =>
+                DropdownMenuItem(value: label, child: Text(label))).toList(),
+              onChanged: (value) => setDialogState(() => selectedLabel = value ?? selectedLabel),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: contentController,
+              minLines: 3,
+              maxLines: 6,
+              decoration: const InputDecoration(
+                labelText: 'Conditional content',
+                hintText: 'This clause appears only when the selected field has a value.',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Insert')),
+          ],
+        ),
+      ),
+    );
+    if (saved == true && contentController.text.trim().isNotEmpty) {
+      final selection = _document.selection;
+      final start = selection.start.clamp(0, _document.document.length - 1).toInt();
+      _document.replaceText(
+        start,
+        selection.end - selection.start,
+        quill.BlockEmbed.custom(AgreementTemplateEmbed.conditional(
+          field: fields[selectedLabel]!,
+          label: selectedLabel,
+          content: contentController.text.trim(),
+        )),
+        TextSelection.collapsed(offset: start + 1),
+      );
+      _editorFocus.requestFocus();
+    }
+    contentController.dispose();
+  }
+
   Future<void> _insertTable() async {
     final dimensions = await showDialog<List<int>>(
       context: context,
@@ -670,6 +734,12 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             icon: const Icon(Icons.view_list_outlined),
           ),
           IconButton(
+            tooltip: 'Conditional Section',
+            visualDensity: VisualDensity.compact,
+            onPressed: _insertConditionalSection,
+            icon: const Icon(Icons.rule_folder_outlined),
+          ),
+          IconButton(
             tooltip: 'Find & Replace',
             visualDensity: VisualDensity.compact,
             onPressed: _findReplace,
@@ -715,6 +785,61 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
   Widget build(BuildContext context, quill.EmbedContext embedContext) {
     final embed = embedContext.node.value.data;
     final payload = Map<String, dynamic>.from(jsonDecode(embed) as Map);
+    if (payload['kind'] == 'conditional') {
+      final label = payload['label']?.toString() ?? 'Selected field';
+      final field = payload['field']?.toString() ?? '';
+      final content = payload['content']?.toString() ?? '';
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: InputChip(
+          avatar: const Icon(Icons.rule_folder_outlined, size: 16),
+          label: Text('If $label is provided'),
+          subtitle: null,
+          visualDensity: VisualDensity.compact,
+          onPressed: embedContext.readOnly ? null : () async {
+            final controller = TextEditingController(text: content);
+            final action = await showDialog<String>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: Text('Conditional: $label'),
+                content: TextField(
+                  controller: controller,
+                  minLines: 3,
+                  maxLines: 7,
+                  decoration: const InputDecoration(
+                    labelText: 'Content',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(dialogContext, 'cancel'), child: const Text('Cancel')),
+                  TextButton(onPressed: () => Navigator.pop(dialogContext, 'delete'), child: const Text('Delete')),
+                  FilledButton(onPressed: () => Navigator.pop(dialogContext, 'save'), child: const Text('Save')),
+                ],
+              ),
+            );
+            final offset = embedContext.node.documentOffset;
+            if (action == 'delete') {
+              embedContext.controller.replaceText(
+                offset, 1, '', TextSelection.collapsed(offset: offset),
+              );
+            } else if (action == 'save' && controller.text.trim().isNotEmpty) {
+              embedContext.controller.replaceText(
+                offset,
+                1,
+                quill.BlockEmbed.custom(AgreementTemplateEmbed.conditional(
+                  field: field,
+                  label: label,
+                  content: controller.text.trim(),
+                )),
+                TextSelection.collapsed(offset: offset + 1),
+              );
+            }
+            controller.dispose();
+          },
+        ),
+      );
+    }
     if (payload['kind'] == 'field') {
       final label = payload['label']?.toString() ?? 'Field';
       final code = payload['code']?.toString() ?? '';

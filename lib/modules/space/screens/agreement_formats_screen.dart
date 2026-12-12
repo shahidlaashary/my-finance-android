@@ -1164,7 +1164,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             SizedBox(
               height: 52,
               child: DropdownButtonFormField<String>(
-                value: const ['Legal', 'A4', 'Letter', 'A3', 'A5', 'Custom Size'].contains(_config['pageSize']?.toString()) ? _config['pageSize']?.toString() : 'A4',
+                value: const ['A3', 'A4', 'A5', 'Legal', 'Letter', 'Custom Size'].contains(_config['pageSize']?.toString()) ? _config['pageSize']?.toString() : 'A4',
                 isDense: true,
                 decoration: const InputDecoration(
                   labelText: 'Page Size',
@@ -1172,7 +1172,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
-                items: const ['Legal', 'A4', 'Letter', 'A3', 'A5', 'Custom Size'].map((value) =>
+                items: const ['A3', 'A4', 'A5', 'Legal', 'Letter', 'Custom Size'].map((value) =>
                   DropdownMenuItem(value: value, child: Text(value))).toList(),
                 onChanged: (value) => setState(() => _config['pageSize'] = value ?? 'A4'),
               ),

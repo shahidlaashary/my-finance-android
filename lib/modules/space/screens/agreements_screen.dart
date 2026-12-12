@@ -2668,7 +2668,7 @@ class _AgreementSignaturePainter extends CustomPainter {
 }
 
 
-/// A field-width anchored dropdown used where the popup must match its field.
+/// Agreement dropdown using the same field-width PopupMenuButton pattern as Docs filters.
 class CompactDropdownButtonFormField<T> extends StatelessWidget {
   const CompactDropdownButtonFormField({
     super.key,
@@ -2685,57 +2685,105 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
   final InputDecoration decoration;
   final Widget? hint;
 
+  IconData _optionIcon(T? option) {
+    final label = option?.toString().toLowerCase() ?? '';
+    if (label == '__add_e_stamp_description__' || label.contains('add another')) {
+      return Icons.add_circle_outline_rounded;
+    }
+    if (label == 'e-stamp') return Icons.verified_outlined;
+    if (label == 'general') return Icons.description_outlined;
+    if (label == 'legal' || label == 'a4' || label == 'letter') return Icons.article_outlined;
+    if (label == 'self') return Icons.person_outline_rounded;
+    if (label == 'signatory') return Icons.draw_outlined;
+    if (label.contains('vendor') || label.contains('city')) return Icons.storefront_outlined;
+    if (label.contains('mutual')) return Icons.handshake_outlined;
+    if (label.contains('breach')) return Icons.gavel_outlined;
+    if (label.contains('payment')) return Icons.payments_outlined;
+    if (label.contains('reversion') || label.contains('rights')) return Icons.assignment_return_outlined;
+    if (label.contains('early')) return Icons.schedule_outlined;
+    if (label.contains('other')) return Icons.more_horiz_rounded;
+    return Icons.tune_rounded;
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         DropdownMenuItem<T>? selected;
         for (final item in items) {
-          if (item.value == value) { selected = item; break; }
+          if (item.value == value) {
+            selected = item;
+            break;
+          }
         }
-        return MenuAnchor(
-          menuChildren: items.map((item) {
-            return MenuItemButton(
-              onPressed: onChanged == null || item.value == null
-                  ? null
-                  : () => onChanged!(item.value),
-              style: const ButtonStyle(
-                padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                minimumSize: WidgetStatePropertyAll(Size.zero),
-              ),
-              child: SizedBox(
-                width: constraints.maxWidth,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  child: item.child,
-                ),
+
+        const itemHeight = 42.0;
+        final screenHeight = MediaQuery.sizeOf(context).height;
+        final maxMenuHeight = screenHeight * .65;
+        final estimatedMenuHeight =
+            (items.length * itemHeight + 8).clamp(0.0, maxMenuHeight);
+        const fieldHeight = 56.0;
+        final verticalOffset = (fieldHeight - estimatedMenuHeight) / 2;
+
+        final colors = Theme.of(context).colorScheme;
+        return PopupMenuButton<T>(
+          tooltip: decoration.labelText?.toString() ?? 'Select',
+          position: PopupMenuPosition.over,
+          offset: Offset(0, verticalOffset),
+          padding: EdgeInsets.zero,
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            maxWidth: constraints.maxWidth,
+            maxHeight: maxMenuHeight,
+          ),
+          color: colors.surface,
+          elevation: 8,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
+            side: BorderSide(color: colors.outlineVariant.withValues(alpha: .8)),
+          ),
+          enabled: onChanged != null,
+          onSelected: (selectedValue) => onChanged?.call(selectedValue),
+          itemBuilder: (menuContext) => items.map((item) {
+            final isSelected = item.value == value;
+            return PopupMenuItem<T>(
+              value: item.value,
+              height: itemHeight,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  Icon(
+                    _optionIcon(item.value),
+                    size: 17,
+                    color: isSelected ? colors.primary : colors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected ? colors.primary : colors.onSurface,
+                      ),
+                      child: item.child,
+                    ),
+                  ),
+                  if (isSelected)
+                    Icon(Icons.check_rounded, size: 17, color: colors.primary),
+                ],
               ),
             );
           }).toList(),
-          style: MenuStyle(
-            padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-            minimumSize: WidgetStatePropertyAll(Size(constraints.maxWidth, 0)),
-            maximumSize: WidgetStatePropertyAll(Size(constraints.maxWidth, double.infinity)),
-          ),
-          builder: (context, controller, child) => InkWell(
-            onTap: onChanged == null
-                ? null
-                : () => controller.isOpen ? controller.close() : controller.open(),
-            borderRadius: decoration.border is OutlineInputBorder
-                ? (decoration.border as OutlineInputBorder).borderRadius
-                : BorderRadius.circular(4),
-            child: InputDecorator(
-              decoration: decoration.copyWith(
-                enabled: onChanged != null,
-                suffixIcon: const Icon(Icons.arrow_drop_down),
-              ),
-              isEmpty: selected == null,
-              child: selected?.child ?? hint ?? const SizedBox.shrink(),
+          child: InputDecorator(
+            decoration: decoration.copyWith(
+              enabled: onChanged != null,
+              suffixIcon: const Icon(Icons.arrow_drop_down),
             ),
+            isEmpty: selected == null,
+            child: selected?.child ?? hint ?? const SizedBox.shrink(),
           ),
         );
       },
     );
   }
 }
-

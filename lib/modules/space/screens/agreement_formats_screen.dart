@@ -6,6 +6,8 @@ import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
+import 'package:my_finance/modules/space/services/agreement_stamp_service.dart';
+import 'agreement_stamp_manager_screen.dart';
 
 class AgreementFormatsScreen extends StatelessWidget {
   const AgreementFormatsScreen({super.key});
@@ -66,6 +68,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   List<String> _descriptions = [];
   String? _selectedDescription;
   bool _allowDescriptionAddOnForm = true;
+  List<Map<String, Object?>> _availableStamps = [];
   final TextEditingController _declarationEnglishController =
       TextEditingController();
   final TextEditingController _declarationUrduController =
@@ -89,6 +92,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
+    _availableStamps = await AgreementStampService.instance.getStamps();
+    _config['stampEnabled'] ??= false;
+    _config['defaultStampId'] ??= null;
     final declarationType = _config['declarationType']?.toString() ?? 'standard';
     _declarationEnglishController.text = declarationType == 'accuracy'
         ? (_config['declarationAccuracyTextEnglish']?.toString() ??
@@ -1069,6 +1075,54 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    const Expanded(child: Text('Agreement Stamp', style: TextStyle(fontWeight: FontWeight.w600))),
+                    Switch.adaptive(
+                      value: _config['stampEnabled'] == true,
+                      onChanged: (value) => setState(() => _config['stampEnabled'] = value),
+                    ),
+                  ]),
+                  DropdownButtonFormField<int?>(
+                    value: _availableStamps.any((stamp) => stamp['id'] == _config['defaultStampId'])
+                        ? _config['defaultStampId'] as int
+                        : null,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Default Stamp', border: OutlineInputBorder(), isDense: true),
+                    hint: const Text('No default stamp'),
+                    items: [
+                      const DropdownMenuItem<int?>(value: null, child: Text('No default stamp')),
+                      ..._availableStamps.map((stamp) => DropdownMenuItem<int?>(
+                        value: stamp['id'] as int,
+                        child: Text(stamp['name']?.toString() ?? 'Stamp', overflow: TextOverflow.ellipsis),
+                      )),
+                    ],
+                    onChanged: (value) => setState(() => _config['defaultStampId'] = value),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      await Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => const AgreementStampManagerScreen(),
+                      ));
+                      final stamps = await AgreementStampService.instance.getStamps();
+                      if (mounted) setState(() {
+                        _availableStamps = stamps;
+                        if (!_availableStamps.any((stamp) => stamp['id'] == _config['defaultStampId'])) {
+                          _config['defaultStampId'] = null;
+                        }
+                      });
+                    },
+                    icon: const Icon(Icons.verified_outlined),
+                    label: const Text('Manage My Stamps'),
+                  ),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 8),
             SizedBox(
               height: 52,
               child: DropdownButtonFormField<String>(

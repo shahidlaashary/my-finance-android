@@ -399,6 +399,18 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             icon: const Icon(Icons.data_object),
           ),
           IconButton(
+            tooltip: 'Clause Library',
+            visualDensity: VisualDensity.compact,
+            onPressed: _openClauseLibrary,
+            icon: const Icon(Icons.library_books_outlined),
+          ),
+          IconButton(
+            tooltip: 'Signature Block',
+            visualDensity: VisualDensity.compact,
+            onPressed: _insertSignatureBlock,
+            icon: const Icon(Icons.draw_outlined),
+          ),
+          IconButton(
             tooltip: 'Insert Table',
             visualDensity: VisualDensity.compact,
             onPressed: _insertTable,

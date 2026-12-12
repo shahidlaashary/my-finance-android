@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 
@@ -140,6 +141,14 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     for (final value in AgreementTemplateService.defaultTemplates.values) {
       collect(value);
     }
+    final prefs = await SharedPreferences.getInstance();
+    for (final saved in prefs.getStringList('space_agreement_template_clauses_v1') ?? const <String>[]) {
+      try {
+        final item = Map<String, dynamic>.from(jsonDecode(saved) as Map);
+        final body = item['body']?.toString().trim() ?? '';
+        if (body.isNotEmpty) clauses.add(body);
+      } catch (_) {}
+    }
     final selected = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -170,6 +179,48 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       ),
     );
     if (selected != null) _insertTextAtCursor('\n$selected\n');
+  }
+
+  Future<void> _saveSelectedClause() async {
+    final selection = _document.selection;
+    final length = selection.end - selection.start;
+    if (length <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select some text in the document first.')),
+      );
+      return;
+    }
+    final body = _document.document.getPlainText(selection.start, length).trim();
+    if (body.isEmpty) return;
+    final nameController = TextEditingController(
+      text: body.split('\\n').first.trim().replaceFirst(RegExp(r'^\\d+\\.\\s*'), ''),
+    );
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Save Reusable Clause'),
+        content: TextField(
+          controller: nameController,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Clause name', border: OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, nameController.text.trim()), child: const Text('Save')),
+        ],
+      ),
+    );
+    nameController.dispose();
+    if (name == null || name.trim().isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    final values = prefs.getStringList('space_agreement_template_clauses_v1') ?? <String>[];
+    values.add(jsonEncode(<String, String>{'title': name.trim(), 'body': body}));
+    await prefs.setStringList('space_agreement_template_clauses_v1', values);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reusable clause saved to Clause Library.')),
+      );
+    }
   }
 
   void _insertSignatureBlock() {
@@ -757,6 +808,12 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             visualDensity: VisualDensity.compact,
             onPressed: _openClauseLibrary,
             icon: const Icon(Icons.library_books_outlined),
+          ),
+          IconButton(
+            tooltip: 'Save Selection as Reusable Clause',
+            visualDensity: VisualDensity.compact,
+            onPressed: _saveSelectedClause,
+            icon: const Icon(Icons.bookmark_add_outlined),
           ),
           IconButton(
             tooltip: 'Signature Block',

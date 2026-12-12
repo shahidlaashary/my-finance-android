@@ -1,9 +1,22 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('uses the Agreement Form page size for PDF generation', () async {
+    final page = await AgreementPdfService.instance.resolvePageFormat({
+      'template_title_snapshot': 'General',
+      'page_size': 'Letter',
+    });
+    expect(page.width, PdfPageFormat.letter.width);
+    expect(page.height, PdfPageFormat.letter.height);
+  });
+
   test('resolves every supported template placeholder from agreement data', () {
     final rendered = AgreementPdfService.instance.renderClauses({
       'template_body_snapshot': [

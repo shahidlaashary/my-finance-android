@@ -619,7 +619,7 @@ class _AgreementTableEmbed extends StatelessWidget {
           Expanded(child: Text(label, style: const TextStyle(fontSize: 12))),
           Text(value.toStringAsFixed(1), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
         ]),
-        Slider(value: value.clamp(min, max), min: min, max: max, onChanged: changed),
+        Slider(value: value.clamp(min, max).toDouble(), min: min, max: max, onChanged: changed),
       ]);
 
   @override

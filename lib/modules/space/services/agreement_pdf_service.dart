@@ -409,6 +409,8 @@ class AgreementPdfService {
               .toList();
           if (rows.isNotEmpty) {
             final columnCount = rows.map((row) => row.length).reduce((a, b) => a > b ? a : b);
+            final columnWidth = (payload['columnWidth'] as num?)?.toDouble() ?? 120;
+            final rowHeight = (payload['rowHeight'] as num?)?.toDouble() ?? 38;
             final tableBorderColor = switch (payload['borderColor']?.toString()) {
               'black' => PdfColors.black,
               'blue' => PdfColors.blue,
@@ -429,14 +431,24 @@ class AgreementPdfService {
             widgets.add(pw.Table(
               border: pw.TableBorder.all(color: tableBorderColor, width:
                 (payload['borderWidth'] as num?)?.toDouble() ?? .7),
+              columnWidths: {
+                for (var column = 0; column < columnCount; column++)
+                  column: pw.FixedColumnWidth(columnWidth),
+              },
               children: rows.asMap().entries.map((entry) => pw.TableRow(
                 decoration: entry.key == 0
                     ? pw.BoxDecoration(color: tableHeaderColor)
                     : null,
                 children: List.generate(columnCount, (index) {
                   final value = index < entry.value.length ? entry.value[index] : '';
-                  return pw.Padding(
+                  return pw.Container(
+                    constraints: pw.BoxConstraints(minHeight: rowHeight),
                     padding: pw.EdgeInsets.all((payload['cellPadding'] as num?)?.toDouble() ?? 5),
+                    alignment: switch (tableAlignment) {
+                      pw.TextAlign.center => pw.Alignment.center,
+                      pw.TextAlign.right => pw.Alignment.centerRight,
+                      _ => pw.Alignment.centerLeft,
+                    },
                     child: pw.Text(value, textAlign: tableAlignment, style: pw.TextStyle(
                       fontSize: baseSize - 1,
                       fontWeight: entry.key == 0 ? pw.FontWeight.bold : pw.FontWeight.normal,

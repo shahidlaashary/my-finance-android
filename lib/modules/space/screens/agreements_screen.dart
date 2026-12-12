@@ -1752,7 +1752,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               children: [
                 Expanded(
                   child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
-                    menuWidth: menuWidth,
                     value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true),
@@ -1783,7 +1782,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
-                    menuWidth: menuWidth,
                     value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
@@ -1843,7 +1841,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
-                menuWidth: menuWidth,
                 key: ValueKey('stamp-description-$_stampDescriptionDropdownRevision-${_stampDescription.text}'),
                 value: _stampDescriptions.contains(_stampDescription.text)
                     ? _stampDescription.text
@@ -1870,7 +1867,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ))),
               const SizedBox(width: 10),
               Expanded(child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
-                menuWidth: menuWidth,
                 value: _stampAgentOptions.contains(_stampAgent.text) ? _stampAgent.text : 'Self',
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Agent', border: OutlineInputBorder(), isDense: true),
@@ -1901,7 +1897,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ]),
           ),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
-            menuWidth: menuWidth,
             value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
@@ -1923,7 +1918,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 final vendors = snapshot.data ?? [];
                 final selectedExists = vendors.any((row) => row['id'] == _stampVendorCityId);
                 return LayoutBuilder(builder: (context, constraints) => DropdownButtonFormField<int>(
-                  menuWidth: constraints.maxWidth,
                   value: selectedExists ? _stampVendorCityId : null,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Vendor Information', border: OutlineInputBorder(), isDense: true),
@@ -1967,7 +1961,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 Expanded(
                   flex: 1,
                   child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
-                    menuWidth: menuWidth,
                     value: _stampAgentOptions.contains(_stampAgent.text)
                         ? _stampAgent.text
                         : 'Self',
@@ -1995,7 +1988,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: _withCompactDropdownWidth((menuWidth) => DropdownButtonFormField<String>(
-            menuWidth: menuWidth,
             value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),

@@ -972,7 +972,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   return ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text(row['vendor_name'].toString()),
+                    title: Text(
+                      row['vendor_name'].toString(),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     subtitle: Text('${row['province_code']}-${row['city_code']} • ${row['city']}'),
                     trailing: Transform.translate(
                       offset: const Offset(16, 0),

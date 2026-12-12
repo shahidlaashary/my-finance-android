@@ -2758,12 +2758,14 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
           fieldRect = topLeft & fieldBox.size;
         }
 
-        final availableAbove =
-            (fieldRect.top - screenEdgeGap).clamp(0.0, overlayHeight);
+        final availableAbove = (fieldRect.top - screenEdgeGap)
+            .clamp(0.0, overlayHeight)
+            .toDouble();
         final availableBelow = (overlayHeight -
                 fieldRect.bottom -
                 screenEdgeGap)
-            .clamp(0.0, overlayHeight);
+            .clamp(0.0, overlayHeight)
+            .toDouble();
         final desiredMenuHeight = math.min(
           items.length * itemHeight + menuVerticalPadding,
           overlayHeight * screenHeightFraction,
@@ -2875,10 +2877,12 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
     const screenEdgeGap = 8.0;
     final overlayWidth = MediaQuery.sizeOf(context).width;
     final left = fieldRect.left
-        .clamp(0.0, math.max(0.0, overlayWidth - menuWidth));
-    final top = openAbove
-        ? math.max(0.0, fieldRect.top - menuHeight - screenEdgeGap)
-        : fieldRect.bottom;
+        .clamp(0.0, math.max(0.0, overlayWidth - menuWidth))
+        .toDouble();
+    final top = (openAbove
+            ? math.max(0.0, fieldRect.top - menuHeight - screenEdgeGap)
+            : fieldRect.bottom)
+        .toDouble();
     final routeAnimation = CurvedAnimation(
       parent: animation,
       curve: Curves.easeOutCubic,

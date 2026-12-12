@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
 
 /// Manages reusable agreement template content for each Agreement Reason.
 class AgreementTemplateService {
@@ -173,7 +174,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
       return defaultTemplates[reason] ?? '';
     }
     final body = rows.first['body']?.toString() ?? '';
-    if (body.trim().isNotEmpty) return body;
+    if (body.trim().isNotEmpty) return AgreementTemplateDocumentService.toPlainText(body);
     if (reason == defaultTitle) return builtInClauses;
     return defaultTemplates[reason] ?? '';
   }

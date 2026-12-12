@@ -424,7 +424,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ),
                 Switch(
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  visualDensity: VisualDensity.compact,
                   value: _allowEStampDescriptionAddOnForm,
                   onChanged: (value) => setState(() => _allowEStampDescriptionAddOnForm = value),
                 ),

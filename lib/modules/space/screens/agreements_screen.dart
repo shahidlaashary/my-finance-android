@@ -18,6 +18,7 @@ import 'package:my_finance/modules/space/services/agreement_template_document_se
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
+import 'package:my_finance/modules/space/services/agreement_stamp_service.dart';
 
 /// My Space agreements create, edit aur review karne ki screen.
 class AgreementsScreen extends StatefulWidget {
@@ -425,6 +426,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Gilgit-Baltistan': 'GB', 'Azad Jammu & Kashmir': 'AJK',
   };
   bool get _isEStampFormat => _agreementFormat == 'E-Stamp';
+  bool _applyVisualStamp = false;
+  int? _selectedVisualStampId;
+  List<Map<String, Object?>> _visualStampOptions = [];
+  Map<String, Object?>? _visualStampSnapshot;
   String _newStampId(Map<String, Object?> vendor) {
     final random = math.Random.secure();
     final suffix = List.generate(16, (_) => random.nextInt(16).toRadixString(16)).join().toUpperCase();
@@ -456,6 +461,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final stampMatch = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> stampMeta = {};
     if (stampMatch != null) { try { stampMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(stampMatch.group(1)!)))); } catch (_) {} }
+    final visualStampMatch = RegExp(r'\[\[VISUAL_STAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
+    Map<String, dynamic> visualStampMeta = {};
+    if (visualStampMatch != null) { try { visualStampMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(visualStampMatch.group(1)!)))); } catch (_) {} }
+    _applyVisualStamp = visualStampMeta['enabled'] == true;
+    _selectedVisualStampId = (visualStampMeta['id'] as num?)?.toInt();
+    _visualStampSnapshot = visualStampMeta.isEmpty ? null : Map<String, Object?>.from(visualStampMeta);
+    _loadVisualStampOptions();
     final agreementMetaMatch = RegExp(r'\[\[AGREEMENT_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> agreementMeta = {};
     if (agreementMetaMatch != null) { try { agreementMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(agreementMetaMatch.group(1)!)))); } catch (_) {} }
@@ -463,7 +475,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampBarcodeValue = stampMeta['barcode_value']?.toString() ?? '';
     _notes = TextEditingController(text: rawNotes
       .replaceAll(RegExp(r'\n?\[\[ESTAMP_DATA:[^\]]+\]\]'), '')
-      .replaceAll(RegExp(r'\n?\[\[AGREEMENT_DATA:[^\]]+\]\]'), '').trim());
+      .replaceAll(RegExp(r'\n?\[\[AGREEMENT_DATA:[^\]]+\]\]'), '')
+      .replaceAll(RegExp(r'\n?\[\[VISUAL_STAMP_DATA:[^\]]+\]\]'), '').trim());
     _status = r['status']?.toString() ?? 'Draft';
     _signatureData = r['signature_data']?.toString() ?? '';
     _signatureDataTwo = r['signature_data_two']?.toString() ?? '';
@@ -539,6 +552,43 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _loadReasonClauses();
     }
     _refreshStampVendorOptions();
+  }
+
+  Future<void> _loadVisualStampOptions({Map<String, Object?>? formatConfig}) async {
+    final stamps = await AgreementStampService.instance.getStamps();
+    if (!mounted) return;
+    final config = formatConfig ?? (_agreementFormat.isEmpty
+        ? <String, Object?>{}
+        : await AgreementFormatService.instance.getFormat(_agreementFormat));
+    if (!mounted) return;
+    setState(() {
+      _visualStampOptions = stamps;
+      if (_selectedVisualStampId == null && config['stampEnabled'] == true) {
+        final defaultId = (config['defaultStampId'] as num?)?.toInt();
+        if (defaultId != null && stamps.any((item) => item['id'] == defaultId)) {
+          _selectedVisualStampId = defaultId;
+          _applyVisualStamp = true;
+        }
+      }
+      if (_selectedVisualStampId != null) {
+        final selected = stamps.where((item) => item['id'] == _selectedVisualStampId);
+        if (selected.isNotEmpty) _visualStampSnapshot = Map<String, Object?>.from(selected.first);
+      }
+    });
+  }
+
+  Future<void> _selectVisualStamp(int? id) async {
+    if (id == null) {
+      setState(() { _selectedVisualStampId = null; _visualStampSnapshot = null; });
+      return;
+    }
+    final stamp = await AgreementStampService.instance.getStamp(id);
+    if (!mounted || stamp == null) return;
+    setState(() {
+      _selectedVisualStampId = id;
+      _visualStampSnapshot = Map<String, Object?>.from(stamp);
+      _applyVisualStamp = true;
+    });
   }
 
   Future<void> _loadCustomFormatFields() async {
@@ -1510,21 +1560,26 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         }
       }
 
-      String buildAgreementNotes() => _isEStampFormat
-          ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
-              'id': _stampId, 'barcode_value': _stampBarcodeValue,
-              'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
-              'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
-              'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
-              'vendor': _stampVendor.text,
-              'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
-              'custom_field_values': _customFieldValues,
-            })))}]]'.trim()
-          : '${_notes.text.trim()}\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
-              'applicant': _stampApplicant.text, 's/o': _stampFather.text,
-              'agent': _stampAgent.text,
-              'custom_field_values': _customFieldValues,
-            })))}]]'.trim();
+      String buildAgreementNotes() {
+        final base = _isEStampFormat
+            ? '${_notes.text.trim()}\\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
+                'id': _stampId, 'barcode_value': _stampBarcodeValue,
+                'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
+                'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
+                'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
+                'vendor': _stampVendor.text,
+                'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
+                'custom_field_values': _customFieldValues,
+              })))}]]'.trim()
+            : '${_notes.text.trim()}\\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
+                'applicant': _stampApplicant.text, 's/o': _stampFather.text,
+                'agent': _stampAgent.text,
+                'custom_field_values': _customFieldValues,
+              })))}]]'.trim();
+        if (!_applyVisualStamp || _visualStampSnapshot == null) return base;
+        final snapshot = <String, Object?>{..._visualStampSnapshot!, 'enabled': true};
+        return '$base\\n[[VISUAL_STAMP_DATA:${base64Encode(utf8.encode(jsonEncode(snapshot)))}]]'.trim();
+      }
 
       Future<int> persistAgreement() => MySpaceService.instance.saveAgreement({
         'id': _recordId ?? widget.record?['id'],
@@ -1777,6 +1832,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         _customFormatFields.clear();
                         _loadCustomFormatFields();
                       });
+                      _loadVisualStampOptions(formatConfig: formatConfig);
                       _loadReasonClauses();
                     },
                   )),

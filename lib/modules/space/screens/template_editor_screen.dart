@@ -140,7 +140,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       TextSelection.collapsed(offset: start + value.length),
     );
     var cursor = start + value.length;
-    final matches = RegExp(r'\\{\\{[^{}]+\\}\\}').allMatches(value).toList();
+    final matches = RegExp(r'\{\{[^{}]+\}\}').allMatches(value).toList();
     for (final match in matches.reversed) {
       final code = match.group(0)!;
       final label = _fieldLabels[code];

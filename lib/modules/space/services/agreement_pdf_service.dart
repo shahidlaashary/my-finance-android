@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:barcode/barcode.dart' as barcode;
+import 'package:flutter/services.dart';
+import 'package:pdf_multilingual/pdf_multilingual.dart' as ml;
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -13,6 +15,32 @@ import 'package:my_finance/modules/space/services/agreement_template_document_se
 class AgreementPdfService {
   AgreementPdfService._();
   static final instance = AgreementPdfService._();
+  static Future<ml.MultilingualFont>? _urduFontLoading;
+
+  Future<ml.MultilingualFont> _loadUrduFont() async {
+    const assets = [
+      'assets/fonts/languages/jameel_noori_nastaleeq_01.json',
+      'assets/fonts/languages/jameel_noori_nastaleeq_02.json',
+      'assets/fonts/languages/jameel_noori_nastaleeq_03.json',
+      'assets/fonts/languages/jameel_noori_nastaleeq_04.json',
+      'assets/fonts/languages/jameel_noori_nastaleeq_05.json',
+    ];
+    final encoded = StringBuffer();
+    for (final asset in assets) {
+      final decoded = jsonDecode(await rootBundle.loadString(asset));
+      if (decoded is! Map<String, dynamic> ||
+          decoded['part'] is! String ||
+          (decoded['part'] as String).isEmpty) {
+        throw FormatException('Invalid Urdu font asset: $asset');
+      }
+      encoded.write(decoded['part'] as String);
+    }
+    final bytes = base64Decode(encoded.toString());
+    return ml.MultilingualFont(ByteData.sublistView(bytes), language: 'ur');
+  }
+
+  Future<ml.MultilingualFont> _urduFont() =>
+      _urduFontLoading ??= _loadUrduFont();
 
   String _value(Map<String, Object?> data, String key, [String fallback = '']) {
     final value = data[key]?.toString().trim() ?? '';
@@ -1122,6 +1150,54 @@ class AgreementPdfService {
     final showQrCode = displayConfig['showQrCode'] != false;
     final showDeclaration = displayConfig['showDeclaration'] != false;
     final showPageNumbers = displayConfig['showPageNumbers'] != false;
+    final declarationLanguage =
+        displayConfig['declarationLanguage']?.toString() ?? 'English';
+    final declarationEnglish =
+        displayConfig['declarationTextEnglish']?.toString().trim() ??
+        AgreementFormatService.defaultDeclarationEnglish;
+    final declarationUrdu =
+        displayConfig['declarationTextUrdu']?.toString().trim() ??
+        AgreementFormatService.defaultDeclarationUrdu;
+    final declarationContent = <pw.Widget>[];
+    if (showDeclaration) {
+      if ((declarationLanguage == 'English' ||
+              declarationLanguage == 'Both') &&
+          declarationEnglish.isNotEmpty) {
+        declarationContent.add(pw.Text(
+          declarationEnglish,
+          textAlign: pw.TextAlign.justify,
+          style: const pw.TextStyle(fontSize: 11, lineSpacing: 3),
+        ));
+      }
+      if ((declarationLanguage == 'Urdu' ||
+              declarationLanguage == 'Both') &&
+          declarationUrdu.isNotEmpty) {
+        final urduFont = await _urduFont();
+        declarationContent.add(pw.Directionality(
+          textDirection: pw.TextDirection.rtl,
+          child: ml.MlText(
+            declarationUrdu,
+            textAlign: pw.TextAlign.justify,
+            style: pw.TextStyle(
+              font: urduFont,
+              fontSize: 11,
+              lineSpacing: 3,
+            ),
+          ),
+        ));
+      }
+    }
+    final declarationWidget = pw.Container(
+      width: double.infinity,
+      padding: const pw.EdgeInsets.all(8),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.black, width: 1),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: declarationContent,
+      ),
+    );
     final stampId = v('id', data['id']?.toString() ?? 'PB-DGK-B428A25B637F5254');
     final vendorInfo = v('vendor', _value(data, 'vendor'));
     final vendorBarcode = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-[0-9]+)')
@@ -1276,17 +1352,7 @@ class AgreementPdfService {
               .map((entry) => fieldRow(entry.value, entry.key + 3)),
             if (showDeclaration) ...[
               pw.SizedBox(height: 8),
-              pw.Container(
-                width: double.infinity,
-                padding: const pw.EdgeInsets.all(8),
-                decoration: pw.BoxDecoration(
-                  border: pw.Border.all(color: PdfColors.black, width: 1)),
-                child: pw.Text(
-                  'This agreement has been prepared with the consent of both parties. All terms and conditions have been accepted after being read and understood.',
-                  textAlign: pw.TextAlign.justify,
-                  style: const pw.TextStyle(fontSize: 11, lineSpacing: 3),
-                ),
-              ),
+              declarationWidget,
             ],
           ],
         ),

@@ -603,6 +603,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     final stamp = await AgreementStampService.instance.getStamp(id);
     if (!mounted || stamp == null) return;
+    if (stamp['vendor_city_id'] != _stampVendorCityId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This stamp belongs to a different E-Stamp vendor.')),
+      );
+      return;
+    }
     setState(() {
       _selectedVisualStampId = id;
       _visualStampSnapshot = Map<String, Object?>.from(stamp);

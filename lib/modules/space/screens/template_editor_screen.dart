@@ -409,7 +409,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         ]),
         quill.QuillSimpleToolbar(
           controller: _document,
-          config: const quill.QuillSimpleToolbarConfig(),
+          config: const quill.QuillSimpleToolbarConfig(\n            showFontFamily: false,\n            showFontSize: true,\n            showAlignmentButtons: true,\n            showLineHeightButton: true,\n            multiRowsDisplay: true,\n          ),
         ),
       ],
     ),

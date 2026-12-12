@@ -823,10 +823,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Row(children: [_marginInput('Right Margin', 'marginRight'),
               const SizedBox(width: 8), _marginInput('Bottom Margin', 'marginBottom')]),
             const SizedBox(height: 8),
-            if (widget.format == 'E-Stamp') ...[
-              _eStampSettingsSection(),
-              _eStampPdfDisplaySettings(),
-            ],
+            if (widget.format == 'E-Stamp') _eStampSettingsSection(),
             SizedBox(
               height: 50,
               child: DropdownButtonFormField<String>(
@@ -851,6 +848,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             _slider('Body Font Size', 'bodyFontSize', 8, 16, .5),
             _slider('Heading Font Size', 'headingFontSize', 10, 24, .5),
             _slider('Line Spacing', 'lineSpacing', 0, 10, .5),
+            if (widget.format == 'E-Stamp') ...[
+              const SizedBox(height: 8),
+              _eStampPdfDisplaySettings(),
+            ],
             const SizedBox(height: 20),
             Row(children: [
               Expanded(child: Text('Document Fields', style: Theme.of(context).textTheme.titleMedium)),

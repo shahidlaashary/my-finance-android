@@ -1807,28 +1807,33 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: DropdownButtonFormField<String>(
-                value: const ['Low Denomination', 'Medium Denomination', 'High Denomination'].contains(_stampType.text)
-                    ? _stampType.text
-                    : 'Low Denomination',
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Type', border: OutlineInputBorder(), isDense: true),
-                items: const ['Low Denomination', 'Medium Denomination', 'High Denomination']
-                    .map((value) => DropdownMenuItem<String>(value: value, child: Text(value)))
-                    .toList(),
-                onChanged: _saving ? null : (value) {
-                  if (value == null) return;
-                  const amounts = {
-                    'Low Denomination': 'Rs 500/-',
-                    'Medium Denomination': 'Rs 1,000/-',
-                    'High Denomination': 'Rs 2,500/-',
-                  };
-                  setState(() {
-                    _stampType.text = value;
-                    _stampAmount.text = amounts[value]!;
-                  });
-                },
-              )),
+              Expanded(
+                child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
+                  openBelow: true,
+                  value: const ['Low Denomination', 'Medium Denomination', 'High Denomination'].contains(_stampType.text)
+                      ? _stampType.text
+                      : 'Low Denomination',
+                  decoration: const InputDecoration(labelText: 'Type', border: OutlineInputBorder(), isDense: true),
+                  items: const ['Low Denomination', 'Medium Denomination', 'High Denomination']
+                      .map((value) => DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(value, overflow: TextOverflow.ellipsis),
+                      ))
+                      .toList(),
+                  onChanged: _saving ? null : (value) {
+                    if (value == null) return;
+                    const amounts = {
+                      'Low Denomination': 'Rs 500/-',
+                      'Medium Denomination': 'Rs 1,000/-',
+                      'High Denomination': 'Rs 2,500/-',
+                    };
+                    setState(() {
+                      _stampType.text = value;
+                      _stampAmount.text = amounts[value]!;
+                    });
+                  },
+                )),
+              ),
               const SizedBox(width: 10),
               Expanded(child: TextFormField(
                 controller: _stampAmount,

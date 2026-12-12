@@ -417,7 +417,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               children: [
                 const Expanded(
                   child: Text(
-                    'Allow Adding\nDescriptions',
+                    'Allow Adding\nOn Form',
                     textAlign: TextAlign.left,
                     style: TextStyle(fontSize: 12),
                   ),

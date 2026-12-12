@@ -6,35 +6,7 @@ class VendorStampService {
   VendorStampService._();
   static final instance = VendorStampService._();
   static const _table = 'vendor_stamps';
-  Future<void>? _ready;
-
-  Future<Database> get _database async {
-    final db = await MySpaceService.instance.database;
-    _ready ??= _createTable(db);
-    await _ready;
-    return db;
-  }
-
-  Future<void> _createTable(Database db) async {
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS $_table (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        vendor_city_id INTEGER NOT NULL,
-        name TEXT NOT NULL,
-        stamp_type TEXT NOT NULL DEFAULT 'Rubber Stamp',
-        shape TEXT NOT NULL DEFAULT 'Round',
-        text_value TEXT NOT NULL DEFAULT '',
-        image_data TEXT NOT NULL DEFAULT '',
-        ink_color TEXT NOT NULL DEFAULT '#B3261E',
-        rotation REAL NOT NULL DEFAULT 0,
-        size_scale REAL NOT NULL DEFAULT 1,
-        opacity REAL NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        FOREIGN KEY (vendor_city_id) REFERENCES estamp_vendors(id) ON DELETE RESTRICT
-      )
-    ''');
-  }
+  Future<Database> get _database => MySpaceService.instance.database;
 
   Future<List<Map<String, Object?>>> getVendorStamps({int? vendorCityId}) async {
     final db = await _database;

@@ -28,6 +28,7 @@ class TemplateEditorScreen extends StatefulWidget {
 class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   late final TextEditingController _title;
   late final quill.QuillController _document;
+  final FocusNode _titleFocus = FocusNode();
   final FocusNode _editorFocus = FocusNode();
   bool _rawMode = false;
   bool _previewMode = false;
@@ -59,6 +60,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   void initState() {
     super.initState();
     _title = TextEditingController(text: widget.initialTitle);
+    _titleFocus.addListener(() {
+      if (mounted) setState(() {});
+    });
     final document = AgreementTemplateDocumentService.decode(widget.initialBody);
     _document = quill.QuillController(
       document: document,
@@ -70,6 +74,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   void dispose() {
     _title.dispose();
     _document.dispose();
+    _titleFocus.dispose();
     _editorFocus.dispose();
     super.dispose();
   }
@@ -951,11 +956,12 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       ),
       body: SafeArea(
         child: Column(children: [
-          if (MediaQuery.of(context).viewInsets.bottom == 0)
+          if (MediaQuery.of(context).viewInsets.bottom == 0 || _titleFocus.hasFocus)
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               child: TextField(
                 controller: _title,
+                focusNode: _titleFocus,
                 readOnly: !widget.allowTitleEdit,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(

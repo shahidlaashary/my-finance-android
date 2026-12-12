@@ -449,15 +449,32 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
     final rows = (payload['rows'] as List? ?? const [])
         .map((row) => (row as List).map((cell) => cell.toString()).toList())
         .toList();
+    final columnWidth = (payload['columnWidth'] as num?)?.toDouble() ?? 120;
+    final rowHeight = (payload['rowHeight'] as num?)?.toDouble() ?? 38;
+    final cellPadding = (payload['cellPadding'] as num?)?.toDouble() ?? 7;
+    final borderWidth = (payload['borderWidth'] as num?)?.toDouble() ?? 1;
+    final alignment = payload['alignment']?.toString() ?? 'left';
     return _AgreementTableEmbed(
       rows: rows,
+      columnWidth: columnWidth,
+      rowHeight: rowHeight,
+      cellPadding: cellPadding,
+      borderWidth: borderWidth,
+      alignment: alignment,
       readOnly: embedContext.readOnly,
-      onSave: (nextRows) {
+      onSave: (nextRows, style) {
         final offset = embedContext.node.documentOffset;
         embedContext.controller.replaceText(
           offset,
           1,
-          quill.BlockEmbed.custom(AgreementTemplateEmbed.table(nextRows)),
+          quill.BlockEmbed.custom(AgreementTemplateEmbed.table(
+            nextRows,
+            columnWidth: style['columnWidth'] as double,
+            rowHeight: style['rowHeight'] as double,
+            cellPadding: style['cellPadding'] as double,
+            borderWidth: style['borderWidth'] as double,
+            alignment: style['alignment'] as String,
+          )),
           TextSelection.collapsed(offset: offset + 1),
         );
       },
@@ -468,44 +485,79 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
 class _AgreementTableEmbed extends StatelessWidget {
   const _AgreementTableEmbed({
     required this.rows,
+    required this.columnWidth,
+    required this.rowHeight,
+    required this.cellPadding,
+    required this.borderWidth,
+    required this.alignment,
     required this.readOnly,
     required this.onSave,
   });
 
   final List<List<String>> rows;
+  final double columnWidth;
+  final double rowHeight;
+  final double cellPadding;
+  final double borderWidth;
+  final String alignment;
   final bool readOnly;
-  final ValueChanged<List<List<String>>> onSave;
+  final void Function(List<List<String>>, Map<String, dynamic>) onSave;
 
   Future<void> _edit(BuildContext context) async {
     if (readOnly) return;
     final cells = rows.map((row) => row.map(TextEditingController.new).toList()).toList();
-    final result = await showDialog<List<List<String>>>(
+    var nextColumnWidth = columnWidth;
+    var nextRowHeight = rowHeight;
+    var nextCellPadding = cellPadding;
+    var nextBorderWidth = borderWidth;
+    var nextAlignment = alignment;
+    final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Edit Table'),
+          title: const Text('Table Properties'),
           content: SizedBox(
             width: double.maxFinite,
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 for (var r = 0; r < cells.length; r++)
                   Row(children: [
-                    for (var c = 0; c < cells[r].length; c++)
+                    for (var col = 0; col < cells[r].length; col++)
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.all(3),
                           child: TextField(
-                            controller: cells[r][c],
+                            controller: cells[r][col],
                             decoration: InputDecoration(
                               isDense: true,
-                              labelText: r == 0 ? 'Header ${c + 1}' : 'Cell',
+                              labelText: r == 0 ? 'Header ${col + 1}' : 'Cell',
                               border: const OutlineInputBorder(),
                             ),
                           ),
                         ),
                       ),
                   ]),
+                const SizedBox(height: 10),
+                _tableSlider('Column width', nextColumnWidth, 76, 240,
+                  (value) => setDialogState(() => nextColumnWidth = value)),
+                _tableSlider('Row height', nextRowHeight, 30, 90,
+                  (value) => setDialogState(() => nextRowHeight = value)),
+                _tableSlider('Cell padding', nextCellPadding, 2, 18,
+                  (value) => setDialogState(() => nextCellPadding = value)),
+                _tableSlider('Border thickness', nextBorderWidth, 0.5, 3,
+                  (value) => setDialogState(() => nextBorderWidth = value)),
                 const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: nextAlignment,
+                  decoration: const InputDecoration(labelText: 'Cell text alignment', isDense: true),
+                  items: const [
+                    DropdownMenuItem(value: 'left', child: Text('Left')),
+                    DropdownMenuItem(value: 'center', child: Text('Center')),
+                    DropdownMenuItem(value: 'right', child: Text('Right')),
+                  ],
+                  onChanged: (value) => setDialogState(() => nextAlignment = value ?? 'left'),
+                ),
+                const SizedBox(height: 10),
                 Wrap(spacing: 6, children: [
                   OutlinedButton.icon(
                     onPressed: cells.length >= 20 ? null : () => setDialogState(() =>
@@ -541,8 +593,14 @@ class _AgreementTableEmbed extends StatelessWidget {
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
             FilledButton(
-              onPressed: () => Navigator.pop(dialogContext,
-                cells.map((row) => row.map((controller) => controller.text).toList()).toList()),
+              onPressed: () => Navigator.pop(dialogContext, <String, dynamic>{
+                'rows': cells.map((row) => row.map((controller) => controller.text).toList()).toList(),
+                'columnWidth': nextColumnWidth,
+                'rowHeight': nextRowHeight,
+                'cellPadding': nextCellPadding,
+                'borderWidth': nextBorderWidth,
+                'alignment': nextAlignment,
+              }),
               child: const Text('Apply'),
             ),
           ],
@@ -550,11 +608,28 @@ class _AgreementTableEmbed extends StatelessWidget {
       ),
     );
     for (final row in cells) { for (final controller in row) { controller.dispose(); } }
-    if (result != null) onSave(result);
+    if (result != null) {
+      onSave(result['rows'] as List<List<String>>, result);
+    }
   }
+
+  Widget _tableSlider(String label, double value, double min, double max, ValueChanged<double> changed) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 12))),
+          Text(value.toStringAsFixed(1), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+        ]),
+        Slider(value: value.clamp(min, max), min: min, max: max, onChanged: changed),
+      ]);
 
   @override
   Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.outlineVariant;
+    final textAlign = switch (alignment) {
+      'center' => TextAlign.center,
+      'right' => TextAlign.right,
+      _ => TextAlign.left,
+    };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -566,26 +641,31 @@ class _AgreementTableEmbed extends StatelessWidget {
           const Spacer(),
           if (!readOnly) TextButton.icon(
             onPressed: () => _edit(context),
-            icon: const Icon(Icons.edit_outlined, size: 15),
+            icon: const Icon(Icons.tune, size: 15),
             label: const Text('Edit'),
           ),
         ]),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Table(
-            defaultColumnWidth: const IntrinsicColumnWidth(),
-            border: TableBorder.all(color: Theme.of(context).colorScheme.outlineVariant),
+            defaultColumnWidth: FixedColumnWidth(columnWidth),
+            border: TableBorder.all(color: color, width: borderWidth),
             children: rows.asMap().entries.map((entry) => TableRow(
               decoration: entry.key == 0
                 ? BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest)
                 : null,
-              children: entry.value.map((cell) => Container(
-                constraints: const BoxConstraints(minWidth: 76, minHeight: 34),
-                padding: const EdgeInsets.all(7),
-                child: Text(cell, style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: entry.key == 0 ? FontWeight.w700 : FontWeight.normal,
-                )),
+              children: entry.value.map((cell) => SizedBox(
+                height: rowHeight,
+                child: Padding(
+                  padding: EdgeInsets.all(cellPadding),
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: Text(cell, textAlign: textAlign, style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: entry.key == 0 ? FontWeight.w700 : FontWeight.normal,
+                    )),
+                  ),
+                ),
               )).toList(),
             )).toList(),
           ),
@@ -593,7 +673,7 @@ class _AgreementTableEmbed extends StatelessWidget {
         if (!readOnly)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text('Tap Edit to change cell content or table dimensions.',
+            child: Text('Edit cells, dimensions, column width, row height, padding and alignment.',
               style: Theme.of(context).textTheme.bodySmall),
           ),
       ]),

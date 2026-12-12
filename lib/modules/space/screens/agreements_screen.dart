@@ -592,6 +592,41 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     });
   }
 
+  Future<void> _viewSelectedVisualStamp() async {
+    final stamp = _visualStampSnapshot;
+    if (stamp == null) return;
+    final imageData = stamp['image_data']?.toString() ?? '';
+    final colorValue = stamp['ink_color']?.toString() ?? '#B3261E';
+    Color ink;
+    try { ink = Color(int.parse(colorValue.replaceFirst('#', '0xFF'))); }
+    catch (_) { ink = Colors.red.shade800; }
+    final scale = ((stamp['size_scale'] as num?)?.toDouble() ?? 1).clamp(.6, 1.6).toDouble();
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(stamp['name']?.toString() ?? 'Stamp Preview'),
+      content: SizedBox(width: 300, child: Center(child: Opacity(
+        opacity: ((stamp['opacity'] as num?)?.toDouble() ?? 1).clamp(.1, 1).toDouble(),
+        child: Transform.rotate(
+          angle: ((stamp['rotation'] as num?)?.toDouble() ?? 0) * 3.14159 / 180,
+          child: Container(
+            width: (stamp['shape'] == 'Round' ? 140 : 210) * scale,
+            height: (stamp['shape'] == 'Round' ? 140 : 86) * scale,
+            decoration: BoxDecoration(
+              shape: stamp['shape'] == 'Round' ? BoxShape.circle : BoxShape.rectangle,
+              border: Border.all(color: ink, width: 3),
+              borderRadius: stamp['shape'] == 'Round' ? null : BorderRadius.circular(8),
+            ),
+            child: imageData.isNotEmpty
+                ? Image.memory(base64Decode(imageData), fit: BoxFit.contain)
+                : Center(child: Padding(padding: const EdgeInsets.all(8), child: Text(
+                    stamp['text_value']?.toString() ?? 'STAMP', textAlign: TextAlign.center,
+                    style: TextStyle(color: ink, fontWeight: FontWeight.bold)))),
+          ),
+        ),
+      ))),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+    ));
+  }
+
   Future<void> _loadCustomFormatFields() async {
     final format = _agreementFormat;
     if (format != 'General' && format != 'E-Stamp') return;
@@ -1888,6 +1923,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       )).toList(),
                       onChanged: _saving ? null : _selectVisualStamp,
                     ),
+                    if (_visualStampSnapshot != null)
+                      Align(alignment: Alignment.centerRight, child: TextButton.icon(
+                        onPressed: _viewSelectedVisualStamp,
+                        icon: const Icon(Icons.visibility_outlined, size: 18),
+                        label: const Text('View Selected Stamp'),
+                      )),
                     if (_visualStampSnapshot != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),

@@ -122,8 +122,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     }
     final encoded = _config['declarationUrduFontData_$selected']?.toString() ?? '';
     if (encoded.isEmpty) return;
-    final family = 'DeclarationUrdu_$selected';
     final bytes = base64Decode(encoded);
+    final family = 'DeclarationUrdu_${selected}_${encoded.hashCode}';
     final loader = FontLoader(family)
       ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
     await loader.load();
@@ -144,13 +144,14 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       }
       final selected = _config['declarationUrduFont']?.toString() ??
           'jameel_noori_nastaleeq';
-      final family = 'DeclarationUrdu_$selected';
+      final encoded = base64Encode(bytes);
+      final family = 'DeclarationUrdu_${selected}_${encoded.hashCode}';
       final loader = FontLoader(family)
         ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
       await loader.load();
       if (!mounted) return;
       setState(() {
-        _config['declarationUrduFontData_$selected'] = base64Encode(bytes);
+        _config['declarationUrduFontData_$selected'] = encoded;
         _urduPreviewFontFamily = family;
       });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -554,6 +555,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     ];
     final declarationLanguage =
         _config['declarationLanguage']?.toString() ?? 'English';
+    final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
+        'jameel_noori_nastaleeq';
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -654,7 +657,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       OutlinedButton.icon(
                         onPressed: _importUrduFont,
                         icon: const Icon(Icons.upload_file, size: 18),
-                        label: Text((_config['declarationUrduFontData_$selected'] == null)
+                        label: Text((_config['declarationUrduFontData_$selectedUrduFont'] == null)
                             ? 'Import ${_urduFontOptions[_config['declarationUrduFont']]} Font'
                             : 'Replace Imported Font'),
                       ),
@@ -666,7 +669,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       maxLines: 5,
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: _urduPreviewFontFamily,
                       ),
                       textAlignVertical: TextAlignVertical.top,

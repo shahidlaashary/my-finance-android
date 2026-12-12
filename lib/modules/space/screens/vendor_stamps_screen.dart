@@ -1,0 +1,183 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import '../services/vendor_stamp_service.dart';
+import '../services/my_space_service.dart';
+
+/// Stamp library opened from My Space > Work > Agreement Format Settings.
+class AgreementStampManagerScreen extends StatefulWidget {
+  const AgreementStampManagerScreen({super.key});
+  @override
+  State<AgreementStampManagerScreen> createState() => _AgreementStampManagerScreenState();
+}
+
+class _AgreementStampManagerScreenState extends State<AgreementStampManagerScreen> {
+  Future<List<Map<String, Object?>>>? _stamps;
+  List<Map<String, Object?>> _vendors = [];
+  int? _vendorCityId;
+  final _service = VendorStampService.instance;
+  @override
+  void initState() { super.initState(); _load(); }
+  Future<void> _load() async {
+    _vendors = await MySpaceService.instance.getEStampVendorCities();
+    _refresh();
+    if (mounted) setState(() {});
+  }
+  void _refresh() => _stamps = _service.getVendorStamps();
+
+  String _vendorLabel(Object? id) {
+    final vendor = _vendors.where((item) => item['id'] == id).firstOrNull;
+    return vendor == null ? 'Vendor unavailable' : '${vendor['vendor_name']} • ${vendor['city']}';
+  }
+
+  Color _color(String value) {
+    try { return Color(int.parse(value.replaceFirst('#', '0xFF'))); }
+    catch (_) { return Colors.red.shade800; }
+  }
+
+  Future<void> _edit([Map<String, Object?>? stamp]) async {
+    final name = TextEditingController(text: stamp?['name']?.toString() ?? '');
+    final text = TextEditingController(text: stamp?['text_value']?.toString() ?? '');
+    var type = stamp?['stamp_type']?.toString() ?? 'Rubber Stamp';
+    var shape = stamp?['shape']?.toString() ?? 'Round';
+    var color = stamp?['ink_color']?.toString() ?? '#B3261E';
+    var rotation = (stamp?['rotation'] as num?)?.toDouble() ?? 0;
+    var opacity = (stamp?['opacity'] as num?)?.toDouble() ?? 1;
+    var sizeScale = (stamp?['size_scale'] as num?)?.toDouble() ?? 1;
+    var imageData = stamp?['image_data']?.toString() ?? '';
+    var vendorCityId = (stamp?['vendor_city_id'] as num?)?.toInt();
+    if (!_vendors.any((vendor) => vendor['id'] == vendorCityId)) vendorCityId = null;
+    final picker = ImagePicker();
+    try {
+      final saved = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(stamp == null ? 'Add Vendor Stamp' : 'Edit Vendor Stamp'),
+          content: SizedBox(width: 420, child: SingleChildScrollView(child: Column(
+            mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(controller: name, decoration: const InputDecoration(labelText: 'Stamp Name', border: OutlineInputBorder())),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<int>(
+                value: vendorCityId,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'E-Stamp Vendor', border: OutlineInputBorder()),
+                items: _vendors.where((vendor) => (vendor['is_active'] as int? ?? 1) == 1).map((vendor) => DropdownMenuItem<int>(
+                  value: vendor['id'] as int,
+                  child: Text('${vendor['vendor_name']} • ${vendor['city']}', overflow: TextOverflow.ellipsis),
+                )).toList(),
+                onChanged: (value) => setDialogState(() => vendorCityId = value),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'Stamp Type', border: OutlineInputBorder()),
+                items: const ['Rubber Stamp','Digital Stamp'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(), onChanged:(v)=>setDialogState(()=>type=v??type)),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(value: shape, decoration: const InputDecoration(labelText: 'Shape', border: OutlineInputBorder()),
+                items: const ['Round','Rectangle'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(), onChanged:(v)=>setDialogState(()=>shape=v??shape)),
+              const SizedBox(height: 10),
+              TextField(controller: text, maxLines: 2, decoration: const InputDecoration(labelText: 'Stamp Text', hintText: 'Company / Authorized / Paid', border: OutlineInputBorder())),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(value: color, decoration: const InputDecoration(labelText: 'Ink Color', border: OutlineInputBorder()),
+                items: const {'#B3261E':'Red','#174EA6':'Blue','#188038':'Green','#202124':'Black'}.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(), onChanged:(v)=>setDialogState(()=>color=v??color)),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(onPressed: () async {
+                final image = await picker.pickImage(source: ImageSource.gallery, imageQuality: 82, maxWidth: 1200);
+                if (image == null) return;
+                final bytes = await File(image.path).readAsBytes();
+                setDialogState(()=>imageData=base64Encode(bytes));
+              }, icon: const Icon(Icons.image_outlined), label: Text(imageData.isEmpty ? 'Upload Stamp Image' : 'Change Stamp Image')),
+              if (imageData.isNotEmpty) Padding(padding: const EdgeInsets.only(top:8), child: Text('Stamp image attached', style: Theme.of(ctx).textTheme.bodySmall)),
+              const SizedBox(height: 8),
+              Text('Rotation: ${rotation.round()}°'),
+              Slider(value: rotation, min: -45, max: 45, onChanged:(v)=>setDialogState(()=>rotation=v)),
+              Text('Size: ${(sizeScale*100).round()}%'),
+              Slider(value: sizeScale, min: .6, max: 1.6, onChanged:(v)=>setDialogState(()=>sizeScale=v)),
+              Text('Opacity: ${(opacity*100).round()}%'),
+              Slider(value: opacity, min: .2, max: 1, onChanged:(v)=>setDialogState(()=>opacity=v)),
+              const SizedBox(height: 8),
+              Center(child: Opacity(opacity:opacity, child: Transform.rotate(angle:rotation*3.14159/180, child: Container(
+                width: (shape=='Round'?124:180)*sizeScale, height: (shape=='Round'?124:78)*sizeScale,
+                decoration: BoxDecoration(color: Colors.transparent, shape: shape=='Round'?BoxShape.circle:BoxShape.rectangle,
+                  border: Border.all(color:_color(color),width:3), borderRadius: shape=='Round'?null:BorderRadius.circular(8)),
+                child: Center(child: Text(text.text.isEmpty?'STAMP':text.text, textAlign:TextAlign.center,
+                  style:TextStyle(color:_color(color),fontWeight:FontWeight.bold))),
+              )))),
+            ],
+          ))),
+          actions: [
+            TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
+            FilledButton(onPressed:vendorCityId == null ? null : ()=>Navigator.pop(ctx,true),child:const Text('Save')),
+          ],
+        )),
+      );
+      if (saved != true || !mounted) return;
+      await _service.saveVendorStamp({
+        if (stamp?['id'] != null) 'id': stamp!['id'],
+        'name': name.text, 'vendor_city_id': vendorCityId, 'stamp_type': type, 'shape': shape,
+        'text_value': text.text, 'image_data': imageData,
+        'ink_color': color, 'rotation': rotation, 'opacity': opacity, 'size_scale': sizeScale,
+      });
+      if (mounted) setState(_refresh);
+    } finally { name.dispose(); text.dispose(); }
+  }
+
+  Future<void> _view(Map<String, Object?> stamp) async {
+    final imageData = stamp['image_data']?.toString() ?? '';
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(stamp['name']?.toString() ?? 'Stamp'),
+      content: SizedBox(width: 320, child: Center(child: Opacity(
+        opacity: ((stamp['opacity'] as num?)?.toDouble() ?? 1).clamp(.1, 1).toDouble(),
+        child: Transform.rotate(
+          angle: ((stamp['rotation'] as num?)?.toDouble() ?? 0) * 3.14159 / 180,
+          child: Container(
+            width: (stamp['shape'] == 'Round' ? 150 : 220) * ((stamp['size_scale'] as num?)?.toDouble() ?? 1),
+            height: (stamp['shape'] == 'Round' ? 150 : 90) * ((stamp['size_scale'] as num?)?.toDouble() ?? 1),
+            decoration: BoxDecoration(
+              shape: stamp['shape'] == 'Round' ? BoxShape.circle : BoxShape.rectangle,
+              border: Border.all(color: _color(stamp['ink_color']?.toString() ?? '#B3261E'), width: 3),
+              borderRadius: stamp['shape'] == 'Round' ? null : BorderRadius.circular(8),
+            ),
+            child: imageData.isNotEmpty
+                ? Image.memory(base64Decode(imageData), fit: BoxFit.contain)
+                : Center(child: Padding(padding: const EdgeInsets.all(8), child: Text(
+                    stamp['text_value']?.toString() ?? 'STAMP', textAlign: TextAlign.center,
+                    style: TextStyle(color: _color(stamp['ink_color']?.toString() ?? '#B3261E'), fontWeight: FontWeight.bold)))),
+          ),
+        ),
+      ))),
+      actions: [TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close'))],
+    ));
+  }
+
+  Future<void> _delete(Map<String,Object?> stamp) async {
+    final yes = await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
+      title:const Text('Delete Vendor Stamp?'), content:Text('Delete "${stamp['name']}" from Vendor Stamps?'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Delete'))],
+    ));
+    if (yes==true) { await _service.deleteVendorStamp(stamp['id'] as int); if(mounted)setState(_refresh); }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Vendor Stamps'), actions:[IconButton(onPressed:()=>_edit(),icon:const Icon(Icons.add))]),
+    floatingActionButton: FloatingActionButton.extended(onPressed:()=>_edit(),icon:const Icon(Icons.add),label:const Text('Add Vendor Stamp')),
+    body: FutureBuilder<List<Map<String,Object?>>>(future:_stamps,builder:(context,snapshot){
+      if (_vendors.isEmpty) return const Center(child:Text('Add an E-Stamp vendor before creating vendor stamps.'));
+      if(snapshot.connectionState!=ConnectionState.done)return const Center(child:CircularProgressIndicator());
+      if(snapshot.hasError)return Center(child:Text('Unable to load stamps: ${snapshot.error}'));
+      final rows=snapshot.data??[];
+      if(rows.isEmpty)return const Center(child:Text('No stamps added yet.'));
+      return ListView.separated(padding:const EdgeInsets.all(16),itemCount:rows.length,
+        separatorBuilder:(_,__)=>const SizedBox(height:8),
+        itemBuilder:(context,index){final row=rows[index];return Card(child:ListTile(
+          leading:CircleAvatar(backgroundColor:_color(row['ink_color']?.toString()??'#B3261E').withValues(alpha:.12),
+            child:Icon(Icons.verified_outlined,color:_color(row['ink_color']?.toString()??'#B3261E'))),
+          title:Text(row['name']?.toString()??''), subtitle:Text('${row['stamp_type']} • ${row['shape']} • ${_vendorLabel(row['vendor_city_id'])}'),
+          trailing:PopupMenuButton<String>(onSelected:(v){if(v=='view')_view(row);if(v=='edit')_edit(row);if(v=='delete')_delete(row);},
+            itemBuilder:(_)=>const [PopupMenuItem(value:'view',child:Text('View')),PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Delete'))]),
+        ));});
+    }),
+  );
+}

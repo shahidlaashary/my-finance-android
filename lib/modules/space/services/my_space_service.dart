@@ -121,7 +121,20 @@ class MySpaceService {
   }
 
   Future<void> _ensureSectionTables(Database db) async {
-    for (final table in ['space_agreements']) {
+    // Preserve existing agreement records when upgrading from the old table name.
+    final agreementTables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('work_agreements', 'work_agreements')",
+    );
+    final agreementTableNames = agreementTables
+        .map((row) => row['name']?.toString())
+        .whereType<String>()
+        .toSet();
+    if (agreementTableNames.contains('work_agreements') &&
+        !agreementTableNames.contains('work_agreements')) {
+      await db.execute('ALTER TABLE work_agreements RENAME TO work_agreements');
+    }
+
+    for (final table in ['work_agreements']) {
       await db.execute('''
         CREATE TABLE IF NOT EXISTS $table (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -267,7 +280,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
   Future<List<Map<String, Object?>>> getAgreements() async {
     final db = await database;
-    final rows = (await db.query('space_agreements', orderBy: 'updated_at DESC'))
+    final rows = (await db.query('work_agreements', orderBy: 'updated_at DESC'))
         .map((row) => Map<String, Object?>.from(row))
         .toList();
     final now = DateTime.now();
@@ -297,7 +310,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       if (row['status']?.toString() != status) {
         // A calculated lifecycle status change is not a user edit. Keep updated_at
         // unchanged so automatic expiry/status checks do not distort Recent Activity.
-        await db.update('space_agreements', {
+        await db.update('work_agreements', {
           'status': status,
         }, where: 'id = ?', whereArgs: [id]);
         row['status'] = status;
@@ -307,7 +320,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   }
 
   Future<int> saveAgreement(Map<String, Object?> record) async {
-    const table = 'space_agreements';
+    const table = 'work_agreements';
     final db = await database;
     final now = DateTime.now().toIso8601String();
     final values = <String, Object?>{
@@ -427,7 +440,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     if (identifiers.isEmpty) return null;
 
     final agreements = await db.query(
-      'space_agreements',
+      'work_agreements',
       columns: ['notes'],
       where: 'id = ?',
       whereArgs: [identifiers.first['agreement_id']],
@@ -472,7 +485,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     );
     if (identifiers.isEmpty) return null;
     final agreements = await db.query(
-      'space_agreements',
+      'work_agreements',
       where: 'id = ?',
       whereArgs: [identifiers.first['agreement_id']],
       limit: 1,
@@ -662,7 +675,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     final db = await database;
     await db.transaction((txn) async {
       final agreements = await txn.query(
-        'space_agreements',
+        'work_agreements',
         columns: ['id', 'title', 'notes', 'template_title_snapshot'],
       );
       final marker = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]');
@@ -777,7 +790,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       throw const FormatException('Termination reason is required.');
     }
     await (await database).update(
-      'space_agreements',
+      'work_agreements',
       {
         'status': 'Terminated',
         'termination_date': date,
@@ -792,7 +805,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   Future<void> reinstateAgreement(int id) async {
     final db = await database;
     final rows = await db.query(
-      'space_agreements',
+      'work_agreements',
       where: 'id = ?',
       whereArgs: [id],
       limit: 1,
@@ -819,7 +832,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       }
     }
     await db.update(
-      'space_agreements',
+      'work_agreements',
       {
         'status': status,
         'termination_date': '',
@@ -832,7 +845,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   }
 
   Future<void> deleteAgreement(int id) async {
-    await (await database).delete('space_agreements', where: 'id = ?', whereArgs: [id]);
+    await (await database).delete('work_agreements', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<Map<String, Object?>>> getItems({String? fileType}) async {

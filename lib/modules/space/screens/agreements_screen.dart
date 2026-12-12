@@ -2672,7 +2672,8 @@ class _AgreementSignaturePainter extends CustomPainter {
 }
 
 
-/// Agreement dropdown using the same field-width PopupMenuButton pattern as Docs filters.
+/// Agreement dropdown that keeps the established custom menu layout while
+/// inheriting the same native Material dropdown typography as Stage 2.
 class CompactDropdownButtonFormField<T> extends StatelessWidget {
   const CompactDropdownButtonFormField({
     super.key,
@@ -2734,8 +2735,8 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
               .clamp(0.0, overlayBox.size.height);
         }
 
-        // Prefer below; use above when below cannot fit the menu. If neither
-        // side can fit it completely, use the side with more usable space.
+        // Keep the established adaptive opening behavior: prefer below,
+        // otherwise above, and use the side with more room when neither fits.
         final openBelow = availableBelow >= desiredMenuHeight ||
             (availableAbove < desiredMenuHeight &&
                 availableBelow >= availableAbove);
@@ -2751,6 +2752,9 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
         );
 
         final colors = Theme.of(context).colorScheme;
+        final nativeDropdownTextStyle =
+            Theme.of(context).textTheme.titleMedium ?? const TextStyle();
+
         return PopupMenuButton<T>(
           tooltip: decoration.labelText?.toString() ?? 'Select',
           position:
@@ -2774,6 +2778,9 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
           onSelected: (selectedValue) => onChanged?.call(selectedValue),
           itemBuilder: (menuContext) => items.map((item) {
             final isSelected = item.value == value;
+            final nativeTextStyle =
+                Theme.of(menuContext).textTheme.titleMedium ??
+                    nativeDropdownTextStyle;
             return PopupMenuItem<T>(
               value: item.value,
               height: itemHeight,
@@ -2781,10 +2788,9 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: DefaultTextStyle.merge(
-                  style: (Theme.of(menuContext).textTheme.titleMedium ??
-                          const TextStyle())
-                      .copyWith(
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  // Match DropdownButtonFormField's native titleMedium
+                  // typography; do not force a custom font weight or size.
+                  style: nativeTextStyle.copyWith(
                     color: isSelected ? colors.primary : colors.onSurface,
                   ),
                   child: item.child,
@@ -2798,7 +2804,11 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
               suffixIcon: const Icon(Icons.arrow_drop_down),
             ),
             isEmpty: selected == null,
-            child: selected?.child ?? hint ?? const SizedBox.shrink(),
+            child: DefaultTextStyle.merge(
+              // The closed field uses the same native dropdown text style too.
+              style: nativeDropdownTextStyle,
+              child: selected?.child ?? hint ?? const SizedBox.shrink(),
+            ),
           ),
         );
       },

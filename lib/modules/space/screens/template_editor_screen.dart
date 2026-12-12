@@ -110,6 +110,93 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     if (field != null) _insertField(field.value, field.key);
   }
 
+  void _insertTextAtCursor(String value) {
+    final selection = _document.selection;
+    final start = selection.start.clamp(0, _document.document.length - 1).toInt();
+    final length = selection.end - selection.start;
+    _document.replaceText(
+      start,
+      length < 0 ? 0 : length,
+      value,
+      TextSelection.collapsed(offset: start + value.length),
+    );
+    _editorFocus.requestFocus();
+  }
+
+  Future<void> _openClauseLibrary() async {
+    final clauses = <String>{};
+    void collect(String source) {
+      for (final part in source.split(RegExp(r'(?=^\\d+\\.\\s)', multiLine: true))) {
+        final value = part.trim();
+        if (value.isNotEmpty) clauses.add(value);
+      }
+    }
+    collect(AgreementTemplateService.builtInClauses);
+    for (final value in AgreementTemplateService.defaultTemplates.values) {
+      collect(value);
+    }
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
+              child: Text('Clause Library',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            ),
+            ...clauses.map((clause) {
+              final lines = clause.split('\\n');
+              final heading = lines.first.trim();
+              return ListTile(
+                leading: const Icon(Icons.library_books_outlined),
+                title: Text(heading, maxLines: 2, overflow: TextOverflow.ellipsis),
+                subtitle: Text(lines.skip(1).join(' ').trim(),
+                  maxLines: 2, overflow: TextOverflow.ellipsis),
+                onTap: () => Navigator.pop(context, clause),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+    if (selected != null) _insertTextAtCursor('\\n$selected\\n');
+  }
+
+  void _insertSignatureBlock() {
+    _insertTextAtCursor('\\nFIRST PARTY\\nName: ');
+    _insertField('{{first_party}}', 'First Party');
+    _insertTextAtCursor('\\nSignature: __________________________\\nDate: _______________________________\\n\\nSECOND PARTY\\nName: ');
+    _insertField('{{second_party}}', 'Second Party');
+    _insertTextAtCursor('\\nSignature: __________________________\\nDate: _______________________________\\n');
+  }
+
+  String get _documentSummary {
+    var fields = 0;
+    var tables = 0;
+    for (final operation in _document.document.toDelta().toJson()) {
+      if (operation is! Map) continue;
+      final insert = operation['insert'];
+      if (insert is! Map || insert['agreementTemplate'] == null) continue;
+      try {
+        final payload = jsonDecode(insert['agreementTemplate'].toString());
+        if (payload is Map && payload['kind'] == 'field') fields++;
+        if (payload is Map && payload['kind'] == 'table') tables++;
+      } catch (_) {}
+    }
+    final words = _document.document.toPlainText()
+        .replaceAll('\\uFFFC', ' ')
+        .trim()
+        .split(RegExp(r'\\s+'))
+        .where((word) => word.isNotEmpty)
+        .length;
+    return '$words words  •  $fields fields  •  $tables tables';
+  }
+
   Future<void> _insertTable() async {
     final dimensions = await showDialog<List<int>>(
       context: context,

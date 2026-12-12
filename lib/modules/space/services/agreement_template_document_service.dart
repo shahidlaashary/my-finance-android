@@ -78,9 +78,20 @@ class AgreementTemplateEmbed extends CustomBlockEmbed {
         'label': label,
       }));
 
-  static AgreementTemplateEmbed table(List<List<String>> rows) =>
-      AgreementTemplateEmbed(jsonEncode(<String, dynamic>{
-        'kind': 'table',
-        'rows': rows,
-      }));
+  static AgreementTemplateEmbed table(
+    List<List<String>> rows, {
+    double columnWidth = 120,
+    double rowHeight = 38,
+    double cellPadding = 7,
+    double borderWidth = 1,
+    String alignment = 'left',
+  }) => AgreementTemplateEmbed(jsonEncode(<String, dynamic>{
+    'kind': 'table',
+    'rows': rows,
+    'columnWidth': columnWidth,
+    'rowHeight': rowHeight,
+    'cellPadding': cellPadding,
+    'borderWidth': borderWidth,
+    'alignment': alignment,
+  }));
 }

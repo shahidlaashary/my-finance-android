@@ -478,11 +478,14 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
           overlayHeight * screenHeightFraction,
         );
 
-        // Preserve adaptive placement: below when it fits, otherwise above;
-        // when neither side fits, use the side with more available space.
-        final openAbove = availableBelow < desiredMenuHeight &&
-            (availableAbove >= desiredMenuHeight ||
-                availableAbove > availableBelow);
+        // Keep lower-screen fields opening upward even when there is
+        // technically enough room below. Upper-screen fields open downward;
+        // if space is constrained, prefer the side with more room.
+        final isInLowerScreenHalf = fieldRect.center.dy >= overlayHeight / 2;
+        final openAbove = availableAbove > 0 &&
+            (isInLowerScreenHalf ||
+                (availableBelow < desiredMenuHeight &&
+                    availableAbove > availableBelow));
         final availableOnChosenSide =
             openAbove ? availableAbove : availableBelow;
         final maxMenuHeight = math.min(
@@ -582,7 +585,13 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
     Animation<double> secondaryAnimation,
   ) {
     const screenEdgeGap = 8.0;
-    final overlayWidth = MediaQuery.sizeOf(context).width;
+    // fieldRect is measured in Navigator-overlay coordinates, so use that
+    // same overlay's width when clamping the popup horizontally. MediaQuery
+    // width can differ from the overlay width and cause a small sideways shift.
+    final overlayBox =
+        Navigator.of(context).overlay?.context.findRenderObject() as RenderBox?;
+    final overlayWidth =
+        overlayBox?.size.width ?? MediaQuery.sizeOf(context).width;
     final left = fieldRect.left
         .clamp(0.0, math.max(0.0, overlayWidth - menuWidth))
         .toDouble();

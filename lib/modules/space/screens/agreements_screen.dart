@@ -394,8 +394,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   static const List<String> _pageSizes = ['Legal', 'A4', 'Letter'];
   static const List<String> _firstPartyRoleOptions = ['Owner / Rights Holder', 'Authorized Representative'];
   static const List<String> _secondPartyRoleOptions = ['Exclusive Rights Licensee', 'Authorized Representative'];
-  List<String> _stampDescriptions = [];
-  bool _allowEStampDescriptionAddOnForm = true;
+  List<String> _agreementDescriptions = [];
+  bool _allowDescriptionAddOnForm = true;
   int _stampDescriptionDropdownRevision = 0;
   static const List<String> _stampAgentOptions = ['Self', 'Signatory'];
   List<String> _reasonOptions = AgreementTemplateService.reasons.toList();
@@ -498,7 +498,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmount = TextEditingController(text: stampMeta['amount']?.toString() ?? 'Rs 500/-');
     final savedStampDescription = stampMeta['description']?.toString() ?? 'Affidavit';
     _stampDescription = TextEditingController(text: savedStampDescription);
-    _loadEStampDescriptionSettings();
+    _loadDescriptionSettings();
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? agreementMeta['applicant']?.toString() ?? r['party_one']?.toString() ?? '');
     _loadEStampTrackRows(_tracks.text);
     for (final row in _eStampTrackRows) {
@@ -1130,10 +1130,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   Widget _withCompactDropdownWidth(Widget Function(double width) builder) =>
       LayoutBuilder(builder: (context, constraints) => builder(constraints.maxWidth));
 
-  Future<void> _loadEStampDescriptionSettings() async {
+  Future<void> _loadDescriptionSettings() async {
     final service = AgreementFormatService.instance;
-    final descriptions = await service.getEStampDescriptions();
-    final allowAdd = await service.getAllowEStampDescriptionAddOnAgreementForm();
+    final descriptions = await service.getDescriptions();
+    final allowAdd = await service.getAllowDescriptionAddOnForm();
     final saved = _stampDescription.text.trim();
     if (widget.record != null && saved.isNotEmpty &&
         !descriptions.contains(saved)) {
@@ -1142,16 +1142,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     if (!mounted) return;
     setState(() {
-      _stampDescriptions = descriptions;
-      _allowEStampDescriptionAddOnForm = allowAdd;
+      _agreementDescriptions = descriptions;
+      _allowDescriptionAddOnForm = allowAdd;
       if (widget.record == null ||
-          !_stampDescriptions.contains(_stampDescription.text.trim())) {
+          !_agreementDescriptions.contains(_stampDescription.text.trim())) {
         _stampDescription.text = descriptions.isNotEmpty ? descriptions.first : '';
       }
     });
   }
 
-  Future<void> _addStampDescriptionFromForm() async {
+  Future<void> _addDescriptionFromForm() async {
     final controller = TextEditingController();
     try {
       final value = await showDialog<String>(
@@ -1176,8 +1176,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ),
       );
       if (value == null || value.trim().isEmpty || !mounted) return;
-      await AgreementFormatService.instance.addEStampDescription(value);
-      await _loadEStampDescriptionSettings();
+      await AgreementFormatService.instance.addDescription(value);
+      await _loadDescriptionSettings();
       if (mounted) setState(() => _stampDescription.text = value.trim());
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -1847,14 +1847,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                 key: ValueKey('stamp-description-$_stampDescriptionDropdownRevision-${_stampDescription.text}'),
-                value: _stampDescriptions.contains(_stampDescription.text)
+                value: _agreementDescriptions.contains(_stampDescription.text)
                     ? _stampDescription.text
-                    : (_stampDescriptions.isNotEmpty ? _stampDescriptions.first : null),
+                    : (_agreementDescriptions.isNotEmpty ? _agreementDescriptions.first : null),
                 decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder(), isDense: true),
                 items: [
-                  ..._stampDescriptions.map((value) =>
+                  ..._agreementDescriptions.map((value) =>
                     DropdownMenuItem<String>(value: value, child: Text(value))),
-                  if (_allowEStampDescriptionAddOnForm)
+                  if (_allowDescriptionAddOnForm)
                     const DropdownMenuItem<String>(
                       value: '__add_e_stamp_description__',
                       child: Text('+ Add Another'),
@@ -1863,7 +1863,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 onChanged: _saving ? null : (value) {
                   if (value == '__add_e_stamp_description__') {
                     setState(() => _stampDescriptionDropdownRevision++);
-                    _addStampDescriptionFromForm();
+                    _addDescriptionFromForm();
                   } else if (value != null) {
                     setState(() => _stampDescription.text = value);
                   }

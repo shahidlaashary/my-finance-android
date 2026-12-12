@@ -16,7 +16,6 @@ class AgreementPdfService {
   AgreementPdfService._();
   static final instance = AgreementPdfService._();
   static Future<ml.MultilingualFont>? _urduFontLoading;
-  static final Map<String, Future<ml.MultilingualFont>> _customUrduFonts = {};
 
   Future<ml.MultilingualFont> _loadUrduFont({String? encodedFont}) async {
     if (encodedFont != null && encodedFont.isNotEmpty) {
@@ -50,14 +49,11 @@ class AgreementPdfService {
     if (selected == 'jameel_noori_nastaleeq') {
       return _urduFontLoading ??= _loadUrduFont();
     }
-    final encoded = config['declarationUrduFontData']?.toString() ?? '';
+    final encoded = config['declarationUrduFontData_$selected']?.toString() ?? '';
     if (encoded.isEmpty) {
       throw StateError('Import the selected Urdu font file in Declaration Content settings.');
     }
-    return _customUrduFonts.putIfAbsent(
-      selected,
-      () => _loadUrduFont(encodedFont: encoded),
-    );
+    return _loadUrduFont(encodedFont: encoded);
   }
 
   String _value(Map<String, Object?> data, String key, [String fallback = '']) {

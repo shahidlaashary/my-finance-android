@@ -66,12 +66,13 @@ class AgreementPdfService {
       final rgb = int.parse(rawColor, radix: 16);
       final color = PdfColor(((rgb >> 16) & 255) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255, opacity);
       final shape = stamp['shape']?.toString() ?? 'Round';
+      final sizeScale = ((stamp['size_scale'] as num?)?.toDouble() ?? 1).clamp(.6, 1.6).toDouble();
       final text = stamp['text_value']?.toString() ?? stamp['name']?.toString() ?? 'STAMP';
       final imageData = stamp['image_data']?.toString() ?? '';
       final image = imageData.isEmpty ? null : pw.MemoryImage(base64Decode(imageData));
       final content = pw.Container(
-        width: shape == 'Round' ? 112 : 178,
-        height: shape == 'Round' ? 112 : 72,
+        width: (shape == 'Round' ? 112 : 178) * sizeScale,
+        height: (shape == 'Round' ? 112 : 72) * sizeScale,
         alignment: pw.Alignment.center,
         padding: const pw.EdgeInsets.all(7),
         decoration: pw.BoxDecoration(

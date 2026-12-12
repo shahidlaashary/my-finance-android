@@ -50,6 +50,7 @@ void main() {
       'agreement_templates',
       'agreement_template_exclusions',
       'estamp_vendors',
+      'vendor_stamps',
       'estamp_inactive_vendors',
       'space_documents',
       'artists',
@@ -61,6 +62,19 @@ void main() {
     expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'composition_fingerprints', 'composition_match_histories', 'activity_logs', 'metadata']));
     expect(tables, isNot(contains('ai_music_projects')));
     expect(tables, isNot(contains('space_estamp_inactive_vendors')));
+    expect(tables, isNot(contains('agreement_stamps')));
+
+    final vendorStampColumns = await database.rawQuery('PRAGMA table_info(vendor_stamps)');
+    final vendorStampColumnNames = vendorStampColumns
+        .map((column) => column['name'])
+        .whereType<String>()
+        .toSet();
+    expect(vendorStampColumnNames, contains('vendor_id'));
+    expect(vendorStampColumnNames, isNot(contains('vendor_city_id')));
+    final vendorStampForeignKeys = await database.rawQuery('PRAGMA foreign_key_list(vendor_stamps)');
+    expect(vendorStampForeignKeys, hasLength(1));
+    expect(vendorStampForeignKeys.single['table'], 'estamp_vendors');
+    expect(vendorStampForeignKeys.single['from'], 'vendor_id');
 
     final templates = await database.query('agreement_templates');
     expect(templates, hasLength(1));

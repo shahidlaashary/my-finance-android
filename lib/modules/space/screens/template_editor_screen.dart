@@ -622,7 +622,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(children: [
+        Wrap(
+          alignment: WrapAlignment.start,
+          spacing: 0,
+          runSpacing: 0,
+          children: [
           IconButton(
             tooltip: 'Insert Field',
             visualDensity: VisualDensity.compact,

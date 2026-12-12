@@ -19,6 +19,10 @@ class AgreementFormatService {
       'I hereby declare that the information provided for this E-Stamp is true and correct to the best of my knowledge. I understand that this instrument is subject to applicable laws and the terms governing its use.';
   static const defaultAccuracyDeclarationUrdu =
       'میں تصدیق کرتا/کرتی ہوں کہ اس ای اسٹامپ پر درج تمام معلومات میرے علم اور فراہم کردہ ریکارڈ کے مطابق درست ہیں۔ میں سمجھتا/سمجھتی ہوں کہ اس دستاویز کا استعمال متعلقہ قوانین اور اس پر لاگو شرائط کے تابع ہے۔';
+  static const defaultTransactionDeclarationEnglish =
+      'Note: This transaction is valid for use for seven days from the date of issuance. The E-Stamp can be verified through the website or by scanning the QR code.';
+  static const defaultTransactionDeclarationUrdu =
+      'نوٹ: یہ ٹرانزیکشن تاریخ اجرا سے سات دنوں تک کے لیے قابل استعمال ہے۔ ای اسٹامپ کی تصدیق بذریعہ ویب سائٹ، کیو آر کوڈ سے کی جا سکتی ہے۔';
 
   static const Map<String, List<Map<String, String>>> fieldCatalog = {
     'General': [

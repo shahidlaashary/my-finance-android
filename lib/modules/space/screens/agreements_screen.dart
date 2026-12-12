@@ -389,6 +389,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _previewing = false;
   bool _stageTwo = false;
   int? _recordId;
+  int? _selectedTemplateId;
   String _pageSize = 'Legal';
   static const List<String> _pageSizes = ['Legal', 'A4', 'Letter'];
   static const List<String> _firstPartyRoleOptions = ['Owner / Rights Holder', 'Authorized Representative'];
@@ -441,6 +442,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     super.initState();
     final r = widget.record ?? {};
     _recordId = (r['id'] as num?)?.toInt();
+    _selectedTemplateId = (r['template_id'] as num?)?.toInt();
     _stageTwo = (r['agreement_stage'] as num?)?.toInt() == 2;
     _title = TextEditingController(text: r['title']?.toString() ?? '');
     _category = TextEditingController(text: r['category']?.toString() ?? '');
@@ -596,8 +598,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _loadReasonClauses() async {
     final selectedReason = _reason.text.trim();
-    var clauses = await AgreementTemplateService.instance.getTemplateForReason(selectedReason);
-    var richSnapshot = await AgreementTemplateService.instance.getRichTemplateForReason(selectedReason);
+    final templateRecord = await AgreementTemplateService.instance
+        .getTemplateRecordForReason(selectedReason);
+    var clauses = templateRecord?['body']?.toString() ??
+        await AgreementTemplateService.instance.getTemplateForReason(selectedReason);
+    var richSnapshot = templateRecord?['body']?.toString() ??
+        await AgreementTemplateService.instance.getRichTemplateForReason(selectedReason);
+    final selectedTemplateId = (templateRecord?['id'] as num?)?.toInt();
     if (clauses.trim().isEmpty && widget.record?['category']?.toString() == selectedReason) {
       // If its template was deleted, keep the clause snapshot already attached to this saved agreement.
       clauses = widget.record?['template_body_snapshot']?.toString() ??
@@ -605,6 +612,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       richSnapshot = clauses;
     }
     if (!mounted || _reason.text.trim() != selectedReason) return;
+    _selectedTemplateId = selectedTemplateId;
     _agreementClauses.text = AgreementTemplateDocumentService.toPlainText(clauses);
     _clauseBodySnapshot = richSnapshot;
     setState(() {});
@@ -1518,7 +1526,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'signature_data': _signatureData, 'signature_data_two': _signatureDataTwo,
         'first_party_signed_at': _firstPartySignedAt, 'second_party_signed_at': _secondPartySignedAt,
         'agreement_date': _agreementDate.text, 'termination_date': _terminationDate.text,
-        'termination_reason': _terminationReason.text, 'template_id': null,
+        'termination_reason': _terminationReason.text, 'template_id': _selectedTemplateId,
         'page_size': _pageSize, 'template_title_snapshot': _agreementFormat,
         'template_body_snapshot': _clauseBodySnapshot,
         'agreement_stage': _stageTwo ? 2 : 1, 'agreement_clauses': _agreementClauses.text,
@@ -1676,7 +1684,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'agreement_date': _agreementDate.text,
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,
-        'template_id': null,
+        'template_id': _selectedTemplateId,
         'page_size': _pageSize,
         'template_title_snapshot': _agreementFormat,
         'template_body_snapshot': _clauseBodySnapshot,

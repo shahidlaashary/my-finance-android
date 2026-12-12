@@ -245,45 +245,35 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _editEStampDescription(String description) async {
     if (!_eStampDescriptions.contains(description)) return;
-    var selected = description;
-    final controller = TextEditingController(text: selected);
+    final controller = TextEditingController(text: description);
     try {
       final result = await showDialog<String>(
         context: context,
-        builder: (ctx) => StatefulBuilder(
-          builder: (ctx, setDialogState) => AlertDialog(
-            title: const Text('Edit Description'),
-            content: Column(mainAxisSize: MainAxisSize.min, children: [
-              DropdownButtonFormField<String>(
-                value: selected,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder()),
-                items: _eStampDescriptions.map((v) =>
-                  DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
-                onChanged: (v) {
-                  if (v == null) return;
-                  setDialogState(() {
-                    selected = v;
-                    controller.text = v;
-                  });
-                },
-              ),
-              const SizedBox(height: 12),
-              TextField(controller: controller, decoration: const InputDecoration(labelText: 'New Description', border: OutlineInputBorder())),
-            ]),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-              FilledButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Save')),
-            ],
+        builder: (ctx) => AlertDialog(
+          title: const Text('Edit Description'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Description',
+              border: OutlineInputBorder(),
+            ),
           ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+              child: const Text('Save'),
+            ),
+          ],
         ),
       );
       if (result == null || result.trim().isEmpty || !mounted) return;
-      await _service.updateEStampDescription(selected, result);
+      await _service.updateEStampDescription(description, result);
       final values = await _service.getEStampDescriptions();
       if (mounted) setState(() {
         _eStampDescriptions = values;
-        if (_selectedEStampDescription == selected) {
+        if (_selectedEStampDescription == description) {
           _selectedEStampDescription = result.trim();
         }
       });

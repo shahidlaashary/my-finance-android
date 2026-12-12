@@ -1922,7 +1922,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             const Text('Select a Format to open its form.', textAlign: TextAlign.center),
           ]))
         else ...[
-        if (!_stageTwo) ...[
+        if (_isEStampFormat && !_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Card(

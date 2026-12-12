@@ -298,8 +298,20 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(
-                                          '${row['vendor_name']} (${(row['is_active'] as int? ?? 1) == 1 ? 'Active' : 'Inactive'})',
+                                        Text.rich(
+                                          TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: row['vendor_name']?.toString() ?? '',
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: ' (${(row['is_active'] as int? ?? 1) == 1 ? 'Active' : 'Inactive'})',
+                                              ),
+                                            ],
+                                          ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),

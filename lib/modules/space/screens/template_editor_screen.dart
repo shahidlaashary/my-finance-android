@@ -833,6 +833,11 @@ class _AgreementTableEmbed extends StatelessWidget {
     'Territory': '{{territory}}',
     'Agreement Term': '{{term_years}}',
     'Agreement Date': '{{agreement_date}}',
+    'First Party Role': '{{first_party_role}}',
+    'Second Party Role': '{{second_party_role}}',
+    'Witness Name': '{{witness_name}}',
+    'First Party Signature Date': '{{first_party_signed_at}}',
+    'Second Party Signature Date': '{{second_party_signed_at}}',
   };
 
   Future<void> _edit(BuildContext context) async {

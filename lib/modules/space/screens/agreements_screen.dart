@@ -553,6 +553,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _loadReasonClauses();
     }
     _refreshStampVendorOptions();
+    if (_isEStampFormat) _loadVisualStampOptions();
   }
 
   Future<void> _loadVisualStampOptions({Map<String, Object?>? formatConfig}) async {
@@ -2102,7 +2103,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                             _stampSerial = null;
                             _stampVendor.text = _stampVendorInformation(selected, selected['next_serial'] as int);
                             _syncStampIdPrefix(selected);
+                            _selectedVisualStampId = null;
+                            _visualStampSnapshot = null;
+                            _applyVisualStamp = false;
                           });
+                          _loadVisualStampOptions();
                         },
                 ));
               },

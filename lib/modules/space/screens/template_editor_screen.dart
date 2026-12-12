@@ -986,6 +986,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                     child: quill.QuillEditor.basic(
                       controller: _document,
+                      focusNode: _editorFocus,
                       config: quill.QuillEditorConfig(
                         placeholder: 'Write your agreement clauses here…',
                         padding: const EdgeInsets.fromLTRB(4, 4, 4, 24),

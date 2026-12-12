@@ -165,6 +165,17 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     return rows.map((row) => row['title'].toString()).toList();
   }
 
+  Future<Map<String, Object?>?> getTemplateRecordForReason(String reason) async {
+    final rows = await (await MySpaceService.instance.database).query(
+      'agreement_templates',
+      columns: ['id', 'title', 'body'],
+      where: 'title = ? COLLATE NOCASE',
+      whereArgs: [reason],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : Map<String, Object?>.from(rows.first);
+  }
+
   Future<String> getTemplateForReason(String reason) async {
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates', columns: ['body'],

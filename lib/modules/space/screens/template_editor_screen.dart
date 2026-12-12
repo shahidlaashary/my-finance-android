@@ -1,7 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart' as quill;
+import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 
-/// Mobile-first editor used by both Add Template and Edit Template.
+/// Reusable mobile-first rich document editor for Add and Edit Agreement
+/// Template. Document structure is persisted as Quill Delta JSON in the
+/// existing agreement_templates.body TEXT column.
 class TemplateEditorScreen extends StatefulWidget {
   const TemplateEditorScreen({
     super.key,
@@ -20,14 +26,10 @@ class TemplateEditorScreen extends StatefulWidget {
 
 class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   late final TextEditingController _title;
-  late final TextEditingController _body;
-  final FocusNode _bodyFocus = FocusNode();
+  late final quill.QuillController _document;
+  final FocusNode _editorFocus = FocusNode();
   bool _rawMode = false;
-  double _fontSize = 15;
-  bool _showFormatting = false;
-  final List<String> _undoStack = <String>[];
-  final List<String> _redoStack = <String>[];
-  String _lastBodyText = '';
+  bool _previewMode = false;
 
   static const Map<String, String> _fieldLabels = {
     '{{first_party}}': 'First Party',
@@ -41,8 +43,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     '{{track_details_table}}': 'Track Details Table',
   };
 
-  // Use the same canonical placeholder list consumed by agreement templates
-  // and agreement generation, rather than maintaining a second field schema.
   static List<MapEntry<String, String>> get _fields =>
       AgreementTemplateService.placeholders
           .where(_fieldLabels.containsKey)
@@ -53,182 +53,119 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   void initState() {
     super.initState();
     _title = TextEditingController(text: widget.initialTitle);
-    _body = TextEditingController(text: widget.initialBody);
-    _lastBodyText = _body.text;
+    final document = AgreementTemplateDocumentService.decode(widget.initialBody);
+    _document = quill.QuillController(
+      document: document,
+      selection: const TextSelection.collapsed(offset: 0),
+    );
   }
 
-  String _readable(String raw) {
-    var value = raw;
-    for (final entry in _fields) {
-      value = value.replaceAll(entry.value, '[${entry.key}]');
-    }
-    return value;
+  @override
+  void dispose() {
+    _title.dispose();
+    _document.dispose();
+    _editorFocus.dispose();
+    super.dispose();
   }
 
-  String _raw(String readable) {
-    var value = readable;
-    for (final entry in _fields) {
-      value = value.replaceAll('[${entry.key}]', entry.value);
-    }
-    return value;
+  void _insertField(String code, String label) {
+    final selection = _document.selection;
+    final start = selection.start.clamp(0, _document.document.length - 1);
+    final length = selection.end - selection.start;
+    _document.replaceText(
+      start,
+      length < 0 ? 0 : length,
+      quill.BlockEmbed.custom(AgreementTemplateEmbed.field(code, label)),
+      TextSelection.collapsed(offset: start + 1),
+    );
+    _editorFocus.requestFocus();
   }
 
-  void _setMode(bool raw) {
-    if (_rawMode == raw) return;
-    final old = _body.value;
-    final nextText = raw ? _raw(old.text) : _readable(old.text);
-    setState(() {
-      _rawMode = raw;
-      _body.value = TextEditingValue(
-        text: nextText,
-        selection: TextSelection.collapsed(
-          offset: old.selection.baseOffset.clamp(0, nextText.length).toInt(),
-        ),
-      );
-    });
-  }
-
-  void _recordEdit(String nextText, TextSelection selection) {
-    if (nextText == _body.text) return;
-    _undoStack.add(_body.text);
-    if (_undoStack.length > 100) _undoStack.removeAt(0);
-    _redoStack.clear();
-    _body.value = TextEditingValue(text: nextText, selection: selection);
-    _lastBodyText = nextText;
-  }
-
-  void _onBodyChanged(String value) {
-    if (value == _lastBodyText) return;
-    _undoStack.add(_lastBodyText);
-    if (_undoStack.length > 100) _undoStack.removeAt(0);
-    _redoStack.clear();
-    _lastBodyText = value;
-  }
-
-  void _undo() {
-    if (_undoStack.isEmpty) return;
-    _redoStack.add(_body.text);
-    final previous = _undoStack.removeLast();
-    _body.value = TextEditingValue(text: previous, selection: TextSelection.collapsed(offset: previous.length));
-    _lastBodyText = previous;
-    _bodyFocus.requestFocus();
-  }
-
-  void _redo() {
-    if (_redoStack.isEmpty) return;
-    _undoStack.add(_body.text);
-    final next = _redoStack.removeLast();
-    _body.value = TextEditingValue(text: next, selection: TextSelection.collapsed(offset: next.length));
-    _lastBodyText = next;
-    _bodyFocus.requestFocus();
-  }
-
-  void _insertAtCursor(String value) {
-    final selection = _body.selection;
-    final start = selection.isValid ? selection.start : _body.text.length;
-    final end = selection.isValid ? selection.end : _body.text.length;
-    final replacement = _rawMode ? value : _readable(value);
-    final text = _body.text.replaceRange(start, end, replacement);
-    _recordEdit(text, TextSelection.collapsed(offset: start + replacement.length));
-    _bodyFocus.requestFocus();
-  }
-
-  Future<void> _insertField() async {
-    final selected = await showModalBottomSheet<String>(
+  Future<void> _chooseField() async {
+    final field = await showModalBottomSheet<MapEntry<String, String>>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
           children: [
             const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: Text('Insert Field', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
+              child: Text('Insert Field',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             ),
             ..._fields.map((entry) => ListTile(
               dense: true,
               leading: const Icon(Icons.data_object),
               title: Text(entry.key),
-              subtitle: Text(entry.value, style: const TextStyle(fontSize: 11)),
-              onTap: () => Navigator.pop(context, entry.value),
+              subtitle: Text(entry.value),
+              onTap: () => Navigator.pop(context, entry),
             )),
           ],
         ),
       ),
     );
-    if (selected != null) _insertAtCursor(selected);
+    if (field != null) _insertField(field.value, field.key);
   }
 
   Future<void> _insertTable() async {
     final dimensions = await showDialog<List<int>>(
       context: context,
       builder: (dialogContext) {
-        int rows = 3;
-        int columns = 3;
-        return StatefulBuilder(
-          builder: (context, setDialogState) => AlertDialog(
-            title: const Text('Insert Table'),
-            content: Column(mainAxisSize: MainAxisSize.min, children: [
-              _dimensionControl('Rows', rows, 1, 20, (v) => setDialogState(() => rows = v)),
-              _dimensionControl('Columns', columns, 1, 8, (v) => setDialogState(() => columns = v)),
-              const Text('A text-based table will be inserted at the current cursor position.', style: TextStyle(fontSize: 12)),
-            ]),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-              FilledButton(onPressed: () => Navigator.pop(dialogContext, [rows, columns]), child: const Text('Insert')),
-            ],
-          ),
-        );
+        var rows = 3;
+        var columns = 3;
+        return StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Insert Table'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            _dimension('Rows', rows, 1, 20, (value) => setDialogState(() => rows = value)),
+            _dimension('Columns', columns, 1, 8, (value) => setDialogState(() => columns = value)),
+            const Text('Cells remain editable after insertion. You can add or remove rows and columns later.',
+              style: TextStyle(fontSize: 12)),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, [rows, columns]), child: const Text('Insert')),
+          ],
+        ));
       },
     );
     if (dimensions == null) return;
-    final rows = dimensions[0];
-    final columns = dimensions[1];
-    final lines = <String>[];
-    for (var row = 0; row < rows; row++) {
-      lines.add(List.generate(columns, (column) => row == 0 ? 'Header ${column + 1}' : 'Cell').join(' | '));
-      if (row == 0) lines.add(List.filled(columns, '---').join(' | '));
-    }
-    _insertAtCursor('\\n${lines.join('\\n')}\\n');
+    final rows = List.generate(
+      dimensions[0],
+      (row) => List.generate(dimensions[1], (column) =>
+        row == 0 ? 'Header ${column + 1}' : ''),
+    );
+    final selection = _document.selection;
+    final start = selection.start.clamp(0, _document.document.length - 1);
+    _document.replaceText(
+      start,
+      selection.end - selection.start,
+      quill.BlockEmbed.custom(AgreementTemplateEmbed.table(rows)),
+      TextSelection.collapsed(offset: start + 1),
+    );
+    _editorFocus.requestFocus();
   }
 
-  Widget _dimensionControl(String label, int value, int min, int max, ValueChanged<int> onChanged) =>
+  Widget _dimension(String label, int value, int min, int max, ValueChanged<int> changed) =>
       Row(children: [
         Expanded(child: Text(label)),
-        IconButton(onPressed: value > min ? () => onChanged(value - 1) : null, icon: const Icon(Icons.remove_circle_outline)),
-        Text('$value', style: const TextStyle(fontWeight: FontWeight.w600)),
-        IconButton(onPressed: value < max ? () => onChanged(value + 1) : null, icon: const Icon(Icons.add_circle_outline)),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          onPressed: value > min ? () => changed(value - 1) : null,
+          icon: const Icon(Icons.remove_circle_outline)),
+        Text('$value', style: const TextStyle(fontWeight: FontWeight.w700)),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          onPressed: value < max ? () => changed(value + 1) : null,
+          icon: const Icon(Icons.add_circle_outline)),
       ]);
 
-  Future<void> _findReplace() async {
-    final find = TextEditingController();
-    final replace = TextEditingController();
-    final result = await showDialog<List<String>>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Find & Replace'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: find, autofocus: true, decoration: const InputDecoration(labelText: 'Find text')),
-          const SizedBox(height: 8),
-          TextField(controller: replace, decoration: const InputDecoration(labelText: 'Replace with')),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, [find.text, replace.text]), child: const Text('Replace all')),
-        ],
-      ),
-    );
-    if (result == null || result[0].isEmpty) return;
-    final next = _body.text.replaceAll(result[0], result[1]);
-    _recordEdit(next, TextSelection.collapsed(offset: next.length));
-    _bodyFocus.requestFocus();
-  }
-
-  void _save() {
-    final body = _rawMode ? _body.text : _raw(_body.text);
-    if (_title.text.trim().isEmpty || body.trim().isEmpty) {
+  Future<void> _save() async {
+    final body = AgreementTemplateDocumentService.encode(_document.document);
+    if (_title.text.trim().isEmpty ||
+        AgreementTemplateDocumentService.toPlainText(body).trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Template title and content are required.')),
       );
@@ -236,200 +173,342 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     }
     Navigator.of(context).pop(<String, String>{
       'title': _title.text.trim(),
-      'body': body.trim(),
+      'body': body,
     });
   }
 
-  @override
-  void dispose() {
-    _title.dispose();
-    _body.dispose();
-    _bodyFocus.dispose();
-    super.dispose();
+  void _setPreview(bool value) {
+    setState(() {
+      _previewMode = value;
+      _document.readOnly = value;
+    });
+    if (!value) _editorFocus.requestFocus();
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: const Text('Template Editor'),
         actions: [
+          IconButton(
+            tooltip: _previewMode ? 'Edit document' : 'Preview document',
+            onPressed: () => _setPreview(!_previewMode),
+            icon: Icon(_previewMode ? Icons.edit_outlined : Icons.visibility_outlined),
+          ),
           TextButton.icon(
             onPressed: _save,
-            icon: const Icon(Icons.save_outlined, size: 19),
+            icon: const Icon(Icons.save_outlined, size: 18),
             label: const Text('Save'),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-              child: TextField(
-                controller: _title,
-                readOnly: !widget.allowTitleEdit,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Template Name',
-                  isDense: true,
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.description_outlined),
-                ),
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: TextField(
+              controller: _title,
+              readOnly: !widget.allowTitleEdit,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Template Name',
+                isDense: true,
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.description_outlined),
               ),
             ),
-            _toolbar(colors),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-              child: Row(
-                children: [
-                  const Text('Field Display', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  const Spacer(),
-                  SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: false, label: Text('Readable', style: TextStyle(fontSize: 11))),
-                      ButtonSegment(value: true, label: Text('Raw Code', style: TextStyle(fontSize: 11))),
-                    ],
-                    selected: {_rawMode},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (value) => _setMode(value.first),
-                    style: const ButtonStyle(
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 9, vertical: 7)),
-                    ),
-                  ),
+          ),
+          if (!_previewMode) _buildToolbar(colors),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
+            child: Row(children: [
+              const Text('Field Display',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              const Spacer(),
+              SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('Readable')),
+                  ButtonSegment(value: true, label: Text('Raw Code')),
                 ],
-              ),
-            ),
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  border: Border.all(color: colors.outlineVariant),
-                  borderRadius: BorderRadius.circular(10),
+                selected: {_rawMode},
+                showSelectedIcon: false,
+                onSelectionChanged: (values) => setState(() => _rawMode = values.first),
+                style: const ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 11)),
+                  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 9, vertical: 7)),
                 ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceContainerHighest.withOpacity(.55),
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.article_outlined, size: 16),
-                          const SizedBox(width: 7),
-                          const Text('Document Content', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                          const Spacer(),
-                          Text('Live editing', style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant)),
+              ),
+            ]),
+          ),
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border.all(color: colors.outlineVariant),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(children: [
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerHighest.withOpacity(.55),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
+                  ),
+                  child: Row(children: [
+                    Icon(_previewMode ? Icons.visibility_outlined : Icons.article_outlined, size: 16),
+                    const SizedBox(width: 7),
+                    Text(_previewMode ? 'Live Preview' : 'Document Content',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                    const Spacer(),
+                    Text(_previewMode ? 'Read only' : 'Rich text',
+                      style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant)),
+                  ]),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                    child: quill.QuillEditor.basic(
+                      controller: _document,
+                      config: quill.QuillEditorConfig(
+                        placeholder: 'Write your agreement clauses here…',
+                        padding: const EdgeInsets.fromLTRB(4, 4, 4, 24),
+                        embedBuilders: [
+                          _AgreementTemplateEmbedBuilder(rawMode: _rawMode),
                         ],
                       ),
                     ),
-                    Expanded(
-                      child: TextField(
-                        controller: _body,
-                        onChanged: _onBodyChanged,
-                        focusNode: _bodyFocus,
-                        expands: true,
-                        minLines: null,
-                        maxLines: null,
-                        keyboardType: TextInputType.multiline,
-                        textAlignVertical: TextAlignVertical.top,
-                        style: TextStyle(fontSize: _fontSize, height: 1.55),
-                        decoration: const InputDecoration(
-                          hintText: 'Write your agreement clauses here…',
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _buildToolbar(ColorScheme colors) => Container(
+    decoration: BoxDecoration(
+      border: Border.symmetric(horizontal: BorderSide(color: colors.outlineVariant)),
+    ),
+    child: Column(children: [
+      SizedBox(
+        height: 46,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            IconButton(
+              tooltip: 'Insert Field',
+              onPressed: _chooseField,
+              icon: const Icon(Icons.data_object),
+            ),
+            IconButton(
+              tooltip: 'Insert Table',
+              onPressed: _insertTable,
+              icon: const Icon(Icons.table_chart_outlined),
+            ),
+            const VerticalDivider(width: 8, indent: 9, endIndent: 9),
+            quill.QuillSimpleToolbar(
+              controller: _document,
+              config: const quill.QuillSimpleToolbarConfig(),
+            ),
+          ]),
+        ),
+      ),
+    ]),
+  );
+}
+
+class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
+  _AgreementTemplateEmbedBuilder({required this.rawMode});
+  final bool rawMode;
+
+  @override
+  String get key => 'agreementTemplate';
+
+  @override
+  Widget build(BuildContext context, quill.EmbedContext embedContext) {
+    final embed = embedContext.node.value.data;
+    final payload = Map<String, dynamic>.from(jsonDecode(embed) as Map);
+    if (payload['kind'] == 'field') {
+      final label = payload['label']?.toString() ?? 'Field';
+      final code = payload['code']?.toString() ?? '';
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: InputChip(
+          avatar: const Icon(Icons.data_object, size: 16),
+          label: Text(rawMode ? code : '[$label]'),
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          onPressed: embedContext.readOnly ? null : () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('$label field — use Delete to remove this field.')),
+            );
+          },
+        ),
+      );
+    }
+    final rows = (payload['rows'] as List? ?? const [])
+        .map((row) => (row as List).map((cell) => cell.toString()).toList())
+        .toList();
+    return _AgreementTableEmbed(
+      rows: rows,
+      readOnly: embedContext.readOnly,
+      onSave: (nextRows) {
+        final offset = embedContext.node.documentOffset;
+        embedContext.controller.replaceText(
+          offset,
+          1,
+          quill.BlockEmbed.custom(AgreementTemplateEmbed.table(nextRows)),
+          TextSelection.collapsed(offset: offset + 1),
+        );
+      },
+    );
+  }
+}
+
+class _AgreementTableEmbed extends StatelessWidget {
+  const _AgreementTableEmbed({
+    required this.rows,
+    required this.readOnly,
+    required this.onSave,
+  });
+
+  final List<List<String>> rows;
+  final bool readOnly;
+  final ValueChanged<List<List<String>>> onSave;
+
+  Future<void> _edit(BuildContext context) async {
+    if (readOnly) return;
+    final cells = rows.map((row) => row.map(TextEditingController.new).toList()).toList();
+    final result = await showDialog<List<List<String>>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Edit Table'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                for (var r = 0; r < cells.length; r++)
+                  Row(children: [
+                    for (var c = 0; c < cells[r].length; c++)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: TextField(
+                            controller: cells[r][c],
+                            decoration: InputDecoration(
+                              isDense: true,
+                              labelText: r == 0 ? 'Header ${c + 1}' : 'Cell',
+                              border: const OutlineInputBorder(),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
+                  ]),
+                const SizedBox(height: 8),
+                Wrap(spacing: 6, children: [
+                  OutlinedButton.icon(
+                    onPressed: cells.length >= 20 ? null : () => setDialogState(() =>
+                      cells.add(List.generate(cells.first.length, (_) => TextEditingController()))),
+                    icon: const Icon(Icons.add, size: 16),
+                    label: const Text('Add row'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: cells.length <= 1 ? null : () => setDialogState(() {
+                      for (final controller in cells.removeLast()) { controller.dispose(); }
+                    }),
+                    icon: const Icon(Icons.remove, size: 16),
+                    label: const Text('Remove row'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: cells.first.length >= 8 ? null : () => setDialogState(() {
+                      for (final row in cells) { row.add(TextEditingController()); }
+                    }),
+                    icon: const Icon(Icons.view_column_outlined, size: 16),
+                    label: const Text('Add column'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: cells.first.length <= 1 ? null : () => setDialogState(() {
+                      for (final row in cells) { row.removeLast().dispose(); }
+                    }),
+                    icon: const Icon(Icons.view_column, size: 16),
+                    label: const Text('Remove column'),
+                  ),
+                ]),
+              ]),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext,
+                cells.map((row) => row.map((controller) => controller.text).toList()).toList()),
+              child: const Text('Apply'),
             ),
           ],
         ),
       ),
     );
+    for (final row in cells) { for (final controller in row) { controller.dispose(); } }
+    if (result != null) onSave(result);
   }
 
-  Widget _toolbar(ColorScheme colors) {
-    Widget tool(IconData icon, String label, VoidCallback onTap) => IconButton(
-      tooltip: label,
-      visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
-      padding: EdgeInsets.zero,
-      onPressed: onTap,
-      icon: Icon(icon, size: 20),
-    );
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        border: Border.symmetric(
-          horizontal: BorderSide(color: colors.outlineVariant),
-        ),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      tool(Icons.undo, 'Undo', _undo),
-                      tool(Icons.redo, 'Redo', _redo),
-                      tool(Icons.data_object, 'Insert Field', _insertField),
-                      tool(Icons.table_chart_outlined, 'Insert Table', _insertTable),
-                      tool(Icons.format_size, 'Font Size', () => setState(() => _showFormatting = !_showFormatting)),
-                      tool(Icons.format_list_bulleted, 'Bulleted list', () => _insertAtCursor('\n• ')),
-                      tool(Icons.format_list_numbered, 'Numbered list', () => _insertAtCursor('\n1. ')),
-                      tool(Icons.horizontal_rule, 'Divider', () => _insertAtCursor('\n____________________________\n')),
-                    ],
-                  ),
-                ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(minWidth: 34, minHeight: 38),
-                padding: EdgeInsets.zero,
-                tooltip: 'More formatting',
-                onPressed: () => setState(() => _showFormatting = !_showFormatting),
-                icon: Icon(_showFormatting ? Icons.expand_less : Icons.tune, size: 20),
-              ),
-            ],
+  @override
+  Widget build(BuildContext context) {
+    final border = Border.all(color: Theme.of(context).colorScheme.outlineVariant);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.table_chart_outlined, size: 16),
+          const SizedBox(width: 6),
+          Text('Table · ${rows.length} rows × ${rows.isEmpty ? 0 : rows.first.length} columns',
+            style: Theme.of(context).textTheme.labelSmall),
+          const Spacer(),
+          if (!readOnly) TextButton.icon(
+            onPressed: () => _edit(context),
+            icon: const Icon(Icons.edit_outlined, size: 15),
+            label: const Text('Edit'),
           ),
-          if (_showFormatting)
-            Row(
-              children: [
-                const Text('Text size', style: TextStyle(fontSize: 12)),
-                Expanded(
-                  child: Slider(
-                    value: _fontSize,
-                    min: 11,
-                    max: 24,
-                    divisions: 13,
-                    label: _fontSize.toStringAsFixed(0),
-                    onChanged: (value) => setState(() => _fontSize = value),
-                  ),
-                ),
-                SizedBox(
-                  width: 28,
-                  child: Text(_fontSize.toStringAsFixed(0), textAlign: TextAlign.end, style: const TextStyle(fontSize: 12)),
-                ),
-              ],
-            ),
-        ],
-      ),
+        ]),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Table(
+            defaultColumnWidth: const IntrinsicColumnWidth(),
+            border: TableBorder.all(color: Theme.of(context).colorScheme.outlineVariant),
+            children: rows.asMap().entries.map((entry) => TableRow(
+              decoration: entry.key == 0
+                ? BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest)
+                : null,
+              children: entry.value.map((cell) => Container(
+                constraints: const BoxConstraints(minWidth: 76, minHeight: 34),
+                padding: const EdgeInsets.all(7),
+                child: Text(cell, style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: entry.key == 0 ? FontWeight.w700 : FontWeight.normal,
+                )),
+              )).toList(),
+            )).toList(),
+          ),
+        ),
+        if (!readOnly)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text('Tap Edit to change cell content or table dimensions.',
+              style: Theme.of(context).textTheme.bodySmall),
+          ),
+      ]),
     );
   }
 }

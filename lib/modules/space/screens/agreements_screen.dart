@@ -556,7 +556,20 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   Future<void> _loadVisualStampOptions({Map<String, Object?>? formatConfig}) async {
-    final stamps = await AgreementStampService.instance.getStamps();
+    if (!_isEStampFormat) {
+      if (mounted) setState(() {
+        _visualStampFeatureEnabled = false;
+        _visualStampOptions = [];
+        _selectedVisualStampId = null;
+        _visualStampSnapshot = null;
+        _applyVisualStamp = false;
+      });
+      return;
+    }
+    final vendorCityId = _stampVendorCityId;
+    final stamps = vendorCityId == null
+        ? <Map<String, Object?>>[]
+        : await AgreementStampService.instance.getStamps(vendorCityId: vendorCityId);
     if (!mounted) return;
     final config = formatConfig ?? (_agreementFormat.isEmpty
         ? <String, Object?>{}
@@ -1568,7 +1581,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_applyVisualStamp && _visualStampSnapshot == null) {
+    if (_isEStampFormat && _applyVisualStamp && _visualStampSnapshot == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select a stamp from My Stamps.')));
       return;
     }
@@ -1617,7 +1630,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 'agent': _stampAgent.text,
                 'custom_field_values': _customFieldValues,
               })))}]]'.trim();
-        if (!_applyVisualStamp || _visualStampSnapshot == null) return base;
+        if (!_isEStampFormat || !_applyVisualStamp || _visualStampSnapshot == null) return base;
         final snapshot = <String, Object?>{..._visualStampSnapshot!, 'enabled': true};
         return '$base\n[[VISUAL_STAMP_DATA:${base64Encode(utf8.encode(jsonEncode(snapshot)))}]]'.trim();
       }

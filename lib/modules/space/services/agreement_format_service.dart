@@ -14,12 +14,12 @@ class AgreementFormatService {
 
   static const Map<String, List<Map<String, String>>> fieldCatalog = {
     'General': [
-      {'key': 'party_one', 'label': 'First Party Name', 'stage': 'Stage 1'},
+      {'key': 'party_one', 'label': 'Applicant', 'stage': 'Stage 1'},
       {'key': 's/o', 'label': 'S/O', 'stage': 'Stage 1'},
       {'key': 'address', 'label': 'Address', 'stage': 'Stage 1'},
       {'key': 'category', 'label': 'Reason', 'stage': 'Stage 1'},
       {'key': 'agreement_clauses', 'label': 'Agreement Clauses', 'stage': 'Stage 2'},
-      {'key': 'party_two', 'label': 'Second Party Name', 'stage': 'Stage 2'},
+      {'key': 'party_two', 'label': 'Second Party', 'stage': 'Stage 2'},
       {'key': 'label_name', 'label': 'Label Name', 'stage': 'Stage 2'},
       {'key': 'territory', 'label': 'Territory', 'stage': 'Stage 2'},
       {'key': 'term_years', 'label': 'Agreement Term', 'stage': 'Stage 2'},
@@ -48,8 +48,8 @@ class AgreementFormatService {
       {'key': 'reason', 'label': 'Reason', 'stage': 'Stage 1'},
       {'key': 'vendor', 'label': 'Vendor Information', 'stage': 'Stage 1'},
       {'key': 'agreement_clauses', 'label': 'Agreement Clauses', 'stage': 'Stage 2'},
-      {'key': 'party_one', 'label': 'First Party Name', 'stage': 'Stage 2'},
-      {'key': 'party_two', 'label': 'Second Party Name', 'stage': 'Stage 2'},
+      {'key': 'party_one', 'label': 'First Party', 'stage': 'Stage 2'},
+      {'key': 'party_two', 'label': 'Second Party', 'stage': 'Stage 2'},
       {'key': 'label_name', 'label': 'Label Name', 'stage': 'Stage 2'},
       {'key': 'territory', 'label': 'Territory', 'stage': 'Stage 2'},
       {'key': 'term_years', 'label': 'Agreement Term', 'stage': 'Stage 2'},

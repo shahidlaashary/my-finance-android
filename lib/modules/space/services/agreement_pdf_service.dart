@@ -81,7 +81,7 @@ class AgreementPdfService {
           borderRadius: shape == 'Round' ? null : const pw.BorderRadius.all(pw.Radius.circular(7)),
         ),
         child: image != null
-            ? pw.Image(image, fit: pw.BoxFit.contain)
+            ? pw.Opacity(opacity: opacity, child: pw.Image(image, fit: pw.BoxFit.contain))
             : pw.Text(text, textAlign: pw.TextAlign.center,
                 style: pw.TextStyle(color: color, fontSize: 10, fontWeight: pw.FontWeight.bold)),
       );

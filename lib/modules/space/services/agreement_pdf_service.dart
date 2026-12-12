@@ -51,6 +51,52 @@ class AgreementPdfService {
     return raw is Map ? Map<String, Object?>.from(raw) : <String, Object?>{};
   }
 
+  pw.Widget? _visualStampWidget(Map<String, Object?> data) {
+    final notes = _value(data, 'notes');
+    final match = RegExp(r'\[\[VISUAL_STAMP_DATA:([^\]]+)\]\]').firstMatch(notes);
+    if (match == null) return null;
+    try {
+      final stamp = Map<String, dynamic>.from(
+        jsonDecode(utf8.decode(base64Decode(match.group(1)!))),
+      );
+      if (stamp['enabled'] != true) return null;
+      final opacity = ((stamp['opacity'] as num?)?.toDouble() ?? 1).clamp(.1, 1).toDouble();
+      var rawColor = (stamp['ink_color']?.toString() ?? '#B3261E').replaceFirst('#', '');
+      if (rawColor.length != 6) rawColor = 'B3261E';
+      final rgb = int.parse(rawColor, radix: 16);
+      final color = PdfColor.fromInt(((opacity * 255).round() << 24) | rgb);
+      final shape = stamp['shape']?.toString() ?? 'Round';
+      final text = stamp['text_value']?.toString() ?? stamp['name']?.toString() ?? 'STAMP';
+      final imageData = stamp['image_data']?.toString() ?? '';
+      final image = imageData.isEmpty ? null : pw.MemoryImage(base64Decode(imageData));
+      final content = pw.Container(
+        width: shape == 'Round' ? 112 : 178,
+        height: shape == 'Round' ? 112 : 72,
+        alignment: pw.Alignment.center,
+        padding: const pw.EdgeInsets.all(7),
+        decoration: pw.BoxDecoration(
+          shape: shape == 'Round' ? pw.BoxShape.circle : pw.BoxShape.rectangle,
+          border: pw.Border.all(color: color, width: 2.2),
+          borderRadius: shape == 'Round' ? null : const pw.BorderRadius.all(pw.Radius.circular(7)),
+        ),
+        child: image != null
+            ? pw.Image(image, fit: pw.BoxFit.contain)
+            : pw.Text(text, textAlign: pw.TextAlign.center,
+                style: pw.TextStyle(color: color, fontSize: 10, fontWeight: pw.FontWeight.bold)),
+      );
+      final rotation = ((stamp['rotation'] as num?)?.toDouble() ?? 0) * 3.141592653589793 / 180;
+      return pw.Padding(
+        padding: const pw.EdgeInsets.only(top: 18),
+        child: pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Transform.rotate(angle: rotation, child: content),
+        ),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   bool _fieldVisible(Map<String, Object?> data, String key) {
     final fields = _formatConfig(data)['fields'];
     if (fields is! List) return true;
@@ -818,7 +864,10 @@ class AgreementPdfService {
         italic: _font(data, italic: true),
         boldItalic: _font(data, bold: true, italic: true),
       ),
-      build: (_) => _buildEStampAgreementSection(generalData),
+      build: (_) => [
+        ..._buildEStampAgreementSection(generalData),
+        if (_visualStampWidget(data) != null) _visualStampWidget(data)!,
+      ],
     ));
     return document.save();
   }
@@ -1372,6 +1421,7 @@ class AgreementPdfService {
           pw.SizedBox(height: 10),
           ..._buildEStampAgreementSection(data),
         ],
+        if (_visualStampWidget(data) != null) _visualStampWidget(data)!,
       ],
     ));
     return document.save();

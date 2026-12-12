@@ -351,25 +351,37 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         Expanded(
                           child: Text(value, overflow: TextOverflow.ellipsis),
                         ),
-                        IconButton(
-                          tooltip: 'Edit description',
-                          visualDensity: VisualDensity.compact,
-                          constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                        PopupMenuButton<String>(
+                          tooltip: 'More options',
                           padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.edit_outlined, size: 18),
-                          onPressed: () => _editEStampDescription(value),
-                        ),
-                        IconButton(
-                          tooltip: 'Delete description',
-                          visualDensity: VisualDensity.compact,
                           constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                          padding: EdgeInsets.zero,
-                          icon: Icon(
-                            Icons.delete_outline,
-                            size: 18,
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                          onPressed: () => _deleteEStampDescription(value),
+                          iconSize: 18,
+                          onSelected: (action) {
+                            if (action == 'edit') {
+                              _editEStampDescription(value);
+                            } else if (action == 'delete') {
+                              _deleteEStampDescription(value);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem<String>(
+                              value: 'edit',
+                              child: Row(children: [
+                                Icon(Icons.edit_outlined, size: 18),
+                                SizedBox(width: 8),
+                                Text('Edit'),
+                              ]),
+                            ),
+                            PopupMenuItem<String>(
+                              value: 'delete',
+                              child: Row(children: [
+                                Icon(Icons.delete_outline, size: 18,
+                                  color: Theme.of(context).colorScheme.error),
+                                const SizedBox(width: 8),
+                                const Text('Delete'),
+                              ]),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -396,9 +408,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
           SizedBox(
-            width: 170,
+            width: 128,
+            height: 52,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -410,6 +423,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   ),
                 ),
                 Switch(
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
                   value: _allowEStampDescriptionAddOnForm,
                   onChanged: (value) => setState(() => _allowEStampDescriptionAddOnForm = value),
                 ),
@@ -736,13 +751,13 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 onChanged: (value) => setState(() => _config['pageSize'] = value ?? 'A4'),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Row(children: [_marginInput('Left Margin', 'marginLeft'),
               const SizedBox(width: 8), _marginInput('Top Margin', 'marginTop')]),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Row(children: [_marginInput('Right Margin', 'marginRight'),
               const SizedBox(width: 8), _marginInput('Bottom Margin', 'marginBottom')]),
-            const SizedBox(height: 20),
+            const SizedBox(height: 8),
             if (widget.format == 'E-Stamp') ...[
               _eStampSettingsSection(),
             ],

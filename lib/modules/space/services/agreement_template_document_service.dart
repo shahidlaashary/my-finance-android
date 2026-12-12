@@ -94,7 +94,12 @@ class AgreementTemplateDocumentService {
         versions.add(Map<String, dynamic>.from(item));
       }
     }
-    final previousDelta = _documentJson(previousBody);
+    // Preserve the first pre-editor revision when a legacy plain-text
+    // template is edited and saved as a rich Quill document.
+    final previousDelta = _documentJson(previousBody) ??
+        (previousBody.trim().isEmpty
+            ? null
+            : decode(previousBody).toDelta().toJson());
     if (previousDelta != null &&
         jsonEncode(previousDelta) != jsonEncode(current)) {
       versions.add(<String, dynamic>{
@@ -126,6 +131,12 @@ class AgreementTemplateDocumentService {
   static String toPlainText(String value) {
     final delta = _documentJson(value);
     if (delta == null) return value;
+    return toPlainTextFromDelta(delta);
+  }
+
+  /// Converts a Quill Delta to semantic text, preserving custom field tokens.
+  /// Used by history comparison as well as legacy agreement-form integration.
+  static String toPlainTextFromDelta(List<dynamic> delta) {
     try {
       final output = StringBuffer();
       for (final operation in delta.whereType<Map>()) {
@@ -150,7 +161,7 @@ class AgreementTemplateDocumentService {
       }
       return output.toString().trimRight();
     } catch (_) {
-      return value;
+      return '';
     }
   }
 }

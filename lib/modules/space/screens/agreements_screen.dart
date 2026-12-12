@@ -1521,7 +1521,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'id': _recordId ?? widget.record?['id'],
         'title': _isEStampFormat ? 'E-Stamp' : (_title.text.trim().isEmpty ? _reason.text : _title.text),
         'category': _reason.text,
-        'party_one': _partyOne.text, 'party_two': _partyTwo.text, 'status': _effectiveStatus,
+        // Keep the shared Stage 1 Applicant / First Party value in the canonical
+        // party_one column from the first save; Stage 2 may then edit it.
+        'party_one': _stageTwo ? _partyOne.text : _stampApplicant.text,
+        'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text, 'description': _description.text,
         'signature_data': _signatureData, 'signature_data_two': _signatureDataTwo,
         'first_party_signed_at': _firstPartySignedAt, 'second_party_signed_at': _secondPartySignedAt,

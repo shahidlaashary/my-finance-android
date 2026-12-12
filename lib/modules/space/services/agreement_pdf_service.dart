@@ -473,6 +473,9 @@ class AgreementPdfService {
     final document = pw.Document();
     final title = _value(data, 'title', _value(data, 'template_title_snapshot', 'Music Rights Agreement'));
     final clauses = _fieldVisible(data, 'agreement_clauses') ? renderClauses(data) : '';
+    final richClauseWidgets = _fieldVisible(data, 'agreement_clauses')
+        ? _richTemplateWidgets(data)
+        : <pw.Widget>[];
     final tracks = _value(data, 'track_details');
     final trackRows = tracks.split('\n').map((line) => line.trim())
         .where((line) => line.isNotEmpty).toList();
@@ -512,6 +515,7 @@ class AgreementPdfService {
             decoration: pw.TextDecoration.underline))),
         pw.SizedBox(height: 20),
         pw.SizedBox(height: 12),
+        if (richClauseWidgets.isNotEmpty) ...richClauseWidgets else
         ...clauseParts.asMap().entries.expand((part) => <pw.Widget>[
           ...part.value.split(RegExp(r'(?=\d+\.\s)')).where((s) => s.trim().isNotEmpty).map((clause) {
             final text = clause.trim();
@@ -686,9 +690,14 @@ class AgreementPdfService {
       pw.SizedBox(height: 13),
     ];
 
+    final richClauseWidgets = _fieldVisible(data, 'agreement_clauses')
+        ? _richTemplateWidgets(data)
+        : <pw.Widget>[];
     final clauseWidgets = !_fieldVisible(data, 'agreement_clauses')
         ? <pw.Widget>[]
-        : clauseParts.asMap().entries.expand((part) => <pw.Widget>[
+        : richClauseWidgets.isNotEmpty
+            ? richClauseWidgets
+            : clauseParts.asMap().entries.expand((part) => <pw.Widget>[
       ...part.value
           .split(RegExp(r'(?=\d+\.\s)'))
           .where((value) => value.trim().isNotEmpty)

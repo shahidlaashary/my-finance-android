@@ -1036,7 +1036,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             onPressed: _findReplace,
             icon: const Icon(Icons.find_replace),
           ),
-          ),
+          ],
+        ),
         ),
         quill.QuillSimpleToolbar(
           controller: _document,

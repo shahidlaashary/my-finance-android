@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/screens/template_editor_screen.dart';
 
 /// Manage every agreement template. Each template title is its Agreement Reason.
 class AgreementTemplatesScreen extends StatefulWidget {
@@ -23,94 +24,36 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   }
 
   Future<void> _edit(Map<String, Object?>? item, {bool editTitle = true}) async {
-    final title = TextEditingController(text: item?['title']?.toString() ?? '');
-    final body = TextEditingController(text: item?['body']?.toString() ?? '');
-    final formKey = GlobalKey<FormState>();
     final isNew = item == null;
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(isNew ? 'Add Agreement Template' : editTitle ? 'Edit Agreement Template' : title.text),
-        content: SizedBox(
-          width: 560,
-          child: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextFormField(
-                    controller: title,
-                    readOnly: !editTitle,
-                    decoration: const InputDecoration(
-                      labelText: 'Template / Reason',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Template / Reason title is required.' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: body,
-                    minLines: 10,
-                    maxLines: 18,
-                    decoration: const InputDecoration(
-                      labelText: 'Template Content',
-                      alignLabelWithHint: true,
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Clause content is required.' : null,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Available placeholders: {{first_party}}, {{second_party}}, {{father_name}} (S/O), {{address}}, {{label_name}}, {{territory}}, {{term_years}}, {{agreement_date}}, {{track_details_table}}',
-                    style: TextStyle(fontSize: 11),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'The template title will automatically appear in the Agreement Reason list.',
-                    style: TextStyle(fontSize: 12, color: Theme.of(dialogContext).colorScheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-          ),
+    final result = await Navigator.of(context).push<Map<String, String>>(
+      MaterialPageRoute(
+        builder: (_) => TemplateEditorScreen(
+          initialTitle: item?['title']?.toString() ?? '',
+          initialBody: item?['body']?.toString() ?? '',
+          allowTitleEdit: isNew || editTitle,
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true);
-            },
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
-
-    if (saved == true) {
-      try {
-        await AgreementTemplateService.instance.saveTemplate(
-          id: item?['id'] as int?,
-          title: title.text,
-          body: body.text,
+    if (result == null) return;
+    try {
+      await AgreementTemplateService.instance.saveTemplate(
+        id: item?['id'] as int?,
+        title: result['title'] ?? '',
+        body: result['body'] ?? '',
+      );
+      if (mounted) {
+        setState(_refresh);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(isNew ? 'Agreement template added.' : 'Agreement template updated.')),
         );
-        if (mounted) {
-          setState(_refresh);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(isNew ? 'Agreement clause added.' : 'Agreement clause updated.')),
-          );
-        }
-      } catch (error) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
-        }
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
       }
     }
-    title.dispose();
-    body.dispose();
   }
 
   void _preview(Map<String, Object?> item) {

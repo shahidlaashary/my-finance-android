@@ -1061,6 +1061,23 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           builder: (context, _) => quill.QuillSimpleToolbar(
             controller: _document,
             config: quill.QuillSimpleToolbarConfig(
+              buttonOptions: quill.QuillSimpleToolbarButtonOptions(
+                base: quill.QuillToolbarBaseButtonOptions(
+                  iconTheme: quill.QuillIconTheme(
+                    iconButtonSelectedData: quill.IconButtonData(
+                      color: colors.onPrimaryContainer,
+                      style: ButtonStyle(
+                        backgroundColor: WidgetStatePropertyAll<Color>(
+                          colors.primaryContainer,
+                        ),
+                      ),
+                    ),
+                    iconButtonUnselectedData: quill.IconButtonData(
+                      color: colors.onSurface,
+                    ),
+                  ),
+                ),
+              ),
               showFontFamily: true,
               showFontSize: true,
               showColorButton: true,
@@ -1142,7 +1159,24 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         // Lower row: text styling, paragraph alignment, lists and direction.
         quill.QuillSimpleToolbar(
           controller: _document,
-          config: const quill.QuillSimpleToolbarConfig(
+          config: quill.QuillSimpleToolbarConfig(
+            buttonOptions: quill.QuillSimpleToolbarButtonOptions(
+              base: quill.QuillToolbarBaseButtonOptions(
+                iconTheme: quill.QuillIconTheme(
+                  iconButtonSelectedData: quill.IconButtonData(
+                    color: colors.onPrimaryContainer,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStatePropertyAll<Color>(
+                        colors.primaryContainer,
+                      ),
+                    ),
+                  ),
+                  iconButtonUnselectedData: quill.IconButtonData(
+                    color: colors.onSurface,
+                  ),
+                ),
+              ),
+            ),
             showFontFamily: false,
             showFontSize: false,
             showBoldButton: true,

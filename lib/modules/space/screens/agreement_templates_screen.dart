@@ -259,21 +259,39 @@ class _TemplatePreviewEmbedBuilder extends quill.EmbedBuilder {
         .map((row) => (row as List).map((cell) => cell.toString()).toList())
         .toList();
     if (rows.isEmpty) return const SizedBox.shrink();
+    final columnWidth = (payload['columnWidth'] as num?)?.toDouble() ?? 120;
+    final rowHeight = (payload['rowHeight'] as num?)?.toDouble() ?? 38;
+    final cellPadding = (payload['cellPadding'] as num?)?.toDouble() ?? 7;
+    final borderWidth = (payload['borderWidth'] as num?)?.toDouble() ?? 1;
+    final alignment = switch (payload['alignment']?.toString()) {
+      'center' => TextAlign.center,
+      'right' => TextAlign.right,
+      _ => TextAlign.left,
+    };
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Table(
-        border: TableBorder.all(color: Theme.of(context).colorScheme.outlineVariant),
-        defaultColumnWidth: const IntrinsicColumnWidth(),
+        border: TableBorder.all(
+          color: Theme.of(context).colorScheme.outlineVariant,
+          width: borderWidth,
+        ),
+        defaultColumnWidth: FixedColumnWidth(columnWidth),
         children: rows.asMap().entries.map((entry) => TableRow(
           decoration: entry.key == 0
             ? BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest)
             : null,
-          children: entry.value.map((cell) => Padding(
-            padding: const EdgeInsets.all(7),
-            child: Text(cell, style: TextStyle(
-              fontSize: 12,
-              fontWeight: entry.key == 0 ? FontWeight.w700 : FontWeight.normal,
-            )),
+          children: entry.value.map((cell) => SizedBox(
+            height: rowHeight,
+            child: Padding(
+              padding: EdgeInsets.all(cellPadding),
+              child: Align(
+                alignment: Alignment.center,
+                child: Text(cell, textAlign: alignment, style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: entry.key == 0 ? FontWeight.w700 : FontWeight.normal,
+                )),
+              ),
+            ),
           )).toList(),
         )).toList(),
       ),

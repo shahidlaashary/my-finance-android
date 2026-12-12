@@ -120,7 +120,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       _urduPreviewFontFamily = 'JameelNooriNastaleeq';
       return;
     }
-    final encoded = _config['declarationUrduFontData']?.toString() ?? '';
+    final encoded = _config['declarationUrduFontData_$selected']?.toString() ?? '';
     if (encoded.isEmpty) return;
     final family = 'DeclarationUrdu_$selected';
     final bytes = base64Decode(encoded);
@@ -150,7 +150,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       await loader.load();
       if (!mounted) return;
       setState(() {
-        _config['declarationUrduFontData'] = base64Encode(bytes);
+        _config['declarationUrduFontData_$selected'] = base64Encode(bytes);
         _urduPreviewFontFamily = family;
       });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -654,7 +654,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       OutlinedButton.icon(
                         onPressed: _importUrduFont,
                         icon: const Icon(Icons.upload_file, size: 18),
-                        label: Text((_config['declarationUrduFontData'] == null)
+                        label: Text((_config['declarationUrduFontData_$selected'] == null)
                             ? 'Import ${_urduFontOptions[_config['declarationUrduFont']]} Font'
                             : 'Replace Imported Font'),
                       ),
@@ -920,7 +920,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
             'jameel_noori_nastaleeq';
         if (selectedUrduFont != 'jameel_noori_nastaleeq' &&
-            (_config['declarationUrduFontData']?.toString().isNotEmpty != true)) {
+            (_config['declarationUrduFontData_$selectedUrduFont']?.toString().isNotEmpty != true)) {
           throw const FormatException('Import the selected Urdu font before saving.');
         }
         _config['declarationTextEnglish'] =

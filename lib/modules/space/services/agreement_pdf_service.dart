@@ -1151,18 +1151,25 @@ class AgreementPdfService {
     final showPageNumbers = displayConfig['showPageNumbers'] != false;
     final declarationLanguage =
         displayConfig['declarationLanguage']?.toString() ?? 'English';
-    final accuracyDeclaration =
-        displayConfig['declarationType']?.toString() == 'accuracy';
+    final declarationType = displayConfig['declarationType']?.toString();
+    final accuracyDeclaration = declarationType == 'accuracy';
+    final transactionDeclaration = declarationType == 'transaction';
     final declarationEnglish = accuracyDeclaration
         ? (displayConfig['declarationAccuracyTextEnglish']?.toString().trim() ??
             AgreementFormatService.defaultAccuracyDeclarationEnglish)
-        : (displayConfig['declarationTextEnglish']?.toString().trim() ??
-            AgreementFormatService.defaultDeclarationEnglish);
+        : transactionDeclaration
+            ? (displayConfig['declarationTransactionTextEnglish']?.toString().trim() ??
+                AgreementFormatService.defaultTransactionDeclarationEnglish)
+            : (displayConfig['declarationTextEnglish']?.toString().trim() ??
+                AgreementFormatService.defaultDeclarationEnglish);
     final declarationUrdu = accuracyDeclaration
         ? (displayConfig['declarationAccuracyTextUrdu']?.toString().trim() ??
             AgreementFormatService.defaultAccuracyDeclarationUrdu)
-        : (displayConfig['declarationTextUrdu']?.toString().trim() ??
-            AgreementFormatService.defaultDeclarationUrdu);
+        : transactionDeclaration
+            ? (displayConfig['declarationTransactionTextUrdu']?.toString().trim() ??
+                AgreementFormatService.defaultTransactionDeclarationUrdu)
+            : (displayConfig['declarationTextUrdu']?.toString().trim() ??
+                AgreementFormatService.defaultDeclarationUrdu);
     final declarationContent = <pw.Widget>[];
     if (showDeclaration) {
       if ((declarationLanguage == 'English' ||

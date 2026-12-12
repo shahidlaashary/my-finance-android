@@ -1,4 +1,9 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
@@ -67,6 +72,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       TextEditingController();
   final TextEditingController _declarationUrduController =
       TextEditingController();
+  String _urduPreviewFontFamily = 'JameelNooriNastaleeq';
+  static const _urduFontOptions = <String, String>{
+    'jameel_noori_nastaleeq': 'Jameel Noori Nastaleeq',
+    'nafees_naskh': 'Nafees Naskh',
+    'kaneez': 'Kaneez',
+  };
 
   @override
   void initState() {
@@ -83,6 +94,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         _config['declarationTextUrdu']?.toString() ??
         AgreementFormatService.defaultDeclarationUrdu;
     _config['declarationLanguage'] ??= 'English';
+    _config['declarationUrduFont'] ??= 'jameel_noori_nastaleeq';
+    await _loadUrduPreviewFont();
     if (widget.format == 'E-Stamp') {
       _descriptions = await _service.getDescriptions();
       _selectedDescription =
@@ -97,6 +110,58 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     for (final key in ['marginLeft', 'marginTop', 'marginRight', 'marginBottom']) {
       _margins[key] = TextEditingController(
         text: ((_config[key] as num?)?.toDouble() ?? 0).toStringAsFixed(1));
+    }
+  }
+
+  Future<void> _loadUrduPreviewFont() async {
+    final selected = _config['declarationUrduFont']?.toString() ??
+        'jameel_noori_nastaleeq';
+    if (selected == 'jameel_noori_nastaleeq') {
+      _urduPreviewFontFamily = 'JameelNooriNastaleeq';
+      return;
+    }
+    final encoded = _config['declarationUrduFontData']?.toString() ?? '';
+    if (encoded.isEmpty) return;
+    final family = 'DeclarationUrdu_$selected';
+    final bytes = base64Decode(encoded);
+    final loader = FontLoader(family)
+      ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+    await loader.load();
+    _urduPreviewFontFamily = family;
+  }
+
+  Future<void> _importUrduFont() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['ttf', 'otf'],
+        withData: true,
+      );
+      if (result == null || result.files.isEmpty) return;
+      final bytes = result.files.single.bytes;
+      if (bytes == null || bytes.isEmpty) {
+        throw const FormatException('The selected font file could not be read.');
+      }
+      final selected = _config['declarationUrduFont']?.toString() ??
+          'jameel_noori_nastaleeq';
+      final family = 'DeclarationUrdu_$selected';
+      final loader = FontLoader(family)
+        ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+      await loader.load();
+      if (!mounted) return;
+      setState(() {
+        _config['declarationUrduFontData'] = base64Encode(bytes);
+        _urduPreviewFontFamily = family;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${_urduFontOptions[selected]} font imported.')),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Unable to import font: $error')),
+        );
+      }
     }
   }
 
@@ -554,6 +619,47 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   if (declarationLanguage == 'Urdu' ||
                       declarationLanguage == 'Both') ...[
                     const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: _urduFontOptions.containsKey(
+                              _config['declarationUrduFont']?.toString())
+                          ? _config['declarationUrduFont']?.toString()
+                          : 'jameel_noori_nastaleeq',
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Urdu Declaration Font',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      items: _urduFontOptions.entries.map((entry) =>
+                        DropdownMenuItem<String>(
+                          value: entry.key,
+                          child: Text(entry.value),
+                        )).toList(),
+                      onChanged: (value) async {
+                        if (value == null) return;
+                        setState(() => _config['declarationUrduFont'] = value);
+                        try {
+                          await _loadUrduPreviewFont();
+                          if (mounted) setState(() {});
+                        } catch (error) {
+                          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Unable to load font: $error')),
+                          );
+                        }
+                      },
+                    ),
+                    if (_config['declarationUrduFont'] !=
+                        'jameel_noori_nastaleeq') ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _importUrduFont,
+                        icon: const Icon(Icons.upload_file, size: 18),
+                        label: Text((_config['declarationUrduFontData'] == null)
+                            ? 'Import ${_urduFontOptions[_config['declarationUrduFont']]} Font'
+                            : 'Replace Imported Font'),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
                     TextField(
                       controller: _declarationUrduController,
                       minLines: 3,
@@ -561,7 +667,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
                       style: const TextStyle(
-                        fontFamily: 'JameelNooriNastaleeq',
+                        fontFamily: _urduPreviewFontFamily,
                       ),
                       textAlignVertical: TextAlignVertical.top,
                       decoration: const InputDecoration(
@@ -811,6 +917,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       }
       _config['fields'] = fields;
       if (widget.format == 'E-Stamp') {
+        final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
+            'jameel_noori_nastaleeq';
+        if (selectedUrduFont != 'jameel_noori_nastaleeq' &&
+            (_config['declarationUrduFontData']?.toString().isNotEmpty != true)) {
+          throw const FormatException('Import the selected Urdu font before saving.');
+        }
         _config['declarationTextEnglish'] =
             _declarationEnglishController.text.trim();
         _config['declarationTextUrdu'] =

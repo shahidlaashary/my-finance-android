@@ -308,7 +308,6 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                           '${row['province_code']}-${row['city_code']} • ${row['city']}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context).textTheme.bodySmall,
                                         ),
                                       ],
                                     ),

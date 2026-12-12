@@ -1117,6 +1117,11 @@ class AgreementPdfService {
     data['s/o'] = _value(data, 's/o', meta['s/o']?.toString() ?? '');
     data['custom_field_values'] ??= meta['custom_field_values'];
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
+    final displayConfig = _formatConfig(data);
+    final showBarcode = displayConfig['showBarcode'] != false;
+    final showQrCode = displayConfig['showQrCode'] != false;
+    final showDeclaration = displayConfig['showDeclaration'] != false;
+    final showPageNumbers = displayConfig['showPageNumbers'] != false;
     final stampId = v('id', data['id']?.toString() ?? 'PB-DGK-B428A25B637F5254');
     final vendorInfo = v('vendor', _value(data, 'vendor'));
     final vendorBarcode = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-[0-9]+)')
@@ -1148,7 +1153,7 @@ class AgreementPdfService {
     // The first three values normally fit on one line; this estimate also
     // accounts for longer database values so the QR remains aligned to the block.
     double qrSizeFor(List<List<String>> rows) {
-      var height = barcodeHeight + barcodeFieldGap;
+      var height = showBarcode ? barcodeHeight + barcodeFieldGap : 0.0;
       final availableValueWidth = pageFormat.width - 61.2 - 61.2 - 12.0 - 76.0 - labelWidth;
       for (final row in rows.take(3)) {
         final valueLines = (row[1].length / (availableValueWidth / (fieldFontSize * 0.52))).ceil().clamp(1, 100);
@@ -1216,13 +1221,13 @@ class AgreementPdfService {
       ),
       // E-Stamp PDF page margins for both stages: 0.85 inch left/right, 0.30 inch top, and 0.25 inch bottom.
       margin: _pageMargins(data),
-      footer: (context) => pw.Align(
+      footer: showPageNumbers ? (context) => pw.Align(
         alignment: pw.Alignment.centerRight,
         child: pw.Text(
           'Page ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
           style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
         ),
-      ),
+      ) : null,
       build: (_) => [
         // Keep the complete E-Stamp header (including the agreement note and
         // agreement heading) together on page one. Let clauses paginate
@@ -1242,7 +1247,7 @@ class AgreementPdfService {
               pw.Expanded(child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  if (stampBarcodeValue.isNotEmpty) ...[
+                  if (showBarcode && stampBarcodeValue.isNotEmpty) ...[
                     pw.BarcodeWidget(
                       barcode: stampBarcode,
                       data: stampBarcodeValue,
@@ -1256,29 +1261,33 @@ class AgreementPdfService {
                     .map((entry) => fieldRow(entry.value, entry.key)),
                 ],
               )),
-              pw.SizedBox(width: 12),
-              pw.BarcodeWidget(
-                barcode: stampQr,
-                data: stampId,
-                width: qrSize,
-                height: qrSize,
-              ),
+              if (showQrCode) ...[
+                pw.SizedBox(width: 12),
+                pw.BarcodeWidget(
+                  barcode: stampQr,
+                  data: stampId,
+                  width: qrSize,
+                  height: qrSize,
+                ),
+              ],
             ]),
             pw.SizedBox(height: 8),
             ...fields.skip(3).toList().asMap().entries
               .map((entry) => fieldRow(entry.value, entry.key + 3)),
-            pw.SizedBox(height: 8),
-            pw.Container(
-              width: double.infinity,
-              padding: const pw.EdgeInsets.all(8),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(color: PdfColors.black, width: 1)),
-              child: pw.Text(
-                'This agreement has been prepared with the consent of both parties. All terms and conditions have been accepted after being read and understood.',
-                textAlign: pw.TextAlign.justify,
-                style: const pw.TextStyle(fontSize: 11, lineSpacing: 3),
+            if (showDeclaration) ...[
+              pw.SizedBox(height: 8),
+              pw.Container(
+                width: double.infinity,
+                padding: const pw.EdgeInsets.all(8),
+                decoration: pw.BoxDecoration(
+                  border: pw.Border.all(color: PdfColors.black, width: 1)),
+                child: pw.Text(
+                  'This agreement has been prepared with the consent of both parties. All terms and conditions have been accepted after being read and understood.',
+                  textAlign: pw.TextAlign.justify,
+                  style: const pw.TextStyle(fontSize: 11, lineSpacing: 3),
+                ),
               ),
-            ),
+            ],
           ],
         ),
         if ((data['agreement_stage'] as num?)?.toInt() == 2) ...[

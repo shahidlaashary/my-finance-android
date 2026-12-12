@@ -443,7 +443,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   ),
                   Switch(
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    visualDensity: VisualDensity.compact,
                       thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
                         states.contains(MaterialState.selected)
                             ? const Icon(Icons.check, size: 14)

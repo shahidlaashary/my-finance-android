@@ -2771,11 +2771,14 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
           overlayHeight * screenHeightFraction,
         );
 
-        // Preserve adaptive placement: below when it fits, otherwise above;
-        // when neither side fits, use the side with more available space.
-        final openAbove = availableBelow < desiredMenuHeight &&
-            (availableAbove >= desiredMenuHeight ||
-                availableAbove > availableBelow);
+        // Keep lower-screen fields opening upward even when there is
+        // technically enough room below. Upper-screen fields open downward;
+        // if space is constrained, prefer the side with more room.
+        final isInLowerScreenHalf = fieldRect.center.dy >= overlayHeight / 2;
+        final openAbove = availableAbove > 0 &&
+            (isInLowerScreenHalf ||
+                (availableBelow < desiredMenuHeight &&
+                    availableAbove > availableBelow));
         final availableOnChosenSide =
             openAbove ? availableAbove : availableBelow;
         final maxMenuHeight = math.min(

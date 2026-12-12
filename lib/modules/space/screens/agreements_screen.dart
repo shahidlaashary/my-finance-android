@@ -1752,7 +1752,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               children: [
                 Expanded(
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
-                    openBelow: true,
                     value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
                     decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true, floatingLabelBehavior: FloatingLabelBehavior.always),
                     hint: const Text('Select format'),
@@ -1782,7 +1781,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
-                    openBelow: true,
                     value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
                     decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
                     items: _pageSizes.map((size) => DropdownMenuItem<String>(
@@ -1809,7 +1807,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
-                  openBelow: true,
                   value: const ['Low Denomination', 'Medium Denomination', 'High Denomination'].contains(_stampType.text)
                       ? _stampType.text
                       : 'Low Denomination',
@@ -2684,7 +2681,6 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     this.value,
     this.decoration = const InputDecoration(),
     this.hint,
-    this.openBelow = false,
   });
 
   final List<DropdownMenuItem<T>> items;
@@ -2692,8 +2688,6 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
   final T? value;
   final InputDecoration decoration;
   final Widget? hint;
-  final bool openBelow;
-
 
   @override
   Widget build(BuildContext context) {
@@ -2708,18 +2702,56 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
         }
 
         const itemHeight = 42.0;
+        const menuVerticalPadding = 8.0;
+        const screenHeightFraction = .65;
+        const screenEdgeGap = 8.0;
         final screenHeight = MediaQuery.sizeOf(context).height;
-        final maxMenuHeight = screenHeight * .65;
-        final estimatedMenuHeight =
-            (items.length * itemHeight + 8).clamp(0.0, maxMenuHeight);
-        const fieldHeight = 56.0;
-        final verticalOffset = (fieldHeight - estimatedMenuHeight) / 2;
+        final desiredMenuHeight = math.min(
+          items.length * itemHeight + menuVerticalPadding,
+          screenHeight * screenHeightFraction,
+        );
+
+        // Measure the field against the nearest menu overlay so the menu can
+        // choose the side that has enough room, even inside a bottom sheet.
+        var availableAbove = 0.0;
+        var availableBelow = screenHeight;
+        final fieldBox = context.findRenderObject();
+        final overlayBox = Overlay.of(context).context.findRenderObject();
+        if (fieldBox is RenderBox &&
+            overlayBox is RenderBox &&
+            fieldBox.hasSize &&
+            overlayBox.hasSize) {
+          final fieldTop = fieldBox.localToGlobal(Offset.zero).dy -
+              overlayBox.localToGlobal(Offset.zero).dy;
+          final fieldBottom = fieldTop + fieldBox.size.height;
+          availableAbove = (fieldTop - screenEdgeGap).clamp(
+            0.0,
+            overlayBox.size.height,
+          );
+          availableBelow = (overlayBox.size.height -
+                  fieldBottom -
+                  screenEdgeGap)
+              .clamp(0.0, overlayBox.size.height);
+        }
+
+        // Prefer below; use above when below cannot fit the menu. If neither
+        // side can fit it completely, use the side with more usable space.
+        final openBelow = availableBelow >= desiredMenuHeight ||
+            (availableAbove < desiredMenuHeight &&
+                availableBelow >= availableAbove);
+        final availableOnChosenSide =
+            openBelow ? availableBelow : availableAbove;
+        final maxMenuHeight = math.min(
+          screenHeight * screenHeightFraction,
+          math.max(0.0, availableOnChosenSide),
+        );
 
         final colors = Theme.of(context).colorScheme;
         return PopupMenuButton<T>(
           tooltip: decoration.labelText?.toString() ?? 'Select',
-          position: openBelow ? PopupMenuPosition.under : PopupMenuPosition.over,
-          offset: openBelow ? Offset.zero : Offset(0, verticalOffset),
+          position:
+              openBelow ? PopupMenuPosition.under : PopupMenuPosition.over,
+          offset: Offset.zero,
           padding: EdgeInsets.zero,
           constraints: BoxConstraints(
             minWidth: constraints.maxWidth,

@@ -570,7 +570,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final vendorCityId = _stampVendorCityId;
     final stamps = vendorCityId == null
         ? <Map<String, Object?>>[]
-        : await VendorStampService.instance.getVendorStamps(vendorCityId: vendorCityId);
+        : await VendorStampService.instance.getVendorStamps(vendorId: vendorCityId);
     if (!mounted) return;
     final config = formatConfig ?? (_agreementFormat.isEmpty
         ? <String, Object?>{}
@@ -602,7 +602,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     final stamp = await VendorStampService.instance.getVendorStamp(id);
     if (!mounted || stamp == null) return;
-    if (stamp['vendor_city_id'] != _stampVendorCityId) {
+    if (stamp['vendor_id'] != _stampVendorCityId) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('This stamp belongs to a different E-Stamp vendor.')),
       );

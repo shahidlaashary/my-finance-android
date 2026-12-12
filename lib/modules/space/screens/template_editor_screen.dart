@@ -1140,8 +1140,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             showQuote: false,
             showIndent: false,
             showLink: false,
-            showUndo: false,
-            showRedo: false,
             showDirection: true,
             showSearchButton: true,
             showLineHeightButton: true,

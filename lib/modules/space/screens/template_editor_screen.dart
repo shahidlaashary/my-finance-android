@@ -811,44 +811,46 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       ),
       body: SafeArea(
         child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            child: TextField(
-              controller: _title,
-              readOnly: !widget.allowTitleEdit,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Template Name',
-                isDense: true,
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.description_outlined),
-              ),
-            ),
-          ),
-          if (!_previewMode) _buildToolbar(colors),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
-            child: Row(children: [
-              const Text('Field Display',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-              const Spacer(),
-              SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: false, label: Text('Readable')),
-                  ButtonSegment(value: true, label: Text('Raw Code')),
-                ],
-                selected: {_rawMode},
-                showSelectedIcon: false,
-                onSelectionChanged: (values) => setState(() => _rawMode = values.first),
-                style: const ButtonStyle(
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 11)),
-                  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 9, vertical: 7)),
+          if (MediaQuery.of(context).viewInsets.bottom == 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              child: TextField(
+                controller: _title,
+                readOnly: !widget.allowTitleEdit,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Template Name',
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.description_outlined),
                 ),
               ),
-            ]),
-          ),
+            ),
+          if (!_previewMode) _buildToolbar(colors),
+          if (MediaQuery.of(context).viewInsets.bottom == 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
+              child: Row(children: [
+                const Text('Field Display',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                const Spacer(),
+                SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('Readable')),
+                    ButtonSegment(value: true, label: Text('Raw Code')),
+                  ],
+                  selected: {_rawMode},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (values) => setState(() => _rawMode = values.first),
+                  style: const ButtonStyle(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 11)),
+                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 9, vertical: 7)),
+                  ),
+                ),
+              ]),
+            ),
           Expanded(
             child: Container(
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -925,12 +927,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             icon: const Icon(Icons.library_books_outlined),
           ),
           IconButton(
-            tooltip: 'Save Selection as Reusable Clause',
-            visualDensity: VisualDensity.compact,
-            onPressed: _saveSelectedClause,
-            icon: const Icon(Icons.bookmark_add_outlined),
-          ),
-          IconButton(
             tooltip: 'Signature Block',
             visualDensity: VisualDensity.compact,
             onPressed: _insertSignatureBlock,
@@ -941,24 +937,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             visualDensity: VisualDensity.compact,
             onPressed: _insertTable,
             icon: const Icon(Icons.table_chart_outlined),
-          ),
-          IconButton(
-            tooltip: 'Repeating Section',
-            visualDensity: VisualDensity.compact,
-            onPressed: _insertRepeatingSection,
-            icon: const Icon(Icons.view_list_outlined),
-          ),
-          IconButton(
-            tooltip: 'Conditional Section',
-            visualDensity: VisualDensity.compact,
-            onPressed: _insertConditionalSection,
-            icon: const Icon(Icons.rule_folder_outlined),
-          ),
-          IconButton(
-            tooltip: 'Find & Replace',
-            visualDensity: VisualDensity.compact,
-            onPressed: _findReplace,
-            icon: const Icon(Icons.find_replace),
           ),
           IconButton(
             tooltip: 'Undo',
@@ -978,9 +956,39 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           config: const quill.QuillSimpleToolbarConfig(
             showFontFamily: false,
             showFontSize: true,
+            showBoldButton: true,
+            showItalicButton: true,
+            showUnderLineButton: true,
+            showSmallButton: false,
+            showStrikeThrough: false,
+            showInlineCode: false,
+            showColorButton: false,
+            showBackgroundColorButton: false,
+            showClearFormat: false,
             showAlignmentButtons: true,
-            showLineHeightButton: true,
+            showLeftAlignment: true,
+            showCenterAlignment: true,
+            showRightAlignment: true,
+            showJustifyAlignment: false,
+            showHeaderStyle: true,
+            showListNumbers: true,
+            showListBullets: true,
+            showListCheck: false,
+            showCodeBlock: false,
+            showQuote: false,
+            showIndent: false,
+            showLink: false,
+            showUndo: false,
+            showRedo: false,
+            showDirection: false,
+            showSearchButton: false,
+            showSubscript: false,
+            showSuperscript: false,
+            showLineHeightButton: false,
             multiRowsDisplay: true,
+            showDividers: false,
+            toolbarSectionSpacing: 2,
+            toolbarRunSpacing: 2,
           ),
         ),
       ],

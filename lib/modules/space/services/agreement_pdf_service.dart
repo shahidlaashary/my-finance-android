@@ -422,7 +422,7 @@ class AgreementPdfService {
                 }),
               )).toList(),
             ));
-            widgets.add(const pw.SizedBox(height: 8));
+            widgets.add(pw.SizedBox(height: 8));
           }
         }
       } catch (_) {

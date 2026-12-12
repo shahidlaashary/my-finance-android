@@ -123,15 +123,15 @@ class MySpaceService {
   Future<void> _ensureSectionTables(Database db) async {
     // Preserve existing agreement records when upgrading from the old table name.
     final agreementTables = await db.rawQuery(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('work_agreements', 'work_agreements')",
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('space_agreements', 'work_agreements')",
     );
     final agreementTableNames = agreementTables
         .map((row) => row['name']?.toString())
         .whereType<String>()
         .toSet();
-    if (agreementTableNames.contains('work_agreements') &&
+    if (agreementTableNames.contains('space_agreements') &&
         !agreementTableNames.contains('work_agreements')) {
-      await db.execute('ALTER TABLE work_agreements RENAME TO work_agreements');
+      await db.execute('ALTER TABLE space_agreements RENAME TO work_agreements');
     }
 
     for (final table in ['work_agreements']) {

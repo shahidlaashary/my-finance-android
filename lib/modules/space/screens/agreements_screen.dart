@@ -2690,6 +2690,36 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
   final InputDecoration decoration;
   final Widget? hint;
 
+  Future<void> _openMenu({
+    required BuildContext context,
+    required Rect fieldRect,
+    required double overlayHeight,
+    required double maxMenuHeight,
+    required bool openAbove,
+    required double menuHeight,
+    required double menuWidth,
+    required ColorScheme colors,
+    required TextStyle nativeTextStyle,
+  }) async {
+    if (items.isEmpty || onChanged == null) return;
+    final selectedValue = await Navigator.of(context).push<T>(
+      _AnchoredDropdownMenuRoute<T>(
+        items: items,
+        selectedValue: value,
+        fieldRect: fieldRect,
+        overlayHeight: overlayHeight,
+        maxMenuHeight: maxMenuHeight,
+        menuHeight: menuHeight,
+        menuWidth: menuWidth,
+        openAbove: openAbove,
+        colors: colors,
+        textStyle: nativeTextStyle,
+        barrierLabel: MaterialLocalizations.of(context).menuDismissLabel,
+      ),
+    );
+    if (selectedValue != null) onChanged?.call(selectedValue);
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -2706,112 +2736,231 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
         const menuVerticalPadding = 8.0;
         const screenHeightFraction = .65;
         const screenEdgeGap = 8.0;
-        final screenHeight = MediaQuery.sizeOf(context).height;
-        final desiredMenuHeight = math.min(
-          items.length * itemHeight + menuVerticalPadding,
-          screenHeight * screenHeightFraction,
-        );
+        final navigator = Navigator.of(context);
+        final overlayBox =
+            navigator.overlay?.context.findRenderObject() as RenderBox?;
+        final fieldBox = context.findRenderObject() as RenderBox?;
+        final overlayHeight =
+            overlayBox?.size.height ?? MediaQuery.sizeOf(context).height;
 
-        // Measure the field against the nearest menu overlay so the menu can
-        // choose the side that has enough room, even inside a bottom sheet.
-        var availableAbove = 0.0;
-        var availableBelow = screenHeight;
-        final fieldBox = context.findRenderObject();
-        final overlayBox = Overlay.of(context).context.findRenderObject();
-        if (fieldBox is RenderBox &&
-            overlayBox is RenderBox &&
+        var fieldRect = Rect.fromLTWH(
+          0,
+          0,
+          constraints.maxWidth,
+          48,
+        );
+        if (fieldBox != null &&
+            overlayBox != null &&
             fieldBox.hasSize &&
             overlayBox.hasSize) {
-          final fieldTop = fieldBox.localToGlobal(Offset.zero).dy -
-              overlayBox.localToGlobal(Offset.zero).dy;
-          final fieldBottom = fieldTop + fieldBox.size.height;
-          availableAbove = (fieldTop - screenEdgeGap).clamp(
-            0.0,
-            overlayBox.size.height,
-          );
-          availableBelow = (overlayBox.size.height -
-                  fieldBottom -
-                  screenEdgeGap)
-              .clamp(0.0, overlayBox.size.height);
+          final topLeft =
+              fieldBox.localToGlobal(Offset.zero, ancestor: overlayBox);
+          fieldRect = topLeft & fieldBox.size;
         }
 
-        // Keep the established adaptive opening behavior: prefer below,
-        // otherwise above, and use the side with more room when neither fits.
-        final openBelow = availableBelow >= desiredMenuHeight ||
-            (availableAbove < desiredMenuHeight &&
-                availableBelow >= availableAbove);
+        final availableAbove =
+            (fieldRect.top - screenEdgeGap).clamp(0.0, overlayHeight);
+        final availableBelow = (overlayHeight -
+                fieldRect.bottom -
+                screenEdgeGap)
+            .clamp(0.0, overlayHeight);
+        final desiredMenuHeight = math.min(
+          items.length * itemHeight + menuVerticalPadding,
+          overlayHeight * screenHeightFraction,
+        );
+
+        // Preserve adaptive placement: below when it fits, otherwise above;
+        // when neither side fits, use the side with more available space.
+        final openAbove = availableBelow < desiredMenuHeight &&
+            (availableAbove >= desiredMenuHeight ||
+                availableAbove > availableBelow);
         final availableOnChosenSide =
-            openBelow ? availableBelow : availableAbove;
+            openAbove ? availableAbove : availableBelow;
         final maxMenuHeight = math.min(
-          screenHeight * screenHeightFraction,
+          overlayHeight * screenHeightFraction,
           math.max(0.0, availableOnChosenSide),
         );
-        final positionedMenuHeight = math.min(
-          desiredMenuHeight,
-          maxMenuHeight,
-        );
-
+        final menuHeight = math.min(desiredMenuHeight, maxMenuHeight);
         final colors = Theme.of(context).colorScheme;
-        final nativeDropdownTextStyle =
+        final nativeTextStyle =
             Theme.of(context).textTheme.titleMedium ?? const TextStyle();
 
-        return PopupMenuButton<T>(
-          tooltip: decoration.labelText?.toString() ?? 'Select',
-          position:
-              openBelow ? PopupMenuPosition.under : PopupMenuPosition.over,
-          offset: openBelow
-              ? Offset.zero
-              : Offset(0, -positionedMenuHeight - screenEdgeGap),
-          padding: EdgeInsets.zero,
-          constraints: BoxConstraints(
-            minWidth: constraints.maxWidth,
-            maxWidth: constraints.maxWidth,
-            maxHeight: maxMenuHeight,
-          ),
-          color: colors.surface,
-          elevation: 8,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(13),
-            side: BorderSide(color: colors.outlineVariant.withValues(alpha: .8)),
-          ),
+        return Semantics(
+          button: true,
           enabled: onChanged != null,
-          onSelected: (selectedValue) => onChanged?.call(selectedValue),
-          itemBuilder: (menuContext) => items.map((item) {
-            final isSelected = item.value == value;
-            final nativeTextStyle =
-                Theme.of(menuContext).textTheme.titleMedium ??
-                    nativeDropdownTextStyle;
-            return PopupMenuItem<T>(
-              value: item.value,
-              height: itemHeight,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: DefaultTextStyle.merge(
-                  // Match DropdownButtonFormField's native titleMedium
-                  // typography; do not force a custom font weight or size.
-                  style: nativeTextStyle.copyWith(
-                    color: isSelected ? colors.primary : colors.onSurface,
-                  ),
-                  child: item.child,
-                ),
+          child: InkWell(
+            onTap: onChanged == null
+                ? null
+                : () => _openMenu(
+                      context: context,
+                      fieldRect: fieldRect,
+                      overlayHeight: overlayHeight,
+                      maxMenuHeight: maxMenuHeight,
+                      openAbove: openAbove,
+                      menuHeight: menuHeight,
+                      menuWidth: fieldRect.width,
+                      colors: colors,
+                      nativeTextStyle: nativeTextStyle,
+                    ),
+            child: InputDecorator(
+              decoration: decoration.copyWith(
+                enabled: onChanged != null,
+                suffixIcon: const Icon(Icons.arrow_drop_down),
               ),
-            );
-          }).toList(),
-          child: InputDecorator(
-            decoration: decoration.copyWith(
-              enabled: onChanged != null,
-              suffixIcon: const Icon(Icons.arrow_drop_down),
-            ),
-            isEmpty: selected == null,
-            child: DefaultTextStyle.merge(
-              // The closed field uses the same native dropdown text style too.
-              style: nativeDropdownTextStyle,
-              child: selected?.child ?? hint ?? const SizedBox.shrink(),
+              isEmpty: selected == null,
+              child: DefaultTextStyle.merge(
+                // Same native Material text style as Stage 2.
+                style: nativeTextStyle,
+                child: selected?.child ?? hint ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         );
       },
     );
   }
+}
+
+/// Popup route with an anchored size transition. When the menu opens above
+/// its field, the bottom edge stays anchored beside the field and the menu
+/// expands upward instead of growing down from its top edge.
+class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
+  _AnchoredDropdownMenuRoute({
+    required this.items,
+    required this.selectedValue,
+    required this.fieldRect,
+    required this.overlayHeight,
+    required this.maxMenuHeight,
+    required this.menuHeight,
+    required this.menuWidth,
+    required this.openAbove,
+    required this.colors,
+    required this.textStyle,
+    required this.barrierLabel,
+  });
+
+  final List<DropdownMenuItem<T>> items;
+  final T? selectedValue;
+  final Rect fieldRect;
+  final double overlayHeight;
+  final double maxMenuHeight;
+  final double menuHeight;
+  final double menuWidth;
+  final bool openAbove;
+  final ColorScheme colors;
+  final TextStyle textStyle;
+
+  @override
+  final String barrierLabel;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 220);
+
+  @override
+  Duration get reverseTransitionDuration =>
+      const Duration(milliseconds: 160);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    const screenEdgeGap = 8.0;
+    final overlayWidth = MediaQuery.sizeOf(context).width;
+    final left = fieldRect.left
+        .clamp(0.0, math.max(0.0, overlayWidth - menuWidth));
+    final top = openAbove
+        ? math.max(0.0, fieldRect.top - menuHeight - screenEdgeGap)
+        : fieldRect.bottom;
+    final routeAnimation = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+
+    final menu = Material(
+      color: colors.surface,
+      elevation: 8,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(13),
+        side: BorderSide(color: colors.outlineVariant.withValues(alpha: .8)),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: menuWidth,
+          maxWidth: menuWidth,
+          maxHeight: maxMenuHeight,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: items.map((item) {
+              final isSelected = item.value == selectedValue;
+              return InkWell(
+                onTap: item.enabled
+                    ? () => Navigator.of(context).pop<T>(item.value)
+                    : null,
+                child: SizedBox(
+                  height: 42,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: DefaultTextStyle.merge(
+                        // No forced font size or weight: inherit native theme.
+                        style: textStyle.copyWith(
+                          color: isSelected
+                              ? colors.primary
+                              : colors.onSurface,
+                        ),
+                        child: item.child,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+
+    return Stack(
+      children: [
+        Positioned(
+          left: left,
+          top: top,
+          width: menuWidth,
+          child: FadeTransition(
+            opacity: routeAnimation,
+            child: SizeTransition(
+              sizeFactor: routeAnimation,
+              axis: Axis.vertical,
+              // Positive alignment anchors the bottom edge for upward growth.
+              axisAlignment: openAbove ? 1.0 : -1.0,
+              child: menu,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }

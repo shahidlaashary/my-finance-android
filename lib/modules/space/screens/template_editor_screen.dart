@@ -30,7 +30,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   late final quill.QuillController _document;
   final FocusNode _titleFocus = FocusNode();
   final FocusNode _editorFocus = FocusNode();
-  bool _rawMode = false;
   bool _previewMode = false;
 
   static const Map<String, String> _fieldLabels = {
@@ -973,29 +972,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               ),
             ),
           if (!_previewMode) _buildToolbar(colors),
-          Padding(
-              padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
-              child: Row(children: [
-                const Text('Field Display',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                const Spacer(),
-                SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: false, label: Text('Readable')),
-                    ButtonSegment(value: true, label: Text('Raw Code')),
-                  ],
-                  selected: {_rawMode},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (values) => setState(() => _rawMode = values.first),
-                  style: const ButtonStyle(
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 11)),
-                    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 9, vertical: 7)),
-                  ),
-                ),
-              ]),
-            ),
           Expanded(
             child: Container(
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -1031,7 +1007,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                         placeholder: 'Write your agreement clauses here…',
                         padding: const EdgeInsets.fromLTRB(4, 4, 4, 24),
                         embedBuilders: [
-                          _AgreementTemplateEmbedBuilder(rawMode: _rawMode),
+                          _AgreementTemplateEmbedBuilder(),
                         ],
                       ),
                     ),
@@ -1263,8 +1239,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
 }
 
 class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
-  _AgreementTemplateEmbedBuilder({required this.rawMode});
-  final bool rawMode;
+  _AgreementTemplateEmbedBuilder();
 
   @override
   String get key => 'agreementTemplate';
@@ -1353,7 +1328,7 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: InputChip(
           avatar: const Icon(Icons.data_object, size: 16),
-          label: Text(rawMode ? code : '[$label]'),
+          label: Text('[$label]'),
           visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           onPressed: embedContext.readOnly ? null : () async {
@@ -1405,7 +1380,6 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
       cellPadding: cellPadding,
       borderWidth: borderWidth,
       alignment: alignment,
-      rawMode: rawMode,
       borderColor: payload['borderColor']?.toString() ?? 'outline',
       headerColor: payload['headerColor']?.toString() ?? 'surface',
       readOnly: embedContext.readOnly,
@@ -1439,7 +1413,6 @@ class _AgreementTableEmbed extends StatelessWidget {
     required this.cellPadding,
     required this.borderWidth,
     required this.alignment,
-    required this.rawMode,
     required this.borderColor,
     required this.headerColor,
     required this.readOnly,
@@ -1452,7 +1425,6 @@ class _AgreementTableEmbed extends StatelessWidget {
   final double cellPadding;
   final double borderWidth;
   final String alignment;
-  final bool rawMode;
   final String borderColor;
   final String headerColor;
   final bool readOnly;
@@ -1645,7 +1617,6 @@ class _AgreementTableEmbed extends StatelessWidget {
       ]);
 
   String _displayTableFields(String value) {
-    if (rawMode) return value;
     var result = value;
     for (final entry in _tableFieldTokens.entries) {
       result = result.replaceAll(entry.value, '[${entry.key}]');

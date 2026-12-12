@@ -153,15 +153,7 @@ class AgreementFormatService {
 
   Future<List<String>> getDescriptions() async {
     final prefs = await SharedPreferences.getInstance();
-    var values = prefs.getStringList(_descriptionsKey);
-    if (values == null) {
-      // Migrate existing installations without losing their saved descriptions.
-      values = prefs.getStringList('space_e_stamp_descriptions_v1') ??
-          defaultDescriptions;
-      await prefs.setStringList(_descriptionsKey, values);
-      await prefs.remove('space_e_stamp_descriptions_v1');
-    }
-    return values;
+    return prefs.getStringList(_descriptionsKey) ?? defaultDescriptions;
   }
 
   Future<void> addDescription(String description) async {
@@ -201,14 +193,7 @@ class AgreementFormatService {
 
   Future<bool> getAllowDescriptionAddOnForm() async {
     final prefs = await SharedPreferences.getInstance();
-    var value = prefs.getBool(_allowDescriptionAddOnFormKey);
-    if (value == null) {
-      // Preserve the previous toggle preference during the key rename.
-      value = prefs.getBool('space_e_stamp_allow_form_add_v1') ?? true;
-      await prefs.setBool(_allowDescriptionAddOnFormKey, value);
-      await prefs.remove('space_e_stamp_allow_form_add_v1');
-    }
-    return value;
+    return prefs.getBool(_allowDescriptionAddOnFormKey) ?? true;
   }
 
   Future<void> setAllowDescriptionAddOnForm(bool value) async {

@@ -579,7 +579,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _visualStampFeatureEnabled = config['stampEnabled'] == true;
       _visualStampOptions = stamps;
       if (_selectedVisualStampId == null && config['stampEnabled'] == true) {
-        final defaultId = (config['defaultStampId'] as num?)?.toInt();
+        final vendorDefaults = config['defaultStampByVendor'];
+        final vendorDefault = vendorDefaults is Map ? vendorDefaults['$vendorCityId'] : null;
+        final defaultId = (vendorDefault as num?)?.toInt() ??
+            (config['defaultStampId'] as num?)?.toInt();
         if (defaultId != null && stamps.any((item) => item['id'] == defaultId)) {
           _selectedVisualStampId = defaultId;
           _applyVisualStamp = true;

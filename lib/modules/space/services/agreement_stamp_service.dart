@@ -26,6 +26,7 @@ class AgreementStampService {
         image_data TEXT NOT NULL DEFAULT '',
         ink_color TEXT NOT NULL DEFAULT '#B3261E',
         rotation REAL NOT NULL DEFAULT 0,
+        size_scale REAL NOT NULL DEFAULT 1,
         opacity REAL NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
@@ -50,6 +51,7 @@ class AgreementStampService {
       'image_data': stamp['image_data'] ?? '',
       'ink_color': stamp['ink_color'] ?? '#B3261E',
       'rotation': stamp['rotation'] ?? 0,
+      'size_scale': stamp['size_scale'] ?? 1,
       'opacity': stamp['opacity'] ?? 1,
       'updated_at': now,
     };

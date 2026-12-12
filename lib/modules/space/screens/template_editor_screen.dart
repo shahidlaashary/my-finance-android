@@ -927,6 +927,12 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             icon: const Icon(Icons.library_books_outlined),
           ),
           IconButton(
+            tooltip: 'Save Reusable Clause',
+            visualDensity: VisualDensity.compact,
+            onPressed: _saveSelectedClause,
+            icon: const Icon(Icons.bookmark_add_outlined),
+          ),
+          IconButton(
             tooltip: 'Signature Block',
             visualDensity: VisualDensity.compact,
             onPressed: _insertSignatureBlock,

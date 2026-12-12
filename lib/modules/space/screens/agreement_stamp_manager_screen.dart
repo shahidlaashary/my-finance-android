@@ -31,6 +31,7 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
     var color = stamp?['ink_color']?.toString() ?? '#B3261E';
     var rotation = (stamp?['rotation'] as num?)?.toDouble() ?? 0;
     var opacity = (stamp?['opacity'] as num?)?.toDouble() ?? 1;
+    var sizeScale = (stamp?['size_scale'] as num?)?.toDouble() ?? 1;
     var imageData = stamp?['image_data']?.toString() ?? '';
     final picker = ImagePicker();
     try {
@@ -64,11 +65,13 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
               const SizedBox(height: 8),
               Text('Rotation: ${rotation.round()}°'),
               Slider(value: rotation, min: -45, max: 45, onChanged:(v)=>setDialogState(()=>rotation=v)),
+              Text('Size: ${(sizeScale*100).round()}%'),
+              Slider(value: sizeScale, min: .6, max: 1.6, onChanged:(v)=>setDialogState(()=>sizeScale=v)),
               Text('Opacity: ${(opacity*100).round()}%'),
               Slider(value: opacity, min: .2, max: 1, onChanged:(v)=>setDialogState(()=>opacity=v)),
               const SizedBox(height: 8),
               Center(child: Opacity(opacity:opacity, child: Transform.rotate(angle:rotation*3.14159/180, child: Container(
-                width: shape=='Round'?124:180, height: shape=='Round'?124:78,
+                width: (shape=='Round'?124:180)*sizeScale, height: (shape=='Round'?124:78)*sizeScale,
                 decoration: BoxDecoration(color: Colors.transparent, shape: shape=='Round'?BoxShape.circle:BoxShape.rectangle,
                   border: Border.all(color:_color(color),width:3), borderRadius: shape=='Round'?null:BorderRadius.circular(8)),
                 child: Center(child: Text(text.text.isEmpty?'STAMP':text.text, textAlign:TextAlign.center,
@@ -87,7 +90,7 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
         if (stamp?['id'] != null) 'id': stamp!['id'],
         'name': name.text, 'stamp_type': type, 'shape': shape,
         'text_value': text.text, 'image_data': imageData,
-        'ink_color': color, 'rotation': rotation, 'opacity': opacity,
+        'ink_color': color, 'rotation': rotation, 'opacity': opacity, 'size_scale': sizeScale,
       });
       if (mounted) setState(_refresh);
     } finally { name.dispose(); text.dispose(); }
@@ -102,8 +105,8 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
         child: Transform.rotate(
           angle: ((stamp['rotation'] as num?)?.toDouble() ?? 0) * 3.14159 / 180,
           child: Container(
-            width: stamp['shape'] == 'Round' ? 150 : 220,
-            height: stamp['shape'] == 'Round' ? 150 : 90,
+            width: (stamp['shape'] == 'Round' ? 150 : 220) * ((stamp['size_scale'] as num?)?.toDouble() ?? 1),
+            height: (stamp['shape'] == 'Round' ? 150 : 90) * ((stamp['size_scale'] as num?)?.toDouble() ?? 1),
             decoration: BoxDecoration(
               shape: stamp['shape'] == 'Round' ? BoxShape.circle : BoxShape.rectangle,
               border: Border.all(color: _color(stamp['ink_color']?.toString() ?? '#B3261E'), width: 3),

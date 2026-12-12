@@ -519,15 +519,13 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   List<String> get _documentWarnings {
     final warnings = <String>[];
     final plain = _document.document.toPlainText();
-    final unknownTokens = RegExp(r'\{\{[^{}]+\}\}')
-        .allMatches(plain)
-        .map((match) => match.group(0)!)
-        .toSet()
-        .where((token) => !_fieldLabels.containsKey(token))
-        .toList();
-    if (unknownTokens.isNotEmpty) {
-      warnings.add('Unrecognized field token(s): ' + unknownTokens.join(', '));
+    final tokens = <String>{};
+    void collectTokens(String value) {
+      tokens.addAll(RegExp(r'\{\{[^{}]+\}\}')
+          .allMatches(value)
+          .map((match) => match.group(0)!));
     }
+    collectTokens(plain);
     var emptyTables = 0;
     for (final operation in _document.document.toDelta().toJson()) {
       if (operation is! Map) continue;
@@ -535,8 +533,18 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       if (insert is! Map || insert['agreementTemplate'] == null) continue;
       try {
         final payload = jsonDecode(insert['agreementTemplate'].toString());
-        if (payload is Map && payload['kind'] == 'table') {
+        if (payload is! Map) continue;
+        if (payload['kind'] == 'conditional') {
+          collectTokens(payload['content']?.toString() ?? '');
+        } else if (payload['kind'] == 'table') {
           final rows = (payload['rows'] as List? ?? const []);
+          for (final row in rows) {
+            if (row is List) {
+              for (final cell in row) {
+                collectTokens(cell.toString());
+              }
+            }
+          }
           if (rows.isEmpty || rows.every((row) =>
               row is List && row.every((cell) => cell.toString().trim().isEmpty))) {
             emptyTables++;
@@ -545,6 +553,12 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       } catch (_) {
         warnings.add('A table or field element could not be read.');
       }
+    }
+    final unknownTokens = tokens
+        .where((token) => !_fieldLabels.containsKey(token))
+        .toList();
+    if (unknownTokens.isNotEmpty) {
+      warnings.add('Unrecognized field token(s): ' + unknownTokens.join(', '));
     }
     if (emptyTables > 0) {
       warnings.add(emptyTables.toString() + ' empty table(s) have no cell content.');
@@ -757,9 +771,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     if (selected == null) return;
     if (selected['_compare'] is Map) {
       final version = Map<String, dynamic>.from(selected['_compare'] as Map);
-      final previousText = quill.Document.fromJson(
+      final previousText = AgreementTemplateDocumentService.toPlainTextFromDelta(
         List<dynamic>.from(version['document'] as List),
-      ).toPlainText();
+      );
       final currentText = AgreementTemplateDocumentService.toPlainText(widget.initialBody);
       await showDialog<void>(
         context: context,

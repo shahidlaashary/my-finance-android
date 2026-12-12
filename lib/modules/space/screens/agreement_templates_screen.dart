@@ -268,18 +268,29 @@ class _TemplatePreviewEmbedBuilder extends quill.EmbedBuilder {
       'right' => TextAlign.right,
       _ => TextAlign.left,
     };
+    final scheme = Theme.of(context).colorScheme;
+    final borderColor = switch (payload['borderColor']?.toString()) {
+      'black' => Colors.black,
+      'blue' => Colors.blue,
+      'red' => Colors.red,
+      _ => scheme.outlineVariant,
+    };
+    final headerColor = switch (payload['headerColor']?.toString()) {
+      'grey' => Colors.grey.shade200,
+      'blue' => Colors.blue.shade50,
+      'primary' => scheme.primaryContainer,
+      _ => scheme.surfaceContainerHighest,
+    };
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Table(
         border: TableBorder.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
+          color: borderColor,
           width: borderWidth,
         ),
         defaultColumnWidth: FixedColumnWidth(columnWidth),
         children: rows.asMap().entries.map((entry) => TableRow(
-          decoration: entry.key == 0
-            ? BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest)
-            : null,
+          decoration: entry.key == 0 ? BoxDecoration(color: headerColor) : null,
           children: entry.value.map((cell) => SizedBox(
             height: rowHeight,
             child: Padding(

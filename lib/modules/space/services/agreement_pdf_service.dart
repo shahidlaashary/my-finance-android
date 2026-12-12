@@ -261,6 +261,7 @@ class AgreementPdfService {
     final spans = <MapEntry<String, Map<String, dynamic>>>[];
     final paragraphBlockAttributes = <String, dynamic>{};
     var paragraphAlignment = pw.TextAlign.left;
+    var paragraphDirection = pw.TextDirection.ltr;
     var orderedListIndex = 0;
     final baseSize = _clauseFontSize(data);
     final lineSpacing = _clauseLineSpacing(data);
@@ -322,6 +323,7 @@ class AgreementPdfService {
         widgets.add(pw.SizedBox(height: lineSpacing + 2));
         paragraphBlockAttributes.clear();
         paragraphAlignment = pw.TextAlign.left;
+        paragraphDirection = pw.TextDirection.ltr;
         return;
       }
       final paragraphSpans = spans.map((entry) {
@@ -333,14 +335,18 @@ class AgreementPdfService {
       }).toList();
       widgets.add(pw.Padding(
         padding: pw.EdgeInsets.only(bottom: _clauseBottomSpacing(data)),
-        child: pw.RichText(
-          textAlign: paragraphAlignment,
-          text: pw.TextSpan(children: paragraphSpans),
+        child: pw.Directionality(
+          textDirection: paragraphDirection,
+          child: pw.RichText(
+            textAlign: paragraphAlignment,
+            text: pw.TextSpan(children: paragraphSpans),
+          ),
         ),
       ));
       spans.clear();
       paragraphBlockAttributes.clear();
       paragraphAlignment = pw.TextAlign.left;
+      paragraphDirection = pw.TextDirection.ltr;
     }
 
     void addText(String value, Map? attributes) {
@@ -358,12 +364,17 @@ class AgreementPdfService {
               paragraphBlockAttributes[key] = runAttributes[key];
             }
           }
+          paragraphDirection = runAttributes['direction']?.toString() == 'rtl'
+              ? pw.TextDirection.rtl
+              : pw.TextDirection.ltr;
           final align = runAttributes['align']?.toString();
           paragraphAlignment = switch (align) {
             'center' => pw.TextAlign.center,
             'right' => pw.TextAlign.right,
             'justify' => pw.TextAlign.justify,
-            _ => pw.TextAlign.left,
+            _ => paragraphDirection == pw.TextDirection.rtl
+                ? pw.TextAlign.right
+                : pw.TextAlign.left,
           };
           final listType = runAttributes['list']?.toString();
           if (listType == 'bullet') {

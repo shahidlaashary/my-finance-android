@@ -1591,8 +1591,8 @@ class _AgreementTableEmbed extends StatelessWidget {
             border: TableBorder.all(color: color, width: borderWidth),
             children: rows.asMap().entries.map((entry) => TableRow(
               decoration: entry.key == 0 ? BoxDecoration(color: header) : null,
-              children: entry.value.map((cell) => SizedBox(
-                height: rowHeight,
+              children: entry.value.map((cell) => ConstrainedBox(
+                constraints: BoxConstraints(minHeight: rowHeight),
                 child: Padding(
                   padding: EdgeInsets.all(cellPadding),
                   child: Align(

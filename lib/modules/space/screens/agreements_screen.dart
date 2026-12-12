@@ -468,7 +468,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _applyVisualStamp = visualStampMeta['enabled'] == true;
     _selectedVisualStampId = (visualStampMeta['id'] as num?)?.toInt();
     _visualStampSnapshot = visualStampMeta.isEmpty ? null : Map<String, Object?>.from(visualStampMeta);
-    _loadVisualStampOptions();
     final agreementMetaMatch = RegExp(r'\[\[AGREEMENT_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> agreementMeta = {};
     if (agreementMetaMatch != null) { try { agreementMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(agreementMetaMatch.group(1)!)))); } catch (_) {} }

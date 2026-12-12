@@ -166,6 +166,8 @@ Both parties confirm that they have read, understood and voluntarily accepted th
   }
 
   Future<Map<String, Object?>?> getTemplateRecordForReason(String reason) async {
+    // Ensure built-in reason rows exist before resolving their database IDs.
+    await getReasonTemplates();
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates',
       columns: ['id', 'title', 'body'],

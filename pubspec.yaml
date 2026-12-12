@@ -112,4 +112,6 @@ flutter:
     - assets/fonts/languages/jameel_noori_nastaleeq_03.json
     - assets/fonts/languages/jameel_noori_nastaleeq_04.json
     - assets/fonts/languages/jameel_noori_nastaleeq_05.json
+    - assets/fonts/Nafees Regular.ttf
+    - assets/fonts/Kaneez.ttf
     - assets/fonts/signatures/LICENSES.txt

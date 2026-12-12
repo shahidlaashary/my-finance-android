@@ -2745,13 +2745,19 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
           screenHeight * screenHeightFraction,
           math.max(0.0, availableOnChosenSide),
         );
+        final positionedMenuHeight = math.min(
+          desiredMenuHeight,
+          maxMenuHeight,
+        );
 
         final colors = Theme.of(context).colorScheme;
         return PopupMenuButton<T>(
           tooltip: decoration.labelText?.toString() ?? 'Select',
           position:
               openBelow ? PopupMenuPosition.under : PopupMenuPosition.over,
-          offset: Offset.zero,
+          offset: openBelow
+              ? Offset.zero
+              : Offset(0, -positionedMenuHeight - screenEdgeGap),
           padding: EdgeInsets.zero,
           constraints: BoxConstraints(
             minWidth: constraints.maxWidth,

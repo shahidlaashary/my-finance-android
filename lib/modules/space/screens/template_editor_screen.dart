@@ -910,7 +910,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Wrap(
-          alignment: WrapAlignment.start,
+          alignment: WrapAlignment.spaceEvenly,
           spacing: 0,
           runSpacing: 0,
           children: [
@@ -986,6 +986,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             showSuperscript: false,
             showLineHeightButton: false,
             multiRowsDisplay: true,
+            toolbarIconAlignment: WrapAlignment.spaceEvenly,
+            toolbarIconCrossAlignment: WrapCrossAlignment.center,
             showDividers: false,
             toolbarSectionSpacing: 2,
             toolbarRunSpacing: 2,

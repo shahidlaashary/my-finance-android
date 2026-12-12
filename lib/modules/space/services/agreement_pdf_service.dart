@@ -245,6 +245,18 @@ class AgreementPdfService {
     final baseSize = _clauseFontSize(data);
     final lineSpacing = _clauseLineSpacing(data);
 
+    PdfColor? pdfColor(dynamic value) {
+      if (value == null) return null;
+      try {
+        var hex = value.toString().replaceAll('#', '').trim();
+        if (hex.length == 6) hex = 'FF' + hex;
+        if (hex.length != 8) return null;
+        return PdfColor.fromInt(int.parse(hex, radix: 16));
+      } catch (_) {
+        return null;
+      }
+    }
+
     pw.TextStyle runStyle(Map? attributes) {
       final attrs = attributes ?? const {};
       final sizeValue = attrs['size']?.toString();
@@ -254,6 +266,7 @@ class AgreementPdfService {
         'huge' => baseSize + 5,
         _ => double.tryParse(sizeValue ?? '') ?? baseSize,
       };
+      final highlight = pdfColor(attrs['background']);
       return pw.TextStyle(
         fontSize: size.clamp(6, 48).toDouble(),
         fontWeight: attrs['bold'] == true ? pw.FontWeight.bold : pw.FontWeight.normal,
@@ -261,6 +274,8 @@ class AgreementPdfService {
         decoration: attrs['underline'] == true
             ? pw.TextDecoration.underline
             : attrs['strike'] == true ? pw.TextDecoration.lineThrough : pw.TextDecoration.none,
+        color: pdfColor(attrs['color']),
+        background: highlight == null ? null : pw.BoxDecoration(color: highlight),
         lineSpacing: lineSpacing,
       );
     }

@@ -192,7 +192,6 @@ Both parties confirm that they have read, understood and voluntarily accepted th
   }
 
   Future<String> getRichTemplateForReason(String reason) async {
-    if (reason.trim().toLowerCase() == 'other') return '';
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates',
       columns: ['body'],

@@ -51,9 +51,9 @@ class AgreementPdfService {
     return raw is Map ? Map<String, Object?>.from(raw) : <String, Object?>{};
   }
 
-  pw.Widget? _visualStampWidget(Map<String, Object?> data) {
+  pw.Widget? _vendorStampWidget(Map<String, Object?> data) {
     final notes = _value(data, 'notes');
-    final match = RegExp(r'\[\[VISUAL_STAMP_DATA:([^\]]+)\]\]').firstMatch(notes);
+    final match = RegExp(r'\[\[VENDOR_STAMP_DATA:([^\]]+)\]\]').firstMatch(notes);
     if (match == null) return null;
     try {
       final stamp = Map<String, dynamic>.from(
@@ -1421,7 +1421,7 @@ class AgreementPdfService {
           pw.SizedBox(height: 10),
           ..._buildEStampAgreementSection(data),
         ],
-        if (_visualStampWidget(data) != null) _visualStampWidget(data)!,
+        if (_vendorStampWidget(data) != null) _vendorStampWidget(data)!,
       ],
     ));
     return document.save();

@@ -485,6 +485,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _isTerminated = r['status']?.toString() == 'Terminated';
     final savedFormat = r['template_title_snapshot']?.toString() ?? '';
     _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
+    if (_agreementFormat.isNotEmpty) _loadVisualStampOptions();
     final savedCustomValues = agreementMeta['custom_field_values'] ?? stampMeta['custom_field_values'];
     if (savedCustomValues is Map) {
       for (final entry in savedCustomValues.entries) {

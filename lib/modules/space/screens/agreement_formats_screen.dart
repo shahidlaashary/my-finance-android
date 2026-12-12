@@ -1267,6 +1267,12 @@ class AgreementFormatPreviewScreen extends StatelessWidget {
         final PdfPageFormat pageFormat = switch (config['pageSize']) {
           'Legal' => PdfPageFormat.legal,
           'Letter' => PdfPageFormat.letter,
+          'A3' => PdfPageFormat.a3,
+          'A5' => PdfPageFormat.a5,
+          'Custom Size' => PdfPageFormat(
+            ((config['customPageWidthMm'] as num?)?.toDouble() ?? 210) * PdfPageFormat.mm,
+            ((config['customPageHeightMm'] as num?)?.toDouble() ?? 297) * PdfPageFormat.mm,
+          ),
           _ => PdfPageFormat.a4,
         };
         return PdfPreview(

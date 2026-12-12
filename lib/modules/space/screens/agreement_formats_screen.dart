@@ -353,13 +353,15 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         Expanded(
                           child: Text(value, overflow: TextOverflow.ellipsis),
                         ),
-                        PopupMenuButton<String>(
-                          tooltip: 'More options',
-                          useRootNavigator: true,
-                          position: PopupMenuPosition.under,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                          iconSize: 18,
+                        SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: PopupMenuButton<String>(
+                            tooltip: 'More options',
+                            useRootNavigator: true,
+                            position: PopupMenuPosition.under,
+                            padding: EdgeInsets.zero,
+                            iconSize: 18,
                           onSelected: (action) {
                             if (action == 'edit') {
                               _editEStampDescription(value);
@@ -385,7 +387,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                 const Text('Delete'),
                               ]),
                             ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),

@@ -508,7 +508,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampApplicant.addListener(_syncApplicantToTrackArtists);
     if (_partyOne.text.trim().isEmpty) _partyOne.text = _stampApplicant.text;
     _stampFather = TextEditingController(text: stampMeta['s/o']?.toString() ?? agreementMeta['s/o']?.toString() ?? '');
-    final savedStampAgent = stampMeta['agent']?.toString() ?? 'Self';
+    final savedStampAgent = stampMeta['agent']?.toString() ?? agreementMeta['agent']?.toString() ?? 'Self';
     final normalizedStampAgent = savedStampAgent == 'Authorized Representative'
         ? 'Signatory'
         : savedStampAgent;
@@ -1514,6 +1514,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             })))}]]'.trim()
           : '${_notes.text.trim()}\n[[AGREEMENT_DATA:${base64Encode(utf8.encode(jsonEncode({
               'applicant': _stampApplicant.text, 's/o': _stampFather.text,
+              'agent': _stampAgent.text,
               'custom_field_values': _customFieldValues,
             })))}]]'.trim();
 
@@ -1942,7 +1943,43 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
           ])),
         ] else if (!_stageTwo) ...[
-          _field(_stampApplicant, 'First Party', required: true),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: _field(_stampApplicant, 'First Party', required: true),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 1,
+                  child: DropdownButtonFormField<String>(
+                    value: _stampAgentOptions.contains(_stampAgent.text)
+                        ? _stampAgent.text
+                        : 'Self',
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Agent',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+                    ),
+                    items: _stampAgentOptions.map((value) =>
+                      DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(value, overflow: TextOverflow.ellipsis),
+                      ),
+                    ).toList(),
+                    onChanged: _saving
+                        ? null
+                        : (value) => setState(() => _stampAgent.text = value ?? 'Self'),
+                  ),
+                ),
+              ],
+            ),
+          ),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(

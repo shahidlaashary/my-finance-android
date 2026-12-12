@@ -153,7 +153,6 @@ class AgreementFormatService {
 
   Future<List<String>> getEStampDescriptions() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getStringList(_eStampDescriptionsKey);
     return prefs.getStringList(_eStampDescriptionsKey) ?? defaultEStampDescriptions;
   }
 
@@ -172,9 +171,6 @@ class AgreementFormatService {
   Future<void> updateEStampDescription(String oldValue, String newValue) async {
     final clean = newValue.trim();
     if (clean.isEmpty) throw const FormatException('Description is required.');
-    if (clean.toLowerCase() == 'other') {
-      throw const FormatException('Other is not an available E-Stamp Description.');
-    }
     final values = await getEStampDescriptions();
     if (values.any((value) =>
         value.toLowerCase() == clean.toLowerCase() &&

@@ -392,7 +392,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   int? _recordId;
   int? _selectedTemplateId;
   String _pageSize = 'Legal';
-  static const List<String> _pageSizes = ['Legal', 'A4', 'Letter'];
+  static const List<String> _pageSizes = ['Legal', 'A4', 'Letter', 'A3', 'A5', 'Custom Size'];
   static const List<String> _firstPartyRoleOptions = ['Owner / Rights Holder', 'Authorized Representative'];
   static const List<String> _secondPartyRoleOptions = ['Exclusive Rights Licensee', 'Authorized Representative'];
   List<String> _agreementDescriptions = [];

@@ -11,6 +11,10 @@ class AgreementFormatService {
 
   static const formats = ['General', 'E-Stamp'];
   static const _storagePrefix = 'space_agreement_format_v1_';
+  static const defaultDeclarationEnglish =
+      'This agreement has been prepared with the consent of both parties. All terms and conditions have been accepted after being read and understood.';
+  static const defaultDeclarationUrdu =
+      'یہ معاہدہ دونوں فریقین کی رضامندی سے تیار کیا گیا ہے۔ تمام شرائط و ضوابط پڑھنے اور سمجھنے کے بعد قبول کیے گئے ہیں۔';
 
   static const Map<String, List<Map<String, String>>> fieldCatalog = {
     'General': [
@@ -82,6 +86,9 @@ class AgreementFormatService {
       'showQrCode': true,
       'showDeclaration': true,
       'showPageNumbers': true,
+      'declarationLanguage': 'English',
+      'declarationTextEnglish': defaultDeclarationEnglish,
+      'declarationTextUrdu': defaultDeclarationUrdu,
       'fields': catalog.map((field) => {
         ...field,
         'visible': true,

@@ -981,7 +981,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Wrap(
+        AnimatedBuilder(
+          animation: _document,
+          builder: (context, _) => Wrap(
           alignment: WrapAlignment.spaceEvenly,
           spacing: 0,
           runSpacing: 0,
@@ -1034,7 +1036,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             onPressed: _findReplace,
             icon: const Icon(Icons.find_replace),
           ),
-        ]),
+          ),
+        ),
         quill.QuillSimpleToolbar(
           controller: _document,
           config: const quill.QuillSimpleToolbarConfig(

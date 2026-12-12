@@ -424,6 +424,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ),
                 Switch(
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
+                    states.contains(MaterialState.selected)
+                        ? const Icon(Icons.check, size: 14)
+                        : null),
                   value: _allowEStampDescriptionAddOnForm,
                   onChanged: (value) => setState(() => _allowEStampDescriptionAddOnForm = value),
                 ),

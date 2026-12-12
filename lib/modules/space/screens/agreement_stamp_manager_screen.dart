@@ -93,6 +93,34 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
     } finally { name.dispose(); text.dispose(); }
   }
 
+  Future<void> _view(Map<String, Object?> stamp) async {
+    final imageData = stamp['image_data']?.toString() ?? '';
+    await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+      title: Text(stamp['name']?.toString() ?? 'Stamp'),
+      content: SizedBox(width: 320, child: Center(child: Opacity(
+        opacity: ((stamp['opacity'] as num?)?.toDouble() ?? 1).clamp(.1, 1).toDouble(),
+        child: Transform.rotate(
+          angle: ((stamp['rotation'] as num?)?.toDouble() ?? 0) * 3.14159 / 180,
+          child: Container(
+            width: stamp['shape'] == 'Round' ? 150 : 220,
+            height: stamp['shape'] == 'Round' ? 150 : 90,
+            decoration: BoxDecoration(
+              shape: stamp['shape'] == 'Round' ? BoxShape.circle : BoxShape.rectangle,
+              border: Border.all(color: _color(stamp['ink_color']?.toString() ?? '#B3261E'), width: 3),
+              borderRadius: stamp['shape'] == 'Round' ? null : BorderRadius.circular(8),
+            ),
+            child: imageData.isNotEmpty
+                ? Image.memory(base64Decode(imageData), fit: BoxFit.contain)
+                : Center(child: Padding(padding: const EdgeInsets.all(8), child: Text(
+                    stamp['text_value']?.toString() ?? 'STAMP', textAlign: TextAlign.center,
+                    style: TextStyle(color: _color(stamp['ink_color']?.toString() ?? '#B3261E'), fontWeight: FontWeight.bold)))),
+          ),
+        ),
+      ))),
+      actions: [TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close'))],
+    ));
+  }
+
   Future<void> _delete(Map<String,Object?> stamp) async {
     final yes = await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
       title:const Text('Delete Stamp?'), content:Text('Delete "${stamp['name']}" from My Stamps?'),
@@ -117,8 +145,8 @@ class _AgreementStampManagerScreenState extends State<AgreementStampManagerScree
           leading:CircleAvatar(backgroundColor:_color(row['ink_color']?.toString()??'#B3261E').withValues(alpha:.12),
             child:Icon(Icons.verified_outlined,color:_color(row['ink_color']?.toString()??'#B3261E'))),
           title:Text(row['name']?.toString()??''), subtitle:Text('${row['stamp_type']} • ${row['shape']}'),
-          trailing:PopupMenuButton<String>(onSelected:(v){if(v=='edit')_edit(row);if(v=='delete')_delete(row);},
-            itemBuilder:(_)=>const [PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Delete'))]),
+          trailing:PopupMenuButton<String>(onSelected:(v){if(v=='view')_view(row);if(v=='edit')_edit(row);if(v=='delete')_delete(row);},
+            itemBuilder:(_)=>const [PopupMenuItem(value:'view',child:Text('View')),PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Delete'))]),
         ));});
     }),
   );

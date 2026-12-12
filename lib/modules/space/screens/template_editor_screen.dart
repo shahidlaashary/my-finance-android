@@ -1063,8 +1063,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                   ),
                 ),
               ),
-              showFontFamily: true,
-              showFontSize: true,
+              showFontFamily: false,
+              showFontSize: false,
               showColorButton: true,
               showHeaderStyle: true,
               showLineHeightButton: true,
@@ -1141,7 +1141,15 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             ),
           ),
         ),
-        // Lower row: text styling, paragraph alignment, lists and direction.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Divider(
+            height: 1,
+            thickness: 0.6,
+            color: colors.outlineVariant,
+          ),
+        ),
+        // Lower row: text styling, font controls, paragraph alignment, lists and direction.
         quill.QuillSimpleToolbar(
           controller: _document,
           config: quill.QuillSimpleToolbarConfig(
@@ -1182,8 +1190,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 ),
               ),
             ),
-            showFontFamily: false,
-            showFontSize: false,
+            showFontFamily: true,
+            showFontSize: true,
             showBoldButton: true,
             showItalicButton: true,
             showUnderLineButton: true,

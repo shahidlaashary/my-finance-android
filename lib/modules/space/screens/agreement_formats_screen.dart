@@ -353,6 +353,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         ),
                         PopupMenuButton<String>(
                           tooltip: 'More options',
+                          useRootNavigator: true,
+                          position: PopupMenuPosition.under,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                           iconSize: 18,

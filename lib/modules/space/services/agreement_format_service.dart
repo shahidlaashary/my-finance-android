@@ -146,7 +146,7 @@ class AgreementFormatService {
 
   static const List<String> defaultEStampDescriptions = [
     'Affidavit', 'Agreement', 'Declaration',
-    'Lease / Rent Deed', 'Power of Attorney', 'Other', 'Undertaking',
+    'Lease / Rent Deed', 'Power of Attorney', 'Undertaking',
   ];
   static const _eStampDescriptionsKey = 'space_e_stamp_descriptions_v1';
   static const _eStampFormAddKey = 'space_e_stamp_allow_form_add_v1';
@@ -154,12 +154,26 @@ class AgreementFormatService {
   Future<List<String>> getEStampDescriptions() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getStringList(_eStampDescriptionsKey);
-    return List<String>.from(raw ?? defaultEStampDescriptions);
+    final source = raw ?? defaultEStampDescriptions;
+    // One-time cleanup of the retired built-in value from existing installs.
+    final values = source
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty && value.toLowerCase() != 'other')
+        .toSet()
+        .toList();
+    if (raw == null || values.length != raw.length ||
+        values.asMap().entries.any((entry) => entry.value != raw[entry.key])) {
+      await prefs.setStringList(_eStampDescriptionsKey, values);
+    }
+    return values;
   }
 
   Future<void> addEStampDescription(String description) async {
     final clean = description.trim();
     if (clean.isEmpty) throw const FormatException('Description is required.');
+    if (clean.toLowerCase() == 'other') {
+      throw const FormatException('Other is not an available E-Stamp Description.');
+    }
     final values = await getEStampDescriptions();
     if (values.any((value) => value.toLowerCase() == clean.toLowerCase())) {
       throw const FormatException('This E-Stamp Description already exists.');
@@ -172,6 +186,9 @@ class AgreementFormatService {
   Future<void> updateEStampDescription(String oldValue, String newValue) async {
     final clean = newValue.trim();
     if (clean.isEmpty) throw const FormatException('Description is required.');
+    if (clean.toLowerCase() == 'other') {
+      throw const FormatException('Other is not an available E-Stamp Description.');
+    }
     final values = await getEStampDescriptions();
     if (values.any((value) =>
         value.toLowerCase() == clean.toLowerCase() &&

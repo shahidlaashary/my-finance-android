@@ -1752,6 +1752,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               children: [
                 Expanded(
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
+                    openBelow: true,
                     value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
                     decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true),
                     hint: const Text('Select format'),
@@ -1781,6 +1782,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
+                    openBelow: true,
                     value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
                     decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
                     items: _pageSizes.map((size) => DropdownMenuItem<String>(
@@ -2677,6 +2679,7 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     this.value,
     this.decoration = const InputDecoration(),
     this.hint,
+    this.openBelow = false,
   });
 
   final List<DropdownMenuItem<T>> items;
@@ -2684,6 +2687,7 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
   final T? value;
   final InputDecoration decoration;
   final Widget? hint;
+  final bool openBelow;
 
   IconData _optionIcon(T? option) {
     final label = option?.toString().toLowerCase() ?? '';
@@ -2728,8 +2732,8 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
         final colors = Theme.of(context).colorScheme;
         return PopupMenuButton<T>(
           tooltip: decoration.labelText?.toString() ?? 'Select',
-          position: PopupMenuPosition.over,
-          offset: Offset(0, verticalOffset),
+          position: openBelow ? PopupMenuPosition.under : PopupMenuPosition.over,
+          offset: openBelow ? Offset.zero : Offset(0, verticalOffset),
           padding: EdgeInsets.zero,
           constraints: BoxConstraints(
             minWidth: constraints.maxWidth,

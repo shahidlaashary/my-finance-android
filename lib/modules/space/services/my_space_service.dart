@@ -146,6 +146,8 @@ class MySpaceService {
           territory TEXT NOT NULL DEFAULT 'Worldwide',
           term_years TEXT NOT NULL DEFAULT '10',
           track_details TEXT NOT NULL DEFAULT '',
+          first_party_role TEXT NOT NULL DEFAULT 'Owner / Rights Holder',
+          second_party_role TEXT NOT NULL DEFAULT 'Exclusive Rights Licensee',
           agreement_date TEXT NOT NULL DEFAULT '',
           witness_name TEXT NOT NULL DEFAULT '',
           signature_data TEXT NOT NULL DEFAULT '',
@@ -158,6 +160,19 @@ class MySpaceService {
           updated_at TEXT NOT NULL
         )
       ''');
+    }
+    // Existing space.db files predate party-role persistence. Add the columns
+    // idempotently so existing agreements remain readable and editable.
+    final agreementColumns = await db.rawQuery('PRAGMA table_info(space_agreements)');
+    final existingAgreementColumns = agreementColumns
+        .map((column) => column['name']?.toString())
+        .whereType<String>()
+        .toSet();
+    if (!existingAgreementColumns.contains('first_party_role')) {
+      await db.execute("ALTER TABLE space_agreements ADD COLUMN first_party_role TEXT NOT NULL DEFAULT 'Owner / Rights Holder'");
+    }
+    if (!existingAgreementColumns.contains('second_party_role')) {
+      await db.execute("ALTER TABLE space_agreements ADD COLUMN second_party_role TEXT NOT NULL DEFAULT 'Exclusive Rights Licensee'");
     }
     await db.execute('CREATE TABLE IF NOT EXISTS agreement_template_exclusions (title TEXT PRIMARY KEY COLLATE NOCASE)');
     await db.execute('''
@@ -311,6 +326,8 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       'territory': (record['territory'] ?? 'Worldwide').toString().trim(),
       'term_years': (record['term_years'] ?? '10').toString().trim(),
       'track_details': (record['track_details'] ?? '').toString().trim(),
+      'first_party_role': (record['first_party_role'] ?? 'Owner / Rights Holder').toString().trim(),
+      'second_party_role': (record['second_party_role'] ?? 'Exclusive Rights Licensee').toString().trim(),
       'agreement_date': (record['agreement_date'] ?? '').toString().trim(),
       'first_party_signed_at': (record['first_party_signed_at'] ?? '').toString().trim(),
       'second_party_signed_at': (record['second_party_signed_at'] ?? '').toString().trim(),

@@ -320,8 +320,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(
+          Flexible(
+            fit: FlexFit.loose,
             child: SizedBox(
+              width: 220,
               height: 52,
               child: DropdownButtonFormField<String>(
                 value: _selectedEStampDescription,

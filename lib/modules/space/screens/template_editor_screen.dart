@@ -941,6 +941,7 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
       cellPadding: cellPadding,
       borderWidth: borderWidth,
       alignment: alignment,
+      rawMode: rawMode,
       borderColor: payload['borderColor']?.toString() ?? 'outline',
       headerColor: payload['headerColor']?.toString() ?? 'surface',
       readOnly: embedContext.readOnly,
@@ -974,6 +975,7 @@ class _AgreementTableEmbed extends StatelessWidget {
     required this.cellPadding,
     required this.borderWidth,
     required this.alignment,
+    required this.rawMode,
     required this.borderColor,
     required this.headerColor,
     required this.readOnly,
@@ -986,6 +988,7 @@ class _AgreementTableEmbed extends StatelessWidget {
   final double cellPadding;
   final double borderWidth;
   final String alignment;
+  final bool rawMode;
   final String borderColor;
   final String headerColor;
   final bool readOnly;
@@ -1064,6 +1067,8 @@ class _AgreementTableEmbed extends StatelessWidget {
                       ),
                   ]),
                 const SizedBox(height: 10),
+                _tableSlider('Overall table width', nextColumnWidth * cells.first.length, 180, 1000,
+                  (value) => setDialogState(() => nextColumnWidth = value / cells.first.length)),
                 _tableSlider('Column width', nextColumnWidth, 76, 240,
                   (value) => setDialogState(() => nextColumnWidth = value)),
                 _tableSlider('Row height', nextRowHeight, 30, 90,
@@ -1174,6 +1179,15 @@ class _AgreementTableEmbed extends StatelessWidget {
         Slider(value: value.clamp(min, max).toDouble(), min: min, max: max, onChanged: changed),
       ]);
 
+  String _displayTableFields(String value) {
+    if (rawMode) return value;
+    var result = value;
+    for (final entry in _tableFieldTokens.entries) {
+      result = result.replaceAll(entry.value, '[${entry.key}]');
+    }
+    return result;
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -1222,7 +1236,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                   padding: EdgeInsets.all(cellPadding),
                   child: Align(
                     alignment: Alignment.center,
-                    child: Text(cell, textAlign: textAlign, style: TextStyle(
+                    child: Text(_displayTableFields(cell), textAlign: textAlign, style: TextStyle(
                       fontSize: 12,
                       fontWeight: entry.key == 0 ? FontWeight.w700 : FontWeight.normal,
                     )),

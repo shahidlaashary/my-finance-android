@@ -997,7 +997,7 @@ class AgreementPdfService {
         _fieldVisible(data, 'second_party_signed_at');
     final partyChildren = <pw.Widget>[
       if (showFirstParty) partyBlock(
-        name: _value(data, 'applicant', _value(data, 'party_one')),
+        name: _value(data, 'party_one', _value(data, 'applicant')),
         role: _value(data, 'first_party_role', 'Owner / Rights Holder'),
         signature: _value(data, 'signature_data'),
         signedAt: _value(data, 'first_party_signed_at'),

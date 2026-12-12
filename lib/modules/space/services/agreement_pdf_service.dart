@@ -119,7 +119,7 @@ class AgreementPdfService {
 
   bool _isCompactTemplate(Map<String, Object?> data) {
     final reason = _value(data, 'reason', _value(data, 'category'));
-    return reason.isNotEmpty && reason != 'Music Rights Agreement' && reason != 'Other';
+    return reason.isNotEmpty && reason != 'Music Rights Agreement';
   }
 
   double _clauseFontSize(Map<String, Object?> data) =>

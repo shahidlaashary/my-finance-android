@@ -707,6 +707,8 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
       cellPadding: cellPadding,
       borderWidth: borderWidth,
       alignment: alignment,
+      borderColor: payload['borderColor']?.toString() ?? 'outline',
+      headerColor: payload['headerColor']?.toString() ?? 'surface',
       readOnly: embedContext.readOnly,
       onSave: (nextRows, style) {
         final offset = embedContext.node.documentOffset;
@@ -720,6 +722,8 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
             cellPadding: style['cellPadding'] as double,
             borderWidth: style['borderWidth'] as double,
             alignment: style['alignment'] as String,
+            borderColor: style['borderColor'] as String,
+            headerColor: style['headerColor'] as String,
           )),
           TextSelection.collapsed(offset: offset + 1),
         );
@@ -736,6 +740,8 @@ class _AgreementTableEmbed extends StatelessWidget {
     required this.cellPadding,
     required this.borderWidth,
     required this.alignment,
+    required this.borderColor,
+    required this.headerColor,
     required this.readOnly,
     required this.onSave,
   });
@@ -746,6 +752,8 @@ class _AgreementTableEmbed extends StatelessWidget {
   final double cellPadding;
   final double borderWidth;
   final String alignment;
+  final String borderColor;
+  final String headerColor;
   final bool readOnly;
   final void Function(List<List<String>>, Map<String, dynamic>) onSave;
 
@@ -757,6 +765,8 @@ class _AgreementTableEmbed extends StatelessWidget {
     var nextCellPadding = cellPadding;
     var nextBorderWidth = borderWidth;
     var nextAlignment = alignment;
+    var nextBorderColor = borderColor;
+    var nextHeaderColor = headerColor;
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -803,6 +813,30 @@ class _AgreementTableEmbed extends StatelessWidget {
                   ],
                   onChanged: (value) => setDialogState(() => nextAlignment = value ?? 'left'),
                 ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: nextBorderColor,
+                  decoration: const InputDecoration(labelText: 'Border color', isDense: true),
+                  items: const [
+                    DropdownMenuItem(value: 'outline', child: Text('Theme outline')),
+                    DropdownMenuItem(value: 'black', child: Text('Black')),
+                    DropdownMenuItem(value: 'blue', child: Text('Blue')),
+                    DropdownMenuItem(value: 'red', child: Text('Red')),
+                  ],
+                  onChanged: (value) => setDialogState(() => nextBorderColor = value ?? 'outline'),
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: nextHeaderColor,
+                  decoration: const InputDecoration(labelText: 'Header background', isDense: true),
+                  items: const [
+                    DropdownMenuItem(value: 'surface', child: Text('Theme surface')),
+                    DropdownMenuItem(value: 'grey', child: Text('Grey')),
+                    DropdownMenuItem(value: 'blue', child: Text('Light blue')),
+                    DropdownMenuItem(value: 'primary', child: Text('Primary tint')),
+                  ],
+                  onChanged: (value) => setDialogState(() => nextHeaderColor = value ?? 'surface'),
+                ),
                 const SizedBox(height: 10),
                 Wrap(spacing: 6, children: [
                   OutlinedButton.icon(
@@ -846,6 +880,8 @@ class _AgreementTableEmbed extends StatelessWidget {
                 'cellPadding': nextCellPadding,
                 'borderWidth': nextBorderWidth,
                 'alignment': nextAlignment,
+                'borderColor': nextBorderColor,
+                'headerColor': nextHeaderColor,
               }),
               child: const Text('Apply'),
             ),
@@ -870,7 +906,19 @@ class _AgreementTableEmbed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.outlineVariant;
+    final scheme = Theme.of(context).colorScheme;
+    final color = switch (borderColor) {
+      'black' => Colors.black,
+      'blue' => Colors.blue,
+      'red' => Colors.red,
+      _ => scheme.outlineVariant,
+    };
+    final header = switch (headerColor) {
+      'grey' => Colors.grey.shade200,
+      'blue' => Colors.blue.shade50,
+      'primary' => scheme.primaryContainer,
+      _ => scheme.surfaceContainerHighest,
+    };
     final textAlign = switch (alignment) {
       'center' => TextAlign.center,
       'right' => TextAlign.right,
@@ -919,7 +967,7 @@ class _AgreementTableEmbed extends StatelessWidget {
         if (!readOnly)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text('Edit cells, dimensions, column width, row height, padding and alignment.',
+            child: Text('Edit cells, dimensions, padding, alignment, border and header styling.',
               style: Theme.of(context).textTheme.bodySmall),
           ),
       ]),

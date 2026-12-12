@@ -193,7 +193,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final body = _document.document.getPlainText(selection.start, length).trim();
     if (body.isEmpty) return;
     final nameController = TextEditingController(
-      text: body.split('\\n').first.trim().replaceFirst(RegExp(r'^\\d+\\.\\s*'), ''),
+      text: body.split('\n').first.trim().replaceFirst(RegExp(r'^\d+\.\s*'), ''),
     );
     final name = await showDialog<String>(
       context: context,

@@ -292,18 +292,14 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                           '${row['vendor_name']} (${(row['is_active'] as int? ?? 1) == 1 ? 'Active' : 'Inactive'})',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                                fontWeight: FontWeight.w700,
-                                              ),
+                                          style: Theme.of(context).textTheme.titleSmall,
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
                                           '${row['province_code']}-${row['city_code']} • ${row['city']}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                                color: colors.onSurfaceVariant,
-                                              ),
+                                          style: Theme.of(context).textTheme.bodySmall,
                                         ),
                                       ],
                                     ),

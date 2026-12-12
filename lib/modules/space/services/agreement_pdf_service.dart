@@ -258,6 +258,14 @@ class AgreementPdfService {
     switch (configuredSize ?? _value(data, 'page_size', _value(data, 'template_title_snapshot') == 'E-Stamp' ? 'Legal' : 'A4')) {
       case 'Legal': return PdfPageFormat.legal;
       case 'Letter': return PdfPageFormat.letter;
+      case 'A3': return PdfPageFormat.a3;
+      case 'A5': return PdfPageFormat.a5;
+      case 'Custom Size': {
+        final config = _formatConfig(data);
+        final width = (config['customPageWidthMm'] as num?)?.toDouble() ?? 210;
+        final height = (config['customPageHeightMm'] as num?)?.toDouble() ?? 297;
+        return PdfPageFormat(width * PdfPageFormat.mm, height * PdfPageFormat.mm);
+      }
       case 'A4':
       default: return PdfPageFormat.a4;
     }
@@ -674,7 +682,7 @@ class AgreementPdfService {
     // that saved choice for PDF output while retaining the format settings
     // as the default presented when a new agreement is created.
     final selectedPageSize = data['page_size']?.toString();
-    if (const ['Legal', 'A4', 'Letter'].contains(selectedPageSize)) {
+    if (const ['Legal', 'A4', 'Letter', 'A3', 'A5', 'Custom Size'].contains(selectedPageSize)) {
       config['pageSize'] = selectedPageSize;
     }
     return <String, Object?>{...data, 'format_config': config};

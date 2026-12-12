@@ -15,6 +15,10 @@ class AgreementFormatService {
       'This agreement has been prepared with the consent of both parties. All terms and conditions have been accepted after being read and understood.';
   static const defaultDeclarationUrdu =
       'یہ معاہدہ دونوں فریقین کی رضامندی سے تیار کیا گیا ہے۔ تمام شرائط و ضوابط پڑھنے اور سمجھنے کے بعد قبول کیے گئے ہیں۔';
+  static const defaultAccuracyDeclarationEnglish =
+      'I hereby declare that the information provided for this E-Stamp is true and correct to the best of my knowledge. I understand that this instrument is subject to applicable laws and the terms governing its use.';
+  static const defaultAccuracyDeclarationUrdu =
+      'میں تصدیق کرتا/کرتی ہوں کہ اس ای اسٹامپ پر درج تمام معلومات میرے علم اور فراہم کردہ ریکارڈ کے مطابق درست ہیں۔ میں سمجھتا/سمجھتی ہوں کہ اس دستاویز کا استعمال متعلقہ قوانین اور اس پر لاگو شرائط کے تابع ہے۔';
 
   static const Map<String, List<Map<String, String>>> fieldCatalog = {
     'General': [
@@ -87,9 +91,12 @@ class AgreementFormatService {
       'showDeclaration': true,
       'showPageNumbers': true,
       'declarationLanguage': 'English',
+      'declarationType': 'standard',
       'declarationUrduFont': 'jameel_noori_nastaleeq',
       'declarationTextEnglish': defaultDeclarationEnglish,
       'declarationTextUrdu': defaultDeclarationUrdu,
+      'declarationAccuracyTextEnglish': defaultAccuracyDeclarationEnglish,
+      'declarationAccuracyTextUrdu': defaultAccuracyDeclarationUrdu,
       'fields': catalog.map((field) => {
         ...field,
         'visible': true,

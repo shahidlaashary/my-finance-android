@@ -1070,6 +1070,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                         backgroundColor: WidgetStatePropertyAll<Color>(
                           colors.primaryContainer,
                         ),
+                        visualDensity: VisualDensity.compact,
                       ),
                     ),
                     iconButtonUnselectedData: quill.IconButtonData(
@@ -1169,6 +1170,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                       backgroundColor: WidgetStatePropertyAll<Color>(
                         colors.primaryContainer,
                       ),
+                      visualDensity: VisualDensity.compact,
                     ),
                   ),
                   iconButtonUnselectedData: quill.IconButtonData(

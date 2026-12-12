@@ -177,16 +177,48 @@ void main() {
 
   test('persists first and second party roles in the agreement database row', () async {
     final id = await service.saveAgreement({
-      'title': 'Role Persistence Test',
+      'title': 'Agreement Field Persistence Test',
       'template_id': 1,
+      'template_title_snapshot': 'General',
+      'template_body_snapshot': 'I, {{first_party}}, son of {{father_name}}.',
+      'party_one': 'First Person',
+      'party_two': 'Second Person',
+      'label_name': 'Example Label',
+      'address': 'Dera Ghazi Khan',
+      'territory': 'Pakistan',
+      'term_years': '5',
+      'track_details': '[{"track_title":"Track One"}]',
+      'agreement_date': '2026-12-12',
       'first_party_role': 'Authorized Representative',
       'second_party_role': 'Exclusive Rights Licensee',
+      'first_party_signed_at': '2026-12-12',
+      'second_party_signed_at': '2026-12-13',
+      'witness_name': 'Witness Person',
+      'signature_data': 'first-signature',
+      'signature_data_two': 'second-signature',
+      'notes': '[[AGREEMENT_DATA:sample-metadata]]',
     });
     final rows = await service.getAgreements();
     final saved = rows.singleWhere((row) => row['id'] == id);
     expect(saved['template_id'], 1);
+    expect(saved['template_title_snapshot'], 'General');
+    expect(saved['template_body_snapshot'], 'I, {{first_party}}, son of {{father_name}}.');
+    expect(saved['party_one'], 'First Person');
+    expect(saved['party_two'], 'Second Person');
+    expect(saved['label_name'], 'Example Label');
+    expect(saved['address'], 'Dera Ghazi Khan');
+    expect(saved['territory'], 'Pakistan');
+    expect(saved['term_years'], '5');
+    expect(saved['track_details'], '[{"track_title":"Track One"}]');
+    expect(saved['agreement_date'], '2026-12-12');
     expect(saved['first_party_role'], 'Authorized Representative');
     expect(saved['second_party_role'], 'Exclusive Rights Licensee');
+    expect(saved['first_party_signed_at'], '2026-12-12');
+    expect(saved['second_party_signed_at'], '2026-12-13');
+    expect(saved['witness_name'], 'Witness Person');
+    expect(saved['signature_data'], 'first-signature');
+    expect(saved['signature_data_two'], 'second-signature');
+    expect(saved['notes'], '[[AGREEMENT_DATA:sample-metadata]]');
   });
 
   test('rejects an agreement without a title', () async {

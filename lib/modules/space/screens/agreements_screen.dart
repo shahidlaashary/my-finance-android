@@ -1748,10 +1748,18 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     items: const ['E-Stamp', 'General'].map((format) => DropdownMenuItem<String>(
                       value: format, child: Text(format, overflow: TextOverflow.ellipsis),
                     )).toList(),
-                    onChanged: _saving ? null : (format) {
+                    onChanged: _saving ? null : (format) async {
                       if (format == null) return;
+                      final formatConfig = await AgreementFormatService.instance.getFormat(format);
+                      if (!mounted) return;
                       setState(() {
                         _agreementFormat = format;
+                        if (_recordId == null && widget.record?['id'] == null) {
+                          final configuredPageSize = formatConfig['pageSize']?.toString();
+                          if (_pageSizes.contains(configuredPageSize)) {
+                            _pageSize = configuredPageSize!;
+                          }
+                        }
                         _stampId = format == 'E-Stamp' ? _stampId : '';
                         _customFormatFields.clear();
                         _loadCustomFormatFields();

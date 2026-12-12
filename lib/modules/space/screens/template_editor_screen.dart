@@ -1068,13 +1068,32 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                       color: colors.onPrimaryContainer,
                       style: ButtonStyle(
                         backgroundColor: WidgetStatePropertyAll<Color>(
+
                           colors.primaryContainer,
+
                         ),
+                        padding: const WidgetStatePropertyAll<EdgeInsets>(
+                          EdgeInsets.zero,
+                        ),
+                        minimumSize: const WidgetStatePropertyAll<Size>(
+                          Size(32, 32),
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         visualDensity: VisualDensity.compact,
                       ),
                     ),
                     iconButtonUnselectedData: quill.IconButtonData(
                       color: colors.onSurface,
+                      style: ButtonStyle(
+                        padding: const WidgetStatePropertyAll<EdgeInsets>(
+                          EdgeInsets.zero,
+                        ),
+                        minimumSize: const WidgetStatePropertyAll<Size>(
+                          Size(32, 32),
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                      ),
                     ),
                   ),
                 ),
@@ -1110,8 +1129,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               toolbarIconAlignment: WrapAlignment.start,
               toolbarIconCrossAlignment: WrapCrossAlignment.center,
               showDividers: false,
-              toolbarSectionSpacing: 2,
-              toolbarRunSpacing: 2,
+              toolbarSectionSpacing: 0,
+              toolbarRunSpacing: 0,
               customButtons: [
                 quill.QuillToolbarCustomButtonOptions(
                   tooltip: 'Insert Field',
@@ -1168,13 +1187,32 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                     color: colors.onPrimaryContainer,
                     style: ButtonStyle(
                       backgroundColor: WidgetStatePropertyAll<Color>(
+
                         colors.primaryContainer,
+
                       ),
+                      padding: const WidgetStatePropertyAll<EdgeInsets>(
+                        EdgeInsets.zero,
+                      ),
+                      minimumSize: const WidgetStatePropertyAll<Size>(
+                        Size(32, 32),
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
                     ),
                   ),
                   iconButtonUnselectedData: quill.IconButtonData(
                     color: colors.onSurface,
+                    style: ButtonStyle(
+                      padding: const WidgetStatePropertyAll<EdgeInsets>(
+                        EdgeInsets.zero,
+                      ),
+                      minimumSize: const WidgetStatePropertyAll<Size>(
+                        Size(32, 32),
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
                 ),
               ),
@@ -1214,8 +1252,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             toolbarIconAlignment: WrapAlignment.start,
             toolbarIconCrossAlignment: WrapCrossAlignment.center,
             showDividers: false,
-            toolbarSectionSpacing: 2,
-            toolbarRunSpacing: 2,
+            toolbarSectionSpacing: 0,
+            toolbarRunSpacing: 0,
           ),
         ),
       ],

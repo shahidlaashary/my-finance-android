@@ -403,12 +403,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ),
           ),
           const SizedBox(width: 4),
-          SizedBox(
-            width: 128,
-            height: 52,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
+          Expanded(
+            child: SizedBox(
+              height: 52,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
                 const Expanded(
                   child: Text(
                     'Allow Adding\nOn Form',
@@ -425,7 +425,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   value: _allowEStampDescriptionAddOnForm,
                   onChanged: (value) => setState(() => _allowEStampDescriptionAddOnForm = value),
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

@@ -38,7 +38,7 @@ void main() {
     );
     final tables = rows.map((row) => row['name']).toSet();
 
-    final agreementColumns = await db.rawQuery('PRAGMA table_info(space_agreements)');
+    final agreementColumns = await db.rawQuery('PRAGMA table_info(work_agreements)');
     final agreementColumnNames = agreementColumns
         .map((column) => column['name']?.toString())
         .whereType<String>()
@@ -52,7 +52,7 @@ void main() {
 
     expect(tables, containsAll([
       'space_items',
-      'space_agreements',
+      'work_agreements',
       'agreement_templates',
       'estamp_vendors',
       'estamp_inactive_vendors',

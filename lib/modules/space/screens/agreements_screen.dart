@@ -14,6 +14,7 @@ import 'package:image/image.dart' as img;
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
@@ -596,14 +597,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   Future<void> _loadReasonClauses() async {
     final selectedReason = _reason.text.trim();
     var clauses = await AgreementTemplateService.instance.getTemplateForReason(selectedReason);
+    var richSnapshot = await AgreementTemplateService.instance.getRichTemplateForReason(selectedReason);
     if (clauses.trim().isEmpty && widget.record?['category']?.toString() == selectedReason) {
       // If its template was deleted, keep the clause snapshot already attached to this saved agreement.
       clauses = widget.record?['template_body_snapshot']?.toString() ??
           widget.record?['agreement_clauses']?.toString() ?? '';
+      richSnapshot = clauses;
     }
     if (!mounted || _reason.text.trim() != selectedReason) return;
-    _agreementClauses.text = clauses;
-    _clauseBodySnapshot = clauses;
+    _agreementClauses.text = AgreementTemplateDocumentService.toPlainText(clauses);
+    _clauseBodySnapshot = richSnapshot;
     setState(() {});
   }
 

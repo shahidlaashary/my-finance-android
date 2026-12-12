@@ -17,12 +17,11 @@ class AgreementTemplateService {
     'Partnership Deed',
     'Rent Agreement',
     'Sale Deed',
-    'Other',
   ];
 
 
-  /// Concise built-in templates for every standard reason except Music Rights
-  /// (which retains its existing seven-clause agreement) and Other (user-written).
+  /// Concise built-in templates for every standard reason except Music Rights,
+  /// which retains its existing seven-clause agreement.
   static const Map<String, String> defaultTemplates = {
     'Copyright Authorization': '''1. Ownership & Authority
 I, {{first_party}}, confirm that I own or am authorized to grant the rights covered by this agreement.
@@ -124,6 +123,10 @@ Both parties confirm that they have read, understood and voluntarily accepted th
   Future<List<Map<String, Object?>>> getReasonTemplates() async {
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
+    // Remove the retired built-in Other reason and its exclusion marker so it
+    // cannot reappear in Agreement Templates or reason selection.
+    await db.delete('agreement_templates', where: 'title = ? COLLATE NOCASE', whereArgs: ['Other']);
+    await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: ['Other']);
     final excludedRows = await db.query('agreement_template_exclusions', columns: ['title']);
     final excluded = excludedRows.map((row) => row['title'].toString().toLowerCase()).toSet();
     for (final title in reasons) {
@@ -166,6 +169,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
   }
 
   Future<Map<String, Object?>?> getTemplateRecordForReason(String reason) async {
+    if (reason.trim().toLowerCase() == 'other') return null;
     // Ensure built-in reason rows exist before resolving their database IDs.
     await getReasonTemplates();
     final rows = await (await MySpaceService.instance.database).query(
@@ -179,6 +183,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
   }
 
   Future<String> getTemplateForReason(String reason) async {
+    if (reason.trim().toLowerCase() == 'other') return '';
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates', columns: ['body'],
       where: 'title = ? COLLATE NOCASE', whereArgs: [reason], limit: 1);
@@ -193,6 +198,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
   }
 
   Future<String> getRichTemplateForReason(String reason) async {
+    if (reason.trim().toLowerCase() == 'other') return '';
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates',
       columns: ['body'],
@@ -214,6 +220,9 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     final cleanTitle = title.trim();
     final cleanBody = body.trim();
     if (cleanTitle.isEmpty) throw const FormatException('Template / Reason title is required.');
+    if (cleanTitle.toLowerCase() == 'other') {
+      throw const FormatException('Other is not an available Agreement Reason.');
+    }
     if (cleanBody.isEmpty) throw const FormatException('Template content is required.');
     final db = await MySpaceService.instance.database;
     final duplicateWhere = id == null

@@ -545,6 +545,13 @@ class AgreementPdfService {
     document.addPage(pw.MultiPage(
       pageFormat: selectedPageFormat,
       margin: _pageMargins(data),
+      footer: (context) => pw.Align(
+        alignment: pw.Alignment.centerRight,
+        child: pw.Text(
+          'Page ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
+          style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+        ),
+      ),
       theme: pw.ThemeData.withFont(
         base: _font(data),
         bold: _font(data, bold: true),
@@ -653,6 +660,13 @@ class AgreementPdfService {
     document.addPage(pw.MultiPage(
       pageFormat: pageFormat,
       margin: _pageMargins(data),
+      footer: (context) => pw.Align(
+        alignment: pw.Alignment.centerRight,
+        child: pw.Text(
+          'Page ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
+          style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+        ),
+      ),
       theme: pw.ThemeData.withFont(
         base: _font(data),
         bold: _font(data, bold: true),
@@ -1079,6 +1093,13 @@ class AgreementPdfService {
       ),
       // E-Stamp PDF page margins for both stages: 0.85 inch left/right, 0.30 inch top, and 0.25 inch bottom.
       margin: _pageMargins(data),
+      footer: (context) => pw.Align(
+        alignment: pw.Alignment.centerRight,
+        child: pw.Text(
+          'Page ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
+          style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+        ),
+      ),
       build: (_) => [
         // Keep the complete E-Stamp header (including the agreement note and
         // agreement heading) together on page one. Let clauses paginate

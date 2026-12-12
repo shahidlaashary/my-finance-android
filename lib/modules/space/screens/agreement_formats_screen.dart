@@ -60,9 +60,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   bool _saving = false;
   final Map<String, TextEditingController> _labels = {};
   final Map<String, TextEditingController> _margins = {};
-  List<String> _eStampDescriptions = [];
-  String? _selectedEStampDescription;
-  bool _allowEStampDescriptionAddOnForm = true;
+  List<String> _descriptions = [];
+  String? _selectedDescription;
+  bool _allowDescriptionAddOnForm = true;
 
   @override
   void initState() {
@@ -73,11 +73,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
     if (widget.format == 'E-Stamp') {
-      _eStampDescriptions = await _service.getEStampDescriptions();
-      _selectedEStampDescription =
-          _eStampDescriptions.isEmpty ? null : _eStampDescriptions.first;
-      _allowEStampDescriptionAddOnForm =
-          await _service.getAllowEStampDescriptionAddOnAgreementForm();
+      _descriptions = await _service.getDescriptions();
+      _selectedDescription =
+          _descriptions.isEmpty ? null : _descriptions.first;
+      _allowDescriptionAddOnForm =
+          await _service.getAllowDescriptionAddOnForm();
     }
     for (final field in _fields) {
       _labels[field['key'].toString()] =
@@ -204,7 +204,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     setState(() => _config['fields'] = fields);
   }
 
-  Future<void> _addEStampDescription() async {
+  Future<void> _addDescription() async {
     final controller = TextEditingController();
     try {
       final value = await showDialog<String>(
@@ -229,11 +229,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         ),
       );
       if (value == null || value.trim().isEmpty || !mounted) return;
-      await _service.addEStampDescription(value);
-      final values = await _service.getEStampDescriptions();
+      await _service.addDescription(value);
+      final values = await _service.getDescriptions();
       if (mounted) setState(() {
-        _eStampDescriptions = values;
-        _selectedEStampDescription = value.trim();
+        _descriptions = values;
+        _selectedDescription = value.trim();
       });
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -243,8 +243,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     }
   }
 
-  Future<void> _editEStampDescription(String description) async {
-    if (!_eStampDescriptions.contains(description)) return;
+  Future<void> _editDescription(String description) async {
+    if (!_descriptions.contains(description)) return;
     final controller = TextEditingController(text: description);
     try {
       final result = await showDialog<String>(
@@ -269,12 +269,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         ),
       );
       if (result == null || result.trim().isEmpty || !mounted) return;
-      await _service.updateEStampDescription(description, result);
-      final values = await _service.getEStampDescriptions();
+      await _service.updateDescription(description, result);
+      final values = await _service.getDescriptions();
       if (mounted) setState(() {
-        _eStampDescriptions = values;
-        if (_selectedEStampDescription == description) {
-          _selectedEStampDescription = result.trim();
+        _descriptions = values;
+        if (_selectedDescription == description) {
+          _selectedDescription = result.trim();
         }
       });
     } catch (error) {
@@ -285,8 +285,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     }
   }
 
-  Future<void> _deleteEStampDescription(String description) async {
-    if (!_eStampDescriptions.contains(description)) return;
+  Future<void> _deleteDescription(String description) async {
+    if (!_descriptions.contains(description)) return;
     final selected = description;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -304,12 +304,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       ),
     );
     if (confirmed != true) return;
-    await _service.deleteEStampDescription(selected);
-    final values = await _service.getEStampDescriptions();
+    await _service.deleteDescription(selected);
+    final values = await _service.getDescriptions();
     if (mounted) setState(() {
-      _eStampDescriptions = values;
-      if (_selectedEStampDescription == selected) {
-        _selectedEStampDescription = values.isEmpty ? null : values.first;
+      _descriptions = values;
+      if (_selectedDescription == selected) {
+        _selectedDescription = values.isEmpty ? null : values.first;
       }
     });
   }
@@ -324,7 +324,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             child: SizedBox(
               height: 52,
               child: DropdownButtonFormField<String>(
-                value: _selectedEStampDescription,
+                value: _selectedDescription,
                 isExpanded: true,
                 isDense: true,
                 decoration: const InputDecoration(
@@ -334,7 +334,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
                 selectedItemBuilder: (context) => [
-                  ..._eStampDescriptions.map((value) => Align(
+                  ..._descriptions.map((value) => Align(
                     alignment: Alignment.centerLeft,
                     child: Text(value, overflow: TextOverflow.ellipsis),
                   )),
@@ -344,7 +344,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   ),
                 ],
                 items: [
-                  ..._eStampDescriptions.map((value) => DropdownMenuItem<String>(
+                  ..._descriptions.map((value) => DropdownMenuItem<String>(
                     value: value,
                     child: Row(
                       children: [
@@ -369,9 +369,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                   iconSize: 18,
                                   onSelected: (action) {
                                     if (action == 'edit') {
-                                      _editEStampDescription(value);
+                                      _editDescription(value);
                                     } else if (action == 'delete') {
-                                      _deleteEStampDescription(value);
+                                      _deleteDescription(value);
                                     }
                                   },
                                   itemBuilder: (context) => [
@@ -415,9 +415,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ],
                 onChanged: (value) {
                   if (value == '__add_another__') {
-                    _addEStampDescription();
+                    _addDescription();
                   } else if (value != null) {
-                    setState(() => _selectedEStampDescription = value);
+                    setState(() => _selectedDescription = value);
                   }
                 },
               ),
@@ -448,9 +448,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         states.contains(MaterialState.selected)
                             ? const Icon(Icons.check, size: 14)
                             : null),
-                      value: _allowEStampDescriptionAddOnForm,
+                      value: _allowDescriptionAddOnForm,
                       onChanged: (value) => setState(
-                        () => _allowEStampDescriptionAddOnForm = value,
+                        () => _allowDescriptionAddOnForm = value,
                     ),
                   ),
                 ],
@@ -688,8 +688,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       }
       await _service.saveFormat(widget.format, _config);
       if (widget.format == 'E-Stamp') {
-        await _service.setAllowEStampDescriptionAddOnAgreementForm(
-          _allowEStampDescriptionAddOnForm);
+        await _service.setAllowDescriptionAddOnForm(
+          _allowDescriptionAddOnForm);
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(

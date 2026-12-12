@@ -17,45 +17,26 @@ class AgreementPdfService {
   static final instance = AgreementPdfService._();
   static Future<ml.MultilingualFont>? _urduFontLoading;
 
-  Future<ml.MultilingualFont> _loadUrduFont({String? asset}) async {
-    if (asset != null) {
-      final fontData = await rootBundle.load(asset);
-      return ml.MultilingualFont(fontData, language: 'ur');
-    }
-    const assets = [
-      'assets/fonts/languages/jameel_noori_nastaleeq_01.json',
-      'assets/fonts/languages/jameel_noori_nastaleeq_02.json',
-      'assets/fonts/languages/jameel_noori_nastaleeq_03.json',
-      'assets/fonts/languages/jameel_noori_nastaleeq_04.json',
-      'assets/fonts/languages/jameel_noori_nastaleeq_05.json',
-    ];
-    final encoded = StringBuffer();
-    for (final asset in assets) {
-      final decoded = jsonDecode(await rootBundle.loadString(asset));
-      if (decoded is! Map<String, dynamic> ||
-          decoded['part'] is! String ||
-          (decoded['part'] as String).isEmpty) {
-        throw FormatException('Invalid Urdu font asset: $asset');
-      }
-      encoded.write(decoded['part'] as String);
-    }
-    final bytes = base64Decode(encoded.toString());
-    return ml.MultilingualFont(ByteData.sublistView(bytes), language: 'ur');
+  Future<ml.MultilingualFont> _loadUrduFont({required String asset}) async {
+    final fontData = await rootBundle.load(asset);
+    return ml.MultilingualFont(fontData, language: 'ur');
   }
 
   Future<ml.MultilingualFont> _urduFont(Map<String, Object?> config) {
     final selected = config['declarationUrduFont']?.toString() ??
         'jameel_noori_nastaleeq';
-    if (selected == 'jameel_noori_nastaleeq') {
-      return _urduFontLoading ??= _loadUrduFont();
-    }
     const bundledFonts = <String, String>{
+      'jameel_noori_nastaleeq':
+          'assets/fonts/languages/Jameel Noori Nastaleeq Regular.ttf',
       'nafees_naskh': 'assets/fonts/Nafees Regular.ttf',
       'kaneez': 'assets/fonts/Kaneez.ttf',
     };
     final asset = bundledFonts[selected];
     if (asset == null) {
       throw StateError('Unsupported Urdu declaration font: $selected');
+    }
+    if (selected == 'jameel_noori_nastaleeq') {
+      return _urduFontLoading ??= _loadUrduFont(asset: asset);
     }
     return _loadUrduFont(asset: asset);
   }

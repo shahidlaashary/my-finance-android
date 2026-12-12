@@ -1674,7 +1674,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
         'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text,
         'amount_words': _stampAmountWords.text, 'vendor': _stampVendor.text,
-        'party_one': _partyOne.text,
+        // Stage 1 Applicant (E-Stamp) / First Party (General) is the
+        // canonical First Party value for previews; Stage 2 uses its editable field.
+        'party_one': _stageTwo ? _partyOne.text : _stampApplicant.text,
         'party_two': _partyTwo.text,
         'status': _effectiveStatus,
         'end_date': _end.text,

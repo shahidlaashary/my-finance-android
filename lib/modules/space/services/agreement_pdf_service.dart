@@ -64,7 +64,7 @@ class AgreementPdfService {
       var rawColor = (stamp['ink_color']?.toString() ?? '#B3261E').replaceFirst('#', '');
       if (rawColor.length != 6) rawColor = 'B3261E';
       final rgb = int.parse(rawColor, radix: 16);
-      final color = PdfColor.fromInt(((opacity * 255).round() << 24) | rgb);
+      final color = PdfColor(((rgb >> 16) & 255) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255, opacity);
       final shape = stamp['shape']?.toString() ?? 'Round';
       final text = stamp['text_value']?.toString() ?? stamp['name']?.toString() ?? 'STAMP';
       final imageData = stamp['image_data']?.toString() ?? '';

@@ -596,6 +596,13 @@ class AgreementPdfService {
     final format = _value(data, 'template_title_snapshot');
     if (format != 'General' && format != 'E-Stamp') return Map<String, Object?>.from(data);
     final config = await AgreementFormatService.instance.getFormat(format);
+    // The Agreement Form stores the final page size on each agreement. Use
+    // that saved choice for PDF output while retaining the format settings
+    // as the default presented when a new agreement is created.
+    final selectedPageSize = data['page_size']?.toString();
+    if (const ['Legal', 'A4', 'Letter'].contains(selectedPageSize)) {
+      config['pageSize'] = selectedPageSize;
+    }
     return <String, Object?>{...data, 'format_config': config};
   }
 

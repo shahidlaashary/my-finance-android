@@ -200,7 +200,7 @@ class MySpaceService {
         opacity REAL NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
-        FOREIGN KEY (vendor_city_id) REFERENCES estamp_vendors(id) ON DELETE RESTRICT
+        FOREIGN KEY (vendor_city_id) REFERENCES estamp_vendors(id) ON DELETE CASCADE
       )
     ''');
     await db.execute('''

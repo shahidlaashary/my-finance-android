@@ -205,6 +205,197 @@ class AgreementPdfService {
     return time == null ? date : '$date ${time.group(1)}';
   }
 
+  List<pw.Widget> _richTemplateWidgets(Map<String, Object?> data) {
+    final raw = _value(data, 'template_body_snapshot');
+    if (!AgreementTemplateDocumentService.isRichDocument(raw)) return [];
+    List<dynamic> operations;
+    try {
+      final decoded = jsonDecode(raw.substring('[[MY_FINANCE_QUILL_V1]]'.length));
+      if (decoded is List) {
+        operations = decoded;
+      } else if (decoded is Map && decoded['document'] is List) {
+        operations = List<dynamic>.from(decoded['document'] as List);
+      } else {
+        return [];
+      }
+    } catch (_) {
+      return [];
+    }
+
+    final territory = _value(data, 'territory', 'Worldwide');
+    final replacements = <String, String>{
+      '{{first_party}}': _fieldVisible(data, 'party_one') ? _value(data, 'party_one', '[First Party]') : '',
+      '{{father_name}}': _fieldVisible(data, 's/o') ? _value(data, 's/o', '[S/O]') : '',
+      '{{second_party}}': _fieldVisible(data, 'party_two') ? _value(data, 'party_two', '[Second Party]') : '',
+      '{{address}}': _fieldVisible(data, 'address') ? _value(data, 'address', '[Address]') : '',
+      '{{label_name}}': _fieldVisible(data, 'label_name') ? _value(data, 'label_name', '[Label]') : '',
+      '{{territory}}': _fieldVisible(data, 'territory') ? territory : '',
+      '{{term_years}}': _fieldVisible(data, 'term_years') ? _value(data, 'term_years', '10') : '',
+      '{{agreement_date}}': _fieldVisible(data, 'agreement_date') ? _formatEStampDate(_value(data, 'agreement_date', '[Agreement Date]')) : '',
+    };
+
+    final widgets = <pw.Widget>[];
+    final spans = <pw.TextSpan>[];
+    var paragraphAlignment = pw.TextAlign.left;
+    final baseSize = _clauseFontSize(data);
+    final lineSpacing = _clauseLineSpacing(data);
+
+    pw.TextStyle runStyle(Map? attributes) {
+      final attrs = attributes ?? const {};
+      final sizeValue = attrs['size']?.toString();
+      final size = switch (sizeValue) {
+        'small' => baseSize - 1,
+        'large' => baseSize + 2,
+        'huge' => baseSize + 5,
+        _ => double.tryParse(sizeValue ?? '') ?? baseSize,
+      };
+      return pw.TextStyle(
+        fontSize: size.clamp(6, 48).toDouble(),
+        fontWeight: attrs['bold'] == true ? pw.FontWeight.bold : pw.FontWeight.normal,
+        fontStyle: attrs['italic'] == true ? pw.FontStyle.italic : pw.FontStyle.normal,
+        decoration: attrs['underline'] == true
+            ? pw.TextDecoration.underline
+            : attrs['strike'] == true ? pw.TextDecoration.lineThrough : pw.TextDecoration.none,
+        lineSpacing: lineSpacing,
+      );
+    }
+
+    void flushParagraph() {
+      if (spans.isEmpty) {
+        widgets.add(pw.SizedBox(height: lineSpacing + 2));
+        return;
+      }
+      widgets.add(pw.Padding(
+        padding: pw.EdgeInsets.only(bottom: _clauseBottomSpacing(data)),
+        child: pw.RichText(
+          textAlign: paragraphAlignment,
+          text: pw.TextSpan(children: List<pw.TextSpan>.from(spans)),
+        ),
+      ));
+      spans.clear();
+      paragraphAlignment = pw.TextAlign.left;
+    }
+
+    void addText(String value, Map? attributes) {
+      final pieces = value.split('\n');
+      for (var i = 0; i < pieces.length; i++) {
+        if (pieces[i].isNotEmpty) {
+          spans.add(pw.TextSpan(text: pieces[i], style: runStyle(attributes)));
+        }
+        if (i < pieces.length - 1) {
+          flushParagraph();
+          final align = attributes?['align']?.toString();
+          paragraphAlignment = switch (align) {
+            'center' => pw.TextAlign.center,
+            'right' => pw.TextAlign.right,
+            'justify' => pw.TextAlign.justify,
+            _ => pw.TextAlign.left,
+          };
+        }
+      }
+    }
+
+    for (final operation in operations.whereType<Map>()) {
+      final insert = operation['insert'];
+      final attributes = operation['attributes'] is Map
+          ? Map<String, dynamic>.from(operation['attributes'] as Map)
+          : <String, dynamic>{};
+      if (insert is String) {
+        addText(insert, attributes);
+        continue;
+      }
+      if (insert is! Map || insert['agreementTemplate'] == null) continue;
+      flushParagraph();
+      try {
+        final payload = jsonDecode(insert['agreementTemplate'].toString());
+        if (payload is! Map) continue;
+        if (payload['kind'] == 'field') {
+          final code = payload['code']?.toString() ?? '';
+          if (code == '{{track_details_table}}') {
+            final rows = <List<String>>[];
+            try {
+              final rawTracks = jsonDecode(_value(data, 'track_details'));
+              if (rawTracks is List) {
+                for (final item in rawTracks.whereType<Map>()) {
+                  rows.add([
+                    item['track_title']?.toString() ?? '',
+                    item['artist']?.toString() ?? '',
+                    item['lyricist']?.toString() ?? '',
+                    item['composer']?.toString() ?? '',
+                  ]);
+                }
+              }
+            } catch (_) {
+              rows.addAll(_value(data, 'track_details').split('\n')
+                  .where((line) => line.trim().isNotEmpty)
+                  .map((line) => [line, '', '', '']));
+            }
+            if (rows.isNotEmpty) {
+              widgets.add(pw.Table(
+                border: pw.TableBorder.all(color: PdfColors.grey700, width: .6),
+                children: [
+                  pw.TableRow(
+                    decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                    children: ['Track Title', 'Artist', 'Lyricist', 'Composer']
+                        .map((value) => pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(value, style: pw.TextStyle(
+                            fontWeight: pw.FontWeight.bold, fontSize: baseSize - 1)),
+                        )).toList(),
+                  ),
+                  ...rows.map((row) => pw.TableRow(children: row.map((cell) =>
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(4),
+                      child: pw.Text(cell, style: pw.TextStyle(fontSize: baseSize - 1)),
+                    )).toList())),
+                ],
+              ));
+            }
+          } else {
+            addText(replacements[code] ?? code, const {});
+          }
+        } else if (payload['kind'] == 'table') {
+          final rows = (payload['rows'] as List? ?? const [])
+              .map((row) => (row as List).map((cell) {
+                var value = cell.toString();
+                replacements.forEach((key, replacement) {
+                  value = value.replaceAll(key, replacement);
+                });
+                return value;
+              }).toList())
+              .toList();
+          if (rows.isNotEmpty) {
+            final columnCount = rows.map((row) => row.length).reduce((a, b) => a > b ? a : b);
+            widgets.add(pw.Table(
+              border: pw.TableBorder.all(color: PdfColors.grey700, width:
+                (payload['borderWidth'] as num?)?.toDouble() ?? .7),
+              children: rows.asMap().entries.map((entry) => pw.TableRow(
+                decoration: entry.key == 0
+                    ? const pw.BoxDecoration(color: PdfColors.grey200)
+                    : null,
+                children: List.generate(columnCount, (index) {
+                  final value = index < entry.value.length ? entry.value[index] : '';
+                  return pw.Padding(
+                    padding: pw.EdgeInsets.all((payload['cellPadding'] as num?)?.toDouble() ?? 5),
+                    child: pw.Text(value, style: pw.TextStyle(
+                      fontSize: baseSize - 1,
+                      fontWeight: entry.key == 0 ? pw.FontWeight.bold : pw.FontWeight.normal,
+                    )),
+                  );
+                }),
+              )).toList(),
+            ));
+            widgets.add(const pw.SizedBox(height: 8));
+          }
+        }
+      } catch (_) {
+        // Invalid custom elements are omitted from PDF output; source remains saved.
+      }
+    }
+    flushParagraph();
+    return widgets;
+  }
+
   String renderClauses(Map<String, Object?> data) {
     var body = _value(data, 'template_body_snapshot',
         _value(data, 'agreement_clauses', 'Agreement terms have not been added.'));

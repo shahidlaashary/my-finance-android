@@ -78,6 +78,10 @@ class AgreementFormatService {
       'bodyFontSize': 10.5,
       'headingFontSize': 17.0,
       'lineSpacing': 3.0,
+      'showBarcode': true,
+      'showQrCode': true,
+      'showDeclaration': true,
+      'showPageNumbers': true,
       'fields': catalog.map((field) => {
         ...field,
         'visible': true,

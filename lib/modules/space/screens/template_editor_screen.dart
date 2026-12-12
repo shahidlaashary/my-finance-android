@@ -297,6 +297,46 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     return warnings;
   }
 
+  Future<void> _insertRepeatingSection() async {
+    const presets = <String, List<String>>{
+      'Tracks': ['Track Title', 'Artist', 'Lyricist', 'Composer'],
+      'Parties': ['Party Name', 'Role', 'Address'],
+      'Payment Schedule': ['Payment', 'Due Date', 'Amount', 'Status'],
+      'Properties': ['Property', 'Location', 'Monthly Rent', 'Term'],
+    };
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const ListTile(title: Text('Repeating Section',
+            style: TextStyle(fontWeight: FontWeight.w700))),
+          ...presets.keys.map((name) => ListTile(
+            leading: const Icon(Icons.view_list_outlined),
+            title: Text(name),
+            subtitle: Text(presets[name]!.join(' · ')),
+            onTap: () => Navigator.pop(sheetContext, name),
+          )),
+        ]),
+      ),
+    );
+    if (selected == null) return;
+    final headers = presets[selected]!;
+    final rows = <List<String>>[
+      List<String>.from(headers),
+      List<String>.filled(headers.length, ''),
+    ];
+    final selection = _document.selection;
+    final start = selection.start.clamp(0, _document.document.length - 1).toInt();
+    _document.replaceText(
+      start,
+      selection.end - selection.start,
+      quill.BlockEmbed.custom(AgreementTemplateEmbed.table(rows)),
+      TextSelection.collapsed(offset: start + 1),
+    );
+    _editorFocus.requestFocus();
+  }
+
   Future<void> _insertTable() async {
     final dimensions = await showDialog<List<int>>(
       context: context,
@@ -601,6 +641,12 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             visualDensity: VisualDensity.compact,
             onPressed: _insertTable,
             icon: const Icon(Icons.table_chart_outlined),
+          ),
+          IconButton(
+            tooltip: 'Repeating Section',
+            visualDensity: VisualDensity.compact,
+            onPressed: _insertRepeatingSection,
+            icon: const Icon(Icons.view_list_outlined),
           ),
           IconButton(
             tooltip: 'Find & Replace',

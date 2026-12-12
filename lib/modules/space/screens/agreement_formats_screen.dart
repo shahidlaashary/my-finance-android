@@ -93,13 +93,19 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     _declarationEnglishController.text = declarationType == 'accuracy'
         ? (_config['declarationAccuracyTextEnglish']?.toString() ??
             AgreementFormatService.defaultAccuracyDeclarationEnglish)
-        : (_config['declarationTextEnglish']?.toString() ??
-            AgreementFormatService.defaultDeclarationEnglish);
+        : declarationType == 'transaction'
+            ? (_config['declarationTransactionTextEnglish']?.toString() ??
+                AgreementFormatService.defaultTransactionDeclarationEnglish)
+            : (_config['declarationTextEnglish']?.toString() ??
+                AgreementFormatService.defaultDeclarationEnglish);
     _declarationUrduController.text = declarationType == 'accuracy'
         ? (_config['declarationAccuracyTextUrdu']?.toString() ??
             AgreementFormatService.defaultAccuracyDeclarationUrdu)
-        : (_config['declarationTextUrdu']?.toString() ??
-            AgreementFormatService.defaultDeclarationUrdu);
+        : declarationType == 'transaction'
+            ? (_config['declarationTransactionTextUrdu']?.toString() ??
+                AgreementFormatService.defaultTransactionDeclarationUrdu)
+            : (_config['declarationTextUrdu']?.toString() ??
+                AgreementFormatService.defaultDeclarationUrdu);
     _config['declarationLanguage'] ??= 'English';
     _config['declarationUrduFont'] ??= 'jameel_noori_nastaleeq';
     await _loadUrduPreviewFont();
@@ -578,34 +584,51 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         child: Text('Standard Declaration')),
                       DropdownMenuItem(value: 'accuracy',
                         child: Text('Information Accuracy Declaration')),
+                      DropdownMenuItem(value: 'transaction',
+                        child: Text('Transaction Validity & Verification Note')),
                     ],
                     onChanged: (value) {
                       if (value == null) return;
                       setState(() {
                         final current = _config['declarationType']?.toString() ?? 'standard';
-                        if (current == 'accuracy') {
-                          _config['declarationAccuracyTextEnglish'] =
-                              _declarationEnglishController.text;
-                          _config['declarationAccuracyTextUrdu'] =
-                              _declarationUrduController.text;
-                        } else {
-                          _config['declarationTextEnglish'] =
-                              _declarationEnglishController.text;
-                          _config['declarationTextUrdu'] =
-                              _declarationUrduController.text;
+                        void saveCurrent() {
+                          if (current == 'accuracy') {
+                            _config['declarationAccuracyTextEnglish'] =
+                                _declarationEnglishController.text;
+                            _config['declarationAccuracyTextUrdu'] =
+                                _declarationUrduController.text;
+                          } else if (current == 'transaction') {
+                            _config['declarationTransactionTextEnglish'] =
+                                _declarationEnglishController.text;
+                            _config['declarationTransactionTextUrdu'] =
+                                _declarationUrduController.text;
+                          } else {
+                            _config['declarationTextEnglish'] =
+                                _declarationEnglishController.text;
+                            _config['declarationTextUrdu'] =
+                                _declarationUrduController.text;
+                          }
                         }
+                        saveCurrent();
                         _config['declarationType'] = value;
                         final accuracy = value == 'accuracy';
+                        final transaction = value == 'transaction';
                         _declarationEnglishController.text = accuracy
                             ? (_config['declarationAccuracyTextEnglish']?.toString() ??
                                 AgreementFormatService.defaultAccuracyDeclarationEnglish)
-                            : (_config['declarationTextEnglish']?.toString() ??
-                                AgreementFormatService.defaultDeclarationEnglish);
+                            : transaction
+                                ? (_config['declarationTransactionTextEnglish']?.toString() ??
+                                    AgreementFormatService.defaultTransactionDeclarationEnglish)
+                                : (_config['declarationTextEnglish']?.toString() ??
+                                    AgreementFormatService.defaultDeclarationEnglish);
                         _declarationUrduController.text = accuracy
                             ? (_config['declarationAccuracyTextUrdu']?.toString() ??
                                 AgreementFormatService.defaultAccuracyDeclarationUrdu)
-                            : (_config['declarationTextUrdu']?.toString() ??
-                                AgreementFormatService.defaultDeclarationUrdu);
+                            : transaction
+                                ? (_config['declarationTransactionTextUrdu']?.toString() ??
+                                    AgreementFormatService.defaultTransactionDeclarationUrdu)
+                                : (_config['declarationTextUrdu']?.toString() ??
+                                    AgreementFormatService.defaultDeclarationUrdu);
                       });
                     },
                   ),
@@ -698,12 +721,18 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         _config['declarationLanguage'] = 'English';
                         final accuracy =
                             _config['declarationType']?.toString() == 'accuracy';
+                        final transaction =
+                            _config['declarationType']?.toString() == 'transaction';
                         _declarationEnglishController.text = accuracy
                             ? AgreementFormatService.defaultAccuracyDeclarationEnglish
-                            : AgreementFormatService.defaultDeclarationEnglish;
+                            : transaction
+                                ? AgreementFormatService.defaultTransactionDeclarationEnglish
+                                : AgreementFormatService.defaultDeclarationEnglish;
                         _declarationUrduController.text = accuracy
                             ? AgreementFormatService.defaultAccuracyDeclarationUrdu
-                            : AgreementFormatService.defaultDeclarationUrdu;
+                            : transaction
+                                ? AgreementFormatService.defaultTransactionDeclarationUrdu
+                                : AgreementFormatService.defaultDeclarationUrdu;
                       }),
                       icon: const Icon(Icons.restart_alt, size: 18),
                       label: const Text('Reset to Default'),
@@ -937,10 +966,16 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       if (widget.format == 'E-Stamp') {
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
             'jameel_noori_nastaleeq';
-        if (_config['declarationType']?.toString() == 'accuracy') {
+        final declarationType = _config['declarationType']?.toString();
+        if (declarationType == 'accuracy') {
           _config['declarationAccuracyTextEnglish'] =
               _declarationEnglishController.text.trim();
           _config['declarationAccuracyTextUrdu'] =
+              _declarationUrduController.text.trim();
+        } else if (declarationType == 'transaction') {
+          _config['declarationTransactionTextEnglish'] =
+              _declarationEnglishController.text.trim();
+          _config['declarationTransactionTextUrdu'] =
               _declarationUrduController.text.trim();
         } else {
           _config['declarationTextEnglish'] =

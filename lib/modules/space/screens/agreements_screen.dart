@@ -1860,6 +1860,45 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             const Text('Select a Format to open its form.', textAlign: TextAlign.center),
           ]))
         else ...[
+        if (!_stageTwo) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Apply Stamp'),
+                    subtitle: const Text('Optional stamp on the final agreement PDF'),
+                    value: _applyVisualStamp,
+                    onChanged: _saving ? null : (value) => setState(() => _applyVisualStamp = value),
+                  ),
+                  if (_applyVisualStamp) ...[
+                    DropdownButtonFormField<int>(
+                      value: _visualStampOptions.any((item) => item['id'] == _selectedVisualStampId)
+                          ? _selectedVisualStampId : null,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'Select Stamp', border: OutlineInputBorder(), isDense: true),
+                      hint: const Text('Choose from My Stamps'),
+                      items: _visualStampOptions.map((item) => DropdownMenuItem<int>(
+                        value: item['id'] as int,
+                        child: Text(item['name']?.toString() ?? 'Stamp', overflow: TextOverflow.ellipsis),
+                      )).toList(),
+                      onChanged: _saving ? null : _selectVisualStamp,
+                    ),
+                    if (_visualStampSnapshot != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text('${_visualStampSnapshot!['stamp_type']} • ${_visualStampSnapshot!['shape']}',
+                          style: Theme.of(context).textTheme.bodySmall),
+                      ),
+                  ],
+                ]),
+              ),
+            ),
+          ),
+        ],
         if (_isEStampFormat && !_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

@@ -6,7 +6,7 @@ class AgreementStampService {
   AgreementStampService._();
   static final instance = AgreementStampService._();
   static const _table = 'agreement_stamps';
-  Future<Database>? _ready;
+  Future<void>? _ready;
 
   Future<Database> get _database async {
     final db = await MySpaceService.instance.database;

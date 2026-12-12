@@ -1569,6 +1569,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    if (_applyVisualStamp && _visualStampSnapshot == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select a stamp from My Stamps.')));
+      return;
+    }
     final missingFormatField = await _missingRequiredFormatField();
     if (missingFormatField != null) {
       _formKey.currentState?.validate();

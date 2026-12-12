@@ -260,6 +260,43 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     _editorFocus.requestFocus();
   }
 
+  List<String> get _documentWarnings {
+    final warnings = <String>[];
+    final plain = _document.document.toPlainText();
+    final unknownTokens = RegExp(r'\{\{[^{}]+\}\}')
+        .allMatches(plain)
+        .map((match) => match.group(0)!)
+        .toSet()
+        .where((token) => !_fieldLabels.containsKey(token))
+        .toList();
+    if (unknownTokens.isNotEmpty) {
+      warnings.add('Unrecognized field token(s): ' + unknownTokens.join(', '));
+    }
+    var emptyTables = 0;
+    for (final operation in _document.document.toDelta().toJson()) {
+      if (operation is! Map) continue;
+      final insert = operation['insert'];
+      if (insert is! Map || insert['agreementTemplate'] == null) continue;
+      try {
+        final payload = jsonDecode(insert['agreementTemplate'].toString());
+        if (payload is Map && payload['kind'] == 'table') {
+          final rows = (payload['rows'] as List? ?? const []);
+          if (rows.isEmpty || rows.every((row) =>
+              row is List && row.every((cell) => cell.toString().trim().isEmpty))) {
+            emptyTables++;
+          }
+        }
+      } catch (_) {
+        warnings.add('A table or field element could not be read.');
+      }
+    }
+    if (emptyTables > 0) {
+      warnings.add(emptyTables.toString() + ' empty table(s) have no cell content.');
+    }
+    if (plain.trim().isEmpty) warnings.add('The document has no text content.');
+    return warnings;
+  }
+
   Future<void> _insertTable() async {
     final dimensions = await showDialog<List<int>>(
       context: context,
@@ -386,6 +423,22 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       );
       return;
     }
+    final warnings = _documentWarnings;
+    if (warnings.isNotEmpty) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Review template'),
+          content: Text(warnings.join('\n\n')),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Continue editing')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Save anyway')),
+          ],
+        ),
+      );
+      if (proceed != true) return;
+    }
+    if (!mounted) return;
     Navigator.of(context).pop(<String, String>{
       'title': _title.text.trim(),
       'body': body,

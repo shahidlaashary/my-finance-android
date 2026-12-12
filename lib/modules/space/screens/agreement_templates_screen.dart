@@ -248,6 +248,27 @@ class _TemplatePreviewEmbedBuilder extends quill.EmbedBuilder {
     final payload = Map<String, dynamic>.from(
       jsonDecode(embedContext.node.value.data) as Map,
     );
+    if (payload['kind'] == 'conditional') {
+      final label = payload['label']?.toString() ?? 'Selected field';
+      final content = payload['content']?.toString() ?? '';
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Chip(
+              avatar: const Icon(Icons.rule_folder_outlined, size: 16),
+              label: Text('If $label is provided'),
+              visualDensity: VisualDensity.compact,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 10, bottom: 6),
+              child: Text(content),
+            ),
+          ],
+        ),
+      );
+    }
     if (payload['kind'] == 'field') {
       return Chip(
         avatar: const Icon(Icons.data_object, size: 16),

@@ -8,12 +8,12 @@ class VendorStampService {
   static const _table = 'vendor_stamps';
   Future<Database> get _database => MySpaceService.instance.database;
 
-  Future<List<Map<String, Object?>>> getVendorStamps({int? vendorCityId}) async {
+  Future<List<Map<String, Object?>>> getVendorStamps({int? vendorId}) async {
     final db = await _database;
     return (await db.query(
       _table,
-      where: vendorCityId == null ? null : 'vendor_city_id = ?',
-      whereArgs: vendorCityId == null ? null : [vendorCityId],
+      where: vendorId == null ? null : 'vendor_id = ?',
+      whereArgs: vendorId == null ? null : [vendorId],
       orderBy: 'updated_at DESC',
     )).map((row) => Map<String, Object?>.from(row)).toList();
   }
@@ -21,9 +21,9 @@ class VendorStampService {
   Future<int> saveVendorStamp(Map<String, Object?> stamp) async {
     final db = await _database;
     final now = DateTime.now().toIso8601String();
-    final vendorCityId = (stamp['vendor_city_id'] as num?)?.toInt();
+    final vendorId = (stamp['vendor_id'] as num?)?.toInt();
     final values = <String, Object?>{
-      'vendor_city_id': vendorCityId,
+      'vendor_id': vendorId,
       'name': (stamp['name'] ?? '').toString().trim(),
       'stamp_type': stamp['stamp_type'] ?? 'Rubber Stamp',
       'shape': stamp['shape'] ?? 'Round',
@@ -38,11 +38,11 @@ class VendorStampService {
     if ((values['name'] as String).isEmpty) {
       throw const FormatException('Stamp name is required.');
     }
-    if (vendorCityId == null || vendorCityId <= 0) {
+    if (vendorId == null || vendorId <= 0) {
       throw const FormatException('Please select an E-Stamp vendor for this stamp.');
     }
     final vendors = await db.query('estamp_vendors', columns: ['id'],
-        where: 'id = ?', whereArgs: [vendorCityId], limit: 1);
+        where: 'id = ?', whereArgs: [vendorId], limit: 1);
     if (vendors.isEmpty) {
       throw const FormatException('The selected E-Stamp vendor no longer exists.');
     }

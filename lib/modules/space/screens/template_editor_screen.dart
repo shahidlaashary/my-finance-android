@@ -175,8 +175,20 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   void _insertSignatureBlock() {
     _insertTextAtCursor('\nFIRST PARTY\nName: ');
     _insertField('{{first_party}}', 'First Party');
-    _insertTextAtCursor('\nSignature: __________________________\nDate: _______________________________\n\nSECOND PARTY\nName: ');
+    _insertTextAtCursor('\nDesignation: ');
+    _insertField('{{first_party_role}}', 'First Party Role');
+    _insertTextAtCursor('\nSignature: __________________________\nInitials: __________\nDate: ');
+    _insertField('{{first_party_signed_at}}', 'First Party Signature Date');
+
+    _insertTextAtCursor('\n\nSECOND PARTY\nName: ');
     _insertField('{{second_party}}', 'Second Party');
+    _insertTextAtCursor('\nDesignation: ');
+    _insertField('{{second_party_role}}', 'Second Party Role');
+    _insertTextAtCursor('\nSignature: __________________________\nInitials: __________\nDate: ');
+    _insertField('{{second_party_signed_at}}', 'Second Party Signature Date');
+
+    _insertTextAtCursor('\n\nWITNESS\nName: ');
+    _insertField('{{witness_name}}', 'Witness Name');
     _insertTextAtCursor('\nSignature: __________________________\nDate: _______________________________\n');
   }
 

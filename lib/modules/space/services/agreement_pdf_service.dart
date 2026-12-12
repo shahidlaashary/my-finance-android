@@ -366,18 +366,35 @@ class AgreementPdfService {
               .toList();
           if (rows.isNotEmpty) {
             final columnCount = rows.map((row) => row.length).reduce((a, b) => a > b ? a : b);
+            final tableBorderColor = switch (payload['borderColor']?.toString()) {
+              'black' => PdfColors.black,
+              'blue' => PdfColors.blue,
+              'red' => PdfColors.red,
+              _ => PdfColors.grey700,
+            };
+            final tableHeaderColor = switch (payload['headerColor']?.toString()) {
+              'blue' => PdfColors.blue100,
+              'primary' => PdfColors.blue50,
+              'grey' => PdfColors.grey200,
+              _ => PdfColors.grey200,
+            };
+            final tableAlignment = switch (payload['alignment']?.toString()) {
+              'center' => pw.TextAlign.center,
+              'right' => pw.TextAlign.right,
+              _ => pw.TextAlign.left,
+            };
             widgets.add(pw.Table(
-              border: pw.TableBorder.all(color: PdfColors.grey700, width:
+              border: pw.TableBorder.all(color: tableBorderColor, width:
                 (payload['borderWidth'] as num?)?.toDouble() ?? .7),
               children: rows.asMap().entries.map((entry) => pw.TableRow(
                 decoration: entry.key == 0
-                    ? const pw.BoxDecoration(color: PdfColors.grey200)
+                    ? pw.BoxDecoration(color: tableHeaderColor)
                     : null,
                 children: List.generate(columnCount, (index) {
                   final value = index < entry.value.length ? entry.value[index] : '';
                   return pw.Padding(
                     padding: pw.EdgeInsets.all((payload['cellPadding'] as num?)?.toDouble() ?? 5),
-                    child: pw.Text(value, style: pw.TextStyle(
+                    child: pw.Text(value, textAlign: tableAlignment, style: pw.TextStyle(
                       fontSize: baseSize - 1,
                       fontWeight: entry.key == 0 ? pw.FontWeight.bold : pw.FontWeight.normal,
                     )),

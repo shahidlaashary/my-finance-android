@@ -166,11 +166,13 @@ void main() {
   test('persists first and second party roles in the agreement database row', () async {
     final id = await service.saveAgreement({
       'title': 'Role Persistence Test',
+      'template_id': 1,
       'first_party_role': 'Authorized Representative',
       'second_party_role': 'Exclusive Rights Licensee',
     });
     final rows = await service.getAgreements();
     final saved = rows.singleWhere((row) => row['id'] == id);
+    expect(saved['template_id'], 1);
     expect(saved['first_party_role'], 'Authorized Representative');
     expect(saved['second_party_role'], 'Exclusive Rights Licensee');
   });

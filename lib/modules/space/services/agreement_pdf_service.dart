@@ -17,10 +17,10 @@ class AgreementPdfService {
   static final instance = AgreementPdfService._();
   static Future<ml.MultilingualFont>? _urduFontLoading;
 
-  Future<ml.MultilingualFont> _loadUrduFont({String? encodedFont}) async {
-    if (encodedFont != null && encodedFont.isNotEmpty) {
-      final bytes = base64Decode(encodedFont);
-      return ml.MultilingualFont(ByteData.sublistView(bytes), language: 'ur');
+  Future<ml.MultilingualFont> _loadUrduFont({String? asset}) async {
+    if (asset != null) {
+      final fontData = await rootBundle.load(asset);
+      return ml.MultilingualFont(fontData, language: 'ur');
     }
     const assets = [
       'assets/fonts/languages/jameel_noori_nastaleeq_01.json',
@@ -49,11 +49,15 @@ class AgreementPdfService {
     if (selected == 'jameel_noori_nastaleeq') {
       return _urduFontLoading ??= _loadUrduFont();
     }
-    final encoded = config['declarationUrduFontData_$selected']?.toString() ?? '';
-    if (encoded.isEmpty) {
-      throw StateError('Import the selected Urdu font file in Declaration Content settings.');
+    const bundledFonts = <String, String>{
+      'nafees_naskh': 'assets/fonts/Nafees Regular.ttf',
+      'kaneez': 'assets/fonts/Kaneez.ttf',
+    };
+    final asset = bundledFonts[selected];
+    if (asset == null) {
+      throw StateError('Unsupported Urdu declaration font: $selected');
     }
-    return _loadUrduFont(encodedFont: encoded);
+    return _loadUrduFont(asset: asset);
   }
 
   String _value(Map<String, Object?> data, String key, [String fallback = '']) {

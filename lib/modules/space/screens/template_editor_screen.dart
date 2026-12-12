@@ -126,7 +126,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   Future<void> _openClauseLibrary() async {
     final clauses = <String>{};
     void collect(String source) {
-      for (final part in source.split(RegExp(r'(?=^\\d+\\.\\s)', multiLine: true))) {
+      for (final part in source.split(RegExp(r'(?=^\d+\.\s)', multiLine: true))) {
         final value = part.trim();
         if (value.isNotEmpty) clauses.add(value);
       }
@@ -150,7 +150,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             ),
             ...clauses.map((clause) {
-              final lines = clause.split('\\n');
+              final lines = clause.split('\n');
               final heading = lines.first.trim();
               return ListTile(
                 leading: const Icon(Icons.library_books_outlined),
@@ -164,15 +164,15 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         ),
       ),
     );
-    if (selected != null) _insertTextAtCursor('\\n$selected\\n');
+    if (selected != null) _insertTextAtCursor('\n$selected\n');
   }
 
   void _insertSignatureBlock() {
-    _insertTextAtCursor('\\nFIRST PARTY\\nName: ');
+    _insertTextAtCursor('\nFIRST PARTY\nName: ');
     _insertField('{{first_party}}', 'First Party');
-    _insertTextAtCursor('\\nSignature: __________________________\\nDate: _______________________________\\n\\nSECOND PARTY\\nName: ');
+    _insertTextAtCursor('\nSignature: __________________________\nDate: _______________________________\n\nSECOND PARTY\nName: ');
     _insertField('{{second_party}}', 'Second Party');
-    _insertTextAtCursor('\\nSignature: __________________________\\nDate: _______________________________\\n');
+    _insertTextAtCursor('\nSignature: __________________________\nDate: _______________________________\n');
   }
 
   String get _documentSummary {
@@ -189,9 +189,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       } catch (_) {}
     }
     final words = _document.document.toPlainText()
-        .replaceAll('\\uFFFC', ' ')
+        .replaceAll('\uFFFC', ' ')
         .trim()
-        .split(RegExp(r'\\s+'))
+        .split(RegExp(r'\s+'))
         .where((word) => word.isNotEmpty)
         .length;
     return '$words words  •  $fields fields  •  $tables tables';

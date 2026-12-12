@@ -187,6 +187,31 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     _editorFocus.requestFocus();
   }
 
+  String _clausePreviewText(String value) {
+    return value.replaceAllMapped(
+      RegExp(r'\[\[AGREEMENT_EMBED:([A-Za-z0-9+/=]+)\]\]'),
+      (match) {
+        try {
+          final decoded = jsonDecode(utf8.decode(base64Decode(match.group(1)!)));
+          if (decoded is Map && decoded['kind'] == 'table') {
+            final rows = decoded['rows'] as List? ?? const [];
+            final columns = rows.isEmpty || rows.first is! List
+                ? 0
+                : (rows.first as List).length;
+            return '[Table · ' + rows.length.toString() + ' rows × ' +
+                columns.toString() + ' columns]';
+          }
+          if (decoded is Map && decoded['kind'] == 'conditional') {
+            return '[Conditional · ' + (decoded['label']?.toString() ?? 'Field') + ']';
+          }
+          return '[Embedded field]';
+        } catch (_) {
+          return '[Embedded content]';
+        }
+      },
+    );
+  }
+
   Future<void> _openClauseLibrary() async {
     final clauses = <String>{};
     void collect(String source) {
@@ -254,7 +279,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                   return ListTile(
                     leading: const Icon(Icons.bookmark_outline),
                     title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(_clausePreviewText(body), maxLines: 2, overflow: TextOverflow.ellipsis),
                     onTap: () => Navigator.pop(sheetContext, body),
                     trailing: PopupMenuButton<String>(
                       tooltip: 'Manage clause',

@@ -140,18 +140,45 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       TextSelection.collapsed(offset: start + value.length),
     );
     var cursor = start + value.length;
-    final matches = RegExp(r'\{\{[^{}]+\}\}').allMatches(value).toList();
-    for (final match in matches.reversed) {
+    final replacements = <Map<String, dynamic>>[];
+    for (final match in RegExp(r'\{\{[^{}]+\}\}').allMatches(value)) {
       final code = match.group(0)!;
       final label = _fieldLabels[code];
       if (label == null) continue;
+      replacements.add({
+        'start': match.start,
+        'length': code.length,
+        'embed': AgreementTemplateEmbed.field(code, label),
+      });
+    }
+    final embedPattern = RegExp(r'\[\[AGREEMENT_EMBED:([A-Za-z0-9+/=]+)\]\]');
+    for (final match in embedPattern.allMatches(value)) {
+      try {
+        final decoded = jsonDecode(utf8.decode(base64Decode(match.group(1)!)));
+        if (decoded is! Map ||
+            !const {'field', 'conditional', 'table'}.contains(decoded['kind'])) {
+          continue;
+        }
+        replacements.add({
+          'start': match.start,
+          'length': match.end - match.start,
+          'embed': AgreementTemplateEmbed(jsonEncode(
+            Map<String, dynamic>.from(decoded),
+          )),
+        });
+      } catch (_) {}
+    }
+    replacements.sort((a, b) => (b['start'] as int).compareTo(a['start'] as int));
+    for (final replacement in replacements) {
+      final offset = start + (replacement['start'] as int);
+      final replacedLength = replacement['length'] as int;
       _document.replaceText(
-        start + match.start,
-        code.length,
-        quill.BlockEmbed.custom(AgreementTemplateEmbed.field(code, label)),
+        offset,
+        replacedLength,
+        quill.BlockEmbed.custom(replacement['embed'] as AgreementTemplateEmbed),
         null,
       );
-      cursor -= code.length - 1;
+      cursor -= replacedLength - 1;
     }
     _document.updateSelection(
       TextSelection.collapsed(offset: cursor.clamp(0, _document.document.length - 1).toInt()),
@@ -353,13 +380,12 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                   output.write(payload['code']?.toString() ?? '');
                   break;
                 case 'conditional':
-                  output.write(payload['content']?.toString() ?? '');
-                  break;
                 case 'table':
-                  final rows = payload['rows'] as List? ?? const [];
-                  for (final row in rows) {
-                    if (row is List) output.writeln(row.join(' | '));
-                  }
+                  output.write(
+                    '[[AGREEMENT_EMBED:' +
+                    base64Encode(utf8.encode(jsonEncode(payload))) +
+                    ']]',
+                  );
                   break;
               }
             }

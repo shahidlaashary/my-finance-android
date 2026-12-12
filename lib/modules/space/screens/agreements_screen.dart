@@ -426,9 +426,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Gilgit-Baltistan': 'GB', 'Azad Jammu & Kashmir': 'AJK',
   };
   bool get _isEStampFormat => _agreementFormat == 'E-Stamp';
-  bool _applyVisualStamp = false;
+  bool _applyVendorStamp = false;
   bool _vendorStampFeatureEnabled = false;
-  int? _selectedVisualStampId;
+  int? _selectedVendorStampId;
   List<Map<String, Object?>> _vendorStampOptions = [];
   Map<String, Object?>? _vendorStampSnapshot;
   String _newStampId(Map<String, Object?> vendor) {
@@ -462,12 +462,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final stampMatch = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> stampMeta = {};
     if (stampMatch != null) { try { stampMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(stampMatch.group(1)!)))); } catch (_) {} }
-    final visualStampMatch = RegExp(r'\[\[VENDOR_STAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
-    Map<String, dynamic> visualStampMeta = {};
-    if (visualStampMatch != null) { try { visualStampMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(visualStampMatch.group(1)!)))); } catch (_) {} }
-    _applyVisualStamp = visualStampMeta['enabled'] == true;
-    _selectedVisualStampId = (visualStampMeta['id'] as num?)?.toInt();
-    _vendorStampSnapshot = visualStampMeta.isEmpty ? null : Map<String, Object?>.from(visualStampMeta);
+    final vendorStampMatch = RegExp(r'\[\[VENDOR_STAMP_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
+    Map<String, dynamic> vendorStampMeta = {};
+    if (vendorStampMatch != null) { try { vendorStampMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(vendorStampMatch.group(1)!)))); } catch (_) {} }
+    _applyVendorStamp = vendorStampMeta['enabled'] == true;
+    _selectedVendorStampId = (vendorStampMeta['id'] as num?)?.toInt();
+    _vendorStampSnapshot = vendorStampMeta.isEmpty ? null : Map<String, Object?>.from(vendorStampMeta);
     final agreementMetaMatch = RegExp(r'\[\[AGREEMENT_DATA:([^\]]+)\]\]').firstMatch(rawNotes);
     Map<String, dynamic> agreementMeta = {};
     if (agreementMetaMatch != null) { try { agreementMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(agreementMetaMatch.group(1)!)))); } catch (_) {} }
@@ -485,7 +485,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _isTerminated = r['status']?.toString() == 'Terminated';
     final savedFormat = r['template_title_snapshot']?.toString() ?? '';
     _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
-    if (_agreementFormat.isNotEmpty) _loadVisualStampOptions();
+    if (_agreementFormat.isNotEmpty) _loadVendorStampOptions();
     final savedCustomValues = agreementMeta['custom_field_values'] ?? stampMeta['custom_field_values'];
     if (savedCustomValues is Map) {
       for (final entry in savedCustomValues.entries) {
@@ -553,17 +553,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _loadReasonClauses();
     }
     _refreshStampVendorOptions();
-    if (_isEStampFormat) _loadVisualStampOptions();
+    if (_isEStampFormat) _loadVendorStampOptions();
   }
 
-  Future<void> _loadVisualStampOptions({Map<String, Object?>? formatConfig}) async {
+  Future<void> _loadVendorStampOptions({Map<String, Object?>? formatConfig}) async {
     if (!_isEStampFormat) {
       if (mounted) setState(() {
         _vendorStampFeatureEnabled = false;
         _vendorStampOptions = [];
-        _selectedVisualStampId = null;
+        _selectedVendorStampId = null;
         _vendorStampSnapshot = null;
-        _applyVisualStamp = false;
+        _applyVendorStamp = false;
       });
       return;
     }
@@ -579,26 +579,25 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     setState(() {
       _vendorStampFeatureEnabled = config['vendorStampEnabled'] == true;
       _vendorStampOptions = stamps;
-      if (_selectedVisualStampId == null && config['vendorStampEnabled'] == true) {
+      if (_selectedVendorStampId == null && config['vendorStampEnabled'] == true) {
         final vendorDefaults = config['defaultVendorStampByVendor'];
         final vendorDefault = vendorDefaults is Map ? vendorDefaults['$vendorCityId'] : null;
-        final defaultId = (vendorDefault as num?)?.toInt() ??
-            (config['defaultStampId'] as num?)?.toInt();
+        final defaultId = (vendorDefault as num?)?.toInt();
         if (defaultId != null && stamps.any((item) => item['id'] == defaultId)) {
-          _selectedVisualStampId = defaultId;
-          _applyVisualStamp = true;
+          _selectedVendorStampId = defaultId;
+          _applyVendorStamp = true;
         }
       }
-      if (_selectedVisualStampId != null && _vendorStampSnapshot == null) {
-        final selected = stamps.where((item) => item['id'] == _selectedVisualStampId);
+      if (_selectedVendorStampId != null && _vendorStampSnapshot == null) {
+        final selected = stamps.where((item) => item['id'] == _selectedVendorStampId);
         if (selected.isNotEmpty) _vendorStampSnapshot = Map<String, Object?>.from(selected.first);
       }
     });
   }
 
-  Future<void> _selectVisualStamp(int? id) async {
+  Future<void> _selectVendorStamp(int? id) async {
     if (id == null) {
-      setState(() { _selectedVisualStampId = null; _vendorStampSnapshot = null; });
+      setState(() { _selectedVendorStampId = null; _vendorStampSnapshot = null; });
       return;
     }
     final stamp = await VendorStampService.instance.getVendorStamp(id);
@@ -610,13 +609,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       return;
     }
     setState(() {
-      _selectedVisualStampId = id;
+      _selectedVendorStampId = id;
       _vendorStampSnapshot = Map<String, Object?>.from(stamp);
-      _applyVisualStamp = true;
+      _applyVendorStamp = true;
     });
   }
 
-  Future<void> _viewSelectedVisualStamp() async {
+  Future<void> _viewSelectedVendorStamp() async {
     final stamp = _vendorStampSnapshot;
     if (stamp == null) return;
     final imageData = stamp['image_data']?.toString() ?? '';
@@ -1591,7 +1590,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_isEStampFormat && _applyVisualStamp && _vendorStampSnapshot == null) {
+    if (_isEStampFormat && _applyVendorStamp && _vendorStampSnapshot == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select a stamp from My Stamps.')));
       return;
     }
@@ -1640,7 +1639,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 'agent': _stampAgent.text,
                 'custom_field_values': _customFieldValues,
               })))}]]'.trim();
-        if (!_isEStampFormat || !_applyVisualStamp || _vendorStampSnapshot == null) return base;
+        if (!_isEStampFormat || !_applyVendorStamp || _vendorStampSnapshot == null) return base;
         final snapshot = <String, Object?>{..._vendorStampSnapshot!, 'enabled': true};
         return '$base\n[[VENDOR_STAMP_DATA:${base64Encode(utf8.encode(jsonEncode(snapshot)))}]]'.trim();
       }
@@ -1886,9 +1885,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       if (!mounted) return;
                       setState(() {
                         if (_recordId == null && widget.record?['id'] == null) {
-                          _selectedVisualStampId = null;
+                          _selectedVendorStampId = null;
                           _vendorStampSnapshot = null;
-                          _applyVisualStamp = false;
+                          _applyVendorStamp = false;
                         }
                         _agreementFormat = format;
                         if (_recordId == null && widget.record?['id'] == null) {
@@ -1901,7 +1900,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         _customFormatFields.clear();
                         _loadCustomFormatFields();
                       });
-                      _loadVisualStampOptions(formatConfig: formatConfig);
+                      _loadVendorStampOptions(formatConfig: formatConfig);
                       _loadReasonClauses();
                     },
                   )),
@@ -1942,13 +1941,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     subtitle: Text(_vendorStampFeatureEnabled
                         ? 'Optional stamp on the final agreement PDF'
                         : 'Enable stamps in Agreement Format Settings first'),
-                    value: _applyVisualStamp,
-                    onChanged: _saving || (!_vendorStampFeatureEnabled && !_applyVisualStamp) ? null : (value) => setState(() => _applyVisualStamp = value),
+                    value: _applyVendorStamp,
+                    onChanged: _saving || (!_vendorStampFeatureEnabled && !_applyVendorStamp) ? null : (value) => setState(() => _applyVendorStamp = value),
                   ),
-                  if (_applyVisualStamp) ...[
+                  if (_applyVendorStamp) ...[
                     DropdownButtonFormField<int>(
-                      value: _vendorStampOptions.any((item) => item['id'] == _selectedVisualStampId)
-                          ? _selectedVisualStampId : null,
+                      value: _vendorStampOptions.any((item) => item['id'] == _selectedVendorStampId)
+                          ? _selectedVendorStampId : null,
                       isExpanded: true,
                       decoration: const InputDecoration(labelText: 'Select Vendor Stamp', border: OutlineInputBorder(), isDense: true),
                       hint: const Text('Choose from Vendor Stamps'),
@@ -1956,11 +1955,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         value: item['id'] as int,
                         child: Text(item['name']?.toString() ?? 'Stamp', overflow: TextOverflow.ellipsis),
                       )).toList(),
-                      onChanged: _saving || !_vendorStampFeatureEnabled ? null : _selectVisualStamp,
+                      onChanged: _saving || !_vendorStampFeatureEnabled ? null : _selectVendorStamp,
                     ),
                     if (_vendorStampSnapshot != null)
                       Align(alignment: Alignment.centerRight, child: TextButton.icon(
-                        onPressed: _viewSelectedVisualStamp,
+                        onPressed: _viewSelectedVendorStamp,
                         icon: const Icon(Icons.visibility_outlined, size: 18),
                         label: const Text('View Selected Stamp'),
                       )),
@@ -2109,11 +2108,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                             _stampSerial = null;
                             _stampVendor.text = _stampVendorInformation(selected, selected['next_serial'] as int);
                             _syncStampIdPrefix(selected);
-                            _selectedVisualStampId = null;
+                            _selectedVendorStampId = null;
                             _vendorStampSnapshot = null;
-                            _applyVisualStamp = false;
+                            _applyVendorStamp = false;
                           });
-                          _loadVisualStampOptions();
+                          _loadVendorStampOptions();
                         },
                 ));
               },

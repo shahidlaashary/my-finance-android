@@ -335,6 +335,16 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
+                selectedItemBuilder: (context) => [
+                  ..._eStampDescriptions.map((value) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(value, overflow: TextOverflow.ellipsis),
+                  )),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Add Another'),
+                  ),
+                ],
                 items: [
                   ..._eStampDescriptions.map((value) => DropdownMenuItem<String>(
                     value: value,

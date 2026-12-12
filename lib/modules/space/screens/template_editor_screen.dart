@@ -985,7 +985,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             showSubscript: false,
             showSuperscript: false,
             showLineHeightButton: false,
-            multiRowsDisplay: true,
+            multiRowsDisplay: false,
             toolbarIconAlignment: WrapAlignment.spaceEvenly,
             toolbarIconCrossAlignment: WrapCrossAlignment.center,
             showDividers: false,

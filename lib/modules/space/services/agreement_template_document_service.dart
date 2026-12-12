@@ -142,6 +142,8 @@ class AgreementTemplateDocumentService {
               for (final row in rows) {
                 if (row is List) output.writeln(row.join(' | '));
               }
+            } else if (data is Map && data['kind'] == 'conditional') {
+              output.write(data['content']?.toString() ?? '');
             }
           } catch (_) {}
         }
@@ -167,6 +169,17 @@ class AgreementTemplateEmbed extends CustomBlockEmbed {
         'code': code,
         'label': label,
       }));
+
+  static AgreementTemplateEmbed conditional({
+    required String field,
+    required String label,
+    required String content,
+  }) => AgreementTemplateEmbed(jsonEncode(<String, dynamic>{
+    'kind': 'conditional',
+    'field': field,
+    'label': label,
+    'content': content,
+  }));
 
   static AgreementTemplateEmbed table(
     List<List<String>> rows, {

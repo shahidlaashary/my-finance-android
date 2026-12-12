@@ -981,23 +981,6 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerHighest.withOpacity(.55),
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                  ),
-                  child: Row(children: [
-                    Icon(_previewMode ? Icons.visibility_outlined : Icons.article_outlined, size: 16),
-                    const SizedBox(width: 7),
-                    Text(_previewMode ? 'Live Preview' : 'Document Content',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                    const Spacer(),
-                    Text(_previewMode ? 'Read only' : 'Rich text',
-                      style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant)),
-                  ]),
-                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),

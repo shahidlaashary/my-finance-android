@@ -197,6 +197,69 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     return '$words words  •  $fields fields  •  $tables tables';
   }
 
+  Future<void> _findReplace() async {
+    final findController = TextEditingController();
+    final replaceController = TextEditingController();
+    var replaceAll = true;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Find & Replace'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: findController, autofocus: true,
+              decoration: const InputDecoration(labelText: 'Find text', isDense: true)),
+            const SizedBox(height: 10),
+            TextField(controller: replaceController,
+              decoration: const InputDecoration(labelText: 'Replace with', isDense: true)),
+            const SizedBox(height: 8),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Replace all occurrences'),
+              value: replaceAll,
+              onChanged: (value) => setDialogState(() => replaceAll = value),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Replace')),
+          ],
+        ),
+      ),
+    );
+    if (confirmed == true && findController.text.isNotEmpty) {
+      final source = _document.document.toPlainText();
+      final needle = findController.text;
+      final matches = <int>[];
+      var offset = 0;
+      while (offset <= source.length - needle.length) {
+        final found = source.indexOf(needle, offset);
+        if (found < 0) break;
+        matches.add(found);
+        offset = found + needle.length;
+        if (!replaceAll) break;
+      }
+      for (final index in matches.reversed) {
+        _document.replaceText(index, needle.length, replaceController.text, null);
+      }
+      if (matches.isNotEmpty) {
+        final last = matches.last;
+        _document.updateSelection(
+          TextSelection.collapsed(offset: (last + replaceController.text.length)
+              .clamp(0, _document.document.length - 1).toInt()),
+          quill.ChangeSource.local,
+        );
+      }
+      if (mounted) {
+        final message = matches.isEmpty ? 'No matches found.' : matches.length.toString() + ' replacement(s) made.';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      }
+    }
+    findController.dispose();
+    replaceController.dispose();
+    _editorFocus.requestFocus();
+  }
+
   Future<void> _insertTable() async {
     final dimensions = await showDialog<List<int>>(
       context: context,
@@ -416,8 +479,24 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             onPressed: _insertTable,
             icon: const Icon(Icons.table_chart_outlined),
           ),
-          const Spacer(),
-          const Text('Formatting tools', style: TextStyle(fontSize: 11)),
+          IconButton(
+            tooltip: 'Find & Replace',
+            visualDensity: VisualDensity.compact,
+            onPressed: _findReplace,
+            icon: const Icon(Icons.find_replace),
+          ),
+          IconButton(
+            tooltip: 'Undo',
+            visualDensity: VisualDensity.compact,
+            onPressed: _document.hasUndo ? _document.undo : null,
+            icon: const Icon(Icons.undo),
+          ),
+          IconButton(
+            tooltip: 'Redo',
+            visualDensity: VisualDensity.compact,
+            onPressed: _document.hasRedo ? _document.redo : null,
+            icon: const Icon(Icons.redo),
+          ),
         ]),
         quill.QuillSimpleToolbar(
           controller: _document,
@@ -456,10 +535,36 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
           label: Text(rawMode ? code : '[$label]'),
           visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          onPressed: embedContext.readOnly ? null : () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('$label field — use Delete to remove this field.')),
+          onPressed: embedContext.readOnly ? null : () async {
+            final action = await showModalBottomSheet<String>(
+              context: context,
+              showDragHandle: true,
+              builder: (sheetContext) => SafeArea(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  ListTile(
+                    leading: const Icon(Icons.data_object),
+                    title: Text(label),
+                    subtitle: Text(code),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.delete_outline),
+                    title: const Text('Remove field'),
+                    onTap: () => Navigator.pop(sheetContext, 'remove'),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.close),
+                    title: const Text('Keep field'),
+                    onTap: () => Navigator.pop(sheetContext, 'keep'),
+                  ),
+                ]),
+              ),
             );
+            if (action == 'remove') {
+              final offset = embedContext.node.documentOffset;
+              embedContext.controller.replaceText(
+                offset, 1, '', TextSelection.collapsed(offset: offset),
+              );
+            }
           },
         ),
       );

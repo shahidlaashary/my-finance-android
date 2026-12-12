@@ -274,5 +274,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   static const placeholders = [
     '{{first_party}}', '{{second_party}}', '{{father_name}}', '{{address}}', '{{label_name}}',
     '{{territory}}', '{{term_years}}', '{{agreement_date}}', '{{track_details_table}}',
+    '{{first_party_role}}', '{{second_party_role}}', '{{witness_name}}',
+    '{{first_party_signed_at}}', '{{second_party_signed_at}}',
   ];
 }

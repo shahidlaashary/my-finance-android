@@ -69,7 +69,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       _body.value = TextEditingValue(
         text: nextText,
         selection: TextSelection.collapsed(
-          offset: old.selection.baseOffset.clamp(0, nextText.length),
+          offset: old.selection.baseOffset.clamp(0, nextText.length).toInt(),
         ),
       );
     });

@@ -143,6 +143,17 @@ class AgreementFormatService {
         if (defaultsByKey.containsKey(key)) mergedFields.add(field);
       }
       result['fields'] = mergedFields;
+      if (format == 'General') {
+        // Remove stamp configuration left by the earlier shared-format design.
+        result.remove('stampEnabled');
+        result.remove('defaultStampId');
+        result.remove('defaultStampByVendor');
+        if (decoded.containsKey('stampEnabled') ||
+            decoded.containsKey('defaultStampId') ||
+            decoded.containsKey('defaultStampByVendor')) {
+          await prefs.setString('$_storagePrefix$format', jsonEncode(result));
+        }
+      }
       return result;
     } catch (_) {
       return base;
@@ -152,6 +163,11 @@ class AgreementFormatService {
   Future<void> saveFormat(String format, Map<String, Object?> value) async {
     if (!formats.contains(format)) throw ArgumentError.value(format, 'format');
     final merged = <String, Object?>{...defaults(format), ...value, 'format': format};
+    if (format == 'General') {
+      merged.remove('stampEnabled');
+      merged.remove('defaultStampId');
+      merged.remove('defaultStampByVendor');
+    }
     final allowedSizes = ['Legal', 'A4', 'Letter'];
     if (!allowedSizes.contains(merged['pageSize'])) {
       throw const FormatException('Select a supported page size.');

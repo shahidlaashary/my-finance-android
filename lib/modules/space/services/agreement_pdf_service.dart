@@ -616,7 +616,15 @@ class AgreementPdfService {
     PdfPageFormat? pageFormat,
   }) async {
     data = await _resolveFormat(data);
-    final selectedPageFormat = pageFormat ?? _pageFormat(data);
+    // PdfPreview supplies its own default page format on every rebuild. For
+    // a saved Agreement Form record, its explicit page_size must take
+    // precedence; format-settings previews without a saved choice may still
+    // use the page format selected by PdfPreview.
+    final hasSavedPageSize = data['page_size'] != null &&
+        data['page_size'].toString().trim().isNotEmpty;
+    final selectedPageFormat = hasSavedPageSize
+        ? _pageFormat(data)
+        : pageFormat ?? _pageFormat(data);
     final format = _value(data, 'template_title_snapshot');
     if (format == 'E-Stamp') {
       return _buildEStamp(data, pageFormat: selectedPageFormat);

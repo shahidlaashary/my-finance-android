@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
 import 'package:my_finance/modules/space/screens/template_editor_screen.dart';
 
 /// Manage every agreement template. Each template title is its Agreement Reason.
@@ -167,7 +171,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   );
 }
 
-class _AgreementTemplatePreviewPage extends StatelessWidget {
+class _AgreementTemplatePreviewPage extends StatefulWidget {
   const _AgreementTemplatePreviewPage({
     required this.title,
     required this.body,
@@ -177,48 +181,102 @@ class _AgreementTemplatePreviewPage extends StatelessWidget {
   final String body;
 
   @override
+  State<_AgreementTemplatePreviewPage> createState() => _AgreementTemplatePreviewPageState();
+}
+
+class _AgreementTemplatePreviewPageState extends State<_AgreementTemplatePreviewPage> {
+  late final quill.QuillController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = quill.QuillController(
+      document: AgreementTemplateDocumentService.decode(widget.body),
+      selection: const TextSelection.collapsed(offset: 0),
+    )..readOnly = true;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: AppBar(title: Text(widget.title)),
     body: SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: Center(
         child: Container(
-            constraints: const BoxConstraints(maxWidth: 760),
-            width: double.infinity,
-            padding: const EdgeInsets.all(32),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Theme.of(context).dividerColor),
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context).shadowColor.withOpacity(0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 3),
+          constraints: const BoxConstraints(maxWidth: 760),
+          width: double.infinity,
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Theme.of(context).dividerColor),
+            boxShadow: [
+              BoxShadow(
+                color: Theme.of(context).shadowColor.withOpacity(0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: widget.body.trim().isEmpty
+            ? const Text('No template content added.')
+            : quill.QuillEditor.basic(
+                controller: _controller,
+                config: quill.QuillEditorConfig(
+                  padding: EdgeInsets.zero,
+                  embedBuilders: [_TemplatePreviewEmbedBuilder()],
                 ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                const Divider(),
-                const SizedBox(height: 24),
-                SelectableText(
-                  body.isEmpty ? 'No template content added.' : body,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.6),
-                ),
-              ],
-            ),
+              ),
         ),
       ),
     ),
   );
+}
+
+class _TemplatePreviewEmbedBuilder extends quill.EmbedBuilder {
+  @override
+  String get key => 'agreementTemplate';
+
+  @override
+  Widget build(BuildContext context, quill.EmbedContext embedContext) {
+    final payload = Map<String, dynamic>.from(
+      jsonDecode(embedContext.node.value.data) as Map,
+    );
+    if (payload['kind'] == 'field') {
+      return Chip(
+        avatar: const Icon(Icons.data_object, size: 16),
+        label: Text('[${payload['label'] ?? 'Field'}]'),
+        visualDensity: VisualDensity.compact,
+      );
+    }
+    final rows = (payload['rows'] as List? ?? const [])
+        .map((row) => (row as List).map((cell) => cell.toString()).toList())
+        .toList();
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Table(
+        border: TableBorder.all(color: Theme.of(context).colorScheme.outlineVariant),
+        defaultColumnWidth: const IntrinsicColumnWidth(),
+        children: rows.asMap().entries.map((entry) => TableRow(
+          decoration: entry.key == 0
+            ? BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest)
+            : null,
+          children: entry.value.map((cell) => Padding(
+            padding: const EdgeInsets.all(7),
+            child: Text(cell, style: TextStyle(
+              fontSize: 12,
+              fontWeight: entry.key == 0 ? FontWeight.w700 : FontWeight.normal,
+            )),
+          )).toList(),
+        )).toList(),
+      ),
+    );
+  }
 }

@@ -875,6 +875,7 @@ class _AgreementTableEmbed extends StatelessWidget {
                                   )).toList(),
                               ),
                             ),
+                          ),
                         ),
                       ),
                   ]),

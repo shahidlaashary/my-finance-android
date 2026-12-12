@@ -354,9 +354,14 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           child: Text(value, overflow: TextOverflow.ellipsis),
                         ),
                         SizedBox(
-                          width: 32,
+                          width: 44,
                           height: 32,
-                          child: PopupMenuButton<String>(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: SizedBox(
+                              width: 32,
+                              height: 32,
+                              child: PopupMenuButton<String>(
                             tooltip: 'More options',
                             useRootNavigator: true,
                             position: PopupMenuPosition.under,
@@ -388,6 +393,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                               ]),
                             ),
                             ],
+                              ),
+                            ),
                           ),
                         ),
                       ],

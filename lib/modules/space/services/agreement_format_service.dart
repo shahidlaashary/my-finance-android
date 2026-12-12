@@ -87,6 +87,7 @@ class AgreementFormatService {
       'showDeclaration': true,
       'showPageNumbers': true,
       'declarationLanguage': 'English',
+      'declarationUrduFont': 'jameel_noori_nastaleeq',
       'declarationTextEnglish': defaultDeclarationEnglish,
       'declarationTextUrdu': defaultDeclarationUrdu,
       'fields': catalog.map((field) => {

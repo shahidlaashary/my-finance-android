@@ -1937,7 +1937,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
           ])),
         ] else if (!_stageTwo) ...[
-          _field(_stampApplicant, 'Applicant', required: true),
+          _field(_stampApplicant, 'First Party', required: true),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: DropdownButtonFormField<String>(

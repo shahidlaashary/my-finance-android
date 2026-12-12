@@ -1138,8 +1138,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final allowAdd = await service.getAllowEStampDescriptionAddOnAgreementForm();
     final saved = _stampDescription.text.trim();
     if (widget.record != null && saved.isNotEmpty &&
-        saved.toLowerCase() != 'other' && !descriptions.contains(saved)) {
-      // Preserve the saved value while editing an older agreement.
+        !descriptions.contains(saved)) {
+      // Preserve the selected value while editing an agreement.
       descriptions.add(saved);
     }
     if (!mounted) return;

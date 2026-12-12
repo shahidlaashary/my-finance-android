@@ -794,7 +794,6 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
         child: InputChip(
           avatar: const Icon(Icons.rule_folder_outlined, size: 16),
           label: Text('If $label is provided'),
-          subtitle: null,
           visualDensity: VisualDensity.compact,
           onPressed: embedContext.readOnly ? null : () async {
             final controller = TextEditingController(text: content);

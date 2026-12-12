@@ -312,8 +312,8 @@ class _TemplatePreviewEmbedBuilder extends quill.EmbedBuilder {
         defaultColumnWidth: FixedColumnWidth(columnWidth),
         children: rows.asMap().entries.map((entry) => TableRow(
           decoration: entry.key == 0 ? BoxDecoration(color: headerColor) : null,
-          children: entry.value.map((cell) => SizedBox(
-            height: rowHeight,
+          children: entry.value.map((cell) => ConstrainedBox(
+            constraints: BoxConstraints(minHeight: rowHeight),
             child: Padding(
               padding: EdgeInsets.all(cellPadding),
               child: Align(

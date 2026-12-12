@@ -573,7 +573,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           _applyVisualStamp = true;
         }
       }
-      if (_selectedVisualStampId != null) {
+      if (_selectedVisualStampId != null && _visualStampSnapshot == null) {
         final selected = stamps.where((item) => item['id'] == _selectedVisualStampId);
         if (selected.isNotEmpty) _visualStampSnapshot = Map<String, Object?>.from(selected.first);
       }
@@ -1912,7 +1912,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         ? 'Optional stamp on the final agreement PDF'
                         : 'Enable stamps in Agreement Format Settings first'),
                     value: _applyVisualStamp,
-                    onChanged: _saving || !_visualStampFeatureEnabled ? null : (value) => setState(() => _applyVisualStamp = value),
+                    onChanged: _saving || (!_visualStampFeatureEnabled && !_applyVisualStamp) ? null : (value) => setState(() => _applyVisualStamp = value),
                   ),
                   if (_applyVisualStamp) ...[
                     DropdownButtonFormField<int>(
@@ -1925,7 +1925,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         value: item['id'] as int,
                         child: Text(item['name']?.toString() ?? 'Stamp', overflow: TextOverflow.ellipsis),
                       )).toList(),
-                      onChanged: _saving ? null : _selectVisualStamp,
+                      onChanged: _saving || !_visualStampFeatureEnabled ? null : _selectVisualStamp,
                     ),
                     if (_visualStampSnapshot != null)
                       Align(alignment: Alignment.centerRight, child: TextButton.icon(

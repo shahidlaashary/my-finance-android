@@ -321,43 +321,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: Container(
-              height: 52,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                border: Border.all(color: Theme.of(context).colorScheme.outline),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Allow Adding\nOn Form',
-                      textAlign: TextAlign.left,
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                  Transform.scale(
-                    scale: 0.82,
-                    child: Switch(
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                      thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
-                        states.contains(MaterialState.selected)
-                            ? const Icon(Icons.check, size: 14)
-                            : null),
-                      value: _allowEStampDescriptionAddOnForm,
-                      onChanged: (value) => setState(
-                        () => _allowEStampDescriptionAddOnForm = value,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
             child: SizedBox(
               height: 52,
               child: DropdownButtonFormField<String>(
@@ -460,6 +423,41 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
             ),
           ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Container(
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                border: Border.all(color: Theme.of(context).colorScheme.outline),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Allow Adding\nOn Form',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Switch(
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                      thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
+                        states.contains(MaterialState.selected)
+                            ? const Icon(Icons.check, size: 14)
+                            : null),
+                      value: _allowEStampDescriptionAddOnForm,
+                      onChanged: (value) => setState(
+                        () => _allowEStampDescriptionAddOnForm = value,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
         ],
       ),
       const SizedBox(height: 16),

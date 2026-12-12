@@ -179,6 +179,24 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     return defaultTemplates[reason] ?? '';
   }
 
+  Future<String> getRichTemplateForReason(String reason) async {
+    final rows = await (await MySpaceService.instance.database).query(
+      'agreement_templates',
+      columns: ['body'],
+      where: 'title = ? COLLATE NOCASE',
+      whereArgs: [reason],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      if (reason == defaultTitle) return builtInClauses;
+      return defaultTemplates[reason] ?? '';
+    }
+    final body = rows.first['body']?.toString() ?? '';
+    if (body.trim().isNotEmpty) return body;
+    if (reason == defaultTitle) return builtInClauses;
+    return defaultTemplates[reason] ?? '';
+  }
+
   Future<int> saveTemplate({int? id, required String title, required String body}) async {
     final cleanTitle = title.trim();
     final cleanBody = body.trim();

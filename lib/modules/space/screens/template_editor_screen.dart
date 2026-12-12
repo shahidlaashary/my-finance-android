@@ -296,17 +296,59 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     if (selected != null) _insertTextAtCursor('\n$selected\n');
   }
 
-  Future<void> _saveSelectedClause() async {
+  String _selectedClauseText() {
     final selection = _document.selection;
-    final length = selection.end - selection.start;
-    if (length <= 0) {
+    final start = selection.start;
+    final end = selection.end;
+    if (end <= start) return '';
+    final output = StringBuffer();
+    var offset = 0;
+    for (final operation in _document.document.toDelta().toJson()) {
+      if (operation is! Map || !operation.containsKey('insert')) continue;
+      final insert = operation['insert'];
+      final operationLength = insert is String ? insert.length : 1;
+      final overlapStart = start > offset ? start : offset;
+      final operationEnd = offset + operationLength;
+      final overlapEnd = end < operationEnd ? end : operationEnd;
+      if (overlapStart < overlapEnd) {
+        if (insert is String) {
+          output.write(insert.substring(overlapStart - offset, overlapEnd - offset));
+        } else if (insert is Map && insert['agreementTemplate'] != null) {
+          try {
+            final payload = jsonDecode(insert['agreementTemplate'].toString());
+            if (payload is Map) {
+              switch (payload['kind']) {
+                case 'field':
+                  output.write(payload['code']?.toString() ?? '');
+                  break;
+                case 'conditional':
+                  output.write(payload['content']?.toString() ?? '');
+                  break;
+                case 'table':
+                  final rows = payload['rows'] as List? ?? const [];
+                  for (final row in rows) {
+                    if (row is List) output.writeln(row.join(' | '));
+                  }
+                  break;
+              }
+            }
+          } catch (_) {}
+        }
+      }
+      offset = operationEnd;
+      if (offset >= end) break;
+    }
+    return output.toString().trim();
+  }
+
+  Future<void> _saveSelectedClause() async {
+    final body = _selectedClauseText();
+    if (body.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Select some text in the document first.')),
       );
       return;
     }
-    final body = _document.document.getPlainText(selection.start, length).trim();
-    if (body.isEmpty) return;
     final nameController = TextEditingController(
       text: body.split('\n').first.trim().replaceFirst(RegExp(r'^\d+\.\s*'), ''),
     );
@@ -827,8 +869,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               ),
             ),
           if (!_previewMode) _buildToolbar(colors),
-          if (MediaQuery.of(context).viewInsets.bottom == 0)
-            Padding(
+          Padding(
               padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
               child: Row(children: [
                 const Text('Field Display',
@@ -1024,13 +1065,32 @@ class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
       final label = payload['label']?.toString() ?? 'Selected field';
       final field = payload['field']?.toString() ?? '';
       final content = payload['content']?.toString() ?? '';
+      if (embedContext.readOnly) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Chip(
+                avatar: const Icon(Icons.rule_folder_outlined, size: 16),
+                label: Text('If $label is provided'),
+                visualDensity: VisualDensity.compact,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 10, bottom: 6),
+                child: Text(content),
+              ),
+            ],
+          ),
+        );
+      }
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: InputChip(
           avatar: const Icon(Icons.rule_folder_outlined, size: 16),
           label: Text('If $label is provided'),
           visualDensity: VisualDensity.compact,
-          onPressed: embedContext.readOnly ? null : () async {
+          onPressed: () async {
             final controller = TextEditingController(text: content);
             final action = await showDialog<String>(
               context: context,

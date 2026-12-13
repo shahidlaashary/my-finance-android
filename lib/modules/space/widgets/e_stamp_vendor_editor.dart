@@ -24,7 +24,7 @@ Future<bool?> showEStampVendorEditor({
   final vendorController = TextEditingController(
     text: existing?['vendor_name']?.toString() ?? '',
   );
-  final courtOfficeShopController = TextEditingController(
+  final CourtOfficeShopController = TextEditingController(
     text: existing?['court_office_shop']?.toString() ?? '',
   );
   var province = existing?['province']?.toString() ?? 'Punjab';
@@ -112,7 +112,7 @@ Future<bool?> showEStampVendorEditor({
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
-                    controller: courtOfficeShopController,
+                    controller: CourtOfficeShopController,
                     decoration: const InputDecoration(
                       labelText: 'Court / Office / Shop',
                       border: OutlineInputBorder(),
@@ -153,7 +153,7 @@ Future<bool?> showEStampVendorEditor({
                     'cityCode': cityCodeController.text.trim().toUpperCase(),
                     'province': province,
                     'provinceCode': provinceCodes[province]!,
-                    'courtOfficeShop': courtOfficeShopController.text.trim(),
+                    'CourtOfficeShop': CourtOfficeShopController.text.trim(),
                   };
                   if (existing == null) {
                     await MySpaceService.instance.addEStampVendorCity(
@@ -162,7 +162,7 @@ Future<bool?> showEStampVendorEditor({
                       cityCode: values['cityCode']!,
                       province: values['province']!,
                       provinceCode: values['provinceCode']!,
-                      courtOfficeShop: values['courtOfficeShop']!,
+                      CourtOfficeShop: values['CourtOfficeShop']!,
                     );
                   } else {
                     await MySpaceService.instance.updateEStampVendorCity(
@@ -172,7 +172,7 @@ Future<bool?> showEStampVendorEditor({
                       cityCode: values['cityCode']!,
                       province: values['province']!,
                       provinceCode: values['provinceCode']!,
-                      courtOfficeShop: values['courtOfficeShop']!,
+                      CourtOfficeShop: values['CourtOfficeShop']!,
                     );
                   }
                   if (dialogContext.mounted) {
@@ -208,6 +208,6 @@ Future<bool?> showEStampVendorEditor({
     cityController.dispose();
     cityCodeController.dispose();
     vendorController.dispose();
-    courtOfficeShopController.dispose();
+    CourtOfficeShopController.dispose();
   }
 }

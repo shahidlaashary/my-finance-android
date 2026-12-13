@@ -1593,7 +1593,9 @@ class AgreementPdfService {
                     if (qrCodeEnabled && qrVerificationTextEnabled) ...[
                       pw.SizedBox(height: 3),
                       pw.SizedBox(
-                        width: qrSize,
+                        // Give the verification caption more horizontal room
+                        // than the QR itself, while keeping it centered below it.
+                        width: qrSize + 40,
                         child: pw.Text(
                           qrVerificationText,
                           textAlign: pw.TextAlign.center,

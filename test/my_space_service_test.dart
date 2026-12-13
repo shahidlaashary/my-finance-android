@@ -221,8 +221,6 @@ void main() {
     expect(saved['second_party_sign'], 'second-signature');
     expect(saved['first_party_signed'], '2026-12-12');
     expect(saved['second_party_signed'], '2026-12-13');
-    expect(saved['first_party_signed'], '2026-12-12');
-    expect(saved['second_party_signed'], '2026-12-13');
     expect(saved['witness_name'], 'Witness Person');
     expect(saved['first_party_sign'], 'first-signature');
     expect(saved['second_party_sign'], 'second-signature');

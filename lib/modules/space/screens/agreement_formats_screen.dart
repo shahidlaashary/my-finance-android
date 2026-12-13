@@ -1087,9 +1087,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           value: _config['visible'] == true,
                           onChanged: (value) => setState(() {
                             _config['visible'] = value;
-                            if (!value) {
-                              _config['vendorStampRequired'] = false;
-                            }
                           }),
                         ),
                       ),

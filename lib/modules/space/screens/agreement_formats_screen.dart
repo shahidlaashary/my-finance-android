@@ -64,8 +64,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   late Future<void> _loading;
   Map<String, Object?> _config = {};
   bool _saving = false;
-  final TextEditingController _vendorStampLabelController =
-      TextEditingController(text: 'Apply Vendor Stamp');
+  final TextEditingController _enableVendorStampLabelController =
+      TextEditingController(text: 'Enable Vendor Stamp');
   final Map<String, TextEditingController> _labels = {};
   final Map<String, TextEditingController> _margins = {};
   List<String> _descriptions = [];
@@ -100,8 +100,13 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
-    _vendorStampLabelController.text =
-        _config['vendorStampLabel']?.toString() ?? 'Apply Vendor Stamp';
+    final savedEnableLabel = _config.remove('enableVendorStampLabel')?.toString();
+    final legacyLabel = _config.remove('vendorStampLabel')?.toString();
+    final savedLabel = savedEnableLabel ?? legacyLabel;
+    _enableVendorStampLabelController.text =
+        savedLabel == null || savedLabel == 'Apply Vendor Stamp'
+            ? 'Enable Vendor Stamp'
+            : savedLabel;
     if (widget.format == 'E-Stamp') {
       _eStampVendors = await MySpaceService.instance.getEStampVendorCities();
       final savedDefaults = _vendorStampDefaults;
@@ -1002,9 +1007,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
 
 
-  Widget _applyVendorStampCard(int index) {
+  Widget _enableVendorStampCard(int index) {
     return Card(
-      key: const ValueKey('apply-vendor-stamp'),
+      key: const ValueKey('enable-vendor-stamp'),
       margin: const EdgeInsets.only(bottom: 6),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
@@ -1039,13 +1044,13 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               child: SizedBox(
                 height: 40,
                 child: TextField(
-                  controller: _vendorStampLabelController,
+                  controller: _enableVendorStampLabelController,
                   expands: true,
                   minLines: null,
                   maxLines: null,
                   textAlignVertical: TextAlignVertical.center,
                   decoration: const InputDecoration(
-                    hintText: 'Apply Vendor Stamp',
+                    hintText: 'Enable Vendor Stamp',
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.symmetric(horizontal: 8),
@@ -1152,7 +1157,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         widget.format == 'E-Stamp' && stage == 'Stage 1';
     if (includeVendorStampCard) {
       final stampCard = <String, Object?>{
-        'key': '__apply_vendor_stamp__',
+        'key': '__enable_vendor_stamp__',
         'stage': 'Stage 1',
         'systemCard': true,
       };
@@ -1220,7 +1225,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           itemBuilder: (context, index) {
             final field = stageFields[index];
             if (field['systemCard'] == true) {
-              return _applyVendorStampCard(index);
+              return _enableVendorStampCard(index);
             }
             return _fieldCard(field, index, stageFields);
           },
@@ -1241,10 +1246,18 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       }
       _config['fields'] = fields;
       if (widget.format == 'E-Stamp') {
-        final vendorStampLabel = _vendorStampLabelController.text.trim();
-        _config['vendorStampLabel'] = vendorStampLabel.isEmpty
-            ? 'Apply Vendor Stamp'
-            : vendorStampLabel;
+        final enableVendorStampLabel =
+            _enableVendorStampLabelController.text.trim();
+        _config['enableVendorStampLabel'] = enableVendorStampLabel.isEmpty
+            ? 'Enable Vendor Stamp'
+            : enableVendorStampLabel;
+        _config.remove('vendorStampLabel');
+        final stage1Order = (_config['stage1Order'] as List? ?? [])
+            .map((key) => key.toString() == '__apply_vendor_stamp__'
+                ? '__enable_vendor_stamp__'
+                : key.toString())
+            .toList();
+        if (stage1Order.isNotEmpty) _config['stage1Order'] = stage1Order;
         _config.remove('vendorStampEnabled');
         _config.remove('vendorStampVisible');
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
@@ -1297,7 +1310,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     for (final controller in _margins.values) { controller.dispose(); }
     _declarationEnglishController.dispose();
     _declarationUrduController.dispose();
-    _vendorStampLabelController.dispose();
+    _enableVendorStampLabelController.dispose();
     super.dispose();
   }
 

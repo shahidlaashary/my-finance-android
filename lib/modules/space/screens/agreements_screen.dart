@@ -4519,6 +4519,7 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     this.decoration = const InputDecoration(),
     this.hint,
     this.openBelow = false,
+    this.isExpanded = false,
   });
 
   final List<DropdownMenuItem<T>> items;
@@ -4526,8 +4527,10 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
   final T? value;
   final InputDecoration decoration;
   final Widget? hint;
-  /// Used by the first-row General Details fields, which must always open down.
+  /// Keeps designated first-row fields opening below when there is room.
   final bool openBelow;
+  /// Lets the selected value use the full width of its field when requested.
+  final bool isExpanded;
   final GlobalKey _fieldAnchorKey = GlobalKey();
 
   Future<void> _openMenu({
@@ -4554,8 +4557,8 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
       overlayHeight * screenHeightFraction,
     );
 
-    // The upper and lower screen regions keep their agreed directions.
-    // Only the narrow center band chooses the side with more usable space.
+    // Upper fields prefer opening down; lower fields prefer opening up.
+    // A center field chooses the side with more available room.
     final centerBand = overlayHeight * .10;
     final isCenterRegion =
         (fieldRect.center.dy - overlayHeight / 2).abs() <= centerBand;
@@ -4564,13 +4567,17 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
             ? availableAbove > availableBelow
             : fieldRect.center.dy > overlayHeight / 2);
 
-    // Avoid a zero-height menu at an extreme edge; use the side that can
-    // actually display more content if the preferred side is unavailable.
+    // If the preferred side cannot fit the requested menu height but the
+    // opposite side has more room, switch sides instead of clipping a menu
+    // unnecessarily. Explicit openBelow fields stay below whenever they
+    // can show at least one complete row.
     final preferredSpace = openAbove ? availableAbove : availableBelow;
     final alternateSpace = openAbove ? availableBelow : availableAbove;
-    if (preferredSpace < itemHeight && alternateSpace > preferredSpace) {
-      openAbove = !openAbove;
-    }
+    final shouldUseAlternate = openBelow
+        ? preferredSpace < itemHeight && alternateSpace > preferredSpace
+        : preferredSpace < desiredMenuHeight &&
+            alternateSpace > preferredSpace;
+    if (shouldUseAlternate) openAbove = !openAbove;
 
     final availableOnChosenSide =
         openAbove ? availableAbove : availableBelow;
@@ -4650,7 +4657,12 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
           isEmpty: selected == null,
           // Let each field and its selected item inherit its own
           // existing theme typography without imposing titleMedium.
-          child: selected?.child ?? hint ?? const SizedBox.shrink(),
+          child: isExpanded
+              ? SizedBox(
+                  width: double.infinity,
+                  child: selected?.child ?? hint ?? const SizedBox.shrink(),
+                )
+              : selected?.child ?? hint ?? const SizedBox.shrink(),
         ),
       ),
     );

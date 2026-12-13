@@ -113,7 +113,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       _availableVendorStamps = _selectedVendorId == null
           ? []
           : await VendorStampService.instance.getVendorStamps(vendorId: _selectedVendorId);
-      _config['vendorStampVisible'] ??=
+      _config['visible'] ??=
+          _config.remove('vendorStampVisible') ??
           _config.remove('vendorStampEnabled') ?? false;
       _config['vendorStampRequired'] ??= false;
       _config['defaultVendorStampByVendor'] ??= <String, Object?>{};
@@ -1083,9 +1084,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         child: Switch.adaptive(
                           materialTapTargetSize:
                               MaterialTapTargetSize.shrinkWrap,
-                          value: _config['vendorStampVisible'] == true,
+                          value: _config['visible'] == true,
                           onChanged: (value) => setState(() {
-                            _config['vendorStampVisible'] = value;
+                            _config['visible'] = value;
                             if (!value) {
                               _config['vendorStampRequired'] = false;
                             }
@@ -1248,6 +1249,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ? 'Apply Vendor Stamp'
             : vendorStampLabel;
         _config.remove('vendorStampEnabled');
+        _config.remove('vendorStampVisible');
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
             'jameel_noori_nastaleeq';
         final declarationType = _config['declarationType']?.toString();

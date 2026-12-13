@@ -1332,6 +1332,12 @@ class AgreementPdfService {
     ];
   }
 
+  String _applicantWithCnic(String applicant, String cnic) {
+    final id = cnic.replaceAll(RegExp(r'\D'), '');
+    if (id.length != 13) return applicant;
+    return '$applicant (${id.substring(0, 5)}-${id.substring(5, 12)}-${id.substring(12)})';
+  }
+
   Future<Uint8List> _buildEStamp(
     Map<String, Object?> data, {
     required PdfPageFormat pageFormat,
@@ -1346,6 +1352,7 @@ class AgreementPdfService {
     // template embeds so {{first_party}} and {{father_name}} resolve identically
     // in preview and in the saved PDF.
     data['applicant'] = _value(data, 'applicant', meta['applicant']?.toString() ?? '');
+    data['cnic'] = _value(data, 'cnic', meta['cnic']?.toString() ?? '');
     data['s/o'] = _value(data, 's/o', meta['s/o']?.toString() ?? '');
     data['custom_field_values'] ??= meta['custom_field_values'];
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
@@ -1461,7 +1468,7 @@ class AgreementPdfService {
       'type': ['Type', _value(data, 'type', v('type', 'Low Denomination'))],
       'amount': ['Amount', _value(data, 'amount', v('amount', 'Rs 100/-'))],
       'description': ['Description', _value(data, 'description', v('description', 'AFFIDAVIT-4'))],
-      'applicant': ['Applicant', _value(data, 'applicant', v('applicant', '[Applicant Name]'))],
+      'applicant': ['Applicant', _applicantWithCnic(_value(data, 'applicant', v('applicant', '[Applicant Name]')), _value(data, 'cnic', v('cnic', '')))],
       's/o': ['S/O', _value(data, 's/o', v('s/o', '[S/O]'))],
       'agent': ['Agent', signatoryValue],
       'address': ['Address', _value(data, 'address', '[Address]')],

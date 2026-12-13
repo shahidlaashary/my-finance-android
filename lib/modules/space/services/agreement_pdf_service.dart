@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:characters/characters.dart';
 import 'dart:typed_data';
 import 'package:barcode/barcode.dart' as barcode;
 import 'package:flutter/services.dart';
@@ -84,7 +83,7 @@ class AgreementPdfService {
       final stampHeight = (shape == 'Round' ? 112 : 72) * sizeScale;
 
       List<pw.Widget> arcCharacters(String value, double start, double end) {
-        final chars = value.characters.toList();
+        final chars = value.runes.map(String.fromCharCode).toList();
         if (chars.isEmpty) return [];
         final step = (end - start) / (chars.length > 1 ? chars.length - 1 : 1);
         return List<pw.Widget>.generate(chars.length, (index) {

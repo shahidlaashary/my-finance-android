@@ -320,7 +320,7 @@ class _CircularStampPainter extends CustomPainter {
   final Color color;
 
   void _drawArcText(Canvas canvas, Size size, String value, double startAngle,
-      double endAngle, double radius, {bool reverse = false}) {
+      double endAngle, double radius) {
     final chars = value.runes.map(String.fromCharCode).toList();
     if (chars.isEmpty) return;
     final step = (endAngle - startAngle) / (chars.length > 1 ? chars.length - 1 : 1);
@@ -344,7 +344,7 @@ class _CircularStampPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     _drawArcText(canvas, size, topText, math.pi * 1.12, math.pi * 1.88,
         size.width * .39);
-    _drawArcText(canvas, size, bottomText, math.pi * .12, math.pi * .88,
+    _drawArcText(canvas, size, bottomText, math.pi * .88, math.pi * .12,
         size.width * .39);
   }
 

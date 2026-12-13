@@ -1824,6 +1824,39 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         }
       }
 
+      Object? savedVendorSnapshotValue(String key, Object? fallback) {
+        final saved = widget.record?[key];
+        if (saved != null && saved.toString().trim().isNotEmpty) return saved;
+        return fallback;
+      }
+
+      final vendorSnapshot = <String, Object?>{
+        'vendor_name': _isEStampFormat
+            ? savedVendorSnapshotValue('vendor_name', selectedVendor?['vendor_name'] ?? '')
+            : '',
+        'vendor_province': _isEStampFormat
+            ? savedVendorSnapshotValue('vendor_province', selectedVendor?['province'] ?? '')
+            : '',
+        'vendor_province_code': _isEStampFormat
+            ? savedVendorSnapshotValue('vendor_province_code', selectedVendor?['province_code'] ?? '')
+            : '',
+        'vendor_city': _isEStampFormat
+            ? savedVendorSnapshotValue('vendor_city', selectedVendor?['city'] ?? '')
+            : '',
+        'vendor_city_code': _isEStampFormat
+            ? savedVendorSnapshotValue('vendor_city_code', selectedVendor?['city_code'] ?? '')
+            : '',
+        'court_office_shop': _isEStampFormat
+            ? savedVendorSnapshotValue('court_office_shop', selectedVendor?['court_office_shop'] ?? '')
+            : '',
+        'vendor_serial': _isEStampFormat
+            ? savedVendorSnapshotValue('vendor_serial', _stampSerial)
+            : null,
+        'vendor_city_id': _isEStampFormat
+            ? savedVendorSnapshotValue('vendor_city_id', _stampVendorCityId)
+            : null,
+      };
+
       String buildAgreementNotes() {
         final base = _isEStampFormat
             ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
@@ -1877,6 +1910,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'track_details': _eStampTrackDetailsJson(), 'first_party_role': _firstPartyRole.text,
         'second_party_role': _secondPartyRole.text, 'witness_name': _witnessName.text,
         'custom_field_values': _customFieldValues, 'notes': buildAgreementNotes(),
+        ...vendorSnapshot,
         'e_stamp_id': _isEStampFormat ? _stampId : null,
         'barcode_value': _isEStampFormat ? _stampBarcodeValue : null,
       });

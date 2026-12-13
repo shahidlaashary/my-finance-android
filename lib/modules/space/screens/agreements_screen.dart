@@ -619,6 +619,19 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final stamp = _vendorStampSnapshot;
     if (stamp == null) return;
     final imageData = stamp['image_data']?.toString() ?? '';
+    final rawText = stamp['text_value']?.toString() ?? '';
+    Map<String, dynamic> design = {};
+    try {
+      final decoded = jsonDecode(rawText);
+      if (decoded is Map) design = Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+    final centerText = design['center']?.toString() ?? rawText;
+    final topText = design['topArc']?.toString() ?? '';
+    final bottomText = design['bottomArc']?.toString() ?? '';
+    final blocks = (design['textBlocks'] is List)
+        ? (design['textBlocks'] as List).whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList()
+        : <Map<String, dynamic>>[];
     final colorValue = stamp['ink_color']?.toString() ?? '#B3261E';
     Color ink;
     try { ink = Color(int.parse(colorValue.replaceFirst('#', '0xFF'))); }
@@ -638,11 +651,41 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               border: Border.all(color: ink, width: 3),
               borderRadius: stamp['shape'] == 'Round' ? null : BorderRadius.circular(8),
             ),
-            child: imageData.isNotEmpty
-                ? Image.memory(base64Decode(imageData), fit: BoxFit.contain)
-                : Center(child: Padding(padding: const EdgeInsets.all(8), child: Text(
-                    stamp['text_value']?.toString() ?? 'STAMP', textAlign: TextAlign.center,
-                    style: TextStyle(color: ink, fontWeight: FontWeight.bold)))),
+            child: Stack(fit: StackFit.expand, children: [
+              if (imageData.isNotEmpty)
+                Image.memory(base64Decode(imageData), fit: BoxFit.contain),
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (topText.isNotEmpty)
+                      Text(topText, textAlign: TextAlign.center,
+                        style: TextStyle(color: ink, fontWeight: FontWeight.bold, fontSize: 8)),
+                    ...blocks.where((b) => (b['text']?.toString() ?? '').trim().isNotEmpty).map((b) {
+                      final align = b['align'] == 'Left' ? TextAlign.left
+                          : b['align'] == 'Right' ? TextAlign.right : TextAlign.center;
+                      return SizedBox(width: double.infinity, child: Text(
+                        b['text']?.toString() ?? '',
+                        textAlign: align,
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: (b['fontSize'] as num?)?.toDouble() ?? 10,
+                          fontWeight: b['bold'] == true ? FontWeight.bold : FontWeight.normal,
+                          fontStyle: b['italic'] == true ? FontStyle.italic : FontStyle.normal,
+                        ),
+                      ));
+                    }),
+                    if (blocks.isEmpty && centerText.isNotEmpty)
+                      Text(centerText, textAlign: TextAlign.center,
+                        style: TextStyle(color: ink, fontWeight: FontWeight.bold)),
+                    if (bottomText.isNotEmpty)
+                      Text(bottomText, textAlign: TextAlign.center,
+                        style: TextStyle(color: ink, fontWeight: FontWeight.bold, fontSize: 8)),
+                  ],
+                ),
+              ),
+            ]),
           ),
         ),
       ))),

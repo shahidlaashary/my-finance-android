@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' as ui;
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -9,6 +10,7 @@ import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:camera/camera.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image/image.dart' as img;
 import 'package:my_finance/core/files/attachment_service.dart';
@@ -2937,96 +2939,353 @@ class _ThumbImpressionDialog extends StatefulWidget {
   State<_ThumbImpressionDialog> createState() => _ThumbImpressionDialogState();
 }
 
-class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog> {
-  final _boundaryKey = GlobalKey();
-  final List<List<Offset>> _strokes = [];
-  final List<List<Offset>> _redo = [];
-  static const double _strokeWidth = 5;
+class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
+    with SingleTickerProviderStateMixin {
+  CameraController? _camera;
+  late final AnimationController _scanController;
+  bool _cameraReady = false;
+  bool _capturing = false;
+  String? _cameraError;
+  String _status = 'Align the thumb inside the guide';
 
-  Future<String?> _exportPng() async {
-    if (_strokes.isEmpty) return null;
-    await WidgetsBinding.instance.endOfFrame;
-    final boundary = _boundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-    if (boundary == null) return null;
-    final image = await boundary.toImage(pixelRatio: 3);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    return bytes == null ? null : base64Encode(bytes.buffer.asUint8List());
+  @override
+  void initState() {
+    super.initState();
+    _scanController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1450),
+    )..repeat();
+    _startCamera();
+  }
+
+  Future<void> _startCamera() async {
+    try {
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) {
+        throw CameraException('NoCamera', 'No camera is available on this device.');
+      }
+      final camera = cameras.firstWhere(
+        (item) => item.lensDirection == CameraLensDirection.back,
+        orElse: () => cameras.first,
+      );
+      final controller = CameraController(
+        camera,
+        ResolutionPreset.veryHigh,
+        enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.jpeg,
+      );
+      _camera = controller;
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      try {
+        await controller.setFlashMode(FlashMode.torch);
+      } on CameraException {
+        if (mounted) {
+          setState(() => _status = 'Flash unavailable — align your thumb in good light');
+        }
+      }
+      if (mounted) setState(() => _cameraReady = true);
+    } on CameraException catch (error) {
+      if (mounted) setState(() => _cameraError = error.description ?? error.code);
+    } catch (error) {
+      if (mounted) setState(() => _cameraError = error.toString());
+    }
+  }
+
+  Future<String?> _captureThumb() async {
+    final camera = _camera;
+    if (!_cameraReady || camera == null || !camera.value.isInitialized || _capturing) {
+      return null;
+    }
+    setState(() {
+      _capturing = true;
+      _status = 'Scanning ridges... keep your thumb steady';
+    });
+    try {
+      if (camera.value.flashMode != FlashMode.torch) {
+        await camera.setFlashMode(FlashMode.torch);
+      }
+      final photo = await camera.takePicture();
+      final originalBytes = await photo.readAsBytes();
+      try {
+        await File(photo.path).delete();
+      } on FileSystemException {
+        // Some camera implementations remove their temporary file themselves.
+      }
+
+      final decoded = img.decodeImage(originalBytes);
+      if (decoded == null) {
+        throw const FormatException('The camera image could not be processed.');
+      }
+      final oriented = img.bakeOrientation(decoded);
+      final cropWidth = (oriented.width * .66).round().clamp(1, oriented.width).toInt();
+      final cropHeight = (oriented.height * .66).round().clamp(1, oriented.height).toInt();
+      final cropX = ((oriented.width - cropWidth) / 2).round();
+      final cropY = ((oriented.height - cropHeight) / 2).round();
+      final thumbCrop = img.copyCrop(
+        oriented,
+        x: cropX,
+        y: cropY,
+        width: cropWidth,
+        height: cropHeight,
+      );
+
+      await Future<void>.delayed(const Duration(milliseconds: 1800));
+      if (!mounted) return null;
+      return base64Encode(img.encodePng(thumbCrop, level: 6));
+    } catch (error) {
+      if (mounted) {
+        setState(() => _status = 'Capture failed. Adjust your thumb and try again.');
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text('Unable to capture thumb: $error')),
+        );
+      }
+      return null;
+    } finally {
+      if (mounted) setState(() => _capturing = false);
+    }
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.partyName.trim().isEmpty
-        ? 'Thumb Impression'
-        : '${widget.partyName} — Thumb Impression'),
-    content: SizedBox(
-      width: 420,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('Draw the thumb impression with your finger on the screen.'),
-        const SizedBox(height: 10),
-        Container(
-          height: 210,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: GestureDetector(
-            onPanStart: (details) => setState(() {
-              _strokes.add([details.localPosition]);
-              _redo.clear();
-            }),
-            onPanUpdate: (details) {
-              if (_strokes.isNotEmpty) {
-                setState(() => _strokes.last.add(details.localPosition));
-              }
-            },
-            child: RepaintBoundary(
-              key: _boundaryKey,
-              child: CustomPaint(
-                painter: _AgreementSignaturePainter(
-                  _strokes,
-                  color: Colors.black,
-                  strokeWidth: _strokeWidth,
-                  erasedStrokeIndexes: const {},
-                ),
-                child: const SizedBox.expand(),
+  void dispose() {
+    _scanController.dispose();
+    final camera = _camera;
+    if (camera != null) {
+      camera.setFlashMode(FlashMode.off).whenComplete(camera.dispose);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = _camera;
+    return Dialog.fullscreen(
+      backgroundColor: Colors.black,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: _capturing ? null : () => Navigator.pop(context),
+                    color: Colors.white,
+                    icon: const Icon(Icons.close),
+                  ),
+                  const Expanded(
+                    child: Text(
+                      'Capture Thumb Impression',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  const Icon(Icons.flash_on_rounded, color: Colors.amber, size: 25),
+                ],
               ),
-            ),
+              const SizedBox(height: 5),
+              Text(
+                widget.partyName.trim().isEmpty
+                    ? 'Place your thumb in front of the camera'
+                    : 'Capture for \${widget.partyName}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70, fontSize: 13),
+              ),
+              const SizedBox(height: 14),
+              Expanded(
+                child: Center(
+                  child: AspectRatio(
+                    aspectRatio: 3 / 4,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (_cameraReady && camera != null)
+                            CameraPreview(camera)
+                          else
+                            const ColoredBox(
+                              color: Color(0xFF101318),
+                              child: Center(child: CircularProgressIndicator(color: Colors.greenAccent)),
+                            ),
+                          if (_cameraError != null)
+                            ColoredBox(
+                              color: Colors.black.withValues(alpha: .88),
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Text(
+                                    'Camera unavailable\n$_cameraError',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            AnimatedBuilder(
+                              animation: _scanController,
+                              builder: (context, _) => CustomPaint(
+                                painter: _ThumbCameraGuidePainter(
+                                  scanProgress: _scanController.value,
+                                  scanning: _capturing,
+                                ),
+                              ),
+                            ),
+                          if (_capturing)
+                            const Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 22,
+                              child: Text(
+                                'PROCESSING RIDGES',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.w800, letterSpacing: 2),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    _capturing ? Icons.fingerprint_rounded : Icons.center_focus_strong_rounded,
+                    color: Colors.greenAccent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      _status,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: (!_cameraReady || _capturing || _cameraError != null)
+                      ? null
+                      : () async {
+                          final data = await _captureThumb();
+                          if (data != null && mounted) Navigator.pop(context, data);
+                        },
+                  icon: _capturing
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.camera_alt_rounded),
+                  label: Text(_capturing ? 'Scanning...' : 'Capture Thumb'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF168A54),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Keep the fingerprint side facing the camera and stay steady.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white54, fontSize: 11),
+              ),
+            ],
           ),
         ),
-        Row(children: [
-          IconButton(
-            tooltip: 'Undo',
-            onPressed: _strokes.isEmpty ? null : () => setState(() => _redo.add(_strokes.removeLast())),
-            icon: const Icon(Icons.undo),
-          ),
-          IconButton(
-            tooltip: 'Redo',
-            onPressed: _redo.isEmpty ? null : () => setState(() => _strokes.add(_redo.removeLast())),
-            icon: const Icon(Icons.redo),
-          ),
-          const Spacer(),
-          TextButton.icon(
-            onPressed: _strokes.isEmpty ? null : () => setState(() { _strokes.clear(); _redo.clear(); }),
-            icon: const Icon(Icons.delete_outline),
-            label: const Text('Clear'),
-          ),
-        ]),
-      ]),
-    ),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-      FilledButton(
-        onPressed: _strokes.isEmpty ? null : () async {
-          final data = await _exportPng();
-          if (data != null && mounted) Navigator.pop(context, data);
-        },
-        child: const Text('Use Impression'),
       ),
-    ],
-  );
+    );
+  }
+}
+
+class _ThumbCameraGuidePainter extends CustomPainter {
+  const _ThumbCameraGuidePainter({
+    required this.scanProgress,
+    required this.scanning,
+  });
+
+  final double scanProgress;
+  final bool scanning;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centerX = size.width / 2;
+    final guide = Rect.fromCenter(
+      center: Offset(centerX, size.height * .49),
+      width: size.width * .57,
+      height: size.height * .69,
+    );
+    final thumbPath = Path()
+      ..moveTo(guide.left + guide.width * .48, guide.top)
+      ..cubicTo(guide.left + guide.width * .18, guide.top, guide.left, guide.top + guide.height * .18, guide.left, guide.top + guide.height * .40)
+      ..lineTo(guide.left + guide.width * .05, guide.top + guide.height * .78)
+      ..cubicTo(guide.left + guide.width * .08, guide.bottom, guide.left + guide.width * .30, guide.bottom, guide.center.dx, guide.bottom)
+      ..cubicTo(guide.right - guide.width * .30, guide.bottom, guide.right - guide.width * .08, guide.bottom, guide.right - guide.width * .05, guide.top + guide.height * .78)
+      ..lineTo(guide.right, guide.top + guide.height * .40)
+      ..cubicTo(guide.right, guide.top + guide.height * .18, guide.right - guide.width * .18, guide.top, guide.left + guide.width * .48, guide.top)
+      ..close();
+
+    final outlinePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..color = scanning ? Colors.greenAccent : Colors.white.withValues(alpha: .82);
+    canvas.drawPath(thumbPath, outlinePaint);
+
+    canvas.save();
+    canvas.clipPath(thumbPath);
+    final scanY = guide.top + guide.height * scanProgress;
+    final glowPaint = Paint()
+      ..color = Colors.greenAccent.withValues(alpha: scanning ? .85 : .45)
+      ..strokeWidth = scanning ? 3.5 : 2
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
+    canvas.drawLine(Offset(guide.left - 8, scanY), Offset(guide.right + 8, scanY), glowPaint);
+    final linePaint = Paint()
+      ..color = Colors.greenAccent.withValues(alpha: .72)
+      ..strokeWidth = 1.2;
+    for (var i = -3; i <= 3; i++) {
+      final y = scanY + i * 12;
+      canvas.drawLine(Offset(guide.left, y), Offset(guide.right, y), linePaint);
+    }
+    canvas.restore();
+
+    final cornerPaint = Paint()
+      ..color = Colors.white.withValues(alpha: .85)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    const corner = 22.0;
+    const inset = 18.0;
+    final corners = <Path>[
+      Path()..moveTo(inset, inset + corner)..lineTo(inset, inset)..lineTo(inset + corner, inset),
+      Path()..moveTo(size.width - inset - corner, inset)..lineTo(size.width - inset, inset)..lineTo(size.width - inset, inset + corner),
+      Path()..moveTo(inset, size.height - inset - corner)..lineTo(inset, size.height - inset)..lineTo(inset + corner, size.height - inset),
+      Path()..moveTo(size.width - inset - corner, size.height - inset)..lineTo(size.width - inset, size.height - inset)..lineTo(size.width - inset, size.height - inset - corner),
+    ];
+    for (final path in corners) {
+      canvas.drawPath(path, cornerPaint);
+    }
+
+    final guideText = TextPainter(
+      text: TextSpan(
+        text: scanning ? 'SCANNING RIDGES' : 'ALIGN THUMB',
+        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.5),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    guideText.paint(canvas, Offset(centerX - guideText.width / 2, guide.bottom + 12));
+  }
+
+  @override
+  bool shouldRepaint(covariant _ThumbCameraGuidePainter oldDelegate) =>
+      oldDelegate.scanProgress != scanProgress || oldDelegate.scanning != scanning;
 }
 
 class _AgreementSignaturePainter extends CustomPainter {

@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:file_picker/file_picker.dart';
@@ -412,6 +413,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _agreementFormat = '';
   String _clauseBodySnapshot = '';
   late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
+  late quill.QuillController _clausesEditor;
+  final FocusNode _clausesFocus = FocusNode();
   final List<Map<String, TextEditingController>> _eStampTrackRows = [];
   final List<Map<String, Object?>> _customFormatFields = [];
   final Map<String, TextEditingController> _customFieldControllers = {};
@@ -507,7 +510,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
     }
     if (_agreementFormat.isNotEmpty) _loadCustomFormatFields();
-    _clauseBodySnapshot = '';
     _labelName = TextEditingController(text: r['label_name']?.toString() ?? '');
     _address = TextEditingController(text: r['address']?.toString() ?? '');
     _territory = TextEditingController(text: r['territory']?.toString() ?? 'Worldwide');
@@ -518,7 +520,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _agreementDate = TextEditingController(text: r['agreement_date']?.toString() ?? '');
     _witnessName = TextEditingController(text: r['witness_name']?.toString() ?? '');
     _signatureLabel = TextEditingController(text: r['signature_label']?.toString() ?? '');
-    _agreementClauses = TextEditingController();
+    final initialClauseBody = r['template_body_snapshot']?.toString().trim().isNotEmpty == true
+        ? r['template_body_snapshot'].toString()
+        : r['agreement_clauses']?.toString() ?? '';
+    _clauseBodySnapshot = initialClauseBody;
+    _agreementClauses = TextEditingController(
+      text: AgreementTemplateDocumentService.toPlainText(initialClauseBody),
+    );
+    _clausesEditor = quill.QuillController(
+      document: AgreementTemplateDocumentService.decode(initialClauseBody),
+      selection: const TextSelection.collapsed(offset: 0),
+    );
     _terminationDate = TextEditingController(text: r['termination_date']?.toString() ?? '');
     _terminationReason = TextEditingController(text: r['termination_reason']?.toString() ?? '');
     _stampType = TextEditingController(text: stampMeta['type']?.toString() ?? 'Low Denomination');
@@ -778,8 +790,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     if (!mounted || _reason.text.trim() != selectedReason) return;
     _selectedTemplateId = selectedTemplateId;
-    _agreementClauses.text = AgreementTemplateDocumentService.toPlainText(clauses);
-    _clauseBodySnapshot = richSnapshot;
+    _loadClausesIntoEditor(richSnapshot);
     setState(() {});
   }
 
@@ -921,6 +932,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampApplicant.removeListener(_syncApplicantToTrackArtists);
     for (final row in _eStampTrackRows) { for (final controller in row.values) { controller.dispose(); } }
     for (final controller in _customFieldControllers.values) { controller.dispose(); }
+    _clausesEditor.dispose();
+    _clausesFocus.dispose();
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
       _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
@@ -1671,6 +1684,118 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
     }
     return null;
+  }
+
+  void _loadClausesIntoEditor(String richBody) {
+    _clausesEditor.dispose();
+    _clauseBodySnapshot = richBody;
+    _agreementClauses.text = AgreementTemplateDocumentService.toPlainText(richBody);
+    _clausesEditor = quill.QuillController(
+      document: AgreementTemplateDocumentService.decode(richBody),
+      selection: const TextSelection.collapsed(offset: 0),
+    );
+  }
+
+  void _onClausesChanged() {
+    final delta = _clausesEditor.document.toDelta().toJson();
+    _agreementClauses.text =
+        AgreementTemplateDocumentService.toPlainTextFromDelta(delta);
+    _clauseBodySnapshot = AgreementTemplateDocumentService.encode(
+      _clausesEditor.document,
+    );
+  }
+
+  Widget _buildAgreementFormattingToolbar() {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        border: Border.symmetric(
+          horizontal: BorderSide(color: colors.outlineVariant),
+        ),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: quill.QuillSimpleToolbar(
+          controller: _clausesEditor,
+          config: quill.QuillSimpleToolbarConfig(
+            buttonOptions: quill.QuillSimpleToolbarButtonOptions(
+              base: quill.QuillToolbarBaseButtonOptions(
+                iconTheme: quill.QuillIconTheme(
+                  iconButtonSelectedData: quill.IconButtonData(
+                    color: colors.onPrimaryContainer,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStatePropertyAll<Color>(
+                        colors.primaryContainer,
+                      ),
+                      padding: const WidgetStatePropertyAll<EdgeInsets>(
+                        EdgeInsets.zero,
+                      ),
+                      minimumSize: const WidgetStatePropertyAll<Size>(
+                        Size(32, 32),
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                  iconButtonUnselectedData: quill.IconButtonData(
+                    color: colors.onSurface,
+                    style: ButtonStyle(
+                      padding: const WidgetStatePropertyAll<EdgeInsets>(
+                        EdgeInsets.zero,
+                      ),
+                      minimumSize: const WidgetStatePropertyAll<Size>(
+                        Size(32, 32),
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            showFontFamily: true,
+            showFontSize: true,
+            showBoldButton: true,
+            showItalicButton: true,
+            showUnderLineButton: true,
+            showSmallButton: false,
+            showStrikeThrough: false,
+            showInlineCode: false,
+            showColorButton: false,
+            showBackgroundColorButton: false,
+            showClearFormat: true,
+            showAlignmentButtons: true,
+            showLeftAlignment: true,
+            showCenterAlignment: true,
+            showRightAlignment: true,
+            showJustifyAlignment: true,
+            showHeaderStyle: false,
+            showListNumbers: true,
+            showListBullets: true,
+            showListCheck: false,
+            showCodeBlock: false,
+            showQuote: false,
+            showIndent: false,
+            showLink: false,
+            showUndo: false,
+            showRedo: false,
+            showDirection: true,
+            showSearchButton: false,
+            showLineHeightButton: false,
+            showSuperscript: false,
+            showSubscript: false,
+            multiRowsDisplay: false,
+            toolbarIconAlignment: WrapAlignment.start,
+            toolbarIconCrossAlignment: WrapCrossAlignment.center,
+            showDividers: false,
+            toolbarSectionSpacing: 0,
+            toolbarRunSpacing: 0,
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _save() async {
@@ -2477,22 +2602,25 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ],
         _field(_witnessName, 'Witness Name (optional)'),
 
+        _buildAgreementFormattingToolbar(),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: TextFormField(
-            key: ValueKey('clauses-${_isEStampFormat ? _reason.text : _agreementFormat}-${_reason.text}'),
-            initialValue: _agreementClauses.text,
-            minLines: 8,
-            maxLines: null,
-            onChanged: (value) {
-              _agreementClauses.text = value;
-              _clauseBodySnapshot = value;
-            },
+          child: InputDecorator(
             decoration: const InputDecoration(
               labelText: 'Agreement Clauses',
               border: OutlineInputBorder(),
               alignLabelWithHint: true,
-              hintText: 'Agreement clauses',
+            ),
+            child: SizedBox(
+              height: 250,
+              child: quill.QuillEditor.basic(
+                controller: _clausesEditor,
+                focusNode: _clausesFocus,
+                config: const quill.QuillEditorConfig(
+                  placeholder: 'Agreement clauses',
+                  padding: EdgeInsets.fromLTRB(4, 4, 4, 16),
+                ),
+              ),
             ),
           ),
         ),

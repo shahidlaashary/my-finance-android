@@ -612,17 +612,17 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ),
             Row(
               children: [
-                optionCard('showBarcode', 'Show Barcode'),
+                optionCard('barcodeEnabled', 'Barcode'),
                 const SizedBox(width: 8),
-                optionCard('showQrCode', 'Show QR Code'),
+                optionCard('qrCodeEnabled', 'QR Code'),
               ],
             ),
             const SizedBox(height: 6),
             Row(
               children: [
-                optionCard('showDeclaration', 'Show Decoration'),
+                optionCard('declarationEnabled', 'Declaration'),
                 const SizedBox(width: 8),
-                optionCard('showPageNumbers', 'Show Page Number'),
+                optionCard('pageNumbersEnabled', 'Page Number'),
               ],
             ),
             Padding(

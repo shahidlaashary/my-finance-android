@@ -998,104 +998,109 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Widget _applyVendorStampCard() {
     return Card(
-                margin: const EdgeInsets.only(bottom: 6),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Apply Vendor Stamp',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                      Transform.translate(
-                        offset: const Offset(2, 0),
-                        child: Container(
-                          width: 68,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            border: Border(
-                              right: BorderSide(
-                                color: Theme.of(context).dividerColor,
-                              ),
-                            ),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Transform.translate(
-                                offset: const Offset(0, -2),
-                                child: const Text(
-                                  'On / Off',
-                                  style: TextStyle(fontSize: 10),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 24,
-                                child: FittedBox(
-                                  fit: BoxFit.contain,
-                                  child: Switch.adaptive(
-                                    materialTapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                    value: _config['vendorStampEnabled'] == true,
-                                    onChanged: (value) => setState(() {
-                                      _config['vendorStampEnabled'] = value;
-                                      if (!value) {
-                                        _config['vendorStampRequired'] = false;
-                                      }
-                                    }),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Transform.translate(
-                        offset: const Offset(2, 0),
-                        child: SizedBox(
-                          width: 72,
-                          height: 46,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Text(
-                                'Required',
-                                style: TextStyle(fontSize: 10),
-                              ),
-                              SizedBox(
-                                height: 30,
-                                child: SizedBox(
-                                  width: 28,
-                                  height: 28,
-                                  child: FittedBox(
-                                    fit: BoxFit.contain,
-                                    child: Checkbox(
-                                      visualDensity: VisualDensity.compact,
-                                      materialTapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                      value: _config['vendorStampRequired'] == true,
-                                      onChanged: _config['vendorStampEnabled'] == true
-                                          ? (value) => setState(() =>
-                                              _config['vendorStampRequired'] =
-                                                  value == true)
-                                          : null,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+      margin: const EdgeInsets.only(bottom: 6),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 40,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Apply Vendor Stamp',
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(2, 0),
+              child: Container(
+                width: 68,
+                height: 46,
+                decoration: BoxDecoration(
+                  border: Border(
+                    right: BorderSide(
+                      color: Theme.of(context).dividerColor,
+                    ),
+                  ),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(0, -2),
+                      child: const Text(
+                        'On / Off',
+                        style: TextStyle(fontSize: 10),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 24,
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: Switch.adaptive(
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          value: _config['vendorStampEnabled'] == true,
+                          onChanged: (value) => setState(() {
+                            _config['vendorStampEnabled'] = value;
+                            if (!value) {
+                              _config['vendorStampRequired'] = false;
+                            }
+                          }),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(2, 0),
+              child: SizedBox(
+                width: 72,
+                height: 46,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Required',
+                      style: TextStyle(fontSize: 10),
+                    ),
+                    SizedBox(
+                      height: 30,
+                      child: SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: FittedBox(
+                          fit: BoxFit.contain,
+                          child: Checkbox(
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            value: _config['vendorStampRequired'] == true,
+                            onChanged: _config['vendorStampEnabled'] == true
+                                ? (value) => setState(() =>
+                                    _config['vendorStampRequired'] =
+                                        value == true)
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
-
   }
 
   Widget _stageSection(String stage, List<Map<String, Object?>> allFields) {

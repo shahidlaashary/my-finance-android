@@ -233,18 +233,47 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 width: (shape=='Round'?124:180)*sizeScale, height: (shape=='Round'?124:78)*sizeScale,
                 decoration: BoxDecoration(color: Colors.transparent, shape: shape=='Round'?BoxShape.circle:BoxShape.rectangle,
                   border: Border.all(color:_color(color),width:3), borderRadius: shape=='Round'?null:BorderRadius.circular(8)),
-                child: shape == 'Round'
-                    ? _CircularStampPreview(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (imageData.isNotEmpty)
+                      Image.memory(base64Decode(imageData), fit: BoxFit.contain),
+                    if (shape == 'Round')
+                      _CircularStampPreview(
                         topText: topArc.text,
                         bottomText: bottomArc.text,
                         centerText: blocksText().isEmpty ? 'STAMP' : blocksText(),
+                        textBlocks: textBlocks.map((block) => {
+                          'text': (block['controller'] as TextEditingController).text,
+                          'fontSize': block['fontSize'], 'bold': block['bold'],
+                          'italic': block['italic'], 'align': block['align'],
+                        }).toList(),
                         color: _color(color),
                       )
-                    : Center(child: Text(
-                        [topArc.text, blocksText(), bottomArc.text]
-                            .where((value) => value.trim().isNotEmpty).join('\n'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: _color(color), fontWeight: FontWeight.bold))),
+                    else
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (topArc.text.isNotEmpty) Text(topArc.text, textAlign: TextAlign.center,
+                              style: TextStyle(color: _color(color), fontSize: 8, fontWeight: FontWeight.bold)),
+                            _StampTextContent(
+                              blocks: textBlocks.map((block) => {
+                                'text': (block['controller'] as TextEditingController).text,
+                                'fontSize': block['fontSize'], 'bold': block['bold'],
+                                'italic': block['italic'], 'align': block['align'],
+                              }).toList(),
+                              fallback: blocksText(),
+                              color: _color(color),
+                            ),
+                            if (bottomArc.text.isNotEmpty) Text(bottomArc.text, textAlign: TextAlign.center,
+                              style: TextStyle(color: _color(color), fontSize: 8, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               )))),
             ],
           )))),

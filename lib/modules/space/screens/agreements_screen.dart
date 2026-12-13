@@ -3469,11 +3469,30 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     }
   }
 
+  Future<void> _captureManually() async {
+    if (!_cameraReady || _capturing || _autoCaptureTriggered) return;
+    _autoCaptureTriggered = true;
+    final data = await _captureThumb();
+    if (!mounted) return;
+    if (data != null) {
+      Navigator.pop(context, data);
+      return;
+    }
+    _autoCaptureTriggered = false;
+    _clearStableFrames = 0;
+    _previousFrameMean = null;
+    _previousFrameSharpness = null;
+    setState(() {
+      _status = 'Capture dobara try karein — thumb ko guide mein steady rakhein';
+    });
+  }
+
   Future<String?> _captureThumb() async {
     final camera = _camera;
     if (!_cameraReady || camera == null || !camera.value.isInitialized || _capturing) {
       return null;
     }
+    var captureSucceeded = false;
     setState(() {
       _capturing = true;
       _status = 'Clear image detected — capturing and processing ridges...';
@@ -3562,6 +3581,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       if (!mounted) return null;
       // Store only the captured visual impression; no biometric template or matching data.
       final imageData = base64Encode(img.encodePng(enhancedCrop, level: 6));
+      captureSucceeded = true;
       return jsonEncode({'image': imageData});
     } catch (error) {
       if (mounted) {
@@ -3572,7 +3592,24 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       }
       return null;
     } finally {
-      if (mounted) setState(() => _capturing = false);
+      if (mounted) {
+        setState(() => _capturing = false);
+      }
+      // takePicture() requires the image stream to stop. If processing fails,
+      // restart it so automatic scanning can recover instead of getting stuck.
+      if (!captureSucceeded &&
+          mounted &&
+          camera.value.isInitialized &&
+          !camera.value.isStreamingImages) {
+        try {
+          await camera.startImageStream(_evaluateAutoCaptureFrame);
+        } on CameraException catch (error) {
+          if (mounted) {
+            setState(() => _status =
+                'Camera scan restart nahi ho saka: ' + (error.description ?? error.code));
+          }
+        }
+      }
     }
   }
 
@@ -4095,6 +4132,22 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
                 'Keep the fingerprint side facing the camera. Clear and steady ridges will be captured automatically.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white54, fontSize: 11),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: !_cameraReady || _capturing || _autoCaptureTriggered
+                      ? null
+                      : _captureManually,
+                  icon: const Icon(Icons.camera_alt_rounded),
+                  label: const Text('Capture Now'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white70),
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                  ),
+                ),
               ),
             ],
           ),

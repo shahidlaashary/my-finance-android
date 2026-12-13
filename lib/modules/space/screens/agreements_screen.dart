@@ -2973,20 +2973,38 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       child: _captured == null ? const Icon(Icons.draw_outlined, size: 48, color: Colors.black45) : Image.memory(base64Decode(_captured!), fit: BoxFit.contain),
     ),
     const SizedBox(height: 8),
-    Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 8,
-      runSpacing: 8,
+    Row(
       children: [
-        OutlinedButton.icon(
-          onPressed: _busy ? null : _capture,
-          icon: const Icon(Icons.camera_alt_outlined),
-          label: Text(_captured == null ? 'Capture' : 'Retake'),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: _busy ? null : _capture,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 42),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+            ),
+            icon: const Icon(Icons.camera_alt_outlined, size: 18),
+            label: Text(
+              _captured == null ? 'Capture' : 'Retake',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ),
-        OutlinedButton.icon(
-          onPressed: _busy ? null : _uploadSignatureImage,
-          icon: const Icon(Icons.upload_file_outlined),
-          label: const Text('Upload Image'),
+        const SizedBox(width: 8),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: _busy ? null : _uploadSignatureImage,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 42),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+            ),
+            icon: const Icon(Icons.upload_file_outlined, size: 18),
+            label: const Text(
+              'Upload Image',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ),
       ],
     ),

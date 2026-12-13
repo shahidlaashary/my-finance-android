@@ -45,8 +45,10 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     '{{first_party_role}}': 'First Party Role',
     '{{second_party_role}}': 'Second Party Role',
     '{{witness_name}}': 'Witness Name',
-    '{{first_party_signed_at}}': 'First Party Signature Date',
-    '{{second_party_signed_at}}': 'Second Party Signature Date',
+    '{{first_party_sign}}': 'First Party Sign',
+    '{{second_party_sign}}': 'Second Party Sign',
+    '{{first_party_signed}}': 'First Party Signature Date',
+    '{{second_party_signed}}': 'Second Party Signature Date',
   };
 
   static List<MapEntry<String, String>> get _fields =>
@@ -472,14 +474,18 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     _insertTextAtCursor('\nDesignation: ');
     _insertField('{{first_party_role}}', 'First Party Role');
     _insertTextAtCursor('\nSignature: __________________________\nInitials: __________\nDate: ');
-    _insertField('{{first_party_signed_at}}', 'First Party Signature Date');
+    _insertField('{{first_party_sign}}', 'First Party Sign');
+     _insertTextAtCursor('\nDate: ');
+     _insertField('{{first_party_signed}}', 'First Party Signature Date');
 
     _insertTextAtCursor('\n\nSECOND PARTY\nName: ');
     _insertField('{{second_party}}', 'Second Party');
     _insertTextAtCursor('\nDesignation: ');
     _insertField('{{second_party_role}}', 'Second Party Role');
     _insertTextAtCursor('\nSignature: __________________________\nInitials: __________\nDate: ');
-    _insertField('{{second_party_signed_at}}', 'Second Party Signature Date');
+    _insertField('{{second_party_sign}}', 'Second Party Sign');
+     _insertTextAtCursor('\nDate: ');
+     _insertField('{{second_party_signed}}', 'Second Party Signature Date');
 
     _insertTextAtCursor('\n\nWITNESS\nName: ');
     _insertField('{{witness_name}}', 'Witness Name');
@@ -1439,8 +1445,10 @@ class _AgreementTableEmbed extends StatelessWidget {
     'First Party Role': '{{first_party_role}}',
     'Second Party Role': '{{second_party_role}}',
     'Witness Name': '{{witness_name}}',
-    'First Party Signature Date': '{{first_party_signed_at}}',
-    'Second Party Signature Date': '{{second_party_signed_at}}',
+    'First Party Sign': '{{first_party_sign}}',
+     'Second Party Sign': '{{second_party_sign}}',
+     'First Party Signature Date': '{{first_party_signed}}',
+    'Second Party Signature Date': '{{second_party_signed}}',
   };
 
   Future<void> _edit(BuildContext context) async {

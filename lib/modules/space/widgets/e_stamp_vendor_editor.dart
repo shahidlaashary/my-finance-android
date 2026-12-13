@@ -172,6 +172,7 @@ Future<bool?> showEStampVendorEditor({
                       cityCode: values['cityCode']!,
                       province: values['province']!,
                       provinceCode: values['provinceCode']!,
+                      courtText: values['courtText']!,
                     );
                   }
                   if (dialogContext.mounted) {

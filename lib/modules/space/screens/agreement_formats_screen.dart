@@ -1134,22 +1134,32 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     final includeVendorStampCard =
         widget.format == 'E-Stamp' && stage == 'Stage 1';
     if (includeVendorStampCard) {
-      stageFields.add(<String, Object?>{
+      final stampCard = <String, Object?>{
         'key': '__apply_vendor_stamp__',
         'stage': 'Stage 1',
         'systemCard': true,
-      });
+      };
       final savedOrder = (_config['stage1Order'] as List? ?? [])
           .map((key) => key.toString()).toList();
-      final currentKeys = stageFields.map((field) => field['key'].toString()).toSet();
-      final order = <String>[
-        ...savedOrder.where(currentKeys.contains),
-        ...stageFields.map((field) => field['key'].toString())
-            .where((key) => !savedOrder.contains(key)),
-      ];
-      stageFields.sort((a, b) =>
-          order.indexOf(a['key'].toString()).compareTo(
-              order.indexOf(b['key'].toString())));
+      if (savedOrder.isEmpty) {
+        final vendorIndex = stageFields.indexWhere(
+            (field) => field['key']?.toString() == 'vendor');
+        stageFields.insert(
+            vendorIndex < 0 ? stageFields.length : vendorIndex + 1,
+            stampCard);
+      } else {
+        stageFields.add(stampCard);
+        final currentKeys =
+            stageFields.map((field) => field['key'].toString()).toSet();
+        final order = <String>[
+          ...savedOrder.where(currentKeys.contains),
+          ...stageFields.map((field) => field['key'].toString())
+              .where((key) => !savedOrder.contains(key)),
+        ];
+        stageFields.sort((a, b) =>
+            order.indexOf(a['key'].toString()).compareTo(
+                order.indexOf(b['key'].toString())));
+      }
     }
     if (stageFields.isEmpty) return const SizedBox.shrink();
     return Column(

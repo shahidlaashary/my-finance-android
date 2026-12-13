@@ -548,7 +548,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampDescription = TextEditingController(text: savedStampDescription);
     _loadDescriptionSettings();
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? agreementMeta['applicant']?.toString() ?? r['party_one']?.toString() ?? '');
-    _stampCnic = TextEditingController(text: _formatPakistaniCnic(stampMeta['cnic']?.toString() ?? agreementMeta['cnic']?.toString() ?? ''));
+    _stampCnic = TextEditingController(text: _formatPakistaniCnic(r['cnic']?.toString() ?? stampMeta['cnic']?.toString() ?? agreementMeta['cnic']?.toString() ?? ''));
     _loadEStampTrackRows(_tracks.text);
     for (final row in _eStampTrackRows) {
       if (row['artist']!.text.trim().isEmpty) row['artist']!.text = _stampApplicant.text.trim();
@@ -1857,7 +1857,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
                 'id': _stampId, 'barcode_value': _stampBarcodeValue,
                 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
-                'applicant': _stampApplicant.text, 'cnic': _stampCnic.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
+                'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
                 'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
                 'vendor': _stampVendor.text,
                 'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
@@ -1890,6 +1890,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         // Keep the shared Stage 1 Applicant / First Party value in the canonical
         // party_one column from the first save; Stage 2 may then edit it.
         'party_one': _stageTwo ? _partyOne.text : _stampApplicant.text,
+        'cnic': _stampCnic.text.trim(),
         'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text, 'description': _description.text,
         'signature_data': _signatureData, 'signature_data_two': _signatureDataTwo,

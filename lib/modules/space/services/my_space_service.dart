@@ -188,6 +188,34 @@ class MySpaceService {
         )
       ''');
     }
+
+    // Vendor details on an Agreement are immutable snapshots, not live joins
+    // to estamp_vendors. Add the columns in-place for existing installations.
+    final agreementColumns = await db.rawQuery(
+      'PRAGMA table_info(work_agreements)',
+    );
+    final agreementColumnNames = agreementColumns
+        .map((column) => column['name']?.toString())
+        .whereType<String>()
+        .toSet();
+    const vendorSnapshotColumns = <String, String>{
+      'vendor_name': "TEXT NOT NULL DEFAULT ''",
+      'vendor_province': "TEXT NOT NULL DEFAULT ''",
+      'vendor_province_code': "TEXT NOT NULL DEFAULT ''",
+      'vendor_city': "TEXT NOT NULL DEFAULT ''",
+      'vendor_city_code': "TEXT NOT NULL DEFAULT ''",
+      'court_office_shop': "TEXT NOT NULL DEFAULT ''",
+      'vendor_serial': 'INTEGER',
+      'vendor_city_id': 'INTEGER',
+    };
+    for (final entry in vendorSnapshotColumns.entries) {
+      if (!agreementColumnNames.contains(entry.key)) {
+        await db.execute(
+          'ALTER TABLE work_agreements ADD COLUMN ${entry.key} ${entry.value}',
+        );
+      }
+    }
+
     await db.execute('CREATE TABLE IF NOT EXISTS agreement_template_exclusions (title TEXT PRIMARY KEY COLLATE NOCASE)');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS agreement_templates (
@@ -348,6 +376,14 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       'end_date': (record['end_date'] ?? '').toString().trim(),
       'description': (record['description'] ?? '').toString().trim(),
       'notes': (record['notes'] ?? '').toString().trim(),
+      'vendor_name': (record['vendor_name'] ?? '').toString().trim(),
+      'vendor_province': (record['vendor_province'] ?? '').toString().trim(),
+      'vendor_province_code': (record['vendor_province_code'] ?? '').toString().trim(),
+      'vendor_city': (record['vendor_city'] ?? '').toString().trim(),
+      'vendor_city_code': (record['vendor_city_code'] ?? '').toString().trim(),
+      'court_office_shop': (record['court_office_shop'] ?? '').toString().trim(),
+      'vendor_serial': record['vendor_serial'],
+      'vendor_city_id': record['vendor_city_id'],
       'page_size': (record['page_size'] ?? 'A4').toString().trim(),
       'template_id': record['template_id'],
       'template_title_snapshot': (record['template_title_snapshot'] ?? '').toString(),

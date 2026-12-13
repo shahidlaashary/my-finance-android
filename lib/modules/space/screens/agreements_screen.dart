@@ -3009,22 +3009,31 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         ),
       ));
 
+  Widget _signatureModeChip(int mode, String label, IconData icon) => ChoiceChip(
+    selected: _mode == mode,
+    onSelected: (_) => setState(() => _mode = mode),
+    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    visualDensity: VisualDensity.compact,
+    padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 0),
+    labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+    avatar: Icon(icon, size: 15),
+    label: Text(label, style: const TextStyle(fontSize: 11)),
+  );
+
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Signature'),
     content: SizedBox(width: 440, child: Column(mainAxisSize: MainAxisSize.min, children: [
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 0, label: Text('Draw'), icon: Icon(Icons.draw_outlined)),
-            ButtonSegment(value: 1, label: Text('Type'), icon: Icon(Icons.text_fields)),
-            ButtonSegment(value: 2, label: Text('Capture'), icon: Icon(Icons.camera_alt_outlined)),
-            ButtonSegment(value: 3, label: Text('Saved'), icon: Icon(Icons.bookmark_outline)),
-          ],
-          selected: {_mode},
-          onSelectionChanged: (v) => setState(() => _mode = v.first),
-        ),
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 5,
+        runSpacing: 4,
+        children: [
+          _signatureModeChip(0, 'Draw', Icons.draw_outlined),
+          _signatureModeChip(1, 'Type', Icons.text_fields),
+          _signatureModeChip(2, 'Capture', Icons.camera_alt_outlined),
+          _signatureModeChip(3, 'Saved', Icons.bookmark_outline),
+        ],
       ),
       const SizedBox(height: 12),
       if (_mode == 0) _drawPanel(),

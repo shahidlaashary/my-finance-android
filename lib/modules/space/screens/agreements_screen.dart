@@ -3056,13 +3056,10 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         height: cropHeight,
       );
 
-      // A mild contrast lift makes naturally captured ridge detail easier to
-      // see. No synthetic ridge pattern or monochrome conversion is applied.
-      final enhancedCrop = img.adjustColor(
-        thumbCrop,
-        contrast: 1.12,
-        saturation: 1.0,
-      );
+      // Enhance only ridge detail that is present in the camera pixels:
+      // local contrast equalisation + edge-preserving luminance sharpening.
+      // The original colour channels are retained; no synthetic ridges are drawn.
+      final enhancedCrop = _enhanceFingerprintRidges(thumbCrop);
       final sharpness = _estimateRidgeSharpness(enhancedCrop);
       if (sharpness < 9.0) {
         if (mounted) {
@@ -3089,6 +3086,70 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     } finally {
       if (mounted) setState(() => _capturing = false);
     }
+  }
+
+  img.Image _enhanceFingerprintRidges(img.Image source) {
+    final width = source.width;
+    final height = source.height;
+    final count = width * height;
+    final luminance = List<double>.filled(count, 0);
+    final integral = List<double>.filled((width + 1) * (height + 1), 0);
+
+    // Work on luminance so enhancement does not artificially colour the ridges.
+    for (var y = 0; y < height; y++) {
+      var rowSum = 0.0;
+      for (var x = 0; x < width; x++) {
+        final pixel = source.getPixel(x, y);
+        final value = (pixel.r.toDouble() * .299) +
+            (pixel.g.toDouble() * .587) +
+            (pixel.b.toDouble() * .114);
+        luminance[y * width + x] = value;
+        rowSum += value;
+        integral[(y + 1) * (width + 1) + x + 1] =
+            integral[y * (width + 1) + x + 1] + rowSum;
+      }
+    }
+
+    // A  nine-pixel local window adapts to uneven illumination and skin tone.
+    // Integral-image averaging keeps this practical on high-resolution photos.
+    const radius = 4;
+    final output = img.copy(source);
+    for (var y = 0; y < height; y++) {
+      final top = (y - radius).clamp(0, height - 1);
+      final bottom = (y + radius).clamp(0, height - 1);
+      for (var x = 0; x < width; x++) {
+        final left = (x - radius).clamp(0, width - 1);
+        final right = (x + radius).clamp(0, width - 1);
+        final stride = width + 1;
+        final localSum =
+            integral[(bottom + 1) * stride + right + 1] -
+            integral[top * stride + right + 1] -
+            integral[(bottom + 1) * stride + left] +
+            integral[top * stride + left];
+        final area = (right - left + 1) * (bottom - top + 1);
+        final localMean = localSum / area;
+        final index = y * width + x;
+        final originalY = luminance[index];
+        var detail = originalY - localMean;
+
+        // Suppress tiny fluctuations (sensor noise), then amplify real local
+        // ridge/valley transitions. Adaptive gain avoids harsh flat regions.
+        if (detail.abs() < 2.2) detail = 0;
+        final enhancedY = (originalY + detail * 1.85)
+            .clamp(0.0, 255.0);
+        final delta = enhancedY - originalY;
+
+        final pixel = source.getPixel(x, y);
+        output.setPixelRgb(
+          x,
+          y,
+          (pixel.r.toDouble() + delta).round().clamp(0, 255),
+          (pixel.g.toDouble() + delta).round().clamp(0, 255),
+          (pixel.b.toDouble() + delta).round().clamp(0, 255),
+        );
+      }
+    }
+    return output;
   }
 
   double _estimateRidgeSharpness(img.Image source) {

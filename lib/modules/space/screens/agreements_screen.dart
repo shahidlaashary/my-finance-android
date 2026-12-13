@@ -413,7 +413,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _isTerminated = false;
   String _agreementFormat = '';
   String _clauseBodySnapshot = '';
-  late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
+  late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _firstPartySignedController, _secondPartySignedController, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
   late quill.QuillController _clausesEditor;
   final FocusNode _clausesFocus = FocusNode();
   final ScrollController _clausesToolbarScrollController = ScrollController();
@@ -506,8 +506,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _secondPartyThumbprint = thumbMeta['second_party']?.toString() ?? '';
       } catch (_) {}
     }
-    _firstPartySigned = r['first_party_signed']?.toString() ?? '';
-    _secondPartySigned = r['second_party_signed']?.toString() ?? '';
+    
     _isTerminated = r['status']?.toString() == 'Terminated';
     final savedFormat = r['template_title_snapshot']?.toString() ?? '';
     _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
@@ -529,6 +528,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _secondPartyRole = TextEditingController(text: r['second_party_role']?.toString() ?? _secondPartyRoleOptions.first);
     _agreementDate = TextEditingController(text: r['agreement_date']?.toString() ?? '');
     _witnessName = TextEditingController(text: r['witness_name']?.toString() ?? '');
+    _firstPartySignedController = TextEditingController(text: r['first_party_signed']?.toString() ?? '');
+    _secondPartySignedController = TextEditingController(text: r['second_party_signed']?.toString() ?? '');
     _signatureLabel = TextEditingController(text: r['signature_label']?.toString() ?? '');
     final initialClauseBody = r['template_body_snapshot']?.toString().trim().isNotEmpty == true
         ? r['template_body_snapshot'].toString()
@@ -966,7 +967,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _clausesEditor.dispose();
     _clausesFocus.dispose();
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
-      _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampCnic, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
+      _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _firstPartySignedController, _secondPartySignedController, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampCnic, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
   }
 
@@ -1589,13 +1590,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       builder: (_) => _AgreementSignatureDialog(partyName: secondParty ? _partyTwo.text : _partyOne.text),
     );
     if (result != null && mounted) setState(() {
-      final signedAt = DateTime.now().toIso8601String();
       if (secondParty) {
         _secondPartySign = result;
-        _secondPartySigned = signedAt;
       } else {
         _firstPartySign = result;
-        _firstPartySigned = signedAt;
       }
     });
   }
@@ -1692,8 +1690,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       'second_party_role': _secondPartyRole.text,
       'first_party_sign': _firstPartySign,
       'second_party_sign': _secondPartySign,
-      'first_party_signed': _firstPartySigned,
-      'second_party_signed': _secondPartySigned,
+      'first_party_signed': _firstPartySignedController.text,
+      'second_party_signed': _secondPartySignedController.text,
       'witness_name': _witnessName.text,
       'id': _stampId,
       'type': _stampType.text,
@@ -1955,7 +1953,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text, 'description': _description.text,
         'first_party_sign': _firstPartySign, 'second_party_sign': _secondPartySign,
-        'first_party_signed': _firstPartySigned, 'second_party_signed': _secondPartySigned,
+        'first_party_signed': _firstPartySignedController.text, 'second_party_signed': _secondPartySignedController.text,
         'agreement_date': _agreementDate.text, 'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text, 'template_id': _selectedTemplateId,
         'page_size': _pageSize, 'template_title_snapshot': _agreementFormat,
@@ -2524,6 +2522,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
                 if (_firstPartySign.isNotEmpty)
                   const Text('Signature captured.', style: TextStyle(fontSize: 12)),
+                const SizedBox(height: 8),
+                _dateField(_firstPartySignedController, 'First Party Signed', optional: true),
                 const SizedBox(height: 6),
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureThumbprint(secondParty: false),
@@ -2591,6 +2591,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
                 if (_secondPartySign.isNotEmpty)
                   const Text('Signature captured.', style: TextStyle(fontSize: 12)),
+                const SizedBox(height: 8),
+                _dateField(_secondPartySignedController, 'Second Party Signed', optional: true),
                 const SizedBox(height: 6),
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureThumbprint(secondParty: true),

@@ -747,6 +747,8 @@ class AgreementPdfService {
       '{{agreement_date}}': _fieldVisible(data, 'agreement_date') ? _formatEStampDate(_value(data, 'agreement_date', '[Agreement Date]')) : '',
       '{{first_party_role}}': _fieldVisible(data, 'first_party_role') ? _value(data, 'first_party_role') : '',
       '{{second_party_role}}': _fieldVisible(data, 'second_party_role') ? _value(data, 'second_party_role') : '',
+      '{{first_party_sign}}': '',
+      '{{second_party_sign}}': '',
       '{{witness_name}}': _fieldVisible(data, 'witness_name') ? _value(data, 'witness_name') : '',
       '{{first_party_signed}}': _fieldVisible(data, 'first_party_signed') ? _formatEStampDate(_value(data, 'first_party_signed')) : '',
       '{{second_party_signed}}': _fieldVisible(data, 'second_party_signed') ? _formatEStampDate(_value(data, 'second_party_signed')) : '',

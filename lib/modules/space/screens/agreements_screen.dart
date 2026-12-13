@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image/image.dart' as img;
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/widgets/e_stamp_vendor_editor.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
 import 'package:my_finance/modules/space/screens/template_editor_screen.dart' show AgreementTemplateEmbedBuilder;
@@ -1015,125 +1016,30 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     });
   }
 
-  String _stampCityCode(String city) {
-    final words = city.trim().split(RegExp(r'\s+')).where((v) => v.isNotEmpty).toList();
-    if (words.length > 1) return words.take(3).map((v) => v[0]).join().toUpperCase();
-    return words.isEmpty ? '' : words.first.substring(0, words.first.length < 3 ? words.first.length : 3).toUpperCase();
-  }
-
   Future<void> _editStampVendorCity({Map<String, Object?>? existing}) async {
-    final cityController = TextEditingController(text: existing?['city']?.toString() ?? '');
-    final cityCodeController = TextEditingController(
-      text: existing?['city_code']?.toString() ?? _stampCityCode(existing?['city']?.toString() ?? ''),
-    );
-    final vendorController = TextEditingController(text: existing?['vendor_name']?.toString() ?? '');
-    var province = existing?['province']?.toString() ?? 'Punjab';
-    final formKey = GlobalKey<FormState>();
-    try {
-      final result = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, setDialogState) => AlertDialog(
-            title: Text(existing == null ? 'Add Vendor' : 'Edit Vendor'),
-            content: SizedBox(
-              width: 420,
-              child: Form(
-                key: formKey,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  TextFormField(
-                    controller: vendorController,
-                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: cityController,
-                          onChanged: (_) => setDialogState(() { cityCodeController.text = _stampCityCode(cityController.text); }),
-                          decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
-                          validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      SizedBox(
-                        width: 104,
-                        child: TextFormField(
-                          controller: cityCodeController,
-                          textCapitalization: TextCapitalization.characters,
-                          decoration: const InputDecoration(labelText: 'City Code', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
-                          validator: (v) => v == null || v.trim().isEmpty ? 'City code is required' : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  CompactDropdownButtonFormField<String>(
-                    value: _stampProvinceCodes.containsKey(province) ? province : 'Punjab',
-                    decoration: const InputDecoration(labelText: 'Province / Territory', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
-                    items: _stampProvinceCodes.keys.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                    onChanged: (v) => setDialogState(() => province = v ?? 'Punjab'),
-                  ),
-                ]),
-              ),
-            ),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-              FilledButton(
-                onPressed: () async {
-                  if (!formKey.currentState!.validate()) return;
-                  try {
-                    final provinceCode = _stampProvinceCodes[province]!;
-                    final values = {
-                      'vendorName': vendorController.text.trim(),
-                      'city': cityController.text.trim(),                      'cityCode': cityCodeController.text.trim().toUpperCase(),                      'province': province,
-                      'provinceCode': provinceCode,
-                    };
-                    if (existing == null) {
-                      await MySpaceService.instance.addEStampVendorCity(
-                        vendorName: values['vendorName']!, city: values['city']!,
-                        cityCode: values['cityCode']!, province: values['province']!,
-                        provinceCode: values['provinceCode']!);
-                    } else {
-                      await MySpaceService.instance.updateEStampVendorCity(
-                        id: existing['id'] as int, vendorName: values['vendorName']!,
-                        city: values['city']!, cityCode: values['cityCode']!,
-                        province: values['province']!, provinceCode: values['provinceCode']!);
-                    }
-                    if (dialogContext.mounted) Navigator.pop(dialogContext, true);
-                  } catch (error) {
-                    if (!dialogContext.mounted) return;
-                    final message = error is FormatException ? error.message.toString() : error.toString();
-                    await showDialog<void>(
-                      context: dialogContext,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text('Unable to save vendor'),
-                        content: Text(message),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: const Text('OK'),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                },
-                child: const Text('Save'),
-              ),
-            ],
-          ),
+    final result = await showEStampVendorEditor(
+      context: context,
+      existing: existing,
+      provinceCodes: _stampProvinceCodes,
+      cityCodeFor: _stampCityCode,
+      buildProvinceField: (province, onChanged) =>
+          CompactDropdownButtonFormField<String>(
+        value: province,
+        decoration: const InputDecoration(
+          labelText: 'Province / Territory',
+          border: OutlineInputBorder(),
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          constraints: BoxConstraints.tightFor(height: 48),
         ),
-      );
-      if (result == true && mounted) {
-        _refreshStampVendorOptions();
-      }
-    } finally {
-      cityController.dispose();
-      cityCodeController.dispose();
-      vendorController.dispose();
+        items: _stampProvinceCodes.keys
+            .map((value) => DropdownMenuItem(value: value, child: Text(value)))
+            .toList(),
+        onChanged: onChanged,
+      ),
+    );
+    if (result == true && mounted) {
+      _refreshStampVendorOptions();
     }
   }
 

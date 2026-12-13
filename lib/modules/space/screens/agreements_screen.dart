@@ -3219,7 +3219,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       );
       final controller = CameraController(
         camera,
-        ResolutionPreset.max,
+        ResolutionPreset.veryHigh,
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.yuv420,
       );
@@ -3369,8 +3369,8 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     final uPlane = hasChromaPlanes ? frame.planes[1] : null;
     final vPlane = hasChromaPlanes ? frame.planes[2] : null;
 
-    for (var y = top + 2; y < bottom - 2; y += 3) {
-      for (var x = left + 2; x < right - 2; x += 3) {
+    for (var y = top + 2; y < bottom - 2; y += 5) {
+      for (var x = left + 2; x < right - 2; x += 5) {
         final index = y * rowStride + x * pixelStride;
         if (index + rowStride + pixelStride >= bytes.length) continue;
         final luma = bytes[index].toDouble();
@@ -3437,14 +3437,14 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     // A small Laplacian score alone can accept a steady but blurred image.
     // Require usable exposure and repeatable edge detail across consecutive
     // frames before taking a still photo.
-    if (fingerPresent && exposureUsable && sharpness >= 14 &&
+    if (fingerPresent && exposureUsable && sharpness >= 8 &&
         stableBrightness && stableFocus) {
       _clearStableFrames++;
     } else {
       _clearStableFrames = 0;
     }
 
-    if (_clearStableFrames >= 8) {
+    if (_clearStableFrames >= 5) {
       _autoCaptureTriggered = true;
       _captureThumb().then((data) {
         if (data != null && mounted) {
@@ -3472,7 +3472,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
   Future<void> _captureManually() async {
     if (!_cameraReady || _capturing || _autoCaptureTriggered) return;
     _autoCaptureTriggered = true;
-    final data = await _captureThumb();
+    final data = await _captureThumb(manual: true);
     if (!mounted) return;
     if (data != null) {
       Navigator.pop(context, data);
@@ -3487,7 +3487,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     });
   }
 
-  Future<String?> _captureThumb() async {
+  Future<String?> _captureThumb({bool manual = false}) async {
     final camera = _camera;
     if (!_cameraReady || camera == null || !camera.value.isInitialized || _capturing) {
       return null;
@@ -3552,7 +3552,11 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       );
 
       final segmentedThumb = _segmentThumbForeground(thumbCrop);
-      if (segmentedThumb == null) {
+      // Manual capture is an explicit user request: if automatic foreground
+      // segmentation cannot isolate the thumb, retain the guided crop rather
+      // than trapping the user in the scanner. Automatic capture stays strict.
+      final imageToProcess = segmentedThumb ?? (manual ? thumbCrop : null);
+      if (imageToProcess == null) {
         if (mounted) {
           setState(() => _status = 'Thumb boundary unclear — use a plain dark background and recapture');
           ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -3564,8 +3568,8 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
 
       // Enhance only ridge detail present in the captured pixels. Transparent
       // background pixels remain transparent through the enhancement pass.
-      final sharpness = _estimateRidgeSharpness(segmentedThumb);
-      if (sharpness < 7.0) {
+      final sharpness = _estimateRidgeSharpness(imageToProcess);
+      if (sharpness < 7.0 && !manual) {
         if (mounted) {
           setState(() => _status = 'Image is soft — move slightly farther from the camera and hold steady');
           ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -3575,9 +3579,8 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         return null;
       }
 
-      final enhancedCrop = _enhanceFingerprintRidges(segmentedThumb);
+      final enhancedCrop = _enhanceFingerprintRidges(imageToProcess);
 
-      await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!mounted) return null;
       // Store only the captured visual impression; no biometric template or matching data.
       final imageData = base64Encode(img.encodePng(enhancedCrop, level: 6));
@@ -4097,7 +4100,9 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
+              SizedBox(
+                height: 46,
+                child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -4110,10 +4115,13 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
                     child: Text(
                       _status,
                       textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontSize: 13),
                     ),
                   ),
                 ],
+              ),
               ),
               const SizedBox(height: 14),
               const Row(

@@ -2750,6 +2750,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   int _visibleFonts = 6;
   double _typeSize = 44;
   bool _typeBold = false;
+  bool _typeItalic = false;
   Color _typeColor = Colors.black;
   int _mode = 0;
   Color _ink = Colors.black;
@@ -2841,6 +2842,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     fontFamily: 'AgreementSignatureFont$_selectedFont',
     fontSize: _typeSize,
     fontWeight: _typeBold ? FontWeight.bold : FontWeight.normal,
+    fontStyle: _typeItalic ? FontStyle.italic : FontStyle.normal,
     color: _typeColor,
   );
 
@@ -2884,22 +2886,18 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     const SizedBox(height: 8),
     Row(
       children: [
-        Tooltip(
-          message: 'Bold',
-          child: Material(
-            color: _typeBold ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(8),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () => setState(() => _typeBold = !_typeBold),
-              child: SizedBox(
-                width: 36,
-                height: 36,
-                child: Icon(Icons.format_bold_rounded, size: 20,
-                  color: _typeBold ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurface),
-              ),
-            ),
-          ),
+        _signatureFormatButton(
+          icon: Icons.format_bold_rounded,
+          label: 'Bold',
+          selected: _typeBold,
+          onTap: () => setState(() => _typeBold = !_typeBold),
+        ),
+        const SizedBox(width: 4),
+        _signatureFormatButton(
+          icon: Icons.format_italic_rounded,
+          label: 'Italic',
+          selected: _typeItalic,
+          onTap: () => setState(() => _typeItalic = !_typeItalic),
         ),
         const SizedBox(width: 5),
         const Icon(Icons.format_size_rounded, size: 17),
@@ -3225,6 +3223,36 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
           ),
         ),
       ));
+
+  Widget _signatureFormatButton({
+    required IconData icon,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) => Tooltip(
+    message: label,
+    child: Material(
+      color: selected
+          ? Theme.of(context).colorScheme.primaryContainer
+          : Theme.of(context).colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: SizedBox(
+          width: 34,
+          height: 36,
+          child: Icon(
+            icon,
+            size: 19,
+            color: selected
+                ? Theme.of(context).colorScheme.onPrimaryContainer
+                : Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _signatureColorButton(Color color, String label) => Tooltip(
     message: label,

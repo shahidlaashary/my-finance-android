@@ -98,8 +98,14 @@ class AgreementPdfService {
               style: pw.TextStyle(
                 color: color,
                 fontSize: ((b['fontSize'] as num?)?.toDouble() ?? 10) * .75,
+                font: _font(data,
+                  family: b['fontFamily']?.toString() == 'Serif' || b['fontFamily']?.toString() == 'Elegant Serif'
+                      ? 'Times' : b['fontFamily']?.toString() == 'Typewriter' ? 'Courier' : 'Arial',
+                  bold: b['bold'] == true,
+                  italic: b['italic'] == true || b['fontFamily']?.toString() == 'Elegant Serif'),
                 fontWeight: b['bold'] == true ? pw.FontWeight.bold : pw.FontWeight.normal,
-                fontStyle: b['italic'] == true ? pw.FontStyle.italic : pw.FontStyle.normal,
+                fontStyle: b['italic'] == true || b['fontFamily']?.toString() == 'Elegant Serif'
+                    ? pw.FontStyle.italic : pw.FontStyle.normal,
               ),
             );
           }).toList(),

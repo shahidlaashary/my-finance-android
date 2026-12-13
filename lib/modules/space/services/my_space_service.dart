@@ -139,8 +139,11 @@ class MySpaceService {
     ];
     for (final row in rows) {
       final notes = row['notes']?.toString() ?? '';
-      final match = markers.map((marker) => marker.firstMatch(notes))
-          .whereType<RegExpMatch>().firstOrNull;
+      RegExpMatch? match;
+      for (final marker in markers) {
+        match = marker.firstMatch(notes);
+        if (match != null) break;
+      }
       if (match == null) continue;
       Map<String, dynamic> metadata;
       try {

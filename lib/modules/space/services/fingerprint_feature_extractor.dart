@@ -202,28 +202,130 @@ class FingerprintFeatureExtractor {
     }
   }
 
-  /// Experimental similarity of two extracted templates; not identity proof.
-  static double compare(Map<String, Object?> a, Map<String, Object?> b) {
-    final aa = a['minutiae'];
-    final bb = b['minutiae'];
-    if (aa is! List || bb is! List || aa.isEmpty || bb.isEmpty) return 0;
-    final pointsA = aa.whereType<Map>().toList();
-    final pointsB = bb.whereType<Map>().toList();
-    var matched = 0;
-    for (final p in pointsA) {
-      final x = (p['x'] as num).toDouble();
-      final y = (p['y'] as num).toDouble();
-      final angle = (p['angle'] as num).toDouble();
-      final found = pointsB.any((q) {
-        if (p['type'] != q['type']) return false;
-        final dx = x - (q['x'] as num).toDouble();
-        final dy = y - (q['y'] as num).toDouble();
-        var da = (angle - (q['angle'] as num).toDouble()).abs();
-        da = math.min(da, math.pi - da);
-        return dx * dx + dy * dy <= 64 && da <= .35;
-      });
-      if (found) matched++;
+  /// Rotation- and translation-tolerant experimental descriptor comparison.
+  /// It is a camera-image similarity estimate, never proof of identity.
+  static Map<String, Object?> compareDetailed(
+    Map<String, Object?> a,
+    Map<String, Object?> b,
+  ) {
+    final rawA = a['minutiae'];
+    final rawB = b['minutiae'];
+    if (rawA is! List || rawB is! List || rawA.length < 6 || rawB.length < 6) {
+      return {
+        'status': 'unable_to_verify',
+        'similarity': 0.0,
+        'matched_minutiae': 0,
+        'reason': 'Not enough fingerprint features in one or both captures.',
+      };
     }
-    return matched / math.max(pointsA.length, pointsB.length);
+    final pointsA = _normalisedDescriptors(a, rawA);
+    final pointsB = _normalisedDescriptors(b, rawB);
+    if (pointsA.length < 6 || pointsB.length < 6) {
+      return {
+        'status': 'unable_to_verify',
+        'similarity': 0.0,
+        'matched_minutiae': 0,
+        'reason': 'Fingerprint feature data is incomplete.',
+      };
+    }
+
+    final usedB = <int>{};
+    var matched = 0;
+    for (final descriptorA in pointsA) {
+      var bestIndex = -1;
+      var bestScore = 0.0;
+      for (var j = 0; j < pointsB.length; j++) {
+        if (usedB.contains(j)) continue;
+        final descriptorB = pointsB[j];
+        if (descriptorA['type'] != descriptorB['type']) continue;
+        final neighborsA = descriptorA['neighbors'] as List<Map<String, Object?>>;
+        final neighborsB = descriptorB['neighbors'] as List<Map<String, Object?>>;
+        final common = math.min(neighborsA.length, neighborsB.length);
+        if (common < 3) continue;
+        var compatible = 0;
+        for (var k = 0; k < common; k++) {
+          final na = neighborsA[k];
+          final nb = neighborsB[k];
+          if (na['type'] != nb['type']) continue;
+          final distanceDelta =
+              ((na['distance'] as double) - (nb['distance'] as double)).abs();
+          final angleA = na['relative_angle'] as double;
+          final angleB = nb['relative_angle'] as double;
+          var angleDelta = (angleA - angleB).abs();
+          angleDelta = math.min(angleDelta, math.pi - angleDelta);
+          if (distanceDelta <= .025 && angleDelta <= .38) compatible++;
+        }
+        final score = compatible / common;
+        if (score > bestScore) {
+          bestScore = score;
+          bestIndex = j;
+        }
+      }
+      if (bestIndex >= 0 && bestScore >= .65) {
+        usedB.add(bestIndex);
+        matched++;
+      }
+    }
+
+    final denominator = math.max(pointsA.length, pointsB.length);
+    final similarity = denominator == 0 ? 0.0 : matched / denominator;
+    final isMatch = matched >= 6 && similarity >= .42;
+    return {
+      'status': isMatch ? 'match' : 'no_match',
+      'similarity': double.parse(similarity.toStringAsFixed(4)),
+      'matched_minutiae': matched,
+      'features_a': pointsA.length,
+      'features_b': pointsB.length,
+      'matcher': 'rotation_translation_invariant_local_descriptors_v1',
+      'reason': isMatch
+          ? 'Sufficient local ridge-feature agreement.'
+          : 'The captured ridge features did not reach the experimental match threshold.',
+    };
   }
+
+  static List<Map<String, Object?>> _normalisedDescriptors(
+    Map<String, Object?> template,
+    List rawPoints,
+  ) {
+    final width = (template['width'] as num?)?.toDouble() ?? 0;
+    final height = (template['height'] as num?)?.toDouble() ?? 0;
+    final diagonal = math.sqrt(width * width + height * height);
+    if (diagonal <= 0) return [];
+    final points = rawPoints.whereType<Map>().where((p) =>
+      p['x'] is num && p['y'] is num && p['angle'] is num &&
+      (p['type'] == 'ending' || p['type'] == 'bifurcation')).toList();
+    final result = <Map<String, Object?>>[];
+    for (final point in points) {
+      final x = (point['x'] as num).toDouble();
+      final y = (point['y'] as num).toDouble();
+      final angle = (point['angle'] as num).toDouble();
+      final neighbors = <Map<String, Object?>>[];
+      for (final other in points) {
+        if (identical(point, other)) continue;
+        final dx = (other['x'] as num).toDouble() - x;
+        final dy = (other['y'] as num).toDouble() - y;
+        final distance = math.sqrt(dx * dx + dy * dy) / diagonal;
+        if (distance <= .24) {
+          var relativeAngle = (math.atan2(dy, dx) - angle) % math.pi;
+          if (relativeAngle < 0) relativeAngle += math.pi;
+          neighbors.add({
+            'type': other['type'],
+            'distance': distance,
+            'relative_angle': relativeAngle,
+          });
+        }
+      }
+      neighbors.sort((left, right) =>
+        (left['distance'] as double).compareTo(right['distance'] as double));
+      result.add({
+        'type': point['type'],
+        'neighbors': neighbors.take(5).toList(),
+      });
+    }
+    return result;
+  }
+
+  /// Compatibility score for existing callers.
+  static double compare(Map<String, Object?> a, Map<String, Object?> b) =>
+      (compareDetailed(a, b)['similarity'] as num).toDouble();
 }

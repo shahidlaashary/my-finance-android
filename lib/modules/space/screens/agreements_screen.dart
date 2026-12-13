@@ -3066,7 +3066,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       if (_mode == 1) _typePanel(),
       if (_mode == 2) _capturePanel(),
       if (_mode == 3) _savedPanel(),
-    ])),
+    ]))),
     actions: [
       Row(
         children: [

@@ -113,7 +113,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       _availableVendorStamps = _selectedVendorId == null
           ? []
           : await VendorStampService.instance.getVendorStamps(vendorId: _selectedVendorId);
-      _config['vendorStampEnabled'] ??= false;
+      _config['vendorStampVisible'] ??=
+          _config.remove('vendorStampEnabled') ?? false;
       _config['vendorStampRequired'] ??= false;
       _config['defaultVendorStampByVendor'] ??= <String, Object?>{};
     }
@@ -1082,9 +1083,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         child: Switch.adaptive(
                           materialTapTargetSize:
                               MaterialTapTargetSize.shrinkWrap,
-                          value: _config['vendorStampEnabled'] == true,
+                          value: _config['vendorStampVisible'] == true,
                           onChanged: (value) => setState(() {
-                            _config['vendorStampEnabled'] = value;
+                            _config['vendorStampVisible'] = value;
                             if (!value) {
                               _config['vendorStampRequired'] = false;
                             }
@@ -1123,7 +1124,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                 materialTapTargetSize:
                                     MaterialTapTargetSize.shrinkWrap,
                                 value: _config['vendorStampRequired'] == true,
-                                onChanged: _config['vendorStampEnabled'] == true
+                                onChanged: _config['vendorStampVisible'] == true
                                     ? (value) => setState(() =>
                                         _config['vendorStampRequired'] =
                                             value == true)
@@ -1246,6 +1247,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         _config['vendorStampLabel'] = vendorStampLabel.isEmpty
             ? 'Apply Vendor Stamp'
             : vendorStampLabel;
+        _config.remove('vendorStampEnabled');
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
             'jameel_noori_nastaleeq';
         final declarationType = _config['declarationType']?.toString();

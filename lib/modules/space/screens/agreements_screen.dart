@@ -434,7 +434,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   };
   bool get _isEStampFormat => _agreementFormat == 'E-Stamp';
   bool _applyVendorStamp = false;
-  bool _vendorStampFeatureEnabled = false;
+  bool _vendorStampVisible = false;
   int? _selectedVendorStampId;
   List<Map<String, Object?>> _vendorStampOptions = [];
   Map<String, Object?>? _vendorStampSnapshot;
@@ -594,7 +594,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   Future<void> _loadVendorStampOptions({Map<String, Object?>? formatConfig}) async {
     if (!_isEStampFormat) {
       if (mounted) setState(() {
-        _vendorStampFeatureEnabled = false;
+        _vendorStampVisible = false;
         _vendorStampOptions = [];
         _selectedVendorStampId = null;
         _vendorStampSnapshot = null;
@@ -612,9 +612,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         : await AgreementFormatService.instance.getFormat(_agreementFormat));
     if (!mounted) return;
     setState(() {
-      _vendorStampFeatureEnabled = config['vendorStampEnabled'] == true;
+      _vendorStampVisible = config['vendorStampVisible'] == true ||
+          config['vendorStampEnabled'] == true;
       _vendorStampOptions = stamps;
-      if (_vendorStampFeatureEnabled && _selectedVendorStampId == null) {
+      if (_vendorStampVisible && _selectedVendorStampId == null) {
         final vendorDefaults = config['defaultVendorStampByVendor'];
         final vendorDefault = vendorDefaults is Map ? vendorDefaults['$vendorCityId'] : null;
         final defaultId = (vendorDefault as num?)?.toInt();
@@ -628,7 +629,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
       // Settings is the single master switch. A disabled feature must never
       // apply a vendor stamp, regardless of the saved agreement metadata.
-      _applyVendorStamp = _vendorStampFeatureEnabled &&
+      _applyVendorStamp = _vendorStampVisible &&
           _selectedVendorStampId != null &&
           stamps.any((item) => item['id'] == _selectedVendorStampId);
     });
@@ -1830,8 +1831,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_isEStampFormat && _applyVendorStamp && _vendorStampSnapshot == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select a stamp from My Stamps.')));
+    final stampConfig = _isEStampFormat
+        ? await AgreementFormatService.instance.getFormat('E-Stamp')
+        : <String, Object?>{};
+    final vendorStampRequired = stampConfig['vendorStampRequired'] == true;
+    if (_isEStampFormat && _vendorStampVisible && vendorStampRequired &&
+        _vendorStampSnapshot == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vendor Stamp is required. Please select a stamp from My Stamps.')));
       return;
     }
     final missingFormatField = await _missingRequiredFormatField();
@@ -2343,7 +2349,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               icon: const Icon(Icons.manage_accounts_outlined),
             ),
           ])),
-          if (_vendorStampFeatureEnabled)
+          if (_vendorStampVisible)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Column(

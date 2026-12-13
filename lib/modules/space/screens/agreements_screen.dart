@@ -2301,7 +2301,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ]),
           ),
           _field(_stampApplicant, 'Applicant', required: true),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: const InputDecoration(labelText: 'CNIC / ID Number (Optional)', hintText: '_____ - _______ - _', hintStyle: TextStyle(letterSpacing: 1.1), border: OutlineInputBorder(), isDense: true))),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: const InputDecoration(labelText: 'CNIC / ID Number (Optional)', hintText: '12345-1234567-1', border: OutlineInputBorder(), isDense: true))),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(

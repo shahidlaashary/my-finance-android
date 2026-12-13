@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
-import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/vendor_stamp_service.dart';
@@ -108,15 +107,15 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               DropdownButtonFormField<String>(value: shape, decoration: const InputDecoration(labelText: 'Shape', border: OutlineInputBorder()),
                 items: const ['Round','Rectangle'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(), onChanged:(v)=>setDialogState(()=>shape=v??shape)),
               const SizedBox(height: 10),
-              TextField(controller: topArc, decoration: const InputDecoration(
+              TextField(controller: topArc, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(
                 labelText: 'Top Circular Text', hintText: 'Company / Vendor Name',
                 border: OutlineInputBorder())),
               const SizedBox(height: 10),
-              TextField(controller: bottomArc, decoration: const InputDecoration(
+              TextField(controller: bottomArc, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(
                 labelText: 'Bottom Circular Text', hintText: 'City / Registration / Pakistan',
                 border: OutlineInputBorder())),
               const SizedBox(height: 10),
-              TextField(controller: text, maxLines: 3, decoration: const InputDecoration(
+              TextField(controller: text, maxLines: 3, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(
                 labelText: 'Center Text (multiple lines)',
                 hintText: 'Authorized\\nOfficial Stamp',
                 border: OutlineInputBorder())),
@@ -322,7 +321,7 @@ class _CircularStampPainter extends CustomPainter {
 
   void _drawArcText(Canvas canvas, Size size, String value, double startAngle,
       double endAngle, double radius, {bool reverse = false}) {
-    final chars = value.characters.toList();
+    final chars = value.runes.map(String.fromCharCode).toList();
     if (chars.isEmpty) return;
     final step = (endAngle - startAngle) / (chars.length > 1 ? chars.length - 1 : 1);
     for (var i = 0; i < chars.length; i++) {

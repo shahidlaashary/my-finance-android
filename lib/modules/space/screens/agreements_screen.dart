@@ -3891,12 +3891,12 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     var bestDistance = 1 << 30;
     final searchX = (width * .18).round();
     final searchY = (height * .18).round();
-    for (var y = math.max(1, centerY - searchY);
-        y <= math.min(height - 2, centerY + searchY);
-        y++) {
-      for (var x = math.max(1, centerX - searchX);
-          x <= math.min(width - 2, centerX + searchX);
-          x++) {
+    final seedTop = math.max(1, centerY - searchY).toInt();
+    final seedBottom = math.min(height - 2, centerY + searchY).toInt();
+    final seedLeft = math.max(1, centerX - searchX).toInt();
+    final seedRight = math.min(width - 2, centerX + searchX).toInt();
+    for (var y = seedTop; y <= seedBottom; y++) {
+      for (var x = seedLeft; x <= seedRight; x++) {
         final index = y * width + x;
         if (closed[index] == 0) continue;
         final dx = x - centerX;

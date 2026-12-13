@@ -282,10 +282,10 @@ class AgreementPdfService {
       'party_two': 'Second Party Name',
       'first_party_role': 'First Party Role',
       'second_party_role': 'Second Party Role',
-      'signature_data': 'First Party Signature',
-      'signature_data_two': 'Second Party Signature',
-      'first_party_signed_at': 'First Party Signature Date',
-      'second_party_signed_at': 'Second Party Signature Date',
+      'first_party_sign': 'First Party Signature',
+      'second_party_sign': 'Second Party Signature',
+      'first_party_signed': 'First Party Signature Date',
+      'second_party_signed': 'Second Party Signature Date',
     };
     return configured == previousDefaults[key] ? fallback : configured;
   }
@@ -438,8 +438,8 @@ class AgreementPdfService {
       '{{first_party_role}}': _fieldVisible(data, 'first_party_role') ? _value(data, 'first_party_role') : '',
       '{{second_party_role}}': _fieldVisible(data, 'second_party_role') ? _value(data, 'second_party_role') : '',
       '{{witness_name}}': _fieldVisible(data, 'witness_name') ? _value(data, 'witness_name') : '',
-      '{{first_party_signed_at}}': _fieldVisible(data, 'first_party_signed_at') ? _formatEStampDate(_value(data, 'first_party_signed_at')) : '',
-      '{{second_party_signed_at}}': _fieldVisible(data, 'second_party_signed_at') ? _formatEStampDate(_value(data, 'second_party_signed_at')) : '',
+      '{{first_party_signed}}': _fieldVisible(data, 'first_party_signed') ? _formatEStampDate(_value(data, 'first_party_signed')) : '',
+      '{{second_party_signed}}': _fieldVisible(data, 'second_party_signed') ? _formatEStampDate(_value(data, 'second_party_signed')) : '',
     };
 
     final widgets = <pw.Widget>[];
@@ -746,8 +746,8 @@ class AgreementPdfService {
       '{{first_party_role}}': _fieldVisible(data, 'first_party_role') ? _value(data, 'first_party_role') : '',
       '{{second_party_role}}': _fieldVisible(data, 'second_party_role') ? _value(data, 'second_party_role') : '',
       '{{witness_name}}': _fieldVisible(data, 'witness_name') ? _value(data, 'witness_name') : '',
-      '{{first_party_signed_at}}': _fieldVisible(data, 'first_party_signed_at') ? _formatEStampDate(_value(data, 'first_party_signed_at')) : '',
-      '{{second_party_signed_at}}': _fieldVisible(data, 'second_party_signed_at') ? _formatEStampDate(_value(data, 'second_party_signed_at')) : '',
+      '{{first_party_signed}}': _fieldVisible(data, 'first_party_signed') ? _formatEStampDate(_value(data, 'first_party_signed')) : '',
+      '{{second_party_signed}}': _fieldVisible(data, 'second_party_signed') ? _formatEStampDate(_value(data, 'second_party_signed')) : '',
     };
     replacements.forEach((key, value) => body = body.replaceAll(key, value));
     // Older saved template snapshots may contain a literal "worldwide"
@@ -919,8 +919,8 @@ class AgreementPdfService {
             pw.SizedBox(height: 8),
             pw.Text('Role: ${_value(data, 'first_party_role', 'Owner / Rights Holder')}'),
             pw.SizedBox(height: 8),
-            if (_value(data, 'signature_data').isNotEmpty)
-              pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data'))), width: 145, height: 40, fit: pw.BoxFit.contain),
+            if (_value(data, 'first_party_sign').isNotEmpty)
+              pw.Image(pw.MemoryImage(base64Decode(_value(data, 'first_party_sign'))), width: 145, height: 40, fit: pw.BoxFit.contain),
             if (_value(data, 'first_party_thumbprint').isNotEmpty) ...[
               pw.SizedBox(height: 5),
               pw.Text('Thumb Impression', style: const pw.TextStyle(fontSize: 9)),
@@ -931,14 +931,14 @@ class AgreementPdfService {
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of First Party', style: const pw.TextStyle(fontSize: 9)),
             pw.SizedBox(height: 8),
-            pw.Text('Date: ${_formatEStampDate(_value(data, 'first_party_signed_at'))}'),
+            pw.Text('Date: ${_formatEStampDate(_value(data, 'first_party_signed'))}'),
           ])),
           pw.SizedBox(width: 24),
           pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
             pw.Text('Name: ${_value(data, 'party_two')}'),
             pw.SizedBox(height: 8),
-            if (_value(data, 'signature_data_two').isNotEmpty)
-              pw.Image(pw.MemoryImage(base64Decode(_value(data, 'signature_data_two'))), width: 145, height: 40, fit: pw.BoxFit.contain),
+            if (_value(data, 'second_party_sign').isNotEmpty)
+              pw.Image(pw.MemoryImage(base64Decode(_value(data, 'second_party_sign'))), width: 145, height: 40, fit: pw.BoxFit.contain),
             if (_value(data, 'second_party_thumbprint').isNotEmpty) ...[
               pw.SizedBox(height: 5),
               pw.Text('Thumb Impression', style: const pw.TextStyle(fontSize: 9)),
@@ -949,7 +949,7 @@ class AgreementPdfService {
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of Second Party', style: const pw.TextStyle(fontSize: 9)),
             pw.SizedBox(height: 8),
-            pw.Text('Date: ${_formatEStampDate(_value(data, 'second_party_signed_at'))}'),
+            pw.Text('Date: ${_formatEStampDate(_value(data, 'second_party_signed'))}'),
           ])),
         ]),
         pw.SizedBox(height: 28),
@@ -1223,40 +1223,40 @@ class AgreementPdfService {
     final showFirstParty = _value(data, 'first_party_thumbprint').isNotEmpty ||
         _fieldVisible(data, 'party_one') ||
         _fieldVisible(data, 'first_party_role') ||
-        _fieldVisible(data, 'signature_data') ||
-        _fieldVisible(data, 'first_party_signed_at');
+        _fieldVisible(data, 'first_party_sign') ||
+        _fieldVisible(data, 'first_party_signed');
     final showSecondParty = _value(data, 'second_party_thumbprint').isNotEmpty ||
         _fieldVisible(data, 'party_two') ||
         _fieldVisible(data, 'second_party_role') ||
-        _fieldVisible(data, 'signature_data_two') ||
-        _fieldVisible(data, 'second_party_signed_at');
+        _fieldVisible(data, 'second_party_sign') ||
+        _fieldVisible(data, 'second_party_signed');
     final partyChildren = <pw.Widget>[
       if (showFirstParty) partyBlock(
         name: _value(data, 'party_one'),
         role: _value(data, 'first_party_role', 'Owner / Rights Holder'),
-        signature: _value(data, 'signature_data'),
+        signature: _value(data, 'first_party_sign'),
         thumbprint: _value(data, 'first_party_thumbprint'),
-        signedAt: _value(data, 'first_party_signed_at'),
+        signedAt: _value(data, 'first_party_signed'),
         showName: _fieldVisible(data, 'party_one'),
         showRole: _fieldVisible(data, 'first_party_role'),
-        showSignature: _fieldVisible(data, 'signature_data'),
-        showDate: _fieldVisible(data, 'first_party_signed_at'),
+        showSignature: _fieldVisible(data, 'first_party_sign'),
+        showDate: _fieldVisible(data, 'first_party_signed'),
         nameLabelKey: 'party_one', roleLabelKey: 'first_party_role',
-        signatureLabelKey: 'signature_data', dateLabelKey: 'first_party_signed_at',
+        signatureLabelKey: 'first_party_sign', dateLabelKey: 'first_party_signed',
       ),
       if (showFirstParty && showSecondParty) pw.SizedBox(width: 55),
       if (showSecondParty) partyBlock(
         name: _value(data, 'party_two'),
         role: _value(data, 'second_party_role', 'Exclusive Rights Licensee'),
-        signature: _value(data, 'signature_data_two'),
+        signature: _value(data, 'second_party_sign'),
         thumbprint: _value(data, 'second_party_thumbprint'),
-        signedAt: _value(data, 'second_party_signed_at'),
+        signedAt: _value(data, 'second_party_signed'),
         showName: _fieldVisible(data, 'party_two'),
         showRole: _fieldVisible(data, 'second_party_role'),
-        showSignature: _fieldVisible(data, 'signature_data_two'),
-        showDate: _fieldVisible(data, 'second_party_signed_at'),
+        showSignature: _fieldVisible(data, 'second_party_sign'),
+        showDate: _fieldVisible(data, 'second_party_signed'),
         nameLabelKey: 'party_two', roleLabelKey: 'second_party_role',
-        signatureLabelKey: 'signature_data_two', dateLabelKey: 'second_party_signed_at',
+        signatureLabelKey: 'second_party_sign', dateLabelKey: 'second_party_signed',
       ),
     ];
     final partyRow = pw.Row(
@@ -1305,8 +1305,8 @@ class AgreementPdfService {
           addClauses();
         } else if (const {
           'party_one', 'party_two', 'first_party_role', 'second_party_role',
-          'signature_data', 'signature_data_two',
-          'first_party_signed_at', 'second_party_signed_at',
+          'first_party_sign', 'second_party_sign',
+          'first_party_signed', 'second_party_signed',
         }.contains(key)) {
           addParties();
         } else if (key == 'witness_name') {

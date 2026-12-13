@@ -95,7 +95,7 @@ class AgreementPdfService {
             left: x - 3.5,
             top: y - 4,
             child: pw.Transform.rotate(
-              angle: angle + math.pi / 2,
+              angle: angle + (start > end ? -math.pi / 2 : math.pi / 2),
               child: pw.Text(chars[index],
                 style: pw.TextStyle(color: color, fontSize: 7, fontWeight: pw.FontWeight.bold)),
             ),
@@ -115,7 +115,7 @@ class AgreementPdfService {
               style: pw.TextStyle(color: color, fontSize: 8, fontWeight: pw.FontWeight.bold)),
           )),
         ...arcCharacters(topArcText, math.pi * 1.12, math.pi * 1.88),
-        ...arcCharacters(bottomArcText, math.pi * .12, math.pi * .88),
+        ...arcCharacters(bottomArcText, math.pi * .88, math.pi * .12),
       ];
       final content = pw.Container(
         width: stampWidth,

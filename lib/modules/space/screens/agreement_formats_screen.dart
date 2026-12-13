@@ -1036,9 +1036,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Expanded(
               child: SizedBox(
                 height: 40,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextField(
+                child: TextField(
                   controller: _vendorStampLabelController,
                   expands: true,
                   minLines: null,
@@ -1051,7 +1049,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     contentPadding: EdgeInsets.symmetric(horizontal: 8),
                   ),
                   style: Theme.of(context).textTheme.bodyMedium,
-                ),
                 ),
               ),
             ),
@@ -1113,23 +1110,30 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     ),
                     SizedBox(
                       height: 30,
-                      child: SizedBox(
-                        width: 28,
-                        height: 28,
-                        child: FittedBox(
-                          fit: BoxFit.contain,
-                          child: Checkbox(
-                            visualDensity: VisualDensity.compact,
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                            value: _config['vendorStampRequired'] == true,
-                            onChanged: _config['vendorStampEnabled'] == true
-                                ? (value) => setState(() =>
-                                    _config['vendorStampRequired'] =
-                                        value == true)
-                                : null,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: Checkbox(
+                                visualDensity: VisualDensity.compact,
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                value: _config['vendorStampRequired'] == true,
+                                onChanged: _config['vendorStampEnabled'] == true
+                                    ? (value) => setState(() =>
+                                        _config['vendorStampRequired'] =
+                                            value == true)
+                                    : null,
+                              ),
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 2),
+                          const SizedBox(width: 24, height: 28),
+                        ],
                       ),
                     ),
                   ],

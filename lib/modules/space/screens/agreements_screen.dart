@@ -2325,14 +2325,36 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     : const Text('Update Thumb Impression', textAlign: TextAlign.center),
                 ),
                 if (_firstPartyThumbprint.isNotEmpty) ...[
-                  const Text('Thumb impression saved.', style: TextStyle(fontSize: 12)),
-                  Align(alignment: Alignment.centerLeft, child: TextButton.icon(
-                    onPressed: _saving ? null : () => setState(() {
-                      _firstPartyThumbprint = '';
-                    }),
-                    icon: const Icon(Icons.delete_outline, size: 16),
-                    label: const Text('Remove'),
-                  )),
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: Image.memory(
+                          base64Decode(_firstPartyThumbprint),
+                          width: 58,
+                          height: 58,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const SizedBox(
+                            width: 58,
+                            height: 58,
+                            child: Icon(Icons.broken_image_outlined),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text('Thumb impression saved.', style: TextStyle(fontSize: 12)),
+                      ),
+                      IconButton(
+                        tooltip: 'Remove thumb impression',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: _saving ? null : () => setState(() {
+                          _firstPartyThumbprint = '';
+                        }),
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                      ),
+                    ],
+                  ),
                 ],
               ],
             ])),
@@ -2370,14 +2392,36 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     : const Text('Update Thumb Impression', textAlign: TextAlign.center),
                 ),
                 if (_secondPartyThumbprint.isNotEmpty) ...[
-                  const Text('Thumb impression saved.', style: TextStyle(fontSize: 12)),
-                  Align(alignment: Alignment.centerLeft, child: TextButton.icon(
-                    onPressed: _saving ? null : () => setState(() {
-                      _secondPartyThumbprint = '';
-                    }),
-                    icon: const Icon(Icons.delete_outline, size: 16),
-                    label: const Text('Remove'),
-                  )),
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: Image.memory(
+                          base64Decode(_secondPartyThumbprint),
+                          width: 58,
+                          height: 58,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const SizedBox(
+                            width: 58,
+                            height: 58,
+                            child: Icon(Icons.broken_image_outlined),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text('Thumb impression saved.', style: TextStyle(fontSize: 12)),
+                      ),
+                      IconButton(
+                        tooltip: 'Remove thumb impression',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: _saving ? null : () => setState(() {
+                          _secondPartyThumbprint = '';
+                        }),
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                      ),
+                    ],
+                  ),
                 ],
               ],
             ])),

@@ -3471,15 +3471,21 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       try {
         await controller.setExposureMode(ExposureMode.auto);
         await controller.setExposurePoint(const Offset(.5, .5));
+        // Slight negative exposure compensation helps retain the fine natural
+        // thumb ridges and reduces washed-out highlights from direct light.
+        final minOffset = await controller.getMinExposureOffset();
+        final maxOffset = await controller.getMaxExposureOffset();
+        final exposureOffset = (-0.7).clamp(minOffset, maxOffset).toDouble();
+        await controller.setExposureOffset(exposureOffset);
       } on CameraException {
-        // Keep the device's automatic exposure if point metering is unsupported.
+        // Keep automatic exposure when a device does not support compensation.
       }
+      // The rear LED sits close to the lens and can create a bright hotspot on
+      // skin. Prefer soft, indirect room light over direct torch illumination.
       try {
-        await controller.setFlashMode(FlashMode.torch);
+        await controller.setFlashMode(FlashMode.off);
       } on CameraException {
-        if (mounted) {
-          setState(() => _status = 'Flash unavailable — use bright, even lighting');
-        }
+        // Some camera implementations do not expose flash control.
       }
       if (mounted) {
         setState(() {
@@ -3655,8 +3661,10 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     // high skin coverage: that was preventing auto-capture when the thumb was
     // correctly placed close to the guide edges.
     final fingerPresent = skinSamples == 0 || skinRatio >= .08;
+    // Reject washed-out frames: clipped highlights flatten the natural
+    // fingerprint ridges even when the overall frame looks bright enough.
     final exposureUsable =
-        mean >= 48 && mean <= 218 && darkRatio < .28 && clippedRatio < .06;
+        mean >= 55 && mean <= 195 && darkRatio < .30 && clippedRatio < .025;
     final previousSharpness = _previousFrameSharpness;
     final stableBrightness = _previousFrameMean != null &&
         (mean - _previousFrameMean!).abs() < 4.0;
@@ -3669,7 +3677,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     // A small Laplacian score alone can accept a steady but blurred image.
     // Require usable exposure and repeatable edge detail across consecutive
     // frames before taking a still photo.
-    if (fingerPresent && exposureUsable && sharpness >= 8 &&
+    if (fingerPresent && exposureUsable && sharpness >= 12 &&
         stableBrightness && stableFocus) {
       _clearStableFrames++;
     } else {
@@ -3693,9 +3701,9 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       final message = !fingerPresent
           ? 'Place your thumb fully inside the guide'
           : !exposureUsable
-              ? 'Adjust lighting — avoid shadows and bright glare'
+              ? 'Use soft side lighting — avoid direct light and glare'
               : sharpness < 14
-                  ? 'Hold still and let the camera focus on the thumb ridges'
+                  ? 'Hold still; keep the thumb ridges in clear focus'
                   : 'Keep your thumb steady for a clear capture';
       if (_status != message) setState(() => _status = message);
     }
@@ -3738,12 +3746,17 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         await camera.setFocusPoint(const Offset(.5, .5));
         await camera.setExposureMode(ExposureMode.auto);
         await camera.setExposurePoint(const Offset(.5, .5));
+        final minOffset = await camera.getMinExposureOffset();
+        final maxOffset = await camera.getMaxExposureOffset();
+        await camera.setExposureOffset(
+          (-0.7).clamp(minOffset, maxOffset).toDouble(),
+        );
       } on CameraException {
         // Keep the camera's best supported automatic focus/exposure settings.
       }
       await Future<void>.delayed(const Duration(milliseconds: 900));
-      if (camera.value.flashMode != FlashMode.torch) {
-        await camera.setFlashMode(FlashMode.torch);
+      if (camera.value.flashMode != FlashMode.off) {
+        await camera.setFlashMode(FlashMode.off);
       }
       final photo = await camera.takePicture();
       final originalBytes = await photo.readAsBytes();
@@ -3862,7 +3875,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
                       style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
                     ),
                   ),
-                  const Icon(Icons.flash_on_rounded, color: Colors.amber, size: 25),
+                  const Icon(Icons.light_mode_rounded, color: Colors.amber, size: 23),
                 ],
               ),
               const SizedBox(height: 5),
@@ -3920,7 +3933,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
                               right: 0,
                               bottom: 22,
                               child: Text(
-                                'PROCESSING RIDGES',
+                                'SAVING THUMB IMAGE',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.w800, letterSpacing: 2),
                               ),

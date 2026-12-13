@@ -3814,12 +3814,17 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
 
         final alpha = pixel.a.round().clamp(0, 255);
         if (alpha == 0) continue;
+
+        // Fingerprint impressions are easier to inspect and print when the
+        // colour cast is removed. Keep a grayscale ridge image with its
+        // original soft segmentation alpha instead of tinting skin pixels.
+        final ridgeTone = enhancedY.round().clamp(0, 255);
         output.setPixelRgba(
           x,
           y,
-          (pixel.r.toDouble() + delta).round().clamp(0, 255),
-          (pixel.g.toDouble() + delta).round().clamp(0, 255),
-          (pixel.b.toDouble() + delta).round().clamp(0, 255),
+          ridgeTone,
+          ridgeTone,
+          ridgeTone,
           alpha,
         );
       }

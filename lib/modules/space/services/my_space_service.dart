@@ -87,7 +87,6 @@ class MySpaceService {
     // Idempotent add-on tables; no change to the existing Space schema.
     await _ensureCollectionTables(db);
     await _ensureSectionTables(db);
-    await _ensureAgreementCnicColumn(db);
     await _ensureDocumentTables(db);
     await CatalogDatabaseSchema.ensure(db);
     await content_id.DatabaseSchema.create(db, content_id.DatabaseSchema.version);
@@ -119,49 +118,6 @@ class MySpaceService {
         updated_at TEXT NOT NULL
       )
     ''');
-  }
-
-  Future<void> _ensureAgreementCnicColumn(Database db) async {
-    final columns = await db.rawQuery('PRAGMA table_info(work_agreements)');
-    if (!columns.any((column) => column['name'] == 'cnic')) {
-      await db.execute("ALTER TABLE work_agreements ADD COLUMN cnic TEXT NOT NULL DEFAULT ''");
-    }
-
-    // Backfill CNIC from legacy notes metadata without overwriting column data.
-    final rows = await db.query(
-      'work_agreements',
-      columns: ['id', 'cnic', 'notes'],
-      where: "cnic = '' OR cnic IS NULL",
-    );
-    final markers = [
-      RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]'),
-      RegExp(r'\[\[AGREEMENT_DATA:([^\]]+)\]\]'),
-    ];
-    for (final row in rows) {
-      final notes = row['notes']?.toString() ?? '';
-      RegExpMatch? match;
-      for (final marker in markers) {
-        match = marker.firstMatch(notes);
-        if (match != null) break;
-      }
-      if (match == null) continue;
-      Map<String, dynamic> metadata;
-      try {
-        metadata = Map<String, dynamic>.from(
-          jsonDecode(utf8.decode(base64Decode(match.group(1)!))),
-        );
-      } catch (_) {
-        continue;
-      }
-      final cnic = metadata['cnic']?.toString().trim() ?? '';
-      if (cnic.isEmpty) continue;
-      await db.update(
-        'work_agreements',
-        {'cnic': cnic},
-        where: "id = ? AND (cnic = '' OR cnic IS NULL)",
-        whereArgs: [row['id']],
-      );
-    }
   }
 
   Future<void> _ensureSectionTables(Database db) async {

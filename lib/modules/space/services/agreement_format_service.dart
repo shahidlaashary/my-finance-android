@@ -96,6 +96,8 @@ class AgreementFormatService {
       'barcodeEnabled': true,
       'qrCodeEnabled': true,
       'vendorStampPosition': 'belowQrCode',
+      'qrVerificationTextEnabled': true,
+      'qrVerificationTextRequired': false,
       'declarationEnabled': true,
       'pageNumbersEnabled': true,
       'declarationLanguage': 'English',

@@ -1508,6 +1508,7 @@ class AgreementPdfService {
     if (configuredFields is! List) fields.addAll(fieldsByKey.values);
     final qrSize = qrSizeFor(fields);
     final stampQr = barcode.Barcode.qrCode();
+    final vendorStamp = _vendorStampWidget(data);
     pw.Widget fieldRow(List<String> row, int index) => pw.Padding(
       padding: const pw.EdgeInsets.only(bottom: fieldBottomPadding),
       child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -1568,13 +1569,21 @@ class AgreementPdfService {
                     .map((entry) => fieldRow(entry.value, entry.key)),
                 ],
               )),
-              if (showQrCode) ...[
+              if (showQrCode || vendorStamp != null) ...[
                 pw.SizedBox(width: 12),
-                pw.BarcodeWidget(
-                  barcode: stampQr,
-                  data: stampId,
-                  width: qrSize,
-                  height: qrSize,
+                pw.Column(
+                  mainAxisSize: pw.MainAxisSize.min,
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  children: [
+                    if (showQrCode)
+                      pw.BarcodeWidget(
+                        barcode: stampQr,
+                        data: stampId,
+                        width: qrSize,
+                        height: qrSize,
+                      ),
+                    if (vendorStamp != null) vendorStamp,
+                  ],
                 ),
               ],
             ]),
@@ -1591,7 +1600,6 @@ class AgreementPdfService {
           pw.SizedBox(height: 10),
           ..._buildEStampAgreementSection(data),
         ],
-        if (_vendorStampWidget(data) != null) _vendorStampWidget(data)!,
       ],
     ));
     return document.save();

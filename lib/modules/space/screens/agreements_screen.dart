@@ -3165,7 +3165,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       );
       final controller = CameraController(
         camera,
-        ResolutionPreset.veryHigh,
+        ResolutionPreset.max,
         enableAudio: false,
         imageFormatGroup: ImageFormatGroup.yuv420,
       );
@@ -3180,6 +3180,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       try {
         await controller.setFocusMode(FocusMode.auto);
         await controller.setFocusPoint(const Offset(.5, .5));
+        await Future<void>.delayed(const Duration(milliseconds: 650));
       } on CameraException {
         // Focus controls vary by camera hardware.
       }
@@ -3245,7 +3246,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     final sharpness = (lapSquares / count) - (lapSum / count) * (lapSum / count);
     final stable = _previousFrameMean != null && (mean - _previousFrameMean!).abs() < 5.5;
     _previousFrameMean = mean;
-    if (sharpness >= 18 && stable) {
+    if (sharpness >= 9 && stable) {
       _clearStableFrames++;
     } else {
       _clearStableFrames = 0;
@@ -3279,7 +3280,15 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       if (camera.value.isStreamingImages) {
         await camera.stopImageStream();
       }
-      await Future<void>.delayed(const Duration(milliseconds: 250));
+      try {
+        await camera.setFocusMode(FocusMode.auto);
+        await camera.setFocusPoint(const Offset(.5, .5));
+        await camera.setExposureMode(ExposureMode.auto);
+        await camera.setExposurePoint(const Offset(.5, .5));
+      } on CameraException {
+        // Keep the camera's best supported automatic focus/exposure settings.
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 900));
       if (camera.value.flashMode != FlashMode.torch) {
         await camera.setFlashMode(FlashMode.torch);
       }
@@ -3326,11 +3335,11 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       // background pixels remain transparent through the enhancement pass.
       final enhancedCrop = _enhanceFingerprintRidges(segmentedThumb);
       final sharpness = _estimateRidgeSharpness(enhancedCrop);
-      if (sharpness < 14.0) {
+      if (sharpness < 4.5) {
         if (mounted) {
-          setState(() => _status = 'Image is blurry — hold steady, improve focus and capture again');
+          setState(() => _status = 'Image is soft — move slightly farther from the camera and hold steady');
           ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-            const SnackBar(content: Text('Thumb ridges are not clear enough. Please hold steady and try again.')),
+            const SnackBar(content: Text('Thumb image is too soft. Move the thumb slightly farther from the lens, keep it still, and try again.')),
           );
         }
         return null;

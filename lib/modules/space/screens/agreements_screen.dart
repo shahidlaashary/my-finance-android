@@ -2702,7 +2702,6 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   final List<List<Offset>> _strokes = [];
   final List<List<Offset>> _redo = [];
   final Set<int> _erasedStrokeIndexes = {};
-  final List<Map<String, String>> _saved = [];
   final _typeController = TextEditingController();
   final _typeKey = GlobalKey();
   static const List<String> _handwritingFonts = [
@@ -2765,7 +2764,9 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     super.initState();
     _typeController.text = widget.partyName;
     _fontLoadFuture = _loadBundledFonts();
-    _loadSaved();
+    SharedPreferences.getInstance().then(
+      (prefs) => prefs.remove('agreement_saved_signatures_v1'),
+    );
   }
 
   @override
@@ -2791,25 +2792,6 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     }
   }
 
-  Future<void> _loadSaved() async {
-    final prefs = await SharedPreferences.getInstance();
-    try {
-      final value = jsonDecode(prefs.getString('agreement_saved_signatures_v1') ?? '[]');
-      if (value is List) {
-        _saved.addAll(value.whereType<Map>().map((e) => {
-          'name': e['name']?.toString() ?? 'Signature',
-          'data': e['data']?.toString() ?? '',
-        }).where((e) => e['data']!.isNotEmpty));
-      }
-      if (mounted) setState(() {});
-    } catch (_) {}
-  }
-
-  Future<void> _persist() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('agreement_saved_signatures_v1', jsonEncode(_saved));
-  }
-
   Future<String?> _drawData() async {
     final boundary = _key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     if (boundary == null || _strokes.isEmpty) return null;
@@ -2817,25 +2799,6 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     return data == null ? null : base64Encode(data.buffer.asUint8List());
-  }
-
-  Future<void> _saveToLibrary() async {
-    final data = _mode == 0 ? await _drawData() : (_mode == 1 ? await _typeData() : _captured);
-    if (data == null || !mounted) return;
-    final c = TextEditingController(text: widget.partyName.trim().isEmpty ? 'My Signature' : widget.partyName.trim());
-    final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('Save Signature'),
-      content: TextField(controller: c, autofocus: true, decoration: const InputDecoration(labelText: 'Name')),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Save')),
-      ],
-    ));
-    c.dispose();
-    if (name == null || name.isEmpty) return;
-    _saved.insert(0, {'name': name, 'data': data});
-    await _persist();
-    if (mounted) setState(() => _mode = 2);
   }
 
   TextStyle _typedStyle() => TextStyle(
@@ -3205,25 +3168,6 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     ),
   ]);
 
-  Widget _savedPanel() => _saved.isEmpty
-    ? const Padding(padding: EdgeInsets.all(18), child: Text('No saved signatures yet.'))
-    : SizedBox(height: 230, child: ListView.builder(
-        itemCount: _saved.length,
-        itemBuilder: (context, i) => ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: SizedBox(width: 72, child: Image.memory(base64Decode(_saved[i]['data']!), fit: BoxFit.contain)),
-          title: Text(_saved[i]['name']!),
-          onTap: () => _manageSaved(i, 'select'),
-          trailing: PopupMenuButton<String>(
-            onSelected: (v) => _manageSaved(i, v),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'rename', child: Text('Rename')),
-              PopupMenuItem(value: 'delete', child: Text('Delete')),
-            ],
-          ),
-        ),
-      ));
-
   Widget _signatureFormatButton({
     required IconData icon,
     required String label,
@@ -3320,15 +3264,12 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
           _signatureModeChip(1, 'Type', Icons.text_fields),
           const SizedBox(width: 4),
           _signatureModeChip(2, 'Capture', Icons.camera_alt_outlined),
-          const SizedBox(width: 4),
-          _signatureModeChip(3, 'Saved', Icons.bookmark_outline),
         ],
       ),
       const SizedBox(height: 12),
       if (_mode == 0) _drawPanel(),
       if (_mode == 1) _typePanel(),
       if (_mode == 2) _capturePanel(),
-      if (_mode == 3) _savedPanel(),
     ]))),
     actions: [
       Row(
@@ -3342,16 +3283,6 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
               ),
             ),
           if (_mode == 1 && _visibleFonts < _handwritingFonts.length)
-            const SizedBox(width: 5),
-          if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
-            Expanded(
-              child: OutlinedButton(
-                onPressed: _saveToLibrary,
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
-                child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Save to Library')),
-              ),
-            ),
-          if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
             const SizedBox(width: 5),
           if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
             Expanded(

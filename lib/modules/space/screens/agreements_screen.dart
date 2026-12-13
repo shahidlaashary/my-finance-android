@@ -2317,7 +2317,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureThumbprint(secondParty: false),
                   icon: const Icon(Icons.fingerprint_rounded),
-                  label: Text(_firstPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Update Thumb Impression'),
+                  label: _firstPartyThumbprint.isEmpty
+                    ? const Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text('Thumb Impressions', maxLines: 1, softWrap: false),
+                        Text('Optional', maxLines: 1, softWrap: false),
+                      ])
+                    : const Text('Update Thumb Impression', textAlign: TextAlign.center),
                 ),
                 if (_firstPartyThumbprint.isNotEmpty) ...[
                   const Text('Thumb impression saved.', style: TextStyle(fontSize: 12)),
@@ -2357,7 +2362,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureThumbprint(secondParty: true),
                   icon: const Icon(Icons.fingerprint_rounded),
-                  label: Text(_secondPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Update Thumb Impression'),
+                  label: _secondPartyThumbprint.isEmpty
+                    ? const Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text('Thumb Impressions', maxLines: 1, softWrap: false),
+                        Text('Optional', maxLines: 1, softWrap: false),
+                      ])
+                    : const Text('Update Thumb Impression', textAlign: TextAlign.center),
                 ),
                 if (_secondPartyThumbprint.isNotEmpty) ...[
                   const Text('Thumb impression saved.', style: TextStyle(fontSize: 12)),
@@ -3013,11 +3023,11 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     selected: _mode == mode,
     onSelected: (_) => setState(() => _mode = mode),
     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    visualDensity: VisualDensity.compact,
-    padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 0),
-    labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-    avatar: Icon(icon, size: 15),
-    label: Text(label, style: const TextStyle(fontSize: 11)),
+    visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+    padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 0),
+    labelPadding: const EdgeInsets.symmetric(horizontal: 1),
+    avatar: Icon(icon, size: 13),
+    label: Text(label, style: const TextStyle(fontSize: 10)),
   );
 
   @override

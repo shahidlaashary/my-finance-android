@@ -552,261 +552,300 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     ],
   );
   Widget _eStampPdfDisplaySettings() {
-    const options = [
-      ('showBarcode', 'Show Barcode'),
-      ('showQrCode', 'Show QR Code'),
-      ('showDeclaration', 'Show Declaration'),
-      ('showPageNumbers', 'Show Page Numbers'),
-    ];
     final declarationLanguage =
         _config['declarationLanguage']?.toString() ?? 'English';
-    final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
-        'jameel_noori_nastaleeq';
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
-              child: Text(
-                'PDF Display',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            ...options.map((option) => SwitchListTile(
-              dense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-              title: Text(option.$2),
-              value: _config[option.$1] != false,
-              onChanged: (value) => setState(
-                () => _config[option.$1] = value,
-              ),
-            )),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: DropdownButtonFormField<String>(
-                value: const {
-                  'belowQrCode',
-                  'belowDetails',
-                  'belowDeclaration',
-                  'afterAgreement',
-                }.contains(_config['vendorStampPosition'])
-                    ? _config['vendorStampPosition'] as String
-                    : 'belowQrCode',
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Vendor Stamp Position',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-                items: const [
-                  DropdownMenuItem(
-                    value: 'belowQrCode',
-                    child: Text('Below QR Code'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'belowDetails',
-                    child: Text('Below E-Stamp Details'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'belowDeclaration',
-                    child: Text('Below Declaration'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'afterAgreement',
-                    child: Text('After Agreement Section'),
-                  ),
-                ],
-                onChanged: (value) => setState(
-                  () => _config['vendorStampPosition'] = value ?? 'belowQrCode',
+
+    Widget optionCard(String key, String title) => Expanded(
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 5, 6, 5),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-            ),
-            const Divider(height: 12),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Declaration Content',
-                    style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    value: _config['declarationType']?.toString() == 'accuracy'
-                        ? 'accuracy' : 'standard',
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Declaration',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'standard',
-                        child: Text('Standard Declaration')),
-                      DropdownMenuItem(value: 'accuracy',
-                        child: Text('Information Accuracy Declaration')),
-                      DropdownMenuItem(value: 'transaction',
-                        child: Text('Transaction Validity & Verification Note')),
-                    ],
-                    onChanged: (value) {
-                      if (value == null) return;
-                      setState(() {
-                        final current = _config['declarationType']?.toString() ?? 'standard';
-                        void saveCurrent() {
-                          if (current == 'accuracy') {
-                            _config['declarationAccuracyTextEnglish'] =
-                                _declarationEnglishController.text;
-                            _config['declarationAccuracyTextUrdu'] =
-                                _declarationUrduController.text;
-                          } else if (current == 'transaction') {
-                            _config['declarationTransactionTextEnglish'] =
-                                _declarationEnglishController.text;
-                            _config['declarationTransactionTextUrdu'] =
-                                _declarationUrduController.text;
-                          } else {
-                            _config['declarationTextEnglish'] =
-                                _declarationEnglishController.text;
-                            _config['declarationTextUrdu'] =
-                                _declarationUrduController.text;
-                          }
-                        }
-                        saveCurrent();
-                        _config['declarationType'] = value;
-                        final accuracy = value == 'accuracy';
-                        final transaction = value == 'transaction';
-                        _declarationEnglishController.text = accuracy
-                            ? (_config['declarationAccuracyTextEnglish']?.toString() ??
-                                AgreementFormatService.defaultAccuracyDeclarationEnglish)
-                            : transaction
-                                ? (_config['declarationTransactionTextEnglish']?.toString() ??
-                                    AgreementFormatService.defaultTransactionDeclarationEnglish)
-                                : (_config['declarationTextEnglish']?.toString() ??
-                                    AgreementFormatService.defaultDeclarationEnglish);
-                        _declarationUrduController.text = accuracy
-                            ? (_config['declarationAccuracyTextUrdu']?.toString() ??
-                                AgreementFormatService.defaultAccuracyDeclarationUrdu)
-                            : transaction
-                                ? (_config['declarationTransactionTextUrdu']?.toString() ??
-                                    AgreementFormatService.defaultTransactionDeclarationUrdu)
-                                : (_config['declarationTextUrdu']?.toString() ??
-                                    AgreementFormatService.defaultDeclarationUrdu);
-                      });
-                    },
+              SizedBox(
+                height: 24,
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child: Switch.adaptive(
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    value: _config[key] != false,
+                    onChanged: (value) => setState(() => _config[key] = value),
                   ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    value: declarationLanguage,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Declaration Language',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'English', child: Text('English')),
-                      DropdownMenuItem(value: 'Urdu', child: Text('Urdu')),
-                      DropdownMenuItem(value: 'Both', child: Text('Both')),
-                    ],
-                    onChanged: (value) => setState(() =>
-                      _config['declarationLanguage'] = value ?? 'English'),
-                  ),
-                  if (declarationLanguage == 'English' ||
-                      declarationLanguage == 'Both') ...[
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _declarationEnglishController,
-                      minLines: 3,
-                      maxLines: 5,
-                      textAlignVertical: TextAlignVertical.top,
-                      decoration: const InputDecoration(
-                        labelText: 'English Declaration',
-                        alignLabelWithHint: true,
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ],
-                  if (declarationLanguage == 'Urdu' ||
-                      declarationLanguage == 'Both') ...[
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      value: _urduFontOptions.containsKey(
-                              _config['declarationUrduFont']?.toString())
-                          ? _config['declarationUrduFont']?.toString()
-                          : 'jameel_noori_nastaleeq',
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Urdu Declaration Font',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      items: _urduFontOptions.entries.map((entry) =>
-                        DropdownMenuItem<String>(
-                          value: entry.key,
-                          child: Text(entry.value),
-                        )).toList(),
-                      onChanged: (value) async {
-                        if (value == null) return;
-                        setState(() => _config['declarationUrduFont'] = value);
-                        try {
-                          await _loadUrduPreviewFont();
-                          if (mounted) setState(() {});
-                        } catch (error) {
-                          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Unable to load font: $error')),
-                          );
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _declarationUrduController,
-                      minLines: 3,
-                      maxLines: 5,
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.right,
-                      style: TextStyle(
-                        fontFamily: _urduPreviewFontFamily,
-                      ),
-                      textAlignVertical: TextAlignVertical.top,
-                      decoration: const InputDecoration(
-                        labelText: 'Urdu Declaration',
-                        alignLabelWithHint: true,
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ],
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: () => setState(() {
-                        _config['declarationLanguage'] = 'English';
-                        final accuracy =
-                            _config['declarationType']?.toString() == 'accuracy';
-                        final transaction =
-                            _config['declarationType']?.toString() == 'transaction';
-                        _declarationEnglishController.text = accuracy
-                            ? AgreementFormatService.defaultAccuracyDeclarationEnglish
-                            : transaction
-                                ? AgreementFormatService.defaultTransactionDeclarationEnglish
-                                : AgreementFormatService.defaultDeclarationEnglish;
-                        _declarationUrduController.text = accuracy
-                            ? AgreementFormatService.defaultAccuracyDeclarationUrdu
-                            : transaction
-                                ? AgreementFormatService.defaultTransactionDeclarationUrdu
-                                : AgreementFormatService.defaultDeclarationUrdu;
-                      }),
-                      icon: const Icon(Icons.restart_alt, size: 18),
-                      label: const Text('Reset to Default'),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 2, 6, 8),
+                  child: Text(
+                    'PDF Display',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                Row(
+                  children: [
+                    optionCard('showBarcode', 'Show Barcode'),
+                    const SizedBox(width: 8),
+                    optionCard('showQrCode', 'Show QR Code'),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    optionCard('showDeclaration', 'Show Decoration'),
+                    const SizedBox(width: 8),
+                    optionCard('showPageNumbers', 'Show Page Number'),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 10, 2, 0),
+                  child: DropdownButtonFormField<String>(
+                    value: const {
+                      'belowQrCode',
+                      'belowDetails',
+                      'belowDeclaration',
+                      'afterAgreement',
+                    }.contains(_config['vendorStampPosition'])
+                        ? _config['vendorStampPosition'] as String
+                        : 'belowQrCode',
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Vendor Stamp Position',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'belowQrCode', child: Text('Below QR Code')),
+                      DropdownMenuItem(value: 'belowDetails', child: Text('Below E-Stamp Details')),
+                      DropdownMenuItem(value: 'belowDeclaration', child: Text('Below Declaration')),
+                      DropdownMenuItem(value: 'afterAgreement', child: Text('After Agreement Section')),
+                    ],
+                    onChanged: (value) => setState(
+                      () => _config['vendorStampPosition'] = value ?? 'belowQrCode',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Decoration Content',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                                Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Declaration Content',
+                                    style: Theme.of(context).textTheme.titleSmall),
+                                  const SizedBox(height: 10),
+                                  DropdownButtonFormField<String>(
+                                    value: _config['declarationType']?.toString() == 'accuracy'
+                                        ? 'accuracy' : 'standard',
+                                    isExpanded: true,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Declaration',
+                                      border: OutlineInputBorder(),
+                                      isDense: true,
+                                    ),
+                                    items: const [
+                                      DropdownMenuItem(value: 'standard',
+                                        child: Text('Standard Declaration')),
+                                      DropdownMenuItem(value: 'accuracy',
+                                        child: Text('Information Accuracy Declaration')),
+                                      DropdownMenuItem(value: 'transaction',
+                                        child: Text('Transaction Validity & Verification Note')),
+                                    ],
+                                    onChanged: (value) {
+                                      if (value == null) return;
+                                      setState(() {
+                                        final current = _config['declarationType']?.toString() ?? 'standard';
+                                        void saveCurrent() {
+                                          if (current == 'accuracy') {
+                                            _config['declarationAccuracyTextEnglish'] =
+                                                _declarationEnglishController.text;
+                                            _config['declarationAccuracyTextUrdu'] =
+                                                _declarationUrduController.text;
+                                          } else if (current == 'transaction') {
+                                            _config['declarationTransactionTextEnglish'] =
+                                                _declarationEnglishController.text;
+                                            _config['declarationTransactionTextUrdu'] =
+                                                _declarationUrduController.text;
+                                          } else {
+                                            _config['declarationTextEnglish'] =
+                                                _declarationEnglishController.text;
+                                            _config['declarationTextUrdu'] =
+                                                _declarationUrduController.text;
+                                          }
+                                        }
+                                        saveCurrent();
+                                        _config['declarationType'] = value;
+                                        final accuracy = value == 'accuracy';
+                                        final transaction = value == 'transaction';
+                                        _declarationEnglishController.text = accuracy
+                                            ? (_config['declarationAccuracyTextEnglish']?.toString() ??
+                                                AgreementFormatService.defaultAccuracyDeclarationEnglish)
+                                            : transaction
+                                                ? (_config['declarationTransactionTextEnglish']?.toString() ??
+                                                    AgreementFormatService.defaultTransactionDeclarationEnglish)
+                                                : (_config['declarationTextEnglish']?.toString() ??
+                                                    AgreementFormatService.defaultDeclarationEnglish);
+                                        _declarationUrduController.text = accuracy
+                                            ? (_config['declarationAccuracyTextUrdu']?.toString() ??
+                                                AgreementFormatService.defaultAccuracyDeclarationUrdu)
+                                            : transaction
+                                                ? (_config['declarationTransactionTextUrdu']?.toString() ??
+                                                    AgreementFormatService.defaultTransactionDeclarationUrdu)
+                                                : (_config['declarationTextUrdu']?.toString() ??
+                                                    AgreementFormatService.defaultDeclarationUrdu);
+                                      });
+                                    },
+                                  ),
+                                  const SizedBox(height: 10),
+                                  DropdownButtonFormField<String>(
+                                    value: declarationLanguage,
+                                    isExpanded: true,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Declaration Language',
+                                      border: OutlineInputBorder(),
+                                      isDense: true,
+                                    ),
+                                    items: const [
+                                      DropdownMenuItem(value: 'English', child: Text('English')),
+                                      DropdownMenuItem(value: 'Urdu', child: Text('Urdu')),
+                                      DropdownMenuItem(value: 'Both', child: Text('Both')),
+                                    ],
+                                    onChanged: (value) => setState(() =>
+                                      _config['declarationLanguage'] = value ?? 'English'),
+                                  ),
+                                  if (declarationLanguage == 'English' ||
+                                      declarationLanguage == 'Both') ...[
+                                    const SizedBox(height: 12),
+                                    TextField(
+                                      controller: _declarationEnglishController,
+                                      minLines: 3,
+                                      maxLines: 5,
+                                      textAlignVertical: TextAlignVertical.top,
+                                      decoration: const InputDecoration(
+                                        labelText: 'English Declaration',
+                                        alignLabelWithHint: true,
+                                        border: OutlineInputBorder(),
+                                      ),
+                                    ),
+                                  ],
+                                  if (declarationLanguage == 'Urdu' ||
+                                      declarationLanguage == 'Both') ...[
+                                    const SizedBox(height: 12),
+                                    DropdownButtonFormField<String>(
+                                      value: _urduFontOptions.containsKey(
+                                              _config['declarationUrduFont']?.toString())
+                                          ? _config['declarationUrduFont']?.toString()
+                                          : 'jameel_noori_nastaleeq',
+                                      isExpanded: true,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Urdu Declaration Font',
+                                        border: OutlineInputBorder(),
+                                        isDense: true,
+                                      ),
+                                      items: _urduFontOptions.entries.map((entry) =>
+                                        DropdownMenuItem<String>(
+                                          value: entry.key,
+                                          child: Text(entry.value),
+                                        )).toList(),
+                                      onChanged: (value) async {
+                                        if (value == null) return;
+                                        setState(() => _config['declarationUrduFont'] = value);
+                                        try {
+                                          await _loadUrduPreviewFont();
+                                          if (mounted) setState(() {});
+                                        } catch (error) {
+                                          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(content: Text('Unable to load font: $error')),
+                                          );
+                                        }
+                                      },
+                                    ),
+                                    const SizedBox(height: 12),
+                                    TextField(
+                                      controller: _declarationUrduController,
+                                      minLines: 3,
+                                      maxLines: 5,
+                                      textDirection: TextDirection.rtl,
+                                      textAlign: TextAlign.right,
+                                      style: TextStyle(
+                                        fontFamily: _urduPreviewFontFamily,
+                                      ),
+                                      textAlignVertical: TextAlignVertical.top,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Urdu Declaration',
+                                        alignLabelWithHint: true,
+                                        border: OutlineInputBorder(),
+                                      ),
+                                    ),
+                                  ],
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton.icon(
+                                      onPressed: () => setState(() {
+                                        _config['declarationLanguage'] = 'English';
+                                        final accuracy =
+                                            _config['declarationType']?.toString() == 'accuracy';
+                                        final transaction =
+                                            _config['declarationType']?.toString() == 'transaction';
+                                        _declarationEnglishController.text = accuracy
+                                            ? AgreementFormatService.defaultAccuracyDeclarationEnglish
+                                            : transaction
+                                                ? AgreementFormatService.defaultTransactionDeclarationEnglish
+                                                : AgreementFormatService.defaultDeclarationEnglish;
+                                        _declarationUrduController.text = accuracy
+                                            ? AgreementFormatService.defaultAccuracyDeclarationUrdu
+                                            : transaction
+                                                ? AgreementFormatService.defaultTransactionDeclarationUrdu
+                                                : AgreementFormatService.defaultDeclarationUrdu;
+                                      }),
+                                      icon: const Icon(Icons.restart_alt, size: 18),
+                                      label: const Text('Reset to Default'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 

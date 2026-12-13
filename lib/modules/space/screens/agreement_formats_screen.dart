@@ -657,17 +657,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Decoration Content',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
                                 Padding(
                               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Declaration Content',
+                                  Text('Decoration Content',
                                     style: Theme.of(context).textTheme.titleSmall),
                                   const SizedBox(height: 10),
                                   DropdownButtonFormField<String>(

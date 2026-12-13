@@ -3115,11 +3115,11 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     const radius = 4;
     final output = img.copy(source);
     for (var y = 0; y < height; y++) {
-      final top = (y - radius).clamp(0, height - 1);
-      final bottom = (y + radius).clamp(0, height - 1);
+      final top = (y - radius).clamp(0, height - 1).toInt();
+      final bottom = (y + radius).clamp(0, height - 1).toInt();
       for (var x = 0; x < width; x++) {
-        final left = (x - radius).clamp(0, width - 1);
-        final right = (x + radius).clamp(0, width - 1);
+        final left = (x - radius).clamp(0, width - 1).toInt();
+        final right = (x + radius).clamp(0, width - 1).toInt();
         final stride = width + 1;
         final localSum =
             integral[(bottom + 1) * stride + right + 1] -

@@ -1332,10 +1332,17 @@ class AgreementPdfService {
     ];
   }
 
+  bool _cnicVisible(Map<String, Object?> data) {
+    final fields = _formatConfig(data)['fields'];
+    if (fields is! List) return true;
+    final cnicField = fields.whereType<Map>().where((item) => item['key']?.toString() == 'cnic');
+    return cnicField.isEmpty || cnicField.first['visible'] != false;
+  }
+
   String _applicantWithCnic(String applicant, String cnic) {
     final id = cnic.replaceAll(RegExp(r'\D'), '');
     if (id.length != 13) return applicant;
-    return '$applicant (${id.substring(0, 5)}-${id.substring(5, 12)}-${id.substring(12)})';
+    return '$applicant [${id.substring(0, 5)}-${id.substring(5, 12)}-${id.substring(12)}]';
   }
 
   Future<Uint8List> _buildEStamp(
@@ -1468,7 +1475,7 @@ class AgreementPdfService {
       'type': ['Type', _value(data, 'type', v('type', 'Low Denomination'))],
       'amount': ['Amount', _value(data, 'amount', v('amount', 'Rs 100/-'))],
       'description': ['Description', _value(data, 'description', v('description', 'AFFIDAVIT-4'))],
-      'applicant': ['Applicant', _applicantWithCnic(_value(data, 'applicant', v('applicant', '[Applicant Name]')), _value(data, 'cnic', v('cnic', '')))],
+      'applicant': ['Applicant', _applicantWithCnic(_value(data, 'applicant', v('applicant', '[Applicant Name]')), _cnicVisible(data) ? _value(data, 'cnic', v('cnic', '')) : '')],
       's/o': ['S/O', _value(data, 's/o', v('s/o', '[S/O]'))],
       'agent': ['Agent', signatoryValue],
       'address': ['Address', _value(data, 'address', '[Address]')],

@@ -24,8 +24,8 @@ Future<bool?> showEStampVendorEditor({
   final vendorController = TextEditingController(
     text: existing?['vendor_name']?.toString() ?? '',
   );
-  final courtTextController = TextEditingController(
-    text: existing?['court_text']?.toString() ?? '',
+  final courtOfficeShopController = TextEditingController(
+    text: existing?['court_office_shop']?.toString() ?? '',
   );
   var province = existing?['province']?.toString() ?? 'Punjab';
   final formKey = GlobalKey<FormState>();
@@ -112,9 +112,9 @@ Future<bool?> showEStampVendorEditor({
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
-                    controller: courtTextController,
+                    controller: courtOfficeShopController,
                     decoration: const InputDecoration(
-                      labelText: 'Court / Office Text',
+                      labelText: 'Court / Office / Shop',
                       border: OutlineInputBorder(),
                       isDense: true,
                       contentPadding: EdgeInsets.symmetric(
@@ -153,7 +153,7 @@ Future<bool?> showEStampVendorEditor({
                     'cityCode': cityCodeController.text.trim().toUpperCase(),
                     'province': province,
                     'provinceCode': provinceCodes[province]!,
-                    'courtText': courtTextController.text.trim(),
+                    'courtOfficeShop': courtOfficeShopController.text.trim(),
                   };
                   if (existing == null) {
                     await MySpaceService.instance.addEStampVendorCity(
@@ -162,7 +162,7 @@ Future<bool?> showEStampVendorEditor({
                       cityCode: values['cityCode']!,
                       province: values['province']!,
                       provinceCode: values['provinceCode']!,
-                      courtText: values['courtText']!,
+                      courtOfficeShop: values['courtOfficeShop']!,
                     );
                   } else {
                     await MySpaceService.instance.updateEStampVendorCity(
@@ -172,7 +172,7 @@ Future<bool?> showEStampVendorEditor({
                       cityCode: values['cityCode']!,
                       province: values['province']!,
                       provinceCode: values['provinceCode']!,
-                      courtText: values['courtText']!,
+                      courtOfficeShop: values['courtOfficeShop']!,
                     );
                   }
                   if (dialogContext.mounted) {
@@ -208,6 +208,6 @@ Future<bool?> showEStampVendorEditor({
     cityController.dispose();
     cityCodeController.dispose();
     vendorController.dispose();
-    courtTextController.dispose();
+    courtOfficeShopController.dispose();
   }
 }

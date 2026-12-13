@@ -3026,27 +3026,6 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     }
   }
 
-  Future<void> _manageSaved(int index, String action) async {
-    if (action == 'select') { Navigator.pop(context, _saved[index]['data']); return; }
-    if (action == 'delete') {
-      _saved.removeAt(index);
-    } else {
-      final c = TextEditingController(text: _saved[index]['name']);
-      final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(
-        title: const Text('Rename Signature'),
-        content: TextField(controller: c, decoration: const InputDecoration(labelText: 'Name')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('Save')),
-        ],
-      ));
-      c.dispose();
-      if (name == null || name.isEmpty) return;
-      _saved[index]['name'] = name;
-    }
-    await _persist();
-    if (mounted) setState(() {});
-  }
 
   Widget _drawPanel() => Column(mainAxisSize: MainAxisSize.min, children: [
     const Text('Sign inside the box using your finger or stylus.'),

@@ -2357,7 +2357,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureThumbprint(secondParty: false),
                   icon: const Icon(Icons.fingerprint_rounded),
-                  label: Text(_firstPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Update Thumb Impression'),
+                  label: Text(_firstPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Verify / Update Thumb Impression'),
                 ),
                 if (_firstPartyThumbprint.isNotEmpty) ...[
                   Text(
@@ -2403,7 +2403,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureThumbprint(secondParty: true),
                   icon: const Icon(Icons.fingerprint_rounded),
-                  label: Text(_secondPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Update Thumb Impression'),
+                  label: Text(_secondPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Verify / Update Thumb Impression'),
                 ),
                 if (_secondPartyThumbprint.isNotEmpty) ...[
                   Text(

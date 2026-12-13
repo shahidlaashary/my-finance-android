@@ -3091,9 +3091,10 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
   img.Image _enhanceFingerprintRidges(img.Image source) {
     final width = source.width;
     final height = source.height;
-    final count = width * height;
-    final luminance = List<double>.filled(count, 0);
-    final integral = List<double>.filled((width + 1) * (height + 1), 0);
+    final stride = width + 1;
+    // Float32 storage keeps peak memory substantially lower on high-resolution
+    // mobile camera frames than a pair of boxed Dart double lists.
+    final integral = Float32List(stride * (height + 1));
 
     // Work on luminance so enhancement does not artificially colour the ridges.
     for (var y = 0; y < height; y++) {
@@ -3103,10 +3104,9 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         final value = (pixel.r.toDouble() * .299) +
             (pixel.g.toDouble() * .587) +
             (pixel.b.toDouble() * .114);
-        luminance[y * width + x] = value;
         rowSum += value;
-        integral[(y + 1) * (width + 1) + x + 1] =
-            integral[y * (width + 1) + x + 1] + rowSum;
+        integral[(y + 1) * stride + x + 1] =
+            integral[y * stride + x + 1] + rowSum;
       }
     }
 
@@ -3128,8 +3128,10 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
             integral[top * stride + left];
         final area = (right - left + 1) * (bottom - top + 1);
         final localMean = localSum / area;
-        final index = y * width + x;
-        final originalY = luminance[index];
+        final pixel = source.getPixel(x, y);
+        final originalY = (pixel.r.toDouble() * .299) +
+            (pixel.g.toDouble() * .587) +
+            (pixel.b.toDouble() * .114);
         var detail = originalY - localMean;
 
         // Suppress tiny fluctuations (sensor noise), then amplify real local
@@ -3139,7 +3141,6 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
             .clamp(0.0, 255.0);
         final delta = enhancedY - originalY;
 
-        final pixel = source.getPixel(x, y);
         output.setPixelRgb(
           x,
           y,

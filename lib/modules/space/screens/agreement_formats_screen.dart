@@ -100,11 +100,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
-    final savedEnableLabel = _config.remove('enableVendorStampLabel')?.toString();
-    final legacyLabel = _config.remove('vendorStampLabel')?.toString();
-    final savedLabel = savedEnableLabel ?? legacyLabel;
+    final savedLabel = _config['enableVendorStampLabel']?.toString();
     _enableVendorStampLabelController.text =
-        savedLabel == null || savedLabel == 'Apply Vendor Stamp'
+        savedLabel == null || savedLabel.isEmpty
             ? 'Enable Vendor Stamp'
             : savedLabel;
     if (widget.format == 'E-Stamp') {
@@ -1251,11 +1249,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         _config['enableVendorStampLabel'] = enableVendorStampLabel.isEmpty
             ? 'Enable Vendor Stamp'
             : enableVendorStampLabel;
-        _config.remove('vendorStampLabel');
         final stage1Order = (_config['stage1Order'] as List? ?? [])
-            .map((key) => key.toString() == '__apply_vendor_stamp__'
-                ? '__enable_vendor_stamp__'
-                : key.toString())
+            .map((key) => key.toString())
             .toList();
         if (stage1Order.isNotEmpty) _config['stage1Order'] = stage1Order;
         _config.remove('vendorStampEnabled');

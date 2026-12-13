@@ -216,6 +216,25 @@ class MySpaceService {
       }
     }
 
+    // One-time cleanup requested for legacy Agreements: remove all old notes
+    // payloads after the structured Agreement fields are available.
+    await db.execute('CREATE TABLE IF NOT EXISTS space_data_flags (flag TEXT PRIMARY KEY)');
+    final notesCleanupDone = await db.query(
+      'space_data_flags',
+      columns: ['flag'],
+      where: 'flag = ?',
+      whereArgs: ['legacy_agreement_notes_cleared_v1'],
+      limit: 1,
+    );
+    if (notesCleanupDone.isEmpty) {
+      await db.transaction((txn) async {
+        await txn.update('work_agreements', {'notes': ''});
+        await txn.insert('space_data_flags', {
+          'flag': 'legacy_agreement_notes_cleared_v1',
+        });
+      });
+    }
+
     await db.execute('CREATE TABLE IF NOT EXISTS agreement_template_exclusions (title TEXT PRIMARY KEY COLLATE NOCASE)');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS agreement_templates (
@@ -493,35 +512,26 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
     final agreements = await db.query(
       'work_agreements',
-      columns: ['notes'],
+      columns: ['vendor_city_id'],
       where: 'id = ?',
       whereArgs: [identifiers.first['agreement_id']],
       limit: 1,
     );
     if (agreements.isEmpty) return null;
+    final vendorCityId = agreements.first['vendor_city_id'];
+    if (vendorCityId is! num) return null;
 
-    final notes = agreements.first['notes']?.toString() ?? '';
-    final marker = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]');
-    final match = marker.firstMatch(notes);
-    if (match == null) return null;
-
-    try {
-      final decoded = jsonDecode(utf8.decode(base64Decode(match.group(1)!)));
-      if (decoded is! Map || decoded['vendor_city_id'] is! num) return null;
-      final vendors = await db.query(
-        'estamp_vendors',
-        where: 'id = ?',
-        whereArgs: [(decoded['vendor_city_id'] as num).toInt()],
-        limit: 1,
-      );
-      if (vendors.isEmpty) return null;
-      return {
-        ...Map<String, Object?>.from(vendors.first),
-        'barcode_value': cleanValue,
-      };
-    } catch (_) {
-      return null;
-    }
+    final vendors = await db.query(
+      'estamp_vendors',
+      where: 'id = ?',
+      whereArgs: [vendorCityId.toInt()],
+      limit: 1,
+    );
+    if (vendors.isEmpty) return null;
+    return {
+      ...Map<String, Object?>.from(vendors.first),
+      'barcode_value': cleanValue,
+    };
   }
 
   Future<Map<String, Object?>?> getAgreementByEStampId(String eStampId) async {
@@ -730,51 +740,18 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
   Future<void> deleteEStampVendorCity(int id) async {
     final db = await database;
     await db.transaction((txn) async {
-      final agreements = await txn.query(
+      final linkedAgreements = await txn.query(
         'work_agreements',
-        columns: ['id', 'title', 'notes', 'template_title_snapshot'],
+        columns: ['id'],
+        where: 'vendor_city_id = ?',
+        whereArgs: [id],
+        limit: 1,
       );
-      final marker = RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]');
-      for (final agreement in agreements) {
-        final notes = agreement['notes']?.toString() ?? '';
-        final isEStamp =
-            agreement['title']?.toString().toLowerCase() == 'e-stamp' ||
-            agreement['template_title_snapshot']?.toString().toUpperCase() == 'E-STAMP' ||
-            notes.contains('[[ESTAMP_DATA:');
-        if (!isEStamp) continue;
-
-        final matches = marker.allMatches(notes).toList();
-        if (matches.length != 1) {
-          throw StateError(
-            'This vendor cannot be safely deleted because an existing E-Stamp Agreement has missing or incomplete vendor information. '
-            'Mark the vendor Inactive instead.',
-          );
-        }
-
-        try {
-          final decoded = jsonDecode(
-            utf8.decode(base64Decode(matches.single.group(1)!)),
-          );
-          if (decoded is! Map || decoded['vendor_city_id'] is! num) {
-            throw StateError(
-              'This vendor cannot be safely deleted because an existing E-Stamp Agreement has incomplete vendor information. '
-              'Mark the vendor Inactive instead.',
-            );
-          }
-          if ((decoded['vendor_city_id'] as num).toInt() == id) {
-            throw StateError(
-              'This vendor is linked to an existing Agreement and cannot be permanently deleted. '
-              'Mark it Inactive in Manage Vendors to hide it from new Agreements.',
-            );
-          }
-        } on StateError {
-          rethrow;
-        } catch (_) {
-          throw StateError(
-            'This vendor cannot be safely deleted because an existing E-Stamp Agreement has unreadable vendor information. '
-            'Mark the vendor Inactive instead.',
-          );
-        }
+      if (linkedAgreements.isNotEmpty) {
+        throw StateError(
+          'This vendor is linked to an existing Agreement and cannot be permanently deleted. '
+          'Mark it Inactive in Manage Vendors to hide it from new Agreements.',
+        );
       }
 
       await txn.delete(

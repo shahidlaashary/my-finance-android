@@ -1574,7 +1574,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       debugPrint('Invalid fingerprint capture payload: $error');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Fingerprint data process nahi ho saka. Dobara capture karein.')),
+          const SnackBar(content: Text('Thumb image process nahi ho saki. Dobara capture karein.')),
         );
       }
     }
@@ -1732,7 +1732,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (_firstPartyThumbprint.isNotEmpty || _secondPartyThumbprint.isNotEmpty) {
           final thumbprints = <String, Object?>{
             'first_party': _firstPartyThumbprint,
-            'second_party': _secondPartyThumbprint,          };
+            'second_party': _secondPartyThumbprint,
+          };
           notes = '$notes\n[[PARTY_THUMBPRINTS:${base64Encode(utf8.encode(jsonEncode(thumbprints)))}]]'.trim();
         }
         return notes;
@@ -1894,7 +1895,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       if (_firstPartyThumbprint.isNotEmpty || _secondPartyThumbprint.isNotEmpty) {
         final thumbprints = <String, Object?>{
           'first_party': _firstPartyThumbprint,
-          'second_party': _secondPartyThumbprint,        };
+          'second_party': _secondPartyThumbprint,
+        };
         previewNotes = '$previewNotes\n[[PARTY_THUMBPRINTS:${base64Encode(utf8.encode(jsonEncode(thumbprints)))}]]'.trim();
       }
       final data = <String, Object?>{

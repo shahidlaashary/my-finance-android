@@ -3599,6 +3599,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     var darkPixels = 0;
     var clippedPixels = 0;
     var skinPixels = 0;
+    var highlightedSkinPixels = 0;
     var skinSamples = 0;
     var count = 0;
     final hasChromaPlanes = frame.planes.length >= 3;
@@ -3642,7 +3643,10 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
                 red > 35 && green > 20 && blue > 10 &&
                 red >= green * .82 && green >= blue * .72 &&
                 red - blue > 8;
-            if (skinLike) skinPixels++;
+            if (skinLike) {
+              skinPixels++;
+              if (luma > 235) highlightedSkinPixels++;
+            }
             skinSamples++;
           }
         }
@@ -3657,14 +3661,17 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     final darkRatio = darkPixels / count;
     final clippedRatio = clippedPixels / count;
     final skinRatio = skinSamples == 0 ? 1.0 : skinPixels / skinSamples;
+    final skinGlareRatio = skinPixels == 0
+        ? 0.0
+        : highlightedSkinPixels / skinPixels;
     // A thumb can legitimately fill almost the entire guide. Do not reject
     // high skin coverage: that was preventing auto-capture when the thumb was
     // correctly placed close to the guide edges.
     final fingerPresent = skinSamples == 0 || skinRatio >= .08;
     // Reject washed-out frames: clipped highlights flatten the natural
     // fingerprint ridges even when the overall frame looks bright enough.
-    final exposureUsable =
-        mean >= 55 && mean <= 195 && darkRatio < .30 && clippedRatio < .025;
+    final exposureUsable = mean >= 55 && mean <= 195 &&
+        darkRatio < .30 && clippedRatio < .025 && skinGlareRatio < .018;
     final previousSharpness = _previousFrameSharpness;
     final stableBrightness = _previousFrameMean != null &&
         (mean - _previousFrameMean!).abs() < 4.0;
@@ -3700,13 +3707,63 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     } else if (mounted && !_capturing && _clearStableFrames == 0) {
       final message = !fingerPresent
           ? 'Place your thumb fully inside the guide'
-          : !exposureUsable
-              ? 'Use soft side lighting — avoid direct light and glare'
-              : sharpness < 14
+          : skinGlareRatio >= .018
+              ? 'Glare detected — move the light to the side'
+              : !exposureUsable
+                  ? 'Use soft side lighting — avoid direct light and glare'
+                  : sharpness < 14
                   ? 'Hold still; keep the thumb ridges in clear focus'
                   : 'Keep your thumb steady for a clear capture';
       if (_status != message) setState(() => _status = message);
     }
+  }
+
+  // Measure the actual still photo as well as the live preview. This catches
+  // small specular hotspots that can hide the ridges but occupy too little of
+  // the preview to trip its general exposure limits.
+  double _stillImageLuma(img.Image image, int x, int y) {
+    final pixel = image.getPixel(x, y);
+    return .299 * pixel.r.toDouble() +
+        .587 * pixel.g.toDouble() +
+        .114 * pixel.b.toDouble();
+  }
+
+  Map<String, double> _measureStillPhoto(img.Image image) {
+    var sum = 0.0;
+    var lapSum = 0.0;
+    var lapSquares = 0.0;
+    var highlights = 0;
+    var samples = 0;
+    for (var y = 1; y < image.height - 1; y += 2) {
+      for (var x = 1; x < image.width - 1; x += 2) {
+        final center = _stillImageLuma(image, x, y);
+        final lap = 4 * center -
+            _stillImageLuma(image, x - 1, y) -
+            _stillImageLuma(image, x + 1, y) -
+            _stillImageLuma(image, x, y - 1) -
+            _stillImageLuma(image, x, y + 1);
+        sum += center;
+        lapSum += lap;
+        lapSquares += lap * lap;
+        if (center > 235) highlights++;
+        samples++;
+      }
+    }
+    if (samples == 0) {
+      return <String, double>{
+        'mean': 0,
+        'sharpness': 0,
+        'highlightRatio': 1,
+      };
+    }
+    final mean = sum / samples;
+    final sharpness = lapSquares / samples -
+        (lapSum / samples) * (lapSum / samples);
+    return <String, double>{
+      'mean': mean,
+      'sharpness': sharpness,
+      'highlightRatio': highlights / samples,
+    };
   }
 
   Future<void> _captureManually() async {
@@ -3798,11 +3855,27 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
 
       // Keep the actual camera photograph. Do not run person segmentation or
       // synthetic ridge enhancement: those operations can erase or invent
-      // thumb details. The existing guide and live camera quality checks
-      // determine the captured region and timing.
+      // thumb details. Validate the still image itself so manual and automatic
+      // captures both reject glare and insufficient ridge focus.
       if (thumbCrop.width < 80 || thumbCrop.height < 80) {
         throw const FormatException(
           'Thumb image area is too small. Keep your thumb inside the guide and try again.',
+        );
+      }
+      final stillQuality = _measureStillPhoto(thumbCrop);
+      if (stillQuality['highlightRatio']! >= .018) {
+        throw const FormatException(
+          'Thumb par tez roshni ka glare aa raha hai. Light ko side par karein aur dobara capture karein.',
+        );
+      }
+      if (stillQuality['mean']! < 45 || stillQuality['mean']! > 210) {
+        throw const FormatException(
+          'Thumb image ki lighting theek nahi. Soft side light mein dobara capture karein.',
+        );
+      }
+      if (stillQuality['sharpness']! < 12) {
+        throw const FormatException(
+          'Thumb ki natural lines clear focus mein nahi hain. Camera ko steady rakhein aur dobara capture karein.',
         );
       }
       if (!mounted) return null;

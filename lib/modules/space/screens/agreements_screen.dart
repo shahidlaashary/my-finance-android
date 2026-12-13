@@ -14,6 +14,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:camera/camera.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image/image.dart' as img;
+import 'package:google_mlkit_selfie_segmentation/google_mlkit_selfie_segmentation.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
@@ -2310,7 +2311,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ]),
           ),
           _field(_stampApplicant, 'Applicant', required: true),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: const InputDecoration(labelText: 'CNIC / ID Number (Optional)', hintText: '12345-1234567-1', border: OutlineInputBorder(), isDense: true))),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: const InputDecoration(labelText: 'CNIC / ID Number', hintText: '12345-1234567-1', border: OutlineInputBorder(), isDense: true))),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(
@@ -3716,7 +3717,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         height: cropHeight,
       );
 
-      final segmentedThumb = _segmentThumbForeground(thumbCrop);
+      final segmentedThumb = await _segmentThumbForeground(thumbCrop);
       // Never save the full guide/photo as a thumb impression. If the
       // foreground cannot be isolated confidently, reject this frame and let
       // the user reposition the thumb and capture again.
@@ -3786,11 +3787,10 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     }
   }
 
-  img.Image? _segmentThumbForeground(img.Image source) {
-    // Estimate the background from the perimeter, then keep only the
-    // foreground component connected to the centre of the guided thumb area.
-    // This is deliberately conservative: an uncertain boundary is rejected
-    // rather than returning a thumb with a large piece of the scene attached.
+  Future<img.Image?> _segmentThumbForeground(img.Image source) async {
+    // Use Google's on-device ML Kit person segmentation instead of the
+    // previous hand-written skin-colour/background heuristic. The existing
+    // camera guide still defines the capture area; ML Kit supplies the mask.
     final analysisWidth = math.min(420, source.width).toInt();
     final analysisHeight = math.max(
       1,
@@ -3802,116 +3802,105 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       height: analysisHeight,
       interpolation: img.Interpolation.average,
     );
-    final w = analysis.width;
-    final h = analysis.height;
-    if (w < 80 || h < 80) return null;
+    final width = analysis.width;
+    final height = analysis.height;
+    if (width < 80 || height < 80) return null;
 
-    final redSamples = <int>[];
-    final greenSamples = <int>[];
-    final blueSamples = <int>[];
-    final borderStep = math.max(1, math.min(w, h) ~/ 90).toInt();
-    for (var x = 0; x < w; x += borderStep) {
-      for (final y in <int>[0, h - 1]) {
-        final p = analysis.getPixel(x, y);
-        redSamples.add(p.r.round());
-        greenSamples.add(p.g.round());
-        blueSamples.add(p.b.round());
+    final tempDirectory = await Directory.systemTemp.createTemp('thumb_mlkit_');
+    final inputFile = File('${tempDirectory.path}/thumb_input.jpg');
+    final segmenter = SelfieSegmenter(
+      mode: SegmenterMode.single,
+      enableRawSizeMask: true,
+    );
+    SegmentationMask? segmentation;
+    try {
+      await inputFile.writeAsBytes(img.encodeJpg(analysis, quality: 92), flush: true);
+      segmentation = await segmenter.processImage(
+        InputImage.fromFilePath(inputFile.path),
+      );
+    } finally {
+      await segmenter.close();
+      try {
+        await tempDirectory.delete(recursive: true);
+      } on FileSystemException {
+        // Temporary ML input may already have been removed by the OS.
       }
     }
-    for (var y = borderStep; y < h; y += borderStep) {
-      for (final x in <int>[0, w - 1]) {
-        final p = analysis.getPixel(x, y);
-        redSamples.add(p.r.round());
-        greenSamples.add(p.g.round());
-        blueSamples.add(p.b.round());
-      }
+    if (segmentation == null ||
+        segmentation.width <= 0 ||
+        segmentation.height <= 0 ||
+        segmentation.confidences.length !=
+            segmentation.width * segmentation.height) {
+      return null;
     }
-    int median(List<int> values) {
-      values.sort();
-      return values[values.length ~/ 2];
-    }
-    final bgR = median(redSamples);
-    final bgG = median(greenSamples);
-    final bgB = median(blueSamples);
 
-    final mask = Uint8List(w * h);
-    for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
-        final p = analysis.getPixel(x, y);        final r = p.r.toDouble();
-        final g = p.g.toDouble();
-        final b = p.b.toDouble();        final dr = r - bgR;
-        final dg = g - bgG;
-        final db = b - bgB;
-        final distanceSquared = dr * dr + dg * dg + db * db;
-        // Combine local background contrast with a broad YCrCb-style
-        // skin cue. Either signal can nominate a pixel; the centre-connected
-        // component and thumb geometry checks below reject stray regions.
-        final luminance = (r * .299) + (g * .587) + (b * .114);
-        final cr = (r - luminance) * .713 + 128;
-        final cb = (b - luminance) * .564 + 128;
-        final skinLike = r > 42 && g > 22 && b > 10 &&
-            cr >= 128 && cr <= 185 && cb >= 70 && cb <= 142 &&
-            r >= g * .82 && g >= b * .72 && (r - b) > 8;
-        final backgroundDifferent = distanceSquared > 34 * 34;
-        final skinAgainstSimilarBackground =
-            skinLike && distanceSquared > 12 * 12;
-        if (backgroundDifferent || skinAgainstSimilarBackground) {
-          mask[y * w + x] = 1;
-        }
+    // Resample ML Kit's confidence mask to the analysis image dimensions.
+    // Keep the component around the centre of the existing thumb guide only.
+    final confidence = Float32List(width * height);
+    final foreground = Uint8List(width * height);
+    final sourceMask = segmentation.confidences;
+    for (var y = 0; y < height; y++) {
+      final maskY = ((y + .5) * segmentation.height / height)
+          .floor().clamp(0, segmentation.height - 1).toInt();
+      for (var x = 0; x < width; x++) {
+        final maskX = ((x + .5) * segmentation.width / width)
+            .floor().clamp(0, segmentation.width - 1).toInt();
+        final value = sourceMask[maskY * segmentation.width + maskX]
+            .clamp(0.0, 1.0).toDouble();
+        final index = y * width + x;
+        confidence[index] = value;
+        if (value >= .50) foreground[index] = 1;
       }
     }
 
-    // Close tiny gaps in the foreground silhouette without changing the
-    // full-resolution colour data.
-    final dilated = Uint8List(w * h);
-    for (var y = 1; y < h - 1; y++) {
-      for (var x = 1; x < w - 1; x++) {
+    // Close tiny gaps in the ML mask so the thumb remains one solid region.
+    final dilated = Uint8List(width * height);
+    for (var y = 1; y < height - 1; y++) {
+      for (var x = 1; x < width - 1; x++) {
         var found = false;
         for (var oy = -1; oy <= 1 && !found; oy++) {
           for (var ox = -1; ox <= 1; ox++) {
-            if (mask[(y + oy) * w + x + ox] != 0) {
+            if (foreground[(y + oy) * width + x + ox] != 0) {
               found = true;
               break;
             }
           }
         }
-        if (found) dilated[y * w + x] = 1;
+        if (found) dilated[y * width + x] = 1;
       }
     }
-    final closed = Uint8List(w * h);
-    for (var y = 1; y < h - 1; y++) {
-      for (var x = 1; x < w - 1; x++) {
+    final closed = Uint8List(width * height);
+    for (var y = 1; y < height - 1; y++) {
+      for (var x = 1; x < width - 1; x++) {
         var all = true;
         for (var oy = -1; oy <= 1 && all; oy++) {
           for (var ox = -1; ox <= 1; ox++) {
-            if (dilated[(y + oy) * w + x + ox] == 0) {
+            if (dilated[(y + oy) * width + x + ox] == 0) {
               all = false;
               break;
             }
           }
         }
-        if (all) closed[y * w + x] = 1;
+        if (all) closed[y * width + x] = 1;
       }
     }
 
-    // Find the closest foreground seed to the centre; a small tolerance
-    // accommodates camera-preview/capture framing differences.
-    final cx = w ~/ 2;
-    final cy = h ~/ 2;
+    final centerX = width ~/ 2;
+    final centerY = height ~/ 2;
     var seed = -1;
     var bestDistance = 1 << 30;
-    final searchX = (w * .13).round();
-    final searchY = (h * .13).round();
-    final seedTop = math.max(1, cy - searchY).toInt();
-    final seedBottom = math.min(h - 2, cy + searchY).toInt();
-    final seedLeft = math.max(1, cx - searchX).toInt();
-    final seedRight = math.min(w - 2, cx + searchX).toInt();
-    for (var y = seedTop; y <= seedBottom; y++) {
-      for (var x = seedLeft; x <= seedRight; x++) {
-        final index = y * w + x;
+    final searchX = (width * .18).round();
+    final searchY = (height * .18).round();
+    for (var y = math.max(1, centerY - searchY);
+        y <= math.min(height - 2, centerY + searchY);
+        y++) {
+      for (var x = math.max(1, centerX - searchX);
+          x <= math.min(width - 2, centerX + searchX);
+          x++) {
+        final index = y * width + x;
         if (closed[index] == 0) continue;
-        final dx = x - cx;
-        final dy = y - cy;
+        final dx = x - centerX;
+        final dy = y - centerY;
         final distance = dx * dx + dy * dy;
         if (distance < bestDistance) {
           bestDistance = distance;
@@ -3921,29 +3910,29 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     }
     if (seed < 0) return null;
 
-    final visited = Uint8List(w * h);
-    final queue = Int32List(w * h);
+    final visited = Uint8List(width * height);
+    final queue = Int32List(width * height);
     var read = 0;
     var write = 0;
     queue[write++] = seed;
     visited[seed] = 1;
-    var minX = w;
-    var minY = h;
+    var minX = width;
+    var minY = height;
     var maxX = 0;
     var maxY = 0;
     while (read < write) {
       final index = queue[read++];
-      final x = index % w;
-      final y = index ~/ w;
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
+      final x = index % width;
+      final y = index ~/ width;
+      minX = math.min(minX, x).toInt();
+      minY = math.min(minY, y).toInt();
+      maxX = math.max(maxX, x).toInt();
+      maxY = math.max(maxY, y).toInt();
       final neighbors = <int>[
         if (x > 0) index - 1,
-        if (x < w - 1) index + 1,
-        if (y > 0) index - w,
-        if (y < h - 1) index + w,
+        if (x < width - 1) index + 1,
+        if (y > 0) index - width,
+        if (y < height - 1) index + width,
       ];
       for (final next in neighbors) {
         if (closed[next] != 0 && visited[next] == 0) {
@@ -3953,15 +3942,15 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       }
     }
 
-    final componentRatio = write / (w * h);
+    final componentRatio = write / (width * height);
     final boxWidth = maxX - minX + 1;
     final boxHeight = maxY - minY + 1;
     final aspect = boxWidth / boxHeight;
     final fillRatio = write / (boxWidth * boxHeight);
-    final seedOffset = math.sqrt(bestDistance) / math.min(w, h);
-    if (componentRatio < .035 || componentRatio > .78 ||
-        aspect < .48 || aspect > 1.85 ||
-        fillRatio < .30 || seedOffset > .12) {
+    final seedOffset = math.sqrt(bestDistance) / math.min(width, height);
+    if (componentRatio < .025 || componentRatio > .90 ||
+        aspect < .35 || aspect > 2.8 ||
+        fillRatio < .20 || seedOffset > .18) {
       return null;
     }
 
@@ -3969,43 +3958,45 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     final padY = math.max(2, (boxHeight * .045).round()).toInt();
     minX = math.max(0, minX - padX).toInt();
     minY = math.max(0, minY - padY).toInt();
-    maxX = math.min(w - 1, maxX + padX).toInt();
-    maxY = math.min(h - 1, maxY + padY).toInt();
+    maxX = math.min(width - 1, maxX + padX).toInt();
+    maxY = math.min(height - 1, maxY + padY).toInt();
 
-    final scaleX = source.width / w;
-    final scaleY = source.height / h;
+    final scaleX = source.width / width;
+    final scaleY = source.height / height;
     final left = (minX * scaleX).floor().clamp(0, source.width - 1).toInt();
     final top = (minY * scaleY).floor().clamp(0, source.height - 1).toInt();
     final right = ((maxX + 1) * scaleX).ceil().clamp(left + 1, source.width).toInt();
     final bottom = ((maxY + 1) * scaleY).ceil().clamp(top + 1, source.height).toInt();
-    final output = img.Image(width: right - left, height: bottom - top, numChannels: 4);
+    final output = img.Image(
+      width: right - left,
+      height: bottom - top,
+      numChannels: 4,
+    );
 
-    // Bilinear mask sampling softens the low-resolution segmentation edge
-    // while preserving the original RGB values at every retained pixel.
+    // Preserve the original captured colour and apply ML Kit's confidence as
+    // a soft alpha edge. No synthetic ridge texture or colour replacement.
     for (var y = 0; y < output.height; y++) {
       final sourceY = top + y;
-      final ay = (sourceY / scaleY).clamp(0.0, (h - 1).toDouble());
-      final y0 = ay.floor();
-      final y1 = math.min(h - 1, y0 + 1).toInt();
-      final fy = ay - y0;
+      final maskY = (sourceY / scaleY)
+          .floor().clamp(0, height - 1).toInt();
       for (var x = 0; x < output.width; x++) {
         final sourceX = left + x;
-        final ax = (sourceX / scaleX).clamp(0.0, (w - 1).toDouble());
-        final x0 = ax.floor();
-        final x1 = math.min(w - 1, x0 + 1).toInt();
-        final fx = ax - x0;
-        final a00 = visited[y0 * w + x0] * 255.0;
-        final a10 = visited[y0 * w + x1] * 255.0;
-        final a01 = visited[y1 * w + x0] * 255.0;
-        final a11 = visited[y1 * w + x1] * 255.0;
-        final alpha = (((a00 * (1 - fx) + a10 * fx) * (1 - fy)) +
-            ((a01 * (1 - fx) + a11 * fx) * fy)).round().clamp(0, 255);
-        final p = source.getPixel(sourceX, sourceY);
+        final maskX = (sourceX / scaleX)
+            .floor().clamp(0, width - 1).toInt();
+        final index = maskY * width + maskX;
+        var alpha = 0;
+        if (visited[index] != 0) {
+          final score = confidence[index];
+          alpha = score >= .78
+              ? 255
+              : ((score - .35) / .43 * 255).round().clamp(0, 255);
+        }
+        final pixel = source.getPixel(sourceX, sourceY);
         output.setPixelRgba(
           x, y,
-          p.r.round().clamp(0, 255),
-          p.g.round().clamp(0, 255),
-          p.b.round().clamp(0, 255),
+          pixel.r.round().clamp(0, 255),
+          pixel.g.round().clamp(0, 255),
+          pixel.b.round().clamp(0, 255),
           alpha,
         );
       }

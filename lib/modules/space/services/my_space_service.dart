@@ -87,6 +87,7 @@ class MySpaceService {
     // Idempotent add-on tables; no change to the existing Space schema.
     await _ensureCollectionTables(db);
     await _ensureSectionTables(db);
+    await _ensureAgreementCnicColumn(db);
     await _ensureDocumentTables(db);
     await CatalogDatabaseSchema.ensure(db);
     await content_id.DatabaseSchema.create(db, content_id.DatabaseSchema.version);
@@ -120,6 +121,46 @@ class MySpaceService {
     ''');
   }
 
+  Future<void> _ensureAgreementCnicColumn(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(work_agreements)');
+    if (!columns.any((column) => column['name'] == 'cnic')) {
+      await db.execute("ALTER TABLE work_agreements ADD COLUMN cnic TEXT NOT NULL DEFAULT ''");
+    }
+
+    // Backfill CNIC from legacy notes metadata without overwriting column data.
+    final rows = await db.query(
+      'work_agreements',
+      columns: ['id', 'cnic', 'notes'],
+      where: "cnic = '' OR cnic IS NULL",
+    );
+    final markers = [
+      RegExp(r'\[\[ESTAMP_DATA:([^\]]+)\]\]'),
+      RegExp(r'\[\[AGREEMENT_DATA:([^\]]+)\]\]'),
+    ];
+    for (final row in rows) {
+      final notes = row['notes']?.toString() ?? '';
+      final match = markers.map((marker) => marker.firstMatch(notes))
+          .whereType<RegExpMatch>().firstOrNull;
+      if (match == null) continue;
+      Map<String, dynamic> metadata;
+      try {
+        metadata = Map<String, dynamic>.from(
+          jsonDecode(utf8.decode(base64Decode(match.group(1)!))),
+        );
+      } catch (_) {
+        continue;
+      }
+      final cnic = metadata['cnic']?.toString().trim() ?? '';
+      if (cnic.isEmpty) continue;
+      await db.update(
+        'work_agreements',
+        {'cnic': cnic},
+        where: "id = ? AND (cnic = '' OR cnic IS NULL)",
+        whereArgs: [row['id']],
+      );
+    }
+  }
+
   Future<void> _ensureSectionTables(Database db) async {
     for (final table in ['work_agreements']) {
       await db.execute('''
@@ -128,6 +169,7 @@ class MySpaceService {
           title TEXT NOT NULL,
           category TEXT NOT NULL DEFAULT '',
           party_one TEXT NOT NULL DEFAULT '',
+          cnic TEXT NOT NULL DEFAULT '',
           party_two TEXT NOT NULL DEFAULT '',
           status TEXT NOT NULL DEFAULT '',
           end_date TEXT NOT NULL DEFAULT '',
@@ -313,6 +355,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       'title': (record['title'] ?? '').toString().trim(),
       'category': (record['category'] ?? '').toString().trim(),
       'party_one': (record['party_one'] ?? '').toString().trim(),
+      'cnic': (record['cnic'] ?? '').toString().trim(),
       'party_two': (record['party_two'] ?? '').toString().trim(),
       'status': (record['status'] ?? '').toString().trim(),
       'end_date': (record['end_date'] ?? '').toString().trim(),

@@ -242,12 +242,12 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                       )
                     : Center(child: Text(
                         [topArc.text, blocksText(), bottomArc.text]
-                            .where((value) => value.trim().isNotEmpty).join('\\n'),
+                            .where((value) => value.trim().isNotEmpty).join('\n'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: _color(color), fontWeight: FontWeight.bold))),
               )))),
             ],
-          ))),
+          )))),
           actions: [
             TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
             FilledButton(

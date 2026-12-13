@@ -1017,7 +1017,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   String _stampCityCode(String city) {
-    final words = city.trim().split(RegExp(r'\\s+')).where((value) => value.isNotEmpty).toList();
+    final words = city.trim().split(RegExp(r'\s+')).where((value) => value.isNotEmpty).toList();
     if (words.length > 1) {
       return words.take(3).map((value) => value[0]).join().toUpperCase();
     }

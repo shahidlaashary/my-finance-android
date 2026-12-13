@@ -2980,14 +2980,35 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         await controller.dispose();
         return;
       }
+      // Focus and exposure are centred on the thumb guide. Devices that do
+      // not support a particular control continue with their camera defaults.
+      try {
+        await controller.setFocusMode(FocusMode.auto);
+        await controller.setFocusPoint(const Offset(.5, .5));
+      } on CameraException {
+        // Focus controls vary by camera hardware.
+      }
+      try {
+        await controller.setExposureMode(ExposureMode.auto);
+        await controller.setExposurePoint(const Offset(.5, .5));
+      } on CameraException {
+        // Keep the device's automatic exposure if point metering is unsupported.
+      }
       try {
         await controller.setFlashMode(FlashMode.torch);
       } on CameraException {
         if (mounted) {
-          setState(() => _status = 'Flash unavailable — align your thumb in good light');
+          setState(() => _status = 'Flash unavailable — use bright, even lighting');
         }
       }
-      if (mounted) setState(() => _cameraReady = true);
+      if (mounted) {
+        setState(() {
+          _cameraReady = true;
+          if (controller.value.flashMode == FlashMode.torch) {
+            _status = 'Focus ready — align the thumb and keep it steady';
+          }
+        });
+      }
     } on CameraException catch (error) {
       if (mounted) setState(() => _cameraError = error.description ?? error.code);
     } catch (error) {
@@ -3021,8 +3042,10 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         throw const FormatException('The camera image could not be processed.');
       }
       final oriented = img.bakeOrientation(decoded);
-      final cropWidth = (oriented.width * .66).round().clamp(1, oriented.width).toInt();
-      final cropHeight = (oriented.height * .66).round().clamp(1, oriented.height).toInt();
+      // Retain a little more of the guided capture area so the thumb edges
+      // are not clipped by small differences in camera preview framing.
+      final cropWidth = (oriented.width * .74).round().clamp(1, oriented.width).toInt();
+      final cropHeight = (oriented.height * .78).round().clamp(1, oriented.height).toInt();
       final cropX = ((oriented.width - cropWidth) / 2).round();
       final cropY = ((oriented.height - cropHeight) / 2).round();
       final thumbCrop = img.copyCrop(
@@ -3033,9 +3056,28 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         height: cropHeight,
       );
 
-      await Future<void>.delayed(const Duration(milliseconds: 1800));
+      // A mild contrast lift makes naturally captured ridge detail easier to
+      // see. No synthetic ridge pattern or monochrome conversion is applied.
+      final enhancedCrop = img.adjustColor(
+        thumbCrop,
+        contrast: 1.12,
+        saturation: 1.0,
+      );
+      final sharpness = _estimateRidgeSharpness(enhancedCrop);
+      if (sharpness < 9.0) {
+        if (mounted) {
+          setState(() => _status = 'Image is blurry — hold steady, improve focus and capture again');
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            const SnackBar(content: Text('Thumb ridges are not clear enough. Please hold steady and try again.')),
+          );
+        }
+        return null;
+      }
+
+      await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!mounted) return null;
-      return base64Encode(img.encodePng(thumbCrop, level: 6));
+      // PNG keeps the natural-colour camera crop lossless for the agreement.
+      return base64Encode(img.encodePng(enhancedCrop, level: 6));
     } catch (error) {
       if (mounted) {
         setState(() => _status = 'Capture failed. Adjust your thumb and try again.');
@@ -3047,6 +3089,43 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     } finally {
       if (mounted) setState(() => _capturing = false);
     }
+  }
+
+  double _estimateRidgeSharpness(img.Image source) {
+    // Measure local edge detail on a small working copy to keep capture
+    // responsive on mobile. This is a blur-quality check, not biometric
+    // identity matching or fingerprint-template extraction.
+    final sample = img.copyResize(source, width: 256, height: 256);
+    final luminance = List<double>.filled(sample.width * sample.height, 0);
+    for (var y = 0; y < sample.height; y++) {
+      for (var x = 0; x < sample.width; x++) {
+        final pixel = sample.getPixel(x, y);
+        luminance[y * sample.width + x] =
+            (pixel.r.toDouble() * .299) +
+            (pixel.g.toDouble() * .587) +
+            (pixel.b.toDouble() * .114);
+      }
+    }
+
+    var sum = 0.0;
+    var sumSquares = 0.0;
+    var count = 0;
+    for (var y = 1; y < sample.height - 1; y += 2) {
+      for (var x = 1; x < sample.width - 1; x += 2) {
+        final index = y * sample.width + x;
+        final laplacian = (4 * luminance[index]) -
+            luminance[index - 1] -
+            luminance[index + 1] -
+            luminance[index - sample.width] -
+            luminance[index + sample.width];
+        sum += laplacian;
+        sumSquares += laplacian * laplacian;
+        count++;
+      }
+    }
+    if (count == 0) return 0;
+    final mean = sum / count;
+    return (sumSquares / count) - (mean * mean);
   }
 
   @override

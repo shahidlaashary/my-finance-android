@@ -808,17 +808,7 @@ class AgreementPdfService {
     PdfPageFormat? pageFormat,
   }) async {
     data = await _resolveFormat(data);
-    final thumbMatch = RegExp(r'\[\[PARTY_THUMBPRINTS:([^\]]+)\]\]').firstMatch(_value(data, 'notes'));
-    if (thumbMatch != null) {
-      try {
-        final thumbMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(thumbMatch.group(1)!))));
-        data['first_party_thumbprint'] = thumbMeta['first_party']?.toString() ?? '';
-        data['second_party_thumbprint'] = thumbMeta['second_party']?.toString() ?? '';
-      } catch (_) {
-        // Optional thumb impressions must not prevent PDF generation.
-      }
-    }
-    // PdfPreview supplies its own default page format on every rebuild. For
+        // PdfPreview supplies its own default page format on every rebuild. For
     // a saved Agreement Form record, its explicit page_size must take
     // precedence; format-settings previews without a saved choice may still
     // use the page format selected by PdfPreview.
@@ -925,13 +915,7 @@ class AgreementPdfService {
             pw.SizedBox(height: 8),
             if (_value(data, 'first_party_sign').isNotEmpty)
               pw.Image(pw.MemoryImage(base64Decode(_value(data, 'first_party_sign'))), width: 145, height: 40, fit: pw.BoxFit.contain),
-            if (_value(data, 'first_party_thumbprint').isNotEmpty) ...[
-              pw.SizedBox(height: 5),
-              pw.Text('Thumb Impression', style: const pw.TextStyle(fontSize: 9)),
-              pw.SizedBox(height: 3),
-              pw.Image(pw.MemoryImage(base64Decode(_value(data, 'first_party_thumbprint'))), width: 58, height: 58, fit: pw.BoxFit.contain),
-            ],
-            pw.SizedBox(height: 0),
+                        pw.SizedBox(height: 0),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of First Party', style: const pw.TextStyle(fontSize: 9)),
             pw.SizedBox(height: 8),
@@ -943,13 +927,7 @@ class AgreementPdfService {
             pw.SizedBox(height: 8),
             if (_value(data, 'second_party_sign').isNotEmpty)
               pw.Image(pw.MemoryImage(base64Decode(_value(data, 'second_party_sign'))), width: 145, height: 40, fit: pw.BoxFit.contain),
-            if (_value(data, 'second_party_thumbprint').isNotEmpty) ...[
-              pw.SizedBox(height: 5),
-              pw.Text('Thumb Impression', style: const pw.TextStyle(fontSize: 9)),
-              pw.SizedBox(height: 3),
-              pw.Image(pw.MemoryImage(base64Decode(_value(data, 'second_party_thumbprint'))), width: 58, height: 58, fit: pw.BoxFit.contain),
-            ],
-            pw.SizedBox(height: 0),
+                        pw.SizedBox(height: 0),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of Second Party', style: const pw.TextStyle(fontSize: 9)),
             pw.SizedBox(height: 8),
@@ -1147,7 +1125,6 @@ class AgreementPdfService {
       required String name,
       required String role,
       required String signature,
-      required String thumbprint,
       required String signedAt,
       required bool showName,
       required bool showRole,
@@ -1199,18 +1176,6 @@ class AgreementPdfService {
                 ),
               ],
             ),
-            if (thumbprint.isNotEmpty) ...[
-              pw.SizedBox(height: 5),
-              pw.Text('Thumb Impression:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9)),
-              pw.SizedBox(height: 3),
-              pw.Container(
-                width: 62,
-                height: 62,
-                padding: const pw.EdgeInsets.all(3),
-                decoration: pw.BoxDecoration(border: pw.Border.all(color: PdfColors.grey600, width: .6)),
-                child: pw.Image(pw.MemoryImage(base64Decode(thumbprint)), fit: pw.BoxFit.contain),
-              ),
-            ],
             if (showDate) ...[
               pw.SizedBox(height: 7),
               partyLabel(_partySectionLabel(data, dateLabelKey, 'Date'), date),
@@ -1221,16 +1186,11 @@ class AgreementPdfService {
     }
 
     final witnessName = _value(data, 'witness_name').trim();
-    // A captured thumb impression is itself a reason to render that party's
-    // signature block, even when optional name/role/signature/date fields are
-    // hidden by the agreement format.
-    final showFirstParty = _value(data, 'first_party_thumbprint').isNotEmpty ||
-        _fieldVisible(data, 'party_one') ||
+    final showFirstParty =         _fieldVisible(data, 'party_one') ||
         _fieldVisible(data, 'first_party_role') ||
         _fieldVisible(data, 'first_party_sign') ||
         _fieldVisible(data, 'first_party_signed');
-    final showSecondParty = _value(data, 'second_party_thumbprint').isNotEmpty ||
-        _fieldVisible(data, 'party_two') ||
+    final showSecondParty =         _fieldVisible(data, 'party_two') ||
         _fieldVisible(data, 'second_party_role') ||
         _fieldVisible(data, 'second_party_sign') ||
         _fieldVisible(data, 'second_party_signed');
@@ -1239,7 +1199,6 @@ class AgreementPdfService {
         name: _value(data, 'party_one'),
         role: _value(data, 'first_party_role', 'Owner / Rights Holder'),
         signature: _value(data, 'first_party_sign'),
-        thumbprint: _value(data, 'first_party_thumbprint'),
         signedAt: _value(data, 'first_party_signed'),
         showName: _fieldVisible(data, 'party_one'),
         showRole: _fieldVisible(data, 'first_party_role'),
@@ -1253,7 +1212,6 @@ class AgreementPdfService {
         name: _value(data, 'party_two'),
         role: _value(data, 'second_party_role', 'Exclusive Rights Licensee'),
         signature: _value(data, 'second_party_sign'),
-        thumbprint: _value(data, 'second_party_thumbprint'),
         signedAt: _value(data, 'second_party_signed'),
         showName: _fieldVisible(data, 'party_two'),
         showRole: _fieldVisible(data, 'second_party_role'),

@@ -123,6 +123,9 @@ Future<bool?> showEStampVendorEditor({
                       ),
                       constraints: BoxConstraints.tightFor(height: 48),
                     ),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'Court / Office text is required'
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   buildProvinceField(

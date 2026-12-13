@@ -531,6 +531,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       document: AgreementTemplateDocumentService.decode(initialClauseBody),
       selection: const TextSelection.collapsed(offset: 0),
     );
+    _clausesEditor.addListener(_onClausesChanged);
     _terminationDate = TextEditingController(text: r['termination_date']?.toString() ?? '');
     _terminationReason = TextEditingController(text: r['termination_reason']?.toString() ?? '');
     _stampType = TextEditingController(text: stampMeta['type']?.toString() ?? 'Low Denomination');
@@ -1694,6 +1695,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       document: AgreementTemplateDocumentService.decode(richBody),
       selection: const TextSelection.collapsed(offset: 0),
     );
+    _clausesEditor.addListener(_onClausesChanged);
   }
 
   void _onClausesChanged() {

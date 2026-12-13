@@ -584,6 +584,46 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 () => _config[option.$1] = value,
               ),
             )),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: DropdownButtonFormField<String>(
+                value: const {
+                  'belowQrCode',
+                  'belowDetails',
+                  'belowDeclaration',
+                  'afterAgreement',
+                }.contains(_config['vendorStampPosition'])
+                    ? _config['vendorStampPosition'] as String
+                    : 'belowQrCode',
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Vendor Stamp Position',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'belowQrCode',
+                    child: Text('Below QR Code'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'belowDetails',
+                    child: Text('Below E-Stamp Details'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'belowDeclaration',
+                    child: Text('Below Declaration'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'afterAgreement',
+                    child: Text('After Agreement Section'),
+                  ),
+                ],
+                onChanged: (value) => setState(
+                  () => _config['vendorStampPosition'] = value ?? 'belowQrCode',
+                ),
+              ),
+            ),
             const Divider(height: 12),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),

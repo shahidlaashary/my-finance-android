@@ -21,7 +21,6 @@ import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 import 'package:my_finance/modules/space/services/vendor_stamp_service.dart';
-import 'package:my_finance/modules/space/services/fingerprint_feature_extractor.dart';
 
 /// My Space agreements create, edit aur review karne ki screen.
 class AgreementsScreen extends StatefulWidget {
@@ -407,8 +406,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _signatureDataTwo = '';
   String _firstPartyThumbprint = '';
   String _secondPartyThumbprint = '';
-  Map<String, Object?> _firstPartyFingerprintTemplate = {};
-  Map<String, Object?> _secondPartyFingerprintTemplate = {};
   String _firstPartySignedAt = '';
   String _secondPartySignedAt = '';
   bool _isTerminated = false;
@@ -494,8 +491,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         final thumbMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(thumbMatch.group(1)!))));
         _firstPartyThumbprint = thumbMeta['first_party']?.toString() ?? '';
         _secondPartyThumbprint = thumbMeta['second_party']?.toString() ?? '';
-        _firstPartyFingerprintTemplate = Map<String, Object?>.from(thumbMeta['first_party_template'] is Map ? thumbMeta['first_party_template'] as Map : {});
-        _secondPartyFingerprintTemplate = Map<String, Object?>.from(thumbMeta['second_party_template'] is Map ? thumbMeta['second_party_template'] as Map : {});
       } catch (_) {}
     }
     _firstPartySignedAt = r['first_party_signed_at']?.toString() ?? '';
@@ -1565,46 +1560,15 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     try {
       final payload = Map<String, dynamic>.from(jsonDecode(result));
       final imageData = payload['image']?.toString() ?? '';
-      final template = Map<String, Object?>.from(payload['template'] as Map);
-      final previousTemplate = secondParty
-          ? _secondPartyFingerprintTemplate
-          : _firstPartyFingerprintTemplate;
-
-      if (previousTemplate.isNotEmpty) {
-        final comparison = FingerprintFeatureExtractor.compareDetailed(
-          previousTemplate,
-          template,
-        );
-        final status = comparison['status']?.toString() ?? 'unable_to_verify';
-        if (status != 'match') {
-          final message = status == 'no_match'
-              ? 'Fingerprint match nahi hua. Purana thumb mehfooz hai; same thumb dobara capture karein.'
-              : 'Fingerprint verify nahi ho saka. Behtar focus aur lighting mein dobara capture karein.';
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-          return;
-        }
-        template['verification_status'] = 'matched_experimental';
-        template['verification_similarity'] = comparison['similarity'];
-        template['matched_minutiae'] = comparison['matched_minutiae'];
-        template['verification_matcher'] = comparison['matcher'];
-      } else {
-        template['verification_status'] = 'baseline_not_yet_verified';
-      }
-
       setState(() {
         if (secondParty) {
           _secondPartyThumbprint = imageData;
-          _secondPartyFingerprintTemplate = template;
         } else {
           _firstPartyThumbprint = imageData;
-          _firstPartyFingerprintTemplate = template;
         }
       });
-      final statusMessage = previousTemplate.isEmpty
-          ? 'Thumb impression save ho gaya. Dobara capture karne par same-finger comparison available hoga.'
-          : 'Same-finger features match hue (experimental comparison).';
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(statusMessage)),
+        const SnackBar(content: Text('Thumb impression capture ho gaya.')),
       );
     } catch (error) {
       debugPrint('Invalid fingerprint capture payload: $error');
@@ -1768,10 +1732,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (_firstPartyThumbprint.isNotEmpty || _secondPartyThumbprint.isNotEmpty) {
           final thumbprints = <String, Object?>{
             'first_party': _firstPartyThumbprint,
-            'second_party': _secondPartyThumbprint,
-          'first_party_template': _firstPartyFingerprintTemplate,
-          'second_party_template': _secondPartyFingerprintTemplate,
-          };
+            'second_party': _secondPartyThumbprint,          };
           notes = '$notes\n[[PARTY_THUMBPRINTS:${base64Encode(utf8.encode(jsonEncode(thumbprints)))}]]'.trim();
         }
         return notes;
@@ -1933,10 +1894,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       if (_firstPartyThumbprint.isNotEmpty || _secondPartyThumbprint.isNotEmpty) {
         final thumbprints = <String, Object?>{
           'first_party': _firstPartyThumbprint,
-          'second_party': _secondPartyThumbprint,
-          'first_party_template': _firstPartyFingerprintTemplate,
-          'second_party_template': _secondPartyFingerprintTemplate,
-        };
+          'second_party': _secondPartyThumbprint,        };
         previewNotes = '$previewNotes\n[[PARTY_THUMBPRINTS:${base64Encode(utf8.encode(jsonEncode(thumbprints)))}]]'.trim();
       }
       final data = <String, Object?>{
@@ -2357,19 +2315,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureThumbprint(secondParty: false),
                   icon: const Icon(Icons.fingerprint_rounded),
-                  label: Text(_firstPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Verify / Update Thumb Impression'),
+                  label: Text(_firstPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Update Thumb Impression'),
                 ),
                 if (_firstPartyThumbprint.isNotEmpty) ...[
-                  Text(
-                    _firstPartyFingerprintTemplate['verification_status'] == 'matched_experimental'
-                        ? 'Thumb impression saved • same-finger features matched'
-                        : 'Thumb impression saved • matching pending second capture',
-                    style: const TextStyle(fontSize: 12),
-                  ),
+                  const Text('Thumb impression saved.', style: TextStyle(fontSize: 12)),
                   Align(alignment: Alignment.centerLeft, child: TextButton.icon(
                     onPressed: _saving ? null : () => setState(() {
                       _firstPartyThumbprint = '';
-                      _firstPartyFingerprintTemplate = {};
                     }),
                     icon: const Icon(Icons.delete_outline, size: 16),
                     label: const Text('Remove'),
@@ -2403,19 +2355,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureThumbprint(secondParty: true),
                   icon: const Icon(Icons.fingerprint_rounded),
-                  label: Text(_secondPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Verify / Update Thumb Impression'),
+                  label: Text(_secondPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Update Thumb Impression'),
                 ),
                 if (_secondPartyThumbprint.isNotEmpty) ...[
-                  Text(
-                    _secondPartyFingerprintTemplate['verification_status'] == 'matched_experimental'
-                        ? 'Thumb impression saved • same-finger features matched'
-                        : 'Thumb impression saved • matching pending second capture',
-                    style: const TextStyle(fontSize: 12),
-                  ),
+                  const Text('Thumb impression saved.', style: TextStyle(fontSize: 12)),
                   Align(alignment: Alignment.centerLeft, child: TextButton.icon(
                     onPressed: _saving ? null : () => setState(() {
                       _secondPartyThumbprint = '';
-                      _secondPartyFingerprintTemplate = {};
                     }),
                     icon: const Icon(Icons.delete_outline, size: 16),
                     label: const Text('Remove'),
@@ -3161,18 +3107,9 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
 
       await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!mounted) return null;
-      // Extract an experimental minutiae template from the enhanced camera crop.
-      // Captured image remains the agreement's visual thumb impression.
-      final template = FingerprintFeatureExtractor.extract(enhancedCrop);
-      final quality = (template['quality_score'] as num?)?.toInt() ?? 0;
-      if (quality < 30) {
-        throw const FormatException(
-          'Fingerprint quality is too low. Centre your thumb, improve lighting and recapture.',
-        );
-      }
-      template['biometric_certification_status'] = 'not_certified';
+      // Store only the captured visual impression; no biometric template or matching data.
       final imageData = base64Encode(img.encodePng(enhancedCrop, level: 6));
-      return jsonEncode({'image': imageData, 'template': template});
+      return jsonEncode({'image': imageData});
     } catch (error) {
       if (mounted) {
         setState(() => _status = 'Capture failed. Adjust your thumb and try again.');

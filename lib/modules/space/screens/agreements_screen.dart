@@ -3421,8 +3421,10 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     final darkRatio = darkPixels / count;
     final clippedRatio = clippedPixels / count;
     final skinRatio = skinSamples == 0 ? 1.0 : skinPixels / skinSamples;
-    final fingerPresent = skinSamples == 0 ||
-        (skinRatio >= .16 && skinRatio <= .94);
+    // A thumb can legitimately fill almost the entire guide. Do not reject
+    // high skin coverage: that was preventing auto-capture when the thumb was
+    // correctly placed close to the guide edges.
+    final fingerPresent = skinSamples == 0 || skinRatio >= .08;
     final exposureUsable =
         mean >= 48 && mean <= 218 && darkRatio < .28 && clippedRatio < .06;
     final previousSharpness = _previousFrameSharpness;

@@ -404,12 +404,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   int _stampDescriptionDropdownRevision = 0;
   static const List<String> _stampAgentOptions = ['Self', 'Signatory'];
   List<String> _reasonOptions = AgreementTemplateService.reasons.toList();
-  String _signatureData = '';
-  String _signatureDataTwo = '';
+  String _firstPartySign = '';
+  String _secondPartySign = '';
   String _firstPartyThumbprint = '';
   String _secondPartyThumbprint = '';
-  String _firstPartySignedAt = '';
-  String _secondPartySignedAt = '';
+  String _firstPartySigned = '';
+  String _secondPartySigned = '';
   bool _isTerminated = false;
   String _agreementFormat = '';
   String _clauseBodySnapshot = '';
@@ -496,8 +496,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       .replaceAll(RegExp(r'\n?\[\[VENDOR_STAMP_DATA:[^\]]+\]\]'), '')
       .replaceAll(RegExp(r'\n?\[\[PARTY_THUMBPRINTS:[^\]]+\]\]'), '').trim());
     _status = r['status']?.toString() ?? 'Draft';
-    _signatureData = r['signature_data']?.toString() ?? '';
-    _signatureDataTwo = r['signature_data_two']?.toString() ?? '';
+    _firstPartySign = r['first_party_sign']?.toString() ?? '';
+    _secondPartySign = r['second_party_sign']?.toString() ?? '';
     final thumbMatch = RegExp(r'\[\[PARTY_THUMBPRINTS:([^\]]+)\]\]').firstMatch(rawNotes);
     if (thumbMatch != null) {
       try {
@@ -506,8 +506,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _secondPartyThumbprint = thumbMeta['second_party']?.toString() ?? '';
       } catch (_) {}
     }
-    _firstPartySignedAt = r['first_party_signed_at']?.toString() ?? '';
-    _secondPartySignedAt = r['second_party_signed_at']?.toString() ?? '';
+    _firstPartySigned = r['first_party_signed']?.toString() ?? '';
+    _secondPartySigned = r['second_party_signed']?.toString() ?? '';
     _isTerminated = r['status']?.toString() == 'Terminated';
     final savedFormat = r['template_title_snapshot']?.toString() ?? '';
     _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
@@ -1591,11 +1591,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (result != null && mounted) setState(() {
       final signedAt = DateTime.now().toIso8601String();
       if (secondParty) {
-        _signatureDataTwo = result;
-        _secondPartySignedAt = signedAt;
+        _secondPartySign = result;
+        _secondPartySigned = signedAt;
       } else {
-        _signatureData = result;
-        _firstPartySignedAt = signedAt;
+        _firstPartySign = result;
+        _firstPartySigned = signedAt;
       }
     });
   }
@@ -1690,10 +1690,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       'agreement_clauses': _agreementClauses.text,
       'first_party_role': _firstPartyRole.text,
       'second_party_role': _secondPartyRole.text,
-      'signature_data': _signatureData,
-      'signature_data_two': _signatureDataTwo,
-      'first_party_signed_at': _firstPartySignedAt,
-      'second_party_signed_at': _secondPartySignedAt,
+      'first_party_sign': _firstPartySign,
+      'second_party_sign': _secondPartySign,
+      'first_party_signed': _firstPartySigned,
+      'second_party_signed': _secondPartySigned,
       'witness_name': _witnessName.text,
       'id': _stampId,
       'type': _stampType.text,
@@ -1954,8 +1954,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'cnic': _stampCnic.text.trim(),
         'party_two': _partyTwo.text, 'status': _effectiveStatus,
         'end_date': _end.text, 'description': _description.text,
-        'signature_data': _signatureData, 'signature_data_two': _signatureDataTwo,
-        'first_party_signed_at': _firstPartySignedAt, 'second_party_signed_at': _secondPartySignedAt,
+        'first_party_sign': _firstPartySign, 'second_party_sign': _secondPartySign,
+        'first_party_signed': _firstPartySigned, 'second_party_signed': _secondPartySigned,
         'agreement_date': _agreementDate.text, 'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text, 'template_id': _selectedTemplateId,
         'page_size': _pageSize, 'template_title_snapshot': _agreementFormat,
@@ -2125,10 +2125,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'end_date': _end.text,
         'description': _description.text,
         'notes': previewNotes,
-        'signature_data': _signatureData,
-        'signature_data_two': _signatureDataTwo,
-        'first_party_signed_at': _firstPartySignedAt,
-        'second_party_signed_at': _secondPartySignedAt,        'agreement_date': _agreementDate.text,
+        'first_party_sign': _firstPartySign,
+        'second_party_sign': _secondPartySign,
+        'first_party_signed': _firstPartySigned,
+        'second_party_signed': _secondPartySigned,        'agreement_date': _agreementDate.text,
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,
         'template_id': _selectedTemplateId,
@@ -2509,7 +2509,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 CompactDropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Role', border: OutlineInputBorder(), isDense: true),
+                  decoration: const InputDecoration(labelText: 'First Party Role', border: OutlineInputBorder(), isDense: true),
                   items: _firstPartyRoleOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
                   onChanged: _saving ? null : (v) => setState(() => _firstPartyRole.text = v ?? _firstPartyRoleOptions.first),
                 ),
@@ -2520,9 +2520,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureSignature(secondParty: false),
                   icon: const Icon(Icons.draw_outlined),
-                  label: Text(_signatureData.isEmpty ? 'Signature' : 'Update Signature'),
+                  label: Text(_firstPartySign.isEmpty ? 'First Party Sign' : 'Update First Party Sign'),
                 ),
-                if (_signatureData.isNotEmpty)
+                if (_firstPartySign.isNotEmpty)
                   const Text('Signature captured.', style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 6),
                 OutlinedButton.icon(
@@ -2576,7 +2576,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 CompactDropdownButtonFormField<String>(
                   value: _secondPartyRoleOptions.contains(_secondPartyRole.text) ? _secondPartyRole.text : _secondPartyRoleOptions.first,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Role', border: OutlineInputBorder(), isDense: true),
+                  decoration: const InputDecoration(labelText: 'Second Party Role', border: OutlineInputBorder(), isDense: true),
                   items: _secondPartyRoleOptions.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
                   onChanged: _saving ? null : (v) => setState(() => _secondPartyRole.text = v ?? _secondPartyRoleOptions.first),
                 ),
@@ -2587,9 +2587,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 OutlinedButton.icon(
                   onPressed: _saving ? null : () => _captureSignature(secondParty: true),
                   icon: const Icon(Icons.draw_outlined),
-                  label: Text(_signatureDataTwo.isEmpty ? 'Signature' : 'Update Signature'),
+                  label: Text(_secondPartySign.isEmpty ? 'Second Party Sign' : 'Update Second Party Sign'),
                 ),
-                if (_signatureDataTwo.isNotEmpty)
+                if (_secondPartySign.isNotEmpty)
                   const Text('Signature captured.', style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 6),
                 OutlinedButton.icon(

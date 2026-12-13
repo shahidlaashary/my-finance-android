@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/widgets/e_stamp_vendor_editor.dart';
 
 class ManageVendorsScreen extends StatefulWidget {
   const ManageVendorsScreen({super.key});
@@ -61,134 +62,28 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
   }
 
   Future<void> _edit({Map<String, Object?>? existing}) async {
-    final city = TextEditingController(text: existing?['city']?.toString() ?? '');
-    final cityCode = TextEditingController(
-      text: existing?['city_code']?.toString() ?? _cityCode(existing?['city']?.toString() ?? ''),
-    );
-    final vendor = TextEditingController(text: existing?['vendor_name']?.toString() ?? '');
-    var province = existing?['province']?.toString() ?? 'Punjab';
-    final formKey = GlobalKey<FormState>();
-    try {
-      final saved = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, setDialogState) => AlertDialog(
-            title: Text(existing == null ? 'Add Vendor' : 'Edit Vendor'),
-            content: SizedBox(
-              width: 420,
-              child: Form(
-                key: formKey,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  TextFormField(
-                    controller: vendor,
-                    decoration: const InputDecoration(labelText: 'Vendor Person Name', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Vendor name is required' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: city,
-                          onChanged: (_) => setDialogState(() => cityCode.text = _cityCode(city.text)),
-                          decoration: const InputDecoration(labelText: 'City', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
-                          validator: (v) => v == null || v.trim().isEmpty ? 'City is required' : null,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      SizedBox(
-                        width: 104,
-                        child: TextFormField(
-                          controller: cityCode,
-                          textCapitalization: TextCapitalization.characters,
-                          decoration: const InputDecoration(labelText: 'City Code', border: OutlineInputBorder(), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), constraints: const BoxConstraints.tightFor(height: 48)),
-                          validator: (v) => v == null || v.trim().isEmpty ? 'City code is required' : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  CompactDropdownButtonFormField<String>(
-                    value: _provinceCodes.containsKey(province) ? province : 'Punjab',
-                    decoration: const InputDecoration(
-                      labelText: 'Province / Territory',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      constraints: BoxConstraints.tightFor(height: 48),
-                    ),
-                    items: _provinceCodes.keys
-                        .map((v) => DropdownMenuItem(value: v, child: Text(v)))
-                        .toList(),
-                    onChanged: (v) =>
-                        setDialogState(() => province = v ?? 'Punjab'),
-                  ),
-                ]),
-              ),
-            ),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-              FilledButton(
-                onPressed: () async {
-                  if (!formKey.currentState!.validate()) return;
-                  final values = {
-                    'vendorName': vendor.text.trim(),
-                    'city': city.text.trim(),
-                    'cityCode': cityCode.text.trim().toUpperCase(),
-                    'province': province,
-                    'provinceCode': _provinceCodes[province]!,
-                  };
-                  try {
-                    if (existing == null) {
-                      await MySpaceService.instance.addEStampVendorCity(
-                        vendorName: values['vendorName']!,
-                        city: values['city']!,
-                        cityCode: values['cityCode']!,
-                        province: values['province']!,
-                        provinceCode: values['provinceCode']!,
-                      );
-                    } else {
-                      await MySpaceService.instance.updateEStampVendorCity(
-                        id: existing['id'] as int,
-                        vendorName: values['vendorName']!,
-                        city: values['city']!,
-                        cityCode: values['cityCode']!,
-                        province: values['province']!,
-                        provinceCode: values['provinceCode']!,
-                      );
-                    }
-                    if (dialogContext.mounted) Navigator.pop(dialogContext, true);
-                  } catch (error) {
-                    if (!dialogContext.mounted) return;
-                    final message = error is FormatException ? error.message.toString() : error.toString();
-                    await showDialog<void>(
-                      context: dialogContext,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text('Unable to save vendor'),
-                        content: Text(message),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx),
-                            child: const Text('OK'),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                },
-                child: const Text('Save'),
-              ),
-            ],
-          ),
+    final saved = await showEStampVendorEditor(
+      context: context,
+      existing: existing,
+      provinceCodes: _provinceCodes,
+      cityCodeFor: _cityCode,
+      buildProvinceField: (province, onChanged) =>
+          CompactDropdownButtonFormField<String>(
+        value: province,
+        decoration: const InputDecoration(
+          labelText: 'Province / Territory',
+          border: OutlineInputBorder(),
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          constraints: BoxConstraints.tightFor(height: 48),
         ),
-      );
-      if (saved == true) await _load();
-    } finally {
-      city.dispose();
-      cityCode.dispose();
-      vendor.dispose();
-    }
+        items: _provinceCodes.keys
+            .map((value) => DropdownMenuItem(value: value, child: Text(value)))
+            .toList(),
+        onChanged: onChanged,
+      ),
+    );
+    if (saved == true) await _load();
   }
 
   Future<void> _setVendorActive(Map<String, Object?> row, bool isActive) async {

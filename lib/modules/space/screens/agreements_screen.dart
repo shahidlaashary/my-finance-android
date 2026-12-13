@@ -2194,53 +2194,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         if (_isEStampFormat && !_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Apply Vendor Stamp'),
-                    subtitle: Text(_vendorStampFeatureEnabled
-                        ? 'Optional stamp on the final agreement PDF'
-                        : 'Enable stamps in Agreement Format Settings first'),
-                    value: _applyVendorStamp,
-                    onChanged: _saving || (!_vendorStampFeatureEnabled && !_applyVendorStamp) ? null : (value) => setState(() => _applyVendorStamp = value),
-                  ),
-                  if (_applyVendorStamp) ...[
-                    CompactDropdownButtonFormField<int>(
-                      value: _vendorStampOptions.any((item) => item['id'] == _selectedVendorStampId)
-                          ? _selectedVendorStampId : null,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Select Vendor Stamp', border: OutlineInputBorder(), isDense: true),
-                      hint: const Text('Choose from Vendor Stamps'),
-                      items: _vendorStampOptions.map((item) => DropdownMenuItem<int>(
-                        value: item['id'] as int,
-                        child: Text(item['name']?.toString() ?? 'Stamp', overflow: TextOverflow.ellipsis),
-                      )).toList(),
-                      onChanged: _saving || !_vendorStampFeatureEnabled ? null : _selectVendorStamp,
-                    ),
-                    if (_vendorStampSnapshot != null)
-                      Align(alignment: Alignment.centerRight, child: TextButton.icon(
-                        onPressed: _viewSelectedVendorStamp,
-                        icon: const Icon(Icons.visibility_outlined, size: 18),
-                        label: const Text('View Selected Stamp'),
-                      )),
-                    if (_vendorStampSnapshot != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text('${_vendorStampSnapshot!['stamp_type']} • ${_vendorStampSnapshot!['shape']}',
-                          style: Theme.of(context).textTheme.bodySmall),
-                      ),
-                  ],
-                ]),
-              ),
-            ),
-          ),
-        ],
-        if (_isEStampFormat && !_stageTwo) ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
@@ -2386,6 +2339,107 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               icon: const Icon(Icons.manage_accounts_outlined),
             ),
           ])),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 10),
+            child: Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('Apply Vendor Stamp',
+                                style: Theme.of(context).textTheme.bodyMedium),
+                              Text(
+                                _vendorStampFeatureEnabled
+                                    ? 'Optional stamp on the final agreement PDF'
+                                    : 'Enable in Agreement Format Settings first',
+                                style: Theme.of(context).textTheme.bodySmall,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: 68,
+                          height: 46,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text('On / Off', style: TextStyle(fontSize: 10)),
+                              SizedBox(
+                                height: 30,
+                                child: FittedBox(
+                                  fit: BoxFit.contain,
+                                  child: Switch.adaptive(
+                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    value: _applyVendorStamp,
+                                    onChanged: _saving ||
+                                            (!_vendorStampFeatureEnabled && !_applyVendorStamp)
+                                        ? null
+                                        : (value) => setState(() => _applyVendorStamp = value),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_applyVendorStamp) ...[
+                      const SizedBox(height: 6),
+                      CompactDropdownButtonFormField<int>(
+                        value: _vendorStampOptions.any((item) => item['id'] == _selectedVendorStampId)
+                            ? _selectedVendorStampId : null,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Select Vendor Stamp',
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                        ),
+                        hint: const Text('Choose from Vendor Stamps'),
+                        items: _vendorStampOptions.map((item) => DropdownMenuItem<int>(
+                          value: item['id'] as int,
+                          child: Text(item['name']?.toString() ?? 'Stamp',
+                            overflow: TextOverflow.ellipsis),
+                        )).toList(),
+                        onChanged: _saving || !_vendorStampFeatureEnabled
+                            ? null : _selectVendorStamp,
+                      ),
+                      if (_vendorStampSnapshot != null) ...[
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            style: TextButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                            ),
+                            onPressed: _viewSelectedVendorStamp,
+                            icon: const Icon(Icons.visibility_outlined, size: 18),
+                            label: const Text('View Selected Stamp'),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            '${_vendorStampSnapshot!['stamp_type']} • ${_vendorStampSnapshot!['shape']}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
         ] else if (!_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

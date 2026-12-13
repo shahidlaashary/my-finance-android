@@ -58,13 +58,15 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
           'fontSize': (item['fontSize'] as num?)?.toDouble() ?? 10.0,
           'bold': item['bold'] != false,
           'italic': item['italic'] == true,
+          'fontFamily': item['fontFamily']?.toString() ?? 'Sans Serif',
           'align': item['align']?.toString() ?? 'Center',
         });
       }
     } else {
       textBlocks.add({
         'controller': TextEditingController(text: legacyCenter),
-        'fontSize': 10.0, 'bold': true, 'italic': false, 'align': 'Center',
+        'fontSize': 10.0, 'bold': true, 'italic': false,
+        'fontFamily': 'Sans Serif', 'align': 'Center',
       });
     }
     final topArc = TextEditingController(text: textDesign['topArc']?.toString() ?? '');
@@ -144,7 +146,8 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 TextButton.icon(
                   onPressed: () => setDialogState(() => textBlocks.add({
                     'controller': TextEditingController(),
-                    'fontSize': 10.0, 'bold': true, 'italic': false, 'align': 'Center',
+                    'fontSize': 10.0, 'bold': true, 'italic': false,
+                    'fontFamily': 'Sans Serif', 'align': 'Center',
                   })),
                   icon: const Icon(Icons.add, size: 18), label: const Text('Add Text'),
                 ),
@@ -199,6 +202,13 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                           onSelected: (v) => setDialogState(() => block['italic'] = v),
                         ),
                         DropdownButton<String>(
+                          value: (block['fontFamily'] as String?) ?? 'Sans Serif',
+                          isDense: true, underline: const SizedBox(),
+                          items: const ['Sans Serif', 'Serif', 'Typewriter', 'Elegant Serif']
+                            .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                          onChanged: (v) => setDialogState(() => block['fontFamily'] = v ?? 'Sans Serif'),
+                        ),
+                        DropdownButton<String>(
                           value: block['align'] as String,
                           isDense: true, underline: const SizedBox(),
                           items: const ['Left','Center','Right'].map((v) =>
@@ -246,7 +256,8 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                         textBlocks: textBlocks.map((block) => {
                           'text': (block['controller'] as TextEditingController).text,
                           'fontSize': block['fontSize'], 'bold': block['bold'],
-                          'italic': block['italic'], 'align': block['align'],
+                          'italic': block['italic'], 'fontFamily': block['fontFamily'],
+                          'align': block['align'],
                         }).toList(),
                         color: _color(color),
                       )
@@ -262,7 +273,8 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                               blocks: textBlocks.map((block) => {
                                 'text': (block['controller'] as TextEditingController).text,
                                 'fontSize': block['fontSize'], 'bold': block['bold'],
-                                'italic': block['italic'], 'align': block['align'],
+                                'italic': block['italic'], 'fontFamily': block['fontFamily'],
+                                'align': block['align'],
                               }).toList(),
                               fallback: blocksText(),
                               color: _color(color),
@@ -302,7 +314,8 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
             'textBlocks': textBlocks.map((block) => {
               'text': (block['controller'] as TextEditingController).text,
               'fontSize': block['fontSize'], 'bold': block['bold'],
-              'italic': block['italic'], 'align': block['align'],
+              'italic': block['italic'], 'fontFamily': block['fontFamily'],
+              'align': block['align'],
             }).toList(),
           }), 'image_data': imageData,
           'ink_color': color, 'rotation': rotation, 'opacity': opacity, 'size_scale': sizeScale,
@@ -483,7 +496,9 @@ class _StampTextContent extends StatelessWidget {
           color: color,
           fontSize: (block['fontSize'] as num?)?.toDouble() ?? 10,
           fontWeight: block['bold'] == true ? FontWeight.bold : FontWeight.normal,
-          fontStyle: block['italic'] == true ? FontStyle.italic : FontStyle.normal,
+          fontStyle: block['italic'] == true || block['fontFamily'] == 'Elegant Serif' ? FontStyle.italic : FontStyle.normal,
+          fontFamily: block['fontFamily'] == 'Serif' || block['fontFamily'] == 'Elegant Serif'
+              ? 'serif' : block['fontFamily'] == 'Typewriter' ? 'monospace' : null,
         ),
       ));
     }).toList());

@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:math' as math;
+import 'package:characters/characters.dart';
 import 'dart:typed_data';
 import 'package:barcode/barcode.dart' as barcode;
 import 'package:flutter/services.dart';
@@ -67,12 +69,58 @@ class AgreementPdfService {
       final color = PdfColor(((rgb >> 16) & 255) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255, opacity);
       final shape = stamp['shape']?.toString() ?? 'Round';
       final sizeScale = ((stamp['size_scale'] as num?)?.toDouble() ?? 1).clamp(.6, 1.6).toDouble();
-      final text = stamp['text_value']?.toString() ?? stamp['name']?.toString() ?? 'STAMP';
+      final rawText = stamp['text_value']?.toString() ?? stamp['name']?.toString() ?? 'STAMP';
+      Map<String, dynamic> textDesign = {};
+      try {
+        final decoded = jsonDecode(rawText);
+        if (decoded is Map) textDesign = Map<String, dynamic>.from(decoded);
+      } catch (_) {}
+      final centerText = textDesign['center']?.toString() ?? rawText;
+      final topArcText = textDesign['topArc']?.toString() ?? '';
+      final bottomArcText = textDesign['bottomArc']?.toString() ?? '';
       final imageData = stamp['image_data']?.toString() ?? '';
       final image = imageData.isEmpty ? null : pw.MemoryImage(base64Decode(imageData));
+      final stampWidth = (shape == 'Round' ? 112 : 178) * sizeScale;
+      final stampHeight = (shape == 'Round' ? 112 : 72) * sizeScale;
+
+      List<pw.Widget> arcCharacters(String value, double start, double end) {
+        final chars = value.characters.toList();
+        if (chars.isEmpty) return [];
+        final step = (end - start) / (chars.length > 1 ? chars.length - 1 : 1);
+        return List<pw.Widget>.generate(chars.length, (index) {
+          final angle = start + step * index;
+          final radius = stampWidth * .385;
+          final x = stampWidth / 2 + radius * math.cos(angle);
+          final y = stampHeight / 2 + radius * math.sin(angle);
+          return pw.Positioned(
+            left: x - 3.5,
+            top: y - 4,
+            child: pw.Transform.rotate(
+              angle: angle + math.pi / 2,
+              child: pw.Text(chars[index],
+                style: pw.TextStyle(color: color, fontSize: 7, fontWeight: pw.FontWeight.bold)),
+            ),
+          );
+        });
+      }
+
+      final circleChildren = <pw.Widget>[
+        if (image != null)
+          pw.Center(child: pw.Opacity(opacity: opacity,
+            child: pw.Image(image, width: stampWidth * .42, height: stampHeight * .42,
+              fit: pw.BoxFit.contain))),
+        if (centerText.trim().isNotEmpty)
+          pw.Center(child: pw.Padding(
+            padding: const pw.EdgeInsets.all(27),
+            child: pw.Text(centerText, textAlign: pw.TextAlign.center,
+              style: pw.TextStyle(color: color, fontSize: 8, fontWeight: pw.FontWeight.bold)),
+          )),
+        ...arcCharacters(topArcText, math.pi * 1.12, math.pi * 1.88),
+        ...arcCharacters(bottomArcText, math.pi * .12, math.pi * .88),
+      ];
       final content = pw.Container(
-        width: (shape == 'Round' ? 112 : 178) * sizeScale,
-        height: (shape == 'Round' ? 112 : 72) * sizeScale,
+        width: stampWidth,
+        height: stampHeight,
         alignment: pw.Alignment.center,
         padding: const pw.EdgeInsets.all(7),
         decoration: pw.BoxDecoration(
@@ -80,10 +128,18 @@ class AgreementPdfService {
           border: pw.Border.all(color: color, width: 2.2),
           borderRadius: shape == 'Round' ? null : const pw.BorderRadius.all(pw.Radius.circular(7)),
         ),
-        child: image != null
-            ? pw.Opacity(opacity: opacity, child: pw.Image(image, fit: pw.BoxFit.contain))
-            : pw.Text(text, textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(color: color, fontSize: 10, fontWeight: pw.FontWeight.bold)),
+        child: shape == 'Round'
+            ? pw.Stack(children: circleChildren)
+            : pw.Stack(children: [
+                if (image != null)
+                  pw.Center(child: pw.Opacity(opacity: opacity,
+                    child: pw.Image(image, fit: pw.BoxFit.contain))),
+                pw.Center(child: pw.Text(
+                  [topArcText, centerText, bottomArcText]
+                    .where((value) => value.trim().isNotEmpty).join('\\n'),
+                  textAlign: pw.TextAlign.center,
+                  style: pw.TextStyle(color: color, fontSize: 9, fontWeight: pw.FontWeight.bold))),
+              ]),
       );
       final rotation = ((stamp['rotation'] as num?)?.toDouble() ?? 0) * 3.141592653589793 / 180;
       return pw.Padding(

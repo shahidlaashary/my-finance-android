@@ -971,7 +971,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
 
   String _stampVendorInformation(Map<String, Object?> row, int serial) =>
-      '${row['vendor_name']} | ${row['province_code']}-${row['city_code']}-$serial | ${row['court_text'] ?? 'District Courts'}, ${row['city']}';
+      '${row['vendor_name']} | ${row['province_code']}-${row['city_code']}-$serial | ${row['court_office_shop'] ?? 'District Courts'}, ${row['city']}';
 
   void _refreshStampVendorOptions() {
     _stampVendorOptions = MySpaceService.instance.getEStampVendorCities().then((allRows) {

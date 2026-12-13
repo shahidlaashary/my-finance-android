@@ -3696,14 +3696,27 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       );
 
       final segmentedThumb = _segmentThumbForeground(thumbCrop);
-      // Prefer a clean segmented thumb. If segmentation is inconclusive,
-      // keep the already-aligned guide crop instead of leaving either capture
-      // path stuck on this screen. Live auto-detection has already checked
-      // finger presence, exposure and stable ridge detail before triggering.
-      final imageToProcess = segmentedThumb ?? thumbCrop;
+      // Never save the full guide/photo as a thumb impression. If the
+      // foreground cannot be isolated confidently, reject this frame and let
+      // the user reposition the thumb and capture again.
+      if (segmentedThumb == null) {
+        if (mounted) {
+          setState(() => _status =
+              'Thumb boundary clear nahi hai — thumb ko guide ke andar rakhein aur dobara capture karein');
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Thumb background se alag nahi ho saka. Thumb ko guide ke andar rakhein aur dobara capture karein.',
+              ),
+            ),
+          );
+        }
+        return null;
+      }
+      final imageToProcess = segmentedThumb;
 
-      // Enhance only ridge detail present in the captured pixels. Transparent
-      // background pixels remain transparent through the enhancement pass.
+      // Enhance ridge detail only inside the isolated thumb. Transparent
+      // pixels outside the thumb remain transparent.
       final sharpness = _estimateRidgeSharpness(imageToProcess);
       if (sharpness < 7.0 && !manual) {
         if (mounted) {
@@ -4034,18 +4047,18 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         final alpha = pixel.a.round().clamp(0, 255);
         if (alpha == 0) continue;
 
-        // Fingerprint impressions are easier to inspect and print when the
-        // colour cast is removed. Keep a grayscale ridge image with its
-        // original soft segmentation alpha instead of tinting skin pixels.
-        final ridgeTone = enhancedY.round().clamp(0, 255);
-        output.setPixelRgba(
-          x,
-          y,
-          ridgeTone,
-          ridgeTone,
-          ridgeTone,
-          alpha,
-        );
+        // Retain the thumb's natural skin colour. Apply the ridge-detail
+        // enhancement as a gentle luminance offset to each original channel,
+        // with a small saturation lift so the result stays lifelike rather
+        // than becoming a black-and-white silhouette.
+        const saturation = 1.08;
+        final red = (enhancedY + (pixel.r.toDouble() - originalY) * saturation)
+            .round().clamp(0, 255);
+        final green = (enhancedY + (pixel.g.toDouble() - originalY) * saturation)
+            .round().clamp(0, 255);
+        final blue = (enhancedY + (pixel.b.toDouble() - originalY) * saturation)
+            .round().clamp(0, 255);
+        output.setPixelRgba(x, y, red, green, blue, alpha);
       }
     }
     return output;

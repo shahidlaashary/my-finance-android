@@ -3286,15 +3286,15 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
               mapY(point.dx, point.dy),
             ))
         .toList(growable: false);
-    final left = mapped.map((point) => point.dx).reduce(math.min);
-    final right = mapped.map((point) => point.dx).reduce(math.max);
-    final top = mapped.map((point) => point.dy).reduce(math.min);
-    final bottom = mapped.map((point) => point.dy).reduce(math.max);
+    final left = mapped.map((point) => point.dx).reduce((a, b) => a < b ? a : b);
+    final right = mapped.map((point) => point.dx).reduce((a, b) => a > b ? a : b);
+    final top = mapped.map((point) => point.dy).reduce((a, b) => a < b ? a : b);
+    final bottom = mapped.map((point) => point.dy).reduce((a, b) => a > b ? a : b);
     return <int>[
-      (left * frame.width).floor().clamp(0, frame.width - 1),
-      (top * frame.height).floor().clamp(0, frame.height - 1),
-      (right * frame.width).ceil().clamp(1, frame.width),
-      (bottom * frame.height).ceil().clamp(1, frame.height),
+      (left * frame.width).floor().clamp(0, frame.width - 1).toInt(),
+      (top * frame.height).floor().clamp(0, frame.height - 1).toInt(),
+      (right * frame.width).ceil().clamp(1, frame.width).toInt(),
+      (bottom * frame.height).ceil().clamp(1, frame.height).toInt(),
     ];
   }
 

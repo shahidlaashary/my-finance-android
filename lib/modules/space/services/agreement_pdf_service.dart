@@ -808,7 +808,7 @@ class AgreementPdfService {
     PdfPageFormat? pageFormat,
   }) async {
     data = await _resolveFormat(data);
-        // PdfPreview supplies its own default page format on every rebuild. For
+    // PdfPreview supplies its own default page format on every rebuild. For
     // a saved Agreement Form record, its explicit page_size must take
     // precedence; format-settings previews without a saved choice may still
     // use the page format selected by PdfPreview.
@@ -915,7 +915,6 @@ class AgreementPdfService {
             pw.SizedBox(height: 8),
             if (_value(data, 'first_party_sign').isNotEmpty)
               pw.Image(pw.MemoryImage(base64Decode(_value(data, 'first_party_sign'))), width: 145, height: 40, fit: pw.BoxFit.contain),
-                        pw.SizedBox(height: 0),
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of First Party', style: const pw.TextStyle(fontSize: 9)),
             pw.SizedBox(height: 8),
@@ -1186,11 +1185,11 @@ class AgreementPdfService {
     }
 
     final witnessName = _value(data, 'witness_name').trim();
-    final showFirstParty =         _fieldVisible(data, 'party_one') ||
+    final showFirstParty = _fieldVisible(data, 'party_one') ||
         _fieldVisible(data, 'first_party_role') ||
         _fieldVisible(data, 'first_party_sign') ||
         _fieldVisible(data, 'first_party_signed');
-    final showSecondParty =         _fieldVisible(data, 'party_two') ||
+    final showSecondParty = _fieldVisible(data, 'party_two') ||
         _fieldVisible(data, 'second_party_role') ||
         _fieldVisible(data, 'second_party_sign') ||
         _fieldVisible(data, 'second_party_signed');

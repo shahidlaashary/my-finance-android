@@ -618,6 +618,48 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ],
             ),
             const SizedBox(height: 6),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'QR Verification Text',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
+                    const Text('Required', style: TextStyle(fontSize: 12)),
+                    Checkbox(
+                      value: _config['qrVerificationTextRequired'] == true,
+                      visualDensity: VisualDensity.compact,
+                      onChanged: _config['qrVerificationTextEnabled'] == false
+                          ? null
+                          : (value) => setState(() =>
+                              _config['qrVerificationTextRequired'] = value == true),
+                    ),
+                    SizedBox(
+                      height: 24,
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: Switch.adaptive(
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          value: _config['qrVerificationTextEnabled'] != false,
+                          onChanged: (value) => setState(() {
+                            _config['qrVerificationTextEnabled'] = value;
+                            if (!value) {
+                              _config['qrVerificationTextRequired'] = false;
+                            }
+                          }),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
             Row(
               children: [
                 optionCard('declarationEnabled', 'Declaration'),

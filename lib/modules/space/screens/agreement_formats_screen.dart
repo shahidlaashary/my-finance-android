@@ -1157,6 +1157,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Widget _qrVerificationTextCard(int index) {
     final enabled = _config['qrVerificationTextEnabled'] != false;
+    final required = _config['qrVerificationTextRequired'] == true;
     return Card(
       key: const ValueKey('qr-verification-text'),
       margin: const EdgeInsets.only(bottom: 6),
@@ -1237,6 +1238,44 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                             _config['qrVerificationTextEnabled'] = value;
                           }),
                         ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(2, 0),
+              child: SizedBox(
+                width: 72,
+                height: 46,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text('Required', style: TextStyle(fontSize: 10)),
+                    SizedBox(
+                      height: 30,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: Checkbox(
+                                visualDensity: VisualDensity.compact,
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                value: required,
+                                onChanged: (value) => setState(() {
+                                  _config['qrVerificationTextRequired'] = value == true;
+                                }),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          const SizedBox(width: 24, height: 28),
+                        ],
                       ),
                     ),
                   ],

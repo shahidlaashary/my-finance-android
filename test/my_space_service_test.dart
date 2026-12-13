@@ -46,6 +46,10 @@ void main() {
     expect(agreementColumnNames, containsAll([
       'first_party_role',
       'second_party_role',
+      'first_party_sign',
+      'second_party_sign',
+      'first_party_signed',
+      'second_party_signed',
       'template_id',
       'template_body_snapshot',
     ]));
@@ -175,7 +179,7 @@ void main() {
     expect(records.single['status'], 'Active');
   });
 
-  test('persists first and second party roles in the agreement database row', () async {
+  test('persists renamed first and second party fields in the agreement database row', () async {
     final id = await service.saveAgreement({
       'title': 'Agreement Field Persistence Test',
       'template_id': 1,
@@ -213,6 +217,10 @@ void main() {
     expect(saved['agreement_date'], '2026-12-12');
     expect(saved['first_party_role'], 'Authorized Representative');
     expect(saved['second_party_role'], 'Exclusive Rights Licensee');
+    expect(saved['first_party_sign'], 'first-signature');
+    expect(saved['second_party_sign'], 'second-signature');
+    expect(saved['first_party_signed'], '2026-12-12');
+    expect(saved['second_party_signed'], '2026-12-13');
     expect(saved['first_party_signed'], '2026-12-12');
     expect(saved['second_party_signed'], '2026-12-13');
     expect(saved['witness_name'], 'Witness Person');

@@ -1545,39 +1545,52 @@ class AgreementPdfService {
                   crossAxisAlignment: pw.CrossAxisAlignment.center,
                   children: [
                     if (qrCodeEnabled)
-                      pw.BarcodeWidget(
-                        barcode: stampQr,
-                        data: stampId,
+                      pw.Container(
                         width: qrSize,
                         height: qrSize,
-                      ),
-                    if (qrCodeEnabled && qrVerificationTextEnabled) ...[
-                      pw.SizedBox(height: 3),
-                      pw.SizedBox(
-                        // Give the verification caption more horizontal room
-                        // than the QR itself, while keeping it centered below it.
-                        width: qrSize + 40,
-                        child: pw.Text(
-                          qrVerificationText,
-                          textAlign: pw.TextAlign.center,
-                          style: pw.TextStyle(
-                            fontSize: fieldFontSize,
-                            fontWeight:
-                                displayConfig['qrVerificationTextRequired'] == true
-                                    ? pw.FontWeight.bold
-                                    : pw.FontWeight.normal,
-                          ),
+                        child: pw.Stack(
+                          children: [
+                            pw.BarcodeWidget(
+                              barcode: stampQr,
+                              data: stampId,
+                              width: qrSize,
+                              height: qrSize,
+                            ),
+                            if (qrVerificationTextEnabled)
+                              pw.Positioned(
+                                left: -20,
+                                top: qrSize + 3,
+                                width: qrSize + 40,
+                                child: pw.Text(
+                                  qrVerificationText,
+                                  textAlign: pw.TextAlign.center,
+                                  style: pw.TextStyle(
+                                    fontSize: fieldFontSize,
+                                    fontWeight:
+                                        displayConfig['qrVerificationTextRequired'] == true
+                                            ? pw.FontWeight.bold
+                                            : pw.FontWeight.normal,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                    ],
                     if (vendorStamp != null &&
-                        vendorStampPosition == 'belowQrCode')
+                        vendorStampPosition == 'belowQrCode') ...[
+                      if (qrCodeEnabled && qrVerificationTextEnabled)
+                        pw.SizedBox(height: 3 + fieldLineHeight),
                       vendorStamp,
+                    ],
                   ],
                 ),
               ],
             ]),
-            pw.SizedBox(height: 8),
+            pw.SizedBox(
+              height: qrCodeEnabled && qrVerificationTextEnabled
+                  ? 3 + fieldLineHeight
+                  : 8,
+            ),
             ...fields.skip(3).toList().asMap().entries
               .map((entry) => fieldRow(entry.value, entry.key + 3)),
             if (vendorStamp != null &&

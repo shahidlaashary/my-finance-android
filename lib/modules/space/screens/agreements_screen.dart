@@ -2833,6 +2833,39 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     }
   }
 
+  Future<void> _uploadSignatureImage() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+      allowMultiple: false,
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return;
+    final file = result.files.single;
+    setState(() => _busy = true);
+    try {
+      final bytes = file.bytes ??
+          (file.path != null ? await File(file.path!).readAsBytes() : null);
+      if (bytes == null || bytes.isEmpty) {
+        throw Exception('Could not read the selected image.');
+      }
+      final decoded = img.decodeImage(bytes);
+      if (decoded == null) {
+        throw Exception('Unsupported or invalid image. Choose a PNG, JPG or WebP image.');
+      }
+      final oriented = img.bakeOrientation(decoded);
+      _captured = base64Encode(img.encodePng(oriented, level: 6));
+      if (mounted) setState(() {});
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _manageSaved(int index, String action) async {
     if (action == 'select') { Navigator.pop(context, _saved[index]['data']); return; }
     if (action == 'delete') {
@@ -2930,7 +2963,31 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       child: _captured == null ? const Icon(Icons.draw_outlined, size: 48, color: Colors.black45) : Image.memory(base64Decode(_captured!), fit: BoxFit.contain),
     ),
     const SizedBox(height: 8),
-    OutlinedButton.icon(onPressed: _busy ? null : _capture, icon: const Icon(Icons.camera_alt_outlined), label: Text(_captured == null ? 'Capture' : 'Retake')),
+    Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _capture,
+          icon: const Icon(Icons.camera_alt_outlined),
+          label: Text(_captured == null ? 'Capture' : 'Retake'),
+        ),
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _uploadSignatureImage,
+          icon: const Icon(Icons.upload_file_outlined),
+          label: const Text('Upload Image'),
+        ),
+      ],
+    ),
+    if (_busy) const Padding(
+      padding: EdgeInsets.only(top: 8),
+      child: SizedBox(
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+    ),
   ]);
 
   Widget _savedPanel() => _saved.isEmpty

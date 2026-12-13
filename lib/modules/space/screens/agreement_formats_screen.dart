@@ -125,7 +125,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           : await VendorStampService.instance.getVendorStamps(vendorId: _selectedVendorId);
       _config['visible'] ??=
           _config.remove('vendorStampVisible') ??
-          _config.remove('vendorStampEnabled') ?? false;
+          _config.remove('vendorStampEnabled') ?? true;
       _config['vendorStampRequired'] ??= false;
       _config['defaultVendorStampByVendor'] ??= <String, Object?>{};
     }

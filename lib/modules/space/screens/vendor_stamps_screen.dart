@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
+import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/vendor_stamp_service.dart';
@@ -41,7 +43,17 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
 
   Future<void> _editVendorStamp([Map<String, Object?>? stamp]) async {
     final name = TextEditingController(text: stamp?['name']?.toString() ?? '');
-    final text = TextEditingController(text: stamp?['text_value']?.toString() ?? '');
+    final storedText = stamp?['text_value']?.toString() ?? '';
+    Map<String, dynamic> textDesign = {};
+    try {
+      final decoded = jsonDecode(storedText);
+      if (decoded is Map) textDesign = Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+    final text = TextEditingController(
+      text: textDesign['center']?.toString() ?? storedText,
+    );
+    final topArc = TextEditingController(text: textDesign['topArc']?.toString() ?? '');
+    final bottomArc = TextEditingController(text: textDesign['bottomArc']?.toString() ?? '');
     var type = stamp?['stamp_type']?.toString() ?? 'Rubber Stamp';
     var shape = stamp?['shape']?.toString() ?? 'Round';
     var color = stamp?['ink_color']?.toString() ?? '#B3261E';
@@ -96,7 +108,18 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               DropdownButtonFormField<String>(value: shape, decoration: const InputDecoration(labelText: 'Shape', border: OutlineInputBorder()),
                 items: const ['Round','Rectangle'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(), onChanged:(v)=>setDialogState(()=>shape=v??shape)),
               const SizedBox(height: 10),
-              TextField(controller: text, maxLines: 2, decoration: const InputDecoration(labelText: 'Stamp Text', hintText: 'Company / Authorized / Paid', border: OutlineInputBorder())),
+              TextField(controller: topArc, decoration: const InputDecoration(
+                labelText: 'Top Circular Text', hintText: 'Company / Vendor Name',
+                border: OutlineInputBorder())),
+              const SizedBox(height: 10),
+              TextField(controller: bottomArc, decoration: const InputDecoration(
+                labelText: 'Bottom Circular Text', hintText: 'City / Registration / Pakistan',
+                border: OutlineInputBorder())),
+              const SizedBox(height: 10),
+              TextField(controller: text, maxLines: 3, decoration: const InputDecoration(
+                labelText: 'Center Text (multiple lines)',
+                hintText: 'Authorized\\nOfficial Stamp',
+                border: OutlineInputBorder())),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(value: color, decoration: const InputDecoration(labelText: 'Ink Color', border: OutlineInputBorder()),
                 items: const {'#B3261E':'Red','#174EA6':'Blue','#188038':'Green','#202124':'Black'}.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(), onChanged:(v)=>setDialogState(()=>color=v??color)),
@@ -120,8 +143,18 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 width: (shape=='Round'?124:180)*sizeScale, height: (shape=='Round'?124:78)*sizeScale,
                 decoration: BoxDecoration(color: Colors.transparent, shape: shape=='Round'?BoxShape.circle:BoxShape.rectangle,
                   border: Border.all(color:_color(color),width:3), borderRadius: shape=='Round'?null:BorderRadius.circular(8)),
-                child: Center(child: Text(text.text.isEmpty?'STAMP':text.text, textAlign:TextAlign.center,
-                  style:TextStyle(color:_color(color),fontWeight:FontWeight.bold))),
+                child: shape == 'Round'
+                    ? _CircularStampPreview(
+                        topText: topArc.text,
+                        bottomText: bottomArc.text,
+                        centerText: text.text.isEmpty ? 'STAMP' : text.text,
+                        color: _color(color),
+                      )
+                    : Center(child: Text(
+                        [topArc.text, text.text, bottomArc.text]
+                            .where((value) => value.trim().isNotEmpty).join('\\n'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: _color(color), fontWeight: FontWeight.bold))),
               )))),
             ],
           ))),
@@ -142,7 +175,12 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
         await _vendorStampService.saveVendorStamp({
           if (stamp?['id'] != null) 'id': stamp!['id'],
           'name': name.text, 'vendor_id': vendorId, 'stamp_type': type, 'shape': shape,
-          'text_value': text.text, 'image_data': imageData,
+          'text_value': jsonEncode({
+            'version': 1,
+            'topArc': topArc.text.trim(),
+            'bottomArc': bottomArc.text.trim(),
+            'center': text.text,
+          }), 'image_data': imageData,
           'ink_color': color, 'rotation': rotation, 'opacity': opacity, 'size_scale': sizeScale,
         });
         if (mounted) setState(_refreshVendorStamps);
@@ -151,11 +189,20 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
           SnackBar(content: Text(error.message)),
         );
       }
-    } finally { name.dispose(); text.dispose(); }
+    } finally { name.dispose(); text.dispose(); topArc.dispose(); bottomArc.dispose(); }
   }
 
   Future<void> _viewVendorStamp(Map<String, Object?> stamp) async {
     final imageData = stamp['image_data']?.toString() ?? '';
+    final rawText = stamp['text_value']?.toString() ?? '';
+    Map<String, dynamic> design = {};
+    try {
+      final decoded = jsonDecode(rawText);
+      if (decoded is Map) design = Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+    final centerText = design['center']?.toString() ?? rawText;
+    final topText = design['topArc']?.toString() ?? '';
+    final bottomText = design['bottomArc']?.toString() ?? '';
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
       title: Text(stamp['name']?.toString() ?? 'Stamp'),
       content: SizedBox(width: 320, child: Center(child: Opacity(
@@ -172,9 +219,17 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
             ),
             child: imageData.isNotEmpty
                 ? Image.memory(base64Decode(imageData), fit: BoxFit.contain)
-                : Center(child: Padding(padding: const EdgeInsets.all(8), child: Text(
-                    stamp['text_value']?.toString() ?? 'STAMP', textAlign: TextAlign.center,
-                    style: TextStyle(color: _color(stamp['ink_color']?.toString() ?? '#B3261E'), fontWeight: FontWeight.bold)))),
+                : stamp['shape'] == 'Round'
+                    ? _CircularStampPreview(
+                        topText: topText,
+                        bottomText: bottomText,
+                        centerText: centerText.isEmpty ? 'STAMP' : centerText,
+                        color: _color(stamp['ink_color']?.toString() ?? '#B3261E'),
+                      )
+                    : Center(child: Padding(padding: const EdgeInsets.all(8), child: Text(
+                        [topText, centerText, bottomText].where((v) => v.trim().isNotEmpty).join('\\n'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: _color(stamp['ink_color']?.toString() ?? '#B3261E'), fontWeight: FontWeight.bold)))),
           ),
         ),
       ))),
@@ -213,4 +268,90 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
         ));});
     }),
   );
+}
+
+class _CircularStampPreview extends StatelessWidget {
+  const _CircularStampPreview({
+    required this.topText,
+    required this.bottomText,
+    required this.centerText,
+    required this.color,
+  });
+
+  final String topText;
+  final String bottomText;
+  final String centerText;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _CircularStampPainter(
+      topText: topText,
+      bottomText: bottomText,
+      color: color,
+    ),
+    child: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Text(
+          centerText,
+          textAlign: TextAlign.center,
+          maxLines: 4,
+          overflow: TextOverflow.clip,
+          style: TextStyle(
+            color: color,
+            fontWeight: FontWeight.bold,
+            fontSize: 10,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _CircularStampPainter extends CustomPainter {
+  const _CircularStampPainter({
+    required this.topText,
+    required this.bottomText,
+    required this.color,
+  });
+
+  final String topText;
+  final String bottomText;
+  final Color color;
+
+  void _drawArcText(Canvas canvas, Size size, String value, double startAngle,
+      double endAngle, double radius, {bool reverse = false}) {
+    final chars = value.characters.toList();
+    if (chars.isEmpty) return;
+    final step = (endAngle - startAngle) / (chars.length > 1 ? chars.length - 1 : 1);
+    for (var i = 0; i < chars.length; i++) {
+      final angle = startAngle + step * i;
+      final painter = TextPainter(
+        text: TextSpan(text: chars[i], style: TextStyle(
+          color: color, fontSize: 8, fontWeight: FontWeight.bold)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      canvas.save();
+      canvas.translate(size.width / 2 + radius * math.cos(angle),
+          size.height / 2 + radius * math.sin(angle));
+      canvas.rotate(angle + math.pi / 2);
+      painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
+      canvas.restore();
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _drawArcText(canvas, size, topText, math.pi * 1.12, math.pi * 1.88,
+        size.width * .39);
+    _drawArcText(canvas, size, bottomText, math.pi * .12, math.pi * .88,
+        size.width * .39);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CircularStampPainter oldDelegate) =>
+      oldDelegate.topText != topText ||
+      oldDelegate.bottomText != bottomText ||
+      oldDelegate.color != color;
 }

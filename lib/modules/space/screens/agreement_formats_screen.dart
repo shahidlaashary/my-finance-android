@@ -862,7 +862,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            ReorderableDragStartListener(
+            ReorderableDelayedDragStartListener(
               index: index,
               child: Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -1014,7 +1014,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            ReorderableDragStartListener(
+            ReorderableDelayedDragStartListener(
               index: index,
               child: Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -1210,15 +1210,19 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   .map((field) => field['key'].toString()).toList());
               return;
             }
-            final updated = _fields;
-            final fromKey = moved['key'];
-            final toKey = reordered[newIndex.clamp(0, reordered.length - 1)]['key'];
-            final from = updated.indexWhere((field) => field['key'] == fromKey);
-            final to = updated.indexWhere((field) => field['key'] == toKey);
-            if (from < 0 || to < 0) return;
-            final item = updated.removeAt(from);
-            updated.insert(to, item);
-            setState(() => _config['fields'] = updated);
+            final stageIndexes = _fields.asMap().entries
+                .where((entry) =>
+                    entry.value['stage']?.toString() == stage &&
+                    entry.value['enabled'] != false)
+                .map((entry) => entry.key)
+                .toList();
+            if (stageIndexes.length != reordered.length) return;
+            setState(() {
+              for (var i = 0; i < stageIndexes.length; i++) {
+                _fields[stageIndexes[i]] = reordered[i];
+              }
+              _config['fields'] = _fields;
+            });
           },
           itemBuilder: (context, index) {
             final field = stageFields[index];

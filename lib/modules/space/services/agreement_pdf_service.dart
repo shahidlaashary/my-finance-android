@@ -1567,20 +1567,17 @@ class AgreementPdfService {
                   pw.SizedBox(width: 12),
                   pw.SizedBox(
                     width: qrSize + 40,
-                    child: pw.Transform.translate(
-                      offset: const PdfPoint(-20, 0),
-                      child: pw.Padding(
-                        padding: const pw.EdgeInsets.only(top: 3),
-                        child: pw.Text(
-                          qrVerificationText,
-                          textAlign: pw.TextAlign.center,
-                          style: pw.TextStyle(
-                            fontSize: fieldFontSize,
-                            fontWeight:
-                                displayConfig['qrVerificationTextRequired'] == true
-                                    ? pw.FontWeight.bold
-                                    : pw.FontWeight.normal,
-                          ),
+                    child: pw.Padding(
+                      padding: const pw.EdgeInsets.only(top: 3),
+                      child: pw.Text(
+                        qrVerificationText,
+                        textAlign: pw.TextAlign.center,
+                        style: pw.TextStyle(
+                          fontSize: fieldFontSize,
+                          fontWeight:
+                              displayConfig['qrVerificationTextRequired'] == true
+                                  ? pw.FontWeight.bold
+                                  : pw.FontWeight.normal,
                         ),
                       ),
                     ),

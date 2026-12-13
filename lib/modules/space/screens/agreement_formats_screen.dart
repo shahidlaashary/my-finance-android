@@ -70,7 +70,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   final Map<String, TextEditingController> _margins = {};
   List<String> _descriptions = [];
   String? _selectedDescription;
-  bool _allowDescriptionAddOnForm = true;
+  bool _enableDescriptionOnForm = true;
   List<Map<String, Object?>> _availableVendorStamps = [];
   List<Map<String, Object?>> _eStampVendors = [];
   int? _selectedVendorId;
@@ -146,8 +146,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       _descriptions = await _service.getDescriptions();
       _selectedDescription =
           _descriptions.isEmpty ? null : _descriptions.first;
-      _allowDescriptionAddOnForm =
-          await _service.getAllowDescriptionAddOnForm();
+      _enableDescriptionOnForm =
+          await _service.getEnableDescriptionOnForm();
     }
     for (final field in _fields) {
       _labels[field['key'].toString()] =
@@ -532,7 +532,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 children: [
                   const Expanded(
                     child: Text(
-                      'Allow Adding\nOn Form',
+                      'Enable on Form',
                       textAlign: TextAlign.left,
                       style: TextStyle(fontSize: 12),
                     ),
@@ -545,9 +545,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         states.contains(MaterialState.selected)
                             ? const Icon(Icons.check, size: 14)
                             : null),
-                      value: _allowDescriptionAddOnForm,
+                      value: _enableDescriptionOnForm,
                       onChanged: (value) => setState(
-                        () => _allowDescriptionAddOnForm = value,
+                        () => _enableDescriptionOnForm = value,
                       ),
                     ),
                   ),
@@ -1288,8 +1288,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       }
       await _service.saveFormat(widget.format, _config);
       if (widget.format == 'E-Stamp') {
-        await _service.setAllowDescriptionAddOnForm(
-          _allowDescriptionAddOnForm);
+        await _service.setEnableDescriptionOnForm(
+          _enableDescriptionOnForm);
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(

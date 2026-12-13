@@ -204,7 +204,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                         DropdownButton<String>(
                           value: (block['fontFamily'] as String?) ?? 'Sans Serif',
                           isDense: true, underline: const SizedBox(),
-                          items: const ['Sans Serif', 'Serif', 'Typewriter', 'Elegant Serif']
+                          items: const ['Sans Serif', 'Serif', 'Typewriter', 'Elegant Serif', 'Classic Serif', 'Book Serif', 'Slab Serif', 'Signature', 'Bold Display', 'Narrow Sans', 'Rounded Sans', 'Technical Mono']
                             .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                           onChanged: (v) => setDialogState(() => block['fontFamily'] = v ?? 'Sans Serif'),
                         ),
@@ -497,8 +497,19 @@ class _StampTextContent extends StatelessWidget {
           fontSize: (block['fontSize'] as num?)?.toDouble() ?? 10,
           fontWeight: block['bold'] == true ? FontWeight.bold : FontWeight.normal,
           fontStyle: block['italic'] == true || block['fontFamily'] == 'Elegant Serif' ? FontStyle.italic : FontStyle.normal,
-          fontFamily: block['fontFamily'] == 'Serif' || block['fontFamily'] == 'Elegant Serif'
-              ? 'serif' : block['fontFamily'] == 'Typewriter' ? 'monospace' : null,
+          fontFamily: const {
+            'Serif': 'serif',
+            'Elegant Serif': 'serif',
+            'Classic Serif': 'serif',
+            'Book Serif': 'serif',
+            'Slab Serif': 'serif',
+            'Typewriter': 'monospace',
+            'Technical Mono': 'monospace',
+            'Signature': 'cursive',
+            'Bold Display': 'sans-serif',
+            'Narrow Sans': 'sans-serif-condensed',
+            'Rounded Sans': 'sans-serif',
+          }[block['fontFamily']?.toString()] ?? 'sans-serif',
         ),
       ));
     }).toList());

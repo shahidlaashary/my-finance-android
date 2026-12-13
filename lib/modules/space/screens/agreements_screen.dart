@@ -3164,6 +3164,13 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       // Extract an experimental minutiae template from the enhanced camera crop.
       // Captured image remains the agreement's visual thumb impression.
       final template = FingerprintFeatureExtractor.extract(enhancedCrop);
+      final quality = (template['quality_score'] as num?)?.toInt() ?? 0;
+      if (quality < 30) {
+        throw const FormatException(
+          'Fingerprint quality is too low. Centre your thumb, improve lighting and recapture.',
+        );
+      }
+      template['biometric_certification_status'] = 'not_certified';
       final imageData = base64Encode(img.encodePng(enhancedCrop, level: 6));
       return jsonEncode({'image': imageData, 'template': template});
     } catch (error) {

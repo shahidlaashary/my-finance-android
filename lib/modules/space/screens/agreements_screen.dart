@@ -408,8 +408,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _secondPartySign = '';
   String _firstPartyThumbprint = '';
   String _secondPartyThumbprint = '';
-  String _firstPartySigned = '';
-  String _secondPartySigned = '';
   bool _isTerminated = false;
   String _agreementFormat = '';
   String _clauseBodySnapshot = '';

@@ -21,6 +21,7 @@ import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 import 'package:my_finance/modules/space/services/vendor_stamp_service.dart';
+import 'package:my_finance/modules/space/services/fingerprint_feature_extractor.dart';
 
 /// My Space agreements create, edit aur review karne ki screen.
 class AgreementsScreen extends StatefulWidget {
@@ -406,6 +407,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _signatureDataTwo = '';
   String _firstPartyThumbprint = '';
   String _secondPartyThumbprint = '';
+  Map<String, Object?> _firstPartyFingerprintTemplate = {};
+  Map<String, Object?> _secondPartyFingerprintTemplate = {};
   String _firstPartySignedAt = '';
   String _secondPartySignedAt = '';
   bool _isTerminated = false;
@@ -491,6 +494,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         final thumbMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(thumbMatch.group(1)!))));
         _firstPartyThumbprint = thumbMeta['first_party']?.toString() ?? '';
         _secondPartyThumbprint = thumbMeta['second_party']?.toString() ?? '';
+        _firstPartyFingerprintTemplate = Map<String, Object?>.from(thumbMeta['first_party_template'] is Map ? thumbMeta['first_party_template'] as Map : {});
+        _secondPartyFingerprintTemplate = Map<String, Object?>.from(thumbMeta['second_party_template'] is Map ? thumbMeta['second_party_template'] as Map : {});
       } catch (_) {}
     }
     _firstPartySignedAt = r['first_party_signed_at']?.toString() ?? '';
@@ -1557,13 +1562,22 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       ),
     );
     if (result != null && mounted) {
-      setState(() {
-        if (secondParty) {
-          _secondPartyThumbprint = result;
-        } else {
-          _firstPartyThumbprint = result;
-        }
-      });
+      try {
+        final payload = Map<String, dynamic>.from(jsonDecode(result));
+        final imageData = payload['image']?.toString() ?? '';
+        final template = Map<String, Object?>.from(payload['template'] as Map);
+        setState(() {
+          if (secondParty) {
+            _secondPartyThumbprint = imageData;
+            _secondPartyFingerprintTemplate = template;
+          } else {
+            _firstPartyThumbprint = imageData;
+            _firstPartyFingerprintTemplate = template;
+          }
+        });
+      } catch (error) {
+        debugPrint('Invalid fingerprint capture payload: $error');
+      }
     }
   }
 
@@ -1720,6 +1734,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           final thumbprints = <String, Object?>{
             'first_party': _firstPartyThumbprint,
             'second_party': _secondPartyThumbprint,
+          'first_party_template': _firstPartyFingerprintTemplate,
+          'second_party_template': _secondPartyFingerprintTemplate,
           };
           notes = '$notes\n[[PARTY_THUMBPRINTS:${base64Encode(utf8.encode(jsonEncode(thumbprints)))}]]'.trim();
         }
@@ -3092,8 +3108,11 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
 
       await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!mounted) return null;
-      // PNG keeps the natural-colour camera crop lossless for the agreement.
-      return base64Encode(img.encodePng(enhancedCrop, level: 6));
+      // Extract an experimental minutiae template from the enhanced camera crop.
+      // Captured image remains the agreement's visual thumb impression.
+      final template = FingerprintFeatureExtractor.extract(enhancedCrop);
+      final imageData = base64Encode(img.encodePng(enhancedCrop, level: 6));
+      return jsonEncode({'image': imageData, 'template': template});
     } catch (error) {
       if (mounted) {
         setState(() => _status = 'Capture failed. Adjust your thumb and try again.');
@@ -3350,7 +3369,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     // A  nine-pixel local window adapts to uneven illumination and skin tone.
     // Integral-image averaging keeps this practical on high-resolution photos.
     const radius = 4;
-    final output = img.copy(source);
+    final output = img.Image(width: width, height: height, numChannels: 4);
     for (var y = 0; y < height; y++) {
       final top = (y - radius).clamp(0, height - 1).toInt();
       final bottom = (y + radius).clamp(0, height - 1).toInt();

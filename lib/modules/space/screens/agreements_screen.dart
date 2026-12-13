@@ -3149,6 +3149,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
   bool _autoCaptureTriggered = false;
   int _clearStableFrames = 0;
   double? _previousFrameMean;
+  double? _previousFrameSharpness;
   String? _cameraError;
   String _status = 'Align the thumb inside the guide';
 
@@ -3220,6 +3221,83 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     }
   }
 
+  // CameraImage buffers use the sensor's native orientation, while the
+  // guide is drawn in the upright preview. Map the guide back into sensor
+  // coordinates before measuring focus/brightness; otherwise portrait
+  // devices can analyse a completely different part of the frame.
+  int _deviceOrientationDegrees(DeviceOrientation orientation) {
+    switch (orientation) {
+      case DeviceOrientation.portraitUp:
+        return 0;
+      case DeviceOrientation.landscapeLeft:
+        return 90;
+      case DeviceOrientation.portraitDown:
+        return 180;
+      case DeviceOrientation.landscapeRight:
+        return 270;
+    }
+  }
+
+  List<int> _guideBoundsInFrame(CameraImage frame) {
+    final camera = _camera;
+    if (camera == null) {
+      return <int>[0, 0, frame.width, frame.height];
+    }
+    final deviceDegrees =
+        _deviceOrientationDegrees(camera.value.deviceOrientation);
+    final rotation =
+        (camera.description.sensorOrientation - deviceDegrees + 360) % 360;
+
+    double mapX(double x, double y) {
+      switch (rotation) {
+        case 90:
+          return y;
+        case 180:
+          return 1 - x;
+        case 270:
+          return 1 - y;
+        default:
+          return x;
+      }
+    }
+
+    double mapY(double x, double y) {
+      switch (rotation) {
+        case 90:
+          return 1 - x;
+        case 180:
+          return 1 - y;
+        case 270:
+          return x;
+        default:
+          return y;
+      }
+    }
+
+    final points = <Offset>[
+      Offset(_guideLeft, _guideTop),
+      Offset(_guideLeft + _guideWidth, _guideTop),
+      Offset(_guideLeft, _guideTop + _guideHeight),
+      Offset(_guideLeft + _guideWidth, _guideTop + _guideHeight),
+    ];
+    final mapped = points
+        .map((point) => Offset(
+              mapX(point.dx, point.dy),
+              mapY(point.dx, point.dy),
+            ))
+        .toList(growable: false);
+    final left = mapped.map((point) => point.dx).reduce(math.min);
+    final right = mapped.map((point) => point.dx).reduce(math.max);
+    final top = mapped.map((point) => point.dy).reduce(math.min);
+    final bottom = mapped.map((point) => point.dy).reduce(math.max);
+    return <int>[
+      (left * frame.width).floor().clamp(0, frame.width - 1),
+      (top * frame.height).floor().clamp(0, frame.height - 1),
+      (right * frame.width).ceil().clamp(1, frame.width),
+      (bottom * frame.height).ceil().clamp(1, frame.height),
+    ];
+  }
+
   void _evaluateAutoCaptureFrame(CameraImage frame) {
     if (!mounted || _capturing || _autoCaptureTriggered || frame.planes.isEmpty) return;
     final plane = frame.planes.first;
@@ -3227,39 +3305,66 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     final width = frame.width;
     final height = frame.height;
     if (width < 32 || height < 32) return;
-    final left = (width * _guideLeft).round();
-    final right = (width * (_guideLeft + _guideWidth)).round();
-    final top = (height * _guideTop).round();
-    final bottom = (height * (_guideTop + _guideHeight)).round();
+
+    final bounds = _guideBoundsInFrame(frame);
+    final left = bounds[0];
+    final top = bounds[1];
+    final right = bounds[2];
+    final bottom = bounds[3];
     final rowStride = plane.bytesPerRow;
     final pixelStride = plane.bytesPerPixel ?? 1;
     var sum = 0.0;
     var lapSum = 0.0;
     var lapSquares = 0.0;
+    var darkPixels = 0;
+    var clippedPixels = 0;
     var count = 0;
-    for (var y = top + 2; y < bottom - 2; y += 4) {
-      for (var x = left + 2; x < right - 2; x += 4) {
+
+    for (var y = top + 2; y < bottom - 2; y += 3) {
+      for (var x = left + 2; x < right - 2; x += 3) {
         final index = y * rowStride + x * pixelStride;
-        final l = bytes[index].toDouble();
-        final lap = 4 * l - bytes[index - pixelStride] -
-            bytes[index + pixelStride] - bytes[index - rowStride] -
+        if (index + rowStride + pixelStride >= bytes.length) continue;
+        final luma = bytes[index].toDouble();
+        final lap = 4 * luma -
+            bytes[index - pixelStride] -
+            bytes[index + pixelStride] -
+            bytes[index - rowStride] -
             bytes[index + rowStride];
-        sum += l;
+        sum += luma;
         lapSum += lap;
         lapSquares += lap * lap;
+        if (luma < 35) darkPixels++;
+        if (luma > 245) clippedPixels++;
         count++;
       }
     }
     if (count == 0) return;
+
     final mean = sum / count;
-    final sharpness = (lapSquares / count) - (lapSum / count) * (lapSum / count);
-    final stable = _previousFrameMean != null && (mean - _previousFrameMean!).abs() < 5.5;
+    final sharpness =
+        (lapSquares / count) - (lapSum / count) * (lapSum / count);
+    final darkRatio = darkPixels / count;
+    final clippedRatio = clippedPixels / count;
+    final exposureUsable =
+        mean >= 48 && mean <= 218 && darkRatio < .28 && clippedRatio < .06;
+    final previousSharpness = _previousFrameSharpness;
+    final stableBrightness = _previousFrameMean != null &&
+        (mean - _previousFrameMean!).abs() < 4.0;
+    final stableFocus = previousSharpness != null &&
+        (sharpness - previousSharpness).abs() <
+            math.max(5.0, previousSharpness * .35);
     _previousFrameMean = mean;
-    if (sharpness >= 9 && stable) {
+    _previousFrameSharpness = sharpness;
+
+    // A small Laplacian score alone can accept a steady but blurred image.
+    // Require usable exposure and repeatable edge detail across consecutive
+    // frames before taking a still photo.
+    if (exposureUsable && sharpness >= 14 && stableBrightness && stableFocus) {
       _clearStableFrames++;
     } else {
       _clearStableFrames = 0;
     }
+
     if (_clearStableFrames >= 8) {
       _autoCaptureTriggered = true;
       _captureThumb().then((data) {
@@ -3268,11 +3373,18 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         } else if (mounted) {
           _autoCaptureTriggered = false;
           _clearStableFrames = 0;
-          setState(() => _status = 'Image not clear enough — adjust focus and hold steady');
+          _previousFrameSharpness = null;
+          setState(() => _status =
+              'Image quality is low — hold steady and allow the camera to focus');
         }
       });
     } else if (mounted && !_capturing && _clearStableFrames == 0) {
-      setState(() => _status = 'Move slightly closer, then hold steady for auto capture');
+      final message = !exposureUsable
+          ? 'Adjust lighting — avoid shadows and bright glare'
+          : sharpness < 14
+              ? 'Hold still and let the camera focus on the thumb ridges'
+              : 'Keep your thumb steady for a clear capture';
+      if (_status != message) setState(() => _status = message);
     }
   }
 
@@ -3352,9 +3464,8 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
 
       // Enhance only ridge detail present in the captured pixels. Transparent
       // background pixels remain transparent through the enhancement pass.
-      final enhancedCrop = _enhanceFingerprintRidges(segmentedThumb);
-      final sharpness = _estimateRidgeSharpness(enhancedCrop);
-      if (sharpness < 4.5) {
+      final sharpness = _estimateRidgeSharpness(segmentedThumb);
+      if (sharpness < 7.0) {
         if (mounted) {
           setState(() => _status = 'Image is soft — move slightly farther from the camera and hold steady');
           ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -3363,6 +3474,8 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         }
         return null;
       }
+
+      final enhancedCrop = _enhanceFingerprintRidges(segmentedThumb);
 
       await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!mounted) return null;

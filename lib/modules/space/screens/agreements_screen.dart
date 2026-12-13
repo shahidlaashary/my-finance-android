@@ -605,7 +605,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!_clausesToolbarScrollController.hasClients) return;
     final position = _clausesToolbarScrollController.position;
     final target = (_clausesToolbarScrollController.offset + direction * 260)
-        .clamp(0.0, position.maxScrollExtent);
+        .clamp(0.0, position.maxScrollExtent).toDouble();
     _clausesToolbarScrollController.animateTo(
       target,
       duration: const Duration(milliseconds: 220),
@@ -1770,6 +1770,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               child: IconButton(
                 tooltip: 'Scroll toolbar left',
                 visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                 padding: EdgeInsets.zero,
                 onPressed: () => _scrollClausesToolbar(-1),
                 icon: const Icon(Icons.chevron_left_rounded, size: 22),
@@ -1867,6 +1868,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               child: IconButton(
                 tooltip: 'Scroll toolbar right',
                 visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                 padding: EdgeInsets.zero,
                 onPressed: () => _scrollClausesToolbar(1),
                 icon: const Icon(Icons.chevron_right_rounded, size: 22),

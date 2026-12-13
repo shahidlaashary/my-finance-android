@@ -557,7 +557,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String cityCode,
     required String province,
     required String provinceCode,
-    required String courtText,
+    String courtText = 'District Courts',
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();

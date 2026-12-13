@@ -614,19 +614,23 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     setState(() {
       _vendorStampFeatureEnabled = config['vendorStampEnabled'] == true;
       _vendorStampOptions = stamps;
-      if (_selectedVendorStampId == null && config['vendorStampEnabled'] == true) {
+      if (_vendorStampFeatureEnabled && _selectedVendorStampId == null) {
         final vendorDefaults = config['defaultVendorStampByVendor'];
         final vendorDefault = vendorDefaults is Map ? vendorDefaults['$vendorCityId'] : null;
         final defaultId = (vendorDefault as num?)?.toInt();
         if (defaultId != null && stamps.any((item) => item['id'] == defaultId)) {
           _selectedVendorStampId = defaultId;
-          _applyVendorStamp = true;
         }
       }
       if (_selectedVendorStampId != null && _vendorStampSnapshot == null) {
         final selected = stamps.where((item) => item['id'] == _selectedVendorStampId);
         if (selected.isNotEmpty) _vendorStampSnapshot = Map<String, Object?>.from(selected.first);
       }
+      // Settings is the single master switch. A disabled feature must never
+      // apply a vendor stamp, regardless of the saved agreement metadata.
+      _applyVendorStamp = _vendorStampFeatureEnabled &&
+          _selectedVendorStampId != null &&
+          stamps.any((item) => item['id'] == _selectedVendorStampId);
     });
   }
 
@@ -2339,62 +2343,16 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               icon: const Icon(Icons.manage_accounts_outlined),
             ),
           ])),
-          Padding(
-            padding: const EdgeInsets.only(top: 4, bottom: 10),
-            child: Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text('Apply Vendor Stamp',
-                                style: Theme.of(context).textTheme.bodyMedium),
-                              Text(
-                                _vendorStampFeatureEnabled
-                                    ? 'Optional stamp on the final agreement PDF'
-                                    : 'Enable in Agreement Format Settings first',
-                                style: Theme.of(context).textTheme.bodySmall,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(
-                          width: 68,
-                          height: 46,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Text('On / Off', style: TextStyle(fontSize: 10)),
-                              SizedBox(
-                                height: 30,
-                                child: FittedBox(
-                                  fit: BoxFit.contain,
-                                  child: Switch.adaptive(
-                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    value: _applyVendorStamp,
-                                    onChanged: _saving ||
-                                            (!_vendorStampFeatureEnabled && !_applyVendorStamp)
-                                        ? null
-                                        : (value) => setState(() => _applyVendorStamp = value),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_applyVendorStamp) ...[
-                      const SizedBox(height: 6),
+          if (_vendorStampFeatureEnabled)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 10),
+              child: Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(9, 5, 9, 5),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       CompactDropdownButtonFormField<int>(
                         value: _vendorStampOptions.any((item) => item['id'] == _selectedVendorStampId)
                             ? _selectedVendorStampId : null,
@@ -2410,8 +2368,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           child: Text(item['name']?.toString() ?? 'Stamp',
                             overflow: TextOverflow.ellipsis),
                         )).toList(),
-                        onChanged: _saving || !_vendorStampFeatureEnabled
-                            ? null : _selectVendorStamp,
+                        onChanged: _saving ? null : _selectVendorStamp,
                       ),
                       if (_vendorStampSnapshot != null) ...[
                         Align(
@@ -2435,11 +2392,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         ),
                       ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
         ] else if (!_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

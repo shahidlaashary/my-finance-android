@@ -201,6 +201,14 @@ void main() {
       'first_party_sign': 'first-signature',
       'second_party_sign': 'second-signature',
       'notes': '[[AGREEMENT_DATA:sample-metadata]]',
+      'vendor_name': 'Vendor Snapshot Name',
+      'vendor_province': 'Punjab',
+      'vendor_province_code': 'PB',
+      'vendor_city': 'Multan',
+      'vendor_city_code': 'MUL',
+      'court_office_shop': 'District Courts',
+      'vendor_serial': 3001,
+      'vendor_city_id': 7,
     });
     final rows = await service.getAgreements();
     final saved = rows.singleWhere((row) => row['id'] == id);
@@ -225,6 +233,14 @@ void main() {
     expect(saved['first_party_sign'], 'first-signature');
     expect(saved['second_party_sign'], 'second-signature');
     expect(saved['notes'], '[[AGREEMENT_DATA:sample-metadata]]');
+    expect(saved['vendor_name'], 'Vendor Snapshot Name');
+    expect(saved['vendor_province'], 'Punjab');
+    expect(saved['vendor_province_code'], 'PB');
+    expect(saved['vendor_city'], 'Multan');
+    expect(saved['vendor_city_code'], 'MUL');
+    expect(saved['court_office_shop'], 'District Courts');
+    expect(saved['vendor_serial'], 3001);
+    expect(saved['vendor_city_id'], 7);
   });
 
   test('rejects an agreement without a title', () async {

@@ -52,6 +52,11 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
     var vendorId = (stamp?['vendor_id'] as num?)?.toInt();
     if (!_vendors.any((vendor) => vendor['id'] == vendorId)) vendorId = null;
     final picker = ImagePicker();
+    final stampCounts = <int, int>{};
+    for (final vendor in _vendors) {
+      final id = (vendor['id'] as num).toInt();
+      stampCounts[id] = await _vendorStampService.getVendorStampCount(id);
+    }
     try {
       final saved = await showDialog<bool>(
         context: context,
@@ -72,6 +77,18 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 )).toList(),
                 onChanged: (value) => setDialogState(() => vendorId = value),
               ),
+              if (vendorId != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  '${stampCounts[vendorId] ?? 0} of ${VendorStampService.maxStampsPerVendor} stamps used for this vendor',
+                  style: Theme.of(ctx).textTheme.bodySmall,
+                ),
+                if (stamp == null && (stampCounts[vendorId] ?? 0) >= VendorStampService.maxStampsPerVendor)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: Text('This vendor has reached the 3-stamp limit.', style: TextStyle(color: Colors.red)),
+                  ),
+              ],
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'Stamp Type', border: OutlineInputBorder()),
                 items: const ['Rubber Stamp','Digital Stamp'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(), onChanged:(v)=>setDialogState(()=>type=v??type)),
@@ -110,18 +127,30 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
           ))),
           actions: [
             TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
-            FilledButton(onPressed:vendorId == null ? null : ()=>Navigator.pop(ctx,true),child:const Text('Save')),
+            FilledButton(
+              onPressed: vendorId == null ||
+                      (stamp == null && (stampCounts[vendorId] ?? 0) >= VendorStampService.maxStampsPerVendor)
+                  ? null
+                  : () => Navigator.pop(ctx, true),
+              child: const Text('Save'),
+            ),
           ],
         )),
       );
       if (saved != true || !mounted) return;
-      await _vendorStampService.saveVendorStamp({
-        if (stamp?['id'] != null) 'id': stamp!['id'],
-        'name': name.text, 'vendor_id': vendorId, 'stamp_type': type, 'shape': shape,
-        'text_value': text.text, 'image_data': imageData,
-        'ink_color': color, 'rotation': rotation, 'opacity': opacity, 'size_scale': sizeScale,
-      });
-      if (mounted) setState(_refreshVendorStamps);
+      try {
+        await _vendorStampService.saveVendorStamp({
+          if (stamp?['id'] != null) 'id': stamp!['id'],
+          'name': name.text, 'vendor_id': vendorId, 'stamp_type': type, 'shape': shape,
+          'text_value': text.text, 'image_data': imageData,
+          'ink_color': color, 'rotation': rotation, 'opacity': opacity, 'size_scale': sizeScale,
+        });
+        if (mounted) setState(_refreshVendorStamps);
+      } on FormatException catch (error) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
     } finally { name.dispose(); text.dispose(); }
   }
 

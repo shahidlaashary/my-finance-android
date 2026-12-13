@@ -2594,7 +2594,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         if (encoded is! String) {
           throw StateError('Missing bundled font: ${_signatureFontKeys[index]}');
         }
-        final fontBytes = base64Decode(encoded.replaceAll(RegExp(r'\\s'), ''));
+        final fontBytes = base64Decode(encoded.replaceAll(RegExp(r'\s'), ''));
         final loader = FontLoader('AgreementSignatureFont$index')
           ..addFont(Future<ByteData>.value(ByteData.sublistView(fontBytes)));
         await loader.load();

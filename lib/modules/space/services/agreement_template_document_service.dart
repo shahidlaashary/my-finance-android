@@ -57,8 +57,8 @@ class AgreementTemplateDocumentService {
       '{{witness_name}}': 'Witness Name',
       '{{first_party_sign}}': 'First Party Sign',
       '{{second_party_sign}}': 'Second Party Sign',
-      '{{first_party_signed}}': 'First Party Signature Date',
-      '{{second_party_signed}}': 'Second Party Signature Date',
+      '{{first_party_signed}}': 'First Party Signed',
+      '{{second_party_signed}}': 'Second Party Signed',
     };
     final operations = <dynamic>[];
     final tokenPattern = RegExp(r'\{\{[^{}]+\}\}');

@@ -296,8 +296,13 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
       if (decoded is Map) design = Map<String, dynamic>.from(decoded);
     } catch (_) {}
     final centerText = design['center']?.toString() ?? rawText;
+    final textBlocks = (design['textBlocks'] is List)
+        ? (design['textBlocks'] as List).whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList()
+        : <Map<String, dynamic>>[];
     final topText = design['topArc']?.toString() ?? '';
     final bottomText = design['bottomArc']?.toString() ?? '';
+    final ink = _color(stamp['ink_color']?.toString() ?? '#B3261E');
     await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
       title: Text(stamp['name']?.toString() ?? 'Stamp'),
       content: SizedBox(width: 320, child: Center(child: Opacity(
@@ -312,19 +317,35 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               border: Border.all(color: _color(stamp['ink_color']?.toString() ?? '#B3261E'), width: 3),
               borderRadius: stamp['shape'] == 'Round' ? null : BorderRadius.circular(8),
             ),
-            child: imageData.isNotEmpty
-                ? Image.memory(base64Decode(imageData), fit: BoxFit.contain)
-                : stamp['shape'] == 'Round'
-                    ? _CircularStampPreview(
-                        topText: topText,
-                        bottomText: bottomText,
-                        centerText: centerText.isEmpty ? 'STAMP' : centerText,
-                        color: _color(stamp['ink_color']?.toString() ?? '#B3261E'),
-                      )
-                    : Center(child: Padding(padding: const EdgeInsets.all(8), child: Text(
-                        [topText, centerText, bottomText].where((v) => v.trim().isNotEmpty).join('\\n'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: _color(stamp['ink_color']?.toString() ?? '#B3261E'), fontWeight: FontWeight.bold)))),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (imageData.isNotEmpty)
+                  Image.memory(base64Decode(imageData), fit: BoxFit.contain),
+                if (stamp['shape'] == 'Round')
+                  _CircularStampPreview(
+                    topText: topText,
+                    bottomText: bottomText,
+                    centerText: centerText.isEmpty ? 'STAMP' : centerText,
+                    textBlocks: textBlocks,
+                    color: ink,
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (topText.isNotEmpty) Text(topText, textAlign: TextAlign.center,
+                          style: TextStyle(color: ink, fontWeight: FontWeight.bold, fontSize: 8)),
+                        _StampTextContent(blocks: textBlocks, fallback: centerText, color: ink),
+                        if (bottomText.isNotEmpty) Text(bottomText, textAlign: TextAlign.center,
+                          style: TextStyle(color: ink, fontWeight: FontWeight.bold, fontSize: 8)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ))),
@@ -370,12 +391,14 @@ class _CircularStampPreview extends StatelessWidget {
     required this.topText,
     required this.bottomText,
     required this.centerText,
+    this.textBlocks = const [],
     required this.color,
   });
 
   final String topText;
   final String bottomText;
   final String centerText;
+  final List<Map<String, dynamic>> textBlocks;
   final Color color;
 
   @override
@@ -388,20 +411,54 @@ class _CircularStampPreview extends StatelessWidget {
     child: Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
-        child: Text(
-          centerText,
-          textAlign: TextAlign.center,
-          maxLines: 4,
-          overflow: TextOverflow.clip,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.bold,
-            fontSize: 10,
-          ),
+        child: _StampTextContent(
+          blocks: textBlocks,
+          fallback: centerText,
+          color: color,
         ),
       ),
     ),
   );
+}
+
+
+class _StampTextContent extends StatelessWidget {
+  const _StampTextContent({
+    required this.blocks,
+    required this.fallback,
+    required this.color,
+  });
+
+  final List<Map<String, dynamic>> blocks;
+  final String fallback;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = blocks.where((block) =>
+      (block['text']?.toString() ?? '').trim().isNotEmpty).toList();
+    if (visible.isEmpty) {
+      return Text(fallback, textAlign: TextAlign.center, maxLines: 4,
+        overflow: TextOverflow.clip,
+        style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 10));
+    }
+    return Column(mainAxisSize: MainAxisSize.min, children: visible.map((block) {
+      final align = block['align'] == 'Left' ? TextAlign.left
+          : block['align'] == 'Right' ? TextAlign.right : TextAlign.center;
+      return SizedBox(width: double.infinity, child: Text(
+        block['text']?.toString() ?? '',
+        textAlign: align,
+        maxLines: 3,
+        overflow: TextOverflow.clip,
+        style: TextStyle(
+          color: color,
+          fontSize: (block['fontSize'] as num?)?.toDouble() ?? 10,
+          fontWeight: block['bold'] == true ? FontWeight.bold : FontWeight.normal,
+          fontStyle: block['italic'] == true ? FontStyle.italic : FontStyle.normal,
+        ),
+      ));
+    }).toList());
+  }
 }
 
 class _CircularStampPainter extends CustomPainter {

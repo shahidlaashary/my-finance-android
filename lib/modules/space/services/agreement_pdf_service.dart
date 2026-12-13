@@ -1359,7 +1359,7 @@ class AgreementPdfService {
     // template embeds so {{first_party}} and {{father_name}} resolve identically
     // in preview and in the saved PDF.
     data['applicant'] = _value(data, 'applicant', meta['applicant']?.toString() ?? '');
-    data['cnic'] = _value(data, 'cnic', meta['cnic']?.toString() ?? '');
+    data['cnic'] = _value(data, 'cnic', meta['cnic']?.toString() ?? ''); // Dedicated column first; legacy metadata is fallback only.
     data['s/o'] = _value(data, 's/o', meta['s/o']?.toString() ?? '');
     data['custom_field_values'] ??= meta['custom_field_values'];
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;

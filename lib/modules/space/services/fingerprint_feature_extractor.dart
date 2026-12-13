@@ -101,8 +101,8 @@ class FingerprintFeatureExtractor {
         final index = y * width + x;
         if (binary[index] == 0) continue;
         var fullyVisible = true;
-        for (var oy = -2; oy <= 2 && fullyVisible; oy++) {
-          for (var ox = -2; ox <= 2; ox++) {
+        for (var oy = -3; oy <= 3 && fullyVisible; oy++) {
+          for (var ox = -3; ox <= 3; ox++) {
             if (validMask[(y + oy) * width + x + ox] == 0) {
               fullyVisible = false;
               break;
@@ -155,6 +155,11 @@ class FingerprintFeatureExtractor {
         for (var y = top + 1; y < top + cell - 1; y += 2) {
           for (var x = left + 1; x < left + cell - 1; x += 2) {
             final i = y * width + x;
+            if (validMask[i] == 0 ||
+                validMask[i + 1] == 0 || validMask[i - 1] == 0 ||
+                validMask[i + width] == 0 || validMask[i - width] == 0) {
+              continue;
+            }
             final dx = gray[i + 1] - gray[i - 1];
             final dy = gray[i + width] - gray[i - width];
             gx += 2 * dx * dy;

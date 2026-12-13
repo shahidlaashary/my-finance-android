@@ -3782,42 +3782,86 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
   }
 
   double _estimateRidgeSharpness(img.Image source) {
-    // Measure local edge detail on a small working copy to keep capture
-    // responsive on mobile. This is a blur-quality check, not biometric
-    // identity matching or fingerprint-template extraction.
-    final sample = img.copyResize(source, width: 256, height: 256);
-    final luminance = List<double>.filled(sample.width * sample.height, 0);
-    for (var y = 0; y < sample.height; y++) {
-      for (var x = 0; x < sample.width; x++) {
+    // Assess only real thumb pixels. Transparent pixels introduced by
+    // segmentation and clipped highlights must not dilute the focus score.
+    // Preserve the crop aspect ratio instead of stretching every thumb to
+    // a square, which can distort ridge spacing and the Laplacian response.
+    if (source.width < 8 || source.height < 8) return 0;
+
+    final sampleWidth = math.min(320, source.width).toInt();
+    final sampleHeight = math.max(
+      8,
+      (source.height * sampleWidth / source.width).round(),
+    ).toInt();
+    final sample = img.copyResize(
+      source,
+      width: sampleWidth,
+      height: sampleHeight,
+      interpolation: img.Interpolation.average,
+    );
+
+    final width = sample.width;
+    final height = sample.height;
+    final luminance = Float32List(width * height);
+    final usable = Uint8List(width * height);
+
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        final index = y * width + x;
         final pixel = sample.getPixel(x, y);
-        luminance[y * sample.width + x] =
-            (pixel.r.toDouble() * .299) +
+        if (pixel.a < 128) continue;
+
+        final value = (pixel.r.toDouble() * .299) +
             (pixel.g.toDouble() * .587) +
             (pixel.b.toDouble() * .114);
+        // Near-white clipped areas contain little recoverable ridge detail.
+        if (value >= 250) continue;
+
+        luminance[index] = value;
+        usable[index] = 1;
       }
     }
 
     var sum = 0.0;
     var sumSquares = 0.0;
     var count = 0;
-    for (var y = 1; y < sample.height - 1; y += 2) {
-      for (var x = 1; x < sample.width - 1; x += 2) {
-        final index = y * sample.width + x;
+
+    for (var y = 1; y < height - 1; y++) {
+      for (var x = 1; x < width - 1; x++) {
+        final index = y * width + x;
+        // A Laplacian sample is valid only when its full neighbourhood
+        // belongs to the segmented thumb and is not clipped.
+        if (usable[index] == 0 ||
+            usable[index - 1] == 0 ||
+            usable[index + 1] == 0 ||
+            usable[index - width] == 0 ||
+            usable[index + width] == 0) {
+          continue;
+        }
+
         final laplacian = (4 * luminance[index]) -
             luminance[index - 1] -
             luminance[index + 1] -
-            luminance[index - sample.width] -
-            luminance[index + sample.width];
+            luminance[index - width] -
+            luminance[index + width];
         sum += laplacian;
         sumSquares += laplacian * laplacian;
         count++;
       }
     }
-    if (count == 0) return 0;
+
+    // Reject tiny or mostly transparent crops instead of treating their
+    // few remaining edges as a reliable focus measurement.
+    var validPixels = 0;
+    for (final value in usable) {
+      if (value != 0) validPixels++;
+    }
+    final validRatio = validPixels / (width * height);
+    if (count < 80 || validRatio < .12) return 0;
+
     final mean = sum / count;
     return (sumSquares / count) - (mean * mean);
   }
-
   @override
   void dispose() {
     _scanController.dispose();

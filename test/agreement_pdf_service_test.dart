@@ -31,8 +31,8 @@ void main() {
         '{{first_party_role}}',
         '{{second_party_role}}',
         '{{witness_name}}',
-        '{{first_party_signed_at}}',
-        '{{second_party_signed_at}}',
+        '{{first_party_signed}}',
+        '{{second_party_signed}}',
         '{{track_details_table}}',
       ].join('|'),
       'party_one': 'First Person',
@@ -46,8 +46,8 @@ void main() {
       'first_party_role': 'Owner',
       'second_party_role': 'Licensee',
       'witness_name': 'Witness Person',
-      'first_party_signed_at': '2026-01-03',
-      'second_party_signed_at': '2026-01-04',
+      'first_party_signed': '2026-01-03',
+      'second_party_signed': '2026-01-04',
     });
 
     expect(rendered, contains('First Person'));

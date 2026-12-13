@@ -121,6 +121,32 @@ class MySpaceService {
   }
 
   Future<void> _ensureSectionTables(Database db) async {
+    // The agreement field names are part of the fresh table schema. If an
+    // earlier empty table exists on this device, recreate only that empty
+    // table so the app uses the new columns without migrating any records.
+    const agreementTable = 'work_agreements';
+    final existingColumns = await db.rawQuery('PRAGMA table_info($agreementTable)');
+    if (existingColumns.isNotEmpty) {
+      final columnNames = existingColumns
+          .map((column) => column['name']?.toString())
+          .whereType<String>()
+          .toSet();
+      if (columnNames.contains('signature_data') ||
+          columnNames.contains('signature_data_two') ||
+          columnNames.contains('first_party_signed_at') ||
+          columnNames.contains('second_party_signed_at')) {
+        final rowCount = Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM $agreementTable'),
+        ) ?? 0;
+        if (rowCount == 0) {
+          await db.execute('DROP TABLE $agreementTable');
+        } else {
+          throw StateError(
+            'work_agreements still contains records using the previous field schema.',
+          );
+        }
+      }
+    }
     for (final table in ['work_agreements']) {
       await db.execute('''
         CREATE TABLE IF NOT EXISTS $table (

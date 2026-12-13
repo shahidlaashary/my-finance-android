@@ -1572,13 +1572,6 @@ class AgreementPdfService {
                       child: pw.Text(
                         qrVerificationText,
                         textAlign: pw.TextAlign.center,
-                        style: pw.TextStyle(
-                          fontSize: fieldFontSize,
-                          fontWeight:
-                              displayConfig['qrVerificationTextRequired'] == true
-                                  ? pw.FontWeight.bold
-                                  : pw.FontWeight.normal,
-                        ),
                       ),
                     ),
                   ),

@@ -66,6 +66,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   bool _saving = false;
   final TextEditingController _enableVendorStampLabelController =
       TextEditingController(text: 'Enable Vendor Stamp');
+  final TextEditingController _qrVerificationTextController =
+      TextEditingController(text: 'Scan for online verification');
   final Map<String, TextEditingController> _labels = {};
   final Map<String, TextEditingController> _margins = {};
   List<String> _descriptions = [];
@@ -100,6 +102,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
+    _qrVerificationTextController.text =
+        _config['qrVerificationText']?.toString().isNotEmpty == true
+            ? _config['qrVerificationText'].toString()
+            : 'Scan for online verification';
+    _config['qrVerificationTextEnabled'] ??= true;
+    _config['qrVerificationTextRequired'] ??= false;
     final savedLabel = _config['enableVendorStampLabel']?.toString();
     _enableVendorStampLabelController.text =
         savedLabel == null || savedLabel.isEmpty
@@ -616,48 +624,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 const SizedBox(width: 8),
                 optionCard('qrCodeEnabled', 'QR Code'),
               ],
-            ),
-            const SizedBox(height: 6),
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'QR Verification Text',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ),
-                    const Text('Required', style: TextStyle(fontSize: 12)),
-                    Checkbox(
-                      value: _config['qrVerificationTextRequired'] == true,
-                      visualDensity: VisualDensity.compact,
-                      onChanged: _config['qrVerificationTextEnabled'] == false
-                          ? null
-                          : (value) => setState(() =>
-                              _config['qrVerificationTextRequired'] = value == true),
-                    ),
-                    SizedBox(
-                      height: 24,
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        child: Switch.adaptive(
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          value: _config['qrVerificationTextEnabled'] != false,
-                          onChanged: (value) => setState(() {
-                            _config['qrVerificationTextEnabled'] = value;
-                            if (!value) {
-                              _config['qrVerificationTextRequired'] = false;
-                            }
-                          }),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
             const SizedBox(height: 6),
             Row(
@@ -1190,6 +1156,142 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     );
   }
 
+  Widget _qrVerificationTextCard(int index) {
+    final enabled = _config['qrVerificationTextEnabled'] != false;
+    return Card(
+      key: const ValueKey('qr-verification-text'),
+      margin: const EdgeInsets.only(bottom: 6),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            ReorderableDelayedDragStartListener(
+              index: index,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: SizedBox(
+                  width: 20,
+                  height: 26,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(4, (_) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 1),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _dragDot(),
+                          const SizedBox(width: 3),
+                          _dragDot(),
+                        ],
+                      ),
+                    )),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: SizedBox(
+                height: 40,
+                child: TextField(
+                  controller: _qrVerificationTextController,
+                  expands: true,
+                  minLines: null,
+                  maxLines: null,
+                  textAlignVertical: TextAlignVertical.center,
+                  decoration: const InputDecoration(
+                    hintText: 'Scan for online verification',
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(2, 0),
+              child: Container(
+                width: 68,
+                height: 46,
+                decoration: BoxDecoration(
+                  border: Border(
+                    right: BorderSide(color: Theme.of(context).dividerColor),
+                  ),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(0, -2),
+                      child: const Text('On / Off', style: TextStyle(fontSize: 10)),
+                    ),
+                    SizedBox(
+                      height: 24,
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: Switch.adaptive(
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          value: enabled,
+                          onChanged: (value) => setState(() {
+                            _config['qrVerificationTextEnabled'] = value;
+                            if (!value) {
+                              _config['qrVerificationTextRequired'] = false;
+                            }
+                          }),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(2, 0),
+              child: SizedBox(
+                width: 72,
+                height: 46,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text('Required', style: TextStyle(fontSize: 10)),
+                    SizedBox(
+                      height: 30,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: Checkbox(
+                                visualDensity: VisualDensity.compact,
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                value: _config['qrVerificationTextRequired'] == true,
+                                onChanged: enabled
+                                    ? (value) => setState(() =>
+                                        _config['qrVerificationTextRequired'] = value == true)
+                                    : null,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          const SizedBox(width: 24, height: 28),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _stageSection(String stage, List<Map<String, Object?>> allFields) {
     final stageFields = allFields.where((field) =>
       field['stage']?.toString() == stage && field['enabled'] != false).toList();
@@ -1201,6 +1303,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         'stage': 'Stage 1',
         'systemCard': true,
       };
+      final qrTextCard = <String, Object?>{
+        'key': '__qr_verification_text__',
+        'stage': 'Stage 1',
+        'systemCard': true,
+      };
       final savedOrder = (_config['stage1Order'] as List? ?? [])
           .map((key) => key.toString()).toList();
       if (savedOrder.isEmpty) {
@@ -1209,8 +1316,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         stageFields.insert(
             vendorIndex < 0 ? stageFields.length : vendorIndex + 1,
             stampCard);
+        stageFields.add(qrTextCard);
       } else {
         stageFields.add(stampCard);
+        stageFields.add(qrTextCard);
         final currentKeys =
             stageFields.map((field) => field['key'].toString()).toSet();
         final order = <String>[
@@ -1295,6 +1404,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         _config['enableVendorStampLabel'] = enableVendorStampLabel.isEmpty
             ? 'Enable Vendor Stamp'
             : enableVendorStampLabel;
+        final qrVerificationText = _qrVerificationTextController.text.trim();
+        _config['qrVerificationText'] = qrVerificationText.isEmpty
+            ? 'Scan for online verification'
+            : qrVerificationText;
         final stage1Order = (_config['stage1Order'] as List? ?? [])
             .map((key) => key.toString())
             .toList();
@@ -1352,6 +1465,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     _declarationEnglishController.dispose();
     _declarationUrduController.dispose();
     _enableVendorStampLabelController.dispose();
+    _qrVerificationTextController.dispose();
     super.dispose();
   }
 

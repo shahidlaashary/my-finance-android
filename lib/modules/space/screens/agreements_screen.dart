@@ -1871,6 +1871,21 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
         _syncStampIdPrefix(selectedVendor);
       }
+      var previewNotes = _notes.text.trim();
+      if (_isEStampFormat && _applyVendorStamp && _vendorStampSnapshot != null) {
+        final stampSnapshot = <String, Object?>{
+          ..._vendorStampSnapshot!,
+          'enabled': true,
+        };
+        previewNotes = '$previewNotes\n[[VENDOR_STAMP_DATA:${base64Encode(utf8.encode(jsonEncode(stampSnapshot)))}]]'.trim();
+      }
+      if (_firstPartyThumbprint.isNotEmpty || _secondPartyThumbprint.isNotEmpty) {
+        final thumbprints = <String, Object?>{
+          'first_party': _firstPartyThumbprint,
+          'second_party': _secondPartyThumbprint,
+        };
+        previewNotes = '$previewNotes\n[[PARTY_THUMBPRINTS:${base64Encode(utf8.encode(jsonEncode(thumbprints)))}]]'.trim();
+      }
       final data = <String, Object?>{
         'title': _isEStampFormat ? 'E-Stamp' : _title.text,
         'template_title_snapshot': _agreementFormat,
@@ -1890,7 +1905,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'status': _effectiveStatus,
         'end_date': _end.text,
         'description': _description.text,
-        'notes': _notes.text,
+        'notes': previewNotes,
         'signature_data': _signatureData,
         'signature_data_two': _signatureDataTwo,
         'first_party_signed_at': _firstPartySignedAt,

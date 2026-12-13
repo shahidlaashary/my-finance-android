@@ -135,7 +135,7 @@ class AgreementPdfService {
                     child: pw.Image(image, fit: pw.BoxFit.contain))),
                 pw.Center(child: pw.Text(
                   [topArcText, centerText, bottomArcText]
-                    .where((value) => value.trim().isNotEmpty).join('\\n'),
+                    .where((value) => value.trim().isNotEmpty).join('\n'),
                   textAlign: pw.TextAlign.center,
                   style: pw.TextStyle(color: color, fontSize: 9, fontWeight: pw.FontWeight.bold))),
               ]),

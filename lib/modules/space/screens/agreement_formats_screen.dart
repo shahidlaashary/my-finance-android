@@ -1125,7 +1125,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                 materialTapTargetSize:
                                     MaterialTapTargetSize.shrinkWrap,
                                 value: _config['vendorStampRequired'] == true,
-                                onChanged: _config['vendorStampVisible'] == true
+                                onChanged: _config['visible'] == true
                                     ? (value) => setState(() =>
                                         _config['vendorStampRequired'] =
                                             value == true)

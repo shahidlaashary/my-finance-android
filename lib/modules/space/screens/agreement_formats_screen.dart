@@ -996,14 +996,39 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
 
 
-  Widget _applyVendorStampCard() {
+  Widget _applyVendorStampCard(int index) {
     return Card(
+      key: const ValueKey('apply-vendor-stamp'),
       margin: const EdgeInsets.only(bottom: 6),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            ReorderableDragStartListener(
+              index: index,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: SizedBox(
+                  width: 26,
+                  height: 32,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(4, (_) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 1),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _dragDot(),
+                          const SizedBox(width: 3),
+                          _dragDot(),
+                        ],
+                      ),
+                    )),
+                  ),
+                ),
+              ),
+            ),
             Expanded(
               child: SizedBox(
                 height: 40,
@@ -1106,6 +1131,26 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   Widget _stageSection(String stage, List<Map<String, Object?>> allFields) {
     final stageFields = allFields.where((field) =>
       field['stage']?.toString() == stage && field['enabled'] != false).toList();
+    final includeVendorStampCard =
+        widget.format == 'E-Stamp' && stage == 'Stage 1';
+    if (includeVendorStampCard) {
+      stageFields.add(<String, Object?>{
+        'key': '__apply_vendor_stamp__',
+        'stage': 'Stage 1',
+        'systemCard': true,
+      });
+      final savedOrder = (_config['stage1Order'] as List? ?? [])
+          .map((key) => key.toString()).toList();
+      final currentKeys = stageFields.map((field) => field['key'].toString()).toSet();
+      final order = <String>[
+        ...savedOrder.where(currentKeys.contains),
+        ...stageFields.map((field) => field['key'].toString())
+            .where((key) => !savedOrder.contains(key)),
+      ];
+      stageFields.sort((a, b) =>
+          order.indexOf(a['key'].toString()).compareTo(
+              order.indexOf(b['key'].toString())));
+    }
     if (stageFields.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1126,10 +1171,18 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           buildDefaultDragHandles: false,
           itemCount: stageFields.length,
           onReorder: (oldIndex, newIndex) {
-            final updated = _fields;
-            final fromKey = stageFields[oldIndex]['key'];
             if (newIndex > oldIndex) newIndex--;
-            final toKey = stageFields[newIndex.clamp(0, stageFields.length - 1)]['key'];
+            final reordered = List<Map<String, Object?>>.from(stageFields);
+            final moved = reordered.removeAt(oldIndex);
+            reordered.insert(newIndex.clamp(0, reordered.length), moved);
+            if (includeVendorStampCard) {
+              setState(() => _config['stage1Order'] = reordered
+                  .map((field) => field['key'].toString()).toList());
+              return;
+            }
+            final updated = _fields;
+            final fromKey = moved['key'];
+            final toKey = reordered[newIndex.clamp(0, reordered.length - 1)]['key'];
             final from = updated.indexWhere((field) => field['key'] == fromKey);
             final to = updated.indexWhere((field) => field['key'] == toKey);
             if (from < 0 || to < 0) return;
@@ -1139,20 +1192,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           },
           itemBuilder: (context, index) {
             final field = stageFields[index];
-            final fieldCard = _fieldCard(field, index, stageFields);
-            if (widget.format == 'E-Stamp' &&
-                stage == 'Stage 1' &&
-                field['key']?.toString() == 'vendor') {
-              return Column(
-                key: ValueKey('vendor-field-with-apply-stamp'),
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  fieldCard,
-                  _applyVendorStampCard(),
-                ],
-              );
+            if (field['systemCard'] == true) {
+              return _applyVendorStampCard(index);
             }
-            return fieldCard;
+            return _fieldCard(field, index, stageFields);
           },
         ),
       ],

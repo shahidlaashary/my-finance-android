@@ -1717,9 +1717,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           horizontal: BorderSide(color: colors.outlineVariant),
         ),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: quill.QuillSimpleToolbar(
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            // Keep the toolbar wider than a phone viewport so Quill does not
+            // collapse its formatting controls into the single overflow arrow.
+            width: constraints.maxWidth < 760 ? 760 : constraints.maxWidth,
+            child: quill.QuillSimpleToolbar(
           controller: _clausesEditor,
           config: quill.QuillSimpleToolbarConfig(
             buttonOptions: quill.QuillSimpleToolbarButtonOptions(
@@ -1794,6 +1799,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             showDividers: false,
             toolbarSectionSpacing: 0,
             toolbarRunSpacing: 0,
+          ),
+            ),
           ),
         ),
       ),
@@ -2613,14 +2620,20 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               border: OutlineInputBorder(),
               alignLabelWithHint: true,
             ),
-            child: SizedBox(
+            child: Container(
               height: 250,
+              width: double.infinity,
+              color: Theme.of(context).colorScheme.surface,
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
               child: quill.QuillEditor.basic(
                 controller: _clausesEditor,
                 focusNode: _clausesFocus,
-                config: const quill.QuillEditorConfig(
+                config: quill.QuillEditorConfig(
                   placeholder: 'Agreement clauses',
-                  padding: EdgeInsets.fromLTRB(4, 4, 4, 16),
+                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
+                  autoFocus: false,
+                  expands: false,
+                  scrollable: true,
                 ),
               ),
             ),

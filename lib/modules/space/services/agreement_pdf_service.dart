@@ -1217,11 +1217,16 @@ class AgreementPdfService {
     }
 
     final witnessName = _value(data, 'witness_name').trim();
-    final showFirstParty = _fieldVisible(data, 'party_one') ||
+    // A captured thumb impression is itself a reason to render that party's
+    // signature block, even when optional name/role/signature/date fields are
+    // hidden by the agreement format.
+    final showFirstParty = _value(data, 'first_party_thumbprint').isNotEmpty ||
+        _fieldVisible(data, 'party_one') ||
         _fieldVisible(data, 'first_party_role') ||
         _fieldVisible(data, 'signature_data') ||
         _fieldVisible(data, 'first_party_signed_at');
-    final showSecondParty = _fieldVisible(data, 'party_two') ||
+    final showSecondParty = _value(data, 'second_party_thumbprint').isNotEmpty ||
+        _fieldVisible(data, 'party_two') ||
         _fieldVisible(data, 'second_party_role') ||
         _fieldVisible(data, 'signature_data_two') ||
         _fieldVisible(data, 'second_party_signed_at');

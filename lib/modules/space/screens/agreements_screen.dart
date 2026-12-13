@@ -2787,12 +2787,6 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         ),
       ),
     ),
-    if (_visibleFonts < _handwritingFonts.length)
-      TextButton.icon(
-        onPressed: () => setState(() => _visibleFonts = (_visibleFonts + 6).clamp(0, _handwritingFonts.length).toInt()),
-        icon: const Icon(Icons.expand_more),
-        label: const Text('View More'),
-      ),
   ]);
 
   Future<void> _capture() async {
@@ -3074,18 +3068,57 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       if (_mode == 3) _savedPanel(),
     ])),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-      if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
-        TextButton(onPressed: _saveToLibrary, child: const Text('Save to Library')),
-      if (_mode == 0)
-        FilledButton(onPressed: _strokes.isEmpty ? null : () async {
-          final data = await _drawData();
-          if (data != null && mounted) Navigator.pop(context, data);
-        }, child: const Text('Use Signature')),
-      if (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty)
-        FilledButton(onPressed: () async { final data = await _typeData(); if (data != null && mounted) Navigator.pop(context, data); }, child: const Text('Use Signature')),
-      if (_mode == 2 && _captured != null)
-        FilledButton(onPressed: () => Navigator.pop(context, _captured), child: const Text('Use Signature')),
+      Row(
+        children: [
+          if (_mode == 1 && _visibleFonts < _handwritingFonts.length)
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () => setState(() => _visibleFonts = (_visibleFonts + 6).clamp(0, _handwritingFonts.length).toInt()),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
+                child: const FittedBox(fit: BoxFit.scaleDown, child: Text('View More')),
+              ),
+            ),
+          if (_mode == 1 && _visibleFonts < _handwritingFonts.length)
+            const SizedBox(width: 5),
+          if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
+            Expanded(
+              child: OutlinedButton(
+                onPressed: _saveToLibrary,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
+                child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Save to Library')),
+              ),
+            ),
+          if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
+            const SizedBox(width: 5),
+          if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () async {
+                  if (_mode == 0) {
+                    final data = await _drawData();
+                    if (data != null && mounted) Navigator.pop(context, data);
+                  } else if (_mode == 1) {
+                    final data = await _typeData();
+                    if (data != null && mounted) Navigator.pop(context, data);
+                  } else if (_mode == 2 && _captured != null) {
+                    Navigator.pop(context, _captured);
+                  }
+                },
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
+                child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Use Signature')),
+              ),
+            ),
+          if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
+            const SizedBox(width: 5),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => Navigator.pop(context),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
+              child: const FittedBox(fit: BoxFit.scaleDown, child: Text('Cancel')),
+            ),
+          ),
+        ],
+      ),
     ],
   );
 }

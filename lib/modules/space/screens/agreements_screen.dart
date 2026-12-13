@@ -402,6 +402,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   List<String> _reasonOptions = AgreementTemplateService.reasons.toList();
   String _signatureData = '';
   String _signatureDataTwo = '';
+  String _firstPartyThumbprint = '';
+  String _secondPartyThumbprint = '';
   String _firstPartySignedAt = '';
   String _secondPartySignedAt = '';
   bool _isTerminated = false;
@@ -476,10 +478,19 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _notes = TextEditingController(text: rawNotes
       .replaceAll(RegExp(r'\n?\[\[ESTAMP_DATA:[^\]]+\]\]'), '')
       .replaceAll(RegExp(r'\n?\[\[AGREEMENT_DATA:[^\]]+\]\]'), '')
-      .replaceAll(RegExp(r'\n?\[\[VENDOR_STAMP_DATA:[^\]]+\]\]'), '').trim());
+      .replaceAll(RegExp(r'\n?\[\[VENDOR_STAMP_DATA:[^\]]+\]\]'), '')
+      .replaceAll(RegExp(r'\n?\[\[PARTY_THUMBPRINTS:[^\]]+\]\]'), '').trim());
     _status = r['status']?.toString() ?? 'Draft';
     _signatureData = r['signature_data']?.toString() ?? '';
     _signatureDataTwo = r['signature_data_two']?.toString() ?? '';
+    final thumbMatch = RegExp(r'\[\[PARTY_THUMBPRINTS:([^\]]+)\]\]').firstMatch(rawNotes);
+    if (thumbMatch != null) {
+      try {
+        final thumbMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(thumbMatch.group(1)!))));
+        _firstPartyThumbprint = thumbMeta['first_party']?.toString() ?? '';
+        _secondPartyThumbprint = thumbMeta['second_party']?.toString() ?? '';
+      } catch (_) {}
+    }
     _firstPartySignedAt = r['first_party_signed_at']?.toString() ?? '';
     _secondPartySignedAt = r['second_party_signed_at']?.toString() ?? '';
     _isTerminated = r['status']?.toString() == 'Terminated';
@@ -1539,6 +1550,24 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     });
   }
 
+  Future<void> _captureThumbprint({required bool secondParty}) async {
+    final result = await showDialog<String>(
+      context: context,
+      builder: (_) => _ThumbImpressionDialog(
+        partyName: secondParty ? _partyTwo.text : _partyOne.text,
+      ),
+    );
+    if (result != null && mounted) {
+      setState(() {
+        if (secondParty) {
+          _secondPartyThumbprint = result;
+        } else {
+          _firstPartyThumbprint = result;
+        }
+      });
+    }
+  }
+
   DateTime? get _agreementDateValue => DateTime.tryParse(_agreementDate.text);
   DateTime? get _calculatedExpiryDate {
     final enteredExpiry = DateTime.tryParse(_end.text);
@@ -1683,9 +1712,19 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 'agent': _stampAgent.text,
                 'custom_field_values': _customFieldValues,
               })))}]]'.trim();
-        if (!_isEStampFormat || !_applyVendorStamp || _vendorStampSnapshot == null) return base;
-        final snapshot = <String, Object?>{..._vendorStampSnapshot!, 'enabled': true};
-        return '$base\n[[VENDOR_STAMP_DATA:${base64Encode(utf8.encode(jsonEncode(snapshot)))}]]'.trim();
+        var notes = base;
+        if (_isEStampFormat && _applyVendorStamp && _vendorStampSnapshot != null) {
+          final snapshot = <String, Object?>{..._vendorStampSnapshot!, 'enabled': true};
+          notes = '$notes\n[[VENDOR_STAMP_DATA:${base64Encode(utf8.encode(jsonEncode(snapshot)))}]]'.trim();
+        }
+        if (_firstPartyThumbprint.isNotEmpty || _secondPartyThumbprint.isNotEmpty) {
+          final thumbprints = <String, Object?>{
+            'first_party': _firstPartyThumbprint,
+            'second_party': _secondPartyThumbprint,
+          };
+          notes = '$notes\n[[PARTY_THUMBPRINTS:${base64Encode(utf8.encode(jsonEncode(thumbprints)))}]]'.trim();
+        }
+        return notes;
       }
 
       Future<int> persistAgreement() => MySpaceService.instance.saveAgreement({
@@ -2250,6 +2289,20 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
                 if (_signatureData.isNotEmpty)
                   const Text('Signature captured.', style: TextStyle(fontSize: 12)),
+                const SizedBox(height: 6),
+                OutlinedButton.icon(
+                  onPressed: _saving ? null : () => _captureThumbprint(secondParty: false),
+                  icon: const Icon(Icons.fingerprint_rounded),
+                  label: Text(_firstPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Update Thumb Impression'),
+                ),
+                if (_firstPartyThumbprint.isNotEmpty) ...[
+                  const Text('Thumb impression added.', style: TextStyle(fontSize: 12)),
+                  Align(alignment: Alignment.centerLeft, child: TextButton.icon(
+                    onPressed: _saving ? null : () => setState(() => _firstPartyThumbprint = ''),
+                    icon: const Icon(Icons.delete_outline, size: 16),
+                    label: const Text('Remove'),
+                  )),
+                ],
               ],
             ])),
             const SizedBox(width: 10),
@@ -2274,6 +2327,20 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
                 if (_signatureDataTwo.isNotEmpty)
                   const Text('Signature captured.', style: TextStyle(fontSize: 12)),
+                const SizedBox(height: 6),
+                OutlinedButton.icon(
+                  onPressed: _saving ? null : () => _captureThumbprint(secondParty: true),
+                  icon: const Icon(Icons.fingerprint_rounded),
+                  label: Text(_secondPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Update Thumb Impression'),
+                ),
+                if (_secondPartyThumbprint.isNotEmpty) ...[
+                  const Text('Thumb impression added.', style: TextStyle(fontSize: 12)),
+                  Align(alignment: Alignment.centerLeft, child: TextButton.icon(
+                    onPressed: _saving ? null : () => setState(() => _secondPartyThumbprint = ''),
+                    icon: const Icon(Icons.delete_outline, size: 16),
+                    label: const Text('Remove'),
+                  )),
+                ],
               ],
             ])),
           ]),
@@ -2858,6 +2925,106 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         FilledButton(onPressed: () async { final data = await _typeData(); if (data != null && mounted) Navigator.pop(context, data); }, child: const Text('Use Signature')),
       if (_mode == 2 && _captured != null)
         FilledButton(onPressed: () => Navigator.pop(context, _captured), child: const Text('Use Signature')),
+    ],
+  );
+}
+
+class _ThumbImpressionDialog extends StatefulWidget {
+  const _ThumbImpressionDialog({required this.partyName});
+  final String partyName;
+
+  @override
+  State<_ThumbImpressionDialog> createState() => _ThumbImpressionDialogState();
+}
+
+class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog> {
+  final _boundaryKey = GlobalKey();
+  final List<List<Offset>> _strokes = [];
+  final List<List<Offset>> _redo = [];
+  static const double _strokeWidth = 5;
+
+  Future<String?> _exportPng() async {
+    if (_strokes.isEmpty) return null;
+    await WidgetsBinding.instance.endOfFrame;
+    final boundary = _boundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    if (boundary == null) return null;
+    final image = await boundary.toImage(pixelRatio: 3);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    return bytes == null ? null : base64Encode(bytes.buffer.asUint8List());
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.partyName.trim().isEmpty
+        ? 'Thumb Impression'
+        : '${widget.partyName} — Thumb Impression'),
+    content: SizedBox(
+      width: 420,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Text('Draw the thumb impression with your finger on the screen.'),
+        const SizedBox(height: 10),
+        Container(
+          height: 210,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.grey),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: GestureDetector(
+            onPanStart: (details) => setState(() {
+              _strokes.add([details.localPosition]);
+              _redo.clear();
+            }),
+            onPanUpdate: (details) {
+              if (_strokes.isNotEmpty) {
+                setState(() => _strokes.last.add(details.localPosition));
+              }
+            },
+            child: RepaintBoundary(
+              key: _boundaryKey,
+              child: CustomPaint(
+                painter: _AgreementSignaturePainter(
+                  _strokes,
+                  color: Colors.black,
+                  strokeWidth: _strokeWidth,
+                  erasedStrokeIndexes: const {},
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        ),
+        Row(children: [
+          IconButton(
+            tooltip: 'Undo',
+            onPressed: _strokes.isEmpty ? null : () => setState(() => _redo.add(_strokes.removeLast())),
+            icon: const Icon(Icons.undo),
+          ),
+          IconButton(
+            tooltip: 'Redo',
+            onPressed: _redo.isEmpty ? null : () => setState(() => _strokes.add(_redo.removeLast())),
+            icon: const Icon(Icons.redo),
+          ),
+          const Spacer(),
+          TextButton.icon(
+            onPressed: _strokes.isEmpty ? null : () => setState(() { _strokes.clear(); _redo.clear(); }),
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Clear'),
+          ),
+        ]),
+      ]),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+      FilledButton(
+        onPressed: _strokes.isEmpty ? null : () async {
+          final data = await _exportPng();
+          if (data != null && mounted) Navigator.pop(context, data);
+        },
+        child: const Text('Use Impression'),
+      ),
     ],
   );
 }

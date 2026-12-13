@@ -48,11 +48,29 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
       final decoded = jsonDecode(storedText);
       if (decoded is Map) textDesign = Map<String, dynamic>.from(decoded);
     } catch (_) {}
-    final text = TextEditingController(
-      text: textDesign['center']?.toString() ?? storedText,
-    );
+    final legacyCenter = textDesign['center']?.toString() ?? storedText;
+    final textBlocks = <Map<String, dynamic>>[];
+    final savedBlocks = textDesign['textBlocks'];
+    if (savedBlocks is List && savedBlocks.isNotEmpty) {
+      for (final item in savedBlocks.whereType<Map>()) {
+        textBlocks.add({
+          'controller': TextEditingController(text: item['text']?.toString() ?? ''),
+          'fontSize': (item['fontSize'] as num?)?.toDouble() ?? 10.0,
+          'bold': item['bold'] != false,
+          'italic': item['italic'] == true,
+          'align': item['align']?.toString() ?? 'Center',
+        });
+      }
+    } else {
+      textBlocks.add({
+        'controller': TextEditingController(text: legacyCenter),
+        'fontSize': 10.0, 'bold': true, 'italic': false, 'align': 'Center',
+      });
+    }
     final topArc = TextEditingController(text: textDesign['topArc']?.toString() ?? '');
     final bottomArc = TextEditingController(text: textDesign['bottomArc']?.toString() ?? '');
+    String blocksText() => textBlocks.map((b) => (b['controller'] as TextEditingController).text)
+        .where((v) => v.trim().isNotEmpty).join('\\n');
     var type = stamp?['stamp_type']?.toString() ?? 'Rubber Stamp';
     var shape = stamp?['shape']?.toString() ?? 'Round';
     var color = stamp?['ink_color']?.toString() ?? '#B3261E';
@@ -71,9 +89,9 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
     try {
       final saved = await showDialog<bool>(
         context: context,
-        builder: (ctx) => StatefulBuilder(builder: (ctx, setDialogState) => AlertDialog(
+        builder: (ctx) => StatefulBuilder(builder: (ctx, setDialogState) => AlertDialog(\n          insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),\n          titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 6),\n          contentPadding: const EdgeInsets.fromLTRB(16, 4, 16, 8),\n          actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           title: Text(stamp == null ? 'Add Vendor Stamp' : 'Edit Vendor Stamp'),
-          content: SizedBox(width: 420, child: SingleChildScrollView(child: Column(
+          content: SizedBox(width: 420, child: ConstrainedBox(\n            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .72),\n            child: SingleChildScrollView(child: Column(
             mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextField(controller: name, decoration: const InputDecoration(labelText: 'Stamp Name', border: OutlineInputBorder())),
@@ -114,11 +132,78 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               TextField(controller: bottomArc, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(
                 labelText: 'Bottom Circular Text', hintText: 'City / Registration / Pakistan',
                 border: OutlineInputBorder())),
-              const SizedBox(height: 10),
-              TextField(controller: text, maxLines: 3, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(
-                labelText: 'Center Text (multiple lines)',
-                hintText: 'Authorized\\nOfficial Stamp',
-                border: OutlineInputBorder())),
+              const SizedBox(height: 8),
+              Row(children: [
+                const Expanded(child: Text('Text Areas', style: TextStyle(fontWeight: FontWeight.w600))),
+                TextButton.icon(
+                  onPressed: () => setDialogState(() => textBlocks.add({
+                    'controller': TextEditingController(),
+                    'fontSize': 10.0, 'bold': true, 'italic': false, 'align': 'Center',
+                  })),
+                  icon: const Icon(Icons.add, size: 18), label: const Text('Add Text'),
+                ),
+              ]),
+              ...List.generate(textBlocks.length, (index) {
+                final block = textBlocks[index];
+                final controller = block['controller'] as TextEditingController;
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 7),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(children: [
+                      Row(children: [
+                        Expanded(child: Text('Text ${index + 1}', style: Theme.of(ctx).textTheme.labelLarge)),
+                        if (textBlocks.length > 1)
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                            onPressed: () => setDialogState(() {
+                              controller.dispose();
+                              textBlocks.removeAt(index);
+                            }),
+                            icon: const Icon(Icons.delete_outline, size: 18),
+                          ),
+                      ]),
+                      TextField(
+                        controller: controller, minLines: 1, maxLines: 2,
+                        onChanged: (_) => setDialogState(() {}),
+                        decoration: const InputDecoration(
+                          hintText: 'Enter stamp text',
+                          isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                        DropdownButton<double>(
+                          value: (block['fontSize'] as num).toDouble(),
+                          isDense: true, underline: const SizedBox(),
+                          items: [8.0, 9.0, 10.0, 11.0, 12.0, 14.0, 16.0]
+                            .map((v) => DropdownMenuItem(value: v, child: Text('${v.toInt()} px'))).toList(),
+                          onChanged: (v) => setDialogState(() => block['fontSize'] = v ?? 10.0),
+                        ),
+                        FilterChip(
+                          label: const Text('B'), selected: block['bold'] == true,
+                          visualDensity: VisualDensity.compact,
+                          onSelected: (v) => setDialogState(() => block['bold'] = v),
+                        ),
+                        FilterChip(
+                          label: const Text('I', style: TextStyle(fontStyle: FontStyle.italic)),
+                          selected: block['italic'] == true, visualDensity: VisualDensity.compact,
+                          onSelected: (v) => setDialogState(() => block['italic'] = v),
+                        ),
+                        DropdownButton<String>(
+                          value: block['align'] as String,
+                          isDense: true, underline: const SizedBox(),
+                          items: const ['Left','Center','Right'].map((v) =>
+                            DropdownMenuItem(value: v, child: Text(v))).toList(),
+                          onChanged: (v) => setDialogState(() => block['align'] = v ?? 'Center'),
+                        ),
+                      ]),
+                    ]),
+                  ),
+                );
+              }),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(value: color, decoration: const InputDecoration(labelText: 'Ink Color', border: OutlineInputBorder()),
                 items: const {'#B3261E':'Red','#174EA6':'Blue','#188038':'Green','#202124':'Black'}.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(), onChanged:(v)=>setDialogState(()=>color=v??color)),
@@ -146,11 +231,11 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                     ? _CircularStampPreview(
                         topText: topArc.text,
                         bottomText: bottomArc.text,
-                        centerText: text.text.isEmpty ? 'STAMP' : text.text,
+                        centerText: blocksText().isEmpty ? 'STAMP' : blocksText(),
                         color: _color(color),
                       )
                     : Center(child: Text(
-                        [topArc.text, text.text, bottomArc.text]
+                        [topArc.text, blocksText(), bottomArc.text]
                             .where((value) => value.trim().isNotEmpty).join('\\n'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: _color(color), fontWeight: FontWeight.bold))),
@@ -178,7 +263,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
             'version': 1,
             'topArc': topArc.text.trim(),
             'bottomArc': bottomArc.text.trim(),
-            'center': text.text,
+            'center': blocksText(),\n            'textBlocks': textBlocks.map((block) => {\n              'text': (block['controller'] as TextEditingController).text,\n              'fontSize': block['fontSize'], 'bold': block['bold'],\n              'italic': block['italic'], 'align': block['align'],\n            }).toList(),
           }), 'image_data': imageData,
           'ink_color': color, 'rotation': rotation, 'opacity': opacity, 'size_scale': sizeScale,
         });
@@ -188,7 +273,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
           SnackBar(content: Text(error.message)),
         );
       }
-    } finally { name.dispose(); text.dispose(); topArc.dispose(); bottomArc.dispose(); }
+    } finally { name.dispose(); for (final block in textBlocks) { (block['controller'] as TextEditingController).dispose(); } topArc.dispose(); bottomArc.dispose(); }
   }
 
   Future<void> _viewVendorStamp(Map<String, Object?> stamp) async {

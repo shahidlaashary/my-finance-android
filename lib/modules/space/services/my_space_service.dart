@@ -550,7 +550,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String cityCode,
     required String province,
     required String provinceCode,
-    String courtOfficeShop = '',
+    String CourtOfficeShop = '',
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
@@ -609,7 +609,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'city_code': sharedCityCode,
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
-        'court_office_shop': courtOfficeShop.trim(),
+        'court_office_shop': CourtOfficeShop.trim(),
         'next_serial': maximum + 1000,
       });
     });
@@ -622,7 +622,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String cityCode,
     required String province,
     required String provinceCode,
-    String courtOfficeShop = 'District Courts',
+    String CourtOfficeShop = 'District Courts',
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
@@ -686,7 +686,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'city_code': sharedCityCode,
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
-        'court_office_shop': courtOfficeShop.trim(),
+        'court_office_shop': CourtOfficeShop.trim(),
       }, where: 'id = ?', whereArgs: [id]);
     });
   }

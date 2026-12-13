@@ -209,7 +209,7 @@ class MySpaceService {
         province TEXT NOT NULL,
         province_code TEXT NOT NULL,
         next_serial INTEGER NOT NULL,
-        court_text TEXT NOT NULL DEFAULT '',
+        court_office_shop TEXT NOT NULL DEFAULT '',
         UNIQUE (province COLLATE NOCASE, city COLLATE NOCASE, vendor_name COLLATE NOCASE)
       )
     ''');
@@ -253,7 +253,7 @@ class MySpaceService {
         await db.insert('estamp_vendors', {
           'province': item[0], 'province_code': item[1], 'city': item[2],
           'city_code': item[3], 'vendor_name': item[4], 'next_serial': item[5],
-          'court_text': 'District Courts',
+          'court_office_shop': 'District Courts',
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
@@ -514,7 +514,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       (await database).rawQuery('''
         SELECT vendors.id, vendors.vendor_name, vendors.city,
           vendors.city_code, vendors.province, vendors.province_code,
-          vendors.court_text, vendors.next_serial,
+          vendors.court_office_shop, vendors.next_serial,
           CASE WHEN inactive.vendor_id IS NULL THEN 1 ELSE 0 END AS is_active
         FROM estamp_vendors AS vendors
         LEFT JOIN estamp_inactive_vendors AS inactive
@@ -550,7 +550,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String cityCode,
     required String province,
     required String provinceCode,
-    String courtText = '',
+    String courtOfficeShop = '',
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
@@ -609,7 +609,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'city_code': sharedCityCode,
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
-        'court_text': courtText.trim(),
+        'court_office_shop': courtOfficeShop.trim(),
         'next_serial': maximum + 1000,
       });
     });
@@ -622,7 +622,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String cityCode,
     required String province,
     required String provinceCode,
-    String courtText = 'District Courts',
+    String courtOfficeShop = 'District Courts',
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
@@ -686,7 +686,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'city_code': sharedCityCode,
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
-        'court_text': courtText.trim(),
+        'court_office_shop': courtOfficeShop.trim(),
       }, where: 'id = ?', whereArgs: [id]);
     });
   }

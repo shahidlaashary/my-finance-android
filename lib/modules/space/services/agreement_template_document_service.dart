@@ -55,8 +55,10 @@ class AgreementTemplateDocumentService {
       '{{first_party_role}}': 'First Party Role',
       '{{second_party_role}}': 'Second Party Role',
       '{{witness_name}}': 'Witness Name',
-      '{{first_party_signed_at}}': 'First Party Signature Date',
-      '{{second_party_signed_at}}': 'Second Party Signature Date',
+      '{{first_party_sign}}': 'First Party Sign',
+      '{{second_party_sign}}': 'Second Party Sign',
+      '{{first_party_signed}}': 'First Party Signature Date',
+      '{{second_party_signed}}': 'Second Party Signature Date',
     };
     final operations = <dynamic>[];
     final tokenPattern = RegExp(r'\{\{[^{}]+\}\}');

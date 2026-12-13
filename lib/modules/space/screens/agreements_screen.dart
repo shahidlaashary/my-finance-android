@@ -1561,22 +1561,57 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         partyName: secondParty ? _partyTwo.text : _partyOne.text,
       ),
     );
-    if (result != null && mounted) {
-      try {
-        final payload = Map<String, dynamic>.from(jsonDecode(result));
-        final imageData = payload['image']?.toString() ?? '';
-        final template = Map<String, Object?>.from(payload['template'] as Map);
-        setState(() {
-          if (secondParty) {
-            _secondPartyThumbprint = imageData;
-            _secondPartyFingerprintTemplate = template;
-          } else {
-            _firstPartyThumbprint = imageData;
-            _firstPartyFingerprintTemplate = template;
-          }
-        });
-      } catch (error) {
-        debugPrint('Invalid fingerprint capture payload: $error');
+    if (result == null || !mounted) return;
+    try {
+      final payload = Map<String, dynamic>.from(jsonDecode(result));
+      final imageData = payload['image']?.toString() ?? '';
+      final template = Map<String, Object?>.from(payload['template'] as Map);
+      final previousTemplate = secondParty
+          ? _secondPartyFingerprintTemplate
+          : _firstPartyFingerprintTemplate;
+
+      if (previousTemplate.isNotEmpty) {
+        final comparison = FingerprintFeatureExtractor.compareDetailed(
+          previousTemplate,
+          template,
+        );
+        final status = comparison['status']?.toString() ?? 'unable_to_verify';
+        if (status != 'match') {
+          final message = status == 'no_match'
+              ? 'Fingerprint match nahi hua. Purana thumb mehfooz hai; same thumb dobara capture karein.'
+              : 'Fingerprint verify nahi ho saka. Behtar focus aur lighting mein dobara capture karein.';
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+          return;
+        }
+        template['verification_status'] = 'matched_experimental';
+        template['verification_similarity'] = comparison['similarity'];
+        template['matched_minutiae'] = comparison['matched_minutiae'];
+        template['verification_matcher'] = comparison['matcher'];
+      } else {
+        template['verification_status'] = 'baseline_not_yet_verified';
+      }
+
+      setState(() {
+        if (secondParty) {
+          _secondPartyThumbprint = imageData;
+          _secondPartyFingerprintTemplate = template;
+        } else {
+          _firstPartyThumbprint = imageData;
+          _firstPartyFingerprintTemplate = template;
+        }
+      });
+      final statusMessage = previousTemplate.isEmpty
+          ? 'Thumb impression save ho gaya. Dobara capture karne par same-finger comparison available hoga.'
+          : 'Same-finger features match hue (experimental comparison).';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(statusMessage)),
+      );
+    } catch (error) {
+      debugPrint('Invalid fingerprint capture payload: $error');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Fingerprint data process nahi ho saka. Dobara capture karein.')),
+        );
       }
     }
   }
@@ -1899,6 +1934,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         final thumbprints = <String, Object?>{
           'first_party': _firstPartyThumbprint,
           'second_party': _secondPartyThumbprint,
+          'first_party_template': _firstPartyFingerprintTemplate,
+          'second_party_template': _secondPartyFingerprintTemplate,
         };
         previewNotes = '$previewNotes\n[[PARTY_THUMBPRINTS:${base64Encode(utf8.encode(jsonEncode(thumbprints)))}]]'.trim();
       }
@@ -2323,9 +2360,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   label: Text(_firstPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Update Thumb Impression'),
                 ),
                 if (_firstPartyThumbprint.isNotEmpty) ...[
-                  const Text('Thumb impression added.', style: TextStyle(fontSize: 12)),
+                  Text(
+                    _firstPartyFingerprintTemplate['verification_status'] == 'matched_experimental'
+                        ? 'Thumb impression saved • same-finger features matched'
+                        : 'Thumb impression saved • matching pending second capture',
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   Align(alignment: Alignment.centerLeft, child: TextButton.icon(
-                    onPressed: _saving ? null : () => setState(() => _firstPartyThumbprint = ''),
+                    onPressed: _saving ? null : () => setState(() {
+                      _firstPartyThumbprint = '';
+                      _firstPartyFingerprintTemplate = {};
+                    }),
                     icon: const Icon(Icons.delete_outline, size: 16),
                     label: const Text('Remove'),
                   )),
@@ -2361,9 +2406,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   label: Text(_secondPartyThumbprint.isEmpty ? 'Thumb Impression (Optional)' : 'Update Thumb Impression'),
                 ),
                 if (_secondPartyThumbprint.isNotEmpty) ...[
-                  const Text('Thumb impression added.', style: TextStyle(fontSize: 12)),
+                  Text(
+                    _secondPartyFingerprintTemplate['verification_status'] == 'matched_experimental'
+                        ? 'Thumb impression saved • same-finger features matched'
+                        : 'Thumb impression saved • matching pending second capture',
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   Align(alignment: Alignment.centerLeft, child: TextButton.icon(
-                    onPressed: _saving ? null : () => setState(() => _secondPartyThumbprint = ''),
+                    onPressed: _saving ? null : () => setState(() {
+                      _secondPartyThumbprint = '';
+                      _secondPartyFingerprintTemplate = {};
+                    }),
                     icon: const Icon(Icons.delete_outline, size: 16),
                     label: const Text('Remove'),
                   )),

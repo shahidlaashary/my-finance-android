@@ -593,14 +593,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (_isEStampFormat) _loadVendorStampOptions();
   }
 
-  @override
-  void dispose() {
-    _clausesToolbarScrollController.dispose();
-    _clausesFocus.dispose();
-    _clausesEditor.dispose();
-    super.dispose();
-  }
-
   void _scrollClausesToolbar(double direction) {
     if (!_clausesToolbarScrollController.hasClients) return;
     final position = _clausesToolbarScrollController.position;
@@ -966,6 +958,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   @override
   void dispose() {
+    _clausesToolbarScrollController.dispose();
     _stampAmount.removeListener(_syncStampAmountWords);
     _stampApplicant.removeListener(_syncApplicantToTrackArtists);
     for (final row in _eStampTrackRows) { for (final controller in row.values) { controller.dispose(); } }

@@ -96,7 +96,8 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
           actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           title: Text(stamp == null ? 'Add Vendor Stamp' : 'Edit Vendor Stamp'),
           content: SizedBox(width: 420, child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .72),\n            child: SingleChildScrollView(child: Column(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .72),
+            child: SingleChildScrollView(child: Column(
             mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextField(controller: name, decoration: const InputDecoration(labelText: 'Stamp Name', border: OutlineInputBorder())),
@@ -268,7 +269,12 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
             'version': 1,
             'topArc': topArc.text.trim(),
             'bottomArc': bottomArc.text.trim(),
-            'center': blocksText(),\n            'textBlocks': textBlocks.map((block) => {\n              'text': (block['controller'] as TextEditingController).text,\n              'fontSize': block['fontSize'], 'bold': block['bold'],\n              'italic': block['italic'], 'align': block['align'],\n            }).toList(),
+            'center': blocksText(),
+            'textBlocks': textBlocks.map((block) => {
+              'text': (block['controller'] as TextEditingController).text,
+              'fontSize': block['fontSize'], 'bold': block['bold'],
+              'italic': block['italic'], 'align': block['align'],
+            }).toList(),
           }), 'image_data': imageData,
           'ink_color': color, 'rotation': rotation, 'opacity': opacity, 'size_scale': sizeScale,
         });

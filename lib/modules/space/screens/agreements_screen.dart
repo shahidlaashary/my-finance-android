@@ -3318,7 +3318,12 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     var lapSquares = 0.0;
     var darkPixels = 0;
     var clippedPixels = 0;
+    var skinPixels = 0;
+    var skinSamples = 0;
     var count = 0;
+    final hasChromaPlanes = frame.planes.length >= 3;
+    final uPlane = hasChromaPlanes ? frame.planes[1] : null;
+    final vPlane = hasChromaPlanes ? frame.planes[2] : null;
 
     for (var y = top + 2; y < bottom - 2; y += 3) {
       for (var x = left + 2; x < right - 2; x += 3) {
@@ -3335,6 +3340,32 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         lapSquares += lap * lap;
         if (luma < 35) darkPixels++;
         if (luma > 245) clippedPixels++;
+
+        // The Y plane alone can mistake a textured background for a thumb.
+        // Use the camera's U/V chroma planes as an additional live finger
+        // presence gate. This is a broad skin-colour cue, not identity data.
+        if (uPlane != null && vPlane != null) {
+          final uvX = x ~/ 2;
+          final uvY = y ~/ 2;
+          final uIndex = uvY * uPlane.bytesPerRow +
+              uvX * (uPlane.bytesPerPixel ?? 1);
+          final vIndex = uvY * vPlane.bytesPerRow +
+              uvX * (vPlane.bytesPerPixel ?? 1);
+          if (uIndex < uPlane.bytes.length && vIndex < vPlane.bytes.length) {
+            final u = uPlane.bytes[uIndex].toDouble();
+            final v = vPlane.bytes[vIndex].toDouble();
+            final red = luma + 1.402 * (v - 128);
+            final green = luma - .344136 * (u - 128) - .714136 * (v - 128);
+            final blue = luma + 1.772 * (u - 128);
+            final skinLike = v >= 125 && v <= 190 &&
+                u >= 65 && u <= 145 &&
+                red > 35 && green > 20 && blue > 10 &&
+                red >= green * .82 && green >= blue * .72 &&
+                red - blue > 8;
+            if (skinLike) skinPixels++;
+            skinSamples++;
+          }
+        }
         count++;
       }
     }
@@ -3345,6 +3376,9 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         (lapSquares / count) - (lapSum / count) * (lapSum / count);
     final darkRatio = darkPixels / count;
     final clippedRatio = clippedPixels / count;
+    final skinRatio = skinSamples == 0 ? 1.0 : skinPixels / skinSamples;
+    final fingerPresent = skinSamples == 0 ||
+        (skinRatio >= .16 && skinRatio <= .94);
     final exposureUsable =
         mean >= 48 && mean <= 218 && darkRatio < .28 && clippedRatio < .06;
     final previousSharpness = _previousFrameSharpness;
@@ -3359,7 +3393,8 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     // A small Laplacian score alone can accept a steady but blurred image.
     // Require usable exposure and repeatable edge detail across consecutive
     // frames before taking a still photo.
-    if (exposureUsable && sharpness >= 14 && stableBrightness && stableFocus) {
+    if (fingerPresent && exposureUsable && sharpness >= 14 &&
+        stableBrightness && stableFocus) {
       _clearStableFrames++;
     } else {
       _clearStableFrames = 0;
@@ -3379,11 +3414,13 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         }
       });
     } else if (mounted && !_capturing && _clearStableFrames == 0) {
-      final message = !exposureUsable
-          ? 'Adjust lighting — avoid shadows and bright glare'
-          : sharpness < 14
-              ? 'Hold still and let the camera focus on the thumb ridges'
-              : 'Keep your thumb steady for a clear capture';
+      final message = !fingerPresent
+          ? 'Place your thumb fully inside the guide'
+          : !exposureUsable
+              ? 'Adjust lighting — avoid shadows and bright glare'
+              : sharpness < 14
+                  ? 'Hold still and let the camera focus on the thumb ridges'
+                  : 'Keep your thumb steady for a clear capture';
       if (_status != message) setState(() => _status = message);
     }
   }
@@ -3552,10 +3589,19 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         final dg = g - bgG;
         final db = b - bgB;
         final distanceSquared = dr * dr + dg * dg + db * db;
-        final skinLike = r > 48 && g > 24 && b > 12 &&
-            r > g * .88 && g > b * .88 && (r - b) > 12;
-        if (distanceSquared > 34 * 34 ||
-            (skinLike && distanceSquared > 17 * 17)) {
+        // Combine local background contrast with a broad YCrCb-style
+        // skin cue. Either signal can nominate a pixel; the centre-connected
+        // component and thumb geometry checks below reject stray regions.
+        final luminance = (r * .299) + (g * .587) + (b * .114);
+        final cr = (r - luminance) * .713 + 128;
+        final cb = (b - luminance) * .564 + 128;
+        final skinLike = r > 42 && g > 22 && b > 10 &&
+            cr >= 128 && cr <= 185 && cb >= 70 && cb <= 142 &&
+            r >= g * .82 && g >= b * .72 && (r - b) > 8;
+        final backgroundDifferent = distanceSquared > 34 * 34;
+        final skinAgainstSimilarBackground =
+            skinLike && distanceSquared > 12 * 12;
+        if (backgroundDifferent || skinAgainstSimilarBackground) {
           mask[y * w + x] = 1;
         }
       }

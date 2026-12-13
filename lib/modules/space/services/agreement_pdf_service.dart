@@ -1560,16 +1560,18 @@ class AgreementPdfService {
                               pw.Positioned(
                                 left: -20,
                                 top: qrSize + 3,
-                                width: qrSize + 40,
-                                child: pw.Text(
-                                  qrVerificationText,
-                                  textAlign: pw.TextAlign.center,
-                                  style: pw.TextStyle(
-                                    fontSize: fieldFontSize,
-                                    fontWeight:
-                                        displayConfig['qrVerificationTextRequired'] == true
-                                            ? pw.FontWeight.bold
-                                            : pw.FontWeight.normal,
+                                child: pw.SizedBox(
+                                  width: qrSize + 40,
+                                  child: pw.Text(
+                                    qrVerificationText,
+                                    textAlign: pw.TextAlign.center,
+                                    style: pw.TextStyle(
+                                      fontSize: fieldFontSize,
+                                      fontWeight:
+                                          displayConfig['qrVerificationTextRequired'] == true
+                                              ? pw.FontWeight.bold
+                                              : pw.FontWeight.normal,
+                                    ),
                                   ),
                                 ),
                               ),

@@ -1377,8 +1377,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           },
           itemBuilder: (context, index) {
             final field = stageFields[index];
-            if (field['systemCard'] == true) {
+            if (field['key'] == '__enable_vendor_stamp__') {
               return _enableVendorStampCard(index);
+            }
+            if (field['key'] == '__qr_verification_text__') {
+              return _qrVerificationTextCard(index);
             }
             return _fieldCard(field, index, stageFields);
           },

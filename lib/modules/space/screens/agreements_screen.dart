@@ -423,7 +423,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   String _stampId = '';
   String _stampBarcodeValue = '';
-  late final TextEditingController _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor;
+  late final TextEditingController _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampCnic, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor;
   int? _stampVendorCityId;
   int? _stampSerial;
   late Future<List<Map<String, Object?>>> _stampVendorOptions;
@@ -442,6 +442,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final random = math.Random.secure();
     final suffix = List.generate(16, (_) => random.nextInt(16).toRadixString(16)).join().toUpperCase();
     return '${vendor['province_code']}-${vendor['city_code']}-$suffix';
+  }
+
+  static String _formatPakistaniCnic(String value) {
+    final digits = value.replaceAll(RegExp(r'\D'), '');
+    final limited = digits.substring(0, math.min(13, digits.length));
+    if (limited.length <= 5) return limited;
+    if (limited.length <= 12) return '${limited.substring(0, 5)}-${limited.substring(5)}';
+    return '${limited.substring(0, 5)}-${limited.substring(5, 12)}-${limited.substring(12)}';
   }
 
   void _syncStampIdPrefix(Map<String, Object?> vendor) {
@@ -540,6 +548,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampDescription = TextEditingController(text: savedStampDescription);
     _loadDescriptionSettings();
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? agreementMeta['applicant']?.toString() ?? r['party_one']?.toString() ?? '');
+    _stampCnic = TextEditingController(text: _formatPakistaniCnic(stampMeta['cnic']?.toString() ?? agreementMeta['cnic']?.toString() ?? ''));
     _loadEStampTrackRows(_tracks.text);
     for (final row in _eStampTrackRows) {
       if (row['artist']!.text.trim().isEmpty) row['artist']!.text = _stampApplicant.text.trim();
@@ -936,7 +945,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _clausesEditor.dispose();
     _clausesFocus.dispose();
     for (final c in [_title, _category, _partyOne, _partyTwo, _end, _description, _notes,
-      _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
+      _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses, _stampType, _stampAmount, _stampDescription, _stampApplicant, _stampCnic, _stampFather, _stampAgent, _stampIssueDate, _stampValidity, _stampAmountWords, _reason, _stampVendor]) { c.dispose(); }
     super.dispose();
   }
 
@@ -1663,6 +1672,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       'amount': _stampAmount.text,
       'description': _stampDescription.text,
       'applicant': _stampApplicant.text,
+      'cnic': _stampCnic.text,
       'agent': _stampAgent.text,
       'issue_date': _stampIssueDate.text,
       'validity': _stampValidity.text,
@@ -1847,7 +1857,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
                 'id': _stampId, 'barcode_value': _stampBarcodeValue,
                 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
-                'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
+                'applicant': _stampApplicant.text, 'cnic': _stampCnic.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
                 'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text, 'amount_words': _stampAmountWords.text,
                 'vendor': _stampVendor.text,
                 'vendor_city_id': _stampVendorCityId, 'vendor_serial': _stampSerial,
@@ -2042,7 +2052,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'id': _stampId,
         'barcode_value': _stampBarcodeValue,
         'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
-        'applicant': _stampApplicant.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
+        'applicant': _stampApplicant.text, 'cnic': _stampCnic.text, 's/o': _stampFather.text, 'agent': _stampAgent.text,
         'issue_date': _stampIssueDate.text, 'validity': _stampValidity.text,
         'amount_words': _stampAmountWords.text, 'vendor': _stampVendor.text,
         // Stage 1 Applicant (E-Stamp) / First Party (General) is the
@@ -2290,7 +2300,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ))),
             ]),
           ),
-          _field(_stampApplicant, 'Applicant', required: true), _field(_stampFather, 'S/O'),
+          _field(_stampApplicant, 'Applicant', required: true),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _stampCnic, keyboardType: TextInputType.number, inputFormatters: [_PakistaniCnicInputFormatter()], decoration: const InputDecoration(labelText: 'CNIC / ID Number (Optional)', hintText: '12345-1234567-1', border: OutlineInputBorder(), isDense: true))),
+          _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -4791,4 +4803,14 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) => child;
+}
+
+class _PakistaniCnicInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final limited = digits.substring(0, math.min(13, digits.length));
+    final formatted = limited.length <= 5 ? limited : limited.length <= 12 ? '${limited.substring(0, 5)}-${limited.substring(5)}' : '${limited.substring(0, 5)}-${limited.substring(5, 12)}-${limited.substring(12)}';
+    return TextEditingValue(text: formatted, selection: TextSelection.collapsed(offset: formatted.length));
+  }
 }

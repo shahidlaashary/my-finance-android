@@ -1364,10 +1364,10 @@ class AgreementPdfService {
     data['custom_field_values'] ??= meta['custom_field_values'];
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final displayConfig = _formatConfig(data);
-    final showBarcode = displayConfig['showBarcode'] != false;
-    final showQrCode = displayConfig['showQrCode'] != false;
-    final showDeclaration = displayConfig['showDeclaration'] != false;
-    final showPageNumbers = displayConfig['showPageNumbers'] != false;
+    final barcodeEnabled = displayConfig['barcodeEnabled'] != false;
+    final qrCodeEnabled = displayConfig['qrCodeEnabled'] != false;
+    final declarationEnabled = displayConfig['declarationEnabled'] != false;
+    final pageNumbersEnabled = displayConfig['pageNumbersEnabled'] != false;
     final declarationLanguage =
         displayConfig['declarationLanguage']?.toString() ?? 'English';
     final declarationType = displayConfig['declarationType']?.toString();
@@ -1390,7 +1390,7 @@ class AgreementPdfService {
             : (displayConfig['declarationTextUrdu']?.toString().trim() ??
                 AgreementFormatService.defaultDeclarationUrdu);
     final declarationContent = <pw.Widget>[];
-    if (showDeclaration) {
+    if (declarationEnabled) {
       if ((declarationLanguage == 'English' ||
               declarationLanguage == 'Both') &&
           declarationEnglish.isNotEmpty) {
@@ -1460,7 +1460,7 @@ class AgreementPdfService {
     // The first three values normally fit on one line; this estimate also
     // accounts for longer database values so the QR remains aligned to the block.
     double qrSizeFor(List<List<String>> rows) {
-      var height = showBarcode ? barcodeHeight + barcodeFieldGap : 0.0;
+      var height = barcodeEnabled ? barcodeHeight + barcodeFieldGap : 0.0;
       final availableValueWidth = pageFormat.width - 61.2 - 61.2 - 12.0 - 76.0 - labelWidth;
       for (final row in rows.take(3)) {
         final valueLines = (row[1].length / (availableValueWidth / (fieldFontSize * 0.52))).ceil().clamp(1, 100);
@@ -1531,7 +1531,7 @@ class AgreementPdfService {
       ),
       // E-Stamp PDF page margins for both stages: 0.85 inch left/right, 0.30 inch top, and 0.25 inch bottom.
       margin: _pageMargins(data),
-      footer: showPageNumbers ? (context) => pw.Align(
+      footer: pageNumbersEnabled ? (context) => pw.Align(
         alignment: pw.Alignment.centerRight,
         child: pw.Text(
           'Page ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
@@ -1557,7 +1557,7 @@ class AgreementPdfService {
               pw.Expanded(child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  if (showBarcode && stampBarcodeValue.isNotEmpty) ...[
+                  if (barcodeEnabled && stampBarcodeValue.isNotEmpty) ...[
                     pw.BarcodeWidget(
                       barcode: stampBarcode,
                       data: stampBarcodeValue,
@@ -1571,14 +1571,14 @@ class AgreementPdfService {
                     .map((entry) => fieldRow(entry.value, entry.key)),
                 ],
               )),
-              if (showQrCode ||
+              if (qrCodeEnabled ||
                   (vendorStamp != null && vendorStampPosition == 'belowQrCode')) ...[
                 pw.SizedBox(width: 12),
                 pw.Column(
                   mainAxisSize: pw.MainAxisSize.min,
                   crossAxisAlignment: pw.CrossAxisAlignment.center,
                   children: [
-                    if (showQrCode)
+                    if (qrCodeEnabled)
                       pw.BarcodeWidget(
                         barcode: stampQr,
                         data: stampId,
@@ -1598,7 +1598,7 @@ class AgreementPdfService {
             if (vendorStamp != null &&
                 vendorStampPosition == 'belowDetails')
               vendorStamp,
-            if (showDeclaration) ...[
+            if (declarationEnabled) ...[
               pw.SizedBox(height: 8),
               declarationWidget,
             ],

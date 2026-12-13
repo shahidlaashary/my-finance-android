@@ -89,9 +89,14 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
     try {
       final saved = await showDialog<bool>(
         context: context,
-        builder: (ctx) => StatefulBuilder(builder: (ctx, setDialogState) => AlertDialog(\n          insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),\n          titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 6),\n          contentPadding: const EdgeInsets.fromLTRB(16, 4, 16, 8),\n          actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        builder: (ctx) => StatefulBuilder(builder: (ctx, setDialogState) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+          titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+          contentPadding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           title: Text(stamp == null ? 'Add Vendor Stamp' : 'Edit Vendor Stamp'),
-          content: SizedBox(width: 420, child: ConstrainedBox(\n            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .72),\n            child: SingleChildScrollView(child: Column(
+          content: SizedBox(width: 420, child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .72),\n            child: SingleChildScrollView(child: Column(
             mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextField(controller: name, decoration: const InputDecoration(labelText: 'Stamp Name', border: OutlineInputBorder())),

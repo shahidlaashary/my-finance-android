@@ -4536,7 +4536,6 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     required double overlayHeight,
     required double overlayWidth,
     required ColorScheme colors,
-    required TextStyle nativeTextStyle,
   }) async {
     if (items.isEmpty || onChanged == null) return;
     const itemHeight = 42.0;
@@ -4593,7 +4592,6 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
         menuWidth: math.min(fieldRect.width, math.max(0.0, overlayWidth - 16)),
         openAbove: openAbove,
         colors: colors,
-        textStyle: nativeTextStyle,
         barrierLabel: MaterialLocalizations.of(context).menuDismissLabel,
       ),
     );
@@ -4611,8 +4609,6 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
     }
 
     final colors = Theme.of(context).colorScheme;
-    final nativeTextStyle =
-        Theme.of(context).textTheme.titleMedium ?? const TextStyle();
 
     return Semantics(
       button: true,
@@ -4644,7 +4640,6 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
                   overlayHeight: overlayBox.size.height,
                   overlayWidth: overlayBox.size.width,
                   colors: colors,
-                  nativeTextStyle: nativeTextStyle,
                 );
               },
         child: InputDecorator(
@@ -4653,11 +4648,9 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
             suffixIcon: const Icon(Icons.arrow_drop_down),
           ),
           isEmpty: selected == null,
-          child: DefaultTextStyle.merge(
-            // Preserve the field's normal theme typography.
-            style: nativeTextStyle,
-            child: selected?.child ?? hint ?? const SizedBox.shrink(),
-          ),
+          // Let each field and its selected item inherit its own
+          // existing theme typography without imposing titleMedium.
+          child: selected?.child ?? hint ?? const SizedBox.shrink(),
         ),
       ),
     );
@@ -4678,7 +4671,6 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
     required this.menuWidth,
     required this.openAbove,
     required this.colors,
-    required this.textStyle,
     required this.barrierLabel,
   });
 
@@ -4691,7 +4683,6 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
   final double menuWidth;
   final bool openAbove;
   final ColorScheme colors;
-  final TextStyle textStyle;
 
   @override
   final String barrierLabel;
@@ -4772,14 +4763,22 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: DefaultTextStyle.merge(
-                        // No forced font size or weight: inherit native theme.
-                        style: textStyle.copyWith(
+                      child: IconTheme.merge(
+                        data: IconThemeData(
                           color: isSelected
                               ? colors.primary
                               : colors.onSurface,
                         ),
-                        child: item.child,
+                        child: DefaultTextStyle.merge(
+                          // Change only menu text color; preserve each item's
+                          // inherited font family, size, weight and height.
+                          style: TextStyle(
+                            color: isSelected
+                                ? colors.primary
+                                : colors.onSurface,
+                          ),
+                          child: item.child,
+                        ),
                       ),
                     ),
                   ),

@@ -93,11 +93,11 @@ class AgreementFormatService {
       'bodyFontSize': 10.5,
       'headingFontSize': 17.0,
       'lineSpacing': 3.0,
-      'showBarcode': true,
-      'showQrCode': true,
+      'barcodeEnabled': true,
+      'qrCodeEnabled': true,
       'vendorStampPosition': 'belowQrCode',
-      'showDeclaration': true,
-      'showPageNumbers': true,
+      'declarationEnabled': true,
+      'pageNumbersEnabled': true,
       'declarationLanguage': 'English',
       'declarationType': 'standard',
       'declarationUrduFont': 'jameel_noori_nastaleeq',
@@ -121,6 +121,19 @@ class AgreementFormatService {
     if (raw == null || raw.isEmpty) return base;
     try {
       final decoded = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      // Migrate previously saved display toggles without changing their values.
+      const legacyToggleKeys = {
+        'barcodeEnabled': 'showBarcode',
+        'qrCodeEnabled': 'showQrCode',
+        'declarationEnabled': 'showDeclaration',
+        'pageNumbersEnabled': 'showPageNumbers',
+      };
+      for (final entry in legacyToggleKeys.entries) {
+        if (!decoded.containsKey(entry.key) && decoded.containsKey(entry.value)) {
+          decoded[entry.key] = decoded[entry.value];
+        }
+        decoded.remove(entry.value);
+      }
       final result = <String, Object?>{...base, ...decoded};
       final defaultFields = (base['fields'] as List).cast<Map<String, Object?>>();
       final savedFields = (decoded['fields'] as List?)

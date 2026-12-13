@@ -95,6 +95,7 @@ class AgreementFormatService {
       'lineSpacing': 3.0,
       'showBarcode': true,
       'showQrCode': true,
+      'vendorStampPosition': 'belowQrCode',
       'showDeclaration': true,
       'showPageNumbers': true,
       'declarationLanguage': 'English',

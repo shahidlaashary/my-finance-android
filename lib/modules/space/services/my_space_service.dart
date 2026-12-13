@@ -212,6 +212,15 @@ class MySpaceService {
         UNIQUE (province COLLATE NOCASE, city COLLATE NOCASE, vendor_name COLLATE NOCASE)
       )
     ''');
+    final vendorColumns = await db.rawQuery('PRAGMA table_info(estamp_vendors)');
+    final hasCourtText = vendorColumns.any(
+      (column) => column['name'] == 'court_text',
+    );
+    if (!hasCourtText) {
+      await db.execute(
+        "ALTER TABLE estamp_vendors ADD COLUMN court_text TEXT NOT NULL DEFAULT 'District Courts'",
+      );
+    }
     await db.execute('''
       CREATE TABLE IF NOT EXISTS vendor_stamps (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -512,7 +521,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       (await database).rawQuery('''
         SELECT vendors.id, vendors.vendor_name, vendors.city,
           vendors.city_code, vendors.province, vendors.province_code,
-          vendors.next_serial,
+          vendors.court_text, vendors.next_serial,
           CASE WHEN inactive.vendor_id IS NULL THEN 1 ELSE 0 END AS is_active
         FROM estamp_vendors AS vendors
         LEFT JOIN estamp_inactive_vendors AS inactive
@@ -548,6 +557,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String cityCode,
     required String province,
     required String provinceCode,
+    required String courtText,
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
@@ -606,6 +616,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'city_code': sharedCityCode,
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
+        'court_text': courtText.trim(),
         'next_serial': maximum + 1000,
       });
     });
@@ -618,6 +629,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String cityCode,
     required String province,
     required String provinceCode,
+    required String courtText,
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
@@ -681,6 +693,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'city_code': sharedCityCode,
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
+        'court_text': courtText.trim(),
       }, where: 'id = ?', whereArgs: [id]);
     });
   }

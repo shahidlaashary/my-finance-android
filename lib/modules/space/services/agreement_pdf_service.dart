@@ -787,7 +787,7 @@ class AgreementPdfService {
     PdfPageFormat? pageFormat,
   }) async {
     data = await _resolveFormat(data);
-    final thumbMatch = RegExp(r'\\[\\[PARTY_THUMBPRINTS:([^\\]]+)\\]\\]').firstMatch(_value(data, 'notes'));
+    final thumbMatch = RegExp(r'\[\[PARTY_THUMBPRINTS:([^\]]+)\]\]').firstMatch(_value(data, 'notes'));
     if (thumbMatch != null) {
       try {
         final thumbMeta = Map<String, dynamic>.from(jsonDecode(utf8.decode(base64Decode(thumbMatch.group(1)!))));

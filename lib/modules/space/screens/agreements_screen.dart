@@ -2345,55 +2345,50 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ])),
           if (_vendorStampFeatureEnabled)
             Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 10),
-              child: Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(9, 5, 9, 5),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CompactDropdownButtonFormField<int>(
-                        value: _vendorStampOptions.any((item) => item['id'] == _selectedVendorStampId)
-                            ? _selectedVendorStampId : null,
-                        isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Select Vendor Stamp',
-                          border: OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                        hint: const Text('Choose from Vendor Stamps'),
-                        items: _vendorStampOptions.map((item) => DropdownMenuItem<int>(
-                          value: item['id'] as int,
-                          child: Text(item['name']?.toString() ?? 'Stamp',
-                            overflow: TextOverflow.ellipsis),
-                        )).toList(),
-                        onChanged: _saving ? null : _selectVendorStamp,
-                      ),
-                      if (_vendorStampSnapshot != null) ...[
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton.icon(
-                            style: TextButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
-                            ),
-                            onPressed: _viewSelectedVendorStamp,
-                            icon: const Icon(Icons.visibility_outlined, size: 18),
-                            label: const Text('View Selected Stamp'),
-                          ),
-                        ),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            '${_vendorStampSnapshot!['stamp_type']} • ${_vendorStampSnapshot!['shape']}',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
-                    ],
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CompactDropdownButtonFormField<int>(
+                    value: _vendorStampOptions.any((item) => item['id'] == _selectedVendorStampId)
+                        ? _selectedVendorStampId : null,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Select Vendor Stamp',
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    hint: const Text('Choose from Vendor Stamps'),
+                    items: _vendorStampOptions.map((item) => DropdownMenuItem<int>(
+                      value: item['id'] as int,
+                      child: Text(item['name']?.toString() ?? 'Stamp',
+                        overflow: TextOverflow.ellipsis),
+                    )).toList(),
+                    onChanged: _saving ? null : _selectVendorStamp,
                   ),
-                ),
+                  if (_vendorStampSnapshot != null) ...[
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        onPressed: _viewSelectedVendorStamp,
+                        icon: const Icon(Icons.visibility_outlined, size: 18),
+                        label: const Text('View Selected Stamp'),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${_vendorStampSnapshot!['stamp_type']} • ${_vendorStampSnapshot!['shape']}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
         ] else if (!_stageTwo) ...[

@@ -2970,6 +2970,9 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
   late final AnimationController _scanController;
   bool _cameraReady = false;
   bool _capturing = false;
+  bool _autoCaptureTriggered = false;
+  int _clearStableFrames = 0;
+  double? _previousFrameMean;
   String? _cameraError;
   String _status = 'Align the thumb inside the guide';
 
@@ -2997,7 +3000,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         camera,
         ResolutionPreset.veryHigh,
         enableAudio: false,
-        imageFormatGroup: ImageFormatGroup.jpeg,
+        imageFormatGroup: ImageFormatGroup.yuv420,
       );
       _camera = controller;
       await controller.initialize();
@@ -3029,15 +3032,70 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       if (mounted) {
         setState(() {
           _cameraReady = true;
-          if (controller.value.flashMode == FlashMode.torch) {
-            _status = 'Focus ready — align the thumb and keep it steady';
-          }
+          _status = 'Auto scan ready — align your thumb and hold it steady';
         });
+        await controller.startImageStream(_evaluateAutoCaptureFrame);
       }
     } on CameraException catch (error) {
       if (mounted) setState(() => _cameraError = error.description ?? error.code);
     } catch (error) {
       if (mounted) setState(() => _cameraError = error.toString());
+    }
+  }
+
+  void _evaluateAutoCaptureFrame(CameraImage frame) {
+    if (!mounted || _capturing || _autoCaptureTriggered || frame.planes.isEmpty) return;
+    final plane = frame.planes.first;
+    final bytes = plane.bytes;
+    final width = frame.width;
+    final height = frame.height;
+    if (width < 32 || height < 32) return;
+    final left = (width * .25).round();
+    final right = (width * .75).round();
+    final top = (height * .20).round();
+    final bottom = (height * .80).round();
+    final rowStride = plane.bytesPerRow;
+    final pixelStride = plane.bytesPerPixel ?? 1;
+    var sum = 0.0;
+    var lapSum = 0.0;
+    var lapSquares = 0.0;
+    var count = 0;
+    for (var y = top + 2; y < bottom - 2; y += 4) {
+      for (var x = left + 2; x < right - 2; x += 4) {
+        final index = y * rowStride + x * pixelStride;
+        final l = bytes[index].toDouble();
+        final lap = 4 * l - bytes[index - pixelStride] -
+            bytes[index + pixelStride] - bytes[index - rowStride] -
+            bytes[index + rowStride];
+        sum += l;
+        lapSum += lap;
+        lapSquares += lap * lap;
+        count++;
+      }
+    }
+    if (count == 0) return;
+    final mean = sum / count;
+    final sharpness = (lapSquares / count) - (lapSum / count) * (lapSum / count);
+    final stable = _previousFrameMean != null && (mean - _previousFrameMean!).abs() < 5.5;
+    _previousFrameMean = mean;
+    if (sharpness >= 18 && stable) {
+      _clearStableFrames++;
+    } else {
+      _clearStableFrames = 0;
+    }
+    if (_clearStableFrames >= 8) {
+      _autoCaptureTriggered = true;
+      _captureThumb().then((data) {
+        if (data != null && mounted) {
+          Navigator.pop(context, data);
+        } else if (mounted) {
+          _autoCaptureTriggered = false;
+          _clearStableFrames = 0;
+          setState(() => _status = 'Image not clear enough — adjust focus and hold steady');
+        }
+      });
+    } else if (mounted && !_capturing && _clearStableFrames == 0) {
+      setState(() => _status = 'Move slightly closer, then hold steady for auto capture');
     }
   }
 
@@ -3048,9 +3106,13 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     }
     setState(() {
       _capturing = true;
-      _status = 'Scanning ridges... keep your thumb steady';
+      _status = 'Clear image detected — capturing and processing ridges...';
     });
     try {
+      if (camera.value.isStreamingImages) {
+        await camera.stopImageStream();
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 250));
       if (camera.value.flashMode != FlashMode.torch) {
         await camera.setFlashMode(FlashMode.torch);
       }
@@ -3097,7 +3159,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       // background pixels remain transparent through the enhancement pass.
       final enhancedCrop = _enhanceFingerprintRidges(segmentedThumb);
       final sharpness = _estimateRidgeSharpness(enhancedCrop);
-      if (sharpness < 9.0) {
+      if (sharpness < 14.0) {
         if (mounted) {
           setState(() => _status = 'Image is blurry — hold steady, improve focus and capture again');
           ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -3571,29 +3633,20 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
                 ],
               ),
               const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: (!_cameraReady || _capturing || _cameraError != null)
-                      ? null
-                      : () async {
-                          final data = await _captureThumb();
-                          if (data != null && mounted) Navigator.pop(context, data);
-                        },
-                  icon: _capturing
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.camera_alt_rounded),
-                  label: Text(_capturing ? 'Scanning...' : 'Capture Thumb'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF168A54),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.auto_awesome_rounded, color: Colors.greenAccent, size: 18),
+                  SizedBox(width: 7),
+                  Text(
+                    'AUTO CAPTURE ON',
+                    style: TextStyle(color: Colors.greenAccent, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4),
                   ),
-                ),
+                ],
               ),
               const SizedBox(height: 8),
               const Text(
-                'Keep the fingerprint side facing the camera and stay steady.',
+                'Keep the fingerprint side facing the camera. Clear and steady ridges will be captured automatically.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white54, fontSize: 11),
               ),

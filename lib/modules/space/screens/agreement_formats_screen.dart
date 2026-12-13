@@ -1178,27 +1178,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     }),
                   ),
                   const SizedBox(height: 4),
-                  SizedBox(
-                    height: 38,
-                    child: Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Apply Vendor Stamp',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                        Switch.adaptive(
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          value: _config['vendorStampEnabled'] == true,
-                          onChanged: (value) => setState(
-                            () => _config['vendorStampEnabled'] = value,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 4),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 34),
@@ -1220,6 +1199,47 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ]),
               ),
             ),
+            if (widget.format == 'E-Stamp')
+              Card(
+                margin: const EdgeInsets.only(bottom: 6),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Apply Vendor Stamp',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                      SizedBox(
+                        width: 68,
+                        height: 46,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text('On / Off', style: TextStyle(fontSize: 10)),
+                            SizedBox(
+                              height: 30,
+                              child: FittedBox(
+                                fit: BoxFit.contain,
+                                child: Switch.adaptive(
+                                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  value: _config['vendorStampEnabled'] == true,
+                                  onChanged: (value) => setState(
+                                    () => _config['vendorStampEnabled'] = value,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             const SizedBox(height: 8),
             SizedBox(
               height: 52,

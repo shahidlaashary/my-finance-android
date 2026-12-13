@@ -52,6 +52,14 @@ void main() {
       'second_party_signed',
       'template_id',
       'template_body_snapshot',
+      'vendor_name',
+      'vendor_province',
+      'vendor_province_code',
+      'vendor_city',
+      'vendor_city_code',
+      'court_office_shop',
+      'vendor_serial',
+      'vendor_city_id',
     ]));
 
     expect(tables, containsAll([

@@ -19,6 +19,7 @@ import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
+import 'package:my_finance/modules/space/screens/template_editor_screen.dart' show AgreementTemplateEmbedBuilder;
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
@@ -415,6 +416,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
   late quill.QuillController _clausesEditor;
   final FocusNode _clausesFocus = FocusNode();
+  final ScrollController _clausesToolbarScrollController = ScrollController();
   final List<Map<String, TextEditingController>> _eStampTrackRows = [];
   final List<Map<String, Object?>> _customFormatFields = [];
   final Map<String, TextEditingController> _customFieldControllers = {};
@@ -589,6 +591,26 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     _refreshStampVendorOptions();
     if (_isEStampFormat) _loadVendorStampOptions();
+  }
+
+  @override
+  void dispose() {
+    _clausesToolbarScrollController.dispose();
+    _clausesFocus.dispose();
+    _clausesEditor.dispose();
+    super.dispose();
+  }
+
+  void _scrollClausesToolbar(double direction) {
+    if (!_clausesToolbarScrollController.hasClients) return;
+    final position = _clausesToolbarScrollController.position;
+    final target = (_clausesToolbarScrollController.offset + direction * 260)
+        .clamp(0.0, position.maxScrollExtent);
+    _clausesToolbarScrollController.animateTo(
+      target,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
   }
 
   Future<void> _loadVendorStampOptions({Map<String, Object?>? formatConfig}) async {
@@ -1741,13 +1763,26 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ),
       ),
       child: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            // Keep the toolbar wider than a phone viewport so Quill does not
-            // collapse its formatting controls into the single overflow arrow.
-            width: constraints.maxWidth < 760 ? 760 : constraints.maxWidth,
-            child: quill.QuillSimpleToolbar(
+        builder: (context, constraints) => Row(
+          children: [
+            SizedBox(
+              width: 32,
+              child: IconButton(
+                tooltip: 'Scroll toolbar left',
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                onPressed: () => _scrollClausesToolbar(-1),
+                icon: const Icon(Icons.chevron_left_rounded, size: 22),
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _clausesToolbarScrollController,
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  // Keep the complete formatting row on one line on phones.
+                  width: constraints.maxWidth < 760 ? 760 : constraints.maxWidth - 64,
+                  child: quill.QuillSimpleToolbar(
           controller: _clausesEditor,
           config: quill.QuillSimpleToolbarConfig(
             buttonOptions: quill.QuillSimpleToolbarButtonOptions(
@@ -1823,8 +1858,21 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             toolbarSectionSpacing: 0,
             toolbarRunSpacing: 0,
           ),
+                  ),
+                ),
+              ),
             ),
-          ),
+            SizedBox(
+              width: 32,
+              child: IconButton(
+                tooltip: 'Scroll toolbar right',
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                onPressed: () => _scrollClausesToolbar(1),
+                icon: const Icon(Icons.chevron_right_rounded, size: 22),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -2657,17 +2705,28 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             child: Container(
               height: 250,
               width: double.infinity,
-              color: Theme.of(context).colorScheme.surface,
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-              child: quill.QuillEditor.basic(
-                controller: _clausesEditor,
-                focusNode: _clausesFocus,
-                config: quill.QuillEditorConfig(
-                  placeholder: 'Agreement clauses',
-                  padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
-                  autoFocus: false,
-                  expands: false,
-                  scrollable: true,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  canvasColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+                ),
+                child: quill.QuillEditor.basic(
+                  controller: _clausesEditor,
+                  focusNode: _clausesFocus,
+                  config: quill.QuillEditorConfig(
+                    placeholder: 'Agreement clauses',
+                    padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
+                    autoFocus: false,
+                    expands: false,
+                    scrollable: true,
+                    embedBuilders: [
+                      AgreementTemplateEmbedBuilder(),
+                    ],
+                  ),
                 ),
               ),
             ),

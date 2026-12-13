@@ -64,6 +64,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   late Future<void> _loading;
   Map<String, Object?> _config = {};
   bool _saving = false;
+  final TextEditingController _vendorStampLabelController =
+      TextEditingController(text: 'Apply Vendor Stamp');
   final Map<String, TextEditingController> _labels = {};
   final Map<String, TextEditingController> _margins = {};
   List<String> _descriptions = [];
@@ -98,6 +100,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
+    _vendorStampLabelController.text =
+        _config['vendorStampLabel']?.toString() ?? 'Apply Vendor Stamp';
     if (widget.format == 'E-Stamp') {
       _eStampVendors = await MySpaceService.instance.getEStampVendorCities();
       final savedDefaults = _vendorStampDefaults;
@@ -1034,10 +1038,20 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 height: 40,
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Apply Vendor Stamp',
-                    style: Theme.of(context).textTheme.bodyMedium,
+                  child: TextField(
+                  controller: _vendorStampLabelController,
+                  expands: true,
+                  minLines: null,
+                  maxLines: null,
+                  textAlignVertical: TextAlignVertical.center,
+                  decoration: const InputDecoration(
+                    hintText: 'Apply Vendor Stamp',
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
                   ),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
                 ),
               ),
             ),
@@ -1224,6 +1238,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       }
       _config['fields'] = fields;
       if (widget.format == 'E-Stamp') {
+        final vendorStampLabel = _vendorStampLabelController.text.trim();
+        _config['vendorStampLabel'] = vendorStampLabel.isEmpty
+            ? 'Apply Vendor Stamp'
+            : vendorStampLabel;
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
             'jameel_noori_nastaleeq';
         final declarationType = _config['declarationType']?.toString();
@@ -1274,6 +1292,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     for (final controller in _margins.values) { controller.dispose(); }
     _declarationEnglishController.dispose();
     _declarationUrduController.dispose();
+    _vendorStampLabelController.dispose();
     super.dispose();
   }
 

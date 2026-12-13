@@ -185,7 +185,7 @@ class AgreementFormatService {
     'Lease / Rent Deed', 'Power of Attorney', 'Undertaking',
   ];
   static const _descriptionsKey = 'agreement_descriptions';
-  static const _allowDescriptionAddOnFormKey = 'space_agreement_allow_description_add_on_form_v1';
+  static const _enableDescriptionOnFormKey = 'space_agreement_allow_description_add_on_form_v1';
 
   Future<List<String>> getDescriptions() async {
     final prefs = await SharedPreferences.getInstance();
@@ -227,14 +227,14 @@ class AgreementFormatService {
     await prefs.setStringList(_descriptionsKey, values);
   }
 
-  Future<bool> getAllowDescriptionAddOnForm() async {
+  Future<bool> getEnableDescriptionOnForm() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_allowDescriptionAddOnFormKey) ?? true;
+    return prefs.getBool(_enableDescriptionOnFormKey) ?? true;
   }
 
-  Future<void> setAllowDescriptionAddOnForm(bool value) async {
+  Future<void> setEnableDescriptionOnForm(bool value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_allowDescriptionAddOnFormKey, value);
+    await prefs.setBool(_enableDescriptionOnFormKey, value);
   }
 
   Future<Map<String, Object?>> sampleAgreement(String format) async {

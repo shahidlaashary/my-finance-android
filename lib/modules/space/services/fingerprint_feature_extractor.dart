@@ -23,7 +23,7 @@ class FingerprintFeatureExtractor {
       for (var x = 0; x < width; x++) {
         final p = source.getPixel(x, y);
         gray[y * width + x] =
-            (p.r * .299 + p.g * .587 + p.b * .114).round().clamp(0, 255);
+            (p.r * .299 + p.g * .587 + p.b * .114).round().clamp(0, 255).toInt();
       }
     }
 

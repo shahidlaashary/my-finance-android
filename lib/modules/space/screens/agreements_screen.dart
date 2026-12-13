@@ -2571,6 +2571,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   Color _ink = Colors.black;
   double _width = 2.4;
   bool _eraser = false;
+  bool _pointerOutsideCanvas = false;
   bool _busy = false;
   String? _captured;
 
@@ -2860,14 +2861,49 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     Container(
       height: 170, width: double.infinity,
       decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey)),
-      child: GestureDetector(
-        onPanStart: (d) => setState(() { _strokes.add([d.localPosition]); if (_eraser) _erasedStrokeIndexes.add(_strokes.length - 1); _redo.clear(); }),
-        onPanUpdate: (d) => setState(() => _strokes.last.add(d.localPosition)),
-        child: RepaintBoundary(
-          key: _key,
-          child: CustomPaint(
-            painter: _AgreementSignaturePainter(_strokes, color: _ink, strokeWidth: _width, erasedStrokeIndexes: _erasedStrokeIndexes),
-            child: const SizedBox.expand(),
+      child: ClipRect(
+        child: LayoutBuilder(
+          builder: (context, constraints) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onPanStart: (d) {
+              final point = d.localPosition;
+              final inside = point.dx >= 0 && point.dy >= 0 &&
+                  point.dx <= constraints.maxWidth && point.dy <= constraints.maxHeight;
+              if (!inside) return;
+              setState(() {
+                _pointerOutsideCanvas = false;
+                _strokes.add([point]);
+                if (_eraser) _erasedStrokeIndexes.add(_strokes.length - 1);
+                _redo.clear();
+              });
+            },
+            onPanUpdate: (d) {
+              final point = d.localPosition;
+              final inside = point.dx >= 0 && point.dy >= 0 &&
+                  point.dx <= constraints.maxWidth && point.dy <= constraints.maxHeight;
+              if (!inside) {
+                _pointerOutsideCanvas = true;
+                return;
+              }
+              setState(() {
+                if (_pointerOutsideCanvas || _strokes.isEmpty) {
+                  _strokes.add([point]);
+                  if (_eraser) _erasedStrokeIndexes.add(_strokes.length - 1);
+                } else {
+                  _strokes.last.add(point);
+                }
+                _pointerOutsideCanvas = false;
+              });
+            },
+            onPanEnd: (_) => _pointerOutsideCanvas = false,
+            onPanCancel: () => _pointerOutsideCanvas = false,
+            child: RepaintBoundary(
+              key: _key,
+              child: CustomPaint(
+                painter: _AgreementSignaturePainter(_strokes, color: _ink, strokeWidth: _width, erasedStrokeIndexes: _erasedStrokeIndexes),
+                child: const SizedBox.expand(),
+              ),
+            ),
           ),
         ),
       ),

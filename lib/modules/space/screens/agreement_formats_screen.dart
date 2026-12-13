@@ -1133,16 +1133,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: [
             if (widget.format == 'E-Stamp') Card(
+              margin: const EdgeInsets.only(bottom: 8),
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    const Expanded(child: Text('E-Stamp Vendor Stamp', style: TextStyle(fontWeight: FontWeight.w600))),
-                    Switch.adaptive(
-                      value: _config['vendorStampEnabled'] == true,
-                      onChanged: (value) => setState(() => _config['vendorStampEnabled'] = value),
-                    ),
-                  ]),
                   DropdownButtonFormField<int>(
                     value: _eStampVendors.any((vendor) => vendor['id'] == _selectedVendorId)
                         ? _selectedVendorId : null,
@@ -1183,8 +1177,34 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       _config['defaultVendorStampByVendor'] = defaults;
                     }),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    height: 38,
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Apply Vendor Stamp',
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                        Switch.adaptive(
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          value: _config['vendorStampEnabled'] == true,
+                          onChanged: (value) => setState(
+                            () => _config['vendorStampEnabled'] = value,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
                   OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 34),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      visualDensity: VisualDensity.compact,
+                    ),
                     onPressed: () async {
                       await Navigator.of(context).push(MaterialPageRoute<void>(
                         builder: (_) => const VendorStampsScreen(),

@@ -1047,8 +1047,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     final provinceCode = _stampProvinceCodes[province]!;
                     final values = {
                       'vendorName': vendorController.text.trim(),
-                      'city': cityController.text.trim(),                      'cityCode': cityCodeController.text.trim().toUpperCase(),
-                      'province': province,
+                      'city': cityController.text.trim(),                      'cityCode': cityCodeController.text.trim().toUpperCase(),                      'province': province,
                       'provinceCode': provinceCode,
                     };
                     if (existing == null) {
@@ -2097,8 +2096,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
-                key: ValueKey('stamp-description-$_stampDescriptionDropdownRevision-${_stampDescription.text}'),
+              Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(                key: ValueKey('stamp-description-$_stampDescriptionDropdownRevision-${_stampDescription.text}'),
                 value: _agreementDescriptions.contains(_stampDescription.text)
                     ? _stampDescription.text
                     : (_agreementDescriptions.isNotEmpty ? _agreementDescriptions.first : null),
@@ -3147,8 +3145,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       for (var x = 0; x < w; x++) {
         final p = analysis.getPixel(x, y);        final r = p.r.toDouble();
         final g = p.g.toDouble();
-        final b = p.b.toDouble();
-        final dr = r - bgR;
+        final b = p.b.toDouble();        final dr = r - bgR;
         final dg = g - bgG;
         final db = b - bgB;
         final distanceSquared = dr * dr + dg * dg + db * db;
@@ -3202,8 +3199,12 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     var bestDistance = 1 << 30;
     final searchX = (w * .13).round();
     final searchY = (h * .13).round();
-    for (var y = math.max(1, cy - searchY); y <= math.min(h - 2, cy + searchY); y++) {
-      for (var x = math.max(1, cx - searchX); x <= math.min(w - 2, cx + searchX); x++) {
+    final seedTop = math.max(1, cy - searchY).toInt();
+    final seedBottom = math.min(h - 2, cy + searchY).toInt();
+    final seedLeft = math.max(1, cx - searchX).toInt();
+    final seedRight = math.min(w - 2, cx + searchX).toInt();
+    for (var y = seedTop; y <= seedBottom; y++) {
+      for (var x = seedLeft; x <= seedRight; x++) {
         final index = y * w + x;
         if (closed[index] == 0) continue;
         final dx = x - cx;

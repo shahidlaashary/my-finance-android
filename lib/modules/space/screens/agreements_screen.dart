@@ -947,8 +947,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       if (!mounted || rows.isEmpty) return;
       // Issued Agreements keep their saved vendor metadata and identifier
       // prefix unchanged. Vendor edits only affect newly created Agreements.
-      if (_recordId != null || widget.record?['id'] != null) return;
-      Map<String, Object?>? selected;
+      if (_recordId != null || widget.record?['id'] != null) return;      Map<String, Object?>? selected;
       if (_stampVendorCityId != null) {
         for (final row in rows) {
           if (row['id'] == _stampVendorCityId) { selected = row; break; }
@@ -1897,8 +1896,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'signature_data': _signatureData,
         'signature_data_two': _signatureDataTwo,
         'first_party_signed_at': _firstPartySignedAt,
-        'second_party_signed_at': _secondPartySignedAt,
-        'agreement_date': _agreementDate.text,
+        'second_party_signed_at': _secondPartySignedAt,        'agreement_date': _agreementDate.text,
         'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text,
         'template_id': _selectedTemplateId,
@@ -2847,8 +2845,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       ),
     ),
     Wrap(spacing: 2, children: [
-      IconButton(tooltip: 'Undo', onPressed: _strokes.isEmpty ? null : () => setState(() => _redo.add(_strokes.removeLast())), icon: const Icon(Icons.undo)),
-      IconButton(tooltip: 'Redo', onPressed: _redo.isEmpty ? null : () => setState(() => _strokes.add(_redo.removeLast())), icon: const Icon(Icons.redo)),
+      IconButton(tooltip: 'Undo', onPressed: _strokes.isEmpty ? null : () => setState(() => _redo.add(_strokes.removeLast())), icon: const Icon(Icons.undo)),      IconButton(tooltip: 'Redo', onPressed: _redo.isEmpty ? null : () => setState(() => _strokes.add(_redo.removeLast())), icon: const Icon(Icons.redo)),
       IconButton(tooltip: 'Eraser', onPressed: () => setState(() => _eraser = !_eraser), icon: const Icon(Icons.auto_fix_normal)),
       IconButton(tooltip: 'Clear', onPressed: () => setState(_strokes.clear), icon: const Icon(Icons.delete_outline)),
       IconButton(tooltip: 'Black', onPressed: () => setState(() { _ink = Colors.black; _eraser = false; }), icon: const Icon(Icons.circle, color: Colors.black, size: 17)),
@@ -3042,8 +3039,9 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         throw const FormatException('The camera image could not be processed.');
       }
       final oriented = img.bakeOrientation(decoded);
-      // Retain a little more of the guided capture area so the thumb edges
-      // are not clipped by small differences in camera preview framing.
+      // Keep the guided area, then isolate the central thumb from the
+      // surrounding scene. Segmentation runs on a small analysis copy to
+      // avoid allocating full-resolution masks on mobile devices.
       final cropWidth = (oriented.width * .74).round().clamp(1, oriented.width).toInt();
       final cropHeight = (oriented.height * .78).round().clamp(1, oriented.height).toInt();
       final cropX = ((oriented.width - cropWidth) / 2).round();
@@ -3056,10 +3054,20 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         height: cropHeight,
       );
 
-      // Enhance only ridge detail that is present in the camera pixels:
-      // local contrast equalisation + edge-preserving luminance sharpening.
-      // The original colour channels are retained; no synthetic ridges are drawn.
-      final enhancedCrop = _enhanceFingerprintRidges(thumbCrop);
+      final segmentedThumb = _segmentThumbForeground(thumbCrop);
+      if (segmentedThumb == null) {
+        if (mounted) {
+          setState(() => _status = 'Thumb boundary unclear — use a plain dark background and recapture');
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            const SnackBar(content: Text('Could not separate the thumb from the background. Place it against a plain, contrasting background and try again.')),
+          );
+        }
+        return null;
+      }
+
+      // Enhance only ridge detail present in the captured pixels. Transparent
+      // background pixels remain transparent through the enhancement pass.
+      final enhancedCrop = _enhanceFingerprintRidges(segmentedThumb);
       final sharpness = _estimateRidgeSharpness(enhancedCrop);
       if (sharpness < 9.0) {
         if (mounted) {
@@ -3086,6 +3094,222 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     } finally {
       if (mounted) setState(() => _capturing = false);
     }
+  }
+
+  img.Image? _segmentThumbForeground(img.Image source) {
+    // Estimate the background from the perimeter, then keep only the
+    // foreground component connected to the centre of the guided thumb area.
+    // This is deliberately conservative: an uncertain boundary is rejected
+    // rather than returning a thumb with a large piece of the scene attached.
+    final analysisWidth = math.min(420, source.width);
+    final analysisHeight = math.max(
+      1,
+      (source.height * analysisWidth / source.width).round(),
+    );
+    final analysis = img.copyResize(
+      source,
+      width: analysisWidth,
+      height: analysisHeight,
+      interpolation: img.Interpolation.average,
+    );
+    final w = analysis.width;
+    final h = analysis.height;
+    if (w < 80 || h < 80) return null;
+
+    final redSamples = <int>[];
+    final greenSamples = <int>[];
+    final blueSamples = <int>[];
+    final borderStep = math.max(1, math.min(w, h) ~/ 90);
+    for (var x = 0; x < w; x += borderStep) {
+      for (final y in <int>[0, h - 1]) {
+        final p = analysis.getPixel(x, y);
+        redSamples.add(p.r.round());
+        greenSamples.add(p.g.round());
+        blueSamples.add(p.b.round());
+      }
+    }
+    for (var y = borderStep; y < h; y += borderStep) {
+      for (final x in <int>[0, w - 1]) {
+        final p = analysis.getPixel(x, y);
+        redSamples.add(p.r.round());
+        greenSamples.add(p.g.round());
+        blueSamples.add(p.b.round());
+      }
+    }
+    int median(List<int> values) {
+      values.sort();
+      return values[values.length ~/ 2];
+    }
+    final bgR = median(redSamples);
+    final bgG = median(greenSamples);
+    final bgB = median(blueSamples);
+
+    final mask = Uint8List(w * h);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final p = analysis.getPixel(x, y);
+        final r = p.r.toDouble();
+        final g = p.g.toDouble();
+        final b = p.b.toDouble();
+        final dr = r - bgR;
+        final dg = g - bgG;
+        final db = b - bgB;
+        final distanceSquared = dr * dr + dg * dg + db * db;
+        final skinLike = r > 48 && g > 24 && b > 12 &&
+            r > g * .88 && g > b * .88 && (r - b) > 12;
+        if (distanceSquared > 34 * 34 ||
+            (skinLike && distanceSquared > 17 * 17)) {
+          mask[y * w + x] = 1;
+        }
+      }
+    }
+
+    // Close tiny gaps in the foreground silhouette without changing the
+    // full-resolution colour data.
+    final dilated = Uint8List(w * h);
+    for (var y = 1; y < h - 1; y++) {
+      for (var x = 1; x < w - 1; x++) {
+        var found = false;
+        for (var oy = -1; oy <= 1 && !found; oy++) {
+          for (var ox = -1; ox <= 1; ox++) {
+            if (mask[(y + oy) * w + x + ox] != 0) {
+              found = true;
+              break;
+            }
+          }
+        }
+        if (found) dilated[y * w + x] = 1;
+      }
+    }
+    final closed = Uint8List(w * h);
+    for (var y = 1; y < h - 1; y++) {
+      for (var x = 1; x < w - 1; x++) {
+        var all = true;
+        for (var oy = -1; oy <= 1 && all; oy++) {
+          for (var ox = -1; ox <= 1; ox++) {
+            if (dilated[(y + oy) * w + x + ox] == 0) {
+              all = false;
+              break;
+            }
+          }
+        }
+        if (all) closed[y * w + x] = 1;
+      }
+    }
+
+    // Find the closest foreground seed to the centre; a small tolerance
+    // accommodates camera-preview/capture framing differences.
+    final cx = w ~/ 2;
+    final cy = h ~/ 2;
+    var seed = -1;
+    var bestDistance = 1 << 30;
+    final searchX = (w * .13).round();
+    final searchY = (h * .13).round();
+    for (var y = math.max(1, cy - searchY); y <= math.min(h - 2, cy + searchY); y++) {
+      for (var x = math.max(1, cx - searchX); x <= math.min(w - 2, cx + searchX); x++) {
+        final index = y * w + x;
+        if (closed[index] == 0) continue;
+        final dx = x - cx;
+        final dy = y - cy;
+        final distance = dx * dx + dy * dy;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          seed = index;
+        }
+      }
+    }
+    if (seed < 0) return null;
+
+    final visited = Uint8List(w * h);
+    final queue = Int32List(w * h);
+    var read = 0;
+    var write = 0;
+    queue[write++] = seed;
+    visited[seed] = 1;
+    var minX = w;
+    var minY = h;
+    var maxX = 0;
+    var maxY = 0;
+    while (read < write) {
+      final index = queue[read++];
+      final x = index % w;
+      final y = index ~/ w;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      final neighbors = <int>[
+        if (x > 0) index - 1,
+        if (x < w - 1) index + 1,
+        if (y > 0) index - w,
+        if (y < h - 1) index + w,
+      ];
+      for (final next in neighbors) {
+        if (closed[next] != 0 && visited[next] == 0) {
+          visited[next] = 1;
+          queue[write++] = next;
+        }
+      }
+    }
+
+    final componentRatio = write / (w * h);
+    final boxWidth = maxX - minX + 1;
+    final boxHeight = maxY - minY + 1;
+    final aspect = boxWidth / boxHeight;
+    final fillRatio = write / (boxWidth * boxHeight);
+    final seedOffset = math.sqrt(bestDistance) / math.min(w, h);
+    if (componentRatio < .035 || componentRatio > .78 ||
+        aspect < .48 || aspect > 1.85 ||
+        fillRatio < .30 || seedOffset > .12) {
+      return null;
+    }
+
+    final padX = math.max(2, (boxWidth * .045).round());
+    final padY = math.max(2, (boxHeight * .045).round());
+    minX = math.max(0, minX - padX);
+    minY = math.max(0, minY - padY);
+    maxX = math.min(w - 1, maxX + padX);
+    maxY = math.min(h - 1, maxY + padY);
+
+    final scaleX = source.width / w;
+    final scaleY = source.height / h;
+    final left = (minX * scaleX).floor().clamp(0, source.width - 1);
+    final top = (minY * scaleY).floor().clamp(0, source.height - 1);
+    final right = ((maxX + 1) * scaleX).ceil().clamp(left + 1, source.width);
+    final bottom = ((maxY + 1) * scaleY).ceil().clamp(top + 1, source.height);
+    final output = img.Image(width: right - left, height: bottom - top, numChannels: 4);
+
+    // Bilinear mask sampling softens the low-resolution segmentation edge
+    // while preserving the original RGB values at every retained pixel.
+    for (var y = 0; y < output.height; y++) {
+      final sourceY = top + y;
+      final ay = (sourceY / scaleY).clamp(0.0, (h - 1).toDouble());
+      final y0 = ay.floor();
+      final y1 = math.min(h - 1, y0 + 1);
+      final fy = ay - y0;
+      for (var x = 0; x < output.width; x++) {
+        final sourceX = left + x;
+        final ax = (sourceX / scaleX).clamp(0.0, (w - 1).toDouble());
+        final x0 = ax.floor();
+        final x1 = math.min(w - 1, x0 + 1);
+        final fx = ax - x0;
+        final a00 = visited[y0 * w + x0] * 255.0;
+        final a10 = visited[y0 * w + x1] * 255.0;
+        final a01 = visited[y1 * w + x0] * 255.0;
+        final a11 = visited[y1 * w + x1] * 255.0;
+        final alpha = (((a00 * (1 - fx) + a10 * fx) * (1 - fy)) +
+            ((a01 * (1 - fx) + a11 * fx) * fy)).round().clamp(0, 255);
+        final p = source.getPixel(sourceX, sourceY);
+        output.setPixelRgba(
+          x, y,
+          p.r.round().clamp(0, 255),
+          p.g.round().clamp(0, 255),
+          p.b.round().clamp(0, 255),
+          alpha,
+        );
+      }
+    }
+    return output;
   }
 
   img.Image _enhanceFingerprintRidges(img.Image source) {
@@ -3141,12 +3365,15 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
             .clamp(0.0, 255.0);
         final delta = enhancedY - originalY;
 
-        output.setPixelRgb(
+        final alpha = pixel.a.round().clamp(0, 255);
+        if (alpha == 0) continue;
+        output.setPixelRgba(
           x,
           y,
           (pixel.r.toDouble() + delta).round().clamp(0, 255),
           (pixel.g.toDouble() + delta).round().clamp(0, 255),
           (pixel.b.toDouble() + delta).round().clamp(0, 255),
+          alpha,
         );
       }
     }
@@ -3374,22 +3601,59 @@ class _ThumbCameraGuidePainter extends CustomPainter {
       ..cubicTo(guide.right, guide.top + guide.height * .18, guide.right - guide.width * .18, guide.top, guide.left + guide.width * .48, guide.top)
       ..close();
 
-    final outlinePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6
-      ..color = scanning ? Colors.greenAccent : Colors.white.withValues(alpha: .82);
-    canvas.drawPath(thumbPath, outlinePaint);
+    // Layered translucent shading, highlight and contour ridges create a
+    // dimensional thumb model while keeping the live camera visible beneath.
+    canvas.drawShadow(thumbPath, const Color(0xCC000000), 15, true);
+    final bodyPaint = Paint()
+      ..shader = ui.Gradient.linear(
+        Offset(guide.left, guide.top),
+        Offset(guide.right, guide.bottom),
+        const [
+          Color(0xA8E8C7B2),
+          Color(0x8CA77D70),
+          Color(0x9A684E48),
+        ],
+        const [0.0, .48, 1.0],
+      );
+    canvas.drawPath(thumbPath, bodyPaint);
 
     canvas.save();
     canvas.clipPath(thumbPath);
+    final highlightPaint = Paint()
+      ..shader = ui.Gradient.radial(
+        Offset(guide.left + guide.width * .34, guide.top + guide.height * .25),
+        guide.width * .72,
+        const [Color(0x77FFFFFF), Color(0x00FFFFFF)],
+      );
+    canvas.drawRect(guide, highlightPaint);
+
+    final ridgePaint = Paint()
+      ..color = Colors.white.withValues(alpha: .28)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.15
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 13; i++) {
+      final t = i / 12;
+      final y = guide.top + guide.height * (.30 + t * .48);
+      final half = guide.width * (.13 + math.sin(t * math.pi) * .22);
+      final ridge = Path()
+        ..moveTo(centerX - half, y + guide.height * .035)
+        ..cubicTo(
+          centerX - half * .72, y - guide.height * .055,
+          centerX + half * .72, y - guide.height * .055,
+          centerX + half, y + guide.height * .035,
+        );
+      canvas.drawPath(ridge, ridgePaint);
+    }
+
     final scanY = guide.top + guide.height * scanProgress;
     final glowPaint = Paint()
-      ..color = Colors.greenAccent.withValues(alpha: scanning ? .85 : .45)
-      ..strokeWidth = scanning ? 3.5 : 2
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
+      ..color = Colors.greenAccent.withValues(alpha: scanning ? .95 : .58)
+      ..strokeWidth = scanning ? 4 : 2.2
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
     canvas.drawLine(Offset(guide.left - 8, scanY), Offset(guide.right + 8, scanY), glowPaint);
     final linePaint = Paint()
-      ..color = Colors.greenAccent.withValues(alpha: .72)
+      ..color = Colors.greenAccent.withValues(alpha: .78)
       ..strokeWidth = 1.2;
     for (var i = -3; i <= 3; i++) {
       final y = scanY + i * 12;
@@ -3397,8 +3661,30 @@ class _ThumbCameraGuidePainter extends CustomPainter {
     }
     canvas.restore();
 
+    final outlinePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..color = scanning ? Colors.greenAccent : Colors.white.withValues(alpha: .9);
+    canvas.drawPath(thumbPath, outlinePaint);
+
+    final highlightEdge = Path()
+      ..moveTo(guide.left + guide.width * .42, guide.top + guide.height * .045)
+      ..cubicTo(
+        guide.left + guide.width * .12, guide.top + guide.height * .10,
+        guide.left + guide.width * .12, guide.top + guide.height * .34,
+        guide.left + guide.width * .18, guide.top + guide.height * .52,
+      );
+    canvas.drawPath(
+      highlightEdge,
+      Paint()
+        ..color = Colors.white.withValues(alpha: .46)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round,
+    );
+
     final cornerPaint = Paint()
-      ..color = Colors.white.withValues(alpha: .85)
+      ..color = Colors.white.withValues(alpha: .88)
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;

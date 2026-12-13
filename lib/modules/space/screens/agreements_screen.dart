@@ -612,7 +612,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         : await AgreementFormatService.instance.getFormat(_agreementFormat));
     if (!mounted) return;
     setState(() {
-      _vendorStampVisible = config['vendorStampVisible'] == true ||
+      _vendorStampVisible = config['visible'] == true ||
+          config['vendorStampVisible'] == true ||
           config['vendorStampEnabled'] == true;
       _vendorStampOptions = stamps;
       if (_vendorStampVisible && _selectedVendorStampId == null) {

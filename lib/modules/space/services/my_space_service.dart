@@ -203,7 +203,6 @@ class MySpaceService {
         FOREIGN KEY (vendor_id) REFERENCES estamp_vendors(id) ON DELETE CASCADE
       )
     ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_vendor_stamps_vendor_updated ON vendor_stamps(vendor_id, updated_at DESC)');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS estamp_inactive_vendors (
         vendor_id INTEGER PRIMARY KEY,

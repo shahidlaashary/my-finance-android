@@ -6,6 +6,7 @@ class VendorStampService {
   VendorStampService._();
   static final instance = VendorStampService._();
   static const _table = 'vendor_stamps';
+  static const int maxStampsPerVendor = 3;
   Future<Database> get _database => MySpaceService.instance.database;
 
   Future<List<Map<String, Object?>>> getVendorStamps({int? vendorId}) async {
@@ -16,6 +17,15 @@ class VendorStampService {
       whereArgs: vendorId == null ? null : [vendorId],
       orderBy: 'updated_at DESC',
     )).map((row) => Map<String, Object?>.from(row)).toList();
+  }
+
+  Future<int> getVendorStampCount(int vendorId) async {
+    final db = await _database;
+    final result = await db.rawQuery(
+      'SELECT COUNT(*) AS count FROM $_table WHERE vendor_id = ?',
+      [vendorId],
+    );
+    return (result.first['count'] as num?)?.toInt() ?? 0;
   }
 
   Future<int> saveVendorStamp(Map<String, Object?> stamp) async {
@@ -47,13 +57,23 @@ class VendorStampService {
       throw const FormatException('The selected E-Stamp vendor no longer exists.');
     }
     final id = (stamp['id'] as num?)?.toInt();
-    if (id == null) {
-      values['created_at'] = now;
-      return db.insert(_table, values);
-    }
-    final updated = await db.update(_table, values, where: 'id = ?', whereArgs: [id]);
-    if (updated == 0) throw StateError('The vendor stamp no longer exists.');
-    return id;
+    return db.transaction((txn) async {
+      final countRows = await txn.rawQuery(
+        'SELECT COUNT(*) AS count FROM $_table WHERE vendor_id = ?${id == null ? '' : ' AND id != ?'}',
+        id == null ? [vendorId] : [vendorId, id],
+      );
+      final count = (countRows.first['count'] as num?)?.toInt() ?? 0;
+      if (count >= maxStampsPerVendor) {
+        throw const FormatException('A vendor can have a maximum of 3 stamps.');
+      }
+      if (id == null) {
+        values['created_at'] = now;
+        return txn.insert(_table, values);
+      }
+      final updated = await txn.update(_table, values, where: 'id = ?', whereArgs: [id]);
+      if (updated == 0) throw StateError('The vendor stamp no longer exists.');
+      return id;
+    });
   }
 
   Future<void> deleteVendorStamp(int id) async {

@@ -1163,64 +1163,72 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text('${row['province_code']}-${row['city_code']} • ${row['city']}'),
-                    trailing: Transform.translate(
-                      offset: const Offset(16, 0),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        IconButton(
-                          tooltip: 'Edit',
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(width: 26, height: 40),
-                          icon: const Icon(Icons.edit_outlined, size: 24),
-                          onPressed: () async {
-                            await _editStampVendorCity(existing: row);
-                            rows = await MySpaceService.instance.getEStampVendorCities();
-                            setDialogState(() {});
-                          },
-                        ),
-                        IconButton(
-                          tooltip: 'Delete',
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(width: 26, height: 40),
-                          icon: const Icon(Icons.delete_outline, size: 24),
-                          onPressed: () async {
-                            final confirmed = await showDialog<bool>(
-                              context: dialogContext,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text('Delete vendor?'),
-                                content: Text('Delete ${row['vendor_name']} and its associated city details from the vendor list?'),
-                                actions: [
-                                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-                                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
-                                ],
-                              ),
-                            );
-                            if (confirmed == true) {
-                              try {
-                                await MySpaceService.instance.deleteEStampVendorCity(row['id'] as int);
-                                rows = await MySpaceService.instance.getEStampVendorCities();
-                                setDialogState(() {});
-                              } on StateError catch (error) {
-                                if (!dialogContext.mounted) return;
-                                await showDialog<void>(
-                                  context: dialogContext,
-                                  builder: (ctx) => AlertDialog(
-                                    title: const Text('Vendor is in use'),
-                                    content: Text(error.message),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(ctx),
-                                        child: const Text('OK'),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }
+                    trailing: PopupMenuButton<String>(
+                      tooltip: 'Vendor actions',
+                      icon: const Icon(Icons.more_vert),
+                      onSelected: (action) async {
+                        if (action == 'edit') {
+                          await _editStampVendorCity(existing: row);
+                          rows = await MySpaceService.instance.getEStampVendorCities();
+                          setDialogState(() {});
+                        } else if (action == 'delete') {
+                          final confirmed = await showDialog<bool>(
+                            context: dialogContext,
+                            builder: (ctx) => AlertDialog(
+                              title: const Text('Delete vendor?'),
+                              content: Text('Delete ${row['vendor_name']} and its associated city details from the vendor list?'),
+                              actions: [
+                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+                              ],
+                            ),
+                          );
+                          if (confirmed == true) {
+                            try {
+                              await MySpaceService.instance.deleteEStampVendorCity(row['id'] as int);
+                              rows = await MySpaceService.instance.getEStampVendorCities();
+                              setDialogState(() {});
+                            } on StateError catch (error) {
+                              if (!dialogContext.mounted) return;
+                              await showDialog<void>(
+                                context: dialogContext,
+                                builder: (ctx) => AlertDialog(
+                                  title: const Text('Vendor is in use'),
+                                  content: Text(error.message),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(ctx),
+                                      child: const Text('OK'),
+                                    ),
+                                  ],
+                                ),
+                              );
                             }
-                          },
+                          }
+                        }
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem<String>(
+                          value: 'edit',
+                          child: Row(
+                            children: [
+                              Icon(Icons.edit_outlined, size: 20),
+                              SizedBox(width: 12),
+                              Text('Edit'),
+                            ],
+                          ),
                         ),
-                      ]),
+                        PopupMenuItem<String>(
+                          value: 'delete',
+                          child: Row(
+                            children: [
+                              Icon(Icons.delete_outline, size: 20),
+                              SizedBox(width: 12),
+                              Text('Delete'),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 },

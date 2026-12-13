@@ -3734,8 +3734,8 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     var lapSquares = 0.0;
     var highlights = 0;
     var samples = 0;
-    for (var y = 1; y < image.height - 1; y += 2) {
-      for (var x = 1; x < image.width - 1; x += 2) {
+    for (var y = 1; y < image.height - 1; y += 3) {
+      for (var x = 1; x < image.width - 1; x += 3) {
         final center = _stillImageLuma(image, x, y);
         final lap = 4 * center -
             _stillImageLuma(image, x - 1, y) -

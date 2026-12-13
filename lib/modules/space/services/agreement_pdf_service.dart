@@ -1508,6 +1508,9 @@ class AgreementPdfService {
     if (configuredFields is! List) fields.addAll(fieldsByKey.values);
     final qrSize = qrSizeFor(fields);
     final stampQr = barcode.Barcode.qrCode();
+    final qrVerificationTextEnabled =
+        displayConfig['qrVerificationTextEnabled'] != false;
+    const qrVerificationText = 'Scan for online verification';
     final vendorStamp = _vendorStampWidget(data);
     final vendorStampPosition =
         displayConfig['vendorStampPosition']?.toString() ?? 'belowQrCode';
@@ -1585,6 +1588,23 @@ class AgreementPdfService {
                         width: qrSize,
                         height: qrSize,
                       ),
+                    if (qrCodeEnabled && qrVerificationTextEnabled) ...[
+                      pw.SizedBox(height: 3),
+                      pw.SizedBox(
+                        width: qrSize,
+                        child: pw.Text(
+                          qrVerificationText,
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(
+                            fontSize: fieldFontSize,
+                            fontWeight:
+                                displayConfig['qrVerificationTextRequired'] == true
+                                    ? pw.FontWeight.bold
+                                    : pw.FontWeight.normal,
+                          ),
+                        ),
+                      ),
+                    ],
                     if (vendorStamp != null &&
                         vendorStampPosition == 'belowQrCode')
                       vendorStamp,

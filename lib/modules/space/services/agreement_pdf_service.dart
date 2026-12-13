@@ -1510,7 +1510,9 @@ class AgreementPdfService {
     final stampQr = barcode.Barcode.qrCode();
     final qrVerificationTextEnabled =
         displayConfig['qrVerificationTextEnabled'] != false;
-    const qrVerificationText = 'Scan for online verification';
+    final qrVerificationText =
+        displayConfig['qrVerificationText']?.toString() ??
+            'Scan for online verification';
     final vendorStamp = _vendorStampWidget(data);
     final vendorStampPosition =
         displayConfig['vendorStampPosition']?.toString() ?? 'belowQrCode';

@@ -3133,6 +3133,15 @@ class _ThumbImpressionDialog extends StatefulWidget {
 
 class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     with SingleTickerProviderStateMixin {
+  // Keep live-frame analysis and still-photo cropping aligned with the
+  // visible thumb guide painted in the 3:4 camera viewport.
+  static const double _guideLeft = .215;
+  static const double _guideTop = .1455;
+  static const double _guideWidth = .57;
+  static const double _guideHeight = .69;
+  static const double _capturePaddingX = .045;
+  static const double _capturePaddingY = .045;
+
   CameraController? _camera;
   late final AnimationController _scanController;
   bool _cameraReady = false;
@@ -3218,10 +3227,10 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     final width = frame.width;
     final height = frame.height;
     if (width < 32 || height < 32) return;
-    final left = (width * .25).round();
-    final right = (width * .75).round();
-    final top = (height * .20).round();
-    final bottom = (height * .80).round();
+    final left = (width * _guideLeft).round();
+    final right = (width * (_guideLeft + _guideWidth)).round();
+    final top = (height * _guideTop).round();
+    final bottom = (height * (_guideTop + _guideHeight)).round();
     final rowStride = plane.bytesPerRow;
     final pixelStride = plane.bytesPerPixel ?? 1;
     var sum = 0.0;
@@ -3308,10 +3317,20 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       // Keep the guided area, then isolate the central thumb from the
       // surrounding scene. Segmentation runs on a small analysis copy to
       // avoid allocating full-resolution masks on mobile devices.
-      final cropWidth = (oriented.width * .74).round().clamp(1, oriented.width).toInt();
-      final cropHeight = (oriented.height * .78).round().clamp(1, oriented.height).toInt();
-      final cropX = ((oriented.width - cropWidth) / 2).round();
-      final cropY = ((oriented.height - cropHeight) / 2).round();
+      // Apply the same normalized guide rectangle to the EXIF-corrected
+      // still image, with a small border for thumb-boundary segmentation.
+      final captureLeft = (_guideLeft - _capturePaddingX).clamp(0.0, 1.0);
+      final captureTop = (_guideTop - _capturePaddingY).clamp(0.0, 1.0);
+      final captureRight =
+          (_guideLeft + _guideWidth + _capturePaddingX).clamp(0.0, 1.0);
+      final captureBottom =
+          (_guideTop + _guideHeight + _capturePaddingY).clamp(0.0, 1.0);
+      final cropX = (oriented.width * captureLeft).round();
+      final cropY = (oriented.height * captureTop).round();
+      final cropWidth = (oriented.width * (captureRight - captureLeft))
+          .round().clamp(1, oriented.width - cropX).toInt();
+      final cropHeight = (oriented.height * (captureBottom - captureTop))
+          .round().clamp(1, oriented.height - cropY).toInt();
       final thumbCrop = img.copyCrop(
         oriented,
         x: cropX,

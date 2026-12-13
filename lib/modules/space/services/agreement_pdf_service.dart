@@ -75,8 +75,36 @@ class AgreementPdfService {
         if (decoded is Map) textDesign = Map<String, dynamic>.from(decoded);
       } catch (_) {}
       final centerText = textDesign['center']?.toString() ?? rawText;
+      final textBlocks = (textDesign['textBlocks'] is List)
+          ? (textDesign['textBlocks'] as List).whereType<Map>().toList()
+          : <Map>[];
       final topArcText = textDesign['topArc']?.toString() ?? '';
       final bottomArcText = textDesign['bottomArc']?.toString() ?? '';
+      pw.Widget styledTextContent({bool compact = false}) {
+        if (textBlocks.isEmpty) {
+          return pw.Text(centerText, textAlign: pw.TextAlign.center,
+            style: pw.TextStyle(color: color, fontSize: compact ? 8 : 9,
+              fontWeight: pw.FontWeight.bold));
+        }
+        return pw.Column(
+          mainAxisSize: pw.MainAxisSize.min,
+          mainAxisAlignment: pw.MainAxisAlignment.center,
+          children: textBlocks.where((b) => (b['text']?.toString() ?? '').trim().isNotEmpty).map((b) {
+            final alignment = b['align'] == 'Left' ? pw.TextAlign.left
+                : b['align'] == 'Right' ? pw.TextAlign.right : pw.TextAlign.center;
+            return pw.Text(
+              b['text']?.toString() ?? '',
+              textAlign: alignment,
+              style: pw.TextStyle(
+                color: color,
+                fontSize: ((b['fontSize'] as num?)?.toDouble() ?? 10) * .75,
+                fontWeight: b['bold'] == true ? pw.FontWeight.bold : pw.FontWeight.normal,
+                fontStyle: b['italic'] == true ? pw.FontStyle.italic : pw.FontStyle.normal,
+              ),
+            );
+          }).toList(),
+        );
+      }
       final imageData = stamp['image_data']?.toString() ?? '';
       final image = imageData.isEmpty ? null : pw.MemoryImage(base64Decode(imageData));
       final stampWidth = (shape == 'Round' ? 112 : 178) * sizeScale;
@@ -108,11 +136,10 @@ class AgreementPdfService {
           pw.Center(child: pw.Opacity(opacity: opacity,
             child: pw.Image(image, width: stampWidth * .42, height: stampHeight * .42,
               fit: pw.BoxFit.contain))),
-        if (centerText.trim().isNotEmpty)
+        if (centerText.trim().isNotEmpty || textBlocks.isNotEmpty)
           pw.Center(child: pw.Padding(
             padding: const pw.EdgeInsets.all(27),
-            child: pw.Text(centerText, textAlign: pw.TextAlign.center,
-              style: pw.TextStyle(color: color, fontSize: 8, fontWeight: pw.FontWeight.bold)),
+            child: styledTextContent(compact: true),
           )),
         ...arcCharacters(topArcText, math.pi * 1.12, math.pi * 1.88),
         ...arcCharacters(bottomArcText, math.pi * .88, math.pi * .12),
@@ -133,11 +160,18 @@ class AgreementPdfService {
                 if (image != null)
                   pw.Center(child: pw.Opacity(opacity: opacity,
                     child: pw.Image(image, fit: pw.BoxFit.contain))),
-                pw.Center(child: pw.Text(
-                  [topArcText, centerText, bottomArcText]
-                    .where((value) => value.trim().isNotEmpty).join('\n'),
-                  textAlign: pw.TextAlign.center,
-                  style: pw.TextStyle(color: color, fontSize: 9, fontWeight: pw.FontWeight.bold))),
+                pw.Center(child: pw.Column(
+                  mainAxisSize: pw.MainAxisSize.min,
+                  children: [
+                    if (topArcText.trim().isNotEmpty)
+                      pw.Text(topArcText, textAlign: pw.TextAlign.center,
+                        style: pw.TextStyle(color: color, fontSize: 7, fontWeight: pw.FontWeight.bold)),
+                    styledTextContent(),
+                    if (bottomArcText.trim().isNotEmpty)
+                      pw.Text(bottomArcText, textAlign: pw.TextAlign.center,
+                        style: pw.TextStyle(color: color, fontSize: 7, fontWeight: pw.FontWeight.bold)),
+                  ],
+                )),
               ]),
       );
       final rotation = ((stamp['rotation'] as num?)?.toDouble() ?? 0) * 3.141592653589793 / 180;

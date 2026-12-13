@@ -12,16 +12,33 @@ class FingerprintFeatureExtractor {
   static const String algorithmVersion = 'camera-minutiae-v1';
 
   static Map<String, Object?> extract(img.Image source) {
-    final width = source.width;
-    final height = source.height;
-    if (width < 96 || height < 96) {
+    final originalWidth = source.width;
+    final originalHeight = source.height;
+    if (originalWidth < 96 || originalHeight < 96) {
       throw const FormatException('Fingerprint image is too small.');
     }
+    // Bound processing cost on high-resolution mobile camera images while
+    // retaining the original lossless thumb image for agreement/PDF display.
+    const maxAnalysisDimension = 1000;
+    final scale = math.min(
+      1.0,
+      maxAnalysisDimension / math.max(originalWidth, originalHeight),
+    );
+    final analysis = scale < 1
+        ? img.copyResize(
+            source,
+            width: math.max(96, (originalWidth * scale).round()).toInt(),
+            height: math.max(96, (originalHeight * scale).round()).toInt(),
+            interpolation: img.Interpolation.average,
+          )
+        : source;
+    final width = analysis.width;
+    final height = analysis.height;
 
     final gray = Uint8List(width * height);
     for (var y = 0; y < height; y++) {
       for (var x = 0; x < width; x++) {
-        final p = source.getPixel(x, y);
+        final p = analysis.getPixel(x, y);
         gray[y * width + x] =
             (p.r * .299 + p.g * .587 + p.b * .114).round().clamp(0, 255).toInt();
       }
@@ -125,7 +142,19 @@ class FingerprintFeatureExtractor {
     }
 
     final count = minutiae.length;
-    final quality = (count / 36 * 100).clamp(0, 100).round();
+    final occupiedRegions = <int>{};
+    for (final point in minutiae) {
+      final regionX = (((point['x'] as int) / width) * 3).floor().clamp(0, 2);
+      final regionY = (((point['y'] as int) / height) * 3).floor().clamp(0, 2);
+      occupiedRegions.add(regionY * 3 + regionX);
+    }
+    final featureScore = (count / 36 * 50).clamp(0.0, 50.0);
+    final distributionScore = occupiedRegions.length / 9 * 25;
+    final foregroundScore =
+        (1 - (foregroundRatio - .42).abs() / .42).clamp(0.0, 1.0) * 25;
+    final quality = (featureScore + distributionScore + foregroundScore)
+        .round()
+        .clamp(0, 100);
     if (count < 8) {
       throw const FormatException('Too few reliable ridge features. Clean and recapture your thumb.');
     }
@@ -133,7 +162,16 @@ class FingerprintFeatureExtractor {
       'algorithm': algorithmVersion,
       'width': width,
       'height': height,
+      'source_width': originalWidth,
+      'source_height': originalHeight,
       'quality_score': quality,
+      'quality_factors': {
+        'feature_score': featureScore.round(),
+        'distribution_score': distributionScore.round(),
+        'foreground_score': foregroundScore.round(),
+        'occupied_regions': occupiedRegions.length,
+      },
+      'quality_band': quality >= 65 ? 'good' : (quality >= 40 ? 'fair' : 'low'),
       'minutiae_count': count,
       'minutiae': minutiae,
       'ridge_orientation_grid': orientation,

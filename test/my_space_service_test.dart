@@ -146,6 +146,12 @@ void main() {
       'title': 'E-Stamp',
       'template_title_snapshot': 'E-Stamp',
       'notes': '[[ESTAMP_DATA:$metadata]]',
+      'vendor_city_id': vendorId,
+      'vendor_name': 'Protected Vendor',
+      'vendor_province': 'Punjab',
+      'vendor_province_code': 'PB',
+      'vendor_city': 'Protected Town',
+      'vendor_city_code': 'PRT',
       'e_stamp_id': stampId,
       'barcode_value': barcode,
     });
@@ -249,6 +255,31 @@ void main() {
     expect(saved['court_office_shop'], 'District Courts');
     expect(saved['vendor_serial'], 3001);
     expect(saved['vendor_city_id'], 7);
+  });
+
+  test('clears legacy Agreement notes once and does not clear later records', () async {
+    final id = await service.saveAgreement({
+      'title': 'Legacy Agreement',
+      'notes': 'old user notes and E-Stamp metadata',
+    });
+    final db = await service.database;
+    await db.delete(
+      'space_data_flags',
+      where: 'flag = ?',
+      whereArgs: ['legacy_agreement_notes_cleared_v1'],
+    );
+    await service.closeForBackupOrRestore();
+
+    var records = await service.getAgreements();
+    expect(records.singleWhere((row) => row['id'] == id)['notes'], '');
+
+    final laterId = await service.saveAgreement({
+      'title': 'New Agreement',
+      'notes': 'newly saved notes',
+    });
+    await service.closeForBackupOrRestore();
+    records = await service.getAgreements();
+    expect(records.singleWhere((row) => row['id'] == laterId)['notes'], 'newly saved notes');
   });
 
   test('rejects an agreement without a title', () async {

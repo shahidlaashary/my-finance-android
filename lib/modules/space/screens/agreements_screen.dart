@@ -2135,6 +2135,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               children: [
                 Expanded(
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
+                    openBelow: true,
                     value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
                     decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true, floatingLabelBehavior: FloatingLabelBehavior.always),
                     hint: const Text('Select format'),
@@ -2170,6 +2171,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
+                    openBelow: true,
                     value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
                     decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
                     items: _pageSizes.map((size) => DropdownMenuItem<String>(
@@ -2207,7 +2209,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     onChanged: _saving || (!_vendorStampFeatureEnabled && !_applyVendorStamp) ? null : (value) => setState(() => _applyVendorStamp = value),
                   ),
                   if (_applyVendorStamp) ...[
-                    DropdownButtonFormField<int>(
+                    CompactDropdownButtonFormField<int>(
                       value: _vendorStampOptions.any((item) => item['id'] == _selectedVendorStampId)
                           ? _selectedVendorStampId : null,
                       isExpanded: true,
@@ -2450,7 +2452,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _field(_partyOne, 'First Party', required: _isEStampFormat),
               if (_stageTwo) ...[
-                DropdownButtonFormField<String>(
+                CompactDropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Role', border: OutlineInputBorder(), isDense: true),
@@ -2517,7 +2519,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               _field(_partyTwo, 'Second Party'),
               if (_stageTwo) ...[
-                DropdownButtonFormField<String>(
+                CompactDropdownButtonFormField<String>(
                   value: _secondPartyRoleOptions.contains(_secondPartyRole.text) ? _secondPartyRole.text : _secondPartyRoleOptions.first,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Role', border: OutlineInputBorder(), isDense: true),
@@ -2608,7 +2610,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: DropdownButtonFormField<String>(
+              child: CompactDropdownButtonFormField<String>(
                 value: selectedTerm,
                 decoration: const InputDecoration(labelText: 'Agreement Term', border: OutlineInputBorder(), isDense: true),
                 items: terms.map((v) => DropdownMenuItem(value: v, child: Text('$v Years'))).toList(),
@@ -4511,13 +4513,14 @@ class _AgreementSignaturePainter extends CustomPainter {
 /// Agreement dropdown that keeps the established custom menu layout while
 /// inheriting the same native Material dropdown typography as Stage 2.
 class CompactDropdownButtonFormField<T> extends StatelessWidget {
-  const CompactDropdownButtonFormField({
+  CompactDropdownButtonFormField({
     super.key,
     required this.items,
     required this.onChanged,
     this.value,
     this.decoration = const InputDecoration(),
     this.hint,
+    this.openBelow = false,
   });
 
   final List<DropdownMenuItem<T>> items;
@@ -4525,19 +4528,62 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
   final T? value;
   final InputDecoration decoration;
   final Widget? hint;
+  /// Used by the first-row General Details fields, which must always open down.
+  final bool openBelow;
+  final GlobalKey _fieldAnchorKey = GlobalKey();
 
   Future<void> _openMenu({
     required BuildContext context,
     required Rect fieldRect,
     required double overlayHeight,
-    required double maxMenuHeight,
-    required bool openAbove,
-    required double menuHeight,
-    required double menuWidth,
+    required double overlayWidth,
     required ColorScheme colors,
     required TextStyle nativeTextStyle,
   }) async {
     if (items.isEmpty || onChanged == null) return;
+    const itemHeight = 42.0;
+    const menuVerticalPadding = 8.0;
+    const screenHeightFraction = .65;
+    const screenEdgeGap = 8.0;
+
+    final availableAbove = (fieldRect.top - screenEdgeGap)
+        .clamp(0.0, overlayHeight)
+        .toDouble();
+    final availableBelow = (overlayHeight - fieldRect.bottom - screenEdgeGap)
+        .clamp(0.0, overlayHeight)
+        .toDouble();
+    final desiredMenuHeight = math.min(
+      items.length * itemHeight + menuVerticalPadding,
+      overlayHeight * screenHeightFraction,
+    );
+
+    // The upper and lower screen regions keep their agreed directions.
+    // Only the narrow center band chooses the side with more usable space.
+    final centerBand = overlayHeight * .10;
+    final isCenterRegion =
+        (fieldRect.center.dy - overlayHeight / 2).abs() <= centerBand;
+    var openAbove = !openBelow &&
+        (isCenterRegion
+            ? availableAbove > availableBelow
+            : fieldRect.center.dy > overlayHeight / 2);
+
+    // Avoid a zero-height menu at an extreme edge; use the side that can
+    // actually display more content if the preferred side is unavailable.
+    final preferredSpace = openAbove ? availableAbove : availableBelow;
+    final alternateSpace = openAbove ? availableBelow : availableAbove;
+    if (preferredSpace < itemHeight && alternateSpace > preferredSpace) {
+      openAbove = !openAbove;
+    }
+
+    final availableOnChosenSide =
+        openAbove ? availableAbove : availableBelow;
+    final maxMenuHeight = math.min(
+      overlayHeight * screenHeightFraction,
+      math.max(0.0, availableOnChosenSide),
+    );
+    final menuHeight = math.min(desiredMenuHeight, maxMenuHeight);
+    if (menuHeight <= 0) return;
+
     final selectedValue = await Navigator.of(context).push<T>(
       _AnchoredDropdownMenuRoute<T>(
         items: items,
@@ -4546,7 +4592,7 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
         overlayHeight: overlayHeight,
         maxMenuHeight: maxMenuHeight,
         menuHeight: menuHeight,
-        menuWidth: menuWidth,
+        menuWidth: math.min(fieldRect.width, math.max(0.0, overlayWidth - 16)),
         openAbove: openAbove,
         colors: colors,
         textStyle: nativeTextStyle,
@@ -4558,106 +4604,64 @@ class CompactDropdownButtonFormField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        DropdownMenuItem<T>? selected;
-        for (final item in items) {
-          if (item.value == value) {
-            selected = item;
-            break;
-          }
-        }
+    DropdownMenuItem<T>? selected;
+    for (final item in items) {
+      if (item.value == value) {
+        selected = item;
+        break;
+      }
+    }
 
-        const itemHeight = 42.0;
-        const menuVerticalPadding = 8.0;
-        const screenHeightFraction = .65;
-        const screenEdgeGap = 8.0;
-        final navigator = Navigator.of(context);
-        final overlayBox =
-            navigator.overlay?.context.findRenderObject() as RenderBox?;
-        final fieldBox = context.findRenderObject() as RenderBox?;
-        final overlayHeight =
-            overlayBox?.size.height ?? MediaQuery.sizeOf(context).height;
+    final colors = Theme.of(context).colorScheme;
+    final nativeTextStyle =
+        Theme.of(context).textTheme.titleMedium ?? const TextStyle();
 
-        var fieldRect = Rect.fromLTWH(
-          0,
-          0,
-          constraints.maxWidth,
-          48,
-        );
-        if (fieldBox != null &&
-            overlayBox != null &&
-            fieldBox.hasSize &&
-            overlayBox.hasSize) {
-          final topLeft =
-              fieldBox.localToGlobal(Offset.zero, ancestor: overlayBox);
-          fieldRect = topLeft & fieldBox.size;
-        }
-
-        final availableAbove = (fieldRect.top - screenEdgeGap)
-            .clamp(0.0, overlayHeight)
-            .toDouble();
-        final availableBelow = (overlayHeight -
-                fieldRect.bottom -
-                screenEdgeGap)
-            .clamp(0.0, overlayHeight)
-            .toDouble();
-        final desiredMenuHeight = math.min(
-          items.length * itemHeight + menuVerticalPadding,
-          overlayHeight * screenHeightFraction,
-        );
-
-        // Keep lower-screen fields opening upward even when there is
-        // technically enough room below. Upper-screen fields open downward;
-        // if space is constrained, prefer the side with more room.
-        final isInLowerScreenHalf = fieldRect.center.dy >= overlayHeight / 2;
-        final openAbove = availableAbove > 0 &&
-            (isInLowerScreenHalf ||
-                (availableBelow < desiredMenuHeight &&
-                    availableAbove > availableBelow));
-        final availableOnChosenSide =
-            openAbove ? availableAbove : availableBelow;
-        final maxMenuHeight = math.min(
-          overlayHeight * screenHeightFraction,
-          math.max(0.0, availableOnChosenSide),
-        );
-        final menuHeight = math.min(desiredMenuHeight, maxMenuHeight);
-        final colors = Theme.of(context).colorScheme;
-        final nativeTextStyle =
-            Theme.of(context).textTheme.titleMedium ?? const TextStyle();
-
-        return Semantics(
-          button: true,
-          enabled: onChanged != null,
-          child: InkWell(
-            onTap: onChanged == null
-                ? null
-                : () => _openMenu(
-                      context: context,
-                      fieldRect: fieldRect,
-                      overlayHeight: overlayHeight,
-                      maxMenuHeight: maxMenuHeight,
-                      openAbove: openAbove,
-                      menuHeight: menuHeight,
-                      menuWidth: fieldRect.width,
-                      colors: colors,
-                      nativeTextStyle: nativeTextStyle,
-                    ),
-            child: InputDecorator(
-              decoration: decoration.copyWith(
-                enabled: onChanged != null,
-                suffixIcon: const Icon(Icons.arrow_drop_down),
-              ),
-              isEmpty: selected == null,
-              child: DefaultTextStyle.merge(
-                // Same native Material text style as Stage 2.
-                style: nativeTextStyle,
-                child: selected?.child ?? hint ?? const SizedBox.shrink(),
-              ),
-            ),
+    return Semantics(
+      button: true,
+      enabled: onChanged != null,
+      child: InkWell(
+        key: _fieldAnchorKey,
+        onTap: onChanged == null
+            ? null
+            : () {
+                final navigator = Navigator.of(context);
+                final overlayBox = navigator.overlay?.context
+                    .findRenderObject() as RenderBox?;
+                final fieldBox = _fieldAnchorKey.currentContext
+                    ?.findRenderObject() as RenderBox?;
+                if (overlayBox == null ||
+                    fieldBox == null ||
+                    !overlayBox.hasSize ||
+                    !fieldBox.hasSize) {
+                  return;
+                }
+                final topLeft = fieldBox.localToGlobal(
+                  Offset.zero,
+                  ancestor: overlayBox,
+                );
+                final fieldRect = topLeft & fieldBox.size;
+                _openMenu(
+                  context: context,
+                  fieldRect: fieldRect,
+                  overlayHeight: overlayBox.size.height,
+                  overlayWidth: overlayBox.size.width,
+                  colors: colors,
+                  nativeTextStyle: nativeTextStyle,
+                );
+              },
+        child: InputDecorator(
+          decoration: decoration.copyWith(
+            enabled: onChanged != null,
+            suffixIcon: const Icon(Icons.arrow_drop_down),
           ),
-        );
-      },
+          isEmpty: selected == null,
+          child: DefaultTextStyle.merge(
+            // Preserve the field's normal theme typography.
+            style: nativeTextStyle,
+            child: selected?.child ?? hint ?? const SizedBox.shrink(),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -4705,7 +4709,7 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
 
   @override
   Duration get reverseTransitionDuration =>
-      const Duration(milliseconds: 160);
+      const Duration(milliseconds: 220);
 
   @override
   Widget buildPage(
@@ -4721,11 +4725,16 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
         Navigator.of(context).overlay?.context.findRenderObject() as RenderBox?;
     final overlayWidth =
         overlayBox?.size.width ?? MediaQuery.sizeOf(context).width;
-    final left = fieldRect.left
-        .clamp(0.0, math.max(0.0, overlayWidth - menuWidth))
-        .toDouble();
+    final effectiveMenuWidth =
+        math.min(menuWidth, math.max(0.0, overlayWidth - screenEdgeGap * 2));
+    final maxLeft = math.max(
+      screenEdgeGap,
+      overlayWidth - effectiveMenuWidth - screenEdgeGap,
+    );
+    final left = fieldRect.left.clamp(screenEdgeGap, maxLeft).toDouble();
+    // No artificial gap: the menu's opening/closing edge touches its field.
     final top = (openAbove
-            ? math.max(0.0, fieldRect.top - menuHeight - screenEdgeGap)
+            ? math.max(0.0, fieldRect.top - menuHeight)
             : fieldRect.bottom)
         .toDouble();
     final routeAnimation = CurvedAnimation(
@@ -4744,8 +4753,8 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minWidth: menuWidth,
-          maxWidth: menuWidth,
+          minWidth: effectiveMenuWidth,
+          maxWidth: effectiveMenuWidth,
           maxHeight: maxMenuHeight,
         ),
         child: SingleChildScrollView(
@@ -4789,7 +4798,7 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
         Positioned(
           left: left,
           top: top,
-          width: menuWidth,
+          width: effectiveMenuWidth,
           child: FadeTransition(
             opacity: routeAnimation,
             child: SizeTransition(

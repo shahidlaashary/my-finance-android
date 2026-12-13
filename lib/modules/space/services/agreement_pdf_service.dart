@@ -1548,51 +1548,57 @@ class AgreementPdfService {
                       pw.Container(
                         width: qrSize,
                         height: qrSize,
-                        child: pw.Stack(
-                          children: [
-                            pw.BarcodeWidget(
-                              barcode: stampQr,
-                              data: stampId,
-                              width: qrSize,
-                              height: qrSize,
-                            ),
-                            if (qrVerificationTextEnabled)
-                              pw.Positioned(
-                                left: -20,
-                                top: qrSize + 3,
-                                child: pw.SizedBox(
-                                  width: qrSize + 40,
-                                  child: pw.Text(
-                                    qrVerificationText,
-                                    textAlign: pw.TextAlign.center,
-                                    style: pw.TextStyle(
-                                      fontSize: fieldFontSize,
-                                      fontWeight:
-                                          displayConfig['qrVerificationTextRequired'] == true
-                                              ? pw.FontWeight.bold
-                                              : pw.FontWeight.normal,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
+                        child: pw.BarcodeWidget(
+                          barcode: stampQr,
+                          data: stampId,
+                          width: qrSize,
+                          height: qrSize,
                         ),
                       ),
-                    if (vendorStamp != null &&
-                        vendorStampPosition == 'belowQrCode') ...[
-                      if (qrCodeEnabled && qrVerificationTextEnabled)
-                        pw.SizedBox(height: 3 + fieldLineHeight),
-                      vendorStamp,
-                    ],
                   ],
                 ),
               ],
             ]),
-            pw.SizedBox(
-              height: qrCodeEnabled && qrVerificationTextEnabled
-                  ? 3 + fieldLineHeight
-                  : 8,
-            ),
+            if (qrCodeEnabled && qrVerificationTextEnabled)
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Expanded(child: pw.SizedBox()),
+                  pw.SizedBox(width: 12),
+                  pw.SizedBox(
+                    width: qrSize + 40,
+                    child: pw.Transform.translate(
+                      offset: const PdfPoint(-20, 0),
+                      child: pw.Padding(
+                        padding: const pw.EdgeInsets.only(top: 3),
+                        child: pw.Text(
+                          qrVerificationText,
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(
+                            fontSize: fieldFontSize,
+                            fontWeight:
+                                displayConfig['qrVerificationTextRequired'] == true
+                                    ? pw.FontWeight.bold
+                                    : pw.FontWeight.normal,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            if (vendorStamp != null &&
+                vendorStampPosition == 'belowQrCode')
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Expanded(child: pw.SizedBox()),
+                  pw.SizedBox(width: 12),
+                  vendorStamp,
+                ],
+              ),
+            if (!(qrCodeEnabled && qrVerificationTextEnabled))
+              pw.SizedBox(height: 8),
             ...fields.skip(3).toList().asMap().entries
               .map((entry) => fieldRow(entry.value, entry.key + 3)),
             if (vendorStamp != null &&

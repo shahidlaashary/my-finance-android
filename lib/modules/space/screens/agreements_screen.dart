@@ -3554,19 +3554,11 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       );
 
       final segmentedThumb = _segmentThumbForeground(thumbCrop);
-      // Manual capture is an explicit user request: if automatic foreground
-      // segmentation cannot isolate the thumb, retain the guided crop rather
-      // than trapping the user in the scanner. Automatic capture stays strict.
-      final imageToProcess = segmentedThumb ?? (manual ? thumbCrop : null);
-      if (imageToProcess == null) {
-        if (mounted) {
-          setState(() => _status = 'Thumb boundary unclear — use a plain dark background and recapture');
-          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-            const SnackBar(content: Text('Could not separate the thumb from the background. Place it against a plain, contrasting background and try again.')),
-          );
-        }
-        return null;
-      }
+      // Prefer a clean segmented thumb. If segmentation is inconclusive,
+      // keep the already-aligned guide crop instead of leaving either capture
+      // path stuck on this screen. Live auto-detection has already checked
+      // finger presence, exposure and stable ridge detail before triggering.
+      final imageToProcess = segmentedThumb ?? thumbCrop;
 
       // Enhance only ridge detail present in the captured pixels. Transparent
       // background pixels remain transparent through the enhancement pass.

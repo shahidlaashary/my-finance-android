@@ -996,7 +996,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                         placeholder: 'Write your agreement clauses here…',
                         padding: const EdgeInsets.fromLTRB(4, 4, 4, 24),
                         embedBuilders: [
-                          _AgreementTemplateEmbedBuilder(),
+                          AgreementTemplateEmbedBuilder(),
                         ],
                       ),
                     ),

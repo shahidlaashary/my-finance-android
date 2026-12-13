@@ -209,18 +209,10 @@ class MySpaceService {
         province TEXT NOT NULL,
         province_code TEXT NOT NULL,
         next_serial INTEGER NOT NULL,
+        court_text TEXT NOT NULL DEFAULT '',
         UNIQUE (province COLLATE NOCASE, city COLLATE NOCASE, vendor_name COLLATE NOCASE)
       )
     ''');
-    final vendorColumns = await db.rawQuery('PRAGMA table_info(estamp_vendors)');
-    final hasCourtText = vendorColumns.any(
-      (column) => column['name'] == 'court_text',
-    );
-    if (!hasCourtText) {
-      await db.execute(
-        "ALTER TABLE estamp_vendors ADD COLUMN court_text TEXT NOT NULL DEFAULT 'District Courts'",
-      );
-    }
     await db.execute('''
       CREATE TABLE IF NOT EXISTS vendor_stamps (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -261,6 +253,7 @@ class MySpaceService {
         await db.insert('estamp_vendors', {
           'province': item[0], 'province_code': item[1], 'city': item[2],
           'city_code': item[3], 'vendor_name': item[4], 'next_serial': item[5],
+          'court_text': 'District Courts',
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
@@ -557,7 +550,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String cityCode,
     required String province,
     required String provinceCode,
-    String courtText = 'District Courts',
+    String courtText = '',
   }) async {
     final cleanProvince = province.trim();
     final cleanCity = city.trim();

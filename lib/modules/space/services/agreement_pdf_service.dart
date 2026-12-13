@@ -282,10 +282,10 @@ class AgreementPdfService {
       'party_two': 'Second Party Name',
       'first_party_role': 'First Party Role',
       'second_party_role': 'Second Party Role',
-      'first_party_sign': 'First Party Signature',
-      'second_party_sign': 'Second Party Signature',
-      'first_party_signed': 'First Party Signature Date',
-      'second_party_signed': 'Second Party Signature Date',
+      'first_party_sign': 'First Party Sign',
+      'second_party_sign': 'Second Party Sign',
+      'first_party_signed': 'First Party Signed',
+      'second_party_signed': 'Second Party Signed',
     };
     return configured == previousDefaults[key] ? fallback : configured;
   }
@@ -437,6 +437,8 @@ class AgreementPdfService {
       '{{agreement_date}}': _fieldVisible(data, 'agreement_date') ? _formatEStampDate(_value(data, 'agreement_date', '[Agreement Date]')) : '',
       '{{first_party_role}}': _fieldVisible(data, 'first_party_role') ? _value(data, 'first_party_role') : '',
       '{{second_party_role}}': _fieldVisible(data, 'second_party_role') ? _value(data, 'second_party_role') : '',
+      '{{first_party_sign}}': '',
+      '{{second_party_sign}}': '',
       '{{witness_name}}': _fieldVisible(data, 'witness_name') ? _value(data, 'witness_name') : '',
       '{{first_party_signed}}': _fieldVisible(data, 'first_party_signed') ? _formatEStampDate(_value(data, 'first_party_signed')) : '',
       '{{second_party_signed}}': _fieldVisible(data, 'second_party_signed') ? _formatEStampDate(_value(data, 'second_party_signed')) : '',

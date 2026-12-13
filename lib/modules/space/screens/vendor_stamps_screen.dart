@@ -334,7 +334,7 @@ class _CircularStampPainter extends CustomPainter {
       canvas.save();
       canvas.translate(size.width / 2 + radius * math.cos(angle),
           size.height / 2 + radius * math.sin(angle));
-      canvas.rotate(angle + math.pi / 2);
+      canvas.rotate(angle + (startAngle > endAngle ? -math.pi / 2 : math.pi / 2));
       painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
       canvas.restore();
     }

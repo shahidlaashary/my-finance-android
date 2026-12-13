@@ -70,7 +70,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
     final topArc = TextEditingController(text: textDesign['topArc']?.toString() ?? '');
     final bottomArc = TextEditingController(text: textDesign['bottomArc']?.toString() ?? '');
     String blocksText() => textBlocks.map((b) => (b['controller'] as TextEditingController).text)
-        .where((v) => v.trim().isNotEmpty).join('\\n');
+        .where((v) => v.trim().isNotEmpty).join('\n');
     var type = stamp?['stamp_type']?.toString() ?? 'Rubber Stamp';
     var shape = stamp?['shape']?.toString() ?? 'Round';
     var color = stamp?['ink_color']?.toString() ?? '#B3261E';

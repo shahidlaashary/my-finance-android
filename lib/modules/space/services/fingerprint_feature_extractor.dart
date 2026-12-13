@@ -144,8 +144,8 @@ class FingerprintFeatureExtractor {
     final count = minutiae.length;
     final occupiedRegions = <int>{};
     for (final point in minutiae) {
-      final regionX = (((point['x'] as int) / width) * 3).floor().clamp(0, 2);
-      final regionY = (((point['y'] as int) / height) * 3).floor().clamp(0, 2);
+      final regionX = (((point['x'] as int) / width) * 3).floor().clamp(0, 2).toInt();
+      final regionY = (((point['y'] as int) / height) * 3).floor().clamp(0, 2).toInt();
       occupiedRegions.add(regionY * 3 + regionX);
     }
     final featureScore = (count / 36 * 50).clamp(0.0, 50.0);

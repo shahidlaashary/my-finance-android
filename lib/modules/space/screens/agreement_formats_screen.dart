@@ -107,6 +107,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ? _config['qrVerificationText'].toString()
             : 'Scan for online verification';
     _config['qrVerificationTextEnabled'] ??= true;
+    _config['qrVerificationTextRequired'] ??= false;
     final savedLabel = _config['enableVendorStampLabel']?.toString();
     _enableVendorStampLabelController.text =
         savedLabel == null || savedLabel.isEmpty
@@ -1235,8 +1236,50 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           value: enabled,
                           onChanged: (value) => setState(() {
                             _config['qrVerificationTextEnabled'] = value;
+                            if (!value) {
+                              _config['qrVerificationTextRequired'] = false;
+                            }
                           }),
                         ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(2, 0),
+              child: SizedBox(
+                width: 72,
+                height: 46,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text('Required', style: TextStyle(fontSize: 10)),
+                    SizedBox(
+                      height: 30,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: Checkbox(
+                                visualDensity: VisualDensity.compact,
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                value: _config['qrVerificationTextRequired'] == true,
+                                onChanged: enabled
+                                    ? (value) => setState(() =>
+                                        _config['qrVerificationTextRequired'] = value == true)
+                                    : null,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          const SizedBox(width: 24, height: 28),
+                        ],
                       ),
                     ),
                   ],

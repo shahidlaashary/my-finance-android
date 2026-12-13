@@ -36,10 +36,19 @@ class FingerprintFeatureExtractor {
     final height = analysis.height;
 
     final gray = Uint8List(width * height);
+    final validMask = Uint8List(width * height);
     for (var y = 0; y < height; y++) {
       for (var x = 0; x < width; x++) {
+        final index = y * width + x;
         final p = analysis.getPixel(x, y);
-        gray[y * width + x] =
+        if (p.a < 128) {
+          // Ignore transparent segmentation background instead of treating it
+          // as a black ridge region.
+          gray[index] = 255;
+          continue;
+        }
+        validMask[index] = 1;
+        gray[index] =
             (p.r * .299 + p.g * .587 + p.b * .114).round().clamp(0, 255).toInt();
       }
     }
@@ -51,23 +60,29 @@ class FingerprintFeatureExtractor {
     var valid = 0;
     for (var y = radius; y < height - radius; y++) {
       for (var x = radius; x < width - radius; x++) {
+        final centerIndex = y * width + x;
+        if (validMask[centerIndex] == 0) continue;
         var sum = 0.0;
         var sum2 = 0.0;
+        var sampleCount = 0;
         for (var oy = -radius; oy <= radius; oy += 2) {
           for (var ox = -radius; ox <= radius; ox += 2) {
-            final v = gray[(y + oy) * width + x + ox].toDouble();
+            final sampleIndex = (y + oy) * width + x + ox;
+            if (validMask[sampleIndex] == 0) continue;
+            final v = gray[sampleIndex].toDouble();
             sum += v;
             sum2 += v * v;
+            sampleCount++;
           }
         }
-        final count = 64.0;
-        final mean = sum / count;
-        final variance = math.max(0.0, sum2 / count - mean * mean);
+        if (sampleCount < 32) continue;
+        final mean = sum / sampleCount;
+        final variance = math.max(0.0, sum2 / sampleCount - mean * mean);
         final std = math.sqrt(variance);
         if (std < 7) continue;
         final threshold = mean - math.min(10.0, std * .12);
-        if (gray[y * width + x] < threshold) {
-          binary[y * width + x] = 1;
+        if (gray[centerIndex] < threshold) {
+          binary[centerIndex] = 1;
           foreground++;
         }
         valid++;
@@ -85,6 +100,16 @@ class FingerprintFeatureExtractor {
       for (var x = 2; x < width - 2; x++) {
         final index = y * width + x;
         if (binary[index] == 0) continue;
+        var fullyVisible = true;
+        for (var oy = -2; oy <= 2 && fullyVisible; oy++) {
+          for (var ox = -2; ox <= 2; ox++) {
+            if (validMask[(y + oy) * width + x + ox] == 0) {
+              fullyVisible = false;
+              break;
+            }
+          }
+        }
+        if (!fullyVisible) continue;
         final neighbors = <int>[
           binary[(y - 1) * width + x],
           binary[(y - 1) * width + x + 1],

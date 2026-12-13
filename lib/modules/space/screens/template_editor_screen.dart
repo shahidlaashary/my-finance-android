@@ -1235,8 +1235,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
 
 }
 
-class _AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
-  _AgreementTemplateEmbedBuilder();
+class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
+  AgreementTemplateEmbedBuilder();
 
   @override
   String get key => 'agreementTemplate';

@@ -3023,17 +3023,21 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     selected: _mode == mode,
     onSelected: (_) => setState(() => _mode = mode),
     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-    padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 0),
-    labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-    avatar: Icon(icon, size: 13),
-    label: Text(label, style: const TextStyle(fontSize: 10)),
+    visualDensity: VisualDensity.compact,
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+    avatar: Icon(icon, size: 16),
+    label: Text(label, style: const TextStyle(fontSize: 12)),
   );
 
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Signature'),
-    content: SizedBox(width: 440, child: Column(mainAxisSize: MainAxisSize.min, children: [
+    content: SizedBox(
+      width: 440,
+      height: MediaQuery.sizeOf(context).height * 0.62,
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
       Wrap(
         alignment: WrapAlignment.center,
         spacing: 5,

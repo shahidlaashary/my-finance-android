@@ -47,8 +47,8 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     '{{witness_name}}': 'Witness Name',
     '{{first_party_sign}}': 'First Party Sign',
     '{{second_party_sign}}': 'Second Party Sign',
-    '{{first_party_signed}}': 'First Party Signature Date',
-    '{{second_party_signed}}': 'Second Party Signature Date',
+    '{{first_party_signed}}': 'First Party Signed',
+    '{{second_party_signed}}': 'Second Party Signed',
   };
 
   static List<MapEntry<String, String>> get _fields =>
@@ -476,7 +476,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     _insertTextAtCursor('\nSignature: __________________________\nInitials: __________\nDate: ');
     _insertField('{{first_party_sign}}', 'First Party Sign');
      _insertTextAtCursor('\nDate: ');
-     _insertField('{{first_party_signed}}', 'First Party Signature Date');
+     _insertField('{{first_party_signed}}', 'First Party Signed');
 
     _insertTextAtCursor('\n\nSECOND PARTY\nName: ');
     _insertField('{{second_party}}', 'Second Party');
@@ -485,7 +485,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     _insertTextAtCursor('\nSignature: __________________________\nInitials: __________\nDate: ');
     _insertField('{{second_party_sign}}', 'Second Party Sign');
      _insertTextAtCursor('\nDate: ');
-     _insertField('{{second_party_signed}}', 'Second Party Signature Date');
+     _insertField('{{second_party_signed}}', 'Second Party Signed');
 
     _insertTextAtCursor('\n\nWITNESS\nName: ');
     _insertField('{{witness_name}}', 'Witness Name');
@@ -1447,8 +1447,8 @@ class _AgreementTableEmbed extends StatelessWidget {
     'Witness Name': '{{witness_name}}',
     'First Party Sign': '{{first_party_sign}}',
      'Second Party Sign': '{{second_party_sign}}',
-     'First Party Signature Date': '{{first_party_signed}}',
-    'Second Party Signature Date': '{{second_party_signed}}',
+     'First Party Signed': '{{first_party_signed}}',
+    'Second Party Signed': '{{second_party_signed}}',
   };
 
   Future<void> _edit(BuildContext context) async {

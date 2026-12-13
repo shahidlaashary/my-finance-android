@@ -3810,7 +3810,6 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
         if (detail.abs() < 2.2) detail = 0;
         final enhancedY = (originalY + detail * 1.85)
             .clamp(0.0, 255.0);
-        final delta = enhancedY - originalY;
 
         final alpha = pixel.a.round().clamp(0, 255);
         if (alpha == 0) continue;

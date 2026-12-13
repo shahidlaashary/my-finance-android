@@ -400,7 +400,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   static const List<String> _firstPartyRoleOptions = ['Owner / Rights Holder', 'Authorized Representative'];
   static const List<String> _secondPartyRoleOptions = ['Exclusive Rights Licensee', 'Authorized Representative'];
   List<String> _agreementDescriptions = [];
-  bool _allowDescriptionAddOnForm = true;
+  bool _enableDescriptionOnForm = true;
   int _stampDescriptionDropdownRevision = 0;
   static const List<String> _stampAgentOptions = ['Self', 'Signatory'];
   List<String> _reasonOptions = AgreementTemplateService.reasons.toList();
@@ -1347,7 +1347,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   Future<void> _loadDescriptionSettings() async {
     final service = AgreementFormatService.instance;
     final descriptions = await service.getDescriptions();
-    final allowAdd = await service.getAllowDescriptionAddOnForm();
+    final allowAdd = await service.getEnableDescriptionOnForm();
     final saved = _stampDescription.text.trim();
     if (widget.record != null && saved.isNotEmpty &&
         !descriptions.contains(saved)) {
@@ -1357,7 +1357,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!mounted) return;
     setState(() {
       _agreementDescriptions = descriptions;
-      _allowDescriptionAddOnForm = allowAdd;
+      _enableDescriptionOnForm = allowAdd;
       if (widget.record == null ||
           !_agreementDescriptions.contains(_stampDescription.text.trim())) {
         _stampDescription.text = descriptions.isNotEmpty ? descriptions.first : '';
@@ -2293,7 +2293,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 items: [
                   ..._agreementDescriptions.map((value) =>
                     DropdownMenuItem<String>(value: value, child: Text(value))),
-                  if (_allowDescriptionAddOnForm)
+                  if (_enableDescriptionOnForm)
                     const DropdownMenuItem<String>(
                       value: '__add_e_stamp_description__',
                       child: Text('+ Add Another'),

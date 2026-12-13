@@ -1047,8 +1047,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     final provinceCode = _stampProvinceCodes[province]!;
                     final values = {
                       'vendorName': vendorController.text.trim(),
-                      'city': cityController.text.trim(),
-                      'cityCode': cityCodeController.text.trim().toUpperCase(),
+                      'city': cityController.text.trim(),                      'cityCode': cityCodeController.text.trim().toUpperCase(),
                       'province': province,
                       'provinceCode': provinceCode,
                     };
@@ -2097,8 +2096,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ]),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            padding: const EdgeInsets.only(bottom: 12),            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                 key: ValueKey('stamp-description-$_stampDescriptionDropdownRevision-${_stampDescription.text}'),
                 value: _agreementDescriptions.contains(_stampDescription.text)
@@ -3101,11 +3099,11 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     // foreground component connected to the centre of the guided thumb area.
     // This is deliberately conservative: an uncertain boundary is rejected
     // rather than returning a thumb with a large piece of the scene attached.
-    final analysisWidth = math.min(420, source.width);
+    final analysisWidth = math.min(420, source.width).toInt();
     final analysisHeight = math.max(
       1,
       (source.height * analysisWidth / source.width).round(),
-    );
+    ).toInt();
     final analysis = img.copyResize(
       source,
       width: analysisWidth,
@@ -3119,7 +3117,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     final redSamples = <int>[];
     final greenSamples = <int>[];
     final blueSamples = <int>[];
-    final borderStep = math.max(1, math.min(w, h) ~/ 90);
+    final borderStep = math.max(1, math.min(w, h) ~/ 90).toInt();
     for (var x = 0; x < w; x += borderStep) {
       for (final y in <int>[0, h - 1]) {
         final p = analysis.getPixel(x, y);
@@ -3147,8 +3145,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
     final mask = Uint8List(w * h);
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
-        final p = analysis.getPixel(x, y);
-        final r = p.r.toDouble();
+        final p = analysis.getPixel(x, y);        final r = p.r.toDouble();
         final g = p.g.toDouble();
         final b = p.b.toDouble();
         final dr = r - bgR;
@@ -3264,19 +3261,19 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       return null;
     }
 
-    final padX = math.max(2, (boxWidth * .045).round());
-    final padY = math.max(2, (boxHeight * .045).round());
-    minX = math.max(0, minX - padX);
-    minY = math.max(0, minY - padY);
-    maxX = math.min(w - 1, maxX + padX);
-    maxY = math.min(h - 1, maxY + padY);
+    final padX = math.max(2, (boxWidth * .045).round()).toInt();
+    final padY = math.max(2, (boxHeight * .045).round()).toInt();
+    minX = math.max(0, minX - padX).toInt();
+    minY = math.max(0, minY - padY).toInt();
+    maxX = math.min(w - 1, maxX + padX).toInt();
+    maxY = math.min(h - 1, maxY + padY).toInt();
 
     final scaleX = source.width / w;
     final scaleY = source.height / h;
-    final left = (minX * scaleX).floor().clamp(0, source.width - 1);
-    final top = (minY * scaleY).floor().clamp(0, source.height - 1);
-    final right = ((maxX + 1) * scaleX).ceil().clamp(left + 1, source.width);
-    final bottom = ((maxY + 1) * scaleY).ceil().clamp(top + 1, source.height);
+    final left = (minX * scaleX).floor().clamp(0, source.width - 1).toInt();
+    final top = (minY * scaleY).floor().clamp(0, source.height - 1).toInt();
+    final right = ((maxX + 1) * scaleX).ceil().clamp(left + 1, source.width).toInt();
+    final bottom = ((maxY + 1) * scaleY).ceil().clamp(top + 1, source.height).toInt();
     final output = img.Image(width: right - left, height: bottom - top, numChannels: 4);
 
     // Bilinear mask sampling softens the low-resolution segmentation edge
@@ -3285,13 +3282,13 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
       final sourceY = top + y;
       final ay = (sourceY / scaleY).clamp(0.0, (h - 1).toDouble());
       final y0 = ay.floor();
-      final y1 = math.min(h - 1, y0 + 1);
+      final y1 = math.min(h - 1, y0 + 1).toInt();
       final fy = ay - y0;
       for (var x = 0; x < output.width; x++) {
         final sourceX = left + x;
         final ax = (sourceX / scaleX).clamp(0.0, (w - 1).toDouble());
         final x0 = ax.floor();
-        final x1 = math.min(w - 1, x0 + 1);
+        final x1 = math.min(w - 1, x0 + 1).toInt();
         final fx = ax - x0;
         final a00 = visited[y0 * w + x0] * 255.0;
         final a10 = visited[y0 * w + x1] * 255.0;

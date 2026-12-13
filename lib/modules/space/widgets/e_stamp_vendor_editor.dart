@@ -25,7 +25,7 @@ Future<bool?> showEStampVendorEditor({
     text: existing?['vendor_name']?.toString() ?? '',
   );
   final courtTextController = TextEditingController(
-    text: existing?['court_text']?.toString() ?? 'District Courts',
+    text: existing?['court_text']?.toString() ?? '',
   );
   var province = existing?['province']?.toString() ?? 'Punjab';
   final formKey = GlobalKey<FormState>();
@@ -123,9 +123,6 @@ Future<bool?> showEStampVendorEditor({
                       ),
                       constraints: BoxConstraints.tightFor(height: 48),
                     ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Court / Office text is required'
-                        : null,
                   ),
                   const SizedBox(height: 12),
                   buildProvinceField(

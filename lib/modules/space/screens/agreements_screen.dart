@@ -3090,7 +3090,7 @@ class _ThumbImpressionDialogState extends State<_ThumbImpressionDialog>
               Text(
                 widget.partyName.trim().isEmpty
                     ? 'Place your thumb in front of the camera'
-                    : 'Capture for \${widget.partyName}',
+                    : 'Capture for ${widget.partyName}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70, fontSize: 13),
               ),

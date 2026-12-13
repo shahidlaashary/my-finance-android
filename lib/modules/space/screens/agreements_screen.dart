@@ -2882,20 +2882,41 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       ),
     ),
     const SizedBox(height: 8),
-    Row(children: [
-      const Text('Bold'),
-      Switch(value: _typeBold, onChanged: (v) => setState(() => _typeBold = v)),
-      const Spacer(),
-      const Text('Size'),
-      SizedBox(width: 125, child: Slider(value: _typeSize, min: 24, max: 68, onChanged: (v) => setState(() => _typeSize = v))),
-    ]),
-    Row(children: [
-      const Text('Color'),
-      const SizedBox(width: 10),
-      ChoiceChip(label: const Text('Black'), selected: _typeColor == Colors.black, onSelected: (_) => setState(() => _typeColor = Colors.black)),
-      const SizedBox(width: 8),
-      ChoiceChip(label: const Text('Blue'), selected: _typeColor == Colors.blue, onSelected: (_) => setState(() => _typeColor = Colors.blue)),
-    ]),
+    Row(
+      children: [
+        Tooltip(
+          message: 'Bold',
+          child: Material(
+            color: _typeBold ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(8),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => setState(() => _typeBold = !_typeBold),
+              child: SizedBox(
+                width: 36,
+                height: 36,
+                child: Icon(Icons.format_bold_rounded, size: 20,
+                  color: _typeBold ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurface),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 5),
+        const Icon(Icons.format_size_rounded, size: 17),
+        Expanded(
+          child: Slider(
+            value: _typeSize,
+            min: 24,
+            max: 68,
+            onChanged: (v) => setState(() => _typeSize = v),
+          ),
+        ),
+        const SizedBox(width: 3),
+        _signatureColorButton(Colors.black, 'Black'),
+        const SizedBox(width: 4),
+        _signatureColorButton(Colors.blue, 'Blue'),
+      ],
+    ),
     const Align(alignment: Alignment.centerLeft, child: Text('Handwritten fonts', style: TextStyle(fontWeight: FontWeight.w600))),
     if (!_fontsLoaded)
       SizedBox(
@@ -3205,15 +3226,55 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         ),
       ));
 
-  Widget _signatureModeChip(int mode, String label, IconData icon) => ChoiceChip(
-    selected: _mode == mode,
-    onSelected: (_) => setState(() => _mode = mode),
-    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    visualDensity: VisualDensity.compact,
-    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-    avatar: Icon(icon, size: 16),
-    label: Text(label, style: const TextStyle(fontSize: 12)),
+  Widget _signatureColorButton(Color color, String label) => Tooltip(
+    message: label,
+    child: Material(
+      color: _typeColor == color
+          ? color.withValues(alpha: .16)
+          : Theme.of(context).colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => setState(() => _typeColor = color),
+        child: SizedBox(
+          width: 34,
+          height: 36,
+          child: Center(
+            child: Icon(Icons.circle, size: 17, color: color),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _signatureModeChip(int mode, String label, IconData icon) => Expanded(
+    child: Material(
+      color: _mode == mode
+          ? Theme.of(context).colorScheme.primaryContainer
+          : Theme.of(context).colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => setState(() => _mode = mode),
+        child: SizedBox(
+          height: 36,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 15, color: _mode == mode
+                  ? Theme.of(context).colorScheme.onPrimaryContainer
+                  : Theme.of(context).colorScheme.onSurface),
+              const SizedBox(width: 3),
+              Flexible(
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11, fontWeight: _mode == mode ? FontWeight.w700 : FontWeight.w500,
+                    color: _mode == mode ? Theme.of(context).colorScheme.onPrimaryContainer : Theme.of(context).colorScheme.onSurface)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 
   @override
@@ -3224,14 +3285,14 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       height: MediaQuery.sizeOf(context).height * 0.62,
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 5,
-        runSpacing: 4,
+      Row(
         children: [
           _signatureModeChip(0, 'Draw', Icons.draw_outlined),
+          const SizedBox(width: 4),
           _signatureModeChip(1, 'Type', Icons.text_fields),
+          const SizedBox(width: 4),
           _signatureModeChip(2, 'Capture', Icons.camera_alt_outlined),
+          const SizedBox(width: 4),
           _signatureModeChip(3, 'Saved', Icons.bookmark_outline),
         ],
       ),

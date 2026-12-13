@@ -191,11 +191,11 @@ void main() {
       'agreement_date': '2026-12-12',
       'first_party_role': 'Authorized Representative',
       'second_party_role': 'Exclusive Rights Licensee',
-      'first_party_signed_at': '2026-12-12',
-      'second_party_signed_at': '2026-12-13',
+      'first_party_signed': '2026-12-12',
+      'second_party_signed': '2026-12-13',
       'witness_name': 'Witness Person',
-      'signature_data': 'first-signature',
-      'signature_data_two': 'second-signature',
+      'first_party_sign': 'first-signature',
+      'second_party_sign': 'second-signature',
       'notes': '[[AGREEMENT_DATA:sample-metadata]]',
     });
     final rows = await service.getAgreements();
@@ -213,11 +213,11 @@ void main() {
     expect(saved['agreement_date'], '2026-12-12');
     expect(saved['first_party_role'], 'Authorized Representative');
     expect(saved['second_party_role'], 'Exclusive Rights Licensee');
-    expect(saved['first_party_signed_at'], '2026-12-12');
-    expect(saved['second_party_signed_at'], '2026-12-13');
+    expect(saved['first_party_signed'], '2026-12-12');
+    expect(saved['second_party_signed'], '2026-12-13');
     expect(saved['witness_name'], 'Witness Person');
-    expect(saved['signature_data'], 'first-signature');
-    expect(saved['signature_data_two'], 'second-signature');
+    expect(saved['first_party_sign'], 'first-signature');
+    expect(saved['second_party_sign'], 'second-signature');
     expect(saved['notes'], '[[AGREEMENT_DATA:sample-metadata]]');
   });
 

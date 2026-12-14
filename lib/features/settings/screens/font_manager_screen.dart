@@ -23,7 +23,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   bool _loading = true;
   List<_ManagedFont> _fonts = [];
   List<_ManagedFont> _deletedFonts = [];
-  String? _defaultFontId;
+  String? _defaultFontId;\n  Map<String, List<String>> _builtInCategories = {};
 
   static const _categories = <_FontCategory>[
     _FontCategory('App Languages', Icons.language_rounded,
@@ -220,6 +220,56 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     });
     await _saveFonts();
   }
+
+  Future<void> _editBuiltInCategories(BuiltInFontOption font) async {
+    final selected = (_builtInCategories[font.family] ?? [font.category]).toSet();
+    final result = await showDialog<List<String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('Assign Categories - ${font.name}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: _categories.map((category) {
+              return CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: selected.contains(category.name),
+                title: Text(category.name),
+                controlAffinity: ListTileControlAffinity.leading,
+                onChanged: (checked) {
+                  setDialogState(() {
+                    if (checked == true) {
+                      selected.add(category.name);
+                    } else {
+                      selected.remove(category.name);
+                    }
+                  });
+                },
+              );
+            }).toList(),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, selected.toList()),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == null) return;
+    await FontLibraryService.saveBuiltInCategories(font, result);
+    if (!mounted) return;
+    setState(() => _builtInCategories[font.family] = result);
+    _showMessage('${font.name} categories updated. Original built-in font file was not changed.');
+  }
+
+  List<String> _categoriesForBuiltIn(BuiltInFontOption font) =>
+      _builtInCategories[font.family] ?? [font.category];
 
   Future<void> _renameFont(_ManagedFont font) async {
     final controller = TextEditingController(text: font.name);
@@ -652,7 +702,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         const SizedBox(height: 14),
         ..._FontManagerScreenState._categories.map((category) {
           final fonts = _fonts.where((font) => font.categories.contains(category.name)).toList();
-          final builtInCount = FontLibraryService.builtInFonts.where((font) => font.category == category.name).length;
+          final builtInCount = FontLibraryService.builtInFonts.where((font) => _categoriesForBuiltIn(font).contains(category.name)).length;
           return Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(

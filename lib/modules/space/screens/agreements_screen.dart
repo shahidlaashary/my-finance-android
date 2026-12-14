@@ -407,6 +407,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _secondPartySign = '';
   bool _isTerminated = false;
   String _agreementFormat = '';
+  bool _agreementClausesVisible = true;
   String _clauseBodySnapshot = '';
   late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _firstPartySignedController, _secondPartySignedController, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
   late quill.QuillController _clausesEditor;
@@ -497,7 +498,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _isTerminated = r['status']?.toString() == 'Terminated';
     final savedFormat = r['template_title_snapshot']?.toString() ?? '';
     _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
-    if (_agreementFormat.isNotEmpty) _loadVendorStampOptions();
+    if (_agreementFormat.isNotEmpty) {
+      _loadVendorStampOptions();
+      _loadAgreementClausesVisibility();
+    }
     final savedCustomValues = agreementMeta['custom_field_values'] ?? stampMeta['custom_field_values'];
     if (savedCustomValues is Map) {
       for (final entry in savedCustomValues.entries) {
@@ -1542,6 +1546,25 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
 
+  Future<void> _loadAgreementClausesVisibility({
+    Map<String, Object?>? formatConfig,
+  }) async {
+    if (_agreementFormat != 'General' && _agreementFormat != 'E-Stamp') {
+      if (mounted) setState(() => _agreementClausesVisible = true);
+      return;
+    }
+    final config = formatConfig ??
+        await AgreementFormatService.instance.getFormat(_agreementFormat);
+    final configuredFields = config['fields'];
+    final clauseFields = configuredFields is List
+        ? configuredFields.whereType<Map>().where(
+            (field) => field['key']?.toString() == 'agreement_clauses',
+          )
+        : const <Map>[];
+    final isVisible = clauseFields.isEmpty || clauseFields.first['visible'] != false;
+    if (mounted) setState(() => _agreementClausesVisible = isVisible);
+  }
+
   Future<String?> _missingRequiredFormatField() async {
     if (_agreementFormat != 'General' && _agreementFormat != 'E-Stamp') return null;
     final config = await AgreementFormatService.instance.getFormat(_agreementFormat);
@@ -2097,6 +2120,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           _applyVendorStamp = false;
                         }
                         _agreementFormat = format;
+                        final clauseFields = formatConfig['fields'];
+                        final configuredClauseFields = clauseFields is List
+                            ? clauseFields.whereType<Map>().where(
+                                (field) => field['key']?.toString() == 'agreement_clauses',
+                              )
+                            : const <Map>[];
+                        _agreementClausesVisible = configuredClauseFields.isEmpty ||
+                            configuredClauseFields.first['visible'] != false;
                         if (_recordId == null && widget.record?['id'] == null) {
                           final configuredPageSize = formatConfig['pageSize']?.toString();
                           if (_pageSizes.contains(configuredPageSize)) {
@@ -2497,45 +2528,47 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ],
         _field(_witnessName, 'Witness Name (optional)'),
 
-        _buildAgreementFormattingToolbar(),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: InputDecorator(
-            decoration: const InputDecoration(
-              labelText: 'Agreement Clauses',
-              border: OutlineInputBorder(),
-              alignLabelWithHint: true,
-            ),
-            child: Container(
-              height: 250,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(4),
+        if (_agreementClausesVisible) ...[
+          _buildAgreementFormattingToolbar(),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: InputDecorator(
+              decoration: const InputDecoration(
+                labelText: 'Agreement Clauses',
+                border: OutlineInputBorder(),
+                alignLabelWithHint: true,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Theme(
-                data: Theme.of(context).copyWith(
-                  canvasColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+              child: Container(
+                height: 250,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                  borderRadius: BorderRadius.circular(4),
                 ),
-                child: quill.QuillEditor.basic(
-                  controller: _clausesEditor,
-                  focusNode: _clausesFocus,
-                  config: quill.QuillEditorConfig(
-                    placeholder: 'Agreement clauses',
-                    padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
-                    autoFocus: false,
-                    expands: false,
-                    scrollable: true,
-                    embedBuilders: [
-                      AgreementTemplateEmbedBuilder(),
-                    ],
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Theme(
+                  data: Theme.of(context).copyWith(
+                    canvasColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+                  ),
+                  child: quill.QuillEditor.basic(
+                    controller: _clausesEditor,
+                    focusNode: _clausesFocus,
+                    config: quill.QuillEditorConfig(
+                      placeholder: 'Agreement clauses',
+                      padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
+                      autoFocus: false,
+                      expands: false,
+                      scrollable: true,
+                      embedBuilders: [
+                        AgreementTemplateEmbedBuilder(),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
         _field(_notes, 'Notes', lines: 2),
         if (_selectedAttachments.isNotEmpty) ..._selectedAttachments.asMap().entries.map((entry) => ListTile(
           dense: true, contentPadding: EdgeInsets.zero,

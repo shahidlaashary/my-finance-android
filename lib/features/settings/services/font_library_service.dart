@@ -1,0 +1,61 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class ManagedFontOption {
+  const ManagedFontOption({
+    required this.name,
+    required this.family,
+    required this.path,
+  });
+
+  final String name;
+  final String family;
+  final String path;
+}
+
+/// Shared access to fonts imported through Font Manager.
+class FontLibraryService {
+  FontLibraryService._();
+
+  static Future<List<ManagedFontOption>> loadForCategory(String category) async {
+    final preferences = await SharedPreferences.getInstance();
+    final records = preferences.getStringList('font_manager_entries') ?? const [];
+    final options = <ManagedFontOption>[];
+    for (final record in records) {
+      try {
+        final parts = Uri.decodeComponent(record).split('\n');
+        if (parts.length != 7) continue;
+        final categories = parts[5].isEmpty ? <String>[] : parts[5].split('|');
+        if (!categories.contains(category)) continue;
+        final file = File(parts[3]);
+        if (!await file.exists()) continue;
+        final bytes = await file.readAsBytes();
+        final family = parts[4];
+        try {
+          final loader = FontLoader(family)
+            ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+          await loader.load();
+        } catch (_) {
+          // A font already loaded in this app session can still be selected.
+        }
+        options.add(ManagedFontOption(
+          name: parts[1],
+          family: family,
+          path: file.path,
+        ));
+      } catch (_) {
+        // Ignore invalid entries and keep other fonts available.
+      }
+    }
+    return options;
+  }
+
+  static Future<int> importedFontCount() async {
+    final preferences = await SharedPreferences.getInstance();
+    return (preferences.getStringList('font_manager_entries') ?? const []).length;
+  }
+}

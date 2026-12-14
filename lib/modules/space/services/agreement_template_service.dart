@@ -120,12 +120,12 @@ The seller declares that, to the best of their knowledge, the property is not su
 Both parties confirm that they have read, understood and voluntarily accepted this deed on {{agreement_date}}.''',
   };
 
-  Future<List<Map<String, Object?>>> getReasonTemplates() async {
+  Future<List<Map<String, Object?>>> getReasonTemplates({String language = 'English'}) async {
     final db = await MySpaceService.instance.database;
     final now = DateTime.now().toIso8601String();
     final excludedRows = await db.query('agreement_template_exclusions', columns: ['title']);
     final excluded = excludedRows.map((row) => row['title'].toString().toLowerCase()).toSet();
-    for (final title in reasons) {
+    if (language == 'English') for (final title in reasons) {
       if (excluded.contains(title.toLowerCase())) continue;
       final existing = await db.query('agreement_templates',
         columns: ['id', 'body'], where: 'title = ? COLLATE NOCASE', whereArgs: [title], limit: 1);
@@ -133,7 +133,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
           (title == defaultTitle ? builtInClauses : '');
       if (existing.isEmpty) {
         await db.insert('agreement_templates', {
-          'title': title, 'body': defaultBody, 'is_default': 1,
+          'title': title, 'body': defaultBody, 'language': 'English', 'is_default': 1,
           'created_at': now, 'updated_at': now,
         });
       } else if (defaultBody.isNotEmpty &&
@@ -144,7 +144,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
       }
     }
     final rows = List<Map<String, Object?>>.from(
-      await db.query('agreement_templates'),
+      await db.query('agreement_templates', where: 'language = ?', whereArgs: [language]),
     );
     rows.sort((a, b) {
       final titleA = a['title'].toString();
@@ -159,28 +159,28 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     return rows;
   }
 
-  Future<List<String>> getReasonTitles() async {
-    final rows = await getReasonTemplates();
+  Future<List<String>> getReasonTitles({String language = 'English'}) async {
+    final rows = await getReasonTemplates(language: language);
     return rows.map((row) => row['title'].toString()).toList();
   }
 
-  Future<Map<String, Object?>?> getTemplateRecordForReason(String reason) async {
-    // Ensure built-in reason rows exist before resolving their database IDs.
-    await getReasonTemplates();
+  Future<Map<String, Object?>?> getTemplateRecordForReason(String reason, {String language = 'English'}) async {
+    // Ensure built-in English reason rows exist before resolving their database IDs.
+    await getReasonTemplates(language: language);
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates',
-      columns: ['id', 'title', 'body'],
-      where: 'title = ? COLLATE NOCASE',
-      whereArgs: [reason],
+      columns: ['id', 'title', 'body', 'language'],
+      where: 'title = ? COLLATE NOCASE AND language = ?',
+      whereArgs: [reason, language],
       limit: 1,
     );
     return rows.isEmpty ? null : Map<String, Object?>.from(rows.first);
   }
 
-  Future<String> getTemplateForReason(String reason) async {
+  Future<String> getTemplateForReason(String reason, {String language = 'English'}) async {
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates', columns: ['body'],
-      where: 'title = ? COLLATE NOCASE', whereArgs: [reason], limit: 1);
+      where: 'title = ? COLLATE NOCASE AND language = ?', whereArgs: [reason, language], limit: 1);
     if (rows.isEmpty) {
       if (reason == defaultTitle) return builtInClauses;
       return defaultTemplates[reason] ?? '';
@@ -191,12 +191,12 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     return defaultTemplates[reason] ?? '';
   }
 
-  Future<String> getRichTemplateForReason(String reason) async {
+  Future<String> getRichTemplateForReason(String reason, {String language = 'English'}) async {
     final rows = await (await MySpaceService.instance.database).query(
       'agreement_templates',
       columns: ['body'],
-      where: 'title = ? COLLATE NOCASE',
-      whereArgs: [reason],
+      where: 'title = ? COLLATE NOCASE AND language = ?',
+      whereArgs: [reason, language],
       limit: 1,
     );
     if (rows.isEmpty) {
@@ -209,7 +209,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     return defaultTemplates[reason] ?? '';
   }
 
-  Future<int> saveTemplate({int? id, required String title, required String body}) async {
+  Future<int> saveTemplate({int? id, required String title, required String body, String language = 'English'}) async {
     final cleanTitle = title.trim();
     final cleanBody = body.trim();
     if (cleanTitle.isEmpty) throw const FormatException('Template / Reason title is required.');
@@ -219,9 +219,9 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     if (cleanBody.isEmpty) throw const FormatException('Template content is required.');
     final db = await MySpaceService.instance.database;
     final duplicateWhere = id == null
-        ? 'title = ? COLLATE NOCASE'
-        : 'title = ? COLLATE NOCASE AND id != ?';
-    final duplicateArgs = id == null ? [cleanTitle] : [cleanTitle, id];
+        ? 'title = ? COLLATE NOCASE AND language = ?'
+        : 'title = ? COLLATE NOCASE AND language = ? AND id != ?';
+    final duplicateArgs = id == null ? [cleanTitle, language] : [cleanTitle, language, id];
     final duplicate = await db.query('agreement_templates',
       columns: ['id'], where: duplicateWhere, whereArgs: duplicateArgs, limit: 1);
     if (duplicate.isNotEmpty) {
@@ -231,7 +231,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     if (id == null) {
       await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
       return db.insert('agreement_templates', {
-        'title': cleanTitle, 'body': cleanBody, 'is_default': 0,
+        'title': cleanTitle, 'body': cleanBody, 'language': language, 'is_default': 0,
         'created_at': now, 'updated_at': now,
       });
     }
@@ -244,17 +244,17 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     }
     await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
     await db.update('agreement_templates', {
-      'title': cleanTitle, 'body': cleanBody, 'updated_at': now,
+      'title': cleanTitle, 'body': cleanBody, 'language': language, 'updated_at': now,
     }, where: 'id = ?', whereArgs: [id]);
     return id;
   }
 
   Future<void> deleteTemplate(int id) async {
     final db = await MySpaceService.instance.database;
-    final rows = await db.query('agreement_templates', columns: ['title', 'is_default'], where: 'id = ?', whereArgs: [id], limit: 1);
+    final rows = await db.query('agreement_templates', columns: ['title', 'is_default', 'language'], where: 'id = ?', whereArgs: [id], limit: 1);
     if (rows.isEmpty) return;
     await db.transaction((txn) async {
-      if ((rows.first['is_default'] as int? ?? 0) == 1 || reasons.contains(rows.first['title'].toString())) {
+      if (rows.first['language']?.toString() == 'English' && ((rows.first['is_default'] as int? ?? 0) == 1 || reasons.contains(rows.first['title'].toString()))) {
         await txn.insert('agreement_template_exclusions', {'title': rows.first['title'].toString()}, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
       await txn.delete('agreement_templates', where: 'id = ?', whereArgs: [id]);

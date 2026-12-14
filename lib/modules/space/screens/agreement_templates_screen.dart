@@ -16,6 +16,7 @@ class AgreementTemplatesScreen extends StatefulWidget {
 
 class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   late Future<List<Map<String, Object?>>> _templates;
+  String _selectedLanguage = 'English';
 
   @override
   void initState() {
@@ -24,11 +25,12 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   }
 
   void _refresh() {
-    _templates = AgreementTemplateService.instance.getReasonTemplates();
+    _templates = AgreementTemplateService.instance.getReasonTemplates(language: _selectedLanguage);
   }
 
   Future<void> _edit(Map<String, Object?>? item, {bool editTitle = true}) async {
     final isNew = item == null;
+    final language = item?['language']?.toString() ?? _selectedLanguage;
     final result = await Navigator.of(context).push<Map<String, String>>(
       MaterialPageRoute(
         builder: (_) => TemplateEditorScreen(
@@ -44,6 +46,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
         id: item?['id'] as int?,
         title: result['title'] ?? '',
         body: result['body'] ?? '',
+        language: language,
       );
       if (mounted) {
         setState(_refresh);
@@ -106,6 +109,19 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Agreement Templates'),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(48),
+        child: TabBar(
+          controller: null,
+          onTap: (index) {
+            setState(() {
+              _selectedLanguage = index == 0 ? 'English' : 'Urdu';
+              _refresh();
+            });
+          },
+          tabs: const [Tab(text: 'English'), Tab(text: 'Urdu')],
+        ),
+      ),
       actions: [
         IconButton(
           tooltip: 'Add Agreement Template',
@@ -125,7 +141,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
         }
         final rows = snapshot.data ?? [];
         if (rows.isEmpty) {
-          return const Center(child: Text('No agreement templates. Tap + to add one.'));
+          return Center(child: Text('No $_selectedLanguage templates. Tap + to add one.'));
         }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),

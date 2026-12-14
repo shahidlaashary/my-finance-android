@@ -24,7 +24,9 @@ class SoundSettingsScreen extends StatelessWidget {
                     Text('Control app launch music, action sound effects and audio preferences', style: TextStyle(fontSize: 12)),
                   ]))]),
                 const SizedBox(height: 6),
-                SwitchListTile(dense: true, visualDensity: VisualDensity.compact, minVerticalPadding: 0, contentPadding: EdgeInsets.zero, title: const Text('Sound Effects'),
+                SwitchListTile(dense: true, visualDensity: VisualDensity.compact, minVerticalPadding: 0, contentPadding: EdgeInsets.zero,
+                  thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) => states.contains(MaterialState.selected) ? const Icon(Icons.check, size: 14) : null),
+                  title: const Text('Sound Effects'),
                   subtitle: Text(settings.soundEnabled ? 'Enabled' : 'Off by default'),
                   value: settings.soundEnabled, onChanged: settings.setSoundEnabled),
                 Opacity(opacity: settings.soundEnabled ? 1 : 0.45, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -44,6 +46,10 @@ class SoundSettingsScreen extends StatelessWidget {
                 Text('Choose a distinct tone style for each action.', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
                 const SizedBox(height: 4),
                 SwitchListTile(
+                  thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
+                    states.contains(MaterialState.selected)
+                        ? const Icon(Icons.check, size: 14)
+                        : null),
                   dense: true,
                   visualDensity: VisualDensity.compact,
                   minVerticalPadding: 0,

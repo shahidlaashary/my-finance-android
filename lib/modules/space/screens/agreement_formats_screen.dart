@@ -118,6 +118,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ? 'Enable Vendor Stamp'
             : savedLabel;
     if (widget.format == 'E-Stamp') {
+      _config['descriptionRequired'] ??= false;
       _eStampVendors = await MySpaceService.instance.getEStampVendorCities();
       final savedDefaults = _vendorStampDefaults;
       _selectedVendorId = _eStampVendors
@@ -418,161 +419,111 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     });
   }
 
-  Widget _eStampSettingsSection() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: SizedBox(
-              height: 52,
-              child: DropdownButtonFormField<String>(
-                value: _selectedDescription,
-                isExpanded: true,
-                isDense: true,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                ),
-                selectedItemBuilder: (context) => [
-                  ..._descriptions.map((value) => Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(value, overflow: TextOverflow.ellipsis),
-                  )),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text('Add Another'),
-                  ),
-                ],
-                items: [
-                  ..._descriptions.map((value) => DropdownMenuItem<String>(
-                    value: value,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(value, overflow: TextOverflow.ellipsis),
-                        ),
-                        Transform.translate(
-                          offset: const Offset(6, 0),
-                          child: SizedBox(
-                            width: 44,
-                            height: 32,
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: SizedBox(
-                                width: 32,
-                                height: 32,
-                                child: PopupMenuButton<String>(
-                                  tooltip: 'More options',
-                                  useRootNavigator: true,
-                                  position: PopupMenuPosition.under,
-                                  padding: EdgeInsets.zero,
-                                  iconSize: 18,
-                                  onSelected: (action) {
-                                    if (action == 'edit') {
-                                      _editDescription(value);
-                                    } else if (action == 'delete') {
-                                      _deleteDescription(value);
-                                    }
-                                  },
-                                  itemBuilder: (context) => [
-                                    const PopupMenuItem<String>(
-                                      value: 'edit',
-                                      child: Row(children: [
-                                        Icon(Icons.edit_outlined, size: 18),
-                                        SizedBox(width: 8),
-                                        Text('Edit'),
-                                      ]),
-                                    ),
-                                    PopupMenuItem<String>(
-                                      value: 'delete',
-                                      child: Row(children: [
-                                        Icon(Icons.delete_outline, size: 18,
-                                          color: Theme.of(context).colorScheme.error),
-                                        const SizedBox(width: 8),
-                                        const Text('Delete'),
-                                      ]),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )),
-                  const DropdownMenuItem<String>(
-                    value: '__add_another__',
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.add_circle_outline, size: 18),
-                        SizedBox(width: 8),
-                        Text('Add Another'),
-                      ],
-                    ),
-                  ),
-                ],
-                onChanged: (value) {
-                  if (value == '__add_another__') {
-                    _addDescription();
-                  } else if (value != null) {
-                    setState(() => _selectedDescription = value);
-                  }
-                },
-              ),
+  Widget _descriptionDropdownField() {
+    final selected = _descriptions.contains(_selectedDescription)
+        ? _selectedDescription
+        : null;
+    return SizedBox(
+      height: 36,
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: selected,
+          isExpanded: true,
+          isDense: true,
+          iconSize: 18,
+          style: Theme.of(context).textTheme.bodyMedium,
+          selectedItemBuilder: (context) => [
+            ..._descriptions.map((value) => Align(
+              alignment: Alignment.centerLeft,
+              child: Text(value, overflow: TextOverflow.ellipsis),
+            )),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Add Another'),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: ShapeDecoration(
-                shape: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(4),
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-              ),
+          ],
+          items: [
+            ..._descriptions.map((value) => DropdownMenuItem<String>(
+              value: value,
               child: Row(
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Enable on Form',
-                      textAlign: TextAlign.left,
-                      style: TextStyle(fontSize: 12),
-                    ),
+                  Expanded(
+                    child: Text(value, overflow: TextOverflow.ellipsis),
                   ),
-                  Transform.scale(
-                    scale: 0.78,
-                    child: Switch(
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
-                        states.contains(MaterialState.selected)
-                            ? const Icon(Icons.check, size: 14)
-                            : null),
-                      value: _enableDescriptionOnForm,
-                      onChanged: (value) => setState(
-                        () => _enableDescriptionOnForm = value,
+                  Transform.translate(
+                    offset: const Offset(6, 0),
+                    child: SizedBox(
+                      width: 44,
+                      height: 32,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: PopupMenuButton<String>(
+                            tooltip: 'More options',
+                            useRootNavigator: true,
+                            position: PopupMenuPosition.under,
+                            padding: EdgeInsets.zero,
+                            iconSize: 18,
+                            onSelected: (action) {
+                              if (action == 'edit') {
+                                _editDescription(value);
+                              } else if (action == 'delete') {
+                                _deleteDescription(value);
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem<String>(
+                                value: 'edit',
+                                child: Row(children: [
+                                  Icon(Icons.edit_outlined, size: 18),
+                                  SizedBox(width: 8),
+                                  Text('Edit'),
+                                ]),
+                              ),
+                              PopupMenuItem<String>(
+                                value: 'delete',
+                                child: Row(children: [
+                                  Icon(Icons.delete_outline, size: 18,
+                                    color: Theme.of(context).colorScheme.error),
+                                  const SizedBox(width: 8),
+                                  const Text('Delete'),
+                                ]),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
+            )),
+            const DropdownMenuItem<String>(
+              value: '__add_another__',
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add_circle_outline, size: 18),
+                  SizedBox(width: 8),
+                  Text('Add Another'),
+                ],
+              ),
             ),
-          ),
-
-        ],
+          ],
+          onChanged: (value) {
+            if (value == '__add_another__') {
+              _addDescription();
+            } else if (value != null) {
+              setState(() => _selectedDescription = value);
+            }
+          },
+        ),
       ),
-      const SizedBox(height: 16),
-    ],
-  );
+    );
+  }
+
   double get _qrOffsetForCurrentPageSize {
     final offsets = Map<String, Object?>.from(
         _config['qrHorizontalOffsetByPageSize'] as Map? ?? const {});
@@ -807,8 +758,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     final isVendorStamp = key == '__enable_vendor_stamp__';
     final isQrVerificationText = key == '__qr_verification_text__';
     final isPageNumber = key == '__page_number__';
-    final isSystemField = isVendorStamp || isQrVerificationText || isPageNumber;
-    final controller = isVendorStamp
+    final isDescriptionDropdown = key == '__e_stamp_description__';
+    final isSystemField = isVendorStamp || isQrVerificationText || isPageNumber || isDescriptionDropdown;
+    final controller = isDescriptionDropdown
+        ? null
+        : isVendorStamp
         ? _enableVendorStampLabelController
         : isQrVerificationText
             ? _qrVerificationTextController
@@ -816,24 +770,36 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ? _pageNumberLabelController
                 : (_labels[key] ??=
                     TextEditingController(text: field['label']?.toString() ?? ''));
-    final visible = isVendorStamp
-        ? _config['visible'] == true
+    final visible = isDescriptionDropdown
+        ? _enableDescriptionOnForm
+        : isVendorStamp
+            ? _config['visible'] == true
         : isQrVerificationText
             ? _config['qrVerificationTextEnabled'] != false
-            : isPageNumber
-                ? _config['pageNumbersEnabled'] != false
-                : field['visible'] == true;
-    final required = isVendorStamp
-        ? _config['vendorStampRequired'] == true
+                : isPageNumber
+                    ? _config['pageNumbersEnabled'] != false
+                    : field['visible'] == true;
+    final required = isDescriptionDropdown
+        ? _config['descriptionRequired'] == true
+        : isVendorStamp
+            ? _config['vendorStampRequired'] == true
         : isQrVerificationText
             ? _config['qrVerificationTextRequired'] == true
-            : isPageNumber
-                ? _config['pageNumberRequired'] == true
-                : field['required'] == true;
+                : isPageNumber
+                    ? _config['pageNumberRequired'] == true
+                    : field['required'] == true;
     final isCustom = !isSystemField && field['custom'] == true;
 
     void updateFieldValue(String property, Object? value) {
-      if (isVendorStamp) {
+      if (isDescriptionDropdown) {
+        setState(() {
+          if (property == 'visible') {
+            _enableDescriptionOnForm = value == true;
+          } else {
+            _config['descriptionRequired'] = value == true;
+          }
+        });
+      } else if (isVendorStamp) {
         setState(() => _config[property == 'visible'
             ? 'visible'
             : 'vendorStampRequired'] = value);
@@ -901,8 +867,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Expanded(
               child: SizedBox(
                 height: 36,
-                child: TextField(
-                  controller: controller,
+                child: isDescriptionDropdown
+                    ? _descriptionDropdownField()
+                    : TextField(
+                  controller: controller!,
                   expands: true,
                   minLines: null,
                   maxLines: null,
@@ -1150,6 +1118,16 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     }
 
     if (includeVendorStampCard) {
+      final descriptionDropdownCard = <String, Object?>{
+        'key': '__e_stamp_description__',
+        'stage': 'Stage 1',
+        'systemCard': true,
+      };
+      final descriptionIndex = stageFields.indexWhere(
+          (field) => field['key']?.toString() == 'description');
+      stageFields.insert(
+          descriptionIndex < 0 ? stageFields.length : descriptionIndex + 1,
+          descriptionDropdownCard);
       final stampCard = <String, Object?>{
         'key': '__enable_vendor_stamp__',
         'stage': 'Stage 1',
@@ -1182,6 +1160,21 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       stageFields.sort((a, b) =>
           order.indexOf(a['key'].toString()).compareTo(
               order.indexOf(b['key'].toString())));
+    }
+
+    // Keep the Description dropdown directly below the existing Description
+    // field, even when an older saved order predates this system card.
+    if (includeVendorStampCard) {
+      final dropdownIndex = stageFields.indexWhere(
+          (field) => field['key']?.toString() == '__e_stamp_description__');
+      if (dropdownIndex >= 0) {
+        final dropdownCard = stageFields.removeAt(dropdownIndex);
+        final descriptionIndex = stageFields.indexWhere(
+            (field) => field['key']?.toString() == 'description');
+        stageFields.insert(
+            descriptionIndex < 0 ? 0 : descriptionIndex + 1,
+            dropdownCard);
+      }
     }
 
     // Keep custom fields together, in their saved/manual order, after the
@@ -1526,7 +1519,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Row(children: [_marginInput('Right Margin', 'marginRight'),
               const SizedBox(width: 8), _marginInput('Bottom Margin', 'marginBottom')]),
             const SizedBox(height: 8),
-            if (widget.format == 'E-Stamp') _eStampSettingsSection(),
             SizedBox(
               height: 50,
               child: DropdownButtonFormField<String>(

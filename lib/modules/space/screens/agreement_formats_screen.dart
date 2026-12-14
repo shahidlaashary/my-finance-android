@@ -568,6 +568,38 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       const SizedBox(height: 16),
     ],
   );
+  double get _qrOffsetForCurrentPageSize {
+    final offsets = Map<String, Object?>.from(
+        _config['qrHorizontalOffsetByPageSize'] as Map? ?? const {});
+    final pageSize = _config['pageSize']?.toString() ?? 'A4';
+    return (offsets[pageSize] as num?)?.toDouble() ?? 0.0;
+  }
+
+  double _maxQrOffsetForCurrentPageSize() {
+    final pageSize = _config['pageSize']?.toString() ?? 'A4';
+    final pageWidth = switch (pageSize) {
+      'A3' => PdfPageFormat.a3.width,
+      'A5' => PdfPageFormat.a5.width,
+      'Legal' => PdfPageFormat.legal.width,
+      'Letter' => PdfPageFormat.letter.width,
+      'Custom Size' =>
+        ((_config['customPageWidthMm'] as num?)?.toDouble() ?? 210) *
+            PdfPageFormat.mm,
+      _ => PdfPageFormat.a4.width,
+    };
+    // The PDF renderer applies the exact limit using the actual QR size.
+    // This UI limit keeps the stored adjustment within a safe page-width range.
+    return (pageWidth / 2 - 61.2 - 40.0).clamp(0.0, double.infinity);
+  }
+
+  void _setQrOffsetForCurrentPageSize(double value) {
+    final offsets = Map<String, Object?>.from(
+        _config['qrHorizontalOffsetByPageSize'] as Map? ?? const {});
+    final pageSize = _config['pageSize']?.toString() ?? 'A4';
+    offsets[pageSize] = value.clamp(0.0, _maxQrOffsetForCurrentPageSize());
+    setState(() => _config['qrHorizontalOffsetByPageSize'] = offsets);
+  }
+
   Widget _eStampPdfDisplaySettings() {
     final declarationLanguage =
         _config['declarationLanguage']?.toString() ?? 'English';
@@ -621,7 +653,71 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               children: [
                 optionCard('barcodeEnabled', 'Barcode'),
                 const SizedBox(width: 8),
-                optionCard('qrCodeEnabled', 'QR Code'),
+                Expanded(
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
+                      child: Builder(builder: (context) {
+                        final qrEnabled = _config['qrCodeEnabled'] != false;
+                        final offset = _qrOffsetForCurrentPageSize;
+                        final maxOffset = _maxQrOffsetForCurrentPageSize();
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: Text('QR Code',
+                                style: Theme.of(context).textTheme.bodyMedium,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis),
+                            ),
+                            SizedBox(
+                              height: 24,
+                              child: FittedBox(
+                                fit: BoxFit.contain,
+                                child: Switch.adaptive(
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  value: qrEnabled,
+                                  onChanged: (value) => setState(
+                                      () => _config['qrCodeEnabled'] = value),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text('Position',
+                              style: Theme.of(context).textTheme.labelSmall),
+                            IconButton(
+                              tooltip: 'Move QR Code left',
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints.tightFor(
+                                  width: 30, height: 30),
+                              padding: EdgeInsets.zero,
+                              iconSize: 18,
+                              onPressed: qrEnabled && offset < maxOffset
+                                  ? () => _setQrOffsetForCurrentPageSize(
+                                      offset + 2.0)
+                                  : null,
+                              icon: const Icon(Icons.arrow_left),
+                            ),
+                            IconButton(
+                              tooltip: 'Move QR Code right',
+                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints.tightFor(
+                                  width: 30, height: 30),
+                              padding: EdgeInsets.zero,
+                              iconSize: 18,
+                              onPressed: qrEnabled && offset > 0
+                                  ? () => _setQrOffsetForCurrentPageSize(
+                                      offset - 2.0)
+                                  : null,
+                              icon: const Icon(Icons.arrow_right),
+                            ),
+                          ],
+                        );
+                      }),
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 6),

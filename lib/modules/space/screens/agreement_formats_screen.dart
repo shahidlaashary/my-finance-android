@@ -1123,28 +1123,23 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     final includeVendorStampCard =
         widget.format == 'E-Stamp' && stage == 'Stage 1';
     final includePageNumberCard = stage == 'Stage 2';
+
+    // Keep built-in/system fields before custom fields so newly added custom
+    // fields start after the QR verification field (Stage 1) or Page field
+    // (Stage 2), while saved manual ordering remains respected.
+    final customFields = stageFields
+        .where((field) => field['custom'] == true)
+        .toList();
+    stageFields.removeWhere((field) => field['custom'] == true);
+
     if (includePageNumberCard) {
-      final pageNumberCard = <String, Object?>{
+      stageFields.add(<String, Object?>{
         'key': '__page_number__',
         'stage': 'Stage 2',
         'systemCard': true,
-      };
-      final savedOrder = (_config['stage2Order'] as List? ?? [])
-          .map((key) => key.toString()).toList();
-      stageFields.add(pageNumberCard);
-      if (savedOrder.isNotEmpty) {
-        final currentKeys =
-            stageFields.map((field) => field['key'].toString()).toSet();
-        final order = <String>[
-          ...savedOrder.where(currentKeys.contains),
-          ...stageFields.map((field) => field['key'].toString())
-              .where((key) => !savedOrder.contains(key)),
-        ];
-        stageFields.sort((a, b) =>
-            order.indexOf(a['key'].toString()).compareTo(
-                order.indexOf(b['key'].toString())));
-      }
+      });
     }
+
     if (includeVendorStampCard) {
       final stampCard = <String, Object?>{
         'key': '__enable_vendor_stamp__',
@@ -1156,29 +1151,30 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         'stage': 'Stage 1',
         'systemCard': true,
       };
-      final savedOrder = (_config['stage1Order'] as List? ?? [])
-          .map((key) => key.toString()).toList();
-      if (savedOrder.isEmpty) {
-        final vendorIndex = stageFields.indexWhere(
-            (field) => field['key']?.toString() == 'vendor');
-        stageFields.insert(
-            vendorIndex < 0 ? stageFields.length : vendorIndex + 1,
-            stampCard);
-        stageFields.add(qrTextCard);
-      } else {
-        stageFields.add(stampCard);
-        stageFields.add(qrTextCard);
-        final currentKeys =
-            stageFields.map((field) => field['key'].toString()).toSet();
-        final order = <String>[
-          ...savedOrder.where(currentKeys.contains),
-          ...stageFields.map((field) => field['key'].toString())
-              .where((key) => !savedOrder.contains(key)),
-        ];
-        stageFields.sort((a, b) =>
-            order.indexOf(a['key'].toString()).compareTo(
-                order.indexOf(b['key'].toString())));
-      }
+      final vendorIndex = stageFields.indexWhere(
+          (field) => field['key']?.toString() == 'vendor');
+      stageFields.insert(
+          vendorIndex < 0 ? stageFields.length : vendorIndex + 1,
+          stampCard);
+      stageFields.add(qrTextCard);
+    }
+
+    stageFields.addAll(customFields);
+
+    final savedOrder = (_config[
+      includeVendorStampCard ? 'stage1Order' : 'stage2Order'
+    ] as List? ?? []).map((key) => key.toString()).toList();
+    if (savedOrder.isNotEmpty) {
+      final currentKeys =
+          stageFields.map((field) => field['key'].toString()).toSet();
+      final order = <String>[
+        ...savedOrder.where(currentKeys.contains),
+        ...stageFields.map((field) => field['key'].toString())
+            .where((key) => !savedOrder.contains(key)),
+      ];
+      stageFields.sort((a, b) =>
+          order.indexOf(a['key'].toString()).compareTo(
+              order.indexOf(b['key'].toString())));
     }
     if (stageFields.isEmpty) return const SizedBox.shrink();
     return Column(

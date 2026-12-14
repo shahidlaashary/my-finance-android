@@ -713,11 +713,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ],
             ),
             const SizedBox(height: 6),
-            Row(
-              children: [
-                optionCard('pageNumbersEnabled', 'Page Number'),
-              ],
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(2, 10, 2, 0),
               child: DropdownButtonFormField<String>(
@@ -1407,11 +1402,137 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     );
   }
 
+  Widget _pageNumberCard(int index) {
+    final visible = _config['pageNumbersEnabled'] != false;
+    final required = _config['pageNumberRequired'] == true;
+    return Card(
+      key: const ValueKey('__page_number__'),
+      margin: const EdgeInsets.only(bottom: 6),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
+        child: Row(
+          children: [
+            ReorderableDelayedDragStartListener(
+              index: index,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: SizedBox(
+                  width: 20,
+                  height: 26,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(4, (_) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 1),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _dragDot(),
+                          const SizedBox(width: 3),
+                          _dragDot(),
+                        ],
+                      ),
+                    )),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text('Page Number',
+                style: Theme.of(context).textTheme.bodyMedium),
+            ),
+            Container(
+              width: 68,
+              height: 46,
+              decoration: BoxDecoration(
+                border: Border(
+                  right: BorderSide(color: Theme.of(context).dividerColor),
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('On / Off', style: TextStyle(fontSize: 10)),
+                  SizedBox(
+                    height: 24,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: Switch.adaptive(
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        value: visible,
+                        onChanged: (value) => setState(() =>
+                          _config['pageNumbersEnabled'] = value),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: 72,
+              height: 46,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('Required', style: TextStyle(fontSize: 10)),
+                  SizedBox(
+                    height: 30,
+                    child: Center(
+                      child: SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: FittedBox(
+                          fit: BoxFit.contain,
+                          child: Checkbox(
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            value: required,
+                            onChanged: visible
+                                ? (value) => setState(() =>
+                                    _config['pageNumberRequired'] = value == true)
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _stageSection(String stage, List<Map<String, Object?>> allFields) {
     final stageFields = allFields.where((field) =>
       field['stage']?.toString() == stage && field['enabled'] != false).toList();
     final includeVendorStampCard =
         widget.format == 'E-Stamp' && stage == 'Stage 1';
+    final includePageNumberCard = stage == 'Stage 2';
+    if (includePageNumberCard) {
+      final pageNumberCard = <String, Object?>{
+        'key': '__page_number__',
+        'stage': 'Stage 2',
+        'systemCard': true,
+      };
+      final savedOrder = (_config['stage2Order'] as List? ?? [])
+          .map((key) => key.toString()).toList();
+      stageFields.add(pageNumberCard);
+      if (savedOrder.isNotEmpty) {
+        final currentKeys =
+            stageFields.map((field) => field['key'].toString()).toSet();
+        final order = <String>[
+          ...savedOrder.where(currentKeys.contains),
+          ...stageFields.map((field) => field['key'].toString())
+              .where((key) => !savedOrder.contains(key)),
+        ];
+        stageFields.sort((a, b) =>
+            order.indexOf(a['key'].toString()).compareTo(
+                order.indexOf(b['key'].toString())));
+      }
+    }
     if (includeVendorStampCard) {
       final stampCard = <String, Object?>{
         'key': '__enable_vendor_stamp__',
@@ -1476,6 +1597,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   .map((field) => field['key'].toString()).toList());
               return;
             }
+            if (includePageNumberCard) {
+              setState(() => _config['stage2Order'] = reordered
+                  .map((field) => field['key'].toString()).toList());
+              return;
+            }
             final stageIndexes = _fields.asMap().entries
                 .where((entry) =>
                     entry.value['stage']?.toString() == stage &&
@@ -1497,6 +1623,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             }
             if (field['key'] == '__qr_verification_text__') {
               return _qrVerificationTextCard(index);
+            }
+            if (field['key'] == '__page_number__') {
+              return _pageNumberCard(index);
             }
             return _fieldCard(field, index, stageFields);
           },
@@ -1530,6 +1659,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             .map((key) => key.toString())
             .toList();
         if (stage1Order.isNotEmpty) _config['stage1Order'] = stage1Order;
+        final stage2Order = (_config['stage2Order'] as List? ?? [])
+            .map((key) => key.toString())
+            .toList();
+        if (stage2Order.isNotEmpty) _config['stage2Order'] = stage2Order;
+        _config['pageNumberRequired'] ??= false;
         _config.remove('vendorStampEnabled');
         _config.remove('vendorStampVisible');
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??

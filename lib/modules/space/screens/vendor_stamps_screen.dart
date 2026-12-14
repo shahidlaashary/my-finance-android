@@ -591,6 +591,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                                   final row = vendorRows[index];
                                   return Card(
                                     child: ListTile(
+                                      contentPadding: const EdgeInsets.only(left: 16, right: 4),
                                       onTap: () => _viewVendorStamp(row),
                                       leading: CircleAvatar(
                                         backgroundColor: _color(row['ink_color']?.toString() ?? '#B3261E').withValues(alpha: .12),

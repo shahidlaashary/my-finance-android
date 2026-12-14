@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ManagedFontOption {
@@ -52,6 +51,33 @@ class FontLibraryService {
       }
     }
     return options;
+  }
+
+  static Future<String?> loadDefaultForCategory(String category) async {
+    final preferences = await SharedPreferences.getInstance();
+    final defaultId = preferences.getString('font_manager_default');
+    if (defaultId == null) return null;
+    final records = preferences.getStringList('font_manager_entries') ?? const [];
+    for (final record in records) {
+      try {
+        final parts = Uri.decodeComponent(record).split('\\n');
+        if (parts.length != 7 || parts[0] != defaultId) continue;
+        if (!(parts[5].isNotEmpty && parts[5].split('|').contains(category))) return null;
+        final file = File(parts[3]);
+        if (!await file.exists()) return null;
+        final bytes = await file.readAsBytes();
+        final family = parts[4];
+        try {
+          final loader = FontLoader(family)
+            ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+          await loader.load();
+        } catch (_) {}
+        return family;
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
   }
 
   static Future<int> importedFontCount() async {

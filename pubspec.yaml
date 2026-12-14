@@ -110,7 +110,7 @@ flutter:
     - assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf
     - assets/fonts/shared/Nafees Regular.ttf
     - assets/fonts/shared/Kaneez.ttf
-    - assets/fonts/languages/saraiki/Noto Nastaliq.ttf
+    - assets/fonts/languages/saraiki/Saraiki.ttf
     - assets/fonts/languages/saraiki/Saraiki (Mehr Nastaliq).ttf
     - assets/fonts/languages/saraiki/Saraiki-Font.ttf
     - assets/fonts/languages/saraiki/sf_Mundhla.ttf

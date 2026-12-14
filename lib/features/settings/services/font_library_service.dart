@@ -31,8 +31,9 @@ class FontLibraryService {
   FontLibraryService._();
 
   static const List<BuiltInFontOption> builtInFonts = [
-    BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/Nafees Regular.ttf'),
-    BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/Kaneez.ttf'),
+    BuiltInFontOption(name: 'Jameel Noori Nastaleeq', family: 'JameelNooriNastaleeq', category: 'App Languages', assetPath: 'assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf'),
+    BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/shared/Nafees Regular.ttf'),
+    BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/shared/Kaneez.ttf'),
     BuiltInFontOption(name: 'Helvetica', family: 'Helvetica', category: 'PDF & Documents', assetPath: ''),
     BuiltInFontOption(name: 'Arial', family: 'Arial', category: 'PDF & Documents', assetPath: ''),
     BuiltInFontOption(name: 'Times Roman', family: 'Times', category: 'PDF & Documents', assetPath: ''),
@@ -83,6 +84,20 @@ class FontLibraryService {
       '$_builtInCategoryPrefix${font.family}',
       categories,
     );
+  }
+
+  /// Loads the configured language font, using Jameel Nastaleeq for Urdu
+  /// and Nafees as the fallback for other RTL app languages.
+  static Future<String?> loadAppLanguageFont(String languageCode) async {
+    final managed = await loadDefaultForCategory('App Languages');
+    if (managed != null) return managed;
+
+    final preferredFamily = languageCode == 'ur' ? 'JameelNooriNastaleeq' : 'Nafees';
+    final font = builtInFonts.firstWhere(
+      (item) => item.family == preferredFamily,
+    );
+    await registerBuiltInFont(font);
+    return font.family;
   }
 
   static Future<void> registerBuiltInFont(BuiltInFontOption font) async {

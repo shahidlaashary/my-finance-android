@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:my_finance/features/settings/services/font_library_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
 
@@ -90,6 +91,37 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       quill.BlockEmbed.custom(AgreementTemplateEmbed.field(code, label)),
       TextSelection.collapsed(offset: start + 1),
     );
+    _editorFocus.requestFocus();
+  }
+
+  Future<void> _chooseManagedFont() async {
+    final fonts = await FontLibraryService.loadForCategory('Template Editor');
+    if (!mounted) return;
+    if (fonts.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No fonts assigned to the Template Editor category. Add fonts in Font Manager.')),
+      );
+      return;
+    }
+    final selected = await showModalBottomSheet<ManagedFontOption>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(title: Text('Font Library', style: TextStyle(fontWeight: FontWeight.bold))),
+            ...fonts.map((font) => ListTile(
+              title: Text(font.name, style: TextStyle(fontFamily: font.family)),
+              subtitle: Text('Imported font'),
+              onTap: () => Navigator.pop(context, font),
+            )),
+          ],
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    _document.formatSelection(quill.Attribute.fromKeyValue('font', selected.family));
     _editorFocus.requestFocus();
   }
 
@@ -1103,6 +1135,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               toolbarSectionSpacing: 0,
               toolbarRunSpacing: 0,
               customButtons: [
+                quill.QuillToolbarCustomButtonOptions(
+                  tooltip: 'Font Library',
+                  icon: const Icon(Icons.font_download_outlined),
+                  onPressed: _chooseManagedFont,
+                ),
                 quill.QuillToolbarCustomButtonOptions(
                   tooltip: 'Insert Field',
                   icon: const Icon(Icons.data_object),

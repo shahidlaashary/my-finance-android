@@ -941,13 +941,16 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(4, (_) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 1),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _dragDot(),
-                          const SizedBox(width: 3),
-                          _dragDot(),
-                        ],
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 7),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            _dragDot(),
+                            const SizedBox(width: 3),
+                            _dragDot(),
+                          ],
+                        ),
                       ),
                     )),
                   ),

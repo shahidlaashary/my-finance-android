@@ -176,11 +176,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _loadUrduPreviewFont() async {
     final selected = _config['declarationUrduFont']?.toString() ??
-        'jameel_noori_nastaleeq';
-    if (selected == 'jameel_noori_nastaleeq') {
-      _urduPreviewFontFamily = 'JameelNooriNastaleeq';
-      return;
-    }
+        'nafees_naskh';
     final asset = _urduFontAssets[selected];
     if (asset == null) {
       throw FormatException('Unsupported Urdu declaration font: $selected');

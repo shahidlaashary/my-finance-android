@@ -615,6 +615,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+            _barcodeQrControlsCard(),
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.fromLTRB(2, 10, 2, 0),
@@ -1305,7 +1306,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     );
   }
 
-  Widget _barcodeQrControlsCard(int index) {
+  Widget _barcodeQrControlsCard() {
     final barcodeEnabled = _config['barcodeEnabled'] != false;
     final qrEnabled = _config['qrCodeEnabled'] != false;
     final offset = _qrOffsetForCurrentPageSize;
@@ -1339,36 +1340,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         );
 
     return Card(
-      key: const ValueKey('__barcode_qr_controls__'),
       margin: const EdgeInsets.only(bottom: 6),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(9, 5, 5, 5),
         child: Row(
           children: [
-            ReorderableDelayedDragStartListener(
-              index: index,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: SizedBox(
-                  width: 20,
-                  height: 26,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(4, (_) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 1),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _dragDot(),
-                          const SizedBox(width: 3),
-                          _dragDot(),
-                        ],
-                      ),
-                    )),
-                  ),
-                ),
-              ),
-            ),
             toggle('Barcode', barcodeEnabled, (value) =>
                 setState(() => _config['barcodeEnabled'] = value)),
             const SizedBox(width: 4),
@@ -1571,11 +1547,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         'stage': 'Stage 1',
         'systemCard': true,
       };
-      final barcodeQrCard = <String, Object?>{
-        'key': '__barcode_qr_controls__',
-        'stage': 'Stage 1',
-        'systemCard': true,
-      };
       final savedOrder = (_config['stage1Order'] as List? ?? [])
           .map((key) => key.toString()).toList();
       if (savedOrder.isEmpty) {
@@ -1584,7 +1555,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         stageFields.insert(
             vendorIndex < 0 ? stageFields.length : vendorIndex + 1,
             stampCard);
-        stageFields.add(barcodeQrCard);
         stageFields.add(qrTextCard);
       } else {
         stageFields.add(stampCard);
@@ -1654,9 +1624,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             final field = stageFields[index];
             if (field['key'] == '__enable_vendor_stamp__') {
               return _enableVendorStampCard(index);
-            }
-            if (field['key'] == '__barcode_qr_controls__') {
-              return _barcodeQrControlsCard(index);
             }
             if (field['key'] == '__qr_verification_text__') {
               return _qrVerificationTextCard(index);

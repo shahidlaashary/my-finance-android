@@ -1029,7 +1029,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Transform.translate(
               offset: const Offset(2, 0),
               child: SizedBox(
-                width: 72,
+                width: 68,
                 height: 46,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

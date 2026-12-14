@@ -1553,7 +1553,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             _slider('Line Spacing', 'lineSpacing', 0, 10, .5),
             const SizedBox(height: 20),
             Row(children: [
-              Expanded(child: Text('Document Fields', style: Theme.of(context).textTheme.titleMedium)),
+              Expanded(child: Text('Document Fields & Controls', style: Theme.of(context).textTheme.titleMedium)),
               TextButton.icon(onPressed: _addCustomField,
                 icon: const Icon(Icons.add), label: const Text('Add Field')),
             ]),

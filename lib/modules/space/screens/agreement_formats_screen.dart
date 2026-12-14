@@ -854,7 +854,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       key: ValueKey(key),
       margin: const EdgeInsets.only(bottom: 6),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(0, 5, 4, 5),
+        padding: const EdgeInsets.fromLTRB(0, 7, 4, 7),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -900,7 +900,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ),
             Expanded(
               child: SizedBox(
-                height: 40,
+                height: 36,
                 child: TextField(
                   controller: controller,
                   expands: true,

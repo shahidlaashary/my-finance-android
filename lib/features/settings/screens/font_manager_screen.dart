@@ -1,4 +1,12 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Central entry point for managing fonts used across the app.
 class FontManagerScreen extends StatefulWidget {
@@ -10,73 +18,322 @@ class FontManagerScreen extends StatefulWidget {
 
 class _FontManagerScreenState extends State<FontManagerScreen> {
   int _selectedIndex = 0;
+  String? _categoryFilter;
+  bool _loading = true;
+  List<_ManagedFont> _fonts = [];
 
-  static const _sections = [
-    _FontManagerSection(
-      title: 'Library',
-      icon: Icons.font_download_outlined,
-    ),
-    _FontManagerSection(
-      title: 'Categories',
-      icon: Icons.category_outlined,
-    ),
-    _FontManagerSection(
-      title: 'Settings',
-      icon: Icons.settings_outlined,
-    ),
+  static const _categories = <_FontCategory>[
+    _FontCategory('App Languages', Icons.language_rounded,
+        'Fonts used for Urdu, Arabic, English and other app languages.'),
+    _FontCategory('Template Editor', Icons.description_outlined,
+        'Fonts available while composing agreement templates.'),
+    _FontCategory('Signatures', Icons.draw_outlined,
+        'Fonts used for signature styles.'),
+    _FontCategory('PDF & Documents', Icons.picture_as_pdf_outlined,
+        'Fonts used when generating PDFs and documents.'),
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  void initState() {
+    super.initState();
+    _loadFonts();
+  }
 
+  Future<Directory> get _fontDirectory async {
+    final root = await getApplicationSupportDirectory();
+    final directory = Directory(p.join(root.path, 'managed_fonts'));
+    if (!await directory.exists()) {
+      await directory.create(recursive: true);
+    }
+    return directory;
+  }
+
+  Future<void> _loadFonts() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final stored = preferences.getStringList('font_manager_entries') ?? [];
+      final directory = await _fontDirectory;
+      final loaded = <_ManagedFont>[];
+      for (final value in stored) {
+        try {
+          final font = _ManagedFont.fromJson(value);
+          if (await File(font.path).exists()) {
+            loaded.add(font);
+          }
+        } catch (_) {
+          // Ignore a damaged metadata record and keep other fonts available.
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _fonts = loaded;
+        _loading = false;
+      });
+      for (final font in loaded) {
+        await _registerFont(font);
+      }
+      if (loaded.length != stored.length) {
+        await _saveFonts();
+      }
+      // Keep the managed directory ready for future imports.
+      await directory.exists();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      _showMessage('Unable to load fonts: $error');
+    }
+  }
+
+  Future<void> _saveFonts() async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setStringList(
+      'font_manager_entries',
+      _fonts.map((font) => font.toJson()).toList(),
+    );
+  }
+
+  Future<void> _registerFont(_ManagedFont font) async {
+    try {
+      final bytes = await File(font.path).readAsBytes();
+      final loader = FontLoader(font.family)
+        ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+      await loader.load();
+    } catch (_) {
+      // The font remains stored; preview will use the platform fallback.
+    }
+  }
+
+  Future<void> _importFont() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['ttf', 'otf'],
+        withData: true,
+      );
+      if (result == null || result.files.isEmpty) return;
+      final picked = result.files.single;
+      final bytes = picked.bytes;
+      if (bytes == null || bytes.isEmpty) {
+        _showMessage('Could not read this font file. Please select it again.');
+        return;
+      }
+
+      final extension = p.extension(picked.name).toLowerCase();
+      if (extension != '.ttf' && extension != '.otf') {
+        _showMessage('Only TTF and OTF font files are supported.');
+        return;
+      }
+
+      final directory = await _fontDirectory;
+      final id = DateTime.now().microsecondsSinceEpoch.toString();
+      final safeName = p.basename(picked.name);
+      final destination = File(p.join(directory.path, '$id$safeName'));
+      await destination.writeAsBytes(bytes, flush: true);
+
+      final font = _ManagedFont(
+        id: id,
+        name: p.basenameWithoutExtension(picked.name),
+        fileName: safeName,
+        path: destination.path,
+        family: 'ManagedFont_$id',
+        categories: const [],
+        addedAt: DateTime.now(),
+      );
+      await _registerFont(font);
+      if (!mounted) return;
+      setState(() => _fonts = [..._fonts, font]);
+      await _saveFonts();
+      _showMessage('${font.name} added to your Font Library.');
+    } catch (error) {
+      _showMessage('Font import failed: $error');
+    }
+  }
+
+  Future<void> _editCategories(_ManagedFont font) async {
+    final selected = font.categories.toSet();
+    final result = await showDialog<List<String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Assign Categories'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: _categories.map((category) {
+              return CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: selected.contains(category.name),
+                title: Text(category.name),
+                controlAffinity: ListTileControlAffinity.leading,
+                onChanged: (checked) {
+                  setDialogState(() {
+                    if (checked == true) {
+                      selected.add(category.name);
+                    } else {
+                      selected.remove(category.name);
+                    }
+                  });
+                },
+              );
+            }).toList(),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, selected.toList()),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == null) return;
+    setState(() {
+      _fonts = _fonts
+          .map((item) => item.id == font.id
+              ? item.copyWith(categories: result)
+              : item)
+          .toList();
+    });
+    await _saveFonts();
+  }
+
+  Future<void> _deleteFont(_ManagedFont font) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Font?'),
+        content: Text(
+          '“${font.name}” will be removed from this device and the Font Library.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      final file = File(font.path);
+      if (await file.exists()) await file.delete();
+      if (!mounted) return;
+      setState(() => _fonts.removeWhere((item) => item.id == font.id));
+      await _saveFonts();
+      _showMessage('${font.name} deleted.');
+    } catch (error) {
+      _showMessage('Could not delete font: $error');
+    }
+  }
+
+  Future<void> _showFontDetails(_ManagedFont font) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(font.name,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      )),
+              const SizedBox(height: 8),
+              Text('File: ${font.fileName}'),
+              Text('Format: ${p.extension(font.fileName).replaceFirst('.', '').toUpperCase()}'),
+              Text('Added: ${font.addedAt.toLocal().toString().split('.').first}'),
+              const SizedBox(height: 14),
+              Text(
+                'The quick brown fox jumps over the lazy dog.',
+                style: TextStyle(fontFamily: font.family, fontSize: 20),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'معاہدہ برائے خرید و فروخت',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(fontFamily: font.family, fontSize: 22),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  _editCategories(font);
+                },
+                icon: const Icon(Icons.category_outlined),
+                label: const Text('Manage Categories'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Font Manager',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Font Manager',
+            style: TextStyle(fontWeight: FontWeight.bold)),
       ),
       body: IndexedStack(
         index: _selectedIndex,
-        children: const [
-          _FontLibraryTab(),
-          _FontCategoriesTab(),
-          _FontSettingsTab(),
+        children: [
+          _buildLibrary(),
+          _buildCategories(),
+          _buildSettings(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
+          setState(() {
+            _selectedIndex = index;
+            if (index != 0) _categoryFilter = null;
+          });
         },
-        destinations: _sections
-            .map(
-              (section) => NavigationDestination(
-                icon: Icon(section.icon),
-                label: section.title,
-              ),
-            )
-            .toList(),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.font_download_outlined),
+            label: 'Library',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.category_outlined),
+            label: 'Categories',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            label: 'Settings',
+          ),
+        ],
       ),
-      backgroundColor: theme.scaffoldBackgroundColor,
     );
   }
-}
 
-class _FontManagerSection {
-  final String title;
-  final IconData icon;
-
-  const _FontManagerSection({required this.title, required this.icon});
-}
-
-class _FontLibraryTab extends StatelessWidget {
-  const _FontLibraryTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+  Widget _buildLibrary() {
+    final visibleFonts = _categoryFilter == null
+        ? _fonts
+        : _fonts
+            .where((font) => font.categories.contains(_categoryFilter))
+            .toList();
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -84,102 +341,188 @@ class _FontLibraryTab extends StatelessWidget {
         _FontManagerHeader(
           icon: Icons.font_download_outlined,
           title: 'Font Library',
-          subtitle: 'View and manage the fonts available across My Finance.',
+          subtitle: 'Imported fonts are stored on this device and work offline.',
         ),
-        const SizedBox(height: 18),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.library_books_outlined,
-                  size: 42,
-                  color: colorScheme.primary,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Your Font Library',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Imported and built-in fonts will appear here with their previews and details.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).hintColor,
-                      ),
-                ),
-              ],
-            ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: _importFont,
+            icon: const Icon(Icons.add),
+            label: const Text('Add / Import Font'),
           ),
         ),
+        if (_categoryFilter != null) ...[
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: Text('Category: $_categoryFilter')),
+              TextButton(
+                onPressed: () => setState(() => _categoryFilter = null),
+                child: const Text('Clear'),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        if (_loading)
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (visibleFonts.isEmpty)
+          _EmptyFontLibrary(onImport: _importFont)
+        else ...[
+          Text(
+            '${visibleFonts.length} font${visibleFonts.length == 1 ? '' : 's'}',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const SizedBox(height: 8),
+          ...visibleFonts.map(_buildFontCard),
+        ],
       ],
     );
   }
-}
 
-class _FontCategoriesTab extends StatelessWidget {
-  const _FontCategoriesTab();
+  Widget _buildFontCard(_ManagedFont font) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 9),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    font.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                PopupMenuButton<String>(
+                  onSelected: (value) {
+                    if (value == 'categories') _editCategories(font);
+                    if (value == 'details') _showFontDetails(font);
+                    if (value == 'delete') _deleteFont(font);
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(
+                      value: 'details',
+                      child: Text('Preview & Details'),
+                    ),
+                    PopupMenuItem(
+                      value: 'categories',
+                      child: Text('Assign Categories'),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text('Delete Font'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            Text(
+              'The quick brown fox jumps over the lazy dog.',
+              style: TextStyle(fontFamily: font.family, fontSize: 17),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              font.categories.isEmpty
+                  ? 'No category assigned'
+                  : font.categories.join(' • '),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).hintColor,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-  static const _categories = [
-    (
-      'App Languages',
-      'Fonts used for Urdu, Arabic, English and other app languages.',
-      Icons.language_rounded,
-    ),
-    (
-      'Template Editor',
-      'Fonts available while composing agreement templates.',
-      Icons.description_outlined,
-    ),
-    (
-      'Signatures',
-      'Fonts used for signature styles.',
-      Icons.draw_outlined,
-    ),
-    (
-      'PDF & Documents',
-      'Fonts used when generating PDFs and documents.',
-      Icons.picture_as_pdf_outlined,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildCategories() {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         const _FontManagerHeader(
           icon: Icons.category_outlined,
-          title: 'Font Categories',
-          subtitle: 'Browse fonts by the part of the app where they are used.',
+          title: 'Categories',
+          subtitle: 'Choose a category to view its assigned fonts.',
         ),
         const SizedBox(height: 14),
-        ..._categories.map(
-          (category) => Card(
+        ..._FontManagerScreenState._categories.map((category) {
+          final fonts = _fonts
+              .where((font) => font.categories.contains(category.name))
+              .toList();
+          return Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
-              leading: Icon(
-                category.$3,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              title: Text(
-                category.$1,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: Text(category.$2),
+              leading: Icon(category.icon,
+                  color: Theme.of(context).colorScheme.primary),
+              title: Text(category.name,
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text('${fonts.length} assigned font${fonts.length == 1 ? '' : 's'}'),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('${category.$1} fonts will be shown here.'),
-                  ),
-                );
+                setState(() {
+                  _categoryFilter = category.name;
+                  _selectedIndex = 0;
+                });
               },
             ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildSettings() {
+    final totalBytes = _fonts.fold<int>(0, (sum, font) {
+      try {
+        return sum + File(font.path).lengthSync();
+      } catch (_) {
+        return sum;
+      }
+    });
+    final sizeLabel = totalBytes < 1024 * 1024
+        ? '${(totalBytes / 1024).toStringAsFixed(1)} KB'
+        : '${(totalBytes / (1024 * 1024)).toStringAsFixed(2)} MB';
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const _FontManagerHeader(
+          icon: Icons.settings_outlined,
+          title: 'Settings',
+          subtitle: 'Font storage and library information.',
+        ),
+        const SizedBox(height: 14),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.offline_pin_outlined),
+            title: const Text('Offline Font Storage'),
+            subtitle: const Text(
+              'Imported font files are saved locally on this device.',
+            ),
+            trailing: const Icon(Icons.check_circle_outline),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.font_download_outlined),
+            title: const Text('Imported Fonts'),
+            subtitle: Text('${_fonts.length} fonts'),
+          ),
+        ),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.storage_outlined),
+            title: const Text('Font Storage Used'),
+            subtitle: Text(sizeLabel),
           ),
         ),
       ],
@@ -187,39 +530,104 @@ class _FontCategoriesTab extends StatelessWidget {
   }
 }
 
-class _FontSettingsTab extends StatelessWidget {
-  const _FontSettingsTab();
+class _ManagedFont {
+  final String id;
+  final String name;
+  final String fileName;
+  final String path;
+  final String family;
+  final List<String> categories;
+  final DateTime addedAt;
+
+  const _ManagedFont({
+    required this.id,
+    required this.name,
+    required this.fileName,
+    required this.path,
+    required this.family,
+    required this.categories,
+    required this.addedAt,
+  });
+
+  _ManagedFont copyWith({List<String>? categories}) => _ManagedFont(
+        id: id,
+        name: name,
+        fileName: fileName,
+        path: path,
+        family: family,
+        categories: categories ?? this.categories,
+        addedAt: addedAt,
+      );
+
+  String toJson() => Uri.encodeComponent([
+        id,
+        name,
+        fileName,
+        path,
+        family,
+        categories.join('|'),
+        addedAt.toIso8601String(),
+      ].join('\n'));
+
+  factory _ManagedFont.fromJson(String value) {
+    final parts = Uri.decodeComponent(value).split('\n');
+    if (parts.length != 7) throw const FormatException('Invalid font record');
+    return _ManagedFont(
+      id: parts[0],
+      name: parts[1],
+      fileName: parts[2],
+      path: parts[3],
+      family: parts[4],
+      categories: parts[5].isEmpty ? [] : parts[5].split('|'),
+      addedAt: DateTime.parse(parts[6]),
+    );
+  }
+}
+
+class _FontCategory {
+  final String name;
+  final IconData icon;
+  final String description;
+
+  const _FontCategory(this.name, this.icon, this.description);
+}
+
+class _EmptyFontLibrary extends StatelessWidget {
+  final VoidCallback onImport;
+
+  const _EmptyFontLibrary({required this.onImport});
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: const [
-        _FontManagerHeader(
-          icon: Icons.settings_outlined,
-          title: 'Font Manager Settings',
-          subtitle: 'Manage preferences for the central font system.',
-        ),
-        SizedBox(height: 14),
-        Card(
-          child: ListTile(
-            leading: Icon(Icons.offline_pin_outlined),
-            title: Text('Offline Font Storage'),
-            subtitle: Text(
-              'The planned font library will keep imported font files on this device.',
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          children: [
+            Icon(Icons.library_books_outlined,
+                size: 42, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(height: 12),
+            Text(
+              'Your Font Library is Empty',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
-          ),
-        ),
-        Card(
-          child: ListTile(
-            leading: Icon(Icons.tune_rounded),
-            title: Text('Default Fonts'),
-            subtitle: Text(
-              'Default font preferences will be managed here.',
+            const SizedBox(height: 6),
+            Text(
+              'Import TTF or OTF files to preview and organize your fonts.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
             ),
-          ),
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: onImport,
+              icon: const Icon(Icons.add),
+              label: const Text('Import First Font'),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -238,7 +646,6 @@ class _FontManagerHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -256,19 +663,15 @@ class _FontManagerHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
+              Text(title,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      )),
               const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).hintColor,
-                    ),
-              ),
+              Text(subtitle,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).hintColor,
+                      )),
             ],
           ),
         ),

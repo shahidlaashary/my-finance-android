@@ -589,25 +589,64 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                                 separatorBuilder: (_, __) => const SizedBox(height: 8),
                                 itemBuilder: (context, index) {
                                   final row = vendorRows[index];
+                                  final stampColor = _color(row['ink_color']?.toString() ?? '#B3261E');
                                   return Card(
-                                    child: ListTile(
-                                      contentPadding: const EdgeInsets.only(left: 16, right: 7),
+                                    margin: EdgeInsets.zero,
+                                    clipBehavior: Clip.antiAlias,
+                                    child: InkWell(
                                       onTap: () => _viewVendorStamp(row),
-                                      leading: CircleAvatar(
-                                        backgroundColor: _color(row['ink_color']?.toString() ?? '#B3261E').withValues(alpha: .12),
-                                        child: Icon(Icons.verified_outlined, color: _color(row['ink_color']?.toString() ?? '#B3261E')),
-                                      ),
-                                      title: Text(row['name']?.toString() ?? ''),
-                                      subtitle: Text('${row['stamp_type']} • ${row['shape']}'),
-                                      trailing: PopupMenuButton<String>(
-                                        onSelected: (value) {
-                                          if (value == 'edit') _editVendorStamp(row);
-                                          if (value == 'delete') _deleteVendorStamp(row);
-                                        },
-                                        itemBuilder: (_) => const [
-                                          PopupMenuItem(value: 'edit', child: Text('Edit')),
-                                          PopupMenuItem(value: 'delete', child: Text('Delete')),
-                                        ],
+                                      child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              width: 42,
+                                              height: 42,
+                                              decoration: BoxDecoration(
+                                                color: stampColor.withValues(alpha: .12),
+                                                borderRadius: BorderRadius.circular(12),
+                                              ),
+                                              child: Icon(Icons.verified_outlined, color: stampColor),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    row['name']?.toString() ?? '',
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                                                  ),
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    '${row['stamp_type']} • ${row['shape']}',
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: 36,
+                                              height: 36,
+                                              child: PopupMenuButton<String>(
+                                                padding: EdgeInsets.zero,
+                                                tooltip: 'More options',
+                                                onSelected: (value) {
+                                                  if (value == 'edit') _editVendorStamp(row);
+                                                  if (value == 'delete') _deleteVendorStamp(row);
+                                                },
+                                                itemBuilder: (_) => const [
+                                                  PopupMenuItem(value: 'edit', child: Text('Edit')),
+                                                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   );

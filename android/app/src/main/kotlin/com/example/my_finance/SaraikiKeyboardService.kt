@@ -42,7 +42,7 @@ class SaraikiKeyboardService : InputMethodService() {
             }
             addRow(root, listOf("ق", "و", "ع", "ر", "ت", "ے", "ء", "ی", "ہ", "پ"), rtl = true)
             addRow(root, listOf("ا", "س", "د", "ف", "گ", "ح", "ج", "ک", "ل"), rtl = true)
-            addRow(root, listOf("⇧", "ز", "ش", "چ", "ط", "ب", "ن", "م", "ں", "⌫"), rtl = true)
+            addRow(root, listOf("ز", "ش", "چ", "ط", "ب", "ن", "م", "ں", "⌫"), rtl = true)
             addBottomRow(root, rtl = true)
         }
         return root
@@ -164,8 +164,7 @@ class SaraikiKeyboardService : InputMethodService() {
     }
 
     private fun refresh() {
-        inputView = buildKeyboard()
-        setInputView(inputView)
+        setInputView(buildKeyboard())
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

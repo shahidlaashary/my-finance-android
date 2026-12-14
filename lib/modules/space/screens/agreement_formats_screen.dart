@@ -589,7 +589,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     };
     // The PDF renderer applies the exact limit using the actual QR size.
     // This UI limit keeps the stored adjustment within a safe page-width range.
-    return (pageWidth / 2 - 61.2 - 40.0).clamp(0.0, double.infinity);
+    return (pageWidth / 2 - 61.2 - 40.0)
+        .clamp(0.0, double.infinity)
+        .toDouble();
   }
 
   void _setQrOffsetForCurrentPageSize(double value) {

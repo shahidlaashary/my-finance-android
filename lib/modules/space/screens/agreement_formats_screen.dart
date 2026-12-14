@@ -770,7 +770,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                                 AgreementFormatService.defaultDeclarationUrdu);
                                   });
                                 },
-                              ),,
+                              ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -790,7 +790,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                 ],
                                 onChanged: (value) => setState(() =>
                                   _config['declarationLanguage'] = value ?? 'English'),
-                              ),,
+                              ),
                         ),
                       ],
                     ),
@@ -1560,7 +1560,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         stageFields.add(qrTextCard);
       } else {
         stageFields.add(stampCard);
-        stageFields.add(barcodeQrCard);
         stageFields.add(qrTextCard);
         final currentKeys =
             stageFields.map((field) => field['key'].toString()).toSet();

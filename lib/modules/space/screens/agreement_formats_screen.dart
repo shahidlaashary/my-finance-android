@@ -8,6 +8,7 @@ import 'package:my_finance/modules/space/services/agreement_format_service.dart'
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/vendor_stamp_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/features/settings/services/font_library_service.dart';
 
 class AgreementFormatsScreen extends StatelessWidget {
   const AgreementFormatsScreen({super.key});
@@ -72,6 +73,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   final Map<String, TextEditingController> _labels = {};
   final Map<String, TextEditingController> _margins = {};
   List<String> _descriptions = [];
+  List<ManagedFontOption> _managedPdfFonts = [];
   String? _selectedDescription;
   bool _enableDescriptionOnForm = true;
   List<Map<String, Object?>> _availableVendorStamps = [];
@@ -102,6 +104,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   }
 
   Future<void> _load() async {
+    _managedPdfFonts = await FontLibraryService.loadForCategory('PDF & Documents');
     _config = await _service.getFormat(widget.format);
     _pageNumberLabelController.text =
         _config['pageNumberLabel']?.toString().trim().isNotEmpty == true
@@ -1536,11 +1539,15 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'Helvetica', child: Text('Helvetica')),
-                  DropdownMenuItem(value: 'Arial', child: Text('Arial')),
-                  DropdownMenuItem(value: 'Times', child: Text('Times Roman')),
-                  DropdownMenuItem(value: 'Courier', child: Text('Courier')),
+                items: [
+                  const DropdownMenuItem(value: 'Helvetica', child: Text('Helvetica')),
+                  const DropdownMenuItem(value: 'Arial', child: Text('Arial')),
+                  const DropdownMenuItem(value: 'Times', child: Text('Times Roman')),
+                  const DropdownMenuItem(value: 'Courier', child: Text('Courier')),
+                  ..._managedPdfFonts.map((font) => DropdownMenuItem(
+                    value: font.family,
+                    child: Text(font.name, overflow: TextOverflow.ellipsis),
+                  )),
                 ],
                 onChanged: (value) => setState(() => _config['fontFamily'] = value ?? 'Helvetica'),
               ),

@@ -1098,16 +1098,17 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
     Widget toggle(String label, bool value, ValueChanged<bool> onChanged) =>
         Expanded(
-          child: Row(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Flexible(
-                child: Text(label,
-                  style: Theme.of(context).textTheme.bodySmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(width: 2),
               SizedBox(
                 height: 24,
                 child: FittedBox(
@@ -1135,28 +1136,54 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             toggle('QR Code', qrEnabled, (value) =>
                 setState(() => _config['qrCodeEnabled'] = value)),
             const SizedBox(width: 4),
-            Text('QR Position', style: Theme.of(context).textTheme.labelSmall),
-            IconButton(
-              tooltip: 'Move QR Code left',
-              visualDensity: VisualDensity.compact,
-              constraints: const BoxConstraints.tightFor(width: 28, height: 30),
-              padding: EdgeInsets.zero,
-              iconSize: 18,
-              onPressed: qrEnabled && offset < maxOffset
-                  ? () => _setQrOffsetForCurrentPageSize(offset + 2.0)
-                  : null,
-              icon: const Icon(Icons.arrow_left),
-            ),
-            IconButton(
-              tooltip: 'Move QR Code right',
-              visualDensity: VisualDensity.compact,
-              constraints: const BoxConstraints.tightFor(width: 28, height: 30),
-              padding: EdgeInsets.zero,
-              iconSize: 18,
-              onPressed: qrEnabled && offset > 0
-                  ? () => _setQrOffsetForCurrentPageSize(offset - 2.0)
-                  : null,
-              icon: const Icon(Icons.arrow_right),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    'QR Position',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  SizedBox(
+                    height: 24,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          tooltip: 'Move QR Code left',
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 28,
+                            height: 24,
+                          ),
+                          padding: EdgeInsets.zero,
+                          iconSize: 22,
+                          onPressed: qrEnabled && offset < maxOffset
+                              ? () => _setQrOffsetForCurrentPageSize(offset + 2.0)
+                              : null,
+                          icon: const Icon(Icons.arrow_left),
+                        ),
+                        IconButton(
+                          tooltip: 'Move QR Code right',
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 28,
+                            height: 24,
+                          ),
+                          padding: EdgeInsets.zero,
+                          iconSize: 22,
+                          onPressed: qrEnabled && offset > 0
+                              ? () => _setQrOffsetForCurrentPageSize(offset - 2.0)
+                              : null,
+                          icon: const Icon(Icons.arrow_right),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

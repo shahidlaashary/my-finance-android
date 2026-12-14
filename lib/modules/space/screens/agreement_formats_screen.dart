@@ -1351,7 +1351,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             toggle('QR Code', qrEnabled, (value) =>
                 setState(() => _config['qrCodeEnabled'] = value)),
             const SizedBox(width: 4),
-            Text('Position', style: Theme.of(context).textTheme.labelSmall),
+            Text('QR Position', style: Theme.of(context).textTheme.labelSmall),
             IconButton(
               tooltip: 'Move QR Code left',
               visualDensity: VisualDensity.compact,

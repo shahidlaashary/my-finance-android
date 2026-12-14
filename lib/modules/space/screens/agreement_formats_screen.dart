@@ -68,6 +68,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       TextEditingController(text: 'Enable Vendor Stamp');
   final TextEditingController _qrVerificationTextController =
       TextEditingController(text: 'Scan for online verification');
+  final TextEditingController _pageNumberLabelController =
+      TextEditingController(text: 'Page');
   final Map<String, TextEditingController> _labels = {};
   final Map<String, TextEditingController> _margins = {};
   List<String> _descriptions = [];
@@ -102,6 +104,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
+    _pageNumberLabelController.text =
+        _config['pageNumberLabel']?.toString().trim().isNotEmpty == true
+            ? _config['pageNumberLabel'].toString()
+            : 'Page';
     _qrVerificationTextController.text =
         _config['qrVerificationText']?.toString().isNotEmpty == true
             ? _config['qrVerificationText'].toString()
@@ -1411,6 +1417,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       child: Padding(
         padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             ReorderableDelayedDragStartListener(
               index: index,
@@ -1437,66 +1444,90 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
             ),
             Expanded(
-              child: Text('Page Number',
-                style: Theme.of(context).textTheme.bodyMedium),
-            ),
-            Container(
-              width: 68,
-              height: 46,
-              decoration: BoxDecoration(
-                border: Border(
-                  right: BorderSide(color: Theme.of(context).dividerColor),
+              child: SizedBox(
+                height: 40,
+                child: TextField(
+                  controller: _pageNumberLabelController,
+                  expands: true,
+                  minLines: null,
+                  maxLines: null,
+                  textAlignVertical: TextAlignVertical.center,
+                  decoration: const InputDecoration(
+                    hintText: 'Document label',
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('On / Off', style: TextStyle(fontSize: 10)),
-                  SizedBox(
-                    height: 24,
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: Switch.adaptive(
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        value: visible,
-                        onChanged: (value) => setState(() =>
-                          _config['pageNumbersEnabled'] = value),
+            ),
+            Transform.translate(
+              offset: const Offset(2, 0),
+              child: Container(
+                width: 68,
+                height: 46,
+                decoration: BoxDecoration(
+                  border: Border(
+                    right: BorderSide(color: Theme.of(context).dividerColor),
+                  ),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(0, -2),
+                      child: const Text('On / Off', style: TextStyle(fontSize: 10)),
+                    ),
+                    SizedBox(
+                      height: 24,
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: Switch.adaptive(
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          value: visible,
+                          onChanged: (value) => setState(() =>
+                            _config['pageNumbersEnabled'] = value),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-            SizedBox(
-              width: 72,
-              height: 46,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('Required', style: TextStyle(fontSize: 10)),
-                  SizedBox(
-                    height: 30,
-                    child: Center(
-                      child: SizedBox(
-                        width: 28,
-                        height: 28,
-                        child: FittedBox(
-                          fit: BoxFit.contain,
-                          child: Checkbox(
-                            visualDensity: VisualDensity.compact,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            value: required,
-                            onChanged: visible
-                                ? (value) => setState(() =>
-                                    _config['pageNumberRequired'] = value == true)
-                                : null,
+            Transform.translate(
+              offset: const Offset(2, 0),
+              child: SizedBox(
+                width: 72,
+                height: 46,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text('Required', style: TextStyle(fontSize: 10)),
+                    SizedBox(
+                      height: 30,
+                      child: Center(
+                        child: SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: FittedBox(
+                            fit: BoxFit.contain,
+                            child: Checkbox(
+                              visualDensity: VisualDensity.compact,
+                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              value: required,
+                              onChanged: visible
+                                  ? (value) => setState(() =>
+                                      _config['pageNumberRequired'] = value == true)
+                                  : null,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -1645,6 +1676,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         if (label.isNotEmpty) field['label'] = label;
       }
       _config['fields'] = fields;
+      final pageNumberLabel = _pageNumberLabelController.text.trim();
+      _config['pageNumberLabel'] = pageNumberLabel.isEmpty ? 'Page' : pageNumberLabel;
       if (widget.format == 'E-Stamp') {
         final enableVendorStampLabel =
             _enableVendorStampLabelController.text.trim();
@@ -1718,6 +1751,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     _declarationUrduController.dispose();
     _enableVendorStampLabelController.dispose();
     _qrVerificationTextController.dispose();
+    _pageNumberLabelController.dispose();
     super.dispose();
   }
 

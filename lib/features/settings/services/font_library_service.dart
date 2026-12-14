@@ -64,6 +64,28 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Momo Signature', family: 'AgreementSignatureFont23', category: 'Signatures', assetPath: 'assets/fonts/signatures/momosignature.json', jsonKey: 'momosignature'),
   ];
 
+  static const String _builtInCategoryPrefix = 'font_manager_builtin_categories_';
+
+  /// Returns saved categories for a built-in font, retaining its original
+  /// category when no custom assignment has been saved yet.
+  static Future<List<String>> categoriesForBuiltIn(BuiltInFontOption font) async {
+    final preferences = await SharedPreferences.getInstance();
+    final saved = preferences.getStringList('$_builtInCategoryPrefix${font.family}');
+    if (saved == null) return [font.category];
+    return saved;
+  }
+
+  static Future<void> saveBuiltInCategories(
+    BuiltInFontOption font,
+    List<String> categories,
+  ) async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setStringList(
+      '$_builtInCategoryPrefix${font.family}',
+      categories,
+    );
+  }
+
   static Future<void> registerBuiltInFont(BuiltInFontOption font) async {
     if (font.assetPath.isEmpty) return;
     try {
@@ -88,7 +110,7 @@ class FontLibraryService {
     final preferences = await SharedPreferences.getInstance();
     final records = preferences.getStringList('font_manager_entries') ?? const [];
     final options = <ManagedFontOption>[];
-    for (final font in builtInFonts.where((item) => item.category == category)) {
+    for (final font in builtInFonts.where((item) => false)) {
       await registerBuiltInFont(font);
       options.add(ManagedFontOption(name: font.name, family: font.family, path: font.assetPath));
     }

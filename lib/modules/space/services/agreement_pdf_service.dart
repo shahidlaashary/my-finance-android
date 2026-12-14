@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'package:barcode/barcode.dart' as barcode;
 import 'package:flutter/services.dart';
 import 'package:pdf_multilingual/pdf_multilingual.dart' as ml;

@@ -1079,7 +1079,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                   SizedBox(
-                    height: 35,
+                    height: 30,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -1088,7 +1088,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           visualDensity: VisualDensity.compact,
                           constraints: const BoxConstraints.tightFor(
                             width: 35,
-                            height: 35,
+                            height: 30,
                           ),
                           padding: EdgeInsets.zero,
                           iconSize: 30,
@@ -1102,7 +1102,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           visualDensity: VisualDensity.compact,
                           constraints: const BoxConstraints.tightFor(
                             width: 35,
-                            height: 35,
+                            height: 30,
                           ),
                           padding: EdgeInsets.zero,
                           iconSize: 30,

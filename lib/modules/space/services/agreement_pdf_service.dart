@@ -1598,12 +1598,12 @@ class AgreementPdfService {
                   pw.SizedBox(
                     width: qrSize + 50 + qrHorizontalOffset,
                     child: pw.Align(
-                      alignment: pw.Alignment.topRight,
+                      alignment: pw.Alignment.topCenter,
                       child: pw.Padding(
                         padding: const pw.EdgeInsets.only(top: 3),
                         child: pw.Text(
                           qrVerificationText,
-                          textAlign: pw.TextAlign.right,
+                          textAlign: pw.TextAlign.center,
                           style: pw.TextStyle(fontSize: fieldFontSize),
                         ),
                       ),

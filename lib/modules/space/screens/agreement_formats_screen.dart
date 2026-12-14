@@ -1061,7 +1061,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                   SizedBox(
-                    height: 27,
+                    height: 20,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

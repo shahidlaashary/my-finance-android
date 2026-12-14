@@ -1541,31 +1541,30 @@ class AgreementPdfService {
                 style: pw.TextStyle(fontSize: _headingFontSize(data) + 3, fontWeight: pw.FontWeight.bold,
                   decoration: pw.TextDecoration.underline))),
             pw.SizedBox(height: 12),
-            pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-              children: [
-                pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                  pw.Expanded(child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      if (barcodeEnabled && stampBarcodeValue.isNotEmpty) ...[
-                        pw.BarcodeWidget(
-                          barcode: stampBarcode,
-                          data: stampBarcodeValue,
-                          width: barcodeWidth,
-                          height: barcodeHeight,
-                          drawText: false,
-                        ),
-                        pw.SizedBox(height: barcodeFieldGap),
-                      ],
-                      ...fields.take(3).toList().asMap().entries
-                        .map((entry) => fieldRow(entry.value, entry.key)),
-                    ],
-                  )),
-                ]),
-                if (qrCodeEnabled)
-                  pw.Align(
-                    alignment: pw.Alignment.center,
+            pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+              pw.Expanded(child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  if (barcodeEnabled && stampBarcodeValue.isNotEmpty) ...[
+                    pw.BarcodeWidget(
+                      barcode: stampBarcode,
+                      data: stampBarcodeValue,
+                      width: barcodeWidth,
+                      height: barcodeHeight,
+                      drawText: false,
+                    ),
+                    pw.SizedBox(height: barcodeFieldGap),
+                  ],
+                  ...fields.take(3).toList().asMap().entries
+                    .map((entry) => fieldRow(entry.value, entry.key)),
+                ],
+              )),
+              if (qrCodeEnabled) ...[
+                pw.SizedBox(width: 12),
+                pw.SizedBox(
+                  width: qrSize + 50 + qrHorizontalOffset,
+                  child: pw.Align(
+                    alignment: pw.Alignment.topCenter,
                     child: pw.Container(
                       width: qrSize,
                       height: qrSize,
@@ -1577,19 +1576,31 @@ class AgreementPdfService {
                       ),
                     ),
                   ),
-                if (qrCodeEnabled && qrVerificationTextEnabled)
-                  pw.Container(
-                    width: double.infinity,
-                    alignment: pw.Alignment.centerRight,
-                    padding: const pw.EdgeInsets.only(top: 3),
-                    child: pw.Text(
-                      qrVerificationText,
-                      textAlign: pw.TextAlign.right,
-                      style: pw.TextStyle(fontSize: fieldFontSize),
+                ),
+              ],
+            ]),
+            if (qrCodeEnabled && qrVerificationTextEnabled)
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Expanded(child: pw.SizedBox()),
+                  pw.SizedBox(width: 12),
+                  pw.SizedBox(
+                    width: qrSize + 50 + qrHorizontalOffset,
+                    child: pw.Align(
+                      alignment: pw.Alignment.topRight,
+                      child: pw.Padding(
+                        padding: const pw.EdgeInsets.only(top: 3),
+                        child: pw.Text(
+                          qrVerificationText,
+                          textAlign: pw.TextAlign.right,
+                          style: pw.TextStyle(fontSize: fieldFontSize),
+                        ),
+                      ),
                     ),
                   ),
-              ],
-            ),
+                ],
+              ),
             if (vendorStamp != null &&
                 vendorStampPosition == 'belowQrCode')
               pw.Row(

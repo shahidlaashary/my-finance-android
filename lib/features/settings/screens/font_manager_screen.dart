@@ -33,8 +33,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         'Fonts available while composing agreement templates.'),
     _FontCategory('Signatures', Icons.draw_outlined,
         'Fonts used for signature styles.'),
-    _FontCategory('PDF & Documents', Icons.picture_as_pdf_outlined,
-        'Fonts used when generating PDFs and documents.'),
   ];
 
   @override

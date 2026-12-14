@@ -725,8 +725,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             const SizedBox(height: 6),
             Row(
               children: [
-                optionCard('declarationEnabled', 'Declaration'),
-                const SizedBox(width: 8),
                 optionCard('pageNumbersEnabled', 'Page Number'),
               ],
             ),
@@ -759,17 +757,52 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
             ),
             const Divider(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Declaration Content',
-                                style: Theme.of(context).textTheme.titleSmall),
-                              const SizedBox(height: 10),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text('Declaration',
+                        style: Theme.of(context).textTheme.bodyMedium),
+                    ),
+                    SizedBox(
+                      height: 24,
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: Switch.adaptive(
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          value: _config['declarationEnabled'] != false,
+                          onChanged: (value) => setState(
+                              () => _config['declarationEnabled'] = value),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Declaration Content',
+                      style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 6),
                               DropdownButtonFormField<String>(
-                                value: _config['declarationType']?.toString() == 'accuracy'
-                                    ? 'accuracy' : 'standard',
+                                value: const {
+                                  'standard',
+                                  'accuracy',
+                                  'transaction',
+                                }.contains(_config['declarationType']?.toString())
+                                    ? _config['declarationType']?.toString()
+                                    : 'standard',
                                 isExpanded: true,
                                 decoration: const InputDecoration(
                                   labelText: 'Declaration',
@@ -935,9 +968,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                   label: const Text('Reset to Default'),
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

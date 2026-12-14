@@ -358,8 +358,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                         Expanded(child: Text('Text ${index + 1}', style: Theme.of(ctx).textTheme.labelLarge)),
                         if (textBlocks.length > 1)
                           IconButton(
-                            visualDensity: VisualDensity.compact,
-                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                             onPressed: () => setDialogState(() {
                               controller.dispose();
                               textBlocks.removeAt(index);

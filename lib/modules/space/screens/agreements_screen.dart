@@ -396,6 +396,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   int? _recordId;
   int? _selectedTemplateId;
   String _pageSize = 'Legal';
+  String _language = 'English';
+  static const List<String> _agreementLanguages = ['English', 'Urdu'];
   static const List<String> _pageSizes = ['A3', 'A4', 'A5', 'Legal', 'Letter', 'Custom Size'];
   static const List<String> _firstPartyRoleOptions = ['Owner / Rights Holder', 'Authorized Representative'];
   static const List<String> _secondPartyRoleOptions = ['Exclusive Rights Licensee', 'Authorized Representative'];
@@ -468,6 +470,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _category = TextEditingController(text: r['category']?.toString() ?? '');
     final savedPageSize = r['page_size']?.toString() ?? '';
     _pageSize = _pageSizes.contains(savedPageSize) ? savedPageSize : 'Legal';
+    final savedLanguage = r['language']?.toString() ?? 'English';
+    _language = _agreementLanguages.contains(savedLanguage) ? savedLanguage : 'English';
     _partyOne = TextEditingController(text: r['party_one']?.toString() ?? '');
     _partyTwo = TextEditingController(text: r['party_two']?.toString() ?? '');
     _end = TextEditingController(text: r['end_date']?.toString() ?? '');
@@ -778,8 +782,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         }).toList();
 
   Future<void> _refreshReasonOptions() async {
-    final titles = await AgreementTemplateService.instance.getReasonTitles();
-    if (!mounted) return;
+    final language = _language;
+    final titles = await AgreementTemplateService.instance.getReasonTitles(language: language);
+    if (!mounted || _language != language) return;
     final selected = _reason.text.trim();
     if (_recordId != null && selected.isNotEmpty && !titles.contains(selected)) {
       // Keep a deleted/renamed Reason visible only while editing its existing agreement.
@@ -788,7 +793,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (selected.isEmpty || !titles.contains(selected)) {
       _reason.text = titles.contains('Music Rights Agreement')
           ? 'Music Rights Agreement'
-          : (titles.isNotEmpty ? titles.first : AgreementTemplateService.defaultTitle);
+          : (titles.isNotEmpty ? titles.first : '');
       _category.text = _reason.text;
     }
     setState(() => _reasonOptions = titles);
@@ -799,12 +804,20 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _loadReasonClauses() async {
     final selectedReason = _reason.text.trim();
+    final language = _language;
+    if (selectedReason.isEmpty) {
+      _selectedTemplateId = null;
+      _clauseBodySnapshot = '';
+      _loadClausesIntoEditor('');
+      if (mounted) setState(() {});
+      return;
+    }
     final templateRecord = await AgreementTemplateService.instance
-        .getTemplateRecordForReason(selectedReason);
+        .getTemplateRecordForReason(selectedReason, language: language);
     var clauses = templateRecord?['body']?.toString() ??
-        await AgreementTemplateService.instance.getTemplateForReason(selectedReason);
+        await AgreementTemplateService.instance.getTemplateForReason(selectedReason, language: language);
     var richSnapshot = templateRecord?['body']?.toString() ??
-        await AgreementTemplateService.instance.getRichTemplateForReason(selectedReason);
+        await AgreementTemplateService.instance.getRichTemplateForReason(selectedReason, language: language);
     final selectedTemplateId = (templateRecord?['id'] as num?)?.toInt();
     if (clauses.trim().isEmpty && widget.record?['category']?.toString() == selectedReason) {
       // If its template was deleted, keep the clause snapshot already attached to this saved agreement.
@@ -812,7 +825,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           widget.record?['agreement_clauses']?.toString() ?? '';
       richSnapshot = clauses;
     }
-    if (!mounted || _reason.text.trim() != selectedReason) return;
+    if (!mounted || _reason.text.trim() != selectedReason || _language != language) return;
     _selectedTemplateId = selectedTemplateId;
     _loadClausesIntoEditor(richSnapshot);
     setState(() {});
@@ -1928,7 +1941,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'first_party_signed': _firstPartySignedController.text, 'second_party_signed': _secondPartySignedController.text,
         'agreement_date': _agreementDate.text, 'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text, 'template_id': _selectedTemplateId,
-        'page_size': _pageSize, 'template_title_snapshot': _agreementFormat,
+        'page_size': _pageSize, 'language': _language, 'template_title_snapshot': _agreementFormat,
         'template_body_snapshot': _clauseBodySnapshot,
         'agreement_stage': _stageTwo ? 2 : 1, 'agreement_clauses': _agreementClauses.text,
         'signature_label': _signatureLabel.text, 'label_name': _labelName.text,
@@ -2098,6 +2111,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'termination_reason': _terminationReason.text,
         'template_id': _selectedTemplateId,
         'page_size': _pageSize,
+        'language': _language,
         'template_title_snapshot': _agreementFormat,
         'template_body_snapshot': _clauseBodySnapshot,
         'agreement_stage': _isEStampFormat ? (_stageTwo ? 2 : 1) : 2,
@@ -2194,7 +2208,30 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     },
                   )),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
+                    openBelow: true,
+                    value: _agreementLanguages.contains(_language) ? _language : 'English',
+                    decoration: const InputDecoration(labelText: 'Language', border: OutlineInputBorder(), isDense: true),
+                    items: _agreementLanguages.map((language) => DropdownMenuItem<String>(
+                      value: language, child: Text(language, overflow: TextOverflow.ellipsis),
+                    )).toList(),
+                    onChanged: _saving ? null : (language) async {
+                      if (language == null || language == _language) return;
+                      setState(() {
+                        _language = language;
+                        _reason.clear();
+                        _category.clear();
+                        _selectedTemplateId = null;
+                        if (!_isEStampFormat) _title.clear();
+                      });
+                      await _refreshReasonOptions();
+                      await _loadReasonClauses();
+                    },
+                  )),
+                ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                     openBelow: true,

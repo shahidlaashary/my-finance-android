@@ -358,7 +358,8 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                         Expanded(child: Text('Text ${index + 1}', style: Theme.of(ctx).textTheme.labelLarge)),
                         if (textBlocks.length > 1)
                           IconButton(
-                                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                             onPressed: () => setDialogState(() {
                               controller.dispose();
                               textBlocks.removeAt(index);
@@ -566,7 +567,6 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 trackHeight: 2,
                 thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
                 overlayShape: const RoundSliderOverlayShape(overlayRadius: 11),
-                visualDensity: VisualDensity.compact,
               ),
               child: Slider(
                 value: value, min: min, max: max, onChanged: onChanged,

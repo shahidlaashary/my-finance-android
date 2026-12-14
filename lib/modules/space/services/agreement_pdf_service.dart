@@ -1474,9 +1474,11 @@ class AgreementPdfService {
     final requestedQrOffset =
         (qrOffsets[pageSizeKey] as num?)?.toDouble() ?? 0.0;
     final maxQrOffset =
-        (pageFormat.width / 2 - 61.2 - qrSize).clamp(0.0, double.infinity);
+        (pageFormat.width / 2 - 61.2 - qrSize)
+            .clamp(0.0, double.infinity)
+            .toDouble();
     final qrHorizontalOffset = qrCodeEnabled
-        ? requestedQrOffset.clamp(0.0, maxQrOffset)
+        ? requestedQrOffset.clamp(0.0, maxQrOffset).toDouble()
         : 0.0;
     final stampQr = barcode.Barcode.qrCode();
     final qrVerificationTextEnabled =

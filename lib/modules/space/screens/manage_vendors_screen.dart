@@ -145,7 +145,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
               : const Text('Manage Vendors'),
           actions: [
             IconButton(
-              constraints: const BoxConstraints.tightFor(width: 40, height: 48),
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               tooltip: 'Manage Stamps',
               icon: const Icon(Icons.verified_outlined),
@@ -156,7 +156,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
               ),
             ),
             IconButton(
-              constraints: const BoxConstraints.tightFor(width: 40, height: 48),
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               tooltip: _searching ? 'Close search' : 'Search vendors',
               icon: Icon(_searching ? Icons.close : Icons.search),
@@ -166,7 +166,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
               }),
             ),
             IconButton(
-              constraints: const BoxConstraints.tightFor(width: 40, height: 48),
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               tooltip: 'Add Vendor',
               icon: const Icon(Icons.add),

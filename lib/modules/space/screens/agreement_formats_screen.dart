@@ -935,28 +935,31 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               child: SizedBox(
                 width: 35,
                 height: 30,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 7),
-                    child: SizedBox(
-                      width: 20,
-                      height: 26,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          4,
-                          (_) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 1),
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 7),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  _dragDot(),
-                                  const SizedBox(width: 3),
-                                  _dragDot(),
-                                ],
+                child: ColoredBox(
+                  color: Colors.transparent,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 7),
+                      child: SizedBox(
+                        width: 20,
+                        height: 26,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(
+                            4,
+                            (_) => Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 1),
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 7),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    _dragDot(),
+                                    const SizedBox(width: 3),
+                                    _dragDot(),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

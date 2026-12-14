@@ -615,35 +615,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
             _barcodeQrControlsCard(),
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(2, 10, 2, 0),
-              child: DropdownButtonFormField<String>(
-                value: const {
-                  'belowQrCode',
-                  'belowDetails',
-                  'belowDeclaration',
-                  'afterAgreement',
-                }.contains(_config['vendorStampPosition'])
-                    ? _config['vendorStampPosition'] as String
-                    : 'belowQrCode',
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Vendor Stamp Position',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'belowQrCode', child: Text('Below QR Code')),
-                  DropdownMenuItem(value: 'belowDetails', child: Text('Below E-Stamp Details')),
-                  DropdownMenuItem(value: 'belowDeclaration', child: Text('Below Declaration')),
-                  DropdownMenuItem(value: 'afterAgreement', child: Text('After Agreement Section')),
-                ],
-                onChanged: (value) => setState(
-                  () => _config['vendorStampPosition'] = value ?? 'belowQrCode',
-                ),
-              ),
-            ),
             Card(
               margin: EdgeInsets.zero,
               child: Padding(
@@ -843,6 +814,35 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                 ),
                               ],
                   ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: DropdownButtonFormField<String>(
+                value: const {
+                  'belowQrCode',
+                  'belowDetails',
+                  'belowDeclaration',
+                  'afterAgreement',
+                }.contains(_config['vendorStampPosition'])
+                    ? _config['vendorStampPosition'] as String
+                    : 'belowQrCode',
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Vendor Stamp Position',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'belowQrCode', child: Text('Below QR Code')),
+                  DropdownMenuItem(value: 'belowDetails', child: Text('Below E-Stamp Details')),
+                  DropdownMenuItem(value: 'belowDeclaration', child: Text('Below Declaration')),
+                  DropdownMenuItem(value: 'afterAgreement', child: Text('After Agreement Section')),
+                ],
+                onChanged: (value) => setState(
+                  () => _config['vendorStampPosition'] = value ?? 'belowQrCode',
                 ),
               ),
             ),

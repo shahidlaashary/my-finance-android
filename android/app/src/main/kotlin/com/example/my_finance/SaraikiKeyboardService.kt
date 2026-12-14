@@ -40,9 +40,10 @@ class SaraikiKeyboardService : InputMethodService() {
             if (currentLayout == Layout.SARAIKI) {
                 addRow(root, listOf("ٻ", "ڄ", "ݙ", "ڳ", "ݨ"), rtl = true, keyHeight = 48)
             }
-            addRow(root, listOf("ق", "و", "ع", "ر", "ت", "ے", "ء", "ی", "ہ", "پ"), rtl = true)
-            addRow(root, listOf("ا", "س", "د", "ف", "گ", "ح", "ج", "ک", "ل"), rtl = true)
-            addRow(root, listOf("ز", "ش", "چ", "ط", "ب", "ن", "م", "ں", "⌫"), rtl = true)
+            addRow(root, listOf("ق", "و", "ع", "ر", "ت", "ٹ", "ث", "ص", "ض", "ط", "ظ"), rtl = true)
+            addRow(root, listOf("ا", "س", "د", "ڈ", "ذ", "ف", "غ", "گ", "ح", "خ", "ج"), rtl = true)
+            addRow(root, listOf("ز", "ژ", "ش", "چ", "ب", "پ", "ک", "ل", "م", "ن", "ں"), rtl = true)
+            addRow(root, listOf("ء", "ی", "ے", "ئ", "ہ", "ھ", "ڑ", "آ", "ؤ", "⌫"), rtl = true)
             addBottomRow(root, rtl = true)
         }
         return root

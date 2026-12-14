@@ -116,7 +116,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               onChanged: _selectVendor,
             ),
             const SizedBox(height: 8),
-            DropdownButtonFormField<int>(
+            DropdownButtonFormField<int?>(
               value: defaultExists ? _selectedDefaultStampId : null,
               isExpanded: true,
               decoration: const InputDecoration(
@@ -124,14 +124,19 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 border: OutlineInputBorder(),
                 isDense: true,
               ),
-              hint: const Text('No default stamp'),
-              items: vendorStamps.map((stamp) => DropdownMenuItem<int>(
-                value: stamp['id'] as int,
-                child: Text(
-                  stamp['name']?.toString() ?? 'Stamp',
-                  overflow: TextOverflow.ellipsis,
+              items: [
+                const DropdownMenuItem<int?>(
+                  value: null,
+                  child: Text('No default stamp'),
                 ),
-              )).toList(),
+                ...vendorStamps.map((stamp) => DropdownMenuItem<int?>(
+                  value: stamp['id'] as int,
+                  child: Text(
+                    stamp['name']?.toString() ?? 'Stamp',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                )),
+              ],
               onChanged: _selectedVendorId == null ? null : _saveDefaultStamp,
             ),
           ],

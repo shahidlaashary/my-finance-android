@@ -3231,7 +3231,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
                 child: const FittedBox(fit: BoxFit.scaleDown, child: Text('View More')),
               ),
             ),
-          if (_mode == 1 && _visibleFonts < _handwritingFonts.length)
+          if (_mode == 1 && _visibleFonts < _signatureFontCount)
             const SizedBox(width: 5),
           if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))
             Expanded(

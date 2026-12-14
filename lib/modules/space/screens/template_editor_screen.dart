@@ -113,7 +113,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             const ListTile(title: Text('Font Library', style: TextStyle(fontWeight: FontWeight.bold))),
             ...fonts.map((font) => ListTile(
               title: Text(font.name, style: TextStyle(fontFamily: font.family)),
-              subtitle: Text('Imported font'),
+              subtitle: Text(font.path.startsWith('assets/') ? 'Built-in font' : 'Imported font'),
               onTap: () => Navigator.pop(context, font),
             )),
           ],

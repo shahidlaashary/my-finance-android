@@ -31,7 +31,6 @@ class FontLibraryService {
   FontLibraryService._();
 
   static const List<BuiltInFontOption> builtInFonts = [
-    BuiltInFontOption(name: 'Jameel Noori Nastaleeq', family: 'JameelNooriNastaleeq', category: 'App Languages', assetPath: 'assets/fonts/languages/Jameel Noori Nastaleeq Regular.ttf'),
     BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/Nafees Regular.ttf'),
     BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/Kaneez.ttf'),
     BuiltInFontOption(name: 'Helvetica', family: 'Helvetica', category: 'PDF & Documents', assetPath: ''),

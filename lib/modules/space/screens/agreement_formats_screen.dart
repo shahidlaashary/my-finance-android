@@ -645,35 +645,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ),
               ),
             ),
-            const Divider(height: 12),
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text('Declaration',
-                        style: Theme.of(context).textTheme.bodyMedium),
-                    ),
-                    SizedBox(
-                      height: 24,
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        child: Switch.adaptive(
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          value: _config['declarationEnabled'] != false,
-                          onChanged: (value) => setState(
-                              () => _config['declarationEnabled'] = value),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
             Card(
               margin: EdgeInsets.zero,
               child: Padding(
@@ -681,10 +652,59 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Declaration Content',
-                      style: Theme.of(context).textTheme.titleSmall),
-                    const SizedBox(height: 6),
-                              DropdownButtonFormField<String>(
+                    Row(
+                      children: [
+                        Text('Declaration',
+                          style: Theme.of(context).textTheme.bodyMedium),
+                        const SizedBox(width: 6),
+                        SizedBox(
+                          height: 24,
+                          child: FittedBox(
+                            fit: BoxFit.contain,
+                            child: Switch.adaptive(
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              value: _config['declarationEnabled'] != false,
+                              onChanged: (value) => setState(
+                                () => _config['declarationEnabled'] = value),
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          tooltip: 'Reset declaration',
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints(
+                            minWidth: 32, minHeight: 32),
+                          padding: EdgeInsets.zero,
+                          onPressed: () => setState(() {
+                            _config['declarationLanguage'] = 'English';
+                            final accuracy =
+                                _config['declarationType']?.toString() == 'accuracy';
+                            final transaction =
+                                _config['declarationType']?.toString() == 'transaction';
+                            _declarationEnglishController.text = accuracy
+                                ? AgreementFormatService.defaultAccuracyDeclarationEnglish
+                                : transaction
+                                    ? AgreementFormatService.defaultTransactionDeclarationEnglish
+                                    : AgreementFormatService.defaultDeclarationEnglish;
+                            _declarationUrduController.text = accuracy
+                                ? AgreementFormatService.defaultAccuracyDeclarationUrdu
+                                : transaction
+                                    ? AgreementFormatService.defaultTransactionDeclarationUrdu
+                                    : AgreementFormatService.defaultDeclarationUrdu;
+                          }),
+                          icon: const Icon(Icons.restart_alt, size: 20),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 4,
+                          child: DropdownButtonFormField<String>(
                                 value: const {
                                   'standard',
                                   'accuracy',
@@ -750,9 +770,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                                 AgreementFormatService.defaultDeclarationUrdu);
                                   });
                                 },
-                              ),
-                              const SizedBox(height: 10),
-                              DropdownButtonFormField<String>(
+                              ),,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 1,
+                          child: DropdownButtonFormField<String>(
                                 value: declarationLanguage,
                                 isExpanded: true,
                                 decoration: const InputDecoration(
@@ -767,7 +790,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                 ],
                                 onChanged: (value) => setState(() =>
                                   _config['declarationLanguage'] = value ?? 'English'),
-                              ),
+                              ),,
+                        ),
+                      ],
+                    ),
                               if (declarationLanguage == 'English' ||
                                   declarationLanguage == 'Both') ...[
                                 const SizedBox(height: 12),
@@ -833,30 +859,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                   ),
                                 ),
                               ],
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton.icon(
-                                  onPressed: () => setState(() {
-                                    _config['declarationLanguage'] = 'English';
-                                    final accuracy =
-                                        _config['declarationType']?.toString() == 'accuracy';
-                                    final transaction =
-                                        _config['declarationType']?.toString() == 'transaction';
-                                    _declarationEnglishController.text = accuracy
-                                        ? AgreementFormatService.defaultAccuracyDeclarationEnglish
-                                        : transaction
-                                            ? AgreementFormatService.defaultTransactionDeclarationEnglish
-                                            : AgreementFormatService.defaultDeclarationEnglish;
-                                    _declarationUrduController.text = accuracy
-                                        ? AgreementFormatService.defaultAccuracyDeclarationUrdu
-                                        : transaction
-                                            ? AgreementFormatService.defaultTransactionDeclarationUrdu
-                                            : AgreementFormatService.defaultDeclarationUrdu;
-                                  }),
-                                  icon: const Icon(Icons.restart_alt, size: 18),
-                                  label: const Text('Reset to Default'),
-                                ),
-                              ),
                   ],
                 ),
               ),

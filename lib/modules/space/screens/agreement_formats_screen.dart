@@ -676,9 +676,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                   DropdownMenuItem(value: 'standard',
                                     child: Text('Standard Declaration')),
                                   DropdownMenuItem(value: 'accuracy',
-                                    child: Text('Information Accuracy Declaration')),
+                                    child: Text('Information Accuracy')),
                                   DropdownMenuItem(value: 'transaction',
-                                    child: Text('Transaction Validity & Verification Note')),
+                                    child: Text('Transaction & Verification')),
                                 ],
                                 onChanged: (value) {
                                   if (value == null) return;

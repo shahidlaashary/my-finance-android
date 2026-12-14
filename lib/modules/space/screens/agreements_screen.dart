@@ -405,7 +405,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _enableDescriptionOnForm = true;
   int _stampDescriptionDropdownRevision = 0;
   static const List<String> _stampAgentOptions = ['Self', 'Signatory'];
-  List<String> _reasonOptions = AgreementTemplateService.reasons.toList();
+  List<String> _reasonOptions = [];
   String _firstPartySign = '';
   String _secondPartySign = '';
   bool _isTerminated = false;
@@ -795,6 +795,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ? 'Music Rights Agreement'
           : (titles.isNotEmpty ? titles.first : '');
       _category.text = _reason.text;
+      if (!_isEStampFormat && _title.text.trim().isEmpty) _title.text = _reason.text;
     }
     setState(() => _reasonOptions = titles);
     if (_reason.text.trim() != selected && _agreementFormat.isNotEmpty) {

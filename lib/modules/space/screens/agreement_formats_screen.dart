@@ -619,7 +619,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Card(
               margin: EdgeInsets.zero,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+                padding: const EdgeInsets.all(10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1246,7 +1246,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             return _CardField(field, index, stageFields);
           },
         ),
-        if (includeVendorStampCard) _barcodeQrControlsCard(),
+        if (includeVendorStampCard) ...[
+          _barcodeQrControlsCard(),
+          const SizedBox(height: 8),
+          _eStampPdfDisplaySettings(),
+        ],
       ],
     );
   }
@@ -1533,10 +1537,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             _slider('Body Font Size', 'bodyFontSize', 8, 16, .5),
             _slider('Heading Font Size', 'headingFontSize', 10, 24, .5),
             _slider('Line Spacing', 'lineSpacing', 0, 10, .5),
-            if (widget.format == 'E-Stamp') ...[
-              const SizedBox(height: 8),
-              _eStampPdfDisplaySettings(),
-            ],
             const SizedBox(height: 20),
             Row(children: [
               Expanded(child: Text('Document Fields', style: Theme.of(context).textTheme.titleMedium)),

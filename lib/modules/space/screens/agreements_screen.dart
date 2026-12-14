@@ -12,6 +12,7 @@ import 'package:printing/printing.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:my_finance/features/settings/services/font_library_service.dart';
 import 'package:image/image.dart' as img;
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -2698,6 +2699,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
   ];
   Future<void>? _fontLoadFuture;
   bool _fontsLoaded = false;
+  List<ManagedFontOption> _managedSignatureFonts = [];
   String? _fontLoadError;
   int _selectedFont = 0;
   int _visibleFonts = 6;
@@ -2740,7 +2742,11 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
           ..addFont(Future<ByteData>.value(ByteData.sublistView(fontBytes)));
         await loader.load();
       }
-      if (mounted) setState(() => _fontsLoaded = true);
+      _managedSignatureFonts = await FontLibraryService.loadForCategory('Signatures');
+      if (mounted) setState(() {
+        _fontsLoaded = true;
+        _visibleFonts = _signatureFontCount < 6 ? _signatureFontCount : 6;
+      });
     } catch (error) {
       if (mounted) setState(() => _fontLoadError = error.toString());
     }
@@ -3207,10 +3213,10 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     actions: [
       Row(
         children: [
-          if (_mode == 1 && _visibleFonts < _handwritingFonts.length)
+          if (_mode == 1 && _visibleFonts < _signatureFontCount)
             Expanded(
               child: OutlinedButton(
-                onPressed: () => setState(() => _visibleFonts = (_visibleFonts + 6).clamp(0, _handwritingFonts.length).toInt()),
+                onPressed: () => setState(() => _visibleFonts = (_visibleFonts + 6).clamp(0, _signatureFontCount).toInt()),
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
                 child: const FittedBox(fit: BoxFit.scaleDown, child: Text('View More')),
               ),

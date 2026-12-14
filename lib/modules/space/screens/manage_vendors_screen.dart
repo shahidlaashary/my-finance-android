@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/widgets/e_stamp_vendor_editor.dart';
+import 'vendor_stamps_screen.dart';
 
 class ManageVendorsScreen extends StatefulWidget {
   const ManageVendorsScreen({super.key});
@@ -143,6 +144,15 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                 )
               : const Text('Manage Vendors'),
           actions: [
+            IconButton(
+              tooltip: 'Manage Stamps',
+              icon: const Icon(Icons.verified_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const VendorStampsScreen(),
+                ),
+              ),
+            ),
             IconButton(
               tooltip: _searching ? 'Close search' : 'Search vendors',
               icon: Icon(_searching ? Icons.close : Icons.search),

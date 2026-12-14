@@ -139,6 +139,42 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               ],
               onChanged: _selectedVendorId == null ? null : _saveDefaultStamp,
             ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              value: const {
+                'belowQrCode',
+                'belowDetails',
+                'belowDeclaration',
+                'afterAgreement',
+              }.contains(_formatConfig['vendorStampPosition'])
+                  ? _formatConfig['vendorStampPosition'] as String
+                  : 'belowQrCode',
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Vendor Stamp Position',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              items: const [
+                DropdownMenuItem(value: 'belowQrCode', child: Text('Below QR Code')),
+                DropdownMenuItem(value: 'belowDetails', child: Text('Below E-Stamp Details')),
+                DropdownMenuItem(value: 'belowDeclaration', child: Text('Below Declaration')),
+                DropdownMenuItem(value: 'afterAgreement', child: Text('After Agreement Section')),
+              ],
+              onChanged: (value) async {
+                if (value == null) return;
+                final updated = <String, Object?>{
+                  ..._formatConfig,
+                  'vendorStampPosition': value,
+                };
+                await AgreementFormatService.instance.saveFormat('E-Stamp', updated);
+                if (!mounted) return;
+                setState(() => _formatConfig = updated);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Vendor stamp position saved.')),
+                );
+              },
+            ),
           ],
         ),
       ),

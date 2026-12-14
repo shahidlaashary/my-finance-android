@@ -1124,14 +1124,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         widget.format == 'E-Stamp' && stage == 'Stage 1';
     final includePageNumberCard = stage == 'Stage 2';
 
-    // Keep built-in/system fields before custom fields so newly added custom
-    // fields start after the QR verification field (Stage 1) or Page field
-    // (Stage 2), while saved manual ordering remains respected.
-    final customFields = stageFields
-        .where((field) => field['custom'] == true)
-        .toList();
-    stageFields.removeWhere((field) => field['custom'] == true);
-
+    // Build the normal/system fields first, then apply the user's saved
+    // ordering. Custom fields are placed after the stage's fixed anchor:
+    // QR verification in Stage 1 and Page in Stage 2.
     if (includePageNumberCard) {
       stageFields.add(<String, Object?>{
         'key': '__page_number__',
@@ -1159,8 +1154,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       stageFields.add(qrTextCard);
     }
 
-    stageFields.addAll(customFields);
-
     final savedOrder = (_config[
       includeVendorStampCard ? 'stage1Order' : 'stage2Order'
     ] as List? ?? []).map((key) => key.toString()).toList();
@@ -1176,6 +1169,30 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           order.indexOf(a['key'].toString()).compareTo(
               order.indexOf(b['key'].toString())));
     }
+
+    // Keep custom fields together, in their saved/manual order, after the
+    // fixed anchor. This also corrects older saved orders that put them above
+    // QR verification or Page. The Stage 1 controls card remains below the
+    // complete list and is not part of this reorderable section.
+    final customFields = stageFields
+        .where((field) => field['custom'] == true)
+        .toList();
+    stageFields.removeWhere((field) => field['custom'] == true);
+
+    final anchorKey = includeVendorStampCard
+        ? '__qr_verification_text__'
+        : includePageNumberCard
+            ? '__page_number__'
+            : null;
+    if (anchorKey != null) {
+      final anchorIndex = stageFields.indexWhere(
+          (field) => field['key']?.toString() == anchorKey);
+      if (anchorIndex >= 0) {
+        final anchor = stageFields.removeAt(anchorIndex);
+        stageFields.add(anchor);
+      }
+    }
+    stageFields.addAll(customFields);
     if (stageFields.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

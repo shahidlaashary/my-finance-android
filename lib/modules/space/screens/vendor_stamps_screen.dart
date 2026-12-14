@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/vendor_stamp_service.dart';
 import '../services/my_space_service.dart';
+import '../services/agreement_format_service.dart';
 
 /// Stamp library opened from My Space > Work > Agreement Format Settings.
 class VendorStampsScreen extends StatefulWidget {
@@ -17,16 +18,127 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
   Future<List<Map<String, Object?>>>? _vendorStamps;
   List<Map<String, Object?>> _vendors = [];
   bool _loadingVendors = true;
+  int? _selectedVendorId;
+  int? _selectedDefaultStampId;
+  Map<String, Object?> _formatConfig = {};
   final _vendorStampService = VendorStampService.instance;
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {
     _vendors = await MySpaceService.instance.getEStampVendorCities();
+    _formatConfig = await AgreementFormatService.instance.getFormat('E-Stamp');
+    final defaults = Map<String, Object?>.from(
+      _formatConfig['defaultVendorStampByVendor'] as Map? ?? const {},
+    );
+    _selectedVendorId = _vendors
+        .map((vendor) => vendor['id'] as int)
+        .firstWhere(
+          (id) => defaults.containsKey('$id'),
+          orElse: () => _vendors.isEmpty ? -1 : _vendors.first['id'] as int,
+        );
+    if (_selectedVendorId! <= 0) _selectedVendorId = null;
+    _selectedDefaultStampId =
+        (defaults['$_selectedVendorId'] as num?)?.toInt();
     _refreshVendorStamps();
     _loadingVendors = false;
     if (mounted) setState(() {});
   }
-  void _refreshVendorStamps() => _vendorStamps = _vendorStampService.getVendorStamps();
+
+  void _refreshVendorStamps() =>
+      _vendorStamps = _vendorStampService.getVendorStamps();
+
+  Future<void> _selectVendor(int? id) async {
+    if (id == null) return;
+    final defaults = Map<String, Object?>.from(
+      _formatConfig['defaultVendorStampByVendor'] as Map? ?? const {},
+    );
+    setState(() {
+      _selectedVendorId = id;
+      _selectedDefaultStampId = (defaults['$id'] as num?)?.toInt();
+    });
+  }
+
+  Future<void> _saveDefaultStamp(int? stampId) async {
+    final defaults = Map<String, Object?>.from(
+      _formatConfig['defaultVendorStampByVendor'] as Map? ?? const {},
+    );
+    if (_selectedVendorId == null) return;
+    if (stampId == null) {
+      defaults.remove('$_selectedVendorId');
+    } else {
+      defaults['$_selectedVendorId'] = stampId;
+    }
+    final updated = <String, Object?>{
+      ..._formatConfig,
+      'defaultVendorStampByVendor': defaults,
+    };
+    await AgreementFormatService.instance.saveFormat('E-Stamp', updated);
+    if (!mounted) return;
+    setState(() {
+      _formatConfig = updated;
+      _selectedDefaultStampId = stampId;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Default stamp saved.')),
+    );
+  }
+
+  Widget _stampSettings(List<Map<String, Object?>> stamps) {
+    final vendorStamps = stamps.where(
+      (stamp) => stamp['vendor_id'] == _selectedVendorId,
+    ).toList();
+    final defaultExists = vendorStamps.any(
+      (stamp) => stamp['id'] == _selectedDefaultStampId,
+    );
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            DropdownButtonFormField<int>(
+              value: _vendors.any((vendor) => vendor['id'] == _selectedVendorId)
+                  ? _selectedVendorId
+                  : null,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Vendor',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              items: _vendors.map((vendor) => DropdownMenuItem<int>(
+                value: vendor['id'] as int,
+                child: Text(
+                  '${vendor['vendor_name']} • ${vendor['city']}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              )).toList(),
+              onChanged: _selectVendor,
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<int>(
+              value: defaultExists ? _selectedDefaultStampId : null,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Default Stamp',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              hint: const Text('No default stamp'),
+              items: vendorStamps.map((stamp) => DropdownMenuItem<int>(
+                value: stamp['id'] as int,
+                child: Text(
+                  stamp['name']?.toString() ?? 'Stamp',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              )).toList(),
+              onChanged: _selectedVendorId == null ? null : _saveDefaultStamp,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   String _vendorLabel(Object? id) {
     for (final vendor in _vendors) {
@@ -406,25 +518,66 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Vendor Stamps'), actions:[IconButton(onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add))]),
+    appBar: AppBar(title: const Text('Manage Stamps'), actions:[IconButton(tooltip: 'Add Stamp', onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add))]),
     floatingActionButton: FloatingActionButton.extended(onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add),label:const Text('Add Vendor Stamp')),
-    body: FutureBuilder<List<Map<String,Object?>>>(future:_vendorStamps,builder:(context,snapshot){
-      if (_loadingVendors) return const Center(child:CircularProgressIndicator());
-      if (_vendors.isEmpty) return const Center(child:Text('Add an E-Stamp vendor before creating vendor stamps.'));
-      if(snapshot.connectionState!=ConnectionState.done)return const Center(child:CircularProgressIndicator());
-      if(snapshot.hasError)return Center(child:Text('Unable to load stamps: ${snapshot.error}'));
-      final rows=snapshot.data??[];
-      if(rows.isEmpty)return const Center(child:Text('No stamps added yet.'));
-      return ListView.separated(padding:const EdgeInsets.all(16),itemCount:rows.length,
-        separatorBuilder:(_,__)=>const SizedBox(height:8),
-        itemBuilder:(context,index){final row=rows[index];return Card(child:ListTile(
-          leading:CircleAvatar(backgroundColor:_color(row['ink_color']?.toString()??'#B3261E').withValues(alpha:.12),
-            child:Icon(Icons.verified_outlined,color:_color(row['ink_color']?.toString()??'#B3261E'))),
-          title:Text(row['name']?.toString()??''), subtitle:Text('${row['stamp_type']} • ${row['shape']} • ${_vendorLabel(row['vendor_id'])}'),
-          trailing:PopupMenuButton<String>(onSelected:(v){if(v=='view')_viewVendorStamp(row);if(v=='edit')_editVendorStamp(row);if(v=='delete')_deleteVendorStamp(row);},
-            itemBuilder:(_)=>const [PopupMenuItem(value:'view',child:Text('View')),PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Delete'))]),
-        ));});
-    }),
+    body: _loadingVendors
+        ? const Center(child: CircularProgressIndicator())
+        : _vendors.isEmpty
+            ? const Center(child: Text('Add an E-Stamp vendor before creating vendor stamps.'))
+            : FutureBuilder<List<Map<String,Object?>>>(
+                future: _vendorStamps,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Center(child: Text('Unable to load stamps: ${snapshot.error}'));
+                  }
+                  final rows = snapshot.data ?? [];
+                  final vendorRows = rows.where(
+                    (row) => row['vendor_id'] == _selectedVendorId,
+                  ).toList();
+                  return Column(
+                    children: [
+                      _stampSettings(rows),
+                      Expanded(
+                        child: vendorRows.isEmpty
+                            ? const Center(child: Text('No stamps added for this vendor yet.'))
+                            : ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                                itemCount: vendorRows.length,
+                                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                                itemBuilder: (context, index) {
+                                  final row = vendorRows[index];
+                                  return Card(
+                                    child: ListTile(
+                                      leading: CircleAvatar(
+                                        backgroundColor: _color(row['ink_color']?.toString() ?? '#B3261E').withValues(alpha: .12),
+                                        child: Icon(Icons.verified_outlined, color: _color(row['ink_color']?.toString() ?? '#B3261E')),
+                                      ),
+                                      title: Text(row['name']?.toString() ?? ''),
+                                      subtitle: Text('${row['stamp_type']} • ${row['shape']}'),
+                                      trailing: PopupMenuButton<String>(
+                                        onSelected: (value) {
+                                          if (value == 'view') _viewVendorStamp(row);
+                                          if (value == 'edit') _editVendorStamp(row);
+                                          if (value == 'delete') _deleteVendorStamp(row);
+                                        },
+                                        itemBuilder: (_) => const [
+                                          PopupMenuItem(value: 'view', child: Text('View')),
+                                          PopupMenuItem(value: 'edit', child: Text('Edit')),
+                                          PopupMenuItem(value: 'delete', child: Text('Delete')),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                      ),
+                    ],
+                  );
+                },
+              ),
   );
 }
 

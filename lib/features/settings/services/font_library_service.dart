@@ -53,14 +53,19 @@ class FontLibraryService {
     return options;
   }
 
-  static Future<String?> loadDefaultForCategory(String category) async {
+  static final Map<String, Future<String?>> _defaultFontLoads = {};
+
+  static Future<String?> loadDefaultForCategory(String category) =>
+      _defaultFontLoads.putIfAbsent(category, () => _loadDefaultForCategory(category));
+
+  static Future<String?> _loadDefaultForCategory(String category) async {
     final preferences = await SharedPreferences.getInstance();
     final defaultId = preferences.getString('font_manager_default');
     if (defaultId == null) return null;
     final records = preferences.getStringList('font_manager_entries') ?? const [];
     for (final record in records) {
       try {
-        final parts = Uri.decodeComponent(record).split('\\n');
+        final parts = Uri.decodeComponent(record).split('\n');
         if (parts.length != 7 || parts[0] != defaultId) continue;
         if (!(parts[5].isNotEmpty && parts[5].split('|').contains(category))) return null;
         final file = File(parts[3]);

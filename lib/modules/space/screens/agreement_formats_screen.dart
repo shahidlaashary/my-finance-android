@@ -616,7 +616,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-            _barcodeQrControlsCard(),
             Card(
               margin: EdgeInsets.zero,
               child: Padding(
@@ -1234,6 +1233,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             return _CardField(field, index, stageFields);
           },
         ),
+        if (includeVendorStampCard) _barcodeQrControlsCard(),
       ],
     );
   }

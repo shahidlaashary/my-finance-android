@@ -425,11 +425,15 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         : null;
     return SizedBox(
       height: 36,
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
+      child: DropdownButtonFormField<String>(
           value: selected,
           isExpanded: true,
           isDense: true,
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            isDense: true,
+            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          ),
           iconSize: 18,
           style: Theme.of(context).textTheme.bodyMedium,
           selectedItemBuilder: (context) => [
@@ -520,7 +524,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             }
           },
         ),
-      ),
     );
   }
 

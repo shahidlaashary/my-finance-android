@@ -814,9 +814,13 @@ class AgreementPdfService {
     // use the page format selected by PdfPreview.
     final hasSavedPageSize = data['page_size'] != null &&
         data['page_size'].toString().trim().isNotEmpty;
+    final savedPageFormat = _pageFormat(data);
     final selectedPageFormat = hasSavedPageSize
-        ? _pageFormat(data)
-        : pageFormat ?? _pageFormat(data);
+        ? ((pageFormat?.width ?? savedPageFormat.width) >
+                (pageFormat?.height ?? savedPageFormat.height)
+            ? savedPageFormat.landscape
+            : savedPageFormat.portrait)
+        : pageFormat ?? savedPageFormat;
     final format = _value(data, 'template_title_snapshot');
     if (format == 'E-Stamp') {
       return _buildEStamp(data, pageFormat: selectedPageFormat);

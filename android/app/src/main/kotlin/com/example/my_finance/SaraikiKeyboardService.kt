@@ -20,6 +20,7 @@ class SaraikiKeyboardService : InputMethodService() {
     private val keyColor = Color.WHITE
     private val accentColor = Color.rgb(21, 101, 92)
     private val textColor = Color.rgb(28, 36, 44)
+    private val saraikiTypeface by lazy { runCatching { Typeface.createFromAsset(assets, "Saraiki.ttf") }.getOrDefault(Typeface.DEFAULT) }
 
     override fun onCreateInputView(): View = buildKeyboard()
 
@@ -116,7 +117,7 @@ class SaraikiKeyboardService : InputMethodService() {
         text = label
         isAllCaps = false
         textSize = if (label.length == 1 && label[0].code > 127) 21f else 16f
-        typeface = Typeface.DEFAULT
+        typeface = if (label.length == 1 && label[0].code in 0x0600..0x08FF) saraikiTypeface else Typeface.DEFAULT
         setTextColor(if (special) accentColor else textColor)
         background = rounded(keyColor, 7)
         minWidth = 0

@@ -564,7 +564,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     margin: const EdgeInsets.only(bottom: 8),
     child: ListTile(
       leading: const Icon(Icons.verified_outlined),
-      title: Text(font.name, style: TextStyle(fontFamily: font.family, fontWeight: FontWeight.w600)),
+      title: Text(font.name, style: font.assetPath.isEmpty ? const TextStyle(fontWeight: FontWeight.w600) : TextStyle(fontFamily: font.family, fontWeight: FontWeight.w600)),
       subtitle: Text('${font.category} • Included with app'),
       trailing: const Text('Built-in', style: TextStyle(fontSize: 11)),
     ),

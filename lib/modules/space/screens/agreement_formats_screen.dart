@@ -1035,7 +1035,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     return Card(
       margin: const EdgeInsets.only(bottom: 6),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(9, 5, 5, 5),
+        padding: const EdgeInsets.fromLTRB(9, 7, 5, 7),
         child: Row(
           children: [
             toggle('Barcode', barcodeEnabled, (value) =>

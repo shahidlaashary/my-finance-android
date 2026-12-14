@@ -276,7 +276,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 if (stamp == null && (stampCounts[vendorId] ?? 0) >= VendorStampService.maxStampsPerVendor)
                   const Padding(
                     padding: EdgeInsets.only(top: 4),
-                    child: Text('This vendor has reached the 3-stamp limit.', style: TextStyle(color: Colors.red)),
+                    child: Text('This vendor has reached the 5-stamp limit.', style: TextStyle(color: Colors.red)),
                   ),
               ],
               const SizedBox(height: 10),

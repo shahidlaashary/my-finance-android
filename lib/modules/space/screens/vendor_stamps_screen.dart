@@ -560,7 +560,6 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Manage Stamps'), actions:[IconButton(tooltip: 'Add Stamp', onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add))]),
-    floatingActionButton: FloatingActionButton.extended(onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add),label:const Text('Add Vendor Stamp')),
     body: _loadingVendors
         ? const Center(child: CircularProgressIndicator())
         : _vendors.isEmpty

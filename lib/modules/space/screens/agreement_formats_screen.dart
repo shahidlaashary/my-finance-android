@@ -1074,7 +1074,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                   SizedBox(
-                    height: 20,
+                    height: 24,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -1082,11 +1082,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           tooltip: 'Move QR Code left',
                           visualDensity: VisualDensity.compact,
                           constraints: const BoxConstraints.tightFor(
-                            width: 28,
-                            height: 20,
+                            width: 30,
+                            height: 24,
                           ),
                           padding: EdgeInsets.zero,
-                          iconSize: 22,
+                          iconSize: 26,
                           onPressed: qrEnabled && offset < maxOffset
                               ? () => _setQrOffsetForCurrentPageSize(offset + 7.0)
                               : null,
@@ -1096,11 +1096,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           tooltip: 'Move QR Code right',
                           visualDensity: VisualDensity.compact,
                           constraints: const BoxConstraints.tightFor(
-                            width: 28,
-                            height: 20,
+                            width: 30,
+                            height: 24,
                           ),
                           padding: EdgeInsets.zero,
-                          iconSize: 22,
+                          iconSize: 26,
                           onPressed: qrEnabled && offset > 0
                               ? () => _setQrOffsetForCurrentPageSize(offset - 7.0)
                               : null,

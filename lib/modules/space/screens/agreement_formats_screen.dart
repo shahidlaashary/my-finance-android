@@ -1211,7 +1211,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 6),
+          padding: const EdgeInsets.only(top: 4, bottom: 6),
           child: Row(children: [
             Text(stage, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(width: 8),
@@ -1555,7 +1555,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               TextButton.icon(onPressed: _addCustomField,
                 icon: const Icon(Icons.add), label: const Text('Add Field')),
             ]),
-            const SizedBox(height: 4),
             _stageSection('Stage 1', fields),
             _stageSection('Stage 2', fields),
           ],

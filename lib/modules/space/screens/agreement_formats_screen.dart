@@ -1549,7 +1549,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             _slider('Body Font Size', 'bodyFontSize', 8, 16, .5),
             _slider('Heading Font Size', 'headingFontSize', 10, 24, .5),
             _slider('Line Spacing', 'lineSpacing', 0, 10, .5),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             Row(children: [
               Expanded(child: Text('Document Fields & Controls', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
               TextButton.icon(onPressed: _addCustomField,

@@ -21,6 +21,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   String? _categoryFilter;
   bool _loading = true;
   List<_ManagedFont> _fonts = [];
+  String? _defaultFontId;
 
   static const _categories = <_FontCategory>[
     _FontCategory('App Languages', Icons.language_rounded,
@@ -52,6 +53,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     try {
       final preferences = await SharedPreferences.getInstance();
       final stored = preferences.getStringList('font_manager_entries') ?? [];
+      final defaultFontId = preferences.getString('font_manager_default');
       final directory = await _fontDirectory;
       final loaded = <_ManagedFont>[];
       for (final value in stored) {
@@ -67,6 +69,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       if (!mounted) return;
       setState(() {
         _fonts = loaded;
+        _defaultFontId = loaded.any((font) => font.id == defaultFontId) ? defaultFontId : null;
         _loading = false;
       });
       for (final font in loaded) {
@@ -200,7 +203,69 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     await _saveFonts();
   }
 
+  Future<void> _renameFont(_ManagedFont font) async {
+    final controller = TextEditingController(text: font.name);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Rename Font'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Font name'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text.trim()), child: const Text('Save')),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty || name == font.name) return;
+    setState(() => _fonts = _fonts.map((item) => item.id == font.id ? item.copyWith(name: name) : item).toList());
+    await _saveFonts();
+  }
+
+  Future<void> _replaceFont(_ManagedFont font) async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['ttf', 'otf'],
+        withData: true,
+      );
+      if (result == null || result.files.isEmpty) return;
+      final picked = result.files.single;
+      final bytes = picked.bytes;
+      final extension = p.extension(picked.name).toLowerCase();
+      if (bytes == null || bytes.isEmpty || (extension != '.ttf' && extension != '.otf')) {
+        _showMessage('Please choose a valid TTF or OTF font file.');
+        return;
+      }
+      final destination = File(font.path);
+      await destination.writeAsBytes(bytes, flush: true);
+      final updated = font.copyWith(fileName: p.basename(picked.name));
+      await _registerFont(updated);
+      if (!mounted) return;
+      setState(() => _fonts = _fonts.map((item) => item.id == font.id ? updated : item).toList());
+      await _saveFonts();
+      _showMessage('Font file replaced. Existing font assignments were preserved.');
+    } catch (error) {
+      _showMessage('Could not replace font: $error');
+    }
+  }
+
+  Future<void> _setDefaultFont(_ManagedFont font) async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString('font_manager_default', font.id);
+    if (!mounted) return;
+    setState(() => _defaultFontId = font.id);
+    _showMessage('${font.name} selected as the Font Manager default.');
+  }
+
   Future<void> _deleteFont(_ManagedFont font) async {
+    if (_defaultFontId == font.id) {
+      _showMessage('Choose another default font before deleting this font.');
+      return;
+    }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -394,6 +459,10 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           children: [
             Row(
               children: [
+                if (_defaultFontId == font.id) const Padding(
+                  padding: EdgeInsets.only(right: 6),
+                  child: Icon(Icons.star_rounded, color: Colors.amber, size: 18),
+                ),
                 Expanded(
                   child: Text(
                     font.name,
@@ -404,8 +473,11 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 ),
                 PopupMenuButton<String>(
                   onSelected: (value) {
-                    if (value == 'categories') _editCategories(font);
                     if (value == 'details') _showFontDetails(font);
+                    if (value == 'categories') _editCategories(font);
+                    if (value == 'rename') _renameFont(font);
+                    if (value == 'replace') _replaceFont(font);
+                    if (value == 'default') _setDefaultFont(font);
                     if (value == 'delete') _deleteFont(font);
                   },
                   itemBuilder: (context) => const [
@@ -520,6 +592,13 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         ),
         Card(
           child: ListTile(
+            leading: const Icon(Icons.star_outline_rounded),
+            title: const Text('Default Font'),
+            subtitle: Text(_fonts.where((font) => font.id == _defaultFontId).map((font) => font.name).firstOrNull ?? 'Not selected'),
+          ),
+        ),
+        Card(
+          child: ListTile(
             leading: const Icon(Icons.storage_outlined),
             title: const Text('Font Storage Used'),
             subtitle: Text(sizeLabel),
@@ -549,10 +628,10 @@ class _ManagedFont {
     required this.addedAt,
   });
 
-  _ManagedFont copyWith({List<String>? categories}) => _ManagedFont(
+  _ManagedFont copyWith({List<String>? categories, String? name, String? fileName}) => _ManagedFont(
         id: id,
-        name: name,
-        fileName: fileName,
+        name: name ?? this.name,
+        fileName: fileName ?? this.fileName,
         path: path,
         family: family,
         categories: categories ?? this.categories,

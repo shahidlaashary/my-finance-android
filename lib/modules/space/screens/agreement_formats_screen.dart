@@ -157,7 +157,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             : (_config['declarationTextUrdu']?.toString() ??
                 AgreementFormatService.defaultDeclarationUrdu);
     _config['declarationLanguage'] ??= 'English';
-    _config['declarationUrduFont'] ??= 'nafees_naskh';
+    _config['declarationUrduFont'] ??= 'jameel_noori_nastaleeq';
     await _loadUrduPreviewFont();
     if (widget.format == 'E-Stamp') {
       _descriptions = await _service.getDescriptions();
@@ -178,7 +178,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _loadUrduPreviewFont() async {
     final selected = _config['declarationUrduFont']?.toString() ??
-        'nafees_naskh';
+        'jameel_noori_nastaleeq';
     final asset = _urduFontAssets[selected];
     if (asset == null) {
       throw FormatException('Unsupported Urdu declaration font: $selected');
@@ -698,7 +698,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                   value: _urduFontOptions.containsKey(
                                           _config['declarationUrduFont']?.toString())
                                       ? _config['declarationUrduFont']?.toString()
-                                      : 'nafees_naskh',
+                                      : 'jameel_noori_nastaleeq',
                                   isExpanded: true,
                                   decoration: const InputDecoration(
                                     labelText: 'Urdu Declaration Font',
@@ -1374,7 +1374,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         _config.remove('vendorStampEnabled');
         _config.remove('vendorStampVisible');
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
-            'nafees_naskh';
+            'jameel_noori_nastaleeq';
         final declarationType = _config['declarationType']?.toString();
         if (declarationType == 'accuracy') {
           _config['declarationAccuracyTextEnglish'] =

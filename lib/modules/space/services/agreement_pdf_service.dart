@@ -1600,6 +1600,7 @@ class AgreementPdfService {
                           child: pw.Text(
                             qrVerificationText,
                             textAlign: pw.TextAlign.center,
+                            style: pw.TextStyle(fontSize: fieldFontSize),
                           ),
                         ),
                       ),

@@ -975,47 +975,52 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     const Text('Required', style: TextStyle(fontSize: 10)),
                     SizedBox(
                       height: 30,
-                      child: Center(
-                        child: SizedBox(
-                          width: 28,
-                          height: 28,
-                          child: FittedBox(
-                            fit: BoxFit.contain,
-                            child: Checkbox(
-                              visualDensity: VisualDensity.compact,
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              value: field['required'] == true,
-                              onChanged: visible
-                                  ? (value) => _setFieldValue(key, 'required', value == true)
-                                  : null,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: Checkbox(
+                                visualDensity: VisualDensity.compact,
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                value: field['required'] == true,
+                                onChanged: visible
+                                    ? (value) => _setFieldValue(key, 'required', value == true)
+                                    : null,
+                              ),
                             ),
                           ),
-                        ),
+                          if (isCustom) ...[
+                            const SizedBox(width: 2),
+                            SizedBox(
+                              width: 24,
+                              height: 28,
+                              child: IconButton(
+                                tooltip: 'Delete custom field',
+                                visualDensity: VisualDensity.compact,
+                                constraints: const BoxConstraints.tightFor(width: 24, height: 28),
+                                padding: EdgeInsets.zero,
+                                icon: const Icon(Icons.delete_outline, size: 20),
+                                color: Theme.of(context).colorScheme.error,
+                                onPressed: () => _deleteCustomField(
+                                  key,
+                                  controller.text.trim().isEmpty
+                                      ? field['label']?.toString() ?? 'Custom field'
+                                      : controller.text.trim(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            if (isCustom)
-              SizedBox(
-                width: 24,
-                height: 46,
-                child: IconButton(
-                  tooltip: 'Delete custom field',
-                  visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints.tightFor(width: 24, height: 28),
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.delete_outline, size: 20),
-                  color: Theme.of(context).colorScheme.error,
-                  onPressed: () => _deleteCustomField(
-                    key,
-                    controller.text.trim().isEmpty
-                        ? field['label']?.toString() ?? 'Custom field'
-                        : controller.text.trim(),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

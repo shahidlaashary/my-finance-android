@@ -244,7 +244,9 @@ Both parties confirm that they have read, understood and voluntarily accepted th
         await db.insert('agreement_template_exclusions', {'title': oldTitle}, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
-    await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
+    if (language == 'English') {
+      await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
+    }
     await db.update('agreement_templates', {
       'title': cleanTitle, 'body': cleanBody, 'language': language, 'updated_at': now,
     }, where: 'id = ?', whereArgs: [id]);

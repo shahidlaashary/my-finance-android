@@ -28,19 +28,14 @@ class AgreementPdfService {
 
   Future<ml.MultilingualFont> _urduFont(Map<String, Object?> config) {
     final selected = config['declarationUrduFont']?.toString() ??
-        'jameel_noori_nastaleeq';
+        'nafees_naskh';
     const bundledFonts = <String, String>{
-      'jameel_noori_nastaleeq':
-          'assets/fonts/languages/Jameel Noori Nastaleeq Regular.ttf',
       'nafees_naskh': 'assets/fonts/Nafees Regular.ttf',
       'kaneez': 'assets/fonts/Kaneez.ttf',
     };
     final asset = bundledFonts[selected];
     if (asset == null) {
       throw StateError('Unsupported Urdu declaration font: $selected');
-    }
-    if (selected == 'jameel_noori_nastaleeq') {
-      return _urduFontLoading ??= _loadUrduFont(asset: asset);
     }
     return _loadUrduFont(asset: asset);
   }

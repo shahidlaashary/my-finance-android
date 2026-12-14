@@ -834,7 +834,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: 6),
                       child: SizedBox(
                         width: 20,
                         height: 26,
@@ -968,12 +968,15 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                 padding: EdgeInsets.zero,
                                 icon: const Icon(Icons.delete_outline, size: 20),
                                 color: Theme.of(context).colorScheme.error,
-                                onPressed: () => _deleteCustomField(
-                                  key,
-                                  controller.text.trim().isEmpty
-                                      ? field['label']?.toString() ?? 'Custom field'
-                                      : controller.text.trim(),
-                                ),
+                                onPressed: () {
+                                  final controllerText = controller?.text.trim() ?? '';
+                                  _deleteCustomField(
+                                    key,
+                                    controllerText.isEmpty
+                                        ? field['label']?.toString() ?? 'Custom field'
+                                        : controllerText,
+                                  );
+                                },
                               ),
                             ),
                           ],

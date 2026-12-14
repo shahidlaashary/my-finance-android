@@ -638,19 +638,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       ),
     );
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(6, 2, 6, 8),
-              child: Text(
-                'PDF Display',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
             Row(
               children: [
                 optionCard('barcodeEnabled', 'Barcode'),
@@ -972,12 +962,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ),
               ),
             ),
-          ],
-        ),
-      ),
+      ],
     );
   }
-
   Widget _dragDot() => Container(
         width: 3,
         height: 3,

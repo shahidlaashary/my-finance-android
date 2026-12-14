@@ -1640,6 +1640,76 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     );
   }
 
+  Future<void> _resetAll() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset All Settings?'),
+        content: Text(
+          'All ${widget.format} format settings will be restored to their defaults. This will not affect the other format or existing agreements.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Reset All'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final defaults = _service.defaults(widget.format);
+    setState(() {
+      _config = defaults;
+      _pageNumberLabelController.text = 'Page';
+      _qrVerificationTextController.text = 'Scan for online verification';
+      _enableVendorStampLabelController.text = 'Enable Vendor Stamp';
+      _margins['marginLeft']?.text = '57.6';
+      _margins['marginTop']?.text = '21.6';
+      _margins['marginRight']?.text = '57.6';
+      _margins['marginBottom']?.text = '18.0';
+      _declarationEnglishController.text =
+          AgreementFormatService.defaultDeclarationEnglish;
+      _declarationUrduController.text =
+          AgreementFormatService.defaultDeclarationUrdu;
+      _urduPreviewFontFamily = 'JameelNooriNastaleeq';
+      _config['defaultVendorStampByVendor'] = <String, Object?>{};
+      _config['declarationTransactionTextEnglish'] =
+          AgreementFormatService.defaultTransactionDeclarationEnglish;
+      _config['declarationTransactionTextUrdu'] =
+          AgreementFormatService.defaultTransactionDeclarationUrdu;
+      _enableDescriptionOnForm = true;
+      _selectedVendorId = null;
+      _availableVendorStamps = [];
+      _selectedDescription =
+          _descriptions.isEmpty ? null : _descriptions.first;
+      for (final field in _fields) {
+        final key = field['key'].toString();
+        _labels[key]?.text = field['label']?.toString() ?? '';
+      }
+    });
+
+    if (widget.format == 'E-Stamp' && _eStampVendors.isNotEmpty) {
+      final vendorId = _eStampVendors.first['id'] as int;
+      final stamps = await VendorStampService.instance
+          .getVendorStamps(vendorId: vendorId);
+      if (!mounted) return;
+      setState(() {
+        _selectedVendorId = vendorId;
+        _availableVendorStamps = stamps;
+      });
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Settings restored to defaults. Save to apply them.')),
+      );
+    }
+  }
+
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
     setState(() => _saving = true);
@@ -1765,6 +1835,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context),
           child: const Text('Cancel')),
+        TextButton(onPressed: _saving ? null : _resetAll,
+          child: const Text('Reset All')),
         TextButton(onPressed: _saving ? null : _save,
           child: _saving ? const SizedBox(width: 18, height: 18,
             child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save')),

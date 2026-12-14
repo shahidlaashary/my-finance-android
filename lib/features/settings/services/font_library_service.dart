@@ -1,8 +1,18 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class BuiltInFontOption {
+  const BuiltInFontOption({required this.name, required this.family, required this.category, required this.assetPath, this.jsonKey});
+  final String name;
+  final String family;
+  final String category;
+  final String assetPath;
+  final String? jsonKey;
+}
 
 class ManagedFontOption {
   const ManagedFontOption({
@@ -20,10 +30,63 @@ class ManagedFontOption {
 class FontLibraryService {
   FontLibraryService._();
 
+  static const List<BuiltInFontOption> builtInFonts = [
+    BuiltInFontOption(name: 'Jameel Noori Nastaleeq', family: 'JameelNooriNastaleeq', category: 'App Languages', assetPath: 'assets/fonts/languages/Jameel Noori Nastaleeq Regular.ttf'),
+    BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/Nafees Regular.ttf'),
+    BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/Kaneez.ttf'),
+    BuiltInFontOption(name: 'Allura', family: 'AgreementSignatureFont0', category: 'Signatures', assetPath: 'assets/fonts/signatures/allura.json', jsonKey: 'allura'),
+    BuiltInFontOption(name: 'Alex Brush', family: 'AgreementSignatureFont1', category: 'Signatures', assetPath: 'assets/fonts/signatures/alexbrush.json', jsonKey: 'alexbrush'),
+    BuiltInFontOption(name: 'Caveat', family: 'AgreementSignatureFont2', category: 'Signatures', assetPath: 'assets/fonts/signatures/caveat.json', jsonKey: 'caveat'),
+    BuiltInFontOption(name: 'Cedarville Cursive', family: 'AgreementSignatureFont3', category: 'Signatures', assetPath: 'assets/fonts/signatures/cedarvillecursive.json', jsonKey: 'cedarvillecursive'),
+    BuiltInFontOption(name: 'Cookie', family: 'AgreementSignatureFont4', category: 'Signatures', assetPath: 'assets/fonts/signatures/cookie.json', jsonKey: 'cookie'),
+    BuiltInFontOption(name: 'Courgette', family: 'AgreementSignatureFont5', category: 'Signatures', assetPath: 'assets/fonts/signatures/courgette.json', jsonKey: 'courgette'),
+    BuiltInFontOption(name: 'Dancing Script', family: 'AgreementSignatureFont6', category: 'Signatures', assetPath: 'assets/fonts/signatures/dancingscript.json', jsonKey: 'dancingscript'),
+    BuiltInFontOption(name: 'Great Vibes', family: 'AgreementSignatureFont7', category: 'Signatures', assetPath: 'assets/fonts/signatures/greatvibes.json', jsonKey: 'greatvibes'),
+    BuiltInFontOption(name: 'Kaushan Script', family: 'AgreementSignatureFont8', category: 'Signatures', assetPath: 'assets/fonts/signatures/kaushanscript.json', jsonKey: 'kaushanscript'),
+    BuiltInFontOption(name: 'Marck Script', family: 'AgreementSignatureFont9', category: 'Signatures', assetPath: 'assets/fonts/signatures/marckscript.json', jsonKey: 'marckscript'),
+    BuiltInFontOption(name: 'Monsieur La Doulaise', family: 'AgreementSignatureFont10', category: 'Signatures', assetPath: 'assets/fonts/signatures/monsieurladoulaise.json', jsonKey: 'monsieurladoulaise'),
+    BuiltInFontOption(name: 'Mr Dafoe', family: 'AgreementSignatureFont11', category: 'Signatures', assetPath: 'assets/fonts/signatures/mrdafoe.json', jsonKey: 'mrdafoe'),
+    BuiltInFontOption(name: 'Pacifico', family: 'AgreementSignatureFont12', category: 'Signatures', assetPath: 'assets/fonts/signatures/pacifico.json', jsonKey: 'pacifico'),
+    BuiltInFontOption(name: 'Parisienne', family: 'AgreementSignatureFont13', category: 'Signatures', assetPath: 'assets/fonts/signatures/parisienne.json', jsonKey: 'parisienne'),
+    BuiltInFontOption(name: 'Petit Formal Script', family: 'AgreementSignatureFont14', category: 'Signatures', assetPath: 'assets/fonts/signatures/petitformalscript.json', jsonKey: 'petitformalscript'),
+    BuiltInFontOption(name: 'Pinyon Script', family: 'AgreementSignatureFont15', category: 'Signatures', assetPath: 'assets/fonts/signatures/pinyonscript.json', jsonKey: 'pinyonscript'),
+    BuiltInFontOption(name: 'Qwitcher Grypen', family: 'AgreementSignatureFont16', category: 'Signatures', assetPath: 'assets/fonts/signatures/qwitchergrypen.json', jsonKey: 'qwitchergrypen'),
+    BuiltInFontOption(name: 'Rouge Script', family: 'AgreementSignatureFont17', category: 'Signatures', assetPath: 'assets/fonts/signatures/rougescript.json', jsonKey: 'rougescript'),
+    BuiltInFontOption(name: 'Sacramento', family: 'AgreementSignatureFont18', category: 'Signatures', assetPath: 'assets/fonts/signatures/sacramento.json', jsonKey: 'sacramento'),
+    BuiltInFontOption(name: 'Satisfy', family: 'AgreementSignatureFont19', category: 'Signatures', assetPath: 'assets/fonts/signatures/satisfy.json', jsonKey: 'satisfy'),
+    BuiltInFontOption(name: 'Tangerine', family: 'AgreementSignatureFont20', category: 'Signatures', assetPath: 'assets/fonts/signatures/tangerine.json', jsonKey: 'tangerine'),
+    BuiltInFontOption(name: 'Yellowtail', family: 'AgreementSignatureFont21', category: 'Signatures', assetPath: 'assets/fonts/signatures/yellowtail.json', jsonKey: 'yellowtail'),
+    BuiltInFontOption(name: 'Style Script', family: 'AgreementSignatureFont22', category: 'Signatures', assetPath: 'assets/fonts/signatures/stylescript.json', jsonKey: 'stylescript'),
+    BuiltInFontOption(name: 'Momo Signature', family: 'AgreementSignatureFont23', category: 'Signatures', assetPath: 'assets/fonts/signatures/momosignature.json', jsonKey: 'momosignature'),
+  ];
+
+  static Future<void> registerBuiltInFont(BuiltInFontOption font) async {
+    try {
+      Uint8List bytes;
+      if (font.jsonKey != null) {
+        final decoded = jsonDecode(await rootBundle.loadString(font.assetPath)) as Map;
+        final encoded = decoded[font.jsonKey];
+        if (encoded is! String) return;
+        bytes = base64Decode(encoded.replaceAll(RegExp(r'\\s'), ''));
+      } else {
+        final data = await rootBundle.load(font.assetPath);
+        bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      }
+      final loader = FontLoader(font.family)..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+      await loader.load();
+    } catch (_) {
+      // A missing bundled font must not disable the library.
+    }
+  }
+
   static Future<List<ManagedFontOption>> loadForCategory(String category) async {
     final preferences = await SharedPreferences.getInstance();
     final records = preferences.getStringList('font_manager_entries') ?? const [];
     final options = <ManagedFontOption>[];
+    for (final font in builtInFonts.where((item) => item.category == category)) {
+      await registerBuiltInFont(font);
+      options.add(ManagedFontOption(name: font.name, family: font.family, path: font.assetPath));
+    }
     for (final record in records) {
       try {
         final parts = Uri.decodeComponent(record).split('\n');

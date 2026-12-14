@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saraiki_keyboard_name">Saraiki</string>
+    <string name="saraiki_keyboard_subtype">Urdu and Saraiki</string>
+    <string name="saraiki_keyboard_english_subtype">English</string>
+</resources>

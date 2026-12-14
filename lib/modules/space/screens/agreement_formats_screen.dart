@@ -827,7 +827,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ReorderableDelayedDragStartListener(
               index: index,
               child: SizedBox(
-                width: 28,
+                width: 25,
                 height: 35,
                 child: ColoredBox(
                   color: Colors.transparent,

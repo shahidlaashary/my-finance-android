@@ -128,7 +128,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     if (language == 'English') for (final title in reasons) {
       if (excluded.contains(title.toLowerCase())) continue;
       final existing = await db.query('agreement_templates',
-        columns: ['id', 'body'], where: 'title = ? COLLATE NOCASE', whereArgs: [title], limit: 1);
+        columns: ['id', 'body'], where: 'title = ? COLLATE NOCASE AND language = ?', whereArgs: [title, 'English'], limit: 1);
       final defaultBody = defaultTemplates[title] ??
           (title == defaultTitle ? builtInClauses : '');
       if (existing.isEmpty) {
@@ -182,13 +182,13 @@ Both parties confirm that they have read, understood and voluntarily accepted th
       'agreement_templates', columns: ['body'],
       where: 'title = ? COLLATE NOCASE AND language = ?', whereArgs: [reason, language], limit: 1);
     if (rows.isEmpty) {
-      if (reason == defaultTitle) return builtInClauses;
-      return defaultTemplates[reason] ?? '';
+      if (language == 'English' && reason == defaultTitle) return builtInClauses;
+      return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
     }
     final body = rows.first['body']?.toString() ?? '';
     if (body.trim().isNotEmpty) return AgreementTemplateDocumentService.toPlainText(body);
-    if (reason == defaultTitle) return builtInClauses;
-    return defaultTemplates[reason] ?? '';
+    if (language == 'English' && reason == defaultTitle) return builtInClauses;
+    return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
   }
 
   Future<String> getRichTemplateForReason(String reason, {String language = 'English'}) async {
@@ -229,14 +229,18 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     }
     final now = DateTime.now().toIso8601String();
     if (id == null) {
+      if (language == 'English') {
+        if (language == 'English') {
       await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
+    }
+      }
       return db.insert('agreement_templates', {
         'title': cleanTitle, 'body': cleanBody, 'language': language, 'is_default': 0,
         'created_at': now, 'updated_at': now,
       });
     }
-    final existingRows = await db.query('agreement_templates', columns: ['title', 'is_default'], where: 'id = ?', whereArgs: [id], limit: 1);
-    if (existingRows.isNotEmpty && ((existingRows.first['is_default'] as int? ?? 0) == 1 || reasons.contains(existingRows.first['title'].toString()))) {
+    final existingRows = await db.query('agreement_templates', columns: ['title', 'is_default', 'language'], where: 'id = ?', whereArgs: [id], limit: 1);
+    if (existingRows.isNotEmpty && existingRows.first['language']?.toString() == 'English' && ((existingRows.first['is_default'] as int? ?? 0) == 1 || reasons.contains(existingRows.first['title'].toString()))) {
       final oldTitle = existingRows.first['title'].toString();
       if (oldTitle.toLowerCase() != cleanTitle.toLowerCase()) {
         await db.insert('agreement_template_exclusions', {'title': oldTitle}, conflictAlgorithm: ConflictAlgorithm.ignore);

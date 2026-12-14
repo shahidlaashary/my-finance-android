@@ -484,6 +484,12 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 textDirection: TextDirection.rtl,
                 style: TextStyle(fontFamily: font.family, fontSize: 22),
               ),
+              const SizedBox(height: 8),
+              Text(
+                'ٻ، ڄ، ݙ، ڳ، ݨ — سرائیکی نمونہ',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(fontFamily: font.family, fontSize: 22),
+              ),
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: () {
@@ -621,7 +627,14 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     child: ListTile(
       leading: const Icon(Icons.verified_outlined),
       title: Text(font.name, style: font.assetPath.isEmpty ? const TextStyle(fontWeight: FontWeight.w600) : TextStyle(fontFamily: font.family, fontWeight: FontWeight.w600)),
-      subtitle: Text('${_categoriesForBuiltIn(font).join(' • ')} • Included with app'),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('${_categoriesForBuiltIn(font).join(' • ')} • Included with app'),
+          const SizedBox(height: 8),
+          _fontPreviewSamples(font.family, compact: true),
+        ],
+      ),
       trailing: PopupMenuButton<String>(
         onSelected: (value) {
           if (value == 'categories') _editBuiltInCategories(font);
@@ -635,6 +648,32 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       ),
     ),
   );
+
+  Widget _fontPreviewSamples(String family, {bool compact = false}) {
+    final size = compact ? 15.0 : 20.0;
+    final gap = compact ? 3.0 : 8.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'English: The quick brown fox jumps over the lazy dog.',
+          style: TextStyle(fontFamily: family, fontSize: size),
+        ),
+        SizedBox(height: gap),
+        Text(
+          'Urdu: معاہدہ برائے خرید و فروخت',
+          textDirection: TextDirection.rtl,
+          style: TextStyle(fontFamily: family, fontSize: size),
+        ),
+        SizedBox(height: gap),
+        Text(
+          'Saraiki: ٻ، ڄ، ݙ، ڳ، ݨ — سرائیکی نمونہ',
+          textDirection: TextDirection.rtl,
+          style: TextStyle(fontFamily: family, fontSize: size),
+        ),
+      ],
+    );
+  }
 
   Widget _buildFontCard(_ManagedFont font) {
     return Card(
@@ -687,11 +726,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 ),
               ],
             ),
-            Text(
-              'The quick brown fox jumps over the lazy dog.',
-              style: TextStyle(fontFamily: font.family, fontSize: 17),
-            ),
-            const SizedBox(height: 5),
+            _fontPreviewSamples(font.family, compact: true),
+            const SizedBox(height: 8),
             Text(
               font.categories.isEmpty
                   ? 'No category assigned'

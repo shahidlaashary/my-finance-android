@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -8,6 +9,22 @@ import 'package:my_finance/modules/space/services/agreement_format_service.dart'
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/vendor_stamp_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+
+class _FastReorderableDelayedDragStartListener
+    extends ReorderableDelayedDragStartListener {
+  const _FastReorderableDelayedDragStartListener({
+    required super.child,
+    required super.index,
+  });
+
+  @override
+  MultiDragGestureRecognizer createRecognizer() {
+    return DelayedMultiDragGestureRecognizer(
+      delay: const Duration(milliseconds: 350),
+      debugOwner: this,
+    );
+  }
+}
 
 class AgreementFormatsScreen extends StatelessWidget {
   const AgreementFormatsScreen({super.key});
@@ -930,7 +947,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            ReorderableDelayedDragStartListener(
+            _FastReorderableDelayedDragStartListener(
               index: index,
               child: SizedBox(
                 width: 35,

@@ -934,7 +934,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               index: index,
               child: SizedBox(
                 width: 35,
-                height: 26,
+                height: 30,
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: Padding(

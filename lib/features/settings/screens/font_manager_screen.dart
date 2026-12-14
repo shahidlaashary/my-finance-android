@@ -474,22 +474,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
               Text('Format: ${p.extension(font.fileName).replaceFirst('.', '').toUpperCase()}'),
               Text('Added: ${font.addedAt.toLocal().toString().split('.').first}'),
               const SizedBox(height: 14),
-              Text(
-                'The quick brown fox jumps over the lazy dog.',
-                style: TextStyle(fontFamily: font.family, fontSize: 20),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'معاہدہ برائے خرید و فروخت',
-                textDirection: TextDirection.rtl,
-                style: TextStyle(fontFamily: font.family, fontSize: 22),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'ٻ، ڄ، ݙ، ڳ، ݨ — سرائیکی نمونہ',
-                textDirection: TextDirection.rtl,
-                style: TextStyle(fontFamily: font.family, fontSize: 22),
-              ),
+              _fontPreviewSamples(font.family),
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: () {
@@ -650,27 +635,44 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   );
 
   Widget _fontPreviewSamples(String family, {bool compact = false}) {
-    final size = compact ? 15.0 : 20.0;
-    final gap = compact ? 3.0 : 8.0;
+    final size = compact ? 13.0 : 20.0;
+    final gap = compact ? 4.0 : 10.0;
+    final samples = <({String language, String sample, bool rtl})>[
+      (language: 'English', sample: 'The quick brown fox jumps over the lazy dog.', rtl: false),
+      (language: 'Urdu', sample: 'معاہدہ برائے خرید و فروخت', rtl: true),
+      (language: 'Arabic', sample: 'هذا نموذج لمعاينة الخط باللغة العربية', rtl: true),
+      (language: 'Hindi', sample: 'यह फ़ॉन्ट का एक नमूना है', rtl: false),
+      (language: 'Punjabi', sample: 'ایہہ فونٹ دا نمونہ اے', rtl: true),
+      (language: 'Saraiki', sample: 'ایہہ سرائیکی لکھائی دا نمونہ ہے۔ ٻ، ڄ، ݙ، ڳ، ݨ', rtl: true),
+      (language: 'Sindhi', sample: 'هي فونٽ جو نمونو آهي', rtl: true),
+      (language: 'Balochi', sample: 'اے فونٹ ءِ نمونگ اَنت', rtl: true),
+      (language: 'Pashto', sample: 'دا د لیکبڼې یوه بېلګه ده', rtl: true),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'English: The quick brown fox jumps over the lazy dog.',
-          style: TextStyle(fontFamily: family, fontSize: size),
-        ),
-        SizedBox(height: gap),
-        Text(
-          'Urdu: معاہدہ برائے خرید و فروخت',
-          textDirection: TextDirection.rtl,
-          style: TextStyle(fontFamily: family, fontSize: size),
-        ),
-        SizedBox(height: gap),
-        Text(
-          'Saraiki: ٻ، ڄ، ݙ، ڳ، ݨ — سرائیکی نمونہ',
-          textDirection: TextDirection.rtl,
-          style: TextStyle(fontFamily: family, fontSize: size),
-        ),
+        for (var index = 0; index < samples.length; index++) ...[
+          if (index > 0) SizedBox(height: gap),
+          Directionality(
+            textDirection: samples[index].rtl
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${samples[index].language}: ',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  TextSpan(text: samples[index].sample),
+                ],
+              ),
+              textAlign: samples[index].rtl ? TextAlign.right : TextAlign.left,
+              style: TextStyle(fontFamily: family, fontSize: size, height: 1.35),
+            ),
+          ),
+        ],
       ],
     );
   }

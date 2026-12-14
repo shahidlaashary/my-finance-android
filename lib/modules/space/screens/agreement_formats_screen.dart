@@ -8,7 +8,6 @@ import 'package:my_finance/modules/space/services/agreement_format_service.dart'
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/vendor_stamp_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'vendor_stamps_screen.dart';
 
 class AgreementFormatsScreen extends StatelessWidget {
   const AgreementFormatsScreen({super.key});
@@ -1853,73 +1852,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: [
-            if (widget.format == 'E-Stamp') Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  DropdownButtonFormField<int>(
-                    value: _eStampVendors.any((vendor) => vendor['id'] == _selectedVendorId)
-                        ? _selectedVendorId : null,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Vendor', border: OutlineInputBorder(), isDense: true),
-                    items: _eStampVendors.map((vendor) => DropdownMenuItem<int>(
-                      value: vendor['id'] as int,
-                      child: Text('${vendor['vendor_name']} • ${vendor['city']}', overflow: TextOverflow.ellipsis),
-                    )).toList(),
-                    onChanged: (id) async {
-                      if (id == null) return;
-                      final stamps = await VendorStampService.instance.getVendorStamps(vendorId: id);
-                      if (!mounted) return;
-                      setState(() { _selectedVendorId = id; _availableVendorStamps = stamps; });
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<int?>(
-                    value: _availableVendorStamps.any((stamp) => stamp['id'] == _vendorStampDefaults['$_selectedVendorId'])
-                        ? _vendorStampDefaults['$_selectedVendorId'] as int
-                        : null,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Default Stamp', border: OutlineInputBorder(), isDense: true),
-                    hint: const Text('No default stamp'),
-                    items: [
-                      const DropdownMenuItem<int?>(value: null, child: Text('No default stamp')),
-                      ..._availableVendorStamps.map((stamp) => DropdownMenuItem<int?>(
-                        value: stamp['id'] as int,
-                        child: Text(stamp['name']?.toString() ?? 'Stamp', overflow: TextOverflow.ellipsis),
-                      )),
-                    ],
-                    onChanged: (value) => setState(() {
-                      final defaults = _vendorStampDefaults;
-                      if (_selectedVendorId != null) {
-                        if (value == null) defaults.remove('$_selectedVendorId');
-                        else defaults['$_selectedVendorId'] = value;
-                      }
-                      _config['defaultVendorStampByVendor'] = defaults;
-                    }),
-                  ),
-                  const SizedBox(height: 4),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 34),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    onPressed: () async {
-                      await Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) => const VendorStampsScreen(),
-                      ));
-                      final stamps = _selectedVendorId == null
-                          ? <Map<String, Object?>>[]
-                          : await VendorStampService.instance.getVendorStamps(vendorId: _selectedVendorId);
-                      if (mounted) setState(() => _availableVendorStamps = stamps);
-                    },
-                    icon: const Icon(Icons.verified_outlined),
-                    label: const Text('Manage Vendor Stamps'),
-                  ),
-                ]),
-              ),
-            ),
             const SizedBox(height: 8),
             SizedBox(
               height: 52,

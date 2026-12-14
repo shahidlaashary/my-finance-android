@@ -34,7 +34,7 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Jameel Noori Nastaleeq', family: 'JameelNooriNastaleeq', category: 'App Languages', assetPath: 'assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf'),
     BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/shared/Nafees Regular.ttf'),
     BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/shared/Kaneez.ttf'),
-    BuiltInFontOption(name: 'Noto Nastaliq', family: 'SaraikiNotoNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Noto Nastaliq.ttf'),
+    BuiltInFontOption(name: 'Saraiki', family: 'SaraikiNotoNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Noto Nastaliq.ttf'),
     BuiltInFontOption(name: 'Saraiki (Mehr Nastaliq)', family: 'SaraikiMehrNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki (Mehr Nastaliq).ttf'),
     BuiltInFontOption(name: 'Saraiki-Font', family: 'SaraikiFont', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki-Font.ttf'),
     BuiltInFontOption(name: 'SF Mundhla', family: 'SaraikiSFMundhla', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/sf_Mundhla.ttf'),
@@ -98,7 +98,7 @@ class FontLibraryService {
 
   /// Keeps app UI language fonts independent from Font Manager category defaults:
   /// English uses the platform font, Urdu uses Jameel, and other RTL languages
-  /// retain the Nafees fallback.
+  /// use the Saraiki font, and other RTL languages retain the Nafees fallback.
   static Future<String?> loadAppLanguageFont(String languageCode) async {
     if (languageCode == 'en') return null;
 
@@ -106,7 +106,7 @@ class FontLibraryService {
         languageCode == 'ur'
             ? 'JameelNooriNastaleeq'
             : languageCode == 'skr'
-                ? 'SaraikiMehrNastaliq'
+                ? 'SaraikiNotoNastaliq'
                 : 'Nafees';
     final font = builtInFonts.firstWhere(
       (item) => item.family == preferredFamily,

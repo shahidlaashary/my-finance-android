@@ -86,6 +86,9 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       for (final font in loaded) {
         await _registerFont(font);
       }
+      for (final font in FontLibraryService.builtInFonts) {
+        await FontLibraryService.registerBuiltInFont(font);
+      }
       if (loaded.length != stored.length) await _saveFonts();
       if (deleted.length != deletedStored.length) await _saveDeletedFonts();
       // Keep the managed directory ready for future imports.
@@ -293,7 +296,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete Font?'),
         content: Text(
-          '“${font.name}” will be removed from this device and the Font Library.',
+          '“${font.name}” will be moved to Recently Deleted. You can restore it later.',
         ),
         actions: [
           TextButton(
@@ -319,6 +322,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   }
 
   Future<void> _restoreFont(_ManagedFont font) async {
+    await _registerFont(font);
+    if (!mounted) return;
     setState(() {
       _deletedFonts.removeWhere((item) => item.id == font.id);
       _fonts = [..._fonts, font];

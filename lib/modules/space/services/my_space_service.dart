@@ -246,6 +246,19 @@ class MySpaceService {
         updated_at TEXT NOT NULL
       )
     ''');
+    final templateColumns = await db.rawQuery('PRAGMA table_info(agreement_templates)');
+    final templateColumnNames = templateColumns
+        .map((column) => column['name']?.toString())
+        .whereType<String>()
+        .toSet();
+    if (!templateColumnNames.contains('language')) {
+      await db.execute(
+        "ALTER TABLE agreement_templates ADD COLUMN language TEXT NOT NULL DEFAULT 'English'",
+      );
+    }
+    await db.execute(
+      "CREATE INDEX IF NOT EXISTS idx_agreement_templates_language_title ON agreement_templates(language, title COLLATE NOCASE)",
+    );
     // E-Stamp vendor tables are created directly from the fresh schema.
     await db.execute('''
       CREATE TABLE IF NOT EXISTS estamp_vendors (

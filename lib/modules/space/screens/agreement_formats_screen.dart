@@ -1170,7 +1170,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           visualDensity: VisualDensity.compact,
                           constraints: const BoxConstraints.tightFor(
                             width: 28,
-                            height: 24,
+                            height: 20,
                           ),
                           padding: EdgeInsets.zero,
                           iconSize: 22,

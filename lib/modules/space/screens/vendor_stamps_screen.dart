@@ -591,6 +591,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                                   final row = vendorRows[index];
                                   return Card(
                                     child: ListTile(
+                                      onTap: () => _viewVendorStamp(row),
                                       leading: CircleAvatar(
                                         backgroundColor: _color(row['ink_color']?.toString() ?? '#B3261E').withValues(alpha: .12),
                                         child: Icon(Icons.verified_outlined, color: _color(row['ink_color']?.toString() ?? '#B3261E')),
@@ -599,12 +600,10 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                                       subtitle: Text('${row['stamp_type']} • ${row['shape']}'),
                                       trailing: PopupMenuButton<String>(
                                         onSelected: (value) {
-                                          if (value == 'view') _viewVendorStamp(row);
                                           if (value == 'edit') _editVendorStamp(row);
                                           if (value == 'delete') _deleteVendorStamp(row);
                                         },
                                         itemBuilder: (_) => const [
-                                          PopupMenuItem(value: 'view', child: Text('View')),
                                           PopupMenuItem(value: 'edit', child: Text('Edit')),
                                           PopupMenuItem(value: 'delete', child: Text('Delete')),
                                         ],

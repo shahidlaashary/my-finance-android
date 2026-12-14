@@ -1772,6 +1772,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ? await AgreementFormatService.instance.getFormat('E-Stamp')
         : <String, Object?>{};
     final vendorStampRequired = stampConfig['vendorStampRequired'] == true;
+    if (_isEStampFormat && _enableDescriptionOnForm &&
+        stampConfig['descriptionRequired'] == true &&
+        _stampDescription.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Description is required.')),
+      );
+      return;
+    }
     if (_isEStampFormat && _vendorStampVisible && vendorStampRequired &&
         _vendorStampSnapshot == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vendor Stamp is required. Please select a stamp from My Stamps.')));
@@ -2206,31 +2214,34 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ]),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(                key: ValueKey('stamp-description-$_stampDescriptionDropdownRevision-${_stampDescription.text}'),
-                value: _agreementDescriptions.contains(_stampDescription.text)
-                    ? _stampDescription.text
-                    : (_agreementDescriptions.isNotEmpty ? _agreementDescriptions.first : null),
-                decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder(), isDense: true),
-                items: [
-                  ..._agreementDescriptions.map((value) =>
-                    DropdownMenuItem<String>(value: value, child: Text(value))),
-                  if (_enableDescriptionOnForm)
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (_enableDescriptionOnForm) ...[
+                Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
+                  key: ValueKey('stamp-description-$_stampDescriptionDropdownRevision-${_stampDescription.text}'),
+                  value: _agreementDescriptions.contains(_stampDescription.text)
+                      ? _stampDescription.text
+                      : (_agreementDescriptions.isNotEmpty ? _agreementDescriptions.first : null),
+                  decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder(), isDense: true),
+                  items: [
+                    ..._agreementDescriptions.map((value) =>
+                      DropdownMenuItem<String>(value: value, child: Text(value))),
                     const DropdownMenuItem<String>(
                       value: '__add_e_stamp_description__',
                       child: Text('+ Add Another'),
                     ),
-                ],
-                onChanged: _saving ? null : (value) {
-                  if (value == '__add_e_stamp_description__') {
-                    setState(() => _stampDescriptionDropdownRevision++);
-                    _addDescriptionFromForm();
-                  } else if (value != null) {
-                    setState(() => _stampDescription.text = value);
-                  }
-                },
-              ))),
-              const SizedBox(width: 10),
+                  ],
+                  onChanged: _saving ? null : (value) {
+                    if (value == '__add_e_stamp_description__') {
+                      setState(() => _stampDescriptionDropdownRevision++);
+                      _addDescriptionFromForm();
+                    } else if (value != null) {
+                      setState(() => _stampDescription.text = value);
+                    }
+                  },
+                ))),
+                const SizedBox(width: 10),
+              ],
               Expanded(child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                 value: _stampAgentOptions.contains(_stampAgent.text) ? _stampAgent.text : 'Self',
                 decoration: const InputDecoration(labelText: 'Agent', border: OutlineInputBorder(), isDense: true),

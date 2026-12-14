@@ -924,7 +924,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Transform.translate(
               offset: const Offset(2, 0),
               child: Container(
-                width: 66,
+                width: 58,
                 height: 46,
                 decoration: BoxDecoration(
                   border: Border(

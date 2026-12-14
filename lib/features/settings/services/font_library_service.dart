@@ -114,7 +114,7 @@ class FontLibraryService {
         final decoded = jsonDecode(await rootBundle.loadString(font.assetPath)) as Map;
         final encoded = decoded[font.jsonKey];
         if (encoded is! String) return;
-        bytes = base64Decode(encoded.replaceAll(RegExp(r'\\s'), ''));
+        bytes = base64Decode(encoded.replaceAll(RegExp(r'\s'), ''));
       } else {
         final data = await rootBundle.load(font.assetPath);
         bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
@@ -138,7 +138,7 @@ class FontLibraryService {
     }
     for (final record in records) {
       try {
-        final parts = Uri.decodeComponent(record).split('\\n');
+        final parts = Uri.decodeComponent(record).split('\n');
         if (parts.length != 7) continue;
         final categories = parts[5].isEmpty ? <String>[] : parts[5].split('|');
         if (!categories.contains(category)) continue;
@@ -177,7 +177,7 @@ class FontLibraryService {
     final records = preferences.getStringList('font_manager_entries') ?? const [];
     for (final record in records) {
       try {
-        final parts = Uri.decodeComponent(record).split('\\n');
+        final parts = Uri.decodeComponent(record).split('\n');
         if (parts.length != 7 || parts[0] != defaultId) continue;
         if (!(parts[5].isNotEmpty && parts[5].split('|').contains(category))) return null;
         final file = File(parts[3]);

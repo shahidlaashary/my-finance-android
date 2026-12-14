@@ -87,6 +87,10 @@ class _GeneralAppPreferencesScreenState extends State<GeneralAppPreferencesScree
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         clipBehavior: Clip.antiAlias,
         child: SwitchListTile(
+          thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
+            states.contains(MaterialState.selected)
+                ? const Icon(Icons.check, size: 14)
+                : null),
           minTileHeight: 72,
           contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 1),
           secondary: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 23),

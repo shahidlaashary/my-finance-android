@@ -987,7 +987,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                             : 'Document label',
                     border: InputBorder.none,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 6),
                   ),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),

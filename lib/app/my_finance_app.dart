@@ -26,10 +26,8 @@ class MyFinanceApp extends StatelessWidget {
       builder: (context, locale, _) => ValueListenableBuilder<AppThemePreset>(
         valueListenable: AppearanceSettingsService.instance.themePreset,
         builder: (context, preset, _) {
-          final isUrduScript = const {'ur', 'pa', 'skr', 'sd', 'bal', 'ps'}
-              .contains(locale.languageCode);
           return FutureBuilder<String?>(
-            future: FontLibraryService.loadDefaultForCategory('App Languages'),
+            future: FontLibraryService.loadAppLanguageFont(locale.languageCode),
             builder: (context, fontSnapshot) {
               final managedLanguageFont = fontSnapshot.data;
               return MaterialApp(
@@ -55,7 +53,7 @@ class MyFinanceApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: AppTheme.forPreset(
               preset,
-              fontFamily: managedLanguageFont ?? (isUrduScript ? 'Nafees' : null),
+              fontFamily: managedLanguageFont,
             ),
             themeMode: ThemeMode.light,
             routes: routes,

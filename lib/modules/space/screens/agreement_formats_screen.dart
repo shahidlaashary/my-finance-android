@@ -924,7 +924,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Transform.translate(
               offset: const Offset(2, 0),
               child: Container(
-                width: 68,
+                width: 66,
                 height: 46,
                 decoration: BoxDecoration(
                   border: Border(
@@ -957,7 +957,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Transform.translate(
               offset: const Offset(2, 0),
               child: SizedBox(
-                width: 64,
+                width: 62,
                 height: 46,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

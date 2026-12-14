@@ -30,6 +30,7 @@ class AgreementPdfService {
     final selected = config['declarationUrduFont']?.toString() ??
         'nafees_naskh';
     const bundledFonts = <String, String>{
+      'jameel_noori_nastaleeq': 'assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf',
       'nafees_naskh': 'assets/fonts/shared/Nafees Regular.ttf',
       'kaneez': 'assets/fonts/shared/Kaneez.ttf',
     };

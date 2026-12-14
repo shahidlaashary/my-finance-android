@@ -979,7 +979,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                             ),
                           ),
                           if (isCustom) ...[
-                            const SizedBox(width: 4),
+                            const SizedBox(width: 2),
                             SizedBox(
                               width: 20,
                               height: 28,

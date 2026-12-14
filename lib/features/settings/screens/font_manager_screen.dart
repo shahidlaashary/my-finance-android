@@ -481,6 +481,9 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                     if (value == 'delete') _deleteFont(font);
                   },
                   itemBuilder: (context) => const [
+                    PopupMenuItem(value: 'rename', child: Text('Rename Font')),
+                    PopupMenuItem(value: 'replace', child: Text('Replace Font File')),
+                    PopupMenuItem(value: 'default', child: Text('Set as Default')),
                     PopupMenuItem(
                       value: 'details',
                       child: Text('Preview & Details'),
@@ -594,7 +597,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           child: ListTile(
             leading: const Icon(Icons.star_outline_rounded),
             title: const Text('Default Font'),
-            subtitle: Text(_fonts.where((font) => font.id == _defaultFontId).map((font) => font.name).firstOrNull ?? 'Not selected'),
+            subtitle: Text(_fonts.any((font) => font.id == _defaultFontId) ? _fonts.firstWhere((font) => font.id == _defaultFontId).name : 'Not selected'),
           ),
         ),
         Card(

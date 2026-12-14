@@ -72,7 +72,7 @@ class FontLibraryService {
         final decoded = jsonDecode(await rootBundle.loadString(font.assetPath)) as Map;
         final encoded = decoded[font.jsonKey];
         if (encoded is! String) return;
-        bytes = base64Decode(encoded.replaceAll(RegExp(r'\\s'), ''));
+        bytes = base64Decode(encoded.replaceAll(RegExp(r'\s'), ''));
       } else {
         final data = await rootBundle.load(font.assetPath);
         bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);

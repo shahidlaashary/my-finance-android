@@ -860,7 +860,9 @@ class AgreementPdfService {
       footer: (context) => pw.Align(
         alignment: pw.Alignment.centerRight,
         child: pw.Text(
-          'Page ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
+          (_formatConfig(data)['pageNumberLabel']?.toString().trim().isNotEmpty == true
+              ? _formatConfig(data)['pageNumberLabel'].toString().trim()
+              : 'Page') + ' ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
           style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
         ),
       ),
@@ -972,7 +974,9 @@ class AgreementPdfService {
       footer: (context) => pw.Align(
         alignment: pw.Alignment.centerRight,
         child: pw.Text(
-          'Page ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
+          (_formatConfig(data)['pageNumberLabel']?.toString().trim().isNotEmpty == true
+              ? _formatConfig(data)['pageNumberLabel'].toString().trim()
+              : 'Page') + ' ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
           style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
         ),
       ),
@@ -1512,7 +1516,9 @@ class AgreementPdfService {
       footer: pageNumbersEnabled ? (context) => pw.Align(
         alignment: pw.Alignment.centerRight,
         child: pw.Text(
-          'Page ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
+          (displayConfig['pageNumberLabel']?.toString().trim().isNotEmpty == true
+              ? displayConfig['pageNumberLabel'].toString().trim()
+              : 'Page') + ' ' + context.pageNumber.toString() + ' of ' + context.pagesCount.toString(),
           style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
         ),
       ) : null,

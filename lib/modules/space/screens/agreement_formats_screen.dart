@@ -657,7 +657,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          flex: 4,
+                          flex: 7,
                           child: DropdownButtonFormField<String>(
                                 value: const {
                                   'standard',
@@ -728,7 +728,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          flex: 1,
+                          flex: 3,
                           child: DropdownButtonFormField<String>(
                                 value: declarationLanguage,
                                 isExpanded: true,

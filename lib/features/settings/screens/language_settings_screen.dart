@@ -43,7 +43,7 @@ class LanguageSettingsScreen extends StatelessWidget {
       case 'ar': return 'تم تغيير اللغة إلى العربية';
       case 'hi': return 'भाषा हिंदी में बदल दी गई है';
       case 'pa': return 'زبان پنجابی وچ تبدیل کر دتی گئی اے';
-      case 'skr': return 'ٻولي سرائيڪي ۾ تبديل ڪئي وئي';
+      case 'skr': return 'ٻولی سرائیکی وچ تبدیل تھی ڳئی اے';
       case 'sd': return 'ٻولي سنڌي ۾ تبديل ڪئي وئي';
       case 'bal': return 'زبان بلوچیءَ میں تبدیل کرتگ بوت';
       case 'ps': return 'ژبه پښتو ته بدله شوه';

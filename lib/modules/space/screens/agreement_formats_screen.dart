@@ -876,10 +876,52 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Widget _fieldCard(Map<String, Object?> field, int index, List<Map<String, Object?>> stageFields) {
     final key = field['key'].toString();
-    final controller = _labels[key] ??=
-        TextEditingController(text: field['label']?.toString() ?? '');
-    final visible = field['visible'] == true;
-    final isCustom = field['custom'] == true;
+    final isVendorStamp = key == '__enable_vendor_stamp__';
+    final isQrVerificationText = key == '__qr_verification_text__';
+    final isPageNumber = key == '__page_number__';
+    final isSystemField = isVendorStamp || isQrVerificationText || isPageNumber;
+    final controller = isVendorStamp
+        ? _enableVendorStampLabelController
+        : isQrVerificationText
+            ? _qrVerificationTextController
+            : isPageNumber
+                ? _pageNumberLabelController
+                : (_labels[key] ??=
+                    TextEditingController(text: field['label']?.toString() ?? ''));
+    final visible = isVendorStamp
+        ? _config['visible'] == true
+        : isQrVerificationText
+            ? _config['qrVerificationTextEnabled'] != false
+            : isPageNumber
+                ? _config['pageNumbersEnabled'] != false
+                : field['visible'] == true;
+    final required = isVendorStamp
+        ? _config['vendorStampRequired'] == true
+        : isQrVerificationText
+            ? _config['qrVerificationTextRequired'] == true
+            : isPageNumber
+                ? _config['pageNumberRequired'] == true
+                : field['required'] == true;
+    final isCustom = !isSystemField && field['custom'] == true;
+
+    void updateFieldValue(String property, Object? value) {
+      if (isVendorStamp) {
+        setState(() => _config[property == 'visible'
+            ? 'visible'
+            : 'vendorStampRequired'] = value);
+      } else if (isQrVerificationText) {
+        setState(() => _config[property == 'visible'
+            ? 'qrVerificationTextEnabled'
+            : 'qrVerificationTextRequired'] = value);
+      } else if (isPageNumber) {
+        setState(() => _config[property == 'visible'
+            ? 'pageNumbersEnabled'
+            : 'pageNumberRequired'] = value);
+      } else {
+        _setFieldValue(key, property, value);
+      }
+    }
+
     return Card(
       key: ValueKey(key),
       margin: const EdgeInsets.only(bottom: 6),
@@ -921,11 +963,15 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   minLines: null,
                   maxLines: null,
                   textAlignVertical: TextAlignVertical.center,
-                  decoration: const InputDecoration(
-                    hintText: 'Document label',
+                  decoration: InputDecoration(
+                    hintText: isVendorStamp
+                        ? 'Enable Vendor Stamp'
+                        : isQrVerificationText
+                            ? 'Scan for online verification'
+                            : 'Document label',
                     border: InputBorder.none,
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
@@ -956,7 +1002,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         child: Switch.adaptive(
                           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           value: visible,
-                          onChanged: (value) => _setFieldValue(key, 'visible', value),
+                          onChanged: (value) => updateFieldValue('visible', value),
                         ),
                       ),
                     ),
@@ -987,9 +1033,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                               child: Checkbox(
                                 visualDensity: VisualDensity.compact,
                                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                value: field['required'] == true,
+                                value: required,
                                 onChanged: visible
-                                    ? (value) => _setFieldValue(key, 'required', value == true)
+                                    ? (value) => updateFieldValue('required', value == true)
                                     : null,
                               ),
                             ),
@@ -1015,283 +1061,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                               ),
                             ),
                           ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-
-  Widget _enableVendorStampCard(int index) {
-    return Card(
-      key: const ValueKey('enable-vendor-stamp'),
-      margin: const EdgeInsets.only(bottom: 6),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            ReorderableDelayedDragStartListener(
-              index: index,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 7),
-                child: SizedBox(
-                  width: 20,
-                  height: 26,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(4, (_) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 1),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _dragDot(),
-                          const SizedBox(width: 3),
-                          _dragDot(),
-                        ],
-                      ),
-                    )),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: SizedBox(
-                height: 40,
-                child: TextField(
-                  controller: _enableVendorStampLabelController,
-                  expands: true,
-                  minLines: null,
-                  maxLines: null,
-                  textAlignVertical: TextAlignVertical.center,
-                  decoration: const InputDecoration(
-                    hintText: 'Enable Vendor Stamp',
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(2, 0),
-              child: Container(
-                width: 68,
-                height: 46,
-                decoration: BoxDecoration(
-                  border: Border(
-                    right: BorderSide(
-                      color: Theme.of(context).dividerColor,
-                    ),
-                  ),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Transform.translate(
-                      offset: const Offset(0, -2),
-                      child: const Text(
-                        'On / Off',
-                        style: TextStyle(fontSize: 10),
-                      ),
-                    ),
-                    SizedBox(
-                      height: 24,
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        child: Switch.adaptive(
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          value: _config['visible'] == true,
-                          onChanged: (value) => setState(() {
-                            _config['visible'] = value;
-                          }),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(2, 0),
-              child: SizedBox(
-                width: 72,
-                height: 46,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      'Required',
-                      style: TextStyle(fontSize: 10),
-                    ),
-                    SizedBox(
-                      height: 30,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 28,
-                            height: 28,
-                            child: FittedBox(
-                              fit: BoxFit.contain,
-                              child: Checkbox(
-                                visualDensity: VisualDensity.compact,
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
-                                value: _config['vendorStampRequired'] == true,
-                                onChanged: _config['visible'] == true
-                                    ? (value) => setState(() =>
-                                        _config['vendorStampRequired'] =
-                                            value == true)
-                                    : null,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 2),
-                          const SizedBox(width: 24, height: 28),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _qrVerificationTextCard(int index) {
-    final enabled = _config['qrVerificationTextEnabled'] != false;
-    final required = _config['qrVerificationTextRequired'] == true;
-    return Card(
-      key: const ValueKey('qr-verification-text'),
-      margin: const EdgeInsets.only(bottom: 6),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            ReorderableDelayedDragStartListener(
-              index: index,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 7),
-                child: SizedBox(
-                  width: 20,
-                  height: 26,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(4, (_) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 1),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _dragDot(),
-                          const SizedBox(width: 3),
-                          _dragDot(),
-                        ],
-                      ),
-                    )),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: SizedBox(
-                height: 40,
-                child: TextField(
-                  controller: _qrVerificationTextController,
-                  expands: true,
-                  minLines: null,
-                  maxLines: null,
-                  textAlignVertical: TextAlignVertical.center,
-                  decoration: const InputDecoration(
-                    hintText: 'Scan for online verification',
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(2, 0),
-              child: Container(
-                width: 68,
-                height: 46,
-                decoration: BoxDecoration(
-                  border: Border(
-                    right: BorderSide(color: Theme.of(context).dividerColor),
-                  ),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Transform.translate(
-                      offset: const Offset(0, -2),
-                      child: const Text('On / Off', style: TextStyle(fontSize: 10)),
-                    ),
-                    SizedBox(
-                      height: 24,
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        child: Switch.adaptive(
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          value: enabled,
-                          onChanged: (value) => setState(() {
-                            _config['qrVerificationTextEnabled'] = value;
-                          }),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(2, 0),
-              child: SizedBox(
-                width: 72,
-                height: 46,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text('Required', style: TextStyle(fontSize: 10)),
-                    SizedBox(
-                      height: 30,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 28,
-                            height: 28,
-                            child: FittedBox(
-                              fit: BoxFit.contain,
-                              child: Checkbox(
-                                visualDensity: VisualDensity.compact,
-                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                value: required,
-                                onChanged: (value) => setState(() {
-                                  _config['qrVerificationTextRequired'] = value == true;
-                                }),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 2),
-                          const SizedBox(width: 24, height: 28),
                         ],
                       ),
                     ),
@@ -1372,134 +1141,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   ? () => _setQrOffsetForCurrentPageSize(offset - 2.0)
                   : null,
               icon: const Icon(Icons.arrow_right),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _pageNumberCard(int index) {
-    final visible = _config['pageNumbersEnabled'] != false;
-    final required = _config['pageNumberRequired'] == true;
-    return Card(
-      key: const ValueKey('__page_number__'),
-      margin: const EdgeInsets.only(bottom: 6),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            ReorderableDelayedDragStartListener(
-              index: index,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 7),
-                child: SizedBox(
-                  width: 20,
-                  height: 26,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(4, (_) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 1),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _dragDot(),
-                          const SizedBox(width: 3),
-                          _dragDot(),
-                        ],
-                      ),
-                    )),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: SizedBox(
-                height: 40,
-                child: TextField(
-                  controller: _pageNumberLabelController,
-                  expands: true,
-                  minLines: null,
-                  maxLines: null,
-                  textAlignVertical: TextAlignVertical.center,
-                  decoration: const InputDecoration(
-                    hintText: 'Document label',
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(2, 0),
-              child: Container(
-                width: 68,
-                height: 46,
-                decoration: BoxDecoration(
-                  border: Border(
-                    right: BorderSide(color: Theme.of(context).dividerColor),
-                  ),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Transform.translate(
-                      offset: const Offset(0, -2),
-                      child: const Text('On / Off', style: TextStyle(fontSize: 10)),
-                    ),
-                    SizedBox(
-                      height: 24,
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        child: Switch.adaptive(
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          value: visible,
-                          onChanged: (value) => setState(() =>
-                            _config['pageNumbersEnabled'] = value),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(2, 0),
-              child: SizedBox(
-                width: 72,
-                height: 46,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text('Required', style: TextStyle(fontSize: 10)),
-                    SizedBox(
-                      height: 30,
-                      child: Center(
-                        child: SizedBox(
-                          width: 28,
-                          height: 28,
-                          child: FittedBox(
-                            fit: BoxFit.contain,
-                            child: Checkbox(
-                              visualDensity: VisualDensity.compact,
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              value: required,
-                              onChanged: visible
-                                  ? (value) => setState(() =>
-                                      _config['pageNumberRequired'] = value == true)
-                                  : null,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
           ],
         ),
@@ -1620,15 +1261,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           },
           itemBuilder: (context, index) {
             final field = stageFields[index];
-            if (field['key'] == '__enable_vendor_stamp__') {
-              return _enableVendorStampCard(index);
-            }
-            if (field['key'] == '__qr_verification_text__') {
-              return _qrVerificationTextCard(index);
-            }
-            if (field['key'] == '__page_number__') {
-              return _pageNumberCard(index);
-            }
             return _fieldCard(field, index, stageFields);
           },
         ),

@@ -63,6 +63,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   late Future<void> _loading;
   Map<String, Object?> _config = {};
   bool _saving = false;
+  bool _reorderMode = false;
   final TextEditingController _enableVendorStampLabelController =
       TextEditingController(text: 'Enable Vendor Stamp');
   final TextEditingController _qrVerificationTextController =
@@ -930,35 +931,36 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            ReorderableDragStartListener(
-              index: index,
-              child: SizedBox(
-                width: 35,
-                height: 40,
-                child: ColoredBox(
-                  color: Colors.transparent,
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 7),
-                      child: SizedBox(
-                        width: 20,
-                        height: 26,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(
-                            4,
-                            (_) => Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 1),
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 7),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    _dragDot(),
-                                    const SizedBox(width: 3),
-                                    _dragDot(),
-                                  ],
+            Builder(
+              builder: (context) {
+                final handle = SizedBox(
+                  width: 35,
+                  height: 40,
+                  child: ColoredBox(
+                    color: Colors.transparent,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 7),
+                        child: SizedBox(
+                          width: 20,
+                          height: 26,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(
+                              4,
+                              (_) => Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 1),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 7),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      _dragDot(),
+                                      const SizedBox(width: 3),
+                                      _dragDot(),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -967,8 +969,15 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       ),
                     ),
                   ),
-                ),
-              ),
+                );
+                return _reorderMode
+                    ? ReorderableDragStartListener(index: index, child: handle)
+                    : GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => setState(() => _reorderMode = true),
+                        child: handle,
+                      );
+              },
             ),
             Expanded(
               child: SizedBox(
@@ -1266,6 +1275,18 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Expanded(child: Divider(color: Theme.of(context).dividerColor)),
             const SizedBox(width: 8),
             Text('${stageFields.length} fields', style: Theme.of(context).textTheme.labelSmall),
+            if (_reorderMode) ...[
+              const SizedBox(width: 4),
+              TextButton(
+                onPressed: () => setState(() => _reorderMode = false),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Text('Done'),
+              ),
+            ],
           ]),
         ),
         ReorderableListView.builder(

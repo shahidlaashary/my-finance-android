@@ -432,7 +432,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           decoration: const InputDecoration(
             border: OutlineInputBorder(),
             isDense: true,
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            contentPadding: const EdgeInsets.only(left: 6, right: 5, top: 8, bottom: 8),
           ),
           iconSize: 18,
           style: Theme.of(context).textTheme.bodyMedium,

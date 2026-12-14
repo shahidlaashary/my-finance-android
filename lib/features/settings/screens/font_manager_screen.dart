@@ -242,7 +242,10 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       }
       final destination = File(font.path);
       await destination.writeAsBytes(bytes, flush: true);
-      final updated = font.copyWith(fileName: p.basename(picked.name));
+      final updated = font.copyWith(
+        fileName: p.basename(picked.name),
+        family: 'ManagedFont_${DateTime.now().microsecondsSinceEpoch}',
+      );
       await _registerFont(updated);
       if (!mounted) return;
       setState(() => _fonts = _fonts.map((item) => item.id == font.id ? updated : item).toList());
@@ -264,6 +267,10 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   Future<void> _deleteFont(_ManagedFont font) async {
     if (_defaultFontId == font.id) {
       _showMessage('Choose another default font before deleting this font.');
+      return;
+    }
+    if (font.categories.isNotEmpty) {
+      _showMessage('Remove this font from its assigned categories before deleting it.');
       return;
     }
     final confirmed = await showDialog<bool>(
@@ -631,12 +638,12 @@ class _ManagedFont {
     required this.addedAt,
   });
 
-  _ManagedFont copyWith({List<String>? categories, String? name, String? fileName}) => _ManagedFont(
+  _ManagedFont copyWith({List<String>? categories, String? name, String? fileName, String? family}) => _ManagedFont(
         id: id,
         name: name ?? this.name,
         fileName: fileName ?? this.fileName,
         path: path,
-        family: family,
+        family: family ?? this.family,
         categories: categories ?? this.categories,
         addedAt: addedAt,
       );

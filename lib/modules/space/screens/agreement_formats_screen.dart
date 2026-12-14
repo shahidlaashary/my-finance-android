@@ -945,6 +945,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         fit: BoxFit.contain,
                         child: Switch.adaptive(
                           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
+                            states.contains(MaterialState.selected)
+                                ? const Icon(Icons.check, size: 14)
+                                : null),
                           value: visible,
                           onChanged: (value) => updateFieldValue('visible', value),
                         ),
@@ -1044,6 +1048,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   fit: BoxFit.contain,
                   child: Switch.adaptive(
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
+                      states.contains(MaterialState.selected)
+                          ? const Icon(Icons.check, size: 14)
+                          : null),
                     value: value,
                     onChanged: onChanged,
                   ),

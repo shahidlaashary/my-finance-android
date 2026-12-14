@@ -1468,6 +1468,16 @@ class AgreementPdfService {
     }
     if (configuredFields is! List) fields.addAll(fieldsByKey.values);
     final qrSize = qrSizeFor(fields);
+    final pageSizeKey = displayConfig['pageSize']?.toString() ?? 'A4';
+    final qrOffsets = Map<String, dynamic>.from(
+        displayConfig['qrHorizontalOffsetByPageSize'] as Map? ?? const {});
+    final requestedQrOffset =
+        (qrOffsets[pageSizeKey] as num?)?.toDouble() ?? 0.0;
+    final maxQrOffset =
+        (pageFormat.width / 2 - 61.2 - qrSize).clamp(0.0, double.infinity);
+    final qrHorizontalOffset = qrCodeEnabled
+        ? requestedQrOffset.clamp(0.0, maxQrOffset)
+        : 0.0;
     final stampQr = barcode.Barcode.qrCode();
     final qrVerificationTextEnabled =
         displayConfig['qrVerificationTextEnabled'] != false;
@@ -1540,22 +1550,28 @@ class AgreementPdfService {
               if (qrCodeEnabled ||
                   (vendorStamp != null && vendorStampPosition == 'belowQrCode')) ...[
                 pw.SizedBox(width: 12),
-                pw.Column(
-                  mainAxisSize: pw.MainAxisSize.min,
-                  crossAxisAlignment: pw.CrossAxisAlignment.center,
-                  children: [
-                    if (qrCodeEnabled)
-                      pw.Container(
-                        width: qrSize,
-                        height: qrSize,
-                        child: pw.BarcodeWidget(
-                          barcode: stampQr,
-                          data: stampId,
-                          width: qrSize,
-                          height: qrSize,
-                        ),
-                      ),
-                  ],
+                pw.SizedBox(
+                  width: qrSize + qrHorizontalOffset,
+                  child: pw.Align(
+                    alignment: pw.Alignment.topLeft,
+                    child: pw.Column(
+                      mainAxisSize: pw.MainAxisSize.min,
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
+                      children: [
+                        if (qrCodeEnabled)
+                          pw.Container(
+                            width: qrSize,
+                            height: qrSize,
+                            child: pw.BarcodeWidget(
+                              barcode: stampQr,
+                              data: stampId,
+                              width: qrSize,
+                              height: qrSize,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ]),
@@ -1566,12 +1582,18 @@ class AgreementPdfService {
                   pw.Expanded(child: pw.SizedBox()),
                   pw.SizedBox(width: 12),
                   pw.SizedBox(
-                    width: qrSize + 40,
-                    child: pw.Padding(
-                      padding: const pw.EdgeInsets.only(top: 3),
-                      child: pw.Text(
-                        qrVerificationText,
-                        textAlign: pw.TextAlign.center,
+                    width: qrSize + 40 + qrHorizontalOffset,
+                    child: pw.Align(
+                      alignment: pw.Alignment.topLeft,
+                      child: pw.SizedBox(
+                        width: qrSize + 40,
+                        child: pw.Padding(
+                          padding: const pw.EdgeInsets.only(top: 3),
+                          child: pw.Text(
+                            qrVerificationText,
+                            textAlign: pw.TextAlign.center,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -1584,7 +1606,13 @@ class AgreementPdfService {
                 children: [
                   pw.Expanded(child: pw.SizedBox()),
                   pw.SizedBox(width: 12),
-                  vendorStamp,
+                  pw.SizedBox(
+                    width: qrSize + qrHorizontalOffset,
+                    child: pw.Align(
+                      alignment: pw.Alignment.topLeft,
+                      child: vendorStamp,
+                    ),
+                  ),
                 ],
               ),
             if (!(qrCodeEnabled && qrVerificationTextEnabled))

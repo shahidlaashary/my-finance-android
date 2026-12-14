@@ -419,6 +419,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
       'vendor_serial': record['vendor_serial'],
       'vendor_city_id': record['vendor_city_id'],
       'page_size': (record['page_size'] ?? 'A4').toString().trim(),
+      'language': (record['language'] ?? 'English').toString().trim(),
       'template_id': record['template_id'],
       'template_title_snapshot': (record['template_title_snapshot'] ?? '').toString(),
       'template_body_snapshot': (record['template_body_snapshot'] ?? '').toString(),

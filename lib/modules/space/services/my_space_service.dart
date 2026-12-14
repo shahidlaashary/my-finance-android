@@ -161,6 +161,7 @@ class MySpaceService {
           description TEXT NOT NULL DEFAULT '',
           notes TEXT NOT NULL DEFAULT '',
           page_size TEXT NOT NULL DEFAULT 'A4',
+          language TEXT NOT NULL DEFAULT 'English',
           template_id INTEGER,
           template_title_snapshot TEXT NOT NULL DEFAULT '',
           template_body_snapshot TEXT NOT NULL DEFAULT '',
@@ -207,6 +208,7 @@ class MySpaceService {
       'court_office_shop': "TEXT NOT NULL DEFAULT ''",
       'vendor_serial': 'INTEGER',
       'vendor_city_id': 'INTEGER',
+      'language': "TEXT NOT NULL DEFAULT 'English'",
     };
     for (final entry in vendorSnapshotColumns.entries) {
       if (!agreementColumnNames.contains(entry.key)) {

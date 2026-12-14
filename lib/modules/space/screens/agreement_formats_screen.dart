@@ -779,7 +779,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                 value: declarationLanguage,
                                 isExpanded: true,
                                 decoration: const InputDecoration(
-                                  labelText: 'Declaration Language',
+                                  labelText: 'Language',
                                   border: OutlineInputBorder(),
                                   isDense: true,
                                 ),

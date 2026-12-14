@@ -695,7 +695,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                   value: _urduFontOptions.containsKey(
                                           _config['declarationUrduFont']?.toString())
                                       ? _config['declarationUrduFont']?.toString()
-                                      : 'jameel_noori_nastaleeq',
+                                      : 'nafees_naskh',
                                   isExpanded: true,
                                   decoration: const InputDecoration(
                                     labelText: 'Urdu Declaration Font',
@@ -1302,7 +1302,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           AgreementFormatService.defaultDeclarationEnglish;
       _declarationUrduController.text =
           AgreementFormatService.defaultDeclarationUrdu;
-      _urduPreviewFontFamily = 'JameelNooriNastaleeq';
+      _urduPreviewFontFamily = 'NafeesNaskh';
       _config['defaultVendorStampByVendor'] = <String, Object?>{};
       _config['declarationTransactionTextEnglish'] =
           AgreementFormatService.defaultTransactionDeclarationEnglish;

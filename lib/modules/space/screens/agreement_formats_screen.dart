@@ -612,112 +612,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     final declarationLanguage =
         _config['declarationLanguage']?.toString() ?? 'English';
 
-    Widget optionCard(String key, String title) => Expanded(
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 5, 6, 5),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              SizedBox(
-                height: 24,
-                child: FittedBox(
-                  fit: BoxFit.contain,
-                  child: Switch.adaptive(
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    value: _config[key] != false,
-                    onChanged: (value) => setState(() => _config[key] = value),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-            Row(
-              children: [
-                optionCard('barcodeEnabled', 'Barcode'),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Card(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
-                      child: Builder(builder: (context) {
-                        final qrEnabled = _config['qrCodeEnabled'] != false;
-                        final offset = _qrOffsetForCurrentPageSize;
-                        final maxOffset = _maxQrOffsetForCurrentPageSize();
-                        return Row(
-                          children: [
-                            Expanded(
-                              child: Text('QR Code',
-                                style: Theme.of(context).textTheme.bodyMedium,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis),
-                            ),
-                            SizedBox(
-                              height: 24,
-                              child: FittedBox(
-                                fit: BoxFit.contain,
-                                child: Switch.adaptive(
-                                  materialTapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  value: qrEnabled,
-                                  onChanged: (value) => setState(
-                                      () => _config['qrCodeEnabled'] = value),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            Text('Position',
-                              style: Theme.of(context).textTheme.labelSmall),
-                            IconButton(
-                              tooltip: 'Move QR Code left',
-                              visualDensity: VisualDensity.compact,
-                              constraints: const BoxConstraints.tightFor(
-                                  width: 30, height: 30),
-                              padding: EdgeInsets.zero,
-                              iconSize: 18,
-                              onPressed: qrEnabled && offset < maxOffset
-                                  ? () => _setQrOffsetForCurrentPageSize(
-                                      offset + 2.0)
-                                  : null,
-                              icon: const Icon(Icons.arrow_left),
-                            ),
-                            IconButton(
-                              tooltip: 'Move QR Code right',
-                              visualDensity: VisualDensity.compact,
-                              constraints: const BoxConstraints.tightFor(
-                                  width: 30, height: 30),
-                              padding: EdgeInsets.zero,
-                              iconSize: 18,
-                              onPressed: qrEnabled && offset > 0
-                                  ? () => _setQrOffsetForCurrentPageSize(
-                                      offset - 2.0)
-                                  : null,
-                              icon: const Icon(Icons.arrow_right),
-                            ),
-                          ],
-                        );
-                      }),
-                    ),
-                  ),
-                ),
-              ],
-            ),
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.fromLTRB(2, 10, 2, 0),
@@ -1408,6 +1305,105 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     );
   }
 
+  Widget _barcodeQrControlsCard(int index) {
+    final barcodeEnabled = _config['barcodeEnabled'] != false;
+    final qrEnabled = _config['qrCodeEnabled'] != false;
+    final offset = _qrOffsetForCurrentPageSize;
+    final maxOffset = _maxQrOffsetForCurrentPageSize();
+
+    Widget toggle(String label, bool value, ValueChanged<bool> onChanged) =>
+        Expanded(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(label,
+                  style: Theme.of(context).textTheme.bodySmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
+              ),
+              const SizedBox(width: 2),
+              SizedBox(
+                height: 24,
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child: Switch.adaptive(
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    value: value,
+                    onChanged: onChanged,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return Card(
+      key: const ValueKey('__barcode_qr_controls__'),
+      margin: const EdgeInsets.only(bottom: 6),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(9, 5, 5, 5),
+        child: Row(
+          children: [
+            ReorderableDelayedDragStartListener(
+              index: index,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: SizedBox(
+                  width: 20,
+                  height: 26,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(4, (_) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 1),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _dragDot(),
+                          const SizedBox(width: 3),
+                          _dragDot(),
+                        ],
+                      ),
+                    )),
+                  ),
+                ),
+              ),
+            ),
+            toggle('Barcode', barcodeEnabled, (value) =>
+                setState(() => _config['barcodeEnabled'] = value)),
+            const SizedBox(width: 4),
+            toggle('QR Code', qrEnabled, (value) =>
+                setState(() => _config['qrCodeEnabled'] = value)),
+            const SizedBox(width: 4),
+            Text('Position', style: Theme.of(context).textTheme.labelSmall),
+            IconButton(
+              tooltip: 'Move QR Code left',
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints.tightFor(width: 28, height: 30),
+              padding: EdgeInsets.zero,
+              iconSize: 18,
+              onPressed: qrEnabled && offset < maxOffset
+                  ? () => _setQrOffsetForCurrentPageSize(offset + 2.0)
+                  : null,
+              icon: const Icon(Icons.arrow_left),
+            ),
+            IconButton(
+              tooltip: 'Move QR Code right',
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints.tightFor(width: 28, height: 30),
+              padding: EdgeInsets.zero,
+              iconSize: 18,
+              onPressed: qrEnabled && offset > 0
+                  ? () => _setQrOffsetForCurrentPageSize(offset - 2.0)
+                  : null,
+              icon: const Icon(Icons.arrow_right),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _pageNumberCard(int index) {
     final visible = _config['pageNumbersEnabled'] != false;
     final required = _config['pageNumberRequired'] == true;
@@ -1575,6 +1571,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         'stage': 'Stage 1',
         'systemCard': true,
       };
+      final barcodeQrCard = <String, Object?>{
+        'key': '__barcode_qr_controls__',
+        'stage': 'Stage 1',
+        'systemCard': true,
+      };
       final savedOrder = (_config['stage1Order'] as List? ?? [])
           .map((key) => key.toString()).toList();
       if (savedOrder.isEmpty) {
@@ -1583,9 +1584,11 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         stageFields.insert(
             vendorIndex < 0 ? stageFields.length : vendorIndex + 1,
             stampCard);
+        stageFields.add(barcodeQrCard);
         stageFields.add(qrTextCard);
       } else {
         stageFields.add(stampCard);
+        stageFields.add(barcodeQrCard);
         stageFields.add(qrTextCard);
         final currentKeys =
             stageFields.map((field) => field['key'].toString()).toSet();
@@ -1651,6 +1654,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             final field = stageFields[index];
             if (field['key'] == '__enable_vendor_stamp__') {
               return _enableVendorStampCard(index);
+            }
+            if (field['key'] == '__barcode_qr_controls__') {
+              return _barcodeQrControlsCard(index);
             }
             if (field['key'] == '__qr_verification_text__') {
               return _qrVerificationTextCard(index);

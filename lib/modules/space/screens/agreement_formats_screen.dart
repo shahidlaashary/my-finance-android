@@ -1544,7 +1544,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   const DropdownMenuItem(value: 'Arial', child: Text('Arial')),
                   const DropdownMenuItem(value: 'Times', child: Text('Times Roman')),
                   const DropdownMenuItem(value: 'Courier', child: Text('Courier')),
-                  ..._managedPdfFonts.map((font) => DropdownMenuItem(
+                  ..._managedPdfFonts.where((font) => font.path.isNotEmpty).map((font) => DropdownMenuItem(
                     value: font.family,
                     child: Text(font.name, overflow: TextOverflow.ellipsis),
                   )),

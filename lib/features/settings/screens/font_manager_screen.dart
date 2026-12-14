@@ -23,7 +23,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   bool _loading = true;
   List<_ManagedFont> _fonts = [];
   List<_ManagedFont> _deletedFonts = [];
-  String? _defaultFontId;\n  Map<String, List<String>> _builtInCategories = {};
+  String? _defaultFontId;
+  Map<String, List<String>> _builtInCategories = {};
 
   static const _categories = <_FontCategory>[
     _FontCategory('App Languages', Icons.language_rounded,

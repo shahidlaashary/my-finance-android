@@ -975,8 +975,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     const Text('Required', style: TextStyle(fontSize: 10)),
                     SizedBox(
                       height: 30,
-                      child: Stack(
-                        alignment: Alignment.center,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           SizedBox(
                             width: 28,
@@ -993,28 +994,27 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                               ),
                             ),
                           ),
-                          if (isCustom)
-                            Positioned(
-                              right: 0,
-                              child: SizedBox(
-                                width: 20,
-                                height: 28,
-                                child: IconButton(
-                                  tooltip: 'Delete custom field',
-                                  visualDensity: VisualDensity.compact,
-                                  constraints: const BoxConstraints.tightFor(width: 20, height: 28),
-                                  padding: EdgeInsets.zero,
-                                  icon: const Icon(Icons.delete_outline, size: 20),
-                                  color: Theme.of(context).colorScheme.error,
-                                  onPressed: () => _deleteCustomField(
-                                    key,
-                                    controller.text.trim().isEmpty
-                                        ? field['label']?.toString() ?? 'Custom field'
-                                        : controller.text.trim(),
-                                  ),
+                          if (isCustom) ...[
+                            const SizedBox(width: 4),
+                            SizedBox(
+                              width: 20,
+                              height: 28,
+                              child: IconButton(
+                                tooltip: 'Delete custom field',
+                                visualDensity: VisualDensity.compact,
+                                constraints: const BoxConstraints.tightFor(width: 20, height: 28),
+                                padding: EdgeInsets.zero,
+                                icon: const Icon(Icons.delete_outline, size: 20),
+                                color: Theme.of(context).colorScheme.error,
+                                onPressed: () => _deleteCustomField(
+                                  key,
+                                  controller.text.trim().isEmpty
+                                      ? field['label']?.toString() ?? 'Custom field'
+                                      : controller.text.trim(),
                                 ),
                               ),
                             ),
+                          ],
                         ],
                       ),
                     ),

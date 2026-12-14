@@ -944,9 +944,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 6),
                   ),
-                  style: isQrVerificationText
-                      ? Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12)
-                      : Theme.of(context).textTheme.bodyMedium,
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
             ),

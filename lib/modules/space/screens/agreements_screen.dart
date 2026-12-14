@@ -2761,8 +2761,18 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     return data == null ? null : base64Encode(data.buffer.asUint8List());
   }
 
+  int get _signatureFontCount => _handwritingFonts.length + _managedSignatureFonts.length;
+
+  String _signatureFontFamily(int index) => index < _handwritingFonts.length
+      ? 'AgreementSignatureFont$index'
+      : _managedSignatureFonts[index - _handwritingFonts.length].family;
+
+  String _signatureFontName(int index) => index < _handwritingFonts.length
+      ? _handwritingFonts[index]
+      : _managedSignatureFonts[index - _handwritingFonts.length].name;
+
   TextStyle _typedStyle() => TextStyle(
-    fontFamily: 'AgreementSignatureFont$_selectedFont',
+    fontFamily: _signatureFontFamily(_selectedFont),
     fontSize: _typeSize,
     fontWeight: _typeBold ? FontWeight.bold : FontWeight.normal,
     fontStyle: _typeItalic ? FontStyle.italic : FontStyle.normal,
@@ -2888,7 +2898,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'AgreementSignatureFont$index',
+                        fontFamily: _signatureFontFamily(index),
                         fontSize: 22,
                         color: _typeColor,
                         fontWeight: _typeBold ? FontWeight.bold : FontWeight.normal,
@@ -2896,7 +2906,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
                     ),
                   ),
                 ),
-                Text(_handwritingFonts[index], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9)),
+                Text(_signatureFontName(index), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9)),
               ],
             ),
           ),

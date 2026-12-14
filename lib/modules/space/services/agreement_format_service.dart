@@ -96,6 +96,10 @@ class AgreementFormatService {
       'barcodeEnabled': true,
       'qrCodeEnabled': true,
       'vendorStampPosition': 'belowQrCode',
+      if (format == 'E-Stamp') ...{
+        'visible': true,
+        'vendorStampRequired': false,
+      },
       'qrVerificationTextEnabled': true,
       'declarationEnabled': true,
       'pageNumbersEnabled': true,

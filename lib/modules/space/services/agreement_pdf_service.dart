@@ -1590,11 +1590,11 @@ class AgreementPdfService {
                   pw.Expanded(child: pw.SizedBox()),
                   pw.SizedBox(width: 12),
                   pw.SizedBox(
-                    width: qrSize + 40 + qrHorizontalOffset,
+                    width: qrSize + 50 + qrHorizontalOffset,
                     child: pw.Align(
                       alignment: pw.Alignment.topLeft,
                       child: pw.SizedBox(
-                        width: qrSize + 40,
+                        width: qrSize + 50,
                         child: pw.Padding(
                           padding: const pw.EdgeInsets.only(top: 3),
                           child: pw.Text(

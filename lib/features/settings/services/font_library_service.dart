@@ -71,7 +71,12 @@ class FontLibraryService {
   static Future<List<String>> categoriesForBuiltIn(BuiltInFontOption font) async {
     final preferences = await SharedPreferences.getInstance();
     final saved = preferences.getStringList('$_builtInCategoryPrefix${font.family}');
-    if (saved == null) return [font.category];
+    if (saved == null) {
+      if (const ['JameelNooriNastaleeq', 'Nafees', 'Kaneez'].contains(font.family)) {
+        return [font.category, 'Template Editor'];
+      }
+      return [font.category];
+    }
     return saved;
   }
 

@@ -1120,7 +1120,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           padding: EdgeInsets.zero,
                           iconSize: 22,
                           onPressed: qrEnabled && offset < maxOffset
-                              ? () => _setQrOffsetForCurrentPageSize(offset + 2.0)
+                              ? () => _setQrOffsetForCurrentPageSize(offset + 5.0)
                               : null,
                           icon: const Icon(Icons.arrow_left),
                         ),
@@ -1134,7 +1134,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           padding: EdgeInsets.zero,
                           iconSize: 22,
                           onPressed: qrEnabled && offset > 0
-                              ? () => _setQrOffsetForCurrentPageSize(offset - 2.0)
+                              ? () => _setQrOffsetForCurrentPageSize(offset - 5.0)
                               : null,
                           icon: const Icon(Icons.arrow_right),
                         ),

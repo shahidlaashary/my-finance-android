@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:barcode/barcode.dart' as barcode;
@@ -10,6 +11,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
+import 'package:my_finance/features/settings/services/font_library_service.dart';
 
 /// Agreement-specific saved data aur latest saved Agreement Format settings se PDF banata hai.
 
@@ -17,6 +19,7 @@ class AgreementPdfService {
   AgreementPdfService._();
   static final instance = AgreementPdfService._();
   static Future<ml.MultilingualFont>? _urduFontLoading;
+  static final Map<String, pw.Font> _managedPdfFonts = {};
 
   Future<ml.MultilingualFont> _loadUrduFont({required String asset}) async {
     final fontData = await rootBundle.load(asset);
@@ -328,9 +331,10 @@ class AgreementPdfService {
     String? family,
   }) {
     final configured = _formatConfig(data)['fontFamily']?.toString() ?? 'Arial';
-    final selected = (family?.trim().isNotEmpty == true ? family! : configured)
-        .trim()
-        .toLowerCase();
+    final rawSelected = (family?.trim().isNotEmpty == true ? family! : configured).trim();
+    final managed = _managedPdfFonts[rawSelected.toLowerCase()];
+    if (managed != null) return managed;
+    final selected = rawSelected.toLowerCase();
     switch (selected) {
       case 'times':
       case 'times roman':
@@ -813,6 +817,15 @@ class AgreementPdfService {
     Map<String, Object?> data, {
     PdfPageFormat? pageFormat,
   }) async {
+    final managedFonts = await FontLibraryService.loadForCategory('PDF & Documents');
+    for (final item in managedFonts) {
+      try {
+        final bytes = await File(item.path).readAsBytes();
+        _managedPdfFonts[item.family.toLowerCase()] = pw.Font.ttf(ByteData.sublistView(bytes));
+      } catch (_) {
+        // Keep built-in PDF fonts available if an imported font cannot be read.
+      }
+    }
     data = await _resolveFormat(data);
     // PdfPreview supplies its own default page format on every rebuild. For
     // a saved Agreement Form record, its explicit page_size must take

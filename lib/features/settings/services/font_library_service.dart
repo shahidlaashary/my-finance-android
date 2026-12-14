@@ -34,6 +34,11 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Jameel Noori Nastaleeq', family: 'JameelNooriNastaleeq', category: 'App Languages', assetPath: 'assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf'),
     BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/shared/Nafees Regular.ttf'),
     BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/shared/Kaneez.ttf'),
+    BuiltInFontOption(name: 'Noto Nastaliq', family: 'SaraikiNotoNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Noto Nastaliq.ttf'),
+    BuiltInFontOption(name: 'Saraiki (Mehr Nastaliq)', family: 'SaraikiMehrNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki (Mehr Nastaliq).ttf'),
+    BuiltInFontOption(name: 'Saraiki-Font', family: 'SaraikiFont', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki-Font.ttf'),
+    BuiltInFontOption(name: 'SF Mundhla', family: 'SaraikiSFMundhla', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/sf_Mundhla.ttf'),
+    BuiltInFontOption(name: 'SF Visakh', family: 'SaraikiSFVisakh', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/sf_Visakh.ttf'),
     BuiltInFontOption(name: 'Helvetica', family: 'Helvetica', category: 'PDF & Documents', assetPath: ''),
     BuiltInFontOption(name: 'Arial', family: 'Arial', category: 'PDF & Documents', assetPath: ''),
     BuiltInFontOption(name: 'Times Roman', family: 'Times', category: 'PDF & Documents', assetPath: ''),
@@ -98,7 +103,11 @@ class FontLibraryService {
     if (languageCode == 'en') return null;
 
     final preferredFamily =
-        languageCode == 'ur' ? 'JameelNooriNastaleeq' : 'Nafees';
+        languageCode == 'ur'
+            ? 'JameelNooriNastaleeq'
+            : languageCode == 'skr'
+                ? 'SaraikiMehrNastaliq'
+                : 'Nafees';
     final font = builtInFonts.firstWhere(
       (item) => item.family == preferredFamily,
     );

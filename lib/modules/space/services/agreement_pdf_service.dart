@@ -788,6 +788,12 @@ class AgreementPdfService {
     final format = _value(data, 'template_title_snapshot');
     if (format != 'General' && format != 'E-Stamp') return Map<String, Object?>.from(data);
     final config = await AgreementFormatService.instance.getFormat(format);
+    if (format == 'E-Stamp') {
+      // The Description card's On/Off setting controls both PDF Preview and
+      // the final PDF. Read the same persisted preference used by the form.
+      config['descriptionDropdownEnabled'] =
+          await AgreementFormatService.instance.getEnableDescriptionOnForm();
+    }
     // The Agreement Form stores the final page size on each agreement. Use
     // that saved choice for PDF output while retaining the format settings
     // as the default presented when a new agreement is created.
@@ -1462,6 +1468,10 @@ class AgreementPdfService {
         final key = item['key']?.toString() ?? '';
         final source = fieldsByKey[key];
         if (item['stage'] == 'Stage 1' && item['visible'] != false) {
+          if (key == 'description' &&
+              _formatConfig(data)['descriptionDropdownEnabled'] == false) {
+            continue;
+          }
           if (item['custom'] == true) {
             final key = item['key']?.toString() ?? '';
             fields.add([

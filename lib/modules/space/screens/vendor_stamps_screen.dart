@@ -245,22 +245,31 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
       final saved = await showDialog<bool>(
         context: context,
         builder: (ctx) => StatefulBuilder(builder: (ctx, setDialogState) => AlertDialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
-          titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-          contentPadding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          titlePadding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+          contentPadding: const EdgeInsets.fromLTRB(14, 2, 14, 6),
+          actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
           title: Text(stamp == null ? 'Add Vendor Stamp' : 'Edit Vendor Stamp'),
           content: SizedBox(width: 420, child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .72),
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .84),
             child: SingleChildScrollView(child: Column(
             mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(controller: name, decoration: const InputDecoration(labelText: 'Stamp Name', border: OutlineInputBorder())),
-              const SizedBox(height: 10),
+              TextField(
+                controller: name,
+                decoration: const InputDecoration(
+                  labelText: 'Stamp Name', border: OutlineInputBorder(), isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
+              ),
+              const SizedBox(height: 7),
               DropdownButtonFormField<int>(
                 value: vendorId,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'E-Stamp Vendor', border: OutlineInputBorder()),
+                decoration: const InputDecoration(
+                  labelText: 'E-Stamp Vendor', border: OutlineInputBorder(), isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
                 items: _vendors.map((vendor) => DropdownMenuItem<int>(
                   value: vendor['id'] as int,
                   child: Text('${vendor['vendor_name']} • ${vendor['city']}', overflow: TextOverflow.ellipsis),
@@ -279,21 +288,53 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                     child: Text('This vendor has reached the 5-stamp limit.', style: TextStyle(color: Colors.red)),
                   ),
               ],
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(value: type, decoration: const InputDecoration(labelText: 'Stamp Type', border: OutlineInputBorder()),
-                items: const ['Rubber Stamp','Digital Stamp'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(), onChanged:(v)=>setDialogState(()=>type=v??type)),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(value: shape, decoration: const InputDecoration(labelText: 'Shape', border: OutlineInputBorder()),
-                items: const ['Round','Rectangle'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(), onChanged:(v)=>setDialogState(()=>shape=v??shape)),
-              const SizedBox(height: 10),
-              TextField(controller: topArc, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(
-                labelText: 'Top Circular Text', hintText: 'Company / Vendor Name',
-                border: OutlineInputBorder())),
-              const SizedBox(height: 10),
-              TextField(controller: bottomArc, onChanged: (_) => setDialogState(() {}), decoration: const InputDecoration(
-                labelText: 'Bottom Circular Text', hintText: 'City / Registration / Pakistan',
-                border: OutlineInputBorder())),
-              const SizedBox(height: 8),
+              const SizedBox(height: 7),
+              Row(
+                children: [
+                  Expanded(child: DropdownButtonFormField<String>(
+                    value: type, isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Stamp Type', border: OutlineInputBorder(), isDense: true,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    ),
+                    items: const ['Rubber Stamp','Digital Stamp'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
+                    onChanged:(v)=>setDialogState(()=>type=v??type),
+                  )),
+                  const SizedBox(width: 8),
+                  Expanded(child: DropdownButtonFormField<String>(
+                    value: shape, isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Shape', border: OutlineInputBorder(), isDense: true,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    ),
+                    items: const ['Round','Rectangle'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
+                    onChanged:(v)=>setDialogState(()=>shape=v??shape),
+                  )),
+                ],
+              ),
+              const SizedBox(height: 7),
+              Row(
+                children: [
+                  Expanded(child: TextField(
+                    controller: topArc, onChanged: (_) => setDialogState(() {}),
+                    decoration: const InputDecoration(
+                      labelText: 'Top Circular Text', hintText: 'Company / Vendor',
+                      border: OutlineInputBorder(), isDense: true,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    ),
+                  )),
+                  const SizedBox(width: 8),
+                  Expanded(child: TextField(
+                    controller: bottomArc, onChanged: (_) => setDialogState(() {}),
+                    decoration: const InputDecoration(
+                      labelText: 'Bottom Circular Text', hintText: 'City / Registration',
+                      border: OutlineInputBorder(), isDense: true,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    ),
+                  )),
+                ],
+              ),
+              const SizedBox(height: 5),
               Row(children: [
                 const Expanded(child: Text('Text Areas', style: TextStyle(fontWeight: FontWeight.w600))),
                 TextButton.icon(
@@ -373,27 +414,48 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                   ),
                 );
               }),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(value: color, decoration: const InputDecoration(labelText: 'Ink Color', border: OutlineInputBorder()),
-                items: const {'#B3261E':'Red','#174EA6':'Blue','#188038':'Green','#202124':'Black'}.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(), onChanged:(v)=>setDialogState(()=>color=v??color)),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(onPressed: () async {
-                final image = await picker.pickImage(source: ImageSource.gallery, imageQuality: 82, maxWidth: 1200);
-                if (image == null) return;
-                final bytes = await File(image.path).readAsBytes();
-                setDialogState(()=>imageData=base64Encode(bytes));
-              }, icon: const Icon(Icons.image_outlined), label: Text(imageData.isEmpty ? 'Upload Stamp Image' : 'Change Stamp Image')),
-              if (imageData.isNotEmpty) Padding(padding: const EdgeInsets.only(top:8), child: Text('Stamp image attached', style: Theme.of(ctx).textTheme.bodySmall)),
-              const SizedBox(height: 8),
-              Text('Rotation: ${rotation.round()}°'),
-              Slider(value: rotation, min: -45, max: 45, onChanged:(v)=>setDialogState(()=>rotation=v)),
-              Text('Size: ${(sizeScale*100).round()}%'),
-              Slider(value: sizeScale, min: .6, max: 1.6, onChanged:(v)=>setDialogState(()=>sizeScale=v)),
-              Text('Opacity: ${(opacity*100).round()}%'),
-              Slider(value: opacity, min: .2, max: 1, onChanged:(v)=>setDialogState(()=>opacity=v)),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(child: DropdownButtonFormField<String>(
+                    value: color, isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Ink Color', border: OutlineInputBorder(), isDense: true,
+                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                    ),
+                    items: const {'#B3261E':'Red','#174EA6':'Blue','#188038':'Green','#202124':'Black'}
+                      .entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(),
+                    onChanged:(v)=>setDialogState(()=>color=v??color),
+                  )),
+                  const SizedBox(width: 8),
+                  Expanded(child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 8),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: () async {
+                      final image = await picker.pickImage(source: ImageSource.gallery, imageQuality: 82, maxWidth: 1200);
+                      if (image == null) return;
+                      final bytes = await File(image.path).readAsBytes();
+                      setDialogState(()=>imageData=base64Encode(bytes));
+                    },
+                    icon: const Icon(Icons.image_outlined, size: 18),
+                    label: Text(imageData.isEmpty ? 'Upload Image' : 'Change Image', overflow: TextOverflow.ellipsis),
+                  )),
+                ],
+              ),
+              if (imageData.isNotEmpty)
+                Padding(padding: const EdgeInsets.only(top:3), child: Text('Stamp image attached', style: Theme.of(ctx).textTheme.bodySmall)),
+              const SizedBox(height: 3),
+              _compactStampSlider(ctx, 'Rotation', '${rotation.round()}°', rotation, -45, 45,
+                (v) => setDialogState(()=>rotation=v)),
+              _compactStampSlider(ctx, 'Size', '${(sizeScale*100).round()}%', sizeScale, .6, 1.6,
+                (v) => setDialogState(()=>sizeScale=v)),
+              _compactStampSlider(ctx, 'Opacity', '${(opacity*100).round()}%', opacity, .2, 1,
+                (v) => setDialogState(()=>opacity=v)),
+              const SizedBox(height: 4),
               Center(child: Opacity(opacity:opacity, child: Transform.rotate(angle:rotation*3.14159/180, child: Container(
-                width: (shape=='Round'?124:180)*sizeScale, height: (shape=='Round'?124:78)*sizeScale,
+                width: (shape=='Round'?96:140)*sizeScale, height: (shape=='Round'?96:62)*sizeScale,
                 decoration: BoxDecoration(color: Colors.transparent, shape: shape=='Round'?BoxShape.circle:BoxShape.rectangle,
                   border: Border.all(color:_color(color),width:3), borderRadius: shape=='Round'?null:BorderRadius.circular(8)),
                 child: Stack(
@@ -480,6 +542,41 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
         );
       }
     } finally { name.dispose(); for (final block in textBlocks) { (block['controller'] as TextEditingController).dispose(); } topArc.dispose(); bottomArc.dispose(); }
+  }
+
+  Widget _compactStampSlider(
+    BuildContext context,
+    String label,
+    String valueText,
+    double value,
+    double min,
+    double max,
+    ValueChanged<double> onChanged,
+  ) {
+    return SizedBox(
+      height: 30,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 76,
+            child: Text('$label: $valueText', style: Theme.of(context).textTheme.bodySmall),
+          ),
+          Expanded(
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 2,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 11),
+                visualDensity: VisualDensity.compact,
+              ),
+              child: Slider(
+                value: value, min: min, max: max, onChanged: onChanged,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _viewVendorStamp(Map<String, Object?> stamp) async {

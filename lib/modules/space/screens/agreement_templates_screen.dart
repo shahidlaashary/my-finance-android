@@ -106,7 +106,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => DefaultTabController(length: 2, child: Scaffold(
     appBar: AppBar(
       title: const Text('Agreement Templates'),
       bottom: PreferredSize(
@@ -184,7 +184,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
         );
       },
     ),
-  );
+  ));
 }
 
 class _AgreementTemplatePreviewPage extends StatefulWidget {

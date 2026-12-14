@@ -88,10 +88,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       TextEditingController();
   String _urduPreviewFontFamily = 'Nafees';
   static const _urduFontOptions = <String, String>{
+    'jameel_noori_nastaleeq': 'Jameel Noori Nastaleeq',
     'nafees_naskh': 'Nafees Naskh',
     'kaneez': 'Kaneez',
   };
   static const _urduFontAssets = <String, String>{
+    'jameel_noori_nastaleeq': 'assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf',
     'nafees_naskh': 'assets/fonts/shared/Nafees Regular.ttf',
     'kaneez': 'assets/fonts/shared/Kaneez.ttf',
   };
@@ -182,6 +184,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       throw FormatException('Unsupported Urdu declaration font: $selected');
     }
     final family = switch (selected) {
+      'jameel_noori_nastaleeq' => 'JameelNooriNastaleeq',
       'nafees_naskh' => 'NafeesNaskh',
       'kaneez' => 'Kaneez',
       _ => throw FormatException('Unsupported Urdu declaration font: $selected'),

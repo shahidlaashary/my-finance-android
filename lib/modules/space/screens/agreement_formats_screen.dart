@@ -861,7 +861,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ReorderableDelayedDragStartListener(
               index: index,
               child: SizedBox(
-                width: 30,
+                width: 28,
                 height: 35,
                 child: ColoredBox(
                   color: Colors.transparent,
@@ -924,7 +924,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Transform.translate(
               offset: const Offset(2, 0),
               child: Container(
-                width: 62,
+                width: 64,
                 height: 46,
                 decoration: BoxDecoration(
                   border: Border(
@@ -957,7 +957,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             Transform.translate(
               offset: const Offset(2, 0),
               child: SizedBox(
-                width: 58,
+                width: 60,
                 height: 46,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

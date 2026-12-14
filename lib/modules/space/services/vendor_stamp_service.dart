@@ -6,7 +6,7 @@ class VendorStampService {
   VendorStampService._();
   static final instance = VendorStampService._();
   static const _table = 'vendor_stamps';
-  static const int maxStampsPerVendor = 3;
+  static const int maxStampsPerVendor = 5;
   Future<Database> get _database => MySpaceService.instance.database;
 
   Future<List<Map<String, Object?>>> getVendorStamps({int? vendorId}) async {
@@ -64,7 +64,7 @@ class VendorStampService {
       );
       final count = (countRows.first['count'] as num?)?.toInt() ?? 0;
       if (count >= maxStampsPerVendor) {
-        throw const FormatException('A vendor can have a maximum of 3 stamps.');
+        throw const FormatException('A vendor can have a maximum of 5 stamps.');
       }
       if (id == null) {
         values['created_at'] = now;

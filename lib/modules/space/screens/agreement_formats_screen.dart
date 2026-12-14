@@ -926,7 +926,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       key: ValueKey(key),
       margin: const EdgeInsets.only(bottom: 6),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(9, 5, 4, 5),
+        padding: const EdgeInsets.fromLTRB(8, 5, 4, 5),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

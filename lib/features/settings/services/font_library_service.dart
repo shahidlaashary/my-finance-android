@@ -34,6 +34,10 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Jameel Noori Nastaleeq', family: 'JameelNooriNastaleeq', category: 'App Languages', assetPath: 'assets/fonts/languages/Jameel Noori Nastaleeq Regular.ttf'),
     BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/Nafees Regular.ttf'),
     BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/Kaneez.ttf'),
+    BuiltInFontOption(name: 'Helvetica', family: 'Helvetica', category: 'PDF & Documents', assetPath: ''),
+    BuiltInFontOption(name: 'Arial', family: 'Arial', category: 'PDF & Documents', assetPath: ''),
+    BuiltInFontOption(name: 'Times Roman', family: 'Times', category: 'PDF & Documents', assetPath: ''),
+    BuiltInFontOption(name: 'Courier', family: 'Courier', category: 'PDF & Documents', assetPath: ''),
     BuiltInFontOption(name: 'Allura', family: 'AgreementSignatureFont0', category: 'Signatures', assetPath: 'assets/fonts/signatures/allura.json', jsonKey: 'allura'),
     BuiltInFontOption(name: 'Alex Brush', family: 'AgreementSignatureFont1', category: 'Signatures', assetPath: 'assets/fonts/signatures/alexbrush.json', jsonKey: 'alexbrush'),
     BuiltInFontOption(name: 'Caveat', family: 'AgreementSignatureFont2', category: 'Signatures', assetPath: 'assets/fonts/signatures/caveat.json', jsonKey: 'caveat'),
@@ -61,6 +65,7 @@ class FontLibraryService {
   ];
 
   static Future<void> registerBuiltInFont(BuiltInFontOption font) async {
+    if (font.assetPath.isEmpty) return;
     try {
       Uint8List bytes;
       if (font.jsonKey != null) {

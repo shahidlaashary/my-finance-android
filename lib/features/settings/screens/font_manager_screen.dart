@@ -57,6 +57,10 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       final stored = preferences.getStringList('font_manager_entries') ?? [];
       final deletedStored = preferences.getStringList('font_manager_deleted_entries') ?? [];
       final defaultFontId = preferences.getString('font_manager_default');
+      final builtInCategories = <String, List<String>>{};
+      for (final font in FontLibraryService.builtInFonts) {
+        builtInCategories[font.family] = await FontLibraryService.categoriesForBuiltIn(font);
+      }
       final directory = await _fontDirectory;
       final loaded = <_ManagedFont>[];
       final deleted = <_ManagedFont>[];
@@ -81,6 +85,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         _fonts = loaded;
         _deletedFonts = deleted;
         _defaultFontId = loaded.any((font) => font.id == defaultFontId) ? defaultFontId : null;
+        _builtInCategories = builtInCategories;
         _loading = false;
       });
       for (final font in loaded) {
@@ -607,7 +612,9 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   }
 
   List<BuiltInFontOption> get _builtInsForCurrentFilter => FontLibraryService.builtInFonts
-      .where((font) => _categoryFilter == null || font.category == _categoryFilter)
+      .where((font) =>
+          _categoryFilter == null ||
+          _categoriesForBuiltIn(font).contains(_categoryFilter))
       .toList();
 
   Widget _buildBuiltInFontCard(BuiltInFontOption font) => Card(
@@ -615,8 +622,18 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     child: ListTile(
       leading: const Icon(Icons.verified_outlined),
       title: Text(font.name, style: font.assetPath.isEmpty ? const TextStyle(fontWeight: FontWeight.w600) : TextStyle(fontFamily: font.family, fontWeight: FontWeight.w600)),
-      subtitle: Text('${font.category} • Included with app'),
-      trailing: const Text('Built-in', style: TextStyle(fontSize: 11)),
+      subtitle: Text('${_categoriesForBuiltIn(font).join(' • ')} • Included with app'),
+      trailing: PopupMenuButton<String>(
+        onSelected: (value) {
+          if (value == 'categories') _editBuiltInCategories(font);
+        },
+        itemBuilder: (context) => const [
+          PopupMenuItem(
+            value: 'categories',
+            child: Text('Assign Categories'),
+          ),
+        ],
+      ),
     ),
   );
 

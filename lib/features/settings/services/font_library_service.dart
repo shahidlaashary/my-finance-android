@@ -110,7 +110,9 @@ class FontLibraryService {
     final preferences = await SharedPreferences.getInstance();
     final records = preferences.getStringList('font_manager_entries') ?? const [];
     final options = <ManagedFontOption>[];
-    for (final font in builtInFonts.where((item) => false)) {
+    for (final font in builtInFonts) {
+      final assignedCategories = await categoriesForBuiltIn(font);
+      if (!assignedCategories.contains(category)) continue;
       await registerBuiltInFont(font);
       options.add(ManagedFontOption(name: font.name, family: font.family, path: font.assetPath));
     }

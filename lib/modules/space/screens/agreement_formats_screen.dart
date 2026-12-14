@@ -653,22 +653,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   children: [
                     Row(
                       children: [
-                        Text('Declaration',
-                          style: Theme.of(context).textTheme.bodyMedium),
-                        const SizedBox(width: 6),
-                        SizedBox(
-                          height: 24,
-                          child: FittedBox(
-                            fit: BoxFit.contain,
-                            child: Switch.adaptive(
-                              materialTapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
-                              value: _config['declarationEnabled'] != false,
-                              onChanged: (value) => setState(
-                                () => _config['declarationEnabled'] = value),
-                            ),
-                          ),
-                        ),
                         const Spacer(),
                         IconButton(
                           tooltip: 'Reset declaration',
@@ -1093,6 +1077,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   Widget _barcodeQrControlsCard() {
     final barcodeEnabled = _config['barcodeEnabled'] != false;
     final qrEnabled = _config['qrCodeEnabled'] != false;
+    final declarationEnabled = _config['declarationEnabled'] != false;
     final offset = _qrOffsetForCurrentPageSize;
     final maxOffset = _maxQrOffsetForCurrentPageSize();
 
@@ -1135,6 +1120,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             const SizedBox(width: 4),
             toggle('QR Code', qrEnabled, (value) =>
                 setState(() => _config['qrCodeEnabled'] = value)),
+            const SizedBox(width: 4),
+            toggle('Declaration', declarationEnabled, (value) =>
+                setState(() => _config['declarationEnabled'] = value)),
             const SizedBox(width: 4),
             Expanded(
               child: Column(

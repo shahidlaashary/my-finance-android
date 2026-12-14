@@ -1338,7 +1338,9 @@ class AgreementPdfService {
     final declarationEnabled = displayConfig['declarationEnabled'] != false;
     final pageNumbersEnabled = displayConfig['pageNumbersEnabled'] != false;
     final declarationLanguage =
-        displayConfig['declarationLanguage']?.toString() ?? 'English';
+        displayConfig['declarationLanguage']?.toString() == 'Urdu'
+            ? 'Urdu'
+            : 'English';
     final declarationType = displayConfig['declarationType']?.toString();
     final accuracyDeclaration = declarationType == 'accuracy';
     final transactionDeclaration = declarationType == 'transaction';
@@ -1360,8 +1362,7 @@ class AgreementPdfService {
                 AgreementFormatService.defaultDeclarationUrdu);
     final declarationContent = <pw.Widget>[];
     if (declarationEnabled) {
-      if ((declarationLanguage == 'English' ||
-              declarationLanguage == 'Both') &&
+      if (declarationLanguage == 'English' &&
           declarationEnglish.isNotEmpty) {
         declarationContent.add(pw.Text(
           declarationEnglish,
@@ -1369,8 +1370,7 @@ class AgreementPdfService {
           style: const pw.TextStyle(fontSize: 11, lineSpacing: 3),
         ));
       }
-      if ((declarationLanguage == 'Urdu' ||
-              declarationLanguage == 'Both') &&
+      if (declarationLanguage == 'Urdu' &&
           declarationUrdu.isNotEmpty) {
         final urduFont = await _urduFont(displayConfig);
         declarationContent.add(pw.Directionality(

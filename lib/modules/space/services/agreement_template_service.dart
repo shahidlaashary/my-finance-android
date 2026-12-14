@@ -200,13 +200,13 @@ Both parties confirm that they have read, understood and voluntarily accepted th
       limit: 1,
     );
     if (rows.isEmpty) {
-      if (reason == defaultTitle) return builtInClauses;
-      return defaultTemplates[reason] ?? '';
+      if (language == 'English' && reason == defaultTitle) return builtInClauses;
+      return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
     }
     final body = rows.first['body']?.toString() ?? '';
     if (body.trim().isNotEmpty) return body;
-    if (reason == defaultTitle) return builtInClauses;
-    return defaultTemplates[reason] ?? '';
+    if (language == 'English' && reason == defaultTitle) return builtInClauses;
+    return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
   }
 
   Future<int> saveTemplate({int? id, required String title, required String body, String language = 'English'}) async {
@@ -230,9 +230,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
     final now = DateTime.now().toIso8601String();
     if (id == null) {
       if (language == 'English') {
-        if (language == 'English') {
-      await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
-    }
+        await db.delete('agreement_template_exclusions', where: 'title = ? COLLATE NOCASE', whereArgs: [cleanTitle]);
       }
       return db.insert('agreement_templates', {
         'title': cleanTitle, 'body': cleanBody, 'language': language, 'is_default': 0,

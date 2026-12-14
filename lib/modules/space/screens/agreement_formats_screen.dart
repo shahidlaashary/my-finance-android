@@ -609,7 +609,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Widget _eStampPdfDisplaySettings() {
     final declarationLanguage =
-        _config['declarationLanguage']?.toString() ?? 'English';
+        _config['declarationLanguage']?.toString() == 'Urdu'
+            ? 'Urdu'
+            : 'English';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -623,41 +625,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      children: [
-                        const Spacer(),
-                        IconButton(
-                          tooltip: 'Reset declaration',
-                          visualDensity: VisualDensity.compact,
-                          constraints: const BoxConstraints(
-                            minWidth: 32, minHeight: 32),
-                          padding: EdgeInsets.zero,
-                          onPressed: () => setState(() {
-                            _config['declarationLanguage'] = 'English';
-                            final accuracy =
-                                _config['declarationType']?.toString() == 'accuracy';
-                            final transaction =
-                                _config['declarationType']?.toString() == 'transaction';
-                            _declarationEnglishController.text = accuracy
-                                ? AgreementFormatService.defaultAccuracyDeclarationEnglish
-                                : transaction
-                                    ? AgreementFormatService.defaultTransactionDeclarationEnglish
-                                    : AgreementFormatService.defaultDeclarationEnglish;
-                            _declarationUrduController.text = accuracy
-                                ? AgreementFormatService.defaultAccuracyDeclarationUrdu
-                                : transaction
-                                    ? AgreementFormatService.defaultTransactionDeclarationUrdu
-                                    : AgreementFormatService.defaultDeclarationUrdu;
-                          }),
-                          icon: const Icon(Icons.restart_alt, size: 20),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          flex: 7,
+                          flex: 68,
                           child: DropdownButtonFormField<String>(
                                 value: const {
                                   'standard',
@@ -728,7 +699,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          flex: 3,
+                          flex: 32,
                           child: DropdownButtonFormField<String>(
                                 value: declarationLanguage,
                                 isExpanded: true,
@@ -740,7 +711,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                 items: const [
                                   DropdownMenuItem(value: 'English', child: Text('English')),
                                   DropdownMenuItem(value: 'Urdu', child: Text('Urdu')),
-                                  DropdownMenuItem(value: 'Both', child: Text('Both')),
                                 ],
                                 onChanged: (value) => setState(() =>
                                   _config['declarationLanguage'] = value ?? 'English'),
@@ -748,8 +718,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         ),
                       ],
                     ),
-                              if (declarationLanguage == 'English' ||
-                                  declarationLanguage == 'Both') ...[
+                              if (declarationLanguage == 'English') ...[
                                 const SizedBox(height: 12),
                                 TextField(
                                   controller: _declarationEnglishController,
@@ -763,8 +732,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                   ),
                                 ),
                               ],
-                              if (declarationLanguage == 'Urdu' ||
-                                  declarationLanguage == 'Both') ...[
+                              if (declarationLanguage == 'Urdu') ...[
                                 const SizedBox(height: 12),
                                 DropdownButtonFormField<String>(
                                   value: _urduFontOptions.containsKey(

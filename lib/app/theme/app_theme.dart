@@ -252,6 +252,10 @@ class AppTheme {
         indicatorColor: p.primary,
       ),
       switchTheme: SwitchThemeData(
+        thumbIcon: WidgetStateProperty.resolveWith<Icon?>((states) =>
+          states.contains(WidgetState.selected)
+              ? const Icon(Icons.check, size: 14)
+              : null),
         thumbColor: WidgetStateProperty.resolveWith((s) =>
           s.contains(WidgetState.selected) ? p.onPrimary : p.muted),
         trackColor: WidgetStateProperty.resolveWith((s) =>

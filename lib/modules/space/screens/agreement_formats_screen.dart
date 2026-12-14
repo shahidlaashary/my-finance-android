@@ -931,39 +931,37 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 ),
               ),
             ),
-            // Keep the control groups compact so the document-label field
-            // gets more width while both groups stay aligned at the card's right.
             Transform.translate(
               offset: const Offset(2, 0),
               child: Container(
                 width: 68,
                 height: 46,
-              decoration: BoxDecoration(
-                border: Border(
-                  right: BorderSide(color: Theme.of(context).dividerColor),
-                ),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Transform.translate(
-                    offset: const Offset(0, -2),
-                    child: const Text('On / Off', style: TextStyle(fontSize: 10)),
+                decoration: BoxDecoration(
+                  border: Border(
+                    right: BorderSide(color: Theme.of(context).dividerColor),
                   ),
-                  SizedBox(
-                    height: 24,
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: Switch.adaptive(
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        value: visible,
-                        onChanged: (value) => _setFieldValue(key, 'visible', value),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(0, -2),
+                      child: const Text('On / Off', style: TextStyle(fontSize: 10)),
+                    ),
+                    SizedBox(
+                      height: 24,
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: Switch.adaptive(
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          value: visible,
+                          onChanged: (value) => _setFieldValue(key, 'visible', value),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               ),
             ),
             Transform.translate(
@@ -972,15 +970,13 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 width: 72,
                 height: 46,
                 child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('Required', style: TextStyle(fontSize: 10)),
-                  SizedBox(
-                    height: 30,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text('Required', style: TextStyle(fontSize: 10)),
+                    SizedBox(
+                      height: 30,
+                      child: Center(
+                        child: SizedBox(
                           width: 28,
                           height: 28,
                           child: FittedBox(
@@ -995,40 +991,36 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                             ),
                           ),
                         ),
-                        const SizedBox(width: 2),
-                        SizedBox(
-                          width: 24,
-                          height: 28,
-                          child: isCustom
-                              ? IconButton(
-                                  tooltip: 'Delete custom field',
-                                  visualDensity: VisualDensity.compact,
-                                  constraints: const BoxConstraints.tightFor(width: 24, height: 28),
-                                  padding: EdgeInsets.zero,
-                                  icon: const Icon(Icons.delete_outline, size: 20),
-                                  color: Theme.of(context).colorScheme.error,
-                                  onPressed: () => _deleteCustomField(
-                                    key,
-                                    controller.text.trim().isEmpty
-                                        ? field['label']?.toString() ?? 'Custom field'
-                                        : controller.text.trim(),
-                                  ),
-                                )
-                              : const SizedBox.shrink(),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-            ),
+            if (isCustom)
+              SizedBox(
+                width: 24,
+                height: 46,
+                child: IconButton(
+                  tooltip: 'Delete custom field',
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints.tightFor(width: 24, height: 28),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(Icons.delete_outline, size: 20),
+                  color: Theme.of(context).colorScheme.error,
+                  onPressed: () => _deleteCustomField(
+                    key,
+                    controller.text.trim().isEmpty
+                        ? field['label']?.toString() ?? 'Custom field'
+                        : controller.text.trim(),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
-
 
 
   Widget _enableVendorStampCard(int index) {

@@ -951,7 +951,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               index: index,
               child: SizedBox(
                 width: 35,
-                height: 30,
+                height: 40,
                 child: ColoredBox(
                   color: Colors.transparent,
                   child: Align(

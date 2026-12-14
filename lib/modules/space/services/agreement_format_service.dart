@@ -103,6 +103,7 @@ class AgreementFormatService {
       'qrVerificationTextEnabled': true,
       'declarationEnabled': true,
       'pageNumbersEnabled': true,
+      'pageNumberLabel': 'Page',
       'declarationLanguage': 'English',
       'declarationType': 'standard',
       'declarationUrduFont': 'jameel_noori_nastaleeq',

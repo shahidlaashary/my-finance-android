@@ -1541,77 +1541,55 @@ class AgreementPdfService {
                 style: pw.TextStyle(fontSize: _headingFontSize(data) + 3, fontWeight: pw.FontWeight.bold,
                   decoration: pw.TextDecoration.underline))),
             pw.SizedBox(height: 12),
-            pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-              pw.Expanded(child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  if (barcodeEnabled && stampBarcodeValue.isNotEmpty) ...[
-                    pw.BarcodeWidget(
-                      barcode: stampBarcode,
-                      data: stampBarcodeValue,
-                      width: barcodeWidth,
-                      height: barcodeHeight,
-                      drawText: false,
-                    ),
-                    pw.SizedBox(height: barcodeFieldGap),
-                  ],
-                  ...fields.take(3).toList().asMap().entries
-                    .map((entry) => fieldRow(entry.value, entry.key)),
-                ],
-              )),
-              if (qrCodeEnabled ||
-                  (vendorStamp != null && vendorStampPosition == 'belowQrCode')) ...[
-                pw.SizedBox(width: 12),
-                pw.SizedBox(
-                  width: qrSize + qrHorizontalOffset,
-                  child: pw.Align(
-                    alignment: pw.Alignment.topLeft,
-                    child: pw.Column(
-                      mainAxisSize: pw.MainAxisSize.min,
-                      crossAxisAlignment: pw.CrossAxisAlignment.center,
-                      children: [
-                        if (qrCodeEnabled)
-                          pw.Container(
-                            width: qrSize,
-                            height: qrSize,
-                            child: pw.BarcodeWidget(
-                              barcode: stampQr,
-                              data: stampId,
-                              width: qrSize,
-                              height: qrSize,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ]),
-            if (qrCodeEnabled && qrVerificationTextEnabled)
-              pw.Row(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Expanded(child: pw.SizedBox()),
-                  pw.SizedBox(width: 12),
-                  pw.SizedBox(
-                    width: qrSize + 50 + qrHorizontalOffset,
-                    child: pw.Align(
-                      alignment: pw.Alignment.topLeft,
-                      child: pw.SizedBox(
-                        width: qrSize + 50,
-                        child: pw.Padding(
-                          padding: const pw.EdgeInsets.only(top: 3),
-                          child: pw.Text(
-                            qrVerificationText,
-                            textAlign: pw.TextAlign.center,
-                            style: pw.TextStyle(fontSize: fieldFontSize),
-                          ),
+            pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+              children: [
+                pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+                  pw.Expanded(child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      if (barcodeEnabled && stampBarcodeValue.isNotEmpty) ...[
+                        pw.BarcodeWidget(
+                          barcode: stampBarcode,
+                          data: stampBarcodeValue,
+                          width: barcodeWidth,
+                          height: barcodeHeight,
+                          drawText: false,
                         ),
+                        pw.SizedBox(height: barcodeFieldGap),
+                      ],
+                      ...fields.take(3).toList().asMap().entries
+                        .map((entry) => fieldRow(entry.value, entry.key)),
+                    ],
+                  )),
+                ]),
+                if (qrCodeEnabled)
+                  pw.Align(
+                    alignment: pw.Alignment.center,
+                    child: pw.Container(
+                      width: qrSize,
+                      height: qrSize,
+                      child: pw.BarcodeWidget(
+                        barcode: stampQr,
+                        data: stampId,
+                        width: qrSize,
+                        height: qrSize,
                       ),
                     ),
                   ),
-                ],
-              ),
+                if (qrCodeEnabled && qrVerificationTextEnabled)
+                  pw.Container(
+                    width: double.infinity,
+                    alignment: pw.Alignment.centerRight,
+                    padding: const pw.EdgeInsets.only(top: 3),
+                    child: pw.Text(
+                      qrVerificationText,
+                      textAlign: pw.TextAlign.right,
+                      style: pw.TextStyle(fontSize: fieldFontSize),
+                    ),
+                  ),
+              ],
+            ),
             if (vendorStamp != null &&
                 vendorStampPosition == 'belowQrCode')
               pw.Row(

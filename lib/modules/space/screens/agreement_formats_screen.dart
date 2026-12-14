@@ -926,18 +926,23 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       key: ValueKey(key),
       margin: const EdgeInsets.only(bottom: 6),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 5, 4, 5),
+        padding: const EdgeInsets.fromLTRB(0, 5, 4, 5),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             ReorderableDelayedDragStartListener(
               index: index,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 7),
-                child: SizedBox(
-                  width: 20,
-                  height: 26,
-                  child: Column(
+              child: SizedBox(
+                width: 35,
+                height: 26,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 7),
+                    child: SizedBox(
+                      width: 20,
+                      height: 26,
+                      child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(4, (_) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 1),
@@ -953,6 +958,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                         ),
                       ),
                     )),
+                    ),
                   ),
                 ),
               ),

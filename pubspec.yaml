@@ -75,6 +75,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Nafees
+      fonts:
+        - asset: assets/fonts/Nafees Regular.ttf
   assets:
     - assets/data/global_card_catalog.json
     - assets/data/card_verification_report.json

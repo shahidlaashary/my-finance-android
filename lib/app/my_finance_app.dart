@@ -55,7 +55,7 @@ class MyFinanceApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: AppTheme.forPreset(
               preset,
-              fontFamily: managedLanguageFont ?? (isUrduScript ? 'JameelNooriNastaleeq' : null),
+              fontFamily: managedLanguageFont ?? (isUrduScript ? 'Nafees' : null),
             ),
             themeMode: ThemeMode.light,
             routes: routes,

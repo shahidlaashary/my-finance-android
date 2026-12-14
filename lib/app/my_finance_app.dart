@@ -6,6 +6,7 @@ import 'package:my_finance/core/preferences/language_settings_service.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/security/widgets/app_lock_gate.dart';
 import 'package:my_finance/core/theme/appearance_settings_service.dart';
+import 'package:my_finance/features/settings/services/font_library_service.dart';
 
 /// App ka root Material configuration, localization aur theme setup.
 class MyFinanceApp extends StatelessWidget {
@@ -27,7 +28,11 @@ class MyFinanceApp extends StatelessWidget {
         builder: (context, preset, _) {
           final isUrduScript = const {'ur', 'pa', 'skr', 'sd', 'bal', 'ps'}
               .contains(locale.languageCode);
-          return MaterialApp(
+          return FutureBuilder<String?>(
+            future: FontLibraryService.loadDefaultForCategory('App Languages'),
+            builder: (context, fontSnapshot) {
+              final managedLanguageFont = fontSnapshot.data;
+              return MaterialApp(
             title: 'My Finance',
             locale: locale.languageCode == 'pa'
                 ? const Locale.fromSubtags(languageCode: 'pa', scriptCode: 'Arab')
@@ -50,7 +55,7 @@ class MyFinanceApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: AppTheme.forPreset(
               preset,
-              fontFamily: isUrduScript ? 'JameelNooriNastaleeq' : null,
+              fontFamily: managedLanguageFont ?? (isUrduScript ? 'JameelNooriNastaleeq' : null),
             ),
             themeMode: ThemeMode.light,
             routes: routes,
@@ -62,6 +67,8 @@ class MyFinanceApp extends StatelessWidget {
               child: AppLockGate(child: child ?? const SizedBox.shrink()),
             ),
             home: home,
+          );
+            },
           );
         },
       ),

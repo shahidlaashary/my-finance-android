@@ -874,7 +874,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         ),
       );
 
-  Widget _fieldCard(Map<String, Object?> field, int index, List<Map<String, Object?>> stageFields) {
+  Widget _CardField(Map<String, Object?> field, int index, List<Map<String, Object?>> stageFields) {
     final key = field['key'].toString();
     final isVendorStamp = key == '__enable_vendor_stamp__';
     final isQrVerificationText = key == '__qr_verification_text__';
@@ -1261,7 +1261,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           },
           itemBuilder: (context, index) {
             final field = stageFields[index];
-            return _fieldCard(field, index, stageFields);
+            return _CardField(field, index, stageFields);
           },
         ),
       ],

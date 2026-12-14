@@ -92,8 +92,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     'kaneez': 'Kaneez',
   };
   static const _urduFontAssets = <String, String>{
-    'nafees_naskh': 'assets/fonts/Nafees Regular.ttf',
-    'kaneez': 'assets/fonts/Kaneez.ttf',
+    'nafees_naskh': 'assets/fonts/shared/Nafees Regular.ttf',
+    'kaneez': 'assets/fonts/shared/Kaneez.ttf',
   };
 
   @override

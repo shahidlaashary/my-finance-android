@@ -1110,7 +1110,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 overflow: TextOverflow.ellipsis,
               ),
               SizedBox(
-                height: 24,
+                height: 20,
                 child: FittedBox(
                   fit: BoxFit.contain,
                   child: Switch.adaptive(
@@ -1147,7 +1147,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                   SizedBox(
-                    height: 24,
+                    height: 20,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -1156,7 +1156,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                           visualDensity: VisualDensity.compact,
                           constraints: const BoxConstraints.tightFor(
                             width: 28,
-                            height: 24,
+                            height: 20,
                           ),
                           padding: EdgeInsets.zero,
                           iconSize: 22,

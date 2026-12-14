@@ -1639,6 +1639,41 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     );
   }
 
+  Future<void> _chooseAgreementEditorFont() async {
+    final fonts = await FontLibraryService.loadForCategory('Template Editor');
+    if (!mounted) return;
+    if (fonts.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No fonts available. Check Font Manager.')),
+      );
+      return;
+    }
+    final selected = await showModalBottomSheet<ManagedFontOption>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(
+              title: Text('Font Library', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            ...fonts.map((font) => ListTile(
+              title: Text(font.name, style: TextStyle(fontFamily: font.family)),
+              subtitle: Text(font.path.startsWith('assets/') ? 'Built-in font' : 'Imported font'),
+              onTap: () => Navigator.pop(sheetContext, font),
+            )),
+          ],
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    _clausesEditor.formatSelection(
+      quill.Attribute.fromKeyValue('font', selected.family),
+    );
+    _clausesFocus.requestFocus();
+  }
+
   Widget _buildAgreementFormattingToolbar() {
     final colors = Theme.of(context).colorScheme;
     return Container(
@@ -1710,6 +1745,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
             showFontFamily: true,
             showFontSize: true,
+            customButtons: [
+              quill.QuillToolbarCustomButtonOptions(
+                tooltip: 'Font Library',
+                icon: const Icon(Icons.font_download_outlined),
+                onPressed: _chooseAgreementEditorFont,
+              ),
+            ],
             showBoldButton: true,
             showItalicButton: true,
             showUnderLineButton: true,

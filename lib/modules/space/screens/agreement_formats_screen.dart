@@ -628,7 +628,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       children: [
                         Expanded(
                           flex: 68,
-                          child: DropdownButtonFormField<String>(
+                          child: SizedBox(
+                            height: 50,
+                            child: DropdownButtonFormField<String>(
                                 value: const {
                                   'standard',
                                   'accuracy',
@@ -695,11 +697,14 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                   });
                                 },
                               ),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           flex: 32,
-                          child: DropdownButtonFormField<String>(
+                          child: SizedBox(
+                            height: 50,
+                            child: DropdownButtonFormField<String>(
                                 value: declarationLanguage,
                                 isExpanded: true,
                                 decoration: const InputDecoration(
@@ -714,6 +719,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                 onChanged: (value) => setState(() =>
                                   _config['declarationLanguage'] = value ?? 'English'),
                               ),
+                          ),
                         ),
                       ],
                     ),

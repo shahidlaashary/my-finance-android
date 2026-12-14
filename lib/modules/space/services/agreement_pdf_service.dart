@@ -28,7 +28,7 @@ class AgreementPdfService {
 
   Future<ml.MultilingualFont> _urduFont(Map<String, Object?> config) {
     final selected = config['declarationUrduFont']?.toString() ??
-        'nafees_naskh';
+        'jameel_noori_nastaleeq';
     const bundledFonts = <String, String>{
       'jameel_noori_nastaleeq': 'assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf',
       'nafees_naskh': 'assets/fonts/shared/Nafees Regular.ttf',

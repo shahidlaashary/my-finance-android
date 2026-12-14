@@ -89,8 +89,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   String _urduPreviewFontFamily = 'Nafees';
   static const _urduFontOptions = <String, String>{
     'jameel_noori_nastaleeq': 'Jameel Noori Nastaleeq',
-    'nafees_naskh': 'Nafees Naskh',
     'kaneez': 'Kaneez',
+    'nafees_naskh': 'Nafees Naskh',
   };
   static const _urduFontAssets = <String, String>{
     'jameel_noori_nastaleeq': 'assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf',

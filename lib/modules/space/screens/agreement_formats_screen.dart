@@ -86,9 +86,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       TextEditingController();
   final TextEditingController _declarationUrduController =
       TextEditingController();
-  String _urduPreviewFontFamily = 'JameelNooriNastaleeq';
+  String _urduPreviewFontFamily = 'Nafees';
   static const _urduFontOptions = <String, String>{
-    'jameel_noori_nastaleeq': 'Jameel Noori Nastaleeq',
     'nafees_naskh': 'Nafees Naskh',
     'kaneez': 'Kaneez',
   };
@@ -156,7 +155,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             : (_config['declarationTextUrdu']?.toString() ??
                 AgreementFormatService.defaultDeclarationUrdu);
     _config['declarationLanguage'] ??= 'English';
-    _config['declarationUrduFont'] ??= 'jameel_noori_nastaleeq';
+    _config['declarationUrduFont'] ??= 'nafees_naskh';
     await _loadUrduPreviewFont();
     if (widget.format == 'E-Stamp') {
       _descriptions = await _service.getDescriptions();
@@ -1376,7 +1375,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         _config.remove('vendorStampEnabled');
         _config.remove('vendorStampVisible');
         final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
-            'jameel_noori_nastaleeq';
+            'nafees_naskh';
         final declarationType = _config['declarationType']?.toString();
         if (declarationType == 'accuracy') {
           _config['declarationAccuracyTextEnglish'] =

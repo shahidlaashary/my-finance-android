@@ -1434,8 +1434,10 @@ class AgreementPdfService {
     data['cnic'] = _value(data, 'cnic', meta['cnic']?.toString() ?? ''); // Dedicated column first; legacy metadata is fallback only.
     data['s/o'] = _value(data, 's/o', meta['s/o']?.toString() ?? '');
     data['custom_field_values'] ??= meta['custom_field_values'];
-    final templateUrduFont = (data['agreement_stage'] as num?)?.toInt() == 2
-        ? await _templateUrduFont(data) : null;
+    // E-Stamp Reason and other configured fields can contain Urdu in either
+    // agreement stage, so resolve the configured Urdu font for both preview
+    // and exported PDF rendering.
+    final templateUrduFont = await _templateUrduFont(data);
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final displayConfig = _formatConfig(data);
     final barcodeEnabled = displayConfig['barcodeEnabled'] != false;
@@ -1614,7 +1616,7 @@ class AgreementPdfService {
         pw.Expanded(
           child: _agreementTemplateText(
             row[1],
-            multilingualFont: multilingualFont,
+            multilingualFont: templateUrduFont,
             textAlign: _containsUrdu(row[1])
                 ? pw.TextAlign.right
                 : pw.TextAlign.left,

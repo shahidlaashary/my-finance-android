@@ -855,6 +855,30 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     setState(() {});
   }
 
+  Widget _buildReasonDropdown() => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
+      value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
+      decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
+      items: _reasonOptions.map((reason) => DropdownMenuItem<String>(
+        value: reason, child: Text(reason, overflow: TextOverflow.ellipsis),
+      )).toList(),
+      onChanged: _saving ? null : (reason) {
+        final previousReason = _reason.text;
+        setState(() {
+          _reason.text = reason ?? '';
+          _category.text = _reason.text;
+          _clauseBodySnapshot = '';
+          if (!_isEStampFormat &&
+              (_title.text.trim().isEmpty || _title.text.trim() == previousReason)) {
+            _title.text = _reason.text;
+          }
+        });
+        _loadReasonClauses();
+      },
+    )),
+  );
+
   void _syncApplicantToTrackArtists() {
     final applicant = _stampApplicant.text.trim();
     final previousApplicant = _lastSyncedStampApplicant;
@@ -2275,6 +2299,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ],
             ),
           ),
+        if (_agreementFormat.isNotEmpty && !_stageTwo) _buildReasonDropdown(),
         if (_agreementFormat.isEmpty && !_stageTwo)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -2380,20 +2405,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               )),
             ]),
           ),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
-            value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
-            decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
-            items: _reasonOptions.map((reason) => DropdownMenuItem<String>(
-              value: reason, child: Text(reason, overflow: TextOverflow.ellipsis),
-            )).toList(),
-            onChanged: _saving ? null : (reason) {
-              setState(() {
-                _reason.text = reason ?? '';
-                _category.text = _reason.text;
-              });
-              _loadReasonClauses();
-            },
-          ))),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: FutureBuilder<List<Map<String, Object?>>>(
               future: _stampVendorOptions,
@@ -2520,25 +2531,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
-            value: _reasonOptions.contains(_reason.text) ? _reason.text : null,
-            decoration: const InputDecoration(labelText: 'Reason', border: OutlineInputBorder(), isDense: true),
-            items: _reasonOptions.map((reason) => DropdownMenuItem<String>(
-              value: reason, child: Text(reason, overflow: TextOverflow.ellipsis),
-            )).toList(),
-            onChanged: _saving ? null : (reason) {
-              final previousReason = _reason.text;
-              setState(() {
-                _reason.text = reason ?? '';
-                _category.text = _reason.text;
-                _clauseBodySnapshot = '';
-                if (_title.text.trim().isEmpty || _title.text.trim() == previousReason) {
-                  _title.text = _reason.text;
-                }
-              });
-              _loadReasonClauses();
-            },
-          ))),
         ] else ...[
         Padding(
           padding: const EdgeInsets.only(bottom: 12),

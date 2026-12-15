@@ -708,51 +708,67 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
   }
 
   Widget _documentCard(SpaceDocumentModel document) {
+    final colors = Theme.of(context).colorScheme;
     final expiryColor = _expiryColor(document);
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-        leading: CircleAvatar(
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          child: Icon(
-            _categoryIcon(document.category),
-            color: Theme.of(context).colorScheme.onPrimaryContainer,
-          ),
-        ),
-        title: Text(document.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      margin: const EdgeInsets.only(bottom: 9),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openDetails(document),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          child: Row(
             children: [
-              Text(document.category),
-              SizedBox(height: 3),
-              Text(_expiryLabel(document), style: TextStyle(
-                color: expiryColor, fontWeight: FontWeight.w600,
-              )),
+              Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(_categoryIcon(document.category), size: 22, color: colors.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(document.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text(document.category, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                    const SizedBox(height: 2),
+                    Text(_expiryLabel(document), maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: expiryColor, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              PopupMenuButton<String>(
+                onSelected: (value) {
+                  if (value == 'open') _openDetails(document);
+                  if (value == 'edit') _showDocumentForm(document: document);
+                  if (value == 'favorite') _toggleFavorite(document);
+                  if (value == 'delete') _deleteDocument(document);
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'open', child: Text(appText(context, "View Details", "View Details"))),
+                  PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'ترمیم کریں'))),
+                  PopupMenuItem(value: 'favorite', child: Text(document.isFavorite ? 'Remove Favorite' : 'Add to Favorites')),
+                  PopupMenuItem(value: 'delete', child: Text(appText(context, "Delete", "Delete"))),
+                ],
+                child: Icon(
+                  document.isFavorite ? Icons.star_rounded : Icons.more_vert_rounded,
+                  color: document.isFavorite ? colors.tertiary : colors.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ),
-        trailing: PopupMenuButton<String>(
-          onSelected: (value) {
-            if (value == 'open') _openDetails(document);
-            if (value == 'edit') _showDocumentForm(document: document);
-            if (value == 'favorite') _toggleFavorite(document);
-            if (value == 'delete') _deleteDocument(document);
-          },
-          itemBuilder: (_) => [
-            PopupMenuItem(value: 'open', child: Text(appText(context, "View Details", "View Details"))),
-            PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'ترمیم کریں'))),
-            PopupMenuItem(value: 'favorite', child: Text(document.isFavorite ? 'Remove Favorite' : 'Add to Favorites')),
-            PopupMenuItem(value: 'delete', child: Text(appText(context, "Delete", "Delete"))),
-          ],
-          child: Icon(
-            document.isFavorite ? Icons.star_rounded : Icons.more_vert_rounded,
-            color: document.isFavorite ? Theme.of(context).colorScheme.tertiary : Theme.of(context).hintColor,
-          ),
-        ),
-        onTap: () => _openDetails(document),
       ),
     );
   }

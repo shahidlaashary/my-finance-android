@@ -76,6 +76,9 @@ class _RecycleBinScreenState extends State<RecycleBinScreen> {
   }
   @override
   Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(tr('Recycle Bin'), style: const TextStyle(fontWeight: FontWeight.bold)),
+    ),
     body: _loading ? const Center(child: CircularProgressIndicator())
       : _items.isEmpty ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.delete_outline_rounded, size: 58, color: Theme.of(context).colorScheme.onSurfaceVariant),

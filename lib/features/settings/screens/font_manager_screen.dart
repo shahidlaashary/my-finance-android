@@ -619,7 +619,10 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           if (_builtInsForCurrentFilter.isNotEmpty) ...[
             Text('Built-in Fonts', style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 8),
-            ..._builtInsForCurrentFilter.map((font) => Padding(\n              padding: const EdgeInsets.only(bottom: 9),\n              child: _buildBuiltInFontCard(font),\n            )),
+            ..._builtInsForCurrentFilter.map((font) => Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: _buildBuiltInFontCard(font),
+            )),
             const SizedBox(height: 8),
           ],
           Text(
@@ -627,7 +630,10 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
             style: Theme.of(context).textTheme.labelLarge,
           ),
           const SizedBox(height: 8),
-          ...visibleFonts.map((font) => Padding(\n            padding: const EdgeInsets.only(bottom: 9),\n            child: _buildFontCard(font),\n          )),
+          ...visibleFonts.map((font) => Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: _buildFontCard(font),
+          )),
         ],
       ],
     );
@@ -951,10 +957,12 @@ class _ManagedFont {
         family,
         categories.join('|'),
         addedAt.toIso8601String(),
-      ].join('\n'));
+      ].join('
+'));
 
   factory _ManagedFont.fromJson(String value) {
-    final parts = Uri.decodeComponent(value).split('\n');
+    final parts = Uri.decodeComponent(value).split('
+');
     if (parts.length != 7) throw const FormatException('Invalid font record');
     return _ManagedFont(
       id: parts[0],

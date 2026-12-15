@@ -26,7 +26,7 @@ class AgreementPdfService {
   Future<ml.MultilingualFont> _urduFont(Map<String, Object?> config) {
     final storedSelection = config['declarationUrduFont']?.toString();
     final selected = storedSelection == null || storedSelection == 'jameel_noori_nastaleeq'
-        ? 'urdu'
+        ? 'nafees_naskh'
         : storedSelection;
     const bundledFonts = <String, String>{
       'urdu': 'assets/fonts/languages/urdu/Urdu.ttf',

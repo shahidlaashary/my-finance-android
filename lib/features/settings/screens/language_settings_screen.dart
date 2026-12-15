@@ -70,95 +70,93 @@ class LanguageSettingsScreen extends StatelessWidget {
               children: [
                 for (final language in _languages)
                   Card(
-                    elevation: 1,
-                    margin: const EdgeInsets.only(bottom: 7),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                    margin: const EdgeInsets.only(bottom: 9),
                     clipBehavior: Clip.antiAlias,
-                    child: SizedBox(
-                      height: 72,
-                      child: InkWell(
-                        onTap: () => _select(context, language.code),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 13),
-                          child: Directionality(
-                            // Keep the radio, flag and text columns aligned
-                            // identically for both LTR and RTL app languages.
-                            textDirection: TextDirection.ltr,
-                            child: Row(
-                              children: [
-                                SizedBox(
-                                  width: 42,
-                                  child: Radio<String>(
-                                    value: language.code,
-                                    groupValue: selectedLocale.languageCode,
-                                    onChanged: (_) =>
-                                        _select(context, language.code),
-                                    materialTapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                    visualDensity: VisualDensity.compact,
+                    child: InkWell(
+                      onTap: () => _select(context, language.code),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 13,
+                        ),
+                        child: Directionality(
+                          // Keep the language option layout consistent in LTR
+                          // and RTL app languages.
+                          textDirection: TextDirection.ltr,
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 42,
+                                height: 42,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primaryContainer,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  language.flag,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 19,
+                                    height: 1,
                                   ),
                                 ),
-                                Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 5),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          language.nativeName,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          textDirection: language.rtl
-                                              ? TextDirection.rtl
-                                              : TextDirection.ltr,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            height: 1.15,
-                                            fontWeight: FontWeight.w600,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      language.nativeName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textDirection: language.rtl
+                                          ? TextDirection.rtl
+                                          : TextDirection.ltr,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w700,
                                           ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          language.englishName,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            height: 1.1,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      language.englishName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
                                             color: Theme.of(context)
                                                 .colorScheme
                                                 .onSurfaceVariant,
                                           ),
-                                        ),
-                                      ],
                                     ),
-                                  ),
+                                  ],
                                 ),
-                                const SizedBox(width: 8),
-                                SizedBox(
-                                  width: 42,
-                                  child: Align(
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      language.flag,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        fontSize: 19,
-                                        height: 1,
-                                      ),
-                                    ),
-                                  ),
+                              ),
+                              const SizedBox(width: 8),
+                              SizedBox(
+                                width: 40,
+                                height: 40,
+                                child: Radio<String>(
+                                  value: language.code,
+                                  groupValue: selectedLocale.languageCode,
+                                  onChanged: (_) =>
+                                      _select(context, language.code),
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  visualDensity: VisualDensity.compact,
                                 ),
-                                const SizedBox(width: 10),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

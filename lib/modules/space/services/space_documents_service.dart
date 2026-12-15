@@ -112,7 +112,7 @@ class SpaceDocumentsService {
 
   final Future<Database> Function()? _databaseProvider;
 
-  static const String _table = 'space_documents';
+  static const String _table = 'documents';
 
   Future<Database> get _db async {
     final provider = _databaseProvider;

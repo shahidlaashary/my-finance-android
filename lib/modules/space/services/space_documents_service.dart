@@ -120,7 +120,7 @@ class SpaceDocumentsService {
         ? await MySpaceService.instance.database
         : await provider();
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS space_document_details (
+      CREATE TABLE IF NOT EXISTS document_details (
         document_id INTEGER PRIMARY KEY,
         details_json TEXT NOT NULL
       )
@@ -134,7 +134,7 @@ class SpaceDocumentsService {
   }) async {
     final db = await _db;
     final rows = await db.query(_table, orderBy: 'updated_at DESC');
-    final detailRows = await db.query('space_document_details');
+    final detailRows = await db.query('document_details');
     final detailsById = <int, Map<String, String>>{};
     for (final detailRow in detailRows) {
       final id = (detailRow['document_id'] as num?)?.toInt();
@@ -203,14 +203,14 @@ class SpaceDocumentsService {
   ) async {
     if (details.isEmpty) {
       await txn.delete(
-        'space_document_details',
+        'document_details',
         where: 'document_id = ?',
         whereArgs: [documentId],
       );
       return;
     }
     await txn.insert(
-      'space_document_details',
+      'document_details',
       {
         'document_id': documentId,
         'details_json': jsonEncode(details),
@@ -235,7 +235,7 @@ class SpaceDocumentsService {
     if (rows.isEmpty) return;
     final record = Map<String, dynamic>.from(rows.first);
     final detailRows = await db.query(
-      'space_document_details',
+      'document_details',
       where: 'document_id = ?',
       whereArgs: [id],
       limit: 1,
@@ -251,7 +251,7 @@ class SpaceDocumentsService {
       record: record,
     );
     await db.transaction((txn) async {
-      await txn.delete('space_document_details', where: 'document_id = ?', whereArgs: [id]);
+      await txn.delete('document_details', where: 'document_id = ?', whereArgs: [id]);
       await txn.delete(_table, where: 'id = ?', whereArgs: [id]);
     });
     AppRefreshController.notifyChanged();

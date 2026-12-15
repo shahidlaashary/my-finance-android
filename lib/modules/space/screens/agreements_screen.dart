@@ -239,7 +239,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 TextFormField(
                   controller: dateController,
                   readOnly: true,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: _agreementUiText('Termination Date', 'خاتمے کی تاریخ'),
                     border: OutlineInputBorder(),
                     isDense: true,
@@ -262,7 +262,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 const SizedBox(height: 12),
                 CompactDropdownButtonFormField<String>(
                   value: selectedReason,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: _agreementUiText('Termination Reason', 'خاتمے کی وجہ'),
                     border: OutlineInputBorder(),
                   ),
@@ -2271,7 +2271,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       await _loadReasonClauses();
                     },
                   )),
-                ),
                 ),
               ],
             ),

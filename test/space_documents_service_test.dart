@@ -12,7 +12,7 @@ void main() {
   setUp(() async {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
     await database.execute('''
-      CREATE TABLE space_documents (
+      CREATE TABLE documents (
         id INTEGER PRIMARY KEY,
         title TEXT NOT NULL,
         category TEXT NOT NULL DEFAULT 'Other',

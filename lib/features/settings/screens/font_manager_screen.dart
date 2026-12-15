@@ -56,10 +56,13 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       final stored = preferences.getStringList('font_manager_entries') ?? [];
       final deletedStored = preferences.getStringList('font_manager_deleted_entries') ?? [];
       final defaultFontId = preferences.getString('font_manager_default');
-      final builtInCategories = <String, List<String>>{};
-      for (final font in FontLibraryService.builtInFonts) {
-        builtInCategories[font.family] = await FontLibraryService.categoriesForBuiltIn(font);
-      }
+      final categoryEntries = await Future.wait(
+        FontLibraryService.builtInFonts.map((font) async => MapEntry(
+          font.family,
+          await FontLibraryService.categoriesForBuiltIn(font),
+        )),
+      );
+      final builtInCategories = Map<String, List<String>>.fromEntries(categoryEntries);
       final directory = await _fontDirectory;
       final loaded = <_ManagedFont>[];
       final deleted = <_ManagedFont>[];
@@ -89,9 +92,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       });
       for (final font in loaded) {
         await _registerFont(font);
-      }
-      for (final font in FontLibraryService.builtInFonts) {
-        await FontLibraryService.registerBuiltInFont(font);
       }
       if (loaded.length != stored.length) await _saveFonts();
       if (deleted.length != deletedStored.length) await _saveDeletedFonts();
@@ -453,6 +453,39 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     );
   }
 
+  Future<void> _showBuiltInFontDetails(BuiltInFontOption font) async {
+    try {
+      await FontLibraryService.registerBuiltInFont(font);
+      if (!mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (sheetContext) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(font.name,
+                  style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  )),
+                const SizedBox(height: 8),
+                Text('Included with app • ' + _categoriesForBuiltIn(font).join(' • ')),
+                const SizedBox(height: 14),
+                _fontPreviewSamples(font.family),
+              ],
+            ),
+          ),
+        ),
+      );
+    } catch (error) {
+      _showMessage('Unable to preview font: $error');
+    }
+  }
+
   Future<void> _showFontDetails(_ManagedFont font) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -611,23 +644,26 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     margin: const EdgeInsets.only(bottom: 8),
     child: ListTile(
       leading: const Icon(Icons.verified_outlined),
-      title: Text(font.name, style: font.assetPath.isEmpty ? const TextStyle(fontWeight: FontWeight.w600) : TextStyle(fontFamily: font.family, fontWeight: FontWeight.w600)),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      title: Text(font.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(_categoriesForBuiltIn(font).join(' • ') + ' • Included with app'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text('${_categoriesForBuiltIn(font).join(' • ')} • Included with app'),
-          const SizedBox(height: 8),
-          _fontPreviewSamples(font.family, compact: true),
-        ],
-      ),
-      trailing: PopupMenuButton<String>(
-        onSelected: (value) {
-          if (value == 'categories') _editBuiltInCategories(font);
-        },
-        itemBuilder: (context) => const [
-          PopupMenuItem(
-            value: 'categories',
-            child: Text('Assign Categories'),
+          IconButton(
+            tooltip: 'Preview & Details',
+            onPressed: () => _showBuiltInFontDetails(font),
+            icon: const Icon(Icons.visibility_outlined),
+          ),
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'categories') _editBuiltInCategories(font);
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'categories',
+                child: Text('Assign Categories'),
+              ),
+            ],
           ),
         ],
       ),

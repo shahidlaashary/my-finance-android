@@ -765,7 +765,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 PopupMenuItem(value: 'rename', child: Text('Rename Font')),
                 PopupMenuItem(value: 'replace', child: Text('Replace Font File')),
                 PopupMenuItem(value: 'default', child: Text('Set as Default')),
-                PopupMenuItem(value: 'details', child: Text('Preview & Details')),
+                PopupMenuItem(value: 'details', child: Text('View')),
                 PopupMenuItem(value: 'categories', child: Text('Assign Categories')),
                 PopupMenuItem(value: 'delete', child: Text('Delete Font')),
               ],

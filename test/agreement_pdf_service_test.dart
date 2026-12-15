@@ -124,6 +124,27 @@ void main() {
     expect(bytes.length, greaterThan(500));
   });
 
+  test('renders Urdu E-Stamp agreement heading and plain-text clauses with Urdu font', () async {
+    final bytes = await AgreementPdfService.instance.build({
+      'title': 'Urdu Agreement PDF Test',
+      'template_title_snapshot': 'E-Stamp',
+      'page_size': 'Legal',
+      'agreement_stage': 2,
+      'reason': 'حقوقِ اشاعت کا معاہدہ',
+      'agreement_heading': 'حقوقِ اشاعت کا معاہدہ',
+      'category': 'حقوقِ اشاعت',
+      'agreement_clauses': '۱۔ حقوق اور اجازت\nیہ معاہدہ دونوں فریقین کی رضامندی سے تیار کیا گیا ہے۔ تمام شرائط و ضوابط قبول کیے گئے ہیں۔\n۲۔ ادائیگی\nفریقین ادائیگی کی شرائط پر متفق ہیں۔',
+      'party_one': 'احمد',
+      'party_two': 'محمد',
+      's/o': 'علی',
+      'notes': '',
+      'track_details': '[]',
+    });
+
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    expect(bytes.length, greaterThan(500));
+  });
+
   test('builds a PDF from rich template field and track-table embeds', () async {
     final field = (String code, String label) => {
       'agreementTemplate': jsonEncode({

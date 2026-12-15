@@ -37,7 +37,7 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Saraiki', family: 'SaraikiNotoNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki.ttf'),
     BuiltInFontOption(name: 'Saraiki (Mehr Nastaliq)', family: 'SaraikiMehrNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki (Mehr Nastaliq).ttf'),
     BuiltInFontOption(name: 'Lateef', family: 'LateefSindhi', category: 'App Languages', assetPath: 'assets/fonts/languages/sindhi/Lateef-Regular.ttf'),
-    BuiltInFontOption(name: 'Scheherazade New', family: 'ScheherazadeNewPashto', category: 'App Languages', assetPath: 'assets/fonts/languages/pashto/ScheherazadeNew-Regular.ttf'),
+    BuiltInFontOption(name: 'Pashto', family: 'Pashto', category: 'App Languages', assetPath: 'assets/fonts/languages/pashto/ScheherazadeNew-Regular.ttf'),
     BuiltInFontOption(name: 'Nafees Pakistani Naskh', family: 'NafeesPakistaniNaskhBalochi', category: 'App Languages', assetPath: 'assets/fonts/languages/balochi/NafeesPakistaniWebNaskh.ttf'),
     BuiltInFontOption(name: 'Noto Naskh Arabic', family: 'NotoNaskhArabic', category: 'App Languages', assetPath: 'assets/fonts/languages/arabic/NotoNaskhArabic.ttf'),
     BuiltInFontOption(name: 'Noto Sans Devanagari', family: 'NotoSansDevanagari', category: 'App Languages', assetPath: 'assets/fonts/languages/hindi/NotoSansDevanagari.ttf'),
@@ -110,7 +110,7 @@ class FontLibraryService {
                 : languageCode == 'sd'
                     ? 'LateefSindhi'
                     : languageCode == 'ps'
-                        ? 'ScheherazadeNewPashto'
+                        ? 'Pashto'
                         : languageCode == 'bal'
                             ? 'NafeesPakistaniNaskhBalochi'
                             : languageCode == 'ar'

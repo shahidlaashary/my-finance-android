@@ -2299,7 +2299,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ],
             ),
           ),
-        if (_agreementFormat.isNotEmpty) _buildReasonDropdown(),
         if (_agreementFormat.isEmpty && !_stageTwo)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -2405,6 +2404,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               )),
             ]),
           ),
+        if (_agreementFormat.isNotEmpty) _buildReasonDropdown(),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: FutureBuilder<List<Map<String, Object?>>>(
               future: _stampVendorOptions,

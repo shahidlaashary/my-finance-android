@@ -52,7 +52,7 @@ void main() {
       'estamp_vendors',
       'vendor_stamps',
       'estamp_inactive_vendors',
-      'space_documents',
+      'documents',
       'artists',
       'releases',
       'release_tracks',

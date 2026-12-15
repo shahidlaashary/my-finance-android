@@ -69,30 +69,12 @@ class FontLibraryService {
 
   static const String _builtInCategoryPrefix = 'font_manager_builtin_categories_';
 
-  /// Returns saved categories for a built-in font, retaining its original
-  /// category when no custom assignment has been saved yet.
+  /// Returns the categories currently saved for a built-in font.
+  /// New fonts use their language-name family directly; no legacy migration is used.
   static Future<List<String>> categoriesForBuiltIn(BuiltInFontOption font) async {
     final preferences = await SharedPreferences.getInstance();
     final saved = preferences.getStringList('$_builtInCategoryPrefix${font.family}');
     if (saved != null) return saved;
-
-    // Migrate category assignments saved under the previous technical family IDs.
-    const legacyFamilies = <String, String>{
-      'Urdu': 'JameelNooriNastaleeq',
-      'Saraiki': 'SaraikiNotoNastaliq',
-      'Balochi': 'NafeesPakistaniNaskhBalochi',
-      'Arabic': 'NotoNaskhArabic',
-      'Hindi': 'NotoSansDevanagari',
-      'Punjabi': 'NotoNastaliqPunjabi',
-    };
-    final legacyFamily = legacyFamilies[font.family];
-    if (legacyFamily != null) {
-      final legacySaved = preferences.getStringList('$_builtInCategoryPrefix$legacyFamily');
-      if (legacySaved != null) {
-        await preferences.setStringList('$_builtInCategoryPrefix${font.family}', legacySaved);
-        return legacySaved;
-      }
-    }
 
     if (const ['Urdu', 'Nafees', 'Kaneez'].contains(font.family)) {
       return [font.category, 'Template Editor'];

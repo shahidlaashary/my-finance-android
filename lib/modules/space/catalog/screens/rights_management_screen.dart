@@ -116,6 +116,7 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
   Future<void> _openForm({Map<String, Object?>? record}) async {
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,

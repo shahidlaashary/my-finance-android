@@ -116,7 +116,12 @@ class FontLibraryService {
     return font.family;
   }
 
-  static Future<void> registerBuiltInFont(BuiltInFontOption font) async {
+  static final Map<String, Future<void>> _builtInFontLoads = {};
+
+  static Future<void> registerBuiltInFont(BuiltInFontOption font) =>
+      _builtInFontLoads.putIfAbsent(font.family, () => _registerBuiltInFont(font));
+
+  static Future<void> _registerBuiltInFont(BuiltInFontOption font) async {
     if (font.assetPath.isEmpty) return;
     try {
       Uint8List bytes;

@@ -775,9 +775,75 @@ class AgreementPdfService {
     return body;
   }
 
-  pw.Widget _clauseOneBody(String body, String applicantName, {double fontSize = 10.5, double lineSpacing = 3}) {
+  pw.Widget _agreementTemplateText(
+    String value, {
+    required ml.MultilingualFont? multilingualFont,
+    double fontSize = 10.5,
+    double lineSpacing = 3,
+    pw.TextAlign textAlign = pw.TextAlign.left,
+    bool bold = false,
+  }) {
+    final isUrdu = multilingualFont != null && _containsUrdu(value);
+    final style = pw.TextStyle(
+      font: isUrdu ? multilingualFont : null,
+      fontSize: fontSize,
+      lineSpacing: lineSpacing,
+      fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+    );
+    if (!isUrdu) {
+      return pw.Text(value, textAlign: textAlign, style: style);
+    }
+    return pw.Directionality(
+      textDirection: pw.TextDirection.rtl,
+      child: ml.MlText(value, textAlign: textAlign, style: style),
+    );
+  }
+
+  pw.Widget _clauseOneBody(
+    String body,
+    String applicantName, {
+    double fontSize = 10.5,
+    double lineSpacing = 3,
+    ml.MultilingualFont? multilingualFont,
+  }) {
     final name = applicantName.trim();
     final nameIndex = name.isEmpty ? -1 : body.indexOf(name);
+    final isUrdu = multilingualFont != null && _containsUrdu(body);
+    if (isUrdu) {
+      final baseStyle = pw.TextStyle(
+        font: multilingualFont,
+        fontSize: fontSize,
+        lineSpacing: lineSpacing,
+      );
+      if (nameIndex < 0) {
+        return ml.MlRichText(
+          textAlign: pw.TextAlign.justify,
+          textDirection: pw.TextDirection.rtl,
+          text: ml.MlTextSpan(text: body, style: baseStyle, language: 'ur'),
+        );
+      }
+      return ml.MlRichText(
+        textAlign: pw.TextAlign.justify,
+        textDirection: pw.TextDirection.rtl,
+        text: pw.TextSpan(children: [
+          ml.MlTextSpan(
+            text: body.substring(0, nameIndex),
+            style: baseStyle,
+            language: 'ur',
+          ),
+          ml.MlTextSpan(
+            text: name,
+            style: baseStyle.copyWith(fontWeight: pw.FontWeight.bold),
+            language: 'ur',
+          ),
+          ml.MlTextSpan(
+            text: body.substring(nameIndex + name.length),
+            style: baseStyle,
+            language: 'ur',
+          ),
+        ]),
+      );
+    }
     if (nameIndex < 0) {
       return pw.Text(body, textAlign: pw.TextAlign.justify,
           style: pw.TextStyle(fontSize: fontSize, lineSpacing: lineSpacing));
@@ -1108,16 +1174,29 @@ class AgreementPdfService {
                   if (hasHeading)
                     pw.Padding(
                       padding: pw.EdgeInsets.only(bottom: _isCompactTemplate(data) ? 2 : 4),
-                      child: pw.Text(clauseHeading,
-                        style: pw.TextStyle(fontSize: _isCompactTemplate(data) ? 10 : 11, fontWeight: pw.FontWeight.bold)),
+                      child: _agreementTemplateText(
+                        clauseHeading,
+                        multilingualFont: multilingualFont,
+                        fontSize: _isCompactTemplate(data) ? 10 : 11,
+                        bold: true,
+                      ),
                     ),
                   if (hasHeading && clauseHeading == '1. Rights Holder & Authorization')
-                    _clauseOneBody(clauseBody,
-                        _value(clauseData, 'party_one', '[First Party]'), fontSize: _clauseFontSize(data), lineSpacing: _clauseLineSpacing(data))
+                    _clauseOneBody(
+                      clauseBody,
+                      _value(clauseData, 'party_one', '[First Party]'),
+                      fontSize: _clauseFontSize(data),
+                      lineSpacing: _clauseLineSpacing(data),
+                      multilingualFont: multilingualFont,
+                    )
                   else
-                    pw.Text(hasHeading ? clauseBody : text,
+                    _agreementTemplateText(
+                      hasHeading ? clauseBody : text,
+                      multilingualFont: multilingualFont,
+                      fontSize: _clauseFontSize(data),
+                      lineSpacing: _clauseLineSpacing(data),
                       textAlign: pw.TextAlign.justify,
-                      style: pw.TextStyle(fontSize: _clauseFontSize(data), lineSpacing: _clauseLineSpacing(data))),
+                    ),
                 ],
               ),
             );
@@ -1309,10 +1388,12 @@ class AgreementPdfService {
     final headingFieldKey = _value(data, 'template_title_snapshot') == 'E-Stamp' ? 'reason' : 'category';
     return <pw.Widget>[
       if (_fieldVisible(data, headingFieldKey)) pw.Center(
-        child: pw.Text(
+        child: _agreementTemplateText(
           heading,
+          multilingualFont: multilingualFont,
           textAlign: pw.TextAlign.center,
-          style: pw.TextStyle(fontSize: _headingFontSize(data), fontWeight: pw.FontWeight.bold),
+          fontSize: _headingFontSize(data),
+          bold: true,
         ),
       ),
       pw.SizedBox(height: 6),

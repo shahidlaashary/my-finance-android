@@ -859,15 +859,7 @@ class LoansScreenState extends State<LoansScreen> {
   Widget build(BuildContext context) {
     final overdueCount = _loans.where((loan) => loan.isOverdue).length;
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
-        elevation: 0,
-        titleSpacing: 16,
-        toolbarHeight: 56,
-        title: GeneralPreferences.instance.personalizedHeaderTitle(context, Text(appText(context, 'Loans & Repayments', 'قرضے اور واپسی'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface))),
-        actions: buildSharedAppBarActions(context),
-      ),
+      // MainScreen owns the app bar for tab pages; avoid rendering a duplicate header here.
       body: _loading
           ? Center(child: CircularProgressIndicator())
           : RefreshIndicator(

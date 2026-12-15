@@ -157,7 +157,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 }
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'edit',
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.edit_outlined, size: 18),
@@ -165,7 +165,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                     Text(_agreementUiText('Edit', 'ترمیم کریں')),
                   ]),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'share',
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.share_outlined, size: 18),
@@ -191,7 +191,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                       Text(_agreementUiText('Terminate', 'ختم کریں')),
                     ]),
                   ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'delete',
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.delete_outline_rounded, size: 18),

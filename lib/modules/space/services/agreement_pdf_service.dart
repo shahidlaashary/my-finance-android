@@ -40,6 +40,14 @@ class AgreementPdfService {
     return _loadUrduFont(asset: asset);
   }
 
+  bool _containsUrdu(String value) => RegExp(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]').hasMatch(value);
+
+  Future<ml.MultilingualFont?> _templateUrduFont(Map<String, Object?> data) async {
+    final searchable = data.entries.map((entry) => entry.value?.toString() ?? '').join(' ');
+    if (!_containsUrdu(searchable)) return null;
+    return _urduFont(_formatConfig(data));
+  }
+
   String _value(Map<String, Object?> data, String key, [String fallback = '']) {
     final value = data[key]?.toString().trim() ?? '';
     return value.isEmpty ? fallback : value;
@@ -405,7 +413,7 @@ class AgreementPdfService {
     return time == null ? date : '$date ${time.group(1)}';
   }
 
-  List<pw.Widget> _richTemplateWidgets(Map<String, Object?> data) {
+  List<pw.Widget> _richTemplateWidgets(Map<String, Object?> data, { ml.MultilingualFont? multilingualFont }) {
     final raw = _value(data, 'template_body_snapshot');
     if (!AgreementTemplateDocumentService.isRichDocument(raw)) return [];
     List<dynamic> operations;
@@ -453,6 +461,13 @@ class AgreementPdfService {
     final baseSize = _clauseFontSize(data);
     final lineSpacing = _clauseLineSpacing(data);
 
+    pw.Widget templateCellText(String value, {double? fontSize, bool bold = false, pw.TextAlign? textAlign}) {
+      final style = pw.TextStyle(font: multilingualFont, fontSize: fontSize,
+        fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal);
+      if (multilingualFont == null) return pw.Text(value, textAlign: textAlign, style: style);
+      return ml.MlText(value, textAlign: textAlign, style: style);
+    }
+
     PdfColor? pdfColor(dynamic value) {
       if (value == null) return null;
       try {
@@ -485,7 +500,7 @@ class AgreementPdfService {
       final lineHeightMultiplier =
           double.tryParse(attrs['lineHeight']?.toString() ?? '') ?? 1.0;
       return pw.TextStyle(
-        font: _font(
+        font: multilingualFont ?? _font(
           data,
           bold: attrs['bold'] == true || headerLevel != null,
           italic: attrs['italic'] == true,
@@ -514,21 +529,24 @@ class AgreementPdfService {
         return;
       }
       final paragraphSpans = spans.map((entry) {
-        final attributes = <String, dynamic>{
-          ...entry.value,
-          ...paragraphBlockAttributes,
-        };
-        return pw.TextSpan(text: entry.key, style: runStyle(attributes));
+        final attributes = <String, dynamic>{...entry.value, ...paragraphBlockAttributes};
+        final style = runStyle(attributes);
+        return multilingualFont == null
+            ? pw.TextSpan(text: entry.key, style: style)
+            : ml.MlTextSpan(text: entry.key, style: style, language: 'ur');
       }).toList();
+      final paragraphText = spans.map((entry) => entry.key).join();
+      final isRtlParagraph = paragraphDirection == pw.TextDirection.rtl || _containsUrdu(paragraphText);
+      final effectiveDirection = isRtlParagraph ? pw.TextDirection.rtl : paragraphDirection;
+      final effectiveAlignment = isRtlParagraph && paragraphAlignment == pw.TextAlign.left
+          ? pw.TextAlign.right : paragraphAlignment;
       widgets.add(pw.Padding(
         padding: pw.EdgeInsets.only(bottom: _clauseBottomSpacing(data)),
-        child: pw.Directionality(
-          textDirection: paragraphDirection,
-          child: pw.RichText(
-            textAlign: paragraphAlignment,
-            text: pw.TextSpan(children: paragraphSpans),
-          ),
-        ),
+        child: multilingualFont == null
+            ? pw.Directionality(textDirection: effectiveDirection,
+                child: pw.RichText(textAlign: effectiveAlignment, text: pw.TextSpan(children: paragraphSpans)))
+            : ml.MlRichText(textAlign: effectiveAlignment, textDirection: effectiveDirection,
+                text: pw.TextSpan(children: paragraphSpans)),
       ));
       spans.clear();
       paragraphBlockAttributes.clear();
@@ -625,14 +643,13 @@ class AgreementPdfService {
                     children: ['Track Title', 'Artist', 'Lyricist', 'Composer']
                         .map((value) => pw.Padding(
                           padding: const pw.EdgeInsets.all(4),
-                          child: pw.Text(value, style: pw.TextStyle(
-                            fontWeight: pw.FontWeight.bold, fontSize: baseSize - 1)),
+                          child: templateCellText(value, bold: true, fontSize: baseSize - 1),
                         )).toList(),
                   ),
                   ...rows.map((row) => pw.TableRow(children: row.map((cell) =>
                     pw.Padding(
                       padding: const pw.EdgeInsets.all(4),
-                      child: pw.Text(cell, style: pw.TextStyle(fontSize: baseSize - 1)),
+                      child: templateCellText(cell, fontSize: baseSize - 1),
                     )).toList())),
                 ],
               ));
@@ -706,10 +723,8 @@ class AgreementPdfService {
                       pw.TextAlign.right => pw.Alignment.centerRight,
                       _ => pw.Alignment.centerLeft,
                     },
-                    child: pw.Text(value, textAlign: tableAlignment, style: pw.TextStyle(
-                      fontSize: baseSize - 1,
-                      fontWeight: entry.key == 0 ? pw.FontWeight.bold : pw.FontWeight.normal,
-                    )),
+                    child: templateCellText(value, textAlign: tableAlignment,
+                      fontSize: baseSize - 1, bold: entry.key == 0),
                   );
                 }),
               )).toList(),
@@ -974,6 +989,7 @@ class AgreementPdfService {
     }
     generalData['agreement_heading'] = _value(
       generalData, 'agreement_heading', _value(generalData, 'category', 'Agreement'));
+    final templateUrduFont = await _templateUrduFont(generalData);
 
     document.addPage(pw.MultiPage(
       pageFormat: pageFormat,
@@ -994,13 +1010,13 @@ class AgreementPdfService {
         boldItalic: _font(data, bold: true, italic: true),
       ),
       build: (_) => [
-        ..._buildEStampAgreementSection(generalData),
+        ..._buildEStampAgreementSection(generalData, multilingualFont: templateUrduFont),
       ],
     ));
     return document.save();
   }
 
-  List<pw.Widget> _buildEStampAgreementSection(Map<String, Object?> data) {
+  List<pw.Widget> _buildEStampAgreementSection(Map<String, Object?> data, { ml.MultilingualFont? multilingualFont }) {
     final clauseData = Map<String, Object?>.from(data)
       ..['template_body_snapshot'] = _value(data, 'agreement_clauses',
           'Agreement clauses have not been added.');
@@ -1068,7 +1084,7 @@ class AgreementPdfService {
     ];
 
     final richClauseWidgets = _fieldVisible(data, 'agreement_clauses')
-        ? _richTemplateWidgets(data)
+        ? _richTemplateWidgets(data, multilingualFont: multilingualFont)
         : <pw.Widget>[];
     final clauseWidgets = !_fieldVisible(data, 'agreement_clauses')
         ? <pw.Widget>[]
@@ -1334,6 +1350,8 @@ class AgreementPdfService {
     data['cnic'] = _value(data, 'cnic', meta['cnic']?.toString() ?? ''); // Dedicated column first; legacy metadata is fallback only.
     data['s/o'] = _value(data, 's/o', meta['s/o']?.toString() ?? '');
     data['custom_field_values'] ??= meta['custom_field_values'];
+    final templateUrduFont = (data['agreement_stage'] as num?)?.toInt() == 2
+        ? await _templateUrduFont(data) : null;
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final displayConfig = _formatConfig(data);
     final barcodeEnabled = displayConfig['barcodeEnabled'] != false;
@@ -1642,7 +1660,7 @@ class AgreementPdfService {
         ),
         if ((data['agreement_stage'] as num?)?.toInt() == 2) ...[
           pw.SizedBox(height: 10),
-          ..._buildEStampAgreementSection(data),
+          ..._buildEStampAgreementSection(data, multilingualFont: templateUrduFont),
         ],
         if (vendorStamp != null && vendorStampPosition == 'afterAgreement')
           vendorStamp,

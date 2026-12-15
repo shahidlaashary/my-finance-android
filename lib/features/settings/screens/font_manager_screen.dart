@@ -490,15 +490,15 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: Padding(
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(font.name,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       )),
               const SizedBox(height: 8),
@@ -510,7 +510,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: () {
-                  Navigator.pop(context);
+                  Navigator.pop(sheetContext);
                   _editCategories(font);
                 },
                 icon: const Icon(Icons.category_outlined),

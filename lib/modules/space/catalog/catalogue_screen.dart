@@ -333,7 +333,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       initialValues['credits'] = grouped;
     }
     await showModalBottomSheet<void>(
-      context: context, isScrollControlled: true, useSafeArea: true,
+      context: context,
+      useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
       showDragHandle: true, backgroundColor: Colors.transparent,
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
@@ -392,7 +393,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   Future<void> _openRoyaltyForm({Map<String, Object?>? existing}) async {
     final editing = existing != null;
     await showModalBottomSheet<void>(
-      context: context, isScrollControlled: true, useSafeArea: true,
+      context: context,
+      useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
       showDragHandle: true, backgroundColor: Colors.transparent,
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
@@ -437,6 +439,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     if (kind == 'Royalty') { await _openRoyaltyForm(); return; }
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
@@ -515,7 +518,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   Future<void> _showLinkedReleases(String name, List<Map<String,Object?>> releases, VoidCallback onEdit) async {
     if (!mounted) return;
     showModalBottomSheet<void>(
-      context: context, isScrollControlled: true, showDragHandle: true,
+      context: context,
+      useRootNavigator: true, isScrollControlled: true, showDragHandle: true,
       builder: (sheet) => SafeArea(child: SizedBox(
         height: MediaQuery.sizeOf(sheet).height * .72,
         child: Column(children: [
@@ -555,7 +559,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       .toList(growable: false);
     final photoPath = artist['photo_path']?.toString();
     showModalBottomSheet<void>(
-      context: context, isScrollControlled: true, showDragHandle: true,
+      context: context,
+      useRootNavigator: true, isScrollControlled: true, showDragHandle: true,
       builder: (sheet) => SafeArea(child: SizedBox(
         height: MediaQuery.sizeOf(sheet).height * .82,
         child: Column(children: [
@@ -641,6 +646,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (sheet) => SafeArea(
@@ -719,6 +725,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
@@ -781,6 +788,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(

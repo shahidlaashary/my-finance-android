@@ -36,6 +36,8 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/shared/Kaneez.ttf'),
     BuiltInFontOption(name: 'Saraiki', family: 'SaraikiNotoNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki.ttf'),
     BuiltInFontOption(name: 'Saraiki (Mehr Nastaliq)', family: 'SaraikiMehrNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki (Mehr Nastaliq).ttf'),
+    BuiltInFontOption(name: 'Lateef', family: 'LateefSindhi', category: 'App Languages', assetPath: 'assets/fonts/languages/sindhi/Lateef-Regular.ttf'),
+    BuiltInFontOption(name: 'Scheherazade New', family: 'ScheherazadeNewPashto', category: 'App Languages', assetPath: 'assets/fonts/languages/pashto/ScheherazadeNew-Regular.ttf'),
     BuiltInFontOption(name: 'Allura', family: 'AgreementSignatureFont0', category: 'Signatures', assetPath: 'assets/fonts/signatures/allura.json', jsonKey: 'allura'),
     BuiltInFontOption(name: 'Alex Brush', family: 'AgreementSignatureFont1', category: 'Signatures', assetPath: 'assets/fonts/signatures/alexbrush.json', jsonKey: 'alexbrush'),
     BuiltInFontOption(name: 'Caveat', family: 'AgreementSignatureFont2', category: 'Signatures', assetPath: 'assets/fonts/signatures/caveat.json', jsonKey: 'caveat'),
@@ -91,7 +93,7 @@ class FontLibraryService {
 
   /// Keeps app UI language fonts independent from Font Manager category defaults:
   /// English uses the platform font, Urdu uses Jameel, and other RTL languages
-  /// use the Saraiki font, and other RTL languages retain the Nafees fallback.
+  /// use their dedicated bundled fonts when available; other RTL languages retain the Nafees fallback.
   static Future<String?> loadAppLanguageFont(String languageCode) async {
     if (languageCode == 'en') return null;
 
@@ -100,7 +102,11 @@ class FontLibraryService {
             ? 'JameelNooriNastaleeq'
             : languageCode == 'skr'
                 ? 'SaraikiNotoNastaliq'
-                : 'Nafees';
+                : languageCode == 'sd'
+                    ? 'LateefSindhi'
+                    : languageCode == 'ps'
+                        ? 'ScheherazadeNewPashto'
+                        : 'Nafees';
     final font = builtInFonts.firstWhere(
       (item) => item.family == preferredFamily,
     );

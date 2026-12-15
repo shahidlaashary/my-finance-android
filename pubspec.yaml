@@ -112,4 +112,8 @@ flutter:
     - assets/fonts/shared/Kaneez.ttf
     - assets/fonts/languages/saraiki/Saraiki.ttf
     - assets/fonts/languages/saraiki/Saraiki (Mehr Nastaliq).ttf
+    - assets/fonts/languages/sindhi/Lateef-Regular.ttf
+    - assets/fonts/languages/pashto/ScheherazadeNew-Regular.ttf
+    - assets/licenses/Lateef-OFL.txt
+    - assets/licenses/ScheherazadeNew-OFL.txt
     - assets/fonts/signatures/LICENSES.txt

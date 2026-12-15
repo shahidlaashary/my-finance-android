@@ -351,6 +351,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
     if (!context.mounted) return;
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -1711,6 +1712,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     final selected = await showModalBottomSheet<ManagedFontOption>(
       context: context,
+      useRootNavigator: true,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: ListView(

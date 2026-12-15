@@ -111,7 +111,7 @@ flutter:
     - assets/fonts/shared/Nafees Regular.ttf
     - assets/fonts/shared/Kaneez.ttf
     - assets/fonts/languages/saraiki/Saraiki.ttf
-    - assets/fonts/languages/saraiki/Saraiki-Mehr-Nastaliq.ttf
+    - assets/fonts/languages/saraiki/Saraiki-Mehr.ttf
     - assets/fonts/languages/sindhi/Sindhi.ttf
     - assets/fonts/languages/pashto/Pashto.ttf
     - assets/fonts/languages/balochi/Balochi.ttf

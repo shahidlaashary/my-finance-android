@@ -35,7 +35,7 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/shared/Nafees Regular.ttf'),
     BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/shared/Kaneez.ttf'),
     BuiltInFontOption(name: 'Saraiki', family: 'SaraikiNotoNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki.ttf'),
-    BuiltInFontOption(name: 'Saraiki (Mehr Nastaliq)', family: 'SaraikiMehrNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki-Mehr-Nastaliq.ttf'),
+    BuiltInFontOption(name: 'Saraiki (Mehr Nastaliq)', family: 'SaraikiMehrNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki-Mehr.ttf'),
     BuiltInFontOption(name: 'Sindhi', family: 'Sindhi', category: 'App Languages', assetPath: 'assets/fonts/languages/sindhi/Sindhi.ttf'),
     BuiltInFontOption(name: 'Pashto', family: 'Pashto', category: 'App Languages', assetPath: 'assets/fonts/languages/pashto/Pashto.ttf'),
     BuiltInFontOption(name: 'Nafees Pakistani Naskh', family: 'NafeesPakistaniNaskhBalochi', category: 'App Languages', assetPath: 'assets/fonts/languages/balochi/Balochi.ttf'),

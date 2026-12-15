@@ -174,7 +174,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                   ]),
                 ),
                 if (row['status']?.toString() == 'Terminated')
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'reinstate',
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.restore_rounded, size: 18),
@@ -183,7 +183,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                     ]),
                   )
                 else
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'terminate',
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.block_outlined, size: 18),

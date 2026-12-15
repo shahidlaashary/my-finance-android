@@ -120,7 +120,7 @@ class MySpaceService {
     ''');
     // Additive side table keeps existing document rows and the base schema intact.
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS space_document_details (
+      CREATE TABLE IF NOT EXISTS document_details (
         document_id INTEGER PRIMARY KEY,
         details_json TEXT NOT NULL
       )

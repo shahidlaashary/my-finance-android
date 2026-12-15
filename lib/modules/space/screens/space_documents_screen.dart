@@ -9,6 +9,60 @@ import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/space_documents_service.dart';
 import 'package:my_finance/shared/widgets/attachment_section.dart';
 
+class _DocumentCategoryField {
+  final String key;
+  final String label;
+  final IconData icon;
+  const _DocumentCategoryField(this.key, this.label, this.icon);
+}
+
+const Map<String, List<_DocumentCategoryField>> _documentCategoryFields = {
+  'Personal': [
+    _DocumentCategoryField('full_name', 'Full Name', Icons.person_outline_rounded),
+    _DocumentCategoryField('cnic_number', 'CNIC Number', Icons.badge_outlined),
+    _DocumentCategoryField('date_of_birth', 'Date of Birth', Icons.cake_outlined),
+  ],
+  'Vehicle': [
+    _DocumentCategoryField('registration_number', 'Registration Number', Icons.confirmation_number_outlined),
+    _DocumentCategoryField('vehicle_make', 'Vehicle Make', Icons.directions_car_outlined),
+    _DocumentCategoryField('vehicle_model', 'Model', Icons.car_repair_outlined),
+    _DocumentCategoryField('chassis_number', 'Chassis Number', Icons.qr_code_rounded),
+  ],
+  'Education': [
+    _DocumentCategoryField('institution', 'Institution', Icons.account_balance_outlined),
+    _DocumentCategoryField('qualification', 'Qualification', Icons.school_outlined),
+    _DocumentCategoryField('certificate_number', 'Certificate Number', Icons.numbers_rounded),
+    _DocumentCategoryField('passing_year', 'Passing Year', Icons.event_outlined),
+  ],
+  'Property': [
+    _DocumentCategoryField('property_address', 'Property Address', Icons.location_on_outlined),
+    _DocumentCategoryField('plot_registry_number', 'Plot / Registry Number', Icons.home_work_outlined),
+    _DocumentCategoryField('ownership_type', 'Ownership Type', Icons.key_outlined),
+  ],
+  'Financial': [
+    _DocumentCategoryField('bank_institution', 'Bank / Institution', Icons.account_balance_outlined),
+    _DocumentCategoryField('account_reference', 'Account Reference', Icons.account_box_outlined),
+    _DocumentCategoryField('card_policy_number', 'Card / Policy Number', Icons.credit_card_outlined),
+  ],
+  'Bills & Receipts': [
+    _DocumentCategoryField('provider', 'Provider', Icons.business_outlined),
+    _DocumentCategoryField('bill_reference', 'Bill Reference', Icons.receipt_long_outlined),
+    _DocumentCategoryField('amount', 'Amount', Icons.payments_outlined),
+    _DocumentCategoryField('billing_period', 'Billing Period', Icons.date_range_outlined),
+  ],
+  'Business': [
+    _DocumentCategoryField('business_name', 'Business Name', Icons.business_center_outlined),
+    _DocumentCategoryField('registration_number', 'Registration Number', Icons.numbers_rounded),
+    _DocumentCategoryField('tax_number', 'Tax Number', Icons.request_quote_outlined),
+    _DocumentCategoryField('issuing_authority', 'Issuing Authority', Icons.account_balance_outlined),
+  ],
+  'Other': [
+    _DocumentCategoryField('issuing_authority', 'Issuing Authority', Icons.account_balance_outlined),
+    _DocumentCategoryField('reference_number', 'Reference Number', Icons.numbers_rounded),
+    _DocumentCategoryField('description', 'Description', Icons.notes_rounded),
+  ],
+};
+
 /// My Space documents aur un ke metadata aur attachments manage karne ki screen.
 class SpaceDocumentsScreen extends StatefulWidget {
   const SpaceDocumentsScreen({super.key});

@@ -1,11 +1,14 @@
 import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/features/settings/services/font_library_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/services/inpage_import_service.dart';
 
 /// Reusable mobile-first rich document editor for Add and Edit Agreement
 /// Template. Document structure is persisted as Quill Delta JSON in the
@@ -924,6 +927,63 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     }
   }
 
+  Future<void> _importInPageDocument() async {
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['inp'],
+        withData: true,
+      );
+      if (picked == null || picked.files.isEmpty) return;
+      final file = picked.files.single;
+      final bytes = file.bytes;
+      if (bytes == null) {
+        throw const FormatException('The selected file could not be read. Please select it again.');
+      }
+      final importedText = InPageImportService.importBytes(bytes);
+      if (!mounted) return;
+      final replace = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Import InPage Document'),
+          content: const Text('Imported text will replace the current editor content. Continue?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Replace Content'),
+            ),
+          ],
+        ),
+      );
+      if (replace != true || !mounted) return;
+      final insert = importedText.endsWith('\n') ? importedText : '$importedText\n';
+      _document.replaceText(
+        0,
+        _document.document.length - 1,
+        insert,
+        TextSelection.collapsed(offset: insert.length),
+      );
+      _document.readOnly = false;
+      setState(() => _previewMode = false);
+      _editorFocus.requestFocus();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Imported text from ${file.name}. Please review formatting before saving.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      final message = error is FormatException
+          ? error.message
+          : 'Could not import this InPage file: $error';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message.toString())),
+      );
+    }
+  }
+
   Future<void> _save() async {
     final body = AgreementTemplateDocumentService.encode(
       _document.document,
@@ -988,6 +1048,11 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                 const SizedBox(width: 10), const Text('Raw Code'),
               ])),
             ],
+          ),
+          IconButton(
+            tooltip: 'Import InPage (.inp)',
+            onPressed: _importInPageDocument,
+            icon: const Icon(Icons.file_open_outlined),
           ),
           IconButton(
             tooltip: 'Version History',

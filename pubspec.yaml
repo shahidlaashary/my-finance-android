@@ -114,6 +114,8 @@ flutter:
     - assets/fonts/languages/saraiki/Saraiki (Mehr Nastaliq).ttf
     - assets/fonts/languages/sindhi/Lateef-Regular.ttf
     - assets/fonts/languages/pashto/ScheherazadeNew-Regular.ttf
+    - assets/fonts/languages/balochi/NafeesPakistaniWebNaskh.ttf
+    - assets/licenses/NafeesPakistaniNaskh-License.txt
     - assets/licenses/Lateef-OFL.txt
     - assets/licenses/ScheherazadeNew-OFL.txt
     - assets/fonts/signatures/LICENSES.txt

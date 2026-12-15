@@ -38,6 +38,7 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Saraiki (Mehr Nastaliq)', family: 'SaraikiMehrNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki (Mehr Nastaliq).ttf'),
     BuiltInFontOption(name: 'Lateef', family: 'LateefSindhi', category: 'App Languages', assetPath: 'assets/fonts/languages/sindhi/Lateef-Regular.ttf'),
     BuiltInFontOption(name: 'Scheherazade New', family: 'ScheherazadeNewPashto', category: 'App Languages', assetPath: 'assets/fonts/languages/pashto/ScheherazadeNew-Regular.ttf'),
+    BuiltInFontOption(name: 'Nafees Pakistani Naskh', family: 'NafeesPakistaniNaskhBalochi', category: 'App Languages', assetPath: 'assets/fonts/languages/balochi/NafeesPakistaniWebNaskh.ttf'),
     BuiltInFontOption(name: 'Allura', family: 'AgreementSignatureFont0', category: 'Signatures', assetPath: 'assets/fonts/signatures/allura.json', jsonKey: 'allura'),
     BuiltInFontOption(name: 'Alex Brush', family: 'AgreementSignatureFont1', category: 'Signatures', assetPath: 'assets/fonts/signatures/alexbrush.json', jsonKey: 'alexbrush'),
     BuiltInFontOption(name: 'Caveat', family: 'AgreementSignatureFont2', category: 'Signatures', assetPath: 'assets/fonts/signatures/caveat.json', jsonKey: 'caveat'),
@@ -96,7 +97,7 @@ class FontLibraryService {
   /// use their dedicated bundled fonts when available. Balochi stays on the
   /// platform fallback until a separately licensed, verified font is bundled.
   static Future<String?> loadAppLanguageFont(String languageCode) async {
-    if (languageCode == 'en' || languageCode == 'bal') return null;
+    if (languageCode == 'en') return null;
 
     final preferredFamily =
         languageCode == 'ur'
@@ -107,7 +108,9 @@ class FontLibraryService {
                     ? 'LateefSindhi'
                     : languageCode == 'ps'
                         ? 'ScheherazadeNewPashto'
-                        : 'Nafees';
+                        : languageCode == 'bal'
+                            ? 'NafeesPakistaniNaskhBalochi'
+                            : 'Nafees';
     final font = builtInFonts.firstWhere(
       (item) => item.family == preferredFamily,
     );

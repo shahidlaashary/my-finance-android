@@ -793,6 +793,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
       }
       await showModalBottomSheet<void>(
         context: context,
+      useRootNavigator: true,
         showDragHandle: true,
         isScrollControlled: true,
         builder: (sheetContext) {
@@ -841,7 +842,8 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
 
   Future<void> _showFilters() async {
     await showModalBottomSheet<void>(
-      context: context, showDragHandle: true,
+      context: context,
+      useRootNavigator: true, showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
           child: Padding(
@@ -931,7 +933,8 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
             maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () {
           showModalBottomSheet<void>(
-            context: context, isScrollControlled: true, showDragHandle: true,
+            context: context,
+      useRootNavigator: true, isScrollControlled: true, showDragHandle: true,
             builder: (ctx) => SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

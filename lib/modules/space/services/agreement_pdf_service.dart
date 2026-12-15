@@ -24,10 +24,12 @@ class AgreementPdfService {
   }
 
   Future<ml.MultilingualFont> _urduFont(Map<String, Object?> config) {
-    final selected = config['declarationUrduFont']?.toString() ??
-        'jameel_noori_nastaleeq';
+    final storedSelection = config['declarationUrduFont']?.toString();
+    final selected = storedSelection == null || storedSelection == 'jameel_noori_nastaleeq'
+        ? 'urdu'
+        : storedSelection;
     const bundledFonts = <String, String>{
-      'jameel_noori_nastaleeq': 'assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf',
+      'urdu': 'assets/fonts/languages/urdu/Urdu.ttf',
       'nafees_naskh': 'assets/fonts/shared/Nafees Regular.ttf',
       'kaneez': 'assets/fonts/shared/Kaneez.ttf',
     };

@@ -358,37 +358,55 @@ class _SettingsInfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Card(
-      elevation: 1,
-      margin: const EdgeInsets.only(bottom: 7),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 13,
-          vertical: 1,
-        ),
-        leading: Icon(
-          icon,
-          color: Theme.of(context).colorScheme.primary,
-          size: 23,
-        ),
-        title: Text(
-          appText(context, title, title),
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
+      margin: const EdgeInsets.only(bottom: 9),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 22, color: colors.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      appText(context, title, title),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      appText(context, subtitle, subtitle),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (onTap != null) ...[
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ],
           ),
         ),
-        subtitle: Text(
-          appText(context, subtitle, subtitle),
-          style: const TextStyle(fontSize: 12),
-        ),
-        trailing: onTap != null
-            ? const Icon(Icons.chevron_right_rounded)
-            : null,
-        onTap: onTap,
       ),
     );
   }
@@ -428,37 +446,49 @@ class _YourNameSettingsTileState extends State<_YourNameSettingsTile> {
       future: _preferences.yourName,
       builder: (context, snapshot) {
         final name = snapshot.data?.trim() ?? '';
+        final colors = Theme.of(context).colorScheme;
         return Card(
-          elevation: 1,
-          margin: const EdgeInsets.only(bottom: 7),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 13,
-              vertical: 2,
-            ),
-            leading: Icon(
-              Icons.person_outline_rounded,
-              color: Theme.of(context).colorScheme.primary,
-              size: 23,
-            ),
-            title: const Text(
-              'Your Name',
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
+          margin: const EdgeInsets.only(bottom: 9),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: _changeName,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(Icons.person_outline_rounded, size: 22, color: colors.primary),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Your Name',
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 2),
+                        Text(
+                          name.isEmpty ? 'Name not set' : name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
               ),
             ),
-            subtitle: Text(
-              name.isEmpty ? 'Name not set' : name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12),
-            ),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: _changeName,
           ),
         );
       },

@@ -2299,7 +2299,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ],
             ),
           ),
-        if (_agreementFormat.isNotEmpty && !_stageTwo) _buildReasonDropdown(),
+        if (_agreementFormat.isNotEmpty) _buildReasonDropdown(),
         if (_agreementFormat.isEmpty && !_stageTwo)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),

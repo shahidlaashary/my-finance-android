@@ -162,6 +162,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
 
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,

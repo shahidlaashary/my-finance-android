@@ -61,73 +61,105 @@ class _GeneralAppPreferencesScreenState extends State<GeneralAppPreferencesScree
   Widget _choice(String title, String subtitle, IconData icon, String value,
       List<String> options, ValueChanged<String> onChanged) {
     return Card(
-      elevation: 1,
-      margin: const EdgeInsets.only(bottom: 7),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
-      minTileHeight: 72,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 1),
-      leading: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 23),
-      title: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: DropdownButton<String>(
-        value: value,
-        underline: const SizedBox.shrink(),
-        items: options.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-        onChanged: (v) { if (v != null) { setState(() {}); onChanged(v); } },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        child: Row(
+          children: [
+            _iconTile(icon),
+            const SizedBox(width: 12),
+            Expanded(child: _tileText(title, subtitle)),
+            const SizedBox(width: 8),
+            DropdownButton<String>(
+              value: value,
+              underline: const SizedBox.shrink(),
+              items: options.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+              onChanged: (v) { if (v != null) { setState(() {}); onChanged(v); } },
+            ),
+          ],
+        ),
       ),
-    ));
+    );
   }
+
+  Widget _iconTile(IconData icon) => Container(
+    width: 42,
+    height: 42,
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.primaryContainer,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Icon(icon, color: Theme.of(context).colorScheme.primary),
+  );
+
+  Widget _tileText(String title, String subtitle) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 2),
+      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant)),
+    ],
+  );
 
   Widget _toggle(String title, String subtitle, IconData icon, bool value,
       ValueChanged<bool> onChanged) => Card(
-        elevation: 1,
-        margin: const EdgeInsets.only(bottom: 7),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        child: SwitchListTile(
-          thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
-            states.contains(MaterialState.selected)
-                ? const Icon(Icons.check, size: 14)
-                : null),
-          minTileHeight: 72,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 1),
-          secondary: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 23),
-          title: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-          subtitle: Text(subtitle, style: const TextStyle(fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
-          value: value,
-          onChanged: onChanged,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          child: Row(
+            children: [
+              _iconTile(icon),
+              const SizedBox(width: 12),
+              Expanded(child: _tileText(title, subtitle)),
+              const SizedBox(width: 8),
+              Switch(
+                thumbIcon: MaterialStateProperty.resolveWith<Icon?>((states) =>
+                  states.contains(MaterialState.selected)
+                      ? const Icon(Icons.check, size: 14)
+                      : null),
+                value: value,
+                onChanged: onChanged,
+              ),
+            ],
+          ),
         ),
       );
 
   Widget _defaultDateTile() => Card(
-    elevation: 1,
-    margin: const EdgeInsets.only(bottom: 7),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    margin: EdgeInsets.zero,
     clipBehavior: Clip.antiAlias,
-    child: ListTile(
-    minTileHeight: 72,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 1),
-    leading: Icon(Icons.event, color: Theme.of(context).colorScheme.primary, size: 23),
-    title: const Text('Default Transaction Date', maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-    subtitle: const Text('Set the date used for new transactions',
-      maxLines: 1, overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 12)),
-    trailing: DropdownButton<String>(
-      value: _defaultDate,
-      underline: const SizedBox.shrink(),
-      items: const [DropdownMenuItem(value: 'Today', child: Text('Today'))],
-      onChanged: (value) {
-        if (value != null) {
-          setState(() => _defaultDate = value);
-          _save(() => _preferences.setDefaultDate(value));
-        }
-      },
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      child: Row(
+        children: [
+          _iconTile(Icons.event),
+          const SizedBox(width: 12),
+          Expanded(child: _tileText(
+            'Default Transaction Date',
+            'Set the date used for new transactions',
+          )),
+          const SizedBox(width: 8),
+          DropdownButton<String>(
+            value: _defaultDate,
+            underline: const SizedBox.shrink(),
+            items: const [DropdownMenuItem(value: 'Today', child: Text('Today'))],
+            onChanged: (value) {
+              if (value != null) {
+                setState(() => _defaultDate = value);
+                _save(() => _preferences.setDefaultDate(value));
+              }
+            },
+          ),
+        ],
+      ),
     ),
-  ));
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -139,21 +171,28 @@ class _GeneralAppPreferencesScreenState extends State<GeneralAppPreferencesScree
         ),
       ),
       body: _loading ? Center(child: CircularProgressIndicator()) : ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           _choice('Date Format', 'Choose how dates appear', Icons.calendar_month, _dateFormat,
             const ['dd/MM/yyyy','MM/dd/yyyy','yyyy-MM-dd'], (v) { setState(() => _dateFormat=v); _save(() => _preferences.setDateFormat(v)); }),
+          const SizedBox(height: 9),
           _choice('First Day of Week', 'Calendar week starts on', Icons.calendar_view_week, _weekStart,
             const ['Monday','Sunday'], (v) { setState(() => _weekStart=v); _save(() => _preferences.setWeekStart(v)); }),
+          const SizedBox(height: 9),
           _choice('Number Format', 'Choose decimal and grouping style', Icons.numbers, _numberFormat,
             const ['1,234.56','1.234,56'], (v) { setState(() => _numberFormat=v); _save(() => _preferences.setNumberFormat(v)); }),
+          const SizedBox(height: 9),
           _toggle('Remember Last Wallet', 'Preselect the wallet used last time', Icons.account_balance_wallet_outlined, _rememberWallet,
             (v) { setState(() => _rememberWallet=v); _save(() => _preferences.setRememberWallet(v)); }),
+          const SizedBox(height: 9),
           _defaultDateTile(),
+          const SizedBox(height: 9),
           _toggle('Delete Confirmation', 'Ask before deleting records', Icons.delete_outline, _deleteConfirmation,
             (v) { setState(() => _deleteConfirmation=v); _save(() => _preferences.setDeleteConfirmation(v)); }),
+          const SizedBox(height: 9),
           _toggle('Hide Balances', 'Hide financial amounts in the app', Icons.visibility_off_outlined, _hideBalances,
             (v) { setState(() => _hideBalances=v); _save(() => _preferences.setHideBalances(v)); }),
+          const SizedBox(height: 9),
           _toggle('Haptic Feedback', 'Vibration feedback for supported actions', Icons.vibration, _hapticFeedback,
             (v) { setState(() => _hapticFeedback=v); _save(() => _preferences.setHapticFeedback(v)); }),
           SizedBox(height: 12),

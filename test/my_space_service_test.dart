@@ -68,7 +68,7 @@ void main() {
       'agreement_templates',
       'estamp_vendors',
       'estamp_inactive_vendors',
-      'space_documents',
+      'documents',
       'artists',
       'releases',
       'release_tracks',

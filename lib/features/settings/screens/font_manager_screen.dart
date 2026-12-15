@@ -661,11 +661,15 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
               _categoriesForBuiltIn(font).join(' • ') + ' • Included with app',
             )),
             IconButton(
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 48),
+              padding: EdgeInsets.zero,
               tooltip: 'Preview & Details',
               onPressed: () => _showBuiltInFontDetails(font),
               icon: const Icon(Icons.visibility_outlined),
             ),
             PopupMenuButton<String>(
+              padding: EdgeInsets.zero,
+              iconSize: 22,
               onSelected: (value) {
                 if (value == 'categories') _editBuiltInCategories(font);
               },
@@ -748,11 +752,15 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 child: Icon(Icons.star_rounded, color: Colors.amber, size: 20),
               ),
             IconButton(
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 48),
+              padding: EdgeInsets.zero,
               tooltip: 'Preview & Details',
               onPressed: () => _showFontDetails(font),
               icon: const Icon(Icons.visibility_outlined),
             ),
             PopupMenuButton<String>(
+              padding: EdgeInsets.zero,
+              iconSize: 22,
               onSelected: (value) {
                 if (value == 'details') _showFontDetails(font);
                 if (value == 'categories') _editCategories(font);

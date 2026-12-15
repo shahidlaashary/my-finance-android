@@ -957,10 +957,10 @@ class _ManagedFont {
         family,
         categories.join('|'),
         addedAt.toIso8601String(),
-      ].join('\\n'));
+      ].join('\n'));
 
   factory _ManagedFont.fromJson(String value) {
-    final parts = Uri.decodeComponent(value).split('\\n');
+    final parts = Uri.decodeComponent(value).split('\n');
     if (parts.length != 7) throw const FormatException('Invalid font record');
     return _ManagedFont(
       id: parts[0],

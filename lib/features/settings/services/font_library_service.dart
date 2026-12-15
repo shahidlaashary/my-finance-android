@@ -31,17 +31,17 @@ class FontLibraryService {
   FontLibraryService._();
 
   static const List<BuiltInFontOption> builtInFonts = [
-    BuiltInFontOption(name: 'Jameel Noori Nastaleeq', family: 'JameelNooriNastaleeq', category: 'App Languages', assetPath: 'assets/fonts/languages/urdu/Urdu.ttf'),
+    BuiltInFontOption(name: 'Urdu', family: 'Urdu', category: 'App Languages', assetPath: 'assets/fonts/languages/urdu/Urdu.ttf'),
     BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/shared/Nafees Regular.ttf'),
     BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/shared/Kaneez.ttf'),
-    BuiltInFontOption(name: 'Saraiki', family: 'SaraikiNotoNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki.ttf'),
-    BuiltInFontOption(name: 'Saraiki (Mehr Nastaliq)', family: 'SaraikiMehrNastaliq', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki-Mehr.ttf'),
+    BuiltInFontOption(name: 'Saraiki', family: 'Saraiki', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki.ttf'),
+    BuiltInFontOption(name: 'Saraiki-Mehr', family: 'Saraiki-Mehr', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki-Mehr.ttf'),
     BuiltInFontOption(name: 'Sindhi', family: 'Sindhi', category: 'App Languages', assetPath: 'assets/fonts/languages/sindhi/Sindhi.ttf'),
     BuiltInFontOption(name: 'Pashto', family: 'Pashto', category: 'App Languages', assetPath: 'assets/fonts/languages/pashto/Pashto.ttf'),
-    BuiltInFontOption(name: 'Nafees Pakistani Naskh', family: 'NafeesPakistaniNaskhBalochi', category: 'App Languages', assetPath: 'assets/fonts/languages/balochi/Balochi.ttf'),
-    BuiltInFontOption(name: 'Noto Naskh Arabic', family: 'NotoNaskhArabic', category: 'App Languages', assetPath: 'assets/fonts/languages/arabic/Arabic.ttf'),
-    BuiltInFontOption(name: 'Noto Sans Devanagari', family: 'NotoSansDevanagari', category: 'App Languages', assetPath: 'assets/fonts/languages/hindi/Hindi.ttf'),
-    BuiltInFontOption(name: 'Noto Nastaliq Urdu', family: 'NotoNastaliqPunjabi', category: 'App Languages', assetPath: 'assets/fonts/languages/punjabi/Punjabi.ttf'),
+    BuiltInFontOption(name: 'Balochi', family: 'Balochi', category: 'App Languages', assetPath: 'assets/fonts/languages/balochi/Balochi.ttf'),
+    BuiltInFontOption(name: 'Arabic', family: 'Arabic', category: 'App Languages', assetPath: 'assets/fonts/languages/arabic/Arabic.ttf'),
+    BuiltInFontOption(name: 'Hindi', family: 'Hindi', category: 'App Languages', assetPath: 'assets/fonts/languages/hindi/Hindi.ttf'),
+    BuiltInFontOption(name: 'Punjabi', family: 'Punjabi', category: 'App Languages', assetPath: 'assets/fonts/languages/punjabi/Punjabi.ttf'),
     BuiltInFontOption(name: 'Allura', family: 'AgreementSignatureFont0', category: 'Signatures', assetPath: 'assets/fonts/signatures/allura.json', jsonKey: 'allura'),
     BuiltInFontOption(name: 'Alex Brush', family: 'AgreementSignatureFont1', category: 'Signatures', assetPath: 'assets/fonts/signatures/alexbrush.json', jsonKey: 'alexbrush'),
     BuiltInFontOption(name: 'Caveat', family: 'AgreementSignatureFont2', category: 'Signatures', assetPath: 'assets/fonts/signatures/caveat.json', jsonKey: 'caveat'),
@@ -75,13 +75,31 @@ class FontLibraryService {
   static Future<List<String>> categoriesForBuiltIn(BuiltInFontOption font) async {
     final preferences = await SharedPreferences.getInstance();
     final saved = preferences.getStringList('$_builtInCategoryPrefix${font.family}');
-    if (saved == null) {
-      if (const ['JameelNooriNastaleeq', 'Nafees', 'Kaneez'].contains(font.family)) {
-        return [font.category, 'Template Editor'];
+    if (saved != null) return saved;
+
+    // Migrate category assignments saved under the previous technical family IDs.
+    const legacyFamilies = <String, String>{
+      'Urdu': 'JameelNooriNastaleeq',
+      'Saraiki': 'SaraikiNotoNastaliq',
+      'Saraiki-Mehr': 'SaraikiMehrNastaliq',
+      'Balochi': 'NafeesPakistaniNaskhBalochi',
+      'Arabic': 'NotoNaskhArabic',
+      'Hindi': 'NotoSansDevanagari',
+      'Punjabi': 'NotoNastaliqPunjabi',
+    };
+    final legacyFamily = legacyFamilies[font.family];
+    if (legacyFamily != null) {
+      final legacySaved = preferences.getStringList('$_builtInCategoryPrefix$legacyFamily');
+      if (legacySaved != null) {
+        await preferences.setStringList('$_builtInCategoryPrefix${font.family}', legacySaved);
+        return legacySaved;
       }
-      return [font.category];
     }
-    return saved;
+
+    if (const ['Urdu', 'Nafees', 'Kaneez'].contains(font.family)) {
+      return [font.category, 'Template Editor'];
+    }
+    return [font.category];
   }
 
   static Future<void> saveBuiltInCategories(
@@ -95,31 +113,22 @@ class FontLibraryService {
     );
   }
 
-  /// Keeps app UI language fonts independent from Font Manager category defaults:
-  /// English uses the platform font, Urdu uses Jameel, and other RTL languages
-  /// use their dedicated bundled fonts when available. Balochi stays on the
-  /// platform fallback until a separately licensed, verified font is bundled.
+  /// Loads the bundled font whose family is named after the selected app language.
+  /// English continues to use the platform font.
   static Future<String?> loadAppLanguageFont(String languageCode) async {
     if (languageCode == 'en') return null;
 
-    final preferredFamily =
-        languageCode == 'ur'
-            ? 'JameelNooriNastaleeq'
-            : languageCode == 'skr'
-                ? 'SaraikiNotoNastaliq'
-                : languageCode == 'sd'
-                    ? 'Sindhi'
-                    : languageCode == 'ps'
-                        ? 'Pashto'
-                        : languageCode == 'bal'
-                            ? 'NafeesPakistaniNaskhBalochi'
-                            : languageCode == 'ar'
-                                ? 'NotoNaskhArabic'
-                                : languageCode == 'hi'
-                                    ? 'NotoSansDevanagari'
-                                    : languageCode == 'pa'
-                                        ? 'NotoNastaliqPunjabi'
-                                        : 'Nafees';
+    final preferredFamily = switch (languageCode) {
+      'ur' => 'Urdu',
+      'skr' => 'Saraiki',
+      'sd' => 'Sindhi',
+      'bal' => 'Balochi',
+      'ps' => 'Pashto',
+      'ar' => 'Arabic',
+      'hi' => 'Hindi',
+      'pa' => 'Punjabi',
+      _ => 'Nafees',
+    };
     final font = builtInFonts.firstWhere(
       (item) => item.family == preferredFamily,
     );

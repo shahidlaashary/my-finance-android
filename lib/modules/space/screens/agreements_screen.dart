@@ -2167,6 +2167,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
+                  flex: 4,
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                     openBelow: true,
                     value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
@@ -2211,6 +2212,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
+                  flex: 3,
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                     openBelow: true,
                     value: _agreementLanguages.contains(_language) ? _language : 'English',
@@ -2234,6 +2236,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
+                  flex: 3,
                   child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
                     openBelow: true,
                     value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',

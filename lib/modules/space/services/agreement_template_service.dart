@@ -8,6 +8,7 @@ class AgreementTemplateService {
   static final instance = AgreementTemplateService._();
 
   static const defaultTitle = 'Music Rights Agreement';
+  static const urduMusicRightsTitle = 'موسیقی کے حقوق کا معاہدہ';
   static const reasons = [
     'Copyright Authorization',
     'Music Distribution Agreement',
@@ -148,18 +149,32 @@ Both parties confirm that they have read, understood and voluntarily accepted th
         'agreement_templates',
         columns: ['id'],
         where: 'title = ? COLLATE NOCASE AND language = ?',
-        whereArgs: [defaultTitle, 'Urdu'],
+        whereArgs: [urduMusicRightsTitle, 'Urdu'],
         limit: 1,
       );
       if (existingUrdu.isEmpty) {
-        await db.insert('agreement_templates', {
-          'title': defaultTitle,
-          'body': builtInClausesUrdu,
-          'language': 'Urdu',
-          'is_default': 1,
-          'created_at': now,
-          'updated_at': now,
-        });
+        final previousUrduTitle = await db.query(
+          'agreement_templates',
+          columns: ['id'],
+          where: 'title = ? COLLATE NOCASE AND language = ?',
+          whereArgs: [defaultTitle, 'Urdu'],
+          limit: 1,
+        );
+        if (previousUrduTitle.isNotEmpty) {
+          await db.update('agreement_templates', {
+            'title': urduMusicRightsTitle,
+            'updated_at': now,
+          }, where: 'id = ?', whereArgs: [previousUrduTitle.first['id']]);
+        } else {
+          await db.insert('agreement_templates', {
+            'title': urduMusicRightsTitle,
+            'body': builtInClausesUrdu,
+            'language': 'Urdu',
+            'is_default': 1,
+            'created_at': now,
+            'updated_at': now,
+          });
+        }
       }
     }
     final rows = List<Map<String, Object?>>.from(
@@ -201,7 +216,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
       'agreement_templates', columns: ['body'],
       where: 'title = ? COLLATE NOCASE AND language = ?', whereArgs: [reason, language], limit: 1);
     if (rows.isEmpty) {
-      if (reason == defaultTitle) {
+      if (reason == defaultTitle || reason == urduMusicRightsTitle) {
         if (language == 'English') return builtInClauses;
         if (language == 'Urdu') return builtInClausesUrdu;
       }
@@ -222,7 +237,7 @@ Both parties confirm that they have read, understood and voluntarily accepted th
       limit: 1,
     );
     if (rows.isEmpty) {
-      if (reason == defaultTitle) {
+      if (reason == defaultTitle || reason == urduMusicRightsTitle) {
         if (language == 'English') return builtInClauses;
         if (language == 'Urdu') return builtInClausesUrdu;
       }

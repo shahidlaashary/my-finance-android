@@ -1169,7 +1169,7 @@ class AgreementPdfService {
             return pw.Padding(
               padding: pw.EdgeInsets.only(bottom: _clauseBottomSpacing(data)),
               child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                 children: [
                   if (hasHeading)
                     pw.Padding(
@@ -1177,6 +1177,9 @@ class AgreementPdfService {
                       child: _agreementTemplateText(
                         clauseHeading,
                         multilingualFont: multilingualFont,
+                        textAlign: _containsUrdu(clauseHeading)
+                            ? pw.TextAlign.right
+                            : pw.TextAlign.left,
                         fontSize: _isCompactTemplate(data) ? 10 : 11,
                         bold: true,
                       ),
@@ -1608,9 +1611,17 @@ class AgreementPdfService {
       child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
         pw.SizedBox(width: labelWidth, child: pw.Text('${row[0]} :',
           style: pw.TextStyle(fontSize: fieldFontSize))),
-        pw.Expanded(child: pw.Text(row[1],
-          style: pw.TextStyle(fontSize: fieldFontSize,
-            fontWeight: index <= 2 ? pw.FontWeight.bold : pw.FontWeight.normal))),
+        pw.Expanded(
+          child: _agreementTemplateText(
+            row[1],
+            multilingualFont: multilingualFont,
+            textAlign: _containsUrdu(row[1])
+                ? pw.TextAlign.right
+                : pw.TextAlign.left,
+            fontSize: fieldFontSize,
+            bold: index <= 2,
+          ),
+        ),
       ]),
     );
 

@@ -39,6 +39,9 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Lateef', family: 'LateefSindhi', category: 'App Languages', assetPath: 'assets/fonts/languages/sindhi/Lateef-Regular.ttf'),
     BuiltInFontOption(name: 'Scheherazade New', family: 'ScheherazadeNewPashto', category: 'App Languages', assetPath: 'assets/fonts/languages/pashto/ScheherazadeNew-Regular.ttf'),
     BuiltInFontOption(name: 'Nafees Pakistani Naskh', family: 'NafeesPakistaniNaskhBalochi', category: 'App Languages', assetPath: 'assets/fonts/languages/balochi/NafeesPakistaniWebNaskh.ttf'),
+    BuiltInFontOption(name: 'Noto Naskh Arabic', family: 'NotoNaskhArabic', category: 'App Languages', assetPath: 'assets/fonts/languages/arabic/NotoNaskhArabic.ttf'),
+    BuiltInFontOption(name: 'Noto Sans Devanagari', family: 'NotoSansDevanagari', category: 'App Languages', assetPath: 'assets/fonts/languages/hindi/NotoSansDevanagari.ttf'),
+    BuiltInFontOption(name: 'Noto Nastaliq Urdu', family: 'NotoNastaliqPunjabi', category: 'App Languages', assetPath: 'assets/fonts/languages/punjabi/NotoNastaliqUrdu.ttf'),
     BuiltInFontOption(name: 'Allura', family: 'AgreementSignatureFont0', category: 'Signatures', assetPath: 'assets/fonts/signatures/allura.json', jsonKey: 'allura'),
     BuiltInFontOption(name: 'Alex Brush', family: 'AgreementSignatureFont1', category: 'Signatures', assetPath: 'assets/fonts/signatures/alexbrush.json', jsonKey: 'alexbrush'),
     BuiltInFontOption(name: 'Caveat', family: 'AgreementSignatureFont2', category: 'Signatures', assetPath: 'assets/fonts/signatures/caveat.json', jsonKey: 'caveat'),
@@ -110,7 +113,13 @@ class FontLibraryService {
                         ? 'ScheherazadeNewPashto'
                         : languageCode == 'bal'
                             ? 'NafeesPakistaniNaskhBalochi'
-                            : 'Nafees';
+                            : languageCode == 'ar'
+                                ? 'NotoNaskhArabic'
+                                : languageCode == 'hi'
+                                    ? 'NotoSansDevanagari'
+                                    : languageCode == 'pa'
+                                        ? 'NotoNastaliqPunjabi'
+                                        : 'Nafees';
     final font = builtInFonts.firstWhere(
       (item) => item.family == preferredFamily,
     );

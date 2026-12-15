@@ -115,7 +115,11 @@ flutter:
     - assets/fonts/languages/sindhi/Lateef-Regular.ttf
     - assets/fonts/languages/pashto/ScheherazadeNew-Regular.ttf
     - assets/fonts/languages/balochi/NafeesPakistaniWebNaskh.ttf
+    - assets/fonts/languages/arabic/NotoNaskhArabic.ttf
+    - assets/fonts/languages/hindi/NotoSansDevanagari.ttf
+    - assets/fonts/languages/punjabi/NotoNastaliqUrdu.ttf
     - assets/licenses/NafeesPakistaniNaskh-License.txt
     - assets/licenses/Lateef-OFL.txt
     - assets/licenses/ScheherazadeNew-OFL.txt
+    - assets/licenses/Noto-Languages-OFL.txt
     - assets/fonts/signatures/LICENSES.txt

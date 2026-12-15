@@ -640,34 +640,39 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
       .toList();
 
   Widget _buildBuiltInFontCard(BuiltInFontOption font) => Card(
-    margin: const EdgeInsets.only(bottom: 8),
-    child: ListTile(
-      leading: const Icon(Icons.verified_outlined),
-      title: Text(font.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(_categoriesForBuiltIn(font).join(' • ') + ' • Included with app'),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            tooltip: 'Preview & Details',
-            onPressed: () => _showBuiltInFontDetails(font),
-            icon: const Icon(Icons.visibility_outlined),
-          ),
-          PopupMenuButton<String>(
-            onSelected: (value) {
-              if (value == 'categories') _editBuiltInCategories(font);
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: 'categories',
-                child: Text('Assign Categories'),
-              ),
-            ],
-          ),
-        ],
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => _showBuiltInFontDetails(font),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            _fontIconTile(Icons.verified_outlined),
+            const SizedBox(width: 12),
+            Expanded(child: _fontCardText(
+              font.name,
+              _categoriesForBuiltIn(font).join(' • ') + ' • Included with app',
+            )),
+            IconButton(
+              tooltip: 'Preview & Details',
+              onPressed: () => _showBuiltInFontDetails(font),
+              icon: const Icon(Icons.visibility_outlined),
+            ),
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'categories') _editBuiltInCategories(font);
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'categories', child: Text('Assign Categories')),
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );
+
 
   Widget _fontPreviewSamples(String family, {bool compact = false}) {
     final size = compact ? 13.0 : 20.0;
@@ -714,70 +719,73 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
 
   Widget _buildFontCard(_ManagedFont font) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 9),
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
           children: [
-            Row(
-              children: [
-                if (_defaultFontId == font.id) const Padding(
-                  padding: EdgeInsets.only(right: 6),
-                  child: Icon(Icons.star_rounded, color: Colors.amber, size: 18),
-                ),
-                Expanded(
-                  child: Text(
-                    font.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-                PopupMenuButton<String>(
-                  onSelected: (value) {
-                    if (value == 'details') _showFontDetails(font);
-                    if (value == 'categories') _editCategories(font);
-                    if (value == 'rename') _renameFont(font);
-                    if (value == 'replace') _replaceFont(font);
-                    if (value == 'default') _setDefaultFont(font);
-                    if (value == 'delete') _deleteFont(font);
-                  },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'rename', child: Text('Rename Font')),
-                    PopupMenuItem(value: 'replace', child: Text('Replace Font File')),
-                    PopupMenuItem(value: 'default', child: Text('Set as Default')),
-                    PopupMenuItem(
-                      value: 'details',
-                      child: Text('Preview & Details'),
-                    ),
-                    PopupMenuItem(
-                      value: 'categories',
-                      child: Text('Assign Categories'),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Text('Delete Font'),
-                    ),
-                  ],
-                ),
-              ],
+            if (_defaultFontId == font.id)
+              const Padding(
+                padding: EdgeInsets.only(right: 8),
+                child: Icon(Icons.star_rounded, color: Colors.amber, size: 20),
+              ),
+            _fontIconTile(Icons.font_download_outlined),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _fontCardText(
+                font.name,
+                font.categories.isEmpty
+                    ? 'No category assigned'
+                    : font.categories.join(' • '),
+              ),
             ),
-            const Text('Open Preview & Details to view samples in all supported languages.'),
-            const SizedBox(height: 8),
-            Text(
-              font.categories.isEmpty
-                  ? 'No category assigned'
-                  : font.categories.join(' • '),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).hintColor,
-                  ),
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                if (value == 'details') _showFontDetails(font);
+                if (value == 'categories') _editCategories(font);
+                if (value == 'rename') _renameFont(font);
+                if (value == 'replace') _replaceFont(font);
+                if (value == 'default') _setDefaultFont(font);
+                if (value == 'delete') _deleteFont(font);
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'rename', child: Text('Rename Font')),
+                PopupMenuItem(value: 'replace', child: Text('Replace Font File')),
+                PopupMenuItem(value: 'default', child: Text('Set as Default')),
+                PopupMenuItem(value: 'details', child: Text('Preview & Details')),
+                PopupMenuItem(value: 'categories', child: Text('Assign Categories')),
+                PopupMenuItem(value: 'delete', child: Text('Delete Font')),
+              ],
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _fontIconTile(IconData icon) => Container(
+    width: 42,
+    height: 42,
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.primaryContainer,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Icon(icon, color: Theme.of(context).colorScheme.primary),
+  );
+
+  Widget _fontCardText(String title, String subtitle) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 2),
+      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant)),
+    ],
+  );
 
   Widget _buildCategories() {
     return ListView(
@@ -793,26 +801,60 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           final fonts = _fonts.where((font) => font.categories.contains(category.name)).toList();
           final builtInCount = FontLibraryService.builtInFonts.where((font) => _categoriesForBuiltIn(font).contains(category.name)).length;
           return Card(
-            margin: const EdgeInsets.only(bottom: 8),
-            child: ListTile(
-              leading: Icon(category.icon,
-                  color: Theme.of(context).colorScheme.primary),
-              title: Text(category.name,
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('${fonts.length} imported • $builtInCount built-in'),
-              trailing: const Icon(Icons.chevron_right_rounded),
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
               onTap: () {
                 setState(() {
                   _categoryFilter = category.name;
                   _selectedIndex = 0;
                 });
               },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                child: Row(
+                  children: [
+                    _fontIconTile(category.icon),
+                    const SizedBox(width: 12),
+                    Expanded(child: _fontCardText(
+                      category.name,
+                      '${fonts.length} imported • $builtInCount built-in',
+                    )),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
             ),
           );
         }),
       ],
     );
   }
+
+  Widget _fontInfoCard(
+    IconData icon,
+    String title,
+    String subtitle, {
+    Widget? trailing,
+    VoidCallback? onTap,
+  }) => Card(
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            _fontIconTile(icon),
+            const SizedBox(width: 12),
+            Expanded(child: _fontCardText(title, subtitle)),
+            if (trailing != null) trailing,
+          ],
+        ),
+      ),
+    ),
+  );
 
   Widget _buildSettings() {
     final totalBytes = _fonts.fold<int>(0, (sum, font) {
@@ -835,46 +877,32 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           subtitle: 'Font storage and library information.',
         ),
         const SizedBox(height: 14),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.offline_pin_outlined),
-            title: const Text('Offline Font Storage'),
-            subtitle: const Text(
-              'Imported font files are saved locally on this device.',
-            ),
-            trailing: const Icon(Icons.check_circle_outline),
-          ),
+        _fontInfoCard(
+          Icons.offline_pin_outlined,
+          'Offline Font Storage',
+          'Imported font files are saved locally on this device.',
+          trailing: const Icon(Icons.check_circle_outline),
         ),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.font_download_outlined),
-            title: const Text('Imported Fonts'),
-            subtitle: Text('${_fonts.length} fonts'),
-          ),
+        const SizedBox(height: 9),
+        _fontInfoCard(Icons.font_download_outlined, 'Imported Fonts', '${_fonts.length} fonts'),
+        const SizedBox(height: 9),
+        _fontInfoCard(
+          Icons.star_outline_rounded,
+          'Default Font',
+          _fonts.any((font) => font.id == _defaultFontId)
+              ? _fonts.firstWhere((font) => font.id == _defaultFontId).name
+              : 'Not selected',
         ),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.star_outline_rounded),
-            title: const Text('Default Font'),
-            subtitle: Text(_fonts.any((font) => font.id == _defaultFontId) ? _fonts.firstWhere((font) => font.id == _defaultFontId).name : 'Not selected'),
-          ),
+        const SizedBox(height: 9),
+        _fontInfoCard(
+          Icons.delete_outline_rounded,
+          'Recently Deleted',
+          '${_deletedFonts.length} font${_deletedFonts.length == 1 ? '' : 's'}',
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: _showRecentlyDeleted,
         ),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.delete_outline_rounded),
-            title: const Text('Recently Deleted'),
-            subtitle: Text('${_deletedFonts.length} font${_deletedFonts.length == 1 ? '' : 's'}'),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: _showRecentlyDeleted,
-          ),
-        ),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.storage_outlined),
-            title: const Text('Font Storage Used'),
-            subtitle: Text(sizeLabel),
-          ),
-        ),
+        const SizedBox(height: 9),
+        _fontInfoCard(Icons.storage_outlined, 'Font Storage Used', sizeLabel),
       ],
     );
   }

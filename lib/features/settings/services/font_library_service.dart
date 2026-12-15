@@ -35,7 +35,6 @@ class FontLibraryService {
     BuiltInFontOption(name: 'Nafees', family: 'Nafees', category: 'App Languages', assetPath: 'assets/fonts/shared/Nafees Regular.ttf'),
     BuiltInFontOption(name: 'Kaneez', family: 'Kaneez', category: 'App Languages', assetPath: 'assets/fonts/shared/Kaneez.ttf'),
     BuiltInFontOption(name: 'Saraiki', family: 'Saraiki', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki.ttf'),
-    BuiltInFontOption(name: 'Saraiki-Mehr', family: 'Saraiki-Mehr', category: 'App Languages', assetPath: 'assets/fonts/languages/saraiki/Saraiki-Mehr.ttf'),
     BuiltInFontOption(name: 'Sindhi', family: 'Sindhi', category: 'App Languages', assetPath: 'assets/fonts/languages/sindhi/Sindhi.ttf'),
     BuiltInFontOption(name: 'Pashto', family: 'Pashto', category: 'App Languages', assetPath: 'assets/fonts/languages/pashto/Pashto.ttf'),
     BuiltInFontOption(name: 'Balochi', family: 'Balochi', category: 'App Languages', assetPath: 'assets/fonts/languages/balochi/Balochi.ttf'),
@@ -81,7 +80,6 @@ class FontLibraryService {
     const legacyFamilies = <String, String>{
       'Urdu': 'JameelNooriNastaleeq',
       'Saraiki': 'SaraikiNotoNastaliq',
-      'Saraiki-Mehr': 'SaraikiMehrNastaliq',
       'Balochi': 'NafeesPakistaniNaskhBalochi',
       'Arabic': 'NotoNaskhArabic',
       'Hindi': 'NotoSansDevanagari',

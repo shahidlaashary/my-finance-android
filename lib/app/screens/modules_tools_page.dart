@@ -100,95 +100,111 @@ class ModulesToolsPage extends StatelessWidget {
         itemBuilder: (context, index) {
           final feature = features[index];
 
-          return Card(
-            elevation: 1,
-            margin: const EdgeInsets.only(bottom: 7),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) {
-                      if (feature['title'] == 'Settings') {
-                        return const AppSettingsScreen();
-                      }
-                      if (feature['title'] == 'Vehicle Manager') {
-                        return const VehiclesScreen();
-                      }
-                      if (feature['title'] == 'My Space') {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) {
+                        if (feature['title'] == 'Settings') {
+                          return const AppSettingsScreen();
+                        }
+                        if (feature['title'] == 'Vehicle Manager') {
+                          return const VehiclesScreen();
+                        }
+                        if (feature['title'] == 'My Space') {
+                          return const MySpaceScreen();
+                        }
+                        if (feature['title'] == 'Exchange Rates') {
+                          return const ExchangeRatesScreen();
+                        }
+                        if (feature['title'] == 'Properties Manager') {
+                          return const PropertiesScreen();
+                        }
+                        if (feature['title'] == 'Staff Manager') {
+                          return const StaffScreen();
+                        }
+                        if (feature['title'] == 'Installment Manager') {
+                          return const InstallmentsScreen();
+                        }
+                        if (feature['title'] == 'Committee') {
+                          return const CommitteeScreen();
+                        }
+                        if (feature['title'] == 'Recycle Bin') {
+                          return const RecycleBinScreen();
+                        }
+                        if (feature['title'] == 'Stock Manager') {
+                          return const StockManagerScreen();
+                        }
+                        if (feature['title'] == 'My Partners') {
+                          return const MyPartnersScreen();
+                        }
+                        if (feature['title'] == 'Manage Parties') {
+                          return ManageParties(hideBalances: false, onLoanTap: (_) {});
+                        }
                         return const MySpaceScreen();
-                      }
-                      if (feature['title'] == 'Exchange Rates') {
-                        return const ExchangeRatesScreen();
-                      }
-                      if (feature['title'] == 'Properties Manager') {
-                        return const PropertiesScreen();
-                      }
-                      if (feature['title'] == 'Staff Manager') {
-                        return const StaffScreen();
-                      }
-                      if (feature['title'] == 'Installment Manager') {
-                        return const InstallmentsScreen();
-                      }
-                      if (feature['title'] == 'Committee') {
-                        return const CommitteeScreen();
-                      }
-                      if (feature['title'] == 'Recycle Bin') {
-                        return const RecycleBinScreen();
-                      }
-                      if (feature['title'] == 'Stock Manager') {
-                        return const StockManagerScreen();
-                      }
-                      if (feature['title'] == 'My Partners') {
-                        return const MyPartnersScreen();
-                      }
-                      if (feature['title'] == 'Manage Parties') {
-                        return ManageParties(hideBalances: false, onLoanTap: (_) {});
-                      }
-                      return const MySpaceScreen();
-                    },
+                      },
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          feature['icon'] as IconData,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              appText(
+                                context,
+                                feature['title'] as String,
+                                feature['title'] as String,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              appText(
+                                context,
+                                feature['subtitle'] as String,
+                                feature['subtitle'] as String,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
                   ),
-                );
-              },
-              child: ListTile(
-                minTileHeight: 72,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 13,
-                  vertical: 1,
                 ),
-                leading: Icon(
-                  feature['icon'] as IconData,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 23,
-                ),
-                title: Text(
-                  appText(
-                    context,
-                    feature['title'] as String,
-                    feature['title'] as String,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  appText(
-                    context,
-                    feature['subtitle'] as String,
-                    feature['subtitle'] as String,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12),
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
               ),
             ),
           );

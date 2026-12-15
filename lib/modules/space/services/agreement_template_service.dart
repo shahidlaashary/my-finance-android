@@ -143,6 +143,25 @@ Both parties confirm that they have read, understood and voluntarily accepted th
         }, where: 'id = ?', whereArgs: [existing.first['id']]);
       }
     }
+    if (language == 'Urdu') {
+      final existingUrdu = await db.query(
+        'agreement_templates',
+        columns: ['id'],
+        where: 'title = ? COLLATE NOCASE AND language = ?',
+        whereArgs: [defaultTitle, 'Urdu'],
+        limit: 1,
+      );
+      if (existingUrdu.isEmpty) {
+        await db.insert('agreement_templates', {
+          'title': defaultTitle,
+          'body': builtInClausesUrdu,
+          'language': 'Urdu',
+          'is_default': 1,
+          'created_at': now,
+          'updated_at': now,
+        });
+      }
+    }
     final rows = List<Map<String, Object?>>.from(
       await db.query('agreement_templates', where: 'language = ?', whereArgs: [language]),
     );
@@ -182,7 +201,10 @@ Both parties confirm that they have read, understood and voluntarily accepted th
       'agreement_templates', columns: ['body'],
       where: 'title = ? COLLATE NOCASE AND language = ?', whereArgs: [reason, language], limit: 1);
     if (rows.isEmpty) {
-      if (language == 'English' && reason == defaultTitle) return builtInClauses;
+      if (reason == defaultTitle) {
+        if (language == 'English') return builtInClauses;
+        if (language == 'Urdu') return builtInClausesUrdu;
+      }
       return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
     }
     final body = rows.first['body']?.toString() ?? '';
@@ -200,7 +222,10 @@ Both parties confirm that they have read, understood and voluntarily accepted th
       limit: 1,
     );
     if (rows.isEmpty) {
-      if (language == 'English' && reason == defaultTitle) return builtInClauses;
+      if (reason == defaultTitle) {
+        if (language == 'English') return builtInClauses;
+        if (language == 'Urdu') return builtInClausesUrdu;
+      }
       return language == 'English' ? (defaultTemplates[reason] ?? '') : '';
     }
     final body = rows.first['body']?.toString() ?? '';
@@ -264,6 +289,31 @@ Both parties confirm that they have read, understood and voluntarily accepted th
       await txn.delete('agreement_templates', where: 'id = ?', whereArgs: [id]);
     });
   }
+
+  static const builtInClausesUrdu = '''1. حقوق کی ملکیت اور اجازت
+میں، {{first_party}}، اس بات کی تصدیق کرتا/کرتی ہوں کہ اس معاہدے میں درج مواد کا قانونی مالک اور حقوق کا حامل ہوں۔ میں لیبل "{{label_name}}" کو اپنا خصوصی ڈیجیٹل مواد کا شراکت دار مقرر کرتے ہوئے اس معاہدے کی شرائط کے مطابق مذکورہ مواد کو دنیا بھر میں قومی اور بین الاقوامی پلیٹ فارمز پر تقسیم کرنے، اس سے آمدنی حاصل کرنے اور اس کے حقوق کا انتظام کرنے کی اجازت دیتا/دیتی ہوں۔ میرا پتہ: {{address}}۔
+
+2. ملکیت کا اقرار
+میں تصدیق کرتا/کرتی ہوں کہ میں اس معاہدے میں درج مواد اور ٹریکس کا فنکار، نغمہ نگار، موسیقار اور کاپی رائٹ کا مالک ہوں، اور یہ مواد میری اپنی تخلیق اور کاپی رائٹ کے تحت محفوظ ہے۔
+
+3. خصوصی اجازت
+میں تصدیق کرتا/کرتی ہوں کہ اس معاہدے کی مدت کے دوران کسی دوسرے سروس فراہم کنندہ، فریق یا شخص کو میری جانب سے اس معاہدے میں درج مواد کو کسی بھی پلیٹ فارم پر تقسیم کرنے، فروخت کرنے، اس سے آمدنی حاصل کرنے، اس کا انتظام کرنے یا اس پر حقوق کا دعویٰ کرنے کی اجازت نہیں ہوگی، سوائے اس اجازت کے جو میں تحریری طور پر دوں۔
+
+4. مجاز ٹریکس
+میں "{{label_name}}" کو دنیا بھر میں درج ذیل ٹریکس کے لیے اس معاہدے کے تحت دیے گئے تمام حقوق استعمال کرنے، مواد جاری کرنے، تقسیم کرنے اور اس کا انتظام کرنے کی اجازت دیتا/دیتی ہوں:
+
+{{track_details_table}}
+
+5. دیے گئے حقوق اور تقسیم
+میں "{{label_name}}" کو اس معاہدے کی مدت کے دوران دنیا بھر میں اس معاہدے میں درج مواد کو آڈیو/ویژول پلیٹ فارمز، ایف ایم ریڈیو، کیبل نیٹ ورکس، ٹیلی ویژن چینلز، پبلشنگ، فزیکل اور ڈیجیٹل فارمیٹس، موبائل رنگ بیک ٹونز (CRBTs) اور مستقبل میں متعارف ہونے والے تمام فارمیٹس یا پلیٹ فارمز پر تقسیم کرنے، اس سے آمدنی حاصل کرنے، اس کا انتظام کرنے اور اسے استعمال کرنے کے خصوصی حقوق دیتا/دیتی ہوں۔
+
+اس خصوصی اجازت کی مدت کے دوران کوئی دوسرا سروس فراہم کنندہ، فریق یا شخص مذکورہ مواد کو تقسیم، فروخت، پیش کرنے، اس سے آمدنی حاصل کرنے یا اس پر کسی حق کا دعویٰ کرنے کا مجاز نہیں ہوگا، الا یہ کہ میں تحریری رضامندی دوں۔
+
+6. ذمہ داری اور قانونی تحفظ
+میں تسلیم کرتا/کرتی ہوں کہ اس مواد یا اس معاہدے کے تحت دیے گئے حقوق سے پیدا ہونے والی کسی بھی کاپی رائٹ خلاف ورزی، حقوق کی خلاف ورزی، ملکیت کے تنازع یا قانونی دعوے، نیز اس کے نتیجے میں ہونے والے قانونی یا مالی نتائج کی مکمل ذمہ داری میری ہوگی۔
+
+7. معاہدے کی مدت
+یہ معاہدہ تاریخِ معاہدہ ({{agreement_date}}) سے {{term_years}} سال تک مؤثر رہے گا۔''';
 
   static const builtInClauses = '''1. Rights Holder & Authorization
 This is to certify that I, {{first_party}}, residing at ({{address}}), am the rightful owner and rights holder of the content listed in this agreement, and hereby authorize Label "{{label_name}}" as my exclusive Digital Content Partner to distribute, monetize and administer the content across national and international platforms worldwide, subject to the terms of this agreement.

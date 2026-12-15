@@ -245,6 +245,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
   void _showDetails(MediaFile file) {
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) {

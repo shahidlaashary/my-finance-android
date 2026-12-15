@@ -106,7 +106,7 @@ class AgreementFormatService {
       'pageNumberLabel': 'Page',
       'declarationLanguage': 'English',
       'declarationType': 'standard',
-      'declarationUrduFont': 'nafees_naskh',
+      'declarationUrduFont': 'urdu',
       'declarationTextEnglish': defaultDeclarationEnglish,
       'declarationTextUrdu': defaultDeclarationUrdu,
       'declarationAccuracyTextEnglish': defaultAccuracyDeclarationEnglish,

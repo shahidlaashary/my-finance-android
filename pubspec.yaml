@@ -107,17 +107,17 @@ flutter:
     - assets/fonts/signatures/yellowtail.json
     - assets/fonts/signatures/stylescript.json
     - assets/fonts/signatures/momosignature.json
-    - assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf
+    - assets/fonts/languages/urdu/Urdu.ttf
     - assets/fonts/shared/Nafees Regular.ttf
     - assets/fonts/shared/Kaneez.ttf
     - assets/fonts/languages/saraiki/Saraiki.ttf
-    - assets/fonts/languages/saraiki/Saraiki (Mehr Nastaliq).ttf
-    - assets/fonts/languages/sindhi/Lateef-Regular.ttf
-    - assets/fonts/languages/pashto/ScheherazadeNew-Regular.ttf
-    - assets/fonts/languages/balochi/NafeesPakistaniWebNaskh.ttf
-    - assets/fonts/languages/arabic/NotoNaskhArabic.ttf
-    - assets/fonts/languages/hindi/NotoSansDevanagari.ttf
-    - assets/fonts/languages/punjabi/NotoNastaliqUrdu.ttf
+    - assets/fonts/languages/saraiki/Saraiki-Mehr-Nastaliq.ttf
+    - assets/fonts/languages/sindhi/Sindhi.ttf
+    - assets/fonts/languages/pashto/Pashto.ttf
+    - assets/fonts/languages/balochi/Balochi.ttf
+    - assets/fonts/languages/arabic/Arabic.ttf
+    - assets/fonts/languages/hindi/Hindi.ttf
+    - assets/fonts/languages/punjabi/Punjabi.ttf
     - assets/licenses/NafeesPakistaniNaskh-License.txt
     - assets/licenses/Lateef-OFL.txt
     - assets/licenses/ScheherazadeNew-OFL.txt

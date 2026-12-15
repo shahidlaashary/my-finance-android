@@ -90,9 +90,6 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
         _builtInCategories = builtInCategories;
         _loading = false;
       });
-      for (final font in loaded) {
-        await _registerFont(font);
-      }
       if (loaded.length != stored.length) await _saveFonts();
       if (deleted.length != deletedStored.length) await _saveDeletedFonts();
       // Keep the managed directory ready for future imports.
@@ -487,6 +484,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
   }
 
   Future<void> _showFontDetails(_ManagedFont font) async {
+    await _registerFont(font);
+    if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -764,7 +763,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 ),
               ],
             ),
-            _fontPreviewSamples(font.family, compact: true),
+            const Text('Open Preview & Details to view samples in all supported languages.'),
             const SizedBox(height: 8),
             Text(
               font.categories.isEmpty

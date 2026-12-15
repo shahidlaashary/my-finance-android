@@ -137,6 +137,10 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
     final titleController = TextEditingController(text: document?.title ?? '');
     final numberController = TextEditingController(text: document?.documentNumber ?? '');
     final notesController = TextEditingController(text: document?.notes ?? '');
+    final categoryControllers = <String, TextEditingController>{
+      for (final entry in document?.categoryDetails.entries ?? const <MapEntry<String, String>>[])
+        entry.key: TextEditingController(text: entry.value),
+    };
     String category = document?.category ?? _categories.first;
     DateTime? issueDate = document?.issueDate;
     DateTime? expiryDate = document?.expiryDate;
@@ -338,9 +342,46 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                               value: value, child: Text(value),
                             )).toList(),
                             onChanged: (value) {
-                              if (value != null) setSheetState(() => category = value);
+                              if (value != null) {
+                                setSheetState(() {
+                                  category = value;
+                                  for (final controller in categoryControllers.values) {
+                                    controller.clear();
+                                  }
+                                });
+                              }
                             },
                           ),
+                          if ((_documentCategoryFields[category] ?? []).isNotEmpty) ...[
+                            SizedBox(height: 12),
+                            Text(
+                              '$category Details',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                            SizedBox(height: 9),
+                            ...(_documentCategoryFields[category]!).map((field) {
+                              final controller = categoryControllers.putIfAbsent(
+                                field.key,
+                                () => TextEditingController(),
+                              );
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: TextFormField(
+                                  controller: controller,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  keyboardType: field.key == 'amount' ||
+                                          field.key == 'passing_year'
+                                      ? TextInputType.number
+                                      : TextInputType.text,
+                                  decoration: decoration(field.label, field.icon),
+                                ),
+                              );
+                            }),
+                          ],
                           SizedBox(height: 12),
                           TextFormField(
                             controller: numberController,
@@ -442,6 +483,11 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                                       expiryDate: expiryDate,
                                       reminderDays: reminderDays,
                                       notes: notesController.text.trim(),
+                                      categoryDetails: {
+                                        for (final field in _documentCategoryFields[category] ?? [])
+                                          if ((categoryControllers[field.key]?.text.trim() ?? '').isNotEmpty)
+                                            field.key: categoryControllers[field.key]!.text.trim(),
+                                      },
                                       isFavorite: document?.isFavorite ?? false,
                                       createdAt: document?.createdAt ?? now,
                                       updatedAt: now,
@@ -496,6 +542,9 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
     titleController.dispose();
     numberController.dispose();
     notesController.dispose();
+    for (final controller in categoryControllers.values) {
+      controller.dispose();
+    }
   }
 
   Future<void> _toggleFavorite(SpaceDocumentModel document) async {
@@ -927,6 +976,9 @@ class _DocumentDetailsScreen extends StatelessWidget {
                   SizedBox(height: 5),
                   Text(document.category, style: TextStyle(color: Theme.of(context).hintColor)),
                   const Divider(height: 24),
+                  for (final field in _documentCategoryFields[document.category] ?? [])
+                    if ((document.categoryDetails[field.key] ?? '').isNotEmpty)
+                      detail(field.label, document.categoryDetails[field.key]!, field.icon),
                   detail('Document Number', document.documentNumber, Icons.numbers_rounded),
                   detail('Issue Date', document.issueDate == null ? '' : dateFormat.format(document.issueDate!), Icons.calendar_month_outlined),
                   detail('Expiry Date', document.expiryDate == null ? '' : dateFormat.format(document.expiryDate!), Icons.event_outlined),

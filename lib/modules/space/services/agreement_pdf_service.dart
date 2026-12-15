@@ -1617,9 +1617,9 @@ class AgreementPdfService {
           child: _agreementTemplateText(
             row[1],
             multilingualFont: templateUrduFont,
-            textAlign: _containsUrdu(row[1])
-                ? pw.TextAlign.right
-                : pw.TextAlign.left,
+            // Keep every E-Stamp value in the same left-side field position
+            // as its English counterpart. Urdu shaping/font remains enabled.
+            textAlign: pw.TextAlign.left,
             fontSize: fieldFontSize,
             bold: index <= 2,
           ),

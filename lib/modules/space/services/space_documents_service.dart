@@ -1,4 +1,6 @@
-import 'dart:convert';\n\nimport 'package:sqflite/sqflite.dart';
+import 'dart:convert';
+
+import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/features/recycle_bin/services/recycle_bin_service.dart';
@@ -117,6 +119,12 @@ class SpaceDocumentsService {
     final db = provider == null
         ? await MySpaceService.instance.database
         : await provider();
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS space_document_details (
+        document_id INTEGER PRIMARY KEY,
+        details_json TEXT NOT NULL
+      )
+    ''');
     return db;
   }
 

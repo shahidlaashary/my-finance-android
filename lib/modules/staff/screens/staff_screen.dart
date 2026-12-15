@@ -137,6 +137,53 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     note.dispose();
   }
 
+
+  Widget _compactRecordCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    Widget? trailing,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(12, 5, 12, 4),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, size: 22, color: colors.primary),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                ],
+              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              trailing,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   String _staffName(int id) { final rows = _staff.where((s) => s['id'] == id).toList(); return rows.isEmpty ? tr('Staff member') : rows.first['name'].toString(); }
   Widget _empty(String label) => Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(tr(label), textAlign: TextAlign.center)));
   List<Map<String, dynamic>> get _filteredStaff {
@@ -168,9 +215,36 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
       bottom: TabBar(controller: _tabs, tabs: [Tab(text: tr('Staff')), Tab(text: tr('Salary')), Tab(text: tr('Attendance'))]),
     ),
     body: _loading ? const Center(child: CircularProgressIndicator()) : TabBarView(controller: _tabs, children: [
-      _filteredStaff.isEmpty ? _empty(_staff.isEmpty ? 'No staff added yet' : 'No matching staff found') : ListView.builder(padding: const EdgeInsets.only(bottom: 16), itemCount: _filteredStaff.length, itemBuilder: (context, i) { final s = _filteredStaff[i]; return Card(margin: const EdgeInsets.fromLTRB(12, 6, 12, 4), child: ListTile(leading: CircleAvatar(child: Text(s['name'].toString().isEmpty ? '?' : s['name'].toString()[0].toUpperCase())), title: Text(s['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text([s['role'], s['phone']].where((v) => v != null && v.toString().isNotEmpty).join(' • ')), trailing: PopupMenuButton<String>(onSelected: (v) async { if (v == 'edit') await _form(member: s); if (v == 'delete') { final yes = await showDialog<bool>(context: context, builder: (d) => AlertDialog(title: Text(tr('Delete Staff?')), content: Text(tr('Delete this staff member and their salary and attendance history?')), actions: [TextButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))), FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(tr('Delete')))])); if (yes == true) { try { await StaffService.deleteStaff(s['id'] as int); await _load(); } catch (e) { _message(e.toString()); } } } }, itemBuilder: (_) => [PopupMenuItem(value: 'edit', child: Text(tr('Edit'))), PopupMenuItem(value: 'delete', child: Text(tr('Delete')))]))); }),
-      _salaries.isEmpty ? _empty('No salary payments yet') : ListView.builder(padding: const EdgeInsets.only(bottom: 16), itemCount: _salaries.length, itemBuilder: (context, i) { final s = _salaries[i]; return ListTile(leading: const CircleAvatar(child: Icon(Icons.payments_outlined)), title: Text(_staffName(s['staff_id'] as int)), subtitle: Text(DateFormat.yMMMd().format(DateTime.parse(s['paid_at'].toString()))), trailing: Text(s['amount'].toString())); }),
-      _attendance.isEmpty ? _empty('No attendance records yet') : ListView.builder(padding: const EdgeInsets.only(bottom: 16), itemCount: _attendance.length, itemBuilder: (context, i) { final a = _attendance[i]; return ListTile(leading: const CircleAvatar(child: Icon(Icons.event_available_outlined)), title: Text(_staffName(a['staff_id'] as int)), subtitle: Text(DateFormat.yMMMd().format(DateTime.parse(a['attendance_date'].toString()))), trailing: Chip(label: Text(tr(a['status'].toString())))); }),
+      _filteredStaff.isEmpty ? _empty(_staff.isEmpty ? 'No staff added yet' : 'No matching staff found') : ListView.builder(padding: const EdgeInsets.only(bottom: 16), itemCount: _filteredStaff.length, itemBuilder: (context, i) { final s = _filteredStaff[i]; return _compactRecordCard(
+        icon: Icons.person_outline_rounded,
+        title: s['name'].toString(),
+        subtitle: [s['role'], s['phone']].where((v) => v != null && v.toString().isNotEmpty).join(' • '),
+        trailing: PopupMenuButton<String>(
+          onSelected: (v) async {
+            if (v == 'edit') await _form(member: s);
+            if (v == 'delete') {
+              final yes = await showDialog<bool>(context: context, builder: (d) => AlertDialog(
+                title: Text(tr('Delete Staff?')),
+                content: Text(tr('Delete this staff member and their salary and attendance history?')),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))),
+                  FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(tr('Delete'))),
+                ],
+              ));
+              if (yes == true) {
+                try { await StaffService.deleteStaff(s['id'] as int); await _load(); }
+                catch (e) { _message(e.toString()); }
+              }
+            }
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'edit', child: Text(tr('Edit'))),
+            PopupMenuItem(value: 'delete', child: Text(tr('Delete'))),
+          ],
+        ),
+      ); }),
+      _salaries.isEmpty ? _empty('No salary payments yet') : ListView.builder(padding: const EdgeInsets.only(bottom: 16), itemCount: _salaries.length, itemBuilder: (context, i) { final s = _salaries[i]; return _compactRecordCard(icon: Icons.payments_outlined, title: _staffName(s['staff_id'] as int), subtitle: DateFormat.yMMMd().format(DateTime.parse(s['paid_at'].toString())), trailing: Text(s['amount'].toString(), style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))); }),
+      _attendance.isEmpty ? _empty('No attendance records yet') : ListView.builder(padding: const EdgeInsets.only(bottom: 16), itemCount: _attendance.length, itemBuilder: (context, i) { final a = _attendance[i]; return _compactRecordCard(icon: Icons.event_available_outlined, title: _staffName(a['staff_id'] as int), subtitle: DateFormat.yMMMd().format(DateTime.parse(a['attendance_date'].toString())), trailing: Chip(label: Text(tr(a['status'].toString())))); }),
     ]),
   );
 }

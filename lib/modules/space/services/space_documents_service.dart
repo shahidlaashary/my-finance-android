@@ -87,6 +87,7 @@ class SpaceDocumentModel {
     expiryDate: expiryDate,
     reminderDays: reminderDays,
     notes: notes,
+    categoryDetails: categoryDetails,
     isFavorite: isFavorite ?? this.isFavorite,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,

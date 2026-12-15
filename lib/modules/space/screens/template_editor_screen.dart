@@ -32,6 +32,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   final FocusNode _titleFocus = FocusNode();
   final FocusNode _editorFocus = FocusNode();
   bool _previewMode = false;
+  bool _rawCodeMode = false;
 
   static const Map<String, String> _fieldLabels = {
     '{{first_party}}': 'First Party',
@@ -501,27 +502,27 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
   }
 
   void _insertSignatureBlock() {
-    _insertTextAtCursor('\\nFIRST PARTY\\nName: ');
+    _insertTextAtCursor('\nFIRST PARTY\nName: ');
     _insertField('{{first_party}}', 'First Party');
-    _insertTextAtCursor('\\nDesignation: ');
+    _insertTextAtCursor('\nDesignation: ');
     _insertField('{{first_party_role}}', 'First Party Role');
-    _insertTextAtCursor('\\nSignature: ');
+    _insertTextAtCursor('\nSignature: ');
     _insertField('{{first_party_sign}}', 'First Party Sign');
-    _insertTextAtCursor('\\nDate: ');
+    _insertTextAtCursor('\nDate: ');
     _insertField('{{first_party_signed}}', 'First Party Signed');
 
-    _insertTextAtCursor('\\n\\nSECOND PARTY\\nName: ');
+    _insertTextAtCursor('\n\nSECOND PARTY\nName: ');
     _insertField('{{second_party}}', 'Second Party');
-    _insertTextAtCursor('\\nDesignation: ');
+    _insertTextAtCursor('\nDesignation: ');
     _insertField('{{second_party_role}}', 'Second Party Role');
-    _insertTextAtCursor('\\nSignature: ');
+    _insertTextAtCursor('\nSignature: ');
     _insertField('{{second_party_sign}}', 'Second Party Sign');
-    _insertTextAtCursor('\\nDate: ');
+    _insertTextAtCursor('\nDate: ');
     _insertField('{{second_party_signed}}', 'Second Party Signed');
 
-    _insertTextAtCursor('\\n\\nWITNESS\\nName: ');
+    _insertTextAtCursor('\n\nWITNESS\nName: ');
     _insertField('{{witness_name}}', 'Witness Name');
-    _insertTextAtCursor('\\n');
+    _insertTextAtCursor('\n');
   }
 
   String get _documentSummary {
@@ -973,6 +974,21 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       appBar: AppBar(
         title: const Text('Template Editor'),
         actions: [
+          PopupMenuButton<bool>(
+            tooltip: 'Template display mode',
+            icon: const Icon(Icons.code),
+            onSelected: (value) => setState(() => _rawCodeMode = value),
+            itemBuilder: (_) => [
+              PopupMenuItem<bool>(value: false, child: Row(children: [
+                Icon(_rawCodeMode ? Icons.menu : Icons.check, size: 18),
+                const SizedBox(width: 10), const Text('Readability'),
+              ])),
+              PopupMenuItem<bool>(value: true, child: Row(children: [
+                Icon(_rawCodeMode ? Icons.check : Icons.menu, size: 18),
+                const SizedBox(width: 10), const Text('Raw Code'),
+              ])),
+            ],
+          ),
           IconButton(
             tooltip: 'Version History',
             onPressed: _showVersionHistory,
@@ -1034,7 +1050,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
                         placeholder: 'Write your agreement clauses here…',
                         padding: const EdgeInsets.fromLTRB(4, 4, 4, 24),
                         embedBuilders: [
-                          AgreementTemplateEmbedBuilder(),
+                          AgreementTemplateEmbedBuilder(rawCodeMode: _rawCodeMode),
                         ],
                       ),
                     ),
@@ -1283,7 +1299,9 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
 }
 
 class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
-  AgreementTemplateEmbedBuilder();
+  AgreementTemplateEmbedBuilder({this.rawCodeMode = false});
+
+  final bool rawCodeMode;
 
   @override
   String get key => 'agreementTemplate';
@@ -1304,7 +1322,7 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
             children: [
               Chip(
                 avatar: const Icon(Icons.rule_folder_outlined, size: 16),
-                label: Text('If $label is provided'),
+                label: Text(rawCodeMode ? '[[IF: $field]]' : 'If $label is provided'),
                 visualDensity: VisualDensity.compact,
               ),
               Padding(
@@ -1319,7 +1337,7 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: InputChip(
           avatar: const Icon(Icons.rule_folder_outlined, size: 16),
-          label: Text('If $label is provided'),
+          label: Text(rawCodeMode ? '[[IF: $field]]' : 'If $label is provided'),
           visualDensity: VisualDensity.compact,
           onPressed: () async {
             final controller = TextEditingController(text: content);
@@ -1372,7 +1390,7 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: InputChip(
           avatar: const Icon(Icons.data_object, size: 16),
-          label: Text('[$label]'),
+          label: Text(rawCodeMode ? code : '[$label]'),
           visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           onPressed: embedContext.readOnly ? null : () async {
@@ -1419,6 +1437,7 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
     final alignment = payload['alignment']?.toString() ?? 'left';
     return _AgreementTableEmbed(
       rows: rows,
+      rawCodeMode: rawCodeMode,
       columnWidth: columnWidth,
       rowHeight: rowHeight,
       cellPadding: cellPadding,
@@ -1452,6 +1471,7 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
 class _AgreementTableEmbed extends StatelessWidget {
   const _AgreementTableEmbed({
     required this.rows,
+    required this.rawCodeMode,
     required this.columnWidth,
     required this.rowHeight,
     required this.cellPadding,
@@ -1464,6 +1484,7 @@ class _AgreementTableEmbed extends StatelessWidget {
   });
 
   final List<List<String>> rows;
+  final bool rawCodeMode;
   final double columnWidth;
   final double rowHeight;
   final double cellPadding;
@@ -1663,6 +1684,7 @@ class _AgreementTableEmbed extends StatelessWidget {
       ]);
 
   String _displayTableFields(String value) {
+    if (rawCodeMode) return value;
     var result = value;
     for (final entry in _tableFieldTokens.entries) {
       result = result.replaceAll(entry.value, '[${entry.key}]');

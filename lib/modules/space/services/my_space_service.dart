@@ -104,7 +104,7 @@ class MySpaceService {
 
   Future<void> _ensureDocumentTables(Database db) async {
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS space_documents (
+      CREATE TABLE IF NOT EXISTS documents (
         id INTEGER PRIMARY KEY,
         title TEXT NOT NULL,
         category TEXT NOT NULL DEFAULT 'Other',

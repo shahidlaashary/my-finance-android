@@ -619,7 +619,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           if (_builtInsForCurrentFilter.isNotEmpty) ...[
             Text('Built-in Fonts', style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 8),
-            ..._builtInsForCurrentFilter.map(_buildBuiltInFontCard),
+            ..._builtInsForCurrentFilter.map((font) => Padding(\n              padding: const EdgeInsets.only(bottom: 9),\n              child: _buildBuiltInFontCard(font),\n            )),
             const SizedBox(height: 8),
           ],
           Text(
@@ -627,7 +627,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
             style: Theme.of(context).textTheme.labelLarge,
           ),
           const SizedBox(height: 8),
-          ...visibleFonts.map(_buildFontCard),
+          ...visibleFonts.map((font) => Padding(\n            padding: const EdgeInsets.only(bottom: 9),\n            child: _buildFontCard(font),\n          )),
         ],
       ],
     );
@@ -717,19 +717,15 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     );
   }
 
-  Widget _buildFontCard(_ManagedFont font) {
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
+  Widget _buildFontCard(_ManagedFont font) => Card(
+    margin: EdgeInsets.zero,
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => _showFontDetails(font),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
-            if (_defaultFontId == font.id)
-              const Padding(
-                padding: EdgeInsets.only(right: 8),
-                child: Icon(Icons.star_rounded, color: Colors.amber, size: 20),
-              ),
             _fontIconTile(Icons.font_download_outlined),
             const SizedBox(width: 12),
             Expanded(
@@ -739,6 +735,16 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                     ? 'No category assigned'
                     : font.categories.join(' • '),
               ),
+            ),
+            if (_defaultFontId == font.id)
+              const Padding(
+                padding: EdgeInsets.only(right: 4),
+                child: Icon(Icons.star_rounded, color: Colors.amber, size: 20),
+              ),
+            IconButton(
+              tooltip: 'Preview & Details',
+              onPressed: () => _showFontDetails(font),
+              icon: const Icon(Icons.visibility_outlined),
             ),
             PopupMenuButton<String>(
               onSelected: (value) {
@@ -761,8 +767,8 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
 
   Widget _fontIconTile(IconData icon) => Container(
     width: 42,

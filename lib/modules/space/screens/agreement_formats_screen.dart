@@ -1,9 +1,7 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
+import 'package:my_finance/features/settings/services/font_library_service.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/vendor_stamp_service.dart';
@@ -90,11 +88,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     'kaneez': 'Kaneez',
     'nafees_naskh': 'Nafees Naskh',
   };
-  static const _urduFontAssets = <String, String>{
-    'urdu': 'assets/fonts/languages/urdu/Urdu.ttf',
-    'nafees_naskh': 'assets/fonts/shared/Nafees Regular.ttf',
-    'kaneez': 'assets/fonts/shared/Kaneez.ttf',
-  };
 
   @override
   void initState() {
@@ -155,8 +148,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 AgreementFormatService.defaultDeclarationUrdu);
     _config['declarationLanguage'] ??= 'English';
     final savedUrduFont = _config['declarationUrduFont']?.toString();
-    if (savedUrduFont == null || savedUrduFont == 'jameel_noori_nastaleeq') {
-      _config['declarationUrduFont'] = 'urdu';
+    if (savedUrduFont == null || savedUrduFont == 'jameel_noori_nastaleeq' ||
+        !_urduFontOptions.containsKey(savedUrduFont)) {
+      _config['declarationUrduFont'] = 'nafees_naskh';
     }
     await _loadUrduPreviewFont();
     if (widget.format == 'E-Stamp') {
@@ -177,20 +171,18 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   }
 
   Future<void> _loadUrduPreviewFont() async {
-    final selected = _config['declarationUrduFont']?.toString() ?? 'urdu';
-    final asset = _urduFontAssets[selected];
-    if (asset == null) {
-      throw FormatException('Unsupported Urdu declaration font: $selected');
-    }
+    final selected = _config['declarationUrduFont']?.toString() ?? 'nafees_naskh';
     final family = switch (selected) {
       'urdu' => 'Urdu',
-      'nafees_naskh' => 'NafeesNaskh',
+      'nafees_naskh' => 'Nafees',
       'kaneez' => 'Kaneez',
       _ => throw FormatException('Unsupported Urdu declaration font: $selected'),
     };
-    final fontData = await rootBundle.load(asset);
-    final loader = FontLoader(family)..addFont(Future<ByteData>.value(fontData));
-    await loader.load();
+    final font = FontLibraryService.builtInFonts.firstWhere(
+      (item) => item.family == family,
+      orElse: () => throw FormatException('Bundled Urdu font is unavailable: $family'),
+    );
+    await FontLibraryService.registerBuiltInFont(font);
     _urduPreviewFontFamily = family;
   }
 
@@ -1304,7 +1296,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           AgreementFormatService.defaultDeclarationEnglish;
       _declarationUrduController.text =
           AgreementFormatService.defaultDeclarationUrdu;
-      _urduPreviewFontFamily = 'NafeesNaskh';
+      _urduPreviewFontFamily = 'Nafees';
       _config['defaultVendorStampByVendor'] = <String, Object?>{};
       _config['declarationTransactionTextEnglish'] =
           AgreementFormatService.defaultTransactionDeclarationEnglish;
@@ -1372,8 +1364,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         _config['pageNumberRequired'] ??= false;
         _config.remove('vendorStampEnabled');
         _config.remove('vendorStampVisible');
-        final selectedUrduFont = _config['declarationUrduFont']?.toString() ??
-            'jameel_noori_nastaleeq';
         final declarationType = _config['declarationType']?.toString();
         if (declarationType == 'accuracy') {
           _config['declarationAccuracyTextEnglish'] =

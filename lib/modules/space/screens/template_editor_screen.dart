@@ -109,6 +109,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     }
     final selected = await showModalBottomSheet<ManagedFontOption>(
       context: context,
+      useRootNavigator: true,
       showDragHandle: true,
       builder: (context) => SafeArea(
         child: ListView(
@@ -284,6 +285,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     }
     final selected = await showModalBottomSheet<String>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
@@ -675,6 +677,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     };
     final selected = await showModalBottomSheet<String>(
       context: context,
+      useRootNavigator: true,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -1461,6 +1464,7 @@ class AgreementTemplateEmbedBuilder extends quill.EmbedBuilder {
           onPressed: embedContext.readOnly ? null : () async {
             final action = await showModalBottomSheet<String>(
               context: context,
+      useRootNavigator: true,
               showDragHandle: true,
               builder: (sheetContext) => SafeArea(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [

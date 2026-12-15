@@ -84,7 +84,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       TextEditingController();
   String _urduPreviewFontFamily = 'Nafees';
   static const _urduFontOptions = <String, String>{
-    'urdu': 'Urdu',
+    'urdu': 'Jameel Noori Nastaleeq',
     'kaneez': 'Kaneez',
     'nafees_naskh': 'Nafees Naskh',
   };
@@ -148,9 +148,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 AgreementFormatService.defaultDeclarationUrdu);
     _config['declarationLanguage'] ??= 'English';
     final savedUrduFont = _config['declarationUrduFont']?.toString();
-    if (savedUrduFont == null || savedUrduFont == 'jameel_noori_nastaleeq' ||
-        !_urduFontOptions.containsKey(savedUrduFont)) {
-      _config['declarationUrduFont'] = 'nafees_naskh';
+    if (savedUrduFont == null || savedUrduFont == 'jameel_noori_nastaleeq') {
+      _config['declarationUrduFont'] = 'urdu';
+    } else if (!_urduFontOptions.containsKey(savedUrduFont)) {
+      _config['declarationUrduFont'] = 'urdu';
     }
     await _loadUrduPreviewFont();
     if (widget.format == 'E-Stamp') {
@@ -171,7 +172,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   }
 
   Future<void> _loadUrduPreviewFont() async {
-    final selected = _config['declarationUrduFont']?.toString() ?? 'nafees_naskh';
+    final selected = _config['declarationUrduFont']?.toString() ?? 'urdu';
     final family = switch (selected) {
       'urdu' => 'Urdu',
       'nafees_naskh' => 'Nafees',
@@ -1296,7 +1297,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           AgreementFormatService.defaultDeclarationEnglish;
       _declarationUrduController.text =
           AgreementFormatService.defaultDeclarationUrdu;
-      _urduPreviewFontFamily = 'Nafees';
+      _urduPreviewFontFamily = 'Urdu';
       _config['defaultVendorStampByVendor'] = <String, Object?>{};
       _config['declarationTransactionTextEnglish'] =
           AgreementFormatService.defaultTransactionDeclarationEnglish;

@@ -86,12 +86,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
       TextEditingController();
   String _urduPreviewFontFamily = 'Nafees';
   static const _urduFontOptions = <String, String>{
-    'jameel_noori_nastaleeq': 'Jameel Noori Nastaleeq',
+    'urdu': 'Urdu',
     'kaneez': 'Kaneez',
     'nafees_naskh': 'Nafees Naskh',
   };
   static const _urduFontAssets = <String, String>{
-    'jameel_noori_nastaleeq': 'assets/fonts/languages/urdu/Jameel Noori Nastaleeq.ttf',
+    'urdu': 'assets/fonts/languages/urdu/Urdu.ttf',
     'nafees_naskh': 'assets/fonts/shared/Nafees Regular.ttf',
     'kaneez': 'assets/fonts/shared/Kaneez.ttf',
   };
@@ -154,7 +154,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             : (_config['declarationTextUrdu']?.toString() ??
                 AgreementFormatService.defaultDeclarationUrdu);
     _config['declarationLanguage'] ??= 'English';
-    _config['declarationUrduFont'] ??= 'jameel_noori_nastaleeq';
+    final savedUrduFont = _config['declarationUrduFont']?.toString();
+    if (savedUrduFont == null || savedUrduFont == 'jameel_noori_nastaleeq') {
+      _config['declarationUrduFont'] = 'urdu';
+    }
     await _loadUrduPreviewFont();
     if (widget.format == 'E-Stamp') {
       _descriptions = await _service.getDescriptions();
@@ -174,14 +177,13 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   }
 
   Future<void> _loadUrduPreviewFont() async {
-    final selected = _config['declarationUrduFont']?.toString() ??
-        'jameel_noori_nastaleeq';
+    final selected = _config['declarationUrduFont']?.toString() ?? 'urdu';
     final asset = _urduFontAssets[selected];
     if (asset == null) {
       throw FormatException('Unsupported Urdu declaration font: $selected');
     }
     final family = switch (selected) {
-      'jameel_noori_nastaleeq' => 'JameelNooriNastaleeq',
+      'urdu' => 'Urdu',
       'nafees_naskh' => 'NafeesNaskh',
       'kaneez' => 'Kaneez',
       _ => throw FormatException('Unsupported Urdu declaration font: $selected'),
@@ -695,7 +697,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                                   value: _urduFontOptions.containsKey(
                                           _config['declarationUrduFont']?.toString())
                                       ? _config['declarationUrduFont']?.toString()
-                                      : 'jameel_noori_nastaleeq',
+                                      : 'urdu',
                                   isExpanded: true,
                                   decoration: const InputDecoration(
                                     labelText: 'Urdu Declaration Font',

@@ -93,9 +93,10 @@ class FontLibraryService {
 
   /// Keeps app UI language fonts independent from Font Manager category defaults:
   /// English uses the platform font, Urdu uses Jameel, and other RTL languages
-  /// use their dedicated bundled fonts when available; other RTL languages retain the Nafees fallback.
+  /// use their dedicated bundled fonts when available. Balochi stays on the
+  /// platform fallback until a separately licensed, verified font is bundled.
   static Future<String?> loadAppLanguageFont(String languageCode) async {
-    if (languageCode == 'en') return null;
+    if (languageCode == 'en' || languageCode == 'bal') return null;
 
     final preferredFamily =
         languageCode == 'ur'

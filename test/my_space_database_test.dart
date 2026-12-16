@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/services/space_documents_service.dart';
+import 'package:my_finance/modules/space/services/documents_service.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -11,7 +11,7 @@ void main() {
   late Directory root;
   late MySpaceService space;
   late Database database;
-  late SpaceDocumentsService documents;
+  late DocumentsService documents;
 
   setUpAll(() {
     sqfliteFfiInit();
@@ -24,7 +24,7 @@ void main() {
       documentsDirectoryProvider: () async => root,
     );
     database = await space.database;
-    documents = SpaceDocumentsService.forTesting(
+    documents = DocumentsService.forTesting(
       databaseProvider: () async => database,
     );
   });

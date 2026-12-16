@@ -127,10 +127,38 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     _selectTab(4);
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
-    await _tabNavigatorKeys[4]!.currentState?.push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => const AgreementFormScreen(),
-      ),
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheet) {
+        final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
+        final height = MediaQuery.sizeOf(sheet).height;
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: keyboard > 0
+                  ? (height - keyboard).clamp(220.0, height).toDouble()
+                  : height * .94,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Theme.of(sheet).colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: const AgreementFormScreen(),
+            ),
+          ),
+        );
+      },
     );
     if (!mounted) return;
     _workKey.currentState?.refreshAgreements();

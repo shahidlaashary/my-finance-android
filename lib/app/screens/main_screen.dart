@@ -602,12 +602,23 @@ class _MainTabNavigatorObserver extends NavigatorObserver {
 
   final VoidCallback onChanged;
 
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+  // Sirf actual page navigation parent AppBar ko update karti hai.
+  // Popup menus, dropdowns, dialogs aur bottom sheets temporary routes hain;
+  // inke open/close hone par tab page state change nahi hoti.
+  bool _isPageRoute(Route<dynamic> route) => route is PageRoute<dynamic>;
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (_isPageRoute(route)) onChanged();
+  }
 
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (_isPageRoute(route)) onChanged();
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (_isPageRoute(route)) onChanged();
+  }
 }

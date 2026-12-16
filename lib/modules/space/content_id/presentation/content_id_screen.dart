@@ -98,7 +98,7 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
   @override
   Widget build(BuildContext context) {
     if (widget.embedded) {
-      return ColoredBox(
+      return Material(
         color: Theme.of(context).scaffoldBackgroundColor,
         child: _body(),
       );

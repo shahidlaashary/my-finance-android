@@ -1233,7 +1233,62 @@ class LoansScreenState extends State<LoansScreen> {
                                         ),
                                       ),
                                       ),
-                                      const SizedBox(width: 4),
+                                      const SizedBox(width: 2),
+                                      Transform.translate(
+                                        offset: const Offset(0, -9),
+                                        child: PopupMenuButton<String>(
+                                          tooltip: 'Loan options',
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(
+                                            minWidth: 32,
+                                            minHeight: 32,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.more_vert_rounded,
+                                            size: 21,
+                                            color: Color(0xFF536987),
+                                          ),
+                                          onSelected: (value) async {
+                                            if (loan.isAssetLinked) return;
+                                            if (value == 'edit') {
+                                              await _editLoan(loan);
+                                            } else if (value == 'delete') {
+                                              await _deleteLoan(loan);
+                                            }
+                                          },
+                                          itemBuilder: (context) => [
+                                            PopupMenuItem(
+                                              value: 'edit',
+                                              enabled: !loan.isAssetLinked,
+                                              child: const Row(
+                                                children: [
+                                                  Icon(Icons.edit_outlined, size: 18),
+                                                  SizedBox(width: 10),
+                                                  Text('Edit'),
+                                                ],
+                                              ),
+                                            ),
+                                            PopupMenuItem(
+                                              value: 'delete',
+                                              enabled: !loan.isAssetLinked,
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.delete_outline,
+                                                    size: 18,
+                                                    color: loan.isAssetLinked
+                                                        ? Theme.of(context).disabledColor
+                                                        : Theme.of(context).colorScheme.error,
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  const Text('Delete'),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
                                       Transform.translate(
                                         offset: const Offset(0, -9),
                                         child: Icon(

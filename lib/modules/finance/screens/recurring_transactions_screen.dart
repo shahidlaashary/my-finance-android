@@ -812,7 +812,7 @@ class _RecurringTransactionDialogState
           ]),
           if (widget.existing?.id != null) ...[
             SizedBox(height: 14),
-            AttachmentSection(ownerType: 'recurring', ownerId: widget.existing!.id!, compact: false, readOnly: false),
+            AttachmentSection(ownerType: 'recurring', ownerId: widget.existing!.id!, compact: false),
           ] else ...[
             SizedBox(height: 14),
             Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -230,8 +230,8 @@ class LoansScreenState extends State<LoansScreen> {
             child: AttachmentSection(
               ownerType: AttachmentOwnerTypes.repayment,
               ownerId: repaymentId,
-              readOnly: true,
-              showAttachmentMenuWhenReadOnly: true,
+              allowAdd: false,
+              showManagementMenu: true,
             ),
           ),
         ),
@@ -304,7 +304,6 @@ class LoansScreenState extends State<LoansScreen> {
                     AttachmentSection(
                       ownerType: AttachmentOwnerTypes.loan,
                       ownerId: loan.id!,
-                      readOnly: false,
                     ),
                     const SizedBox(height: 16),
                     Row(children: [
@@ -511,8 +510,8 @@ class LoansScreenState extends State<LoansScreen> {
                               child: AttachmentSection(
                                 ownerType: AttachmentOwnerTypes.loan,
                                 ownerId: loan.id!,
-                                readOnly: true,
-                                showAttachmentMenuWhenReadOnly: true,
+                                allowAdd: false,
+                                showManagementMenu: true,
                               ),
                             );
                           },

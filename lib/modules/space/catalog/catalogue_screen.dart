@@ -2377,7 +2377,24 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: widget.showAppBar ? AppBar(title: Text(_activeTabName)) : null,
+      appBar: widget.showAppBar ? AppBar(
+        title: Text(_activeTabName),
+        actions: _activeTabName == 'Territories'
+            ? [
+                PopupMenuButton<String>(
+                  tooltip: 'Add territory',
+                  icon: const Icon(Icons.add),
+                  onSelected: (value) => _openTerritoryEditor(
+                    initialType: value,
+                  ),
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: 'region', child: Text('Add Region')),
+                    PopupMenuItem(value: 'country', child: Text('Add Country')),
+                  ],
+                ),
+              ]
+            : null,
+      ) : null,
       body: Navigator(
         key: _sectionNavigatorKey,
         observers: [_sectionNavigatorObserver],
@@ -2390,8 +2407,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       ),
       floatingActionButton: switch (_activeTabName) {
         'Contributors' => FloatingActionButton.extended(onPressed: _openContributorEditor, icon: const Icon(Icons.add), label: const Text('Assign Roles')),
-        'Territories' => FloatingActionButton.extended(onPressed: _openTerritoryEditor, icon: const Icon(Icons.add), label: const Text('Add Territory')),
-        'Artists' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Artist'), icon: const Icon(Icons.add), label: const Text('Add Artist')),
+                'Artists' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Artist'), icon: const Icon(Icons.add), label: const Text('Add Artist')),
         'Releases' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Release'), icon: const Icon(Icons.add), label: const Text('Add Release')),
         'Compositions' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Composition'), icon: const Icon(Icons.add), label: const Text('Add Composition')),
         'Royalties' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Royalty'), icon: const Icon(Icons.add), label: const Text('Add Royalty')),
@@ -2512,9 +2528,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     await _refreshRecords();
   }
 
-  Future<void> _openTerritoryEditor({Map<String, Object?>? existing}) async {
+  Future<void> _openTerritoryEditor({Map<String, Object?>? existing, String initialType = 'region'}) async {
     final nameController = TextEditingController(text: existing?['name']?.toString() ?? '');
-    String type = existing?['territory_type']?.toString() ?? 'country';
+    String type = existing?['territory_type']?.toString() ?? initialType;
     String? parent = existing?['parent_region']?.toString();
     final regions = _territories
         .where((row) => row['territory_type'] == 'region')

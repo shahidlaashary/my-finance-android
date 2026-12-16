@@ -1123,7 +1123,6 @@ class AssetsScreenState extends State<AssetsScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: _loading
           ? Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -1404,7 +1403,6 @@ class AssetDetailsScreen extends StatelessWidget {
     final profitLoss = currentValue - asset.purchasePrice;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,

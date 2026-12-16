@@ -21,7 +21,6 @@ class RightsManagementScreen extends StatelessWidget {
   Future<void> _open(BuildContext context, String kind) async {
     final onOpenSection = this.onOpenSection;
     if (onOpenSection != null) {
-      Navigator.of(context).pop();
       onOpenSection(kind);
       return;
     }

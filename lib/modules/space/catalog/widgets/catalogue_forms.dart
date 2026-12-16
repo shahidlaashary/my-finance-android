@@ -1921,9 +1921,10 @@ class ReleaseForm extends CatalogueForms {
   const ReleaseForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    List<Map<String,Object?>> platforms = const [],
     List<Map<String,Object?>> audioFiles = const [], required CatalogueFormSave onSave})
       : super(key:key,kind:'Release',artists:artists,labels:labels,companies:companies,publishers:publishers,
-          distributors:distributors,releases:releases,audioFiles:audioFiles,onSave:onSave);
+          distributors:distributors,releases:releases,platforms:platforms,audioFiles:audioFiles,onSave:onSave);
 }
 class CompositionForm extends CatalogueForms {
   const CompositionForm({Key? key, required List<Map<String,Object?>> artists,

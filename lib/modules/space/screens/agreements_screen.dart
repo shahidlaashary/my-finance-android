@@ -2380,17 +2380,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).dividerColor,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 2),
               SizedBox(
                 height: 40,
                 child: Row(

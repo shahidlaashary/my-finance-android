@@ -502,14 +502,11 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                                 return const SizedBox.shrink();
                               }
                               return Padding(
-                                padding: EdgeInsets.only(
-                                  bottom: index == fields.length - 1 ? 0 : 12,
-                                ),
+                                padding: const EdgeInsets.only(bottom: 12),
                                 child: buildCategoryField(field),
                               );
                             }),
                           ],
-                          SizedBox(height: 12),
                           TextFormField(
                             controller: numberController,
                             decoration: decoration('Document Number (Optional)', Icons.numbers_rounded),

@@ -564,9 +564,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   
   Widget _buildTabNavigator(int index) {
-    return _MySpaceKeepAlivePage(
-      key: ValueKey('my-space-tab-$index'),
-      child: Navigator(
+    return Navigator(
       key: _tabNavigatorKeys[index],
       observers: [_tabNavigatorObservers[index]!],
       onGenerateInitialRoutes: (navigator, initialRoute) => [
@@ -588,7 +586,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           },
         ),
       ],
-        ),
     );
   }
 
@@ -638,27 +635,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
     );
-  }
-}
-
-class _MySpaceKeepAlivePage extends StatefulWidget {
-  const _MySpaceKeepAlivePage({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  State<_MySpaceKeepAlivePage> createState() => _MySpaceKeepAlivePageState();
-}
-
-class _MySpaceKeepAlivePageState extends State<_MySpaceKeepAlivePage>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return widget.child;
   }
 }
 

@@ -163,9 +163,16 @@ void main() {
     expect(rows, isEmpty);
   });
 
-  test('manages Stores and Platforms and links multiple platforms to a release', () async {
+  test('manages Store Territories and links multiple platforms to a release', () async {
+    await catalogue.saveTerritory(name: 'North America', type: 'region');
+    await catalogue.saveTerritory(name: 'Canada', type: 'country', parentRegion: 'North America');
+    final territories = await catalogue.territories();
+    final region = territories.firstWhere((row) => row['name'] == 'North America');
+    final canada = territories.firstWhere((row) => row['name'] == 'Canada');
+
     await catalogue.savePlatform(name: 'Spotify', type: 'streaming',
-      website: 'https://spotify.com', active: true);
+      website: 'https://spotify.com', active: true,
+      territoryIds: [region['id'].toString(), canada['id'].toString()]);
     await catalogue.savePlatform(name: 'Apple Music', type: 'streaming', active: true);
     final platforms = await catalogue.platforms();
     expect(platforms.map((row) => row['name']).toSet(), {'Spotify', 'Apple Music'});
@@ -173,6 +180,8 @@ void main() {
     final appleMusic = platforms.firstWhere((row) => row['name'] == 'Apple Music');
     expect(spotify['website'], 'https://spotify.com');
     expect(spotify['is_active'], 1);
+    expect((await catalogue.platformTerritoryIds(spotify['id'].toString())).toSet(),
+      {region['id'].toString(), canada['id'].toString()});
 
     final releaseId = await catalogue.createRelease(
       title: 'Platform-linked Release', releaseType: 'single');
@@ -183,9 +192,15 @@ void main() {
       {spotify['id'].toString(), appleMusic['id'].toString()});
 
     await catalogue.savePlatform(id: spotify['id'].toString(),
-      name: 'Spotify', type: 'streaming', active: false);
+      name: 'Spotify', type: 'streaming', active: false,
+      territoryIds: [canada['id'].toString()]);
     expect((await catalogue.platforms()).firstWhere(
       (row) => row['id'] == spotify['id'])['is_active'], 0);
+    expect(await catalogue.platformTerritoryIds(spotify['id'].toString()),
+      [canada['id'].toString()]);
+
+    await catalogue.deleteTerritory(region['id'].toString());
+    expect(await catalogue.platformTerritoryIds(spotify['id'].toString()), isEmpty);
 
     await catalogue.deletePlatform(appleMusic['id'].toString());
     expect((await catalogue.releasePlatformIds(releaseId)),

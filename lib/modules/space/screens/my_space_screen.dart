@@ -16,6 +16,7 @@ import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
 
@@ -424,24 +425,25 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         if (!didPop && _canHandleBack) _handleBack();
       },
       child: Scaffold(
-      appBar: (_activeTabCanPop || (_selectedTabIndex == 3 && !_activeTabCanPop)) ? null : AppBar(
-        leading: _selectedTabIndex == 5 &&
-                ((_catalogueKey.currentState?.canGoBack ?? false) || _returnToManagement || _catalogueReturnTabIndex != null)
-            ? IconButton(
-                tooltip: 'Back',
-                icon: const Icon(Icons.arrow_back),
-                onPressed: _handleBack,
-              )
-            : null,
-        title: Text(_appBarTitle),
-        actions: [
-          IconButton(tooltip: 'Search My Space', icon: const Icon(Icons.search_rounded), onPressed: _openSpaceSearch),
-          IconButton(
-            tooltip: 'Management',
-            icon: const Icon(Icons.manage_accounts_outlined),
-            onPressed: _openManagement,
+      appBar: _activeTabCanPop ? null : AppBar(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
+        elevation: 0,
+        titleSpacing: 16,
+        toolbarHeight: 56,
+        title: Text(_appBarTitle, style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: Theme.of(context).colorScheme.onSurface,
+        )),
+        actions: buildSharedAppBarActions(context),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            height: 1,
+            color: Theme.of(context).colorScheme.outlineVariant,
           ),
-        ],
+        ),
       ),
       bottomNavigationBar: (_selectedTabIndex == 5 &&
               !_activeTabCanPop &&

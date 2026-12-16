@@ -1295,7 +1295,8 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   Widget build(BuildContext context) {
     return DesignSystem.wrap(context, child: Scaffold(
       appBar: AppBar(
-        title: const Text('AI Music'),
+        automaticallyImplyLeading: false,
+        title: Text(const ['Home', 'Create', 'Studio', 'Recording', 'Library', 'Voices', 'Tools'][_tabs.index]),
         actions: [
           if (_tabs.index == 0)
             IconButton(

@@ -16,16 +16,16 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 class AttachmentSection extends StatefulWidget {
   final String ownerType;
   final int ownerId;
-  final bool readOnly;
-  final bool showAttachmentMenuWhenReadOnly;
+  final bool allowAdd;
+  final bool showManagementMenu;
   final bool compact;
 
   const AttachmentSection({
     super.key,
     required this.ownerType,
     required this.ownerId,
-    this.readOnly = true,
-    this.showAttachmentMenuWhenReadOnly = false,
+    this.allowAdd = true,
+    this.showManagementMenu = true,
     this.compact = false,
   });
 
@@ -424,7 +424,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
             ),
             const SizedBox(height: 12),
 
-            if (!widget.readOnly) Wrap(
+            if (widget.allowAdd) Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
@@ -473,7 +473,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
 
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: widget.readOnly && isImage
+                    leading: isImage
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(7),
                             child: Image.file(
@@ -510,23 +510,16 @@ class _AttachmentSectionState extends State<AttachmentSection> {
                       '${_formatSize(attachment.fileSize)}',
                     ),
                     onTap: () => _openAttachment(attachment),
-                    trailing: widget.readOnly && !widget.showAttachmentMenuWhenReadOnly
-                        ? null
-                        : PopupMenuButton<String>(
+                    trailing: widget.showManagementMenu
+                        ? PopupMenuButton<String>(
                       onSelected: (value) {
-                        if (value == 'open') {
-                          _openAttachment(attachment);
-                        } else if (value == 'replace') {
+                        if (value == 'replace') {
                           _replaceAttachment(attachment);
                         } else if (value == 'delete') {
                           _deleteAttachment(attachment);
                         }
                       },
                       itemBuilder: (context) => const [
-                        PopupMenuItem(
-                          value: 'open',
-                          child: Text('Open / Preview'),
-                        ),
                         PopupMenuItem(
                           value: 'replace',
                           child: Text('Replace'),
@@ -536,7 +529,8 @@ class _AttachmentSectionState extends State<AttachmentSection> {
                           child: Text('Delete'),
                         ),
                       ],
-                    ),
+                    )
+                        : null,
                   );
                 },
               ),

@@ -1950,6 +1950,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ),
               ),
             ),
+          ),
             SizedBox(
               width: 32,
               child: IconButton(

@@ -146,7 +146,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           catalogueKey: _catalogueKey,
           onOpenCatalogueRecord: (record) {
             final returnTab = _selectedTabIndex;
-            setState(() => _catalogueReturnTabIndex = returnTab);
+            setState(() => _catalogueReturnTabIndex = returnTab == 5 ? null : returnTab);
             _selectTab(5);
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _catalogueKey.currentState?.openSearchResult(record);
@@ -339,12 +339,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  Future<void> _openManagement({bool openIndustryPartners = false}) async {
+  Future<void> _openManagement() async {
     await _tabNavigatorKeys[_selectedTabIndex]!.currentState?.push<void>(MaterialPageRoute(
       builder: (_) => ManagementScreen(
         catalogueKey: _catalogueKey,
-        openIndustryPartnersOnStart: openIndustryPartners,
-        onOpenRightsSection: (kind) {
+         onOpenRightsSection: (kind) {
           if (!mounted) return;
           final originTab = _selectedTabIndex;
           setState(() {
@@ -353,7 +352,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           _selectTab(5);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
-            _catalogueKey.currentState?.openRightsSection(kind, addToHistory: false);
+            if (originTab == 5) {
+              _tabNavigatorKeys[5]?.currentState?.popUntil((route) => route.isFirst);
+            }
+            _catalogueKey.currentState?.openRightsSection(
+              kind,
+              addToHistory: originTab == 5,
+            );
           });
         },
         onOpenCatalogEntity: (entity) {
@@ -368,7 +373,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           // the requested management section.
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
-            _catalogueKey.currentState?.openCatalogManagement(entity);
+            if (originTab == 5) {
+              _tabNavigatorKeys[5]?.currentState?.popUntil((route) => route.isFirst);
+            }
+            _catalogueKey.currentState?.openCatalogManagement(
+              entity,
+              addToHistory: originTab == 5,
+            );
           });
         },
       ),

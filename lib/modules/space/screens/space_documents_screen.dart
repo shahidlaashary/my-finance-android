@@ -1112,8 +1112,8 @@ class _DocumentDetailsScreen extends StatelessWidget {
             AttachmentSection(
               ownerType: AttachmentOwnerTypes.document,
               ownerId: document.id!,
-              readOnly: true,
-              showAttachmentMenuWhenReadOnly: true,
+              allowAdd: false,
+              showManagementMenu: true,
             ),
         ],
       ),

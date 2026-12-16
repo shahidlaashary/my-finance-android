@@ -45,7 +45,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   late final _CatalogueSectionNavigatorObserver _sectionNavigatorObserver =
       _CatalogueSectionNavigatorObserver(_onSectionRouteChanged);
 
-  void __setState(VoidCallback callback) {
+  void _setState(VoidCallback callback) {
     if (!mounted) return;
     setState(callback);
     _viewRevision.value++;

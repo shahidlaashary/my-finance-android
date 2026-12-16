@@ -78,6 +78,47 @@ class CatalogueService {
     });
   }
 
+  Future<List<Map<String, Object?>>> contributors() async =>
+      (await _db).rawQuery('''
+        SELECT a.id, a.display_name, a.legal_name,
+               GROUP_CONCAT(r.role, ', ') AS contributor_roles
+        FROM artists a
+        LEFT JOIN artist_contributor_roles r ON r.artist_id = a.id
+        GROUP BY a.id, a.display_name, a.legal_name
+        HAVING COUNT(r.role) > 0
+        ORDER BY a.display_name COLLATE NOCASE
+      ''');
+
+  Future<void> setArtistContributorRoles(String artistId, List<String> roles) async {
+    if (artistId.trim().isEmpty) throw ArgumentError('Artist is required.');
+    const allowed = <String>{
+      'Artist', 'Arranger', 'Composer', 'Lyricist',
+      'Musician', 'Music Producer', 'Remixer',
+    };
+    final selected = roles.map((role) => role.trim())
+        .where((role) => allowed.contains(role)).toSet();
+    final db = await _db;
+    final now = _now();
+    await db.transaction((txn) async {
+      final artist = await txn.query('artists', columns: ['id'],
+          where: 'id = ?', whereArgs: [artistId], limit: 1);
+      if (artist.isEmpty) throw ArgumentError('Selected Artist does not exist.');
+      await txn.delete('artist_contributor_roles',
+          where: 'artist_id = ?', whereArgs: [artistId]);
+      for (final role in selected) {
+        await txn.insert('artist_contributor_roles', {
+          'artist_id': artistId, 'role': role,
+          'created_at': now, 'updated_at': now,
+        });
+      }
+    });
+  }
+
+  Future<void> deleteArtistContributorRoles(String artistId) async {
+    await (await _db).delete('artist_contributor_roles',
+        where: 'artist_id = ?', whereArgs: [artistId]);
+  }
+
   Future<void> createLabel(String name, {required String companyId, String? website, String? contactPerson, String? email, String? phone, String? notes}) async {
     final value = name.trim();
     if (value.isEmpty || companyId.trim().isEmpty) throw ArgumentError('Label name and Company are required.');

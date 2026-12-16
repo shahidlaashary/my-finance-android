@@ -1794,7 +1794,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final colors = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       decoration: BoxDecoration(
         border: Border.symmetric(
           horizontal: BorderSide(color: colors.outlineVariant),

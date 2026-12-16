@@ -86,6 +86,22 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS catalog_platforms (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        platform_type TEXT NOT NULL CHECK (platform_type IN ('streaming', 'download_store', 'video_platform')),
+        website TEXT, is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS release_platforms (
+        release_id TEXT NOT NULL, platform_id TEXT NOT NULL, created_at TEXT NOT NULL,
+        PRIMARY KEY (release_id, platform_id),
+        FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE,
+        FOREIGN KEY (platform_id) REFERENCES catalog_platforms(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS release_tracks (
         id TEXT PRIMARY KEY, release_id TEXT NOT NULL, title TEXT NOT NULL,
         isrc TEXT UNIQUE, isrc_source TEXT,
@@ -291,6 +307,8 @@ class CatalogDatabaseSchema {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_received ON royalty_payable(received_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_holder ON royalty_payable(rights_holder_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payments_payable ON royalty_payments(payable_id, payment_date DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_catalog_platforms_name ON catalog_platforms(name COLLATE NOCASE)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_release_platforms_platform ON release_platforms(platform_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_title ON releases(title COLLATE NOCASE)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_number ON releases(release_number)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_release_tracks_release ON release_tracks(release_id)');

@@ -213,7 +213,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       ),
       prefixIcon: Transform.translate(
         offset: Offset(
-          Directionality.of(context) == TextDirection.ltr ? 10 : -10,
+          Directionality.of(context) == TextDirection.ltr ? 5 : -5,
           0,
         ),
         child: Icon(icon, size: 19),
@@ -231,7 +231,12 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+      contentPadding: const EdgeInsetsDirectional.only(
+        start: 5,
+        end: 8,
+        top: 13,
+        bottom: 13,
+      ),
       isDense: true,
     );
 

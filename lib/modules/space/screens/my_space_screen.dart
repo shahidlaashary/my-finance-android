@@ -338,52 +338,46 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   Future<void> _openManagement() async {
-    await _tabNavigatorKeys[_selectedTabIndex]!.currentState?.push<void>(MaterialPageRoute(
-      builder: (_) => ManagementScreen(
-        catalogueKey: _catalogueKey,
-         onOpenRightsSection: (kind) {
-          if (!mounted) return;
-          final originTab = _selectedTabIndex;
-          setState(() {
-            _catalogueReturnTabIndex = originTab == 5 ? null : originTab;
-          });
-          _selectTab(5);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
+    final originTab = _selectedTabIndex;
+    await _tabNavigatorKeys[originTab]!.currentState?.push<void>(
+      MaterialPageRoute(
+        builder: (_) => ManagementScreen(
+          catalogueKey: _catalogueKey,
+          onOpenRightsSection: (kind) {
             if (!mounted) return;
-            if (originTab == 5) {
-              _tabNavigatorKeys[5]?.currentState?.popUntil((route) => route.isFirst);
-            }
-            _catalogueKey.currentState?.openRightsSection(
-              kind,
-              addToHistory: originTab == 5,
+            final section = switch (kind) {
+              'Holder' => 'Holders',
+              'Ownership' => 'Ownerships',
+              'License' => 'Licenses',
+              'Claim' => 'Claims',
+              _ => null,
+            };
+            if (section == null) return;
+            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => CatalogueScreen(initialSection: section),
+              ),
             );
-          });
-        },
-        onOpenCatalogEntity: (entity) {
-          if (!mounted) return;
-          final originTab = _selectedTabIndex;
-          setState(() {
-            _catalogueReturnTabIndex = originTab == 5 ? null : originTab;
-          });
-          _selectTab(5);
-          // PageView may not have built the Catalog child yet. Wait until the
-          // next frame so its GlobalKey has a mounted State before opening
-          // the requested management section.
-          WidgetsBinding.instance.addPostFrameCallback((_) {
+          },
+          onOpenCatalogEntity: (entity) {
             if (!mounted) return;
-            if (originTab == 5) {
-              _tabNavigatorKeys[5]?.currentState?.popUntil((route) => route.isFirst);
-            }
-            _catalogueKey.currentState?.openCatalogManagement(
-              entity,
-              addToHistory: originTab == 5,
+            final section = switch (entity) {
+              'Company' => 'Companies',
+              'Publisher' => 'Publishers',
+              'Label' => 'Labels',
+              'Distributor' => 'Distributors',
+              _ => 'Catalog',
+            };
+            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => CatalogueScreen(initialSection: section),
+              ),
             );
-          });
-        },
+          },
+        ),
       ),
-    ));
+    );
   }
-
 
   bool get _canHandleCatalogueBack => _selectedTabIndex == 5 &&
       ((_catalogueKey.currentState?.canGoBack ?? false) ||

@@ -144,7 +144,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     super.initState();
     _activeTabName = widget.initialSection;
     _loadRecords().then((_) {
-      if (mounted && widget.openRoyaltyReportsOnStart) {
+      if (mounted && !_loading && _error == null && widget.openRoyaltyReportsOnStart) {
         _openReports(replaceSectionStack: true);
       }
     });

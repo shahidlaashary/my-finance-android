@@ -7,6 +7,7 @@ import 'package:my_finance/modules/space/screens/import_export_catalog_screen.da
 import 'package:my_finance/modules/space/screens/industry_partners_screen.dart';
 import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_management_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_management_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
 import 'package:my_finance/modules/space/content_id/presentation/reports_screen.dart' as content_id_reports;
@@ -17,12 +18,14 @@ class ManagementScreen extends StatefulWidget {
     super.key,
     this.catalogueKey,
     this.onOpenCatalogEntity,
+    this.onOpenCatalogManagement,
     this.onOpenRightsSection,
     this.onOpenRoyaltyReport,
   });
 
   final GlobalKey<CatalogueScreenState>? catalogueKey;
   final ValueChanged<String>? onOpenCatalogEntity;
+  final ValueChanged<String>? onOpenCatalogManagement;
   final ValueChanged<String>? onOpenRightsSection;
   final VoidCallback? onOpenRoyaltyReport;
 
@@ -37,6 +40,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
       MaterialPageRoute<void>(builder: (_) => screen),
     );
   }
+
+  Widget _catalogManagementScreen(BuildContext context) => CatalogManagementScreen(
+        onOpenSection: (section) => widget.onOpenCatalogManagement?.call(section),
+      );
 
   Widget _industryPartnersScreen(BuildContext context) => IndustryPartnersScreen(
         onOpenEntity: (entity) => widget.onOpenCatalogEntity?.call(entity),
@@ -119,6 +126,14 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 context,
                 _industryPartnersScreen(context),
               ),
+            ),
+            const SizedBox(height: 9),
+            _entry(
+              context,
+              icon: Icons.library_music_rounded,
+              title: 'Catalog Management',
+              subtitle: 'Manage artists, compositions, contributors, releases, tracks and territories',
+              onTap: () => _open(context, _catalogManagementScreen(context)),
             ),
             const SizedBox(height: 9),
             _entry(

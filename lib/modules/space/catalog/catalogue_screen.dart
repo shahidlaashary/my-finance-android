@@ -2801,7 +2801,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               ? 'Region'
               : 'Country • ${row['parent_region'] ?? '—'}',
           icon: Icons.public_outlined,
-          onTap: () => _openTerritoryEditor(existing: row),
+          onTap: () {},
           onEdit: () => _openTerritoryEditor(existing: row),
           onDelete: () => _deleteTerritory(row),
         ),

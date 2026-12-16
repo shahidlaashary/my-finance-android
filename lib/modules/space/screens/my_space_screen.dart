@@ -16,7 +16,6 @@ import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
 
@@ -436,7 +435,18 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           fontWeight: FontWeight.w800,
           color: Theme.of(context).colorScheme.onSurface,
         )),
-        actions: buildSharedAppBarActions(context),
+        actions: [
+          IconButton(
+            tooltip: 'Search My Space',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: _openSpaceSearch,
+          ),
+          IconButton(
+            tooltip: 'Management',
+            icon: const Icon(Icons.manage_accounts_outlined),
+            onPressed: _openManagement,
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(

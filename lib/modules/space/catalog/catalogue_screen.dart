@@ -578,6 +578,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                       publishers: _publishers,
                       distributors: _distributors,
                       releases: _releases,
+                      platforms: _platforms,
                       audioFiles: _audioFiles,
                       onGenerateIsrc: _service.nextReleaseTrackIsrc,
                       onCreateArtist: (name) async {

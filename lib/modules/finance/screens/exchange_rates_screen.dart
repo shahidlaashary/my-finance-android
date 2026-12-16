@@ -665,7 +665,6 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
     }
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           appText(context, 'Exchange Rates', 'زرِ مبادلہ کی شرحیں'),

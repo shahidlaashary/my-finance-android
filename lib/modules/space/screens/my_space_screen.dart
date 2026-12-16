@@ -359,6 +359,17 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               ),
             );
           },
+          onOpenRoyaltyReport: () {
+            if (!mounted) return;
+            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const CatalogueScreen(
+                  initialSection: 'Royalties',
+                  openRoyaltyReportsOnStart: true,
+                ),
+              ),
+            );
+          },
           onOpenCatalogEntity: (entity) {
             if (!mounted) return;
             final section = switch (entity) {

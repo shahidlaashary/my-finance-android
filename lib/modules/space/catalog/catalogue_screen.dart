@@ -24,9 +24,10 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 
 /// My Space Business Catalog. Uses Studio media records only where needed.
 class CatalogueScreen extends StatefulWidget {
-  const CatalogueScreen({super.key, this.onSectionChanged});
+  const CatalogueScreen({super.key, this.onSectionChanged, this.initialSection = 'Catalog'});
 
   final ValueChanged<String>? onSectionChanged;
+  final String initialSection;
 
   @override
   State<CatalogueScreen> createState() => CatalogueScreenState();
@@ -38,7 +39,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   final _royaltyService = RoyaltyService();
   final _rightsService = RightsManagementService();
   final _mediaLibrary = MediaLibraryService();
-  String _activeTabName = 'Catalog';
+  late String _activeTabName;
   final GlobalKey<NavigatorState> _sectionNavigatorKey =
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _viewRevision = ValueNotifier<int>(0);
@@ -135,6 +136,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   @override
   void initState() {
     super.initState();
+    _activeTabName = widget.initialSection;
     _loadRecords();
   }
 
@@ -2332,8 +2334,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         observers: [_sectionNavigatorObserver],
         onGenerateInitialRoutes: (navigator, initialRoute) => [
           MaterialPageRoute<void>(
-            settings: const RouteSettings(name: 'catalogue:Catalog'),
-            builder: (_) => _sectionPage('Catalog'),
+            settings: RouteSettings(name: 'catalogue:${widget.initialSection}'),
+            builder: (_) => _sectionPage(widget.initialSection),
           ),
         ],
       ),

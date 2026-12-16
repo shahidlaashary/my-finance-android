@@ -668,12 +668,6 @@ class _SpaceTabNavigatorObserver extends NavigatorObserver {
     onChanged();
   }
 
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    if (oldRoute is PageRoute<dynamic>) _pageRouteCount--;
-    if (newRoute is PageRoute<dynamic>) _pageRouteCount++;
-    onChanged();
-  }
 }
 
 class _SpaceSearchScreen extends StatefulWidget {

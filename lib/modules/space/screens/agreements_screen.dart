@@ -2772,8 +2772,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _field(_witnessName, 'Witness Name (optional)'),
 
         if (_agreementClausesVisible) ...[
-          _buildAgreementFormattingToolbar(),
-          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _buildAgreementFormattingToolbar(),
+          ),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: InputDecorator(

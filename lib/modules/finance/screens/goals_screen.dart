@@ -708,7 +708,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: _loading
           ? Center(child: CircularProgressIndicator())
           : RefreshIndicator(

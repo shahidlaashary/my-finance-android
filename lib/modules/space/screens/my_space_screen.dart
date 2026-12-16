@@ -431,7 +431,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     return Theme(
       data: spaceTheme.copyWith(
         appBarTheme: spaceTheme.appBarTheme.copyWith(
-          leadingWidth: 48,
+          leadingWidth: 36,
           titleSpacing: 0,
         ),
       ),

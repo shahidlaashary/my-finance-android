@@ -10,7 +10,7 @@ class CatalogManagementScreen extends StatelessWidget {
   static const _entries = <({String title, String subtitle, String section, IconData icon})>[
     (title: 'Artists', subtitle: 'Manage existing artist profiles', section: 'Artists', icon: Icons.person_outline_rounded),
     (title: 'Compositions', subtitle: 'Manage compositions and existing credits', section: 'Compositions', icon: Icons.library_music_outlined),
-    (title: 'Contributors', subtitle: 'Assign contributor roles to existing artist profiles', section: 'Contributors', icon: Icons.groups_outlined),
+    (title: 'Contributors', subtitle: 'Reuse existing Artist profiles for contributor credits', section: 'Contributors', icon: Icons.groups_outlined),
     (title: 'Releases', subtitle: 'Manage releases and their details', section: 'Releases', icon: Icons.album_outlined),
     (title: 'Tracks', subtitle: 'Manage tracks through their parent release form', section: 'Tracks', icon: Icons.audiotrack_outlined),
     (title: 'Territories', subtitle: 'Manage territories used by Rights Management', section: 'Territories', icon: Icons.public_outlined),

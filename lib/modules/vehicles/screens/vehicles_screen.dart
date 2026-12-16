@@ -980,7 +980,6 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface, foregroundColor: _ink, elevation: 0,
         titleSpacing: 16, toolbarHeight: 56,

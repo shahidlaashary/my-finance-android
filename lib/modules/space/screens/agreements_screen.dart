@@ -2336,7 +2336,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ),
         const Divider(height: 1),
         Expanded(
-          child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [
+          child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: [
         if (!_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

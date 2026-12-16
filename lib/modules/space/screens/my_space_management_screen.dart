@@ -49,8 +49,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   Widget _industryPartnersScreen(BuildContext context) => IndustryPartnersScreen(
         onOpenEntity: (entity) {
-          Navigator.of(context).pop();
-          Navigator.of(context).pop();
           widget.onOpenCatalogEntity?.call(entity);
         },
       );

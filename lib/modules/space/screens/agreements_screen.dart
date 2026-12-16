@@ -54,9 +54,40 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   }
 
   Future<void> _openForm([Map<String, Object?>? record]) async {
-    await Navigator.push(context, MaterialPageRoute(
-      builder: (_) => AgreementFormScreen(record: record),
-    ));
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheet) {
+        final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
+        final height = MediaQuery.sizeOf(sheet).height;
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: keyboard > 0
+                  ? (height - keyboard).clamp(220.0, height).toDouble()
+                  : height * .94,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Theme.of(sheet).colorScheme.surface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: AgreementFormScreen(record: record),
+            ),
+          ),
+        );
+      },
+    );
+    if (!mounted) return;
     refreshAgreements();
   }
 

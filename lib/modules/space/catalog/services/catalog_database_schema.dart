@@ -25,6 +25,16 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS artist_contributor_roles (
+        artist_id TEXT NOT NULL,
+        role TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (artist_id, role),
+        FOREIGN KEY (artist_id) REFERENCES artists(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS companies (
         id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         contact_person TEXT, email TEXT, phone TEXT, website TEXT, address TEXT, country TEXT,

@@ -163,6 +163,35 @@ void main() {
     expect(rows, isEmpty);
   });
 
+  test('manages Stores and Platforms and links multiple platforms to a release', () async {
+    await catalogue.savePlatform(name: 'Spotify', type: 'streaming',
+      website: 'https://spotify.com', active: true);
+    await catalogue.savePlatform(name: 'Apple Music', type: 'streaming', active: true);
+    final platforms = await catalogue.platforms();
+    expect(platforms.map((row) => row['name']).toSet(), {'Spotify', 'Apple Music'});
+    final spotify = platforms.firstWhere((row) => row['name'] == 'Spotify');
+    final appleMusic = platforms.firstWhere((row) => row['name'] == 'Apple Music');
+    expect(spotify['website'], 'https://spotify.com');
+    expect(spotify['is_active'], 1);
+
+    final releaseId = await catalogue.createRelease(
+      title: 'Platform-linked Release', releaseType: 'single');
+    await catalogue.replaceReleasePlatforms(releaseId, [
+      spotify['id'].toString(), appleMusic['id'].toString(),
+    ]);
+    expect((await catalogue.releasePlatformIds(releaseId)).toSet(),
+      {spotify['id'].toString(), appleMusic['id'].toString()});
+
+    await catalogue.savePlatform(id: spotify['id'].toString(),
+      name: 'Spotify', type: 'streaming', active: false);
+    expect((await catalogue.platforms()).firstWhere(
+      (row) => row['id'] == spotify['id'])['is_active'], 0);
+
+    await catalogue.deletePlatform(appleMusic['id'].toString());
+    expect((await catalogue.releasePlatformIds(releaseId)),
+      [spotify['id'].toString()]);
+  });
+
   test('updates release and track catalogue details', () async {
     await catalogue.createRelease(title: 'Release Old', releaseType: 'single');
     final release = (await catalogue.releaseCatalogue()).single;

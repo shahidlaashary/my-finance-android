@@ -355,7 +355,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             if (section == null) return;
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => CatalogueScreen(initialSection: section),
+                builder: (_) => CatalogueScreen(initialSection: section, showAppBar: true),
               ),
             );
           },
@@ -366,6 +366,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 builder: (_) => const CatalogueScreen(
                   initialSection: 'Royalties',
                   openRoyaltyReportsOnStart: true,
+                  showAppBar: true,
                 ),
               ),
             );
@@ -381,7 +382,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             };
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => CatalogueScreen(initialSection: section),
+                builder: (_) => CatalogueScreen(initialSection: section, showAppBar: true),
               ),
             );
           },
@@ -644,32 +645,27 @@ class _SpaceTabNavigatorObserver extends NavigatorObserver {
   _SpaceTabNavigatorObserver(this.onChanged);
 
   final VoidCallback onChanged;
-  int _pageRouteCount = 0;
 
-  bool get canPop => _pageRouteCount > 1;
+  bool get canPop => navigator?.canPop() ?? false;
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PageRoute<dynamic>) {
-      _pageRouteCount++;
-      onChanged();
-    }
+    onChanged();
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PageRoute<dynamic>) {
-      _pageRouteCount--;
-      onChanged();
-    }
+    onChanged();
   }
 
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PageRoute<dynamic>) {
-      _pageRouteCount--;
-      onChanged();
-    }
+    onChanged();
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    onChanged();
   }
 
   @override

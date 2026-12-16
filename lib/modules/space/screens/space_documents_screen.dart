@@ -471,6 +471,25 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                                   fields[index - 1].key == 'date_of_birth') {
                                 return const SizedBox.shrink();
                               }
+                              if (field.key == 'nationality' &&
+                                  index + 1 < fields.length &&
+                                  fields[index + 1].key == 'issuing_authority') {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: Row(
+                                    children: [
+                                      Expanded(child: buildCategoryField(field)),
+                                      SizedBox(width: 10),
+                                      Expanded(child: buildCategoryField(fields[index + 1])),
+                                    ],
+                                  ),
+                                );
+                              }
+                              if (field.key == 'issuing_authority' &&
+                                  index > 0 &&
+                                  fields[index - 1].key == 'nationality') {
+                                return const SizedBox.shrink();
+                              }
                               return Padding(
                                 padding: EdgeInsets.only(
                                   bottom: index == fields.length - 1 ? 0 : 12,

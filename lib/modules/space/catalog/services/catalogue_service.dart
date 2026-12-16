@@ -148,9 +148,11 @@ class CatalogueService {
     });
   }
 
-  Future<List<Map<String, Object?>>> territories() async =>
-      (await _db).query('catalog_territories',
-        orderBy: "CASE territory_type WHEN 'region' THEN 0 ELSE 1 END, name COLLATE NOCASE");
+  Future<List<Map<String, Object?>>> territories() async {
+    await ensureDefaultTerritories();
+    return (await _db).query('catalog_territories',
+      orderBy: "CASE territory_type WHEN 'region' THEN 0 ELSE 1 END, name COLLATE NOCASE");
+  }
 
   Future<void> saveTerritory({
     String? id, required String name, required String type, String? parentRegion,
@@ -173,11 +175,23 @@ class CatalogueService {
         'created_at': now, 'updated_at': now,
       });
     } else {
-      await db.update('catalog_territories', {
-        'name': cleanName, 'territory_type': type,
-        'parent_region': type == 'country' ? parent : null,
-        'updated_at': now,
-      }, where: 'id = ?', whereArgs: [id]);
+      await db.transaction((txn) async {
+        final current = await txn.query('catalog_territories',
+          columns: ['name', 'territory_type'],
+          where: 'id = ?', whereArgs: [id], limit: 1);
+        if (current.isEmpty) throw ArgumentError('Territory was not found.');
+        final oldName = current.first['name'].toString();
+        final oldType = current.first['territory_type'].toString();
+        if (oldType == 'region' && type == 'region' && oldName != cleanName) {
+          await txn.update('catalog_territories', {'parent_region': cleanName, 'updated_at': now},
+            where: 'parent_region = ?', whereArgs: [oldName]);
+        }
+        await txn.update('catalog_territories', {
+          'name': cleanName, 'territory_type': type,
+          'parent_region': type == 'country' ? parent : null,
+          'updated_at': now,
+        }, where: 'id = ?', whereArgs: [id]);
+      });
     }
   }
 

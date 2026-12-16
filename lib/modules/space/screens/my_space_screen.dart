@@ -204,7 +204,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     }
     final extension = p.extension(path).toLowerCase();
     if (extension == '.pdf') {
-      await (navigator ?? _tabNavigatorKeys[1]!.currentState)?.push<void>(MaterialPageRoute(builder: (_) => SpacePdfReaderScreen(item: item)));
+      await (navigator ?? _tabNavigatorKeys[1]!.currentState)?.push<void>(PageRouteBuilder<void>(pageBuilder: (_, __, ___) => SpacePdfReaderScreen(item: item)));
     } else {
       await OpenFilex.open(path);
     }

@@ -428,6 +428,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       },
       child: Scaffold(
       appBar: _activeTabCanPop ? null : AppBar(
+        leading: _canHandleCatalogueBack
+            ? IconButton(
+                tooltip: 'Back',
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: _handleBack,
+              )
+            : null,
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,

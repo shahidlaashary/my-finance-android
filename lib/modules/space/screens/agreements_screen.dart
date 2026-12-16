@@ -1844,6 +1844,40 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         EdgeInsets.zero,
                       ),
                       minimumSize: const WidgetStatePropertyAll<Size>(
+                        Size(30, 30),
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                  iconButtonUnselectedData: quill.IconButtonData(
+                    color: colors.onSurface,
+                    style: ButtonStyle(
+                      padding: const WidgetStatePropertyAll<EdgeInsets>(
+                        EdgeInsets.zero,
+                      ),
+                      minimumSize: const WidgetStatePropertyAll<Size>(
+                        Size(30, 30),
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ),
+              ),
+              // Keep the four alignment controls at their original spacing.
+              selectAlignmentButtons: quill.QuillToolbarSelectAlignmentButtonOptions(
+                iconTheme: quill.QuillIconTheme(
+                  iconButtonSelectedData: quill.IconButtonData(
+                    color: colors.onPrimaryContainer,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStatePropertyAll<Color>(
+                        colors.primaryContainer,
+                      ),
+                      padding: const WidgetStatePropertyAll<EdgeInsets>(
+                        EdgeInsets.zero,
+                      ),
+                      minimumSize: const WidgetStatePropertyAll<Size>(
                         Size(32, 32),
                       ),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,

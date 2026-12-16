@@ -2381,7 +2381,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
-                height: 40,
+                height: 48,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -2403,6 +2403,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       ),
                     ),
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
                       visualDensity: VisualDensity.compact,
                       tooltip: 'Close',
                       onPressed: _saving ? null : () => Navigator.pop(context),

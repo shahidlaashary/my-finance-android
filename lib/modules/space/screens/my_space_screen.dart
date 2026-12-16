@@ -350,6 +350,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 title: Text(item['title'] as String, maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: Text('Book • ${size.toStringAsFixed(1)} MB$progress', maxLines: 2),
                 trailing: PopupMenuButton<String>(
+                  useRootNavigator: true,
                   onSelected: (value) {
                     if (value == 'open') _openItem(item);
                     if (value == 'delete') _deleteItem(item);

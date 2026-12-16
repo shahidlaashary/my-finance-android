@@ -398,15 +398,15 @@ class _RightsFormsState extends State<RightsForms> {
 
   List<Widget> _fields() {
     switch (widget.kind) {
-      case 'Holder':
+      case 'Rights Holder':
         return [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(flex: 4, child: _dropdown<String>('Holder type', _holderType, const [
+            Expanded(flex: 4, child: _dropdown<String>('Rights Holder type', _holderType, const [
               DropdownMenuItem(value: 'individual', child: Text('Individual')),
               DropdownMenuItem(value: 'business', child: Text('Business')),
             ], (v) => setState(() => _holderType = v ?? 'individual'))),
             const SizedBox(width: 10),
-            Expanded(flex: 6, child: _field(_name, 'Rights holder name')),
+            Expanded(flex: 6, child: _field(_name, 'Rights Holder name')),
           ]),
           _field(_contact, 'Contact details', required: false),
           _field(_notes, 'Notes', required: false, lines: 2),
@@ -414,7 +414,7 @@ class _RightsFormsState extends State<RightsForms> {
       case 'Ownership':
         return [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _dropdown<String>('Rights holder', _holderId, widget.holders.map((h) =>
+            Expanded(child: _dropdown<String>('Rights Holder', _holderId, widget.holders.map((h) =>
               DropdownMenuItem<String>(value: h['id'].toString(), child: Text(h['name'].toString()))).toList(),
               (v) => setState(() => _holderId = v), required: true)),
             const SizedBox(width: 10),
@@ -598,7 +598,7 @@ class _RightsFormsState extends State<RightsForms> {
         ),
       ),
       segments: const [
-        ButtonSegment(value: 'Holder', label: FittedBox(fit: BoxFit.scaleDown, child: Text('Holder', maxLines: 1, softWrap: false))),
+        ButtonSegment(value: 'Rights Holder', label: FittedBox(fit: BoxFit.scaleDown, child: Text('Rights Holder', maxLines: 1, softWrap: false))),
         ButtonSegment(value: 'Ownership', label: FittedBox(fit: BoxFit.scaleDown, child: Text('Ownership', maxLines: 1, softWrap: false))),
         ButtonSegment(value: 'License', label: FittedBox(fit: BoxFit.scaleDown, child: Text('License', maxLines: 1, softWrap: false))),
         ButtonSegment(value: 'Claim', label: FittedBox(fit: BoxFit.scaleDown, child: Text('Claim', maxLines: 1, softWrap: false))),
@@ -634,9 +634,9 @@ class _RightsFormsState extends State<RightsForms> {
   );
 }
 
-class HolderForm extends RightsForms {
-  const HolderForm({Key? key, required List<Map<String,Object?>> holders, required RightsFormSave onSave})
-      : super(key:key,kind:'Holder',holders:holders,onSave:onSave);
+class RightsHolderForm extends RightsForms {
+  const RightsHolderForm({Key? key, required List<Map<String,Object?>> holders, required RightsFormSave onSave})
+      : super(key:key,kind:'Rights Holder',holders:holders,onSave:onSave);
 }
 class OwnershipForm extends RightsForms {
   const OwnershipForm({Key? key, required List<Map<String,Object?>> holders, required RightsFormSave onSave})

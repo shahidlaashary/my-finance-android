@@ -89,7 +89,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   void _selectTab(int index) {
     if (index == 3) {
       Navigator.of(context, rootNavigator: true).push<void>(
-        CupertinoPageRoute<void>(builder: (_) => const AiMusicScreen()),
+        MaterialPageRoute<void>(builder: (_) => const AiMusicScreen()),
       );
       return;
     }
@@ -131,10 +131,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Future<void> _openAgreementForm() async {
     if (!mounted) return;
     _selectTab(4);
-    await _tabNavigatorKeys[4]!.currentState?.push<void>(PageRouteBuilder<void>(
-      pageBuilder: (_, __, ___) => const AgreementFormScreen(),
-      transitionDuration: Duration.zero,
-      reverseTransitionDuration: Duration.zero,
+    await _tabNavigatorKeys[4]!.currentState?.push<void>(MaterialPageRoute<void>(
+      builder: (_) => const AgreementFormScreen(),
     ));
     if (!mounted) return;
     _workKey.currentState?.refreshAgreements();
@@ -204,7 +202,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     }
     final extension = p.extension(path).toLowerCase();
     if (extension == '.pdf') {
-      await (navigator ?? _tabNavigatorKeys[1]!.currentState)?.push<void>(PageRouteBuilder<void>(pageBuilder: (_, __, ___) => SpacePdfReaderScreen(item: item)));
+      await (navigator ?? _tabNavigatorKeys[1]!.currentState)?.push<void>(MaterialPageRoute<void>(builder: (_) => SpacePdfReaderScreen(item: item)));
     } else {
       await OpenFilex.open(path);
     }
@@ -568,20 +566,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Widget _buildTabNavigator(int index) {
     return _MySpaceKeepAlivePage(
       key: ValueKey('my-space-tab-$index'),
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          pageTransitionsTheme: PageTransitionsTheme(
-            builders: <TargetPlatform, PageTransitionsBuilder>{
-              TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-              TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-              TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-              TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
-              TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
-              TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
-            },
-          ),
-        ),
-        child: Navigator(
+      child: Navigator(
       key: _tabNavigatorKeys[index],
       observers: [_tabNavigatorObservers[index]!],
       onGenerateInitialRoutes: (navigator, initialRoute) => [
@@ -832,7 +817,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   Future<void> _openEStampScanner() async {
     final scanned = await Navigator.push<EStampScanResult>(
       context,
-      CupertinoPageRoute(builder: (_) => const EStampScannerScreen()),
+      MaterialPageRoute(builder: (_) => const EStampScannerScreen()),
     );
     if (scanned == null || !mounted) return;
 

@@ -24,7 +24,7 @@ const Map<String, List<_DocumentCategoryField>> _documentCategoryFields = {
     _DocumentCategoryField('date_of_birth', 'Date of Birth', Icons.cake_outlined),
     _DocumentCategoryField('gender', 'Gender', Icons.wc_outlined),
     _DocumentCategoryField('nationality', 'Nationality', Icons.flag_outlined),
-    _DocumentCategoryField('document_type', 'Document Type', Icons.description_outlined),
+    _DocumentCategoryField('issuing_authority', 'Issuing Authority', Icons.account_balance_outlined),
   ],
   'Vehicle': [
     _DocumentCategoryField('registration_number', 'Registration Number', Icons.confirmation_number_outlined),

@@ -31,7 +31,7 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
     });
   }
 
-  void _push(Widget screen) => Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => screen));
+  void _push(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   void _open(String option) {
     switch (option) {

@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:my_finance/modules/space/screens/space_pdf_reader_screen.dart';
 import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
-import 'package:my_finance/modules/space/services/space_documents_service.dart';
+import 'package:my_finance/modules/space/services/documents_service.dart';
 import 'package:my_finance/modules/space/screens/work_screen.dart';
 import 'package:my_finance/modules/space/screens/agreements_screen.dart';
 import 'package:my_finance/modules/space/screens/e_stamp_scanner_screen.dart';
@@ -718,7 +718,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
       }
       if (_type == 'All' || _type == 'agreements') {
       if (_type == 'All' || _type == 'document') {
-        final documents = await SpaceDocumentsService.instance.getDocuments(
+        final documents = await DocumentsService.instance.getDocuments(
           category: _documentCategory, filter: _documentStatusFilter,
         );
         for (final document in documents) {

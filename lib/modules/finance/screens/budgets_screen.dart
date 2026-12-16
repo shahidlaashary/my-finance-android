@@ -200,7 +200,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                   ]),
                   if (attachmentBudgetId != null) ...[
                     const SizedBox(height: 8),
-                    AttachmentSection(ownerType: 'budget', ownerId: attachmentBudgetId!),
+                    AttachmentSection(ownerType: 'budget', ownerId: attachmentBudgetId!, readOnly: false),
                   ],
                   SizedBox(height: 12),
                   Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sheetContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں')))), SizedBox(width: 10),

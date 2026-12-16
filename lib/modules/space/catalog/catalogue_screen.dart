@@ -156,8 +156,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   static const _catalogueTabNames = [
-    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Territories', 'Stores / Platforms', 'Royalties',
-    'Rights Holders', 'Ownerships', 'Licenses', 'Claims',
+    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Territories', 'Royalties',
+    'Rights Holders', 'Ownerships', 'Licenses', 'Claims', 'Stores / Platforms',
   ];
 
   @override

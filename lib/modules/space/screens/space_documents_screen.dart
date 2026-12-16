@@ -484,9 +484,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                                   index + 1 < fields.length &&
                                   fields[index + 1].key == 'issuing_authority') {
                                 return Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom: index + 1 == fields.length - 1 ? 0 : 12,
-                                  ),
+                                  padding: const EdgeInsets.only(bottom: 12),
                                   child: Row(
                                     children: [
                                       Expanded(child: buildCategoryField(field)),

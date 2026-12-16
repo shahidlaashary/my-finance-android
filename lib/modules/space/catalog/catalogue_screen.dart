@@ -82,9 +82,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final navigator = _sectionNavigatorKey.currentState;
       if (navigator == null) return;
       navigator.pushAndRemoveUntil<void>(
-        PageRouteBuilder<void>(
+        MaterialPageRoute<void>(
           settings: RouteSettings(name: 'catalogue:$section'),
-          pageBuilder: (_, __, ___) => _sectionPage(section),
+          builder: (_) => _sectionPage(section),
         ),
         (route) => false,
       );
@@ -186,9 +186,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       if (!mounted) return;
       final navigator = _sectionNavigatorKey.currentState;
       if (navigator == null) return;
-      final route = PageRouteBuilder<void>(
+      final route = MaterialPageRoute<void>(
         settings: RouteSettings(name: 'catalogue:$section'),
-        pageBuilder: (_, __, ___) => _sectionPage(section),
+        builder: (_) => _sectionPage(section),
       );
       if (addToHistory) {
         navigator.push<void>(route);

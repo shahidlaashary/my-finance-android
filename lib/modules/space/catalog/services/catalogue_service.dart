@@ -129,22 +129,32 @@ class CatalogueService {
 
   Future<void> ensureDefaultTerritories() async {
     final db = await _db;
-    final count = Sqflite.firstIntValue(
-      await db.rawQuery('SELECT COUNT(*) FROM catalog_territories'),
-    ) ?? 0;
-    if (count > 0) return;
     final now = _now();
     await db.transaction((txn) async {
+      // Add only missing built-in names. Existing records (including user edits)
+      // keep their IDs, types, parent regions, and other stored values.
+      final existingRows = await txn.query(
+        'catalog_territories',
+        columns: ['name'],
+      );
+      final existingNames = existingRows
+          .map((row) => row['name'].toString().toLowerCase())
+          .toSet();
+
       for (final entry in AgreementTerritoryService.regions.entries.take(6)) {
-        await txn.insert('catalog_territories', {
-          'id': _id('territory'), 'name': entry.key,
-          'territory_type': 'region', 'parent_region': null,
-          'created_at': now, 'updated_at': now,
-        });
+        final regionKey = entry.key.toLowerCase();
+        if (existingNames.add(regionKey)) {
+          await txn.insert('catalog_territories', {
+            'id': _id('territory'), 'name': entry.key,
+            'territory_type': 'region', 'parent_region': null,
+            'created_at': now, 'updated_at': now,
+          });
+        }
+
         for (final country in entry.value) {
-          final exists = await txn.query('catalog_territories',
-            columns: ['id'], where: 'name = ?', whereArgs: [country], limit: 1);
-          if (exists.isNotEmpty) continue;
+          // Territory names are globally unique; never duplicate or re-parent
+          // a country that already exists in the user's catalogue.
+          if (!existingNames.add(country.toLowerCase())) continue;
           await txn.insert('catalog_territories', {
             'id': _id('territory'), 'name': country,
             'territory_type': 'country', 'parent_region': entry.key,

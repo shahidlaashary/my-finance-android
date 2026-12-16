@@ -432,26 +432,50 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                               ),
                             ),
                             SizedBox(height: 9),
-                            ...(_documentCategoryFields[category]!).asMap().entries.map((entry) {
-                              final field = entry.value;
-                              final controller = categoryControllers.putIfAbsent(
-                                field.key,
-                                () => TextEditingController(),
-                              );
-                              return Column(
-                                children: [
-                                  TextFormField(
-                                    controller: controller,
-                                    textCapitalization: TextCapitalization.sentences,
-                                    keyboardType: field.key == 'amount' ||
-                                            field.key == 'passing_year'
-                                        ? TextInputType.number
-                                        : TextInputType.text,
-                                    decoration: decoration(field.label, field.icon),
+                            ...List.generate(_documentCategoryFields[category]!.length, (index) {
+                              final fields = _documentCategoryFields[category]!;
+                              final field = fields[index];
+
+                              TextFormField buildCategoryField(_DocumentCategoryField item) {
+                                final controller = categoryControllers.putIfAbsent(
+                                  item.key,
+                                  () => TextEditingController(),
+                                );
+                                return TextFormField(
+                                  controller: controller,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  keyboardType: item.key == 'amount' ||
+                                          item.key == 'passing_year'
+                                      ? TextInputType.number
+                                      : TextInputType.text,
+                                  decoration: decoration(item.label, item.icon),
+                                );
+                              }
+
+                              if (field.key == 'date_of_birth' &&
+                                  index + 1 < fields.length &&
+                                  fields[index + 1].key == 'gender') {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: Row(
+                                    children: [
+                                      Expanded(child: buildCategoryField(field)),
+                                      SizedBox(width: 10),
+                                      Expanded(child: buildCategoryField(fields[index + 1])),
+                                    ],
                                   ),
-                                  if (entry.key != _documentCategoryFields[category]!.length - 1)
-                                    SizedBox(height: 12),
-                                ],
+                                );
+                              }
+                              if (field.key == 'gender' &&
+                                  index > 0 &&
+                                  fields[index - 1].key == 'date_of_birth') {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: index == fields.length - 1 ? 0 : 12,
+                                ),
+                                child: buildCategoryField(field),
                               );
                             }),
                           ],

@@ -125,6 +125,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   List<Map<String, Object?>> _audioFiles = [];
   List<Map<String, Object?>> _artists = [];
   List<Map<String, Object?>> _contributors = [];
+  List<Map<String, Object?>> _territories = [];
   List<Map<String, Object?>> _labels = [];
   List<Map<String, Object?>> _companies = [];
   List<Map<String, Object?>> _publishers = [];
@@ -271,7 +272,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           allTracks.add({...track, 'release_title': releaseRows[i]['title']});
         }
       }
+      await _service.ensureDefaultTerritories();
       final contributorRows = await _service.contributors();
+      final territoryRows = await _service.territories();
       final audioFiles = await _mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
       if (!mounted) return;
       _setState(() {
@@ -284,6 +287,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _audioFiles = audioFiles.map((file) => file.toMap()).toList();
         _artists = values[3] as List<Map<String, Object?>>;
         _contributors = contributorRows;
+        _territories = territoryRows;
         _labels = values[4] as List<Map<String, Object?>>;
         _companies = values[5] as List<Map<String, Object?>>;
         _publishers = values[6] as List<Map<String, Object?>>;
@@ -2362,6 +2366,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       ),
       floatingActionButton: switch (_activeTabName) {
         'Contributors' => FloatingActionButton.extended(onPressed: _openContributorEditor, icon: const Icon(Icons.add), label: const Text('Assign Roles')),
+        'Territories' => FloatingActionButton.extended(onPressed: _openTerritoryEditor, icon: const Icon(Icons.add), label: const Text('Add Territory')),
         'Artists' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Artist'), icon: const Icon(Icons.add), label: const Text('Add Artist')),
         'Releases' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Release'), icon: const Icon(Icons.add), label: const Text('Add Release')),
         'Compositions' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Composition'), icon: const Icon(Icons.add), label: const Text('Add Composition')),
@@ -2471,6 +2476,112 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     );
     if (confirmed != true) return;
     await _service.deleteArtistContributorRoles(row['id'].toString());
+    await _refreshRecords();
+  }
+
+  Future<void> _openTerritoryEditor({Map<String, Object?>? existing}) async {
+    final nameController = TextEditingController(text: existing?['name']?.toString() ?? '');
+    String type = existing?['territory_type']?.toString() ?? 'country';
+    String? parent = existing?['parent_region']?.toString();
+    final regions = _territories
+        .where((row) => row['territory_type'] == 'region')
+        .map((row) => row['name'].toString()).toList();
+    if (type == 'country' && parent == null && regions.isNotEmpty) parent = regions.first;
+    final formKey = GlobalKey<FormState>();
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            title: Text(existing == null ? 'Add Territory' : 'Edit Territory'),
+            content: SizedBox(
+              width: 360,
+              child: Form(
+                key: formKey,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  TextFormField(
+                    controller: nameController,
+                    autofocus: true,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(labelText: 'Name'),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'Name is required' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: type,
+                    decoration: const InputDecoration(labelText: 'Type'),
+                    items: const [
+                      DropdownMenuItem(value: 'region', child: Text('Region')),
+                      DropdownMenuItem(value: 'country', child: Text('Country')),
+                    ],
+                    onChanged: (value) => setDialogState(() {
+                      type = value ?? 'country';
+                      if (type == 'region') parent = null;
+                      else if (parent == null && regions.isNotEmpty) parent = regions.first;
+                    }),
+                  ),
+                  if (type == 'country') ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: regions.contains(parent) ? parent : null,
+                      decoration: const InputDecoration(labelText: 'Region'),
+                      items: regions.map((region) => DropdownMenuItem(
+                        value: region, child: Text(region),
+                      )).toList(),
+                      onChanged: (value) => setDialogState(() => parent = value),
+                      validator: (value) => value == null ? 'Select a region' : null,
+                    ),
+                  ],
+                ]),
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel')),
+              FilledButton(
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) return;
+                  try {
+                    await _service.saveTerritory(
+                      id: existing?['id']?.toString(),
+                      name: nameController.text,
+                      type: type,
+                      parentRegion: parent,
+                    );
+                    await _refreshRecords();
+                    if (dialogContext.mounted) Navigator.pop(dialogContext);
+                  } catch (error) {
+                    _showMessage('Unable to save territory: $error');
+                  }
+                },
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } finally {
+      nameController.dispose();
+    }
+  }
+
+  Future<void> _deleteTerritory(Map<String, Object?> row) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Territory?'),
+        content: Text('Delete ${row['name']}? If it is a region, its country entries will also be deleted.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _service.deleteTerritory(row['id'].toString());
     await _refreshRecords();
   }
 
@@ -2595,12 +2706,22 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         tabName: 'Contributors',
         listLayout: true,
       ),
-      'Territories' => _empty(
-        'Territory catalogue',
-        'Territory selection currently uses the shared built-in list in Rights Management forms. Editable territory CRUD is not connected yet.',
-        Icons.public_outlined,
-        addLabel: 'Open Rights Management',
-        onAdd: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RightsManagementScreen())),
+      'Territories' => _catalogueList(
+        _visibleRows(_territories, 'Territories'),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Territory',
+          title: row['name']?.toString() ?? '',
+          subtitle: row['territory_type'] == 'region'
+              ? 'Region'
+              : 'Country • ${row['parent_region'] ?? '—'}',
+          icon: Icons.public_outlined,
+          onTap: () => _openTerritoryEditor(existing: row),
+          onEdit: () => _openTerritoryEditor(existing: row),
+          onDelete: () => _deleteTerritory(row),
+        ),
+        'No territories yet',
+        'Manage the same regions and countries used in Rights Management territory selection.',
+        Icons.public_outlined, tabName: 'Territories', listLayout: true,
       ),
       'Compositions' => _catalogueList(
         _visibleRows(_compositions, 'Compositions'),

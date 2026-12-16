@@ -349,6 +349,66 @@ class CatalogueService {
     }, where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<List<Map<String, Object?>>> platforms() async =>
+      (await _db).query('catalog_platforms', orderBy: 'name COLLATE NOCASE');
+
+  Future<void> savePlatform({String? id, required String name, required String type,
+    String? website, required bool active}) async {
+    final cleanName = name.trim();
+    const types = {'streaming', 'download_store', 'video_platform'};
+    if (cleanName.isEmpty || !types.contains(type)) {
+      throw ArgumentError('Enter a platform name and select a valid platform type.');
+    }
+    final cleanWebsite = website?.trim();
+    final db = await _db;
+    final now = _now();
+    if (id == null) {
+      await db.insert('catalog_platforms', {
+        'id': _id('catalog_platform'), 'name': cleanName, 'platform_type': type,
+        'website': cleanWebsite == null || cleanWebsite.isEmpty ? null : cleanWebsite,
+        'is_active': active ? 1 : 0, 'created_at': now, 'updated_at': now,
+      });
+    } else {
+      await db.update('catalog_platforms', {
+        'name': cleanName, 'platform_type': type,
+        'website': cleanWebsite == null || cleanWebsite.isEmpty ? null : cleanWebsite,
+        'is_active': active ? 1 : 0, 'updated_at': now,
+      }, where: 'id = ?', whereArgs: [id]);
+    }
+  }
+
+  Future<void> deletePlatform(String id) async {
+    if (id.trim().isEmpty) throw ArgumentError('Platform ID is required.');
+    await (await _db).delete('catalog_platforms', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<String>> releasePlatformIds(String releaseId) async {
+    final rows = await (await _db).query('release_platforms',
+      columns: ['platform_id'], where: 'release_id = ?', whereArgs: [releaseId]);
+    return rows.map((row) => row['platform_id'].toString()).toList();
+  }
+
+  Future<void> replaceReleasePlatforms(String releaseId, List<String> platformIds) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      final release = await txn.query('releases', columns: ['id'],
+        where: 'id = ?', whereArgs: [releaseId], limit: 1);
+      if (release.isEmpty) throw ArgumentError('Release was not found.');
+      final ids = platformIds.map((id) => id.trim()).where((id) => id.isNotEmpty).toSet();
+      for (final id in ids) {
+        final rows = await txn.query('catalog_platforms', columns: ['id'],
+          where: 'id = ?', whereArgs: [id], limit: 1);
+        if (rows.isEmpty) throw ArgumentError('A selected Store / Platform was not found.');
+      }
+      await txn.delete('release_platforms', where: 'release_id = ?', whereArgs: [releaseId]);
+      for (final id in ids) {
+        await txn.insert('release_platforms', {
+          'release_id': releaseId, 'platform_id': id, 'created_at': _now(),
+        });
+      }
+    });
+  }
+
   Future<String> createRelease({
     required String title,
     required String releaseType,
@@ -739,6 +799,9 @@ class CatalogueService {
         case 'Distributor':
           await txn.delete('distributors', where: 'id = ?', whereArgs: [id]);
           break;
+        case 'Platform':
+          await txn.delete('catalog_platforms', where: 'id = ?', whereArgs: [id]);
+          break;
         case 'Publisher':
           await txn.rawUpdate('''
             UPDATE compositions SET publisher_name = NULL
@@ -784,6 +847,9 @@ class CatalogueService {
           case 'Distributor':
             await txn.update('releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
             await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Platform':
+            await txn.delete('catalog_platforms', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Publisher':
             await txn.rawUpdate('''

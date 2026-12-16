@@ -352,8 +352,14 @@ class CatalogueService {
   Future<List<Map<String, Object?>>> platforms() async =>
       (await _db).query('catalog_platforms', orderBy: 'name COLLATE NOCASE');
 
+  Future<List<String>> platformTerritoryIds(String platformId) async {
+    final rows = await (await _db).query('catalog_platform_territories',
+      columns: ['territory_id'], where: 'platform_id = ?', whereArgs: [platformId]);
+    return rows.map((row) => row['territory_id'].toString()).toList();
+  }
+
   Future<void> savePlatform({String? id, required String name, required String type,
-    String? website, required bool active}) async {
+    String? website, required bool active, List<String> territoryIds = const []}) async {
     final cleanName = name.trim();
     const types = {'streaming', 'download_store', 'video_platform'};
     if (cleanName.isEmpty || !types.contains(type)) {
@@ -362,19 +368,37 @@ class CatalogueService {
     final cleanWebsite = website?.trim();
     final db = await _db;
     final now = _now();
-    if (id == null) {
-      await db.insert('catalog_platforms', {
-        'id': _id('catalog_platform'), 'name': cleanName, 'platform_type': type,
-        'website': cleanWebsite == null || cleanWebsite.isEmpty ? null : cleanWebsite,
-        'is_active': active ? 1 : 0, 'created_at': now, 'updated_at': now,
-      });
-    } else {
-      await db.update('catalog_platforms', {
-        'name': cleanName, 'platform_type': type,
-        'website': cleanWebsite == null || cleanWebsite.isEmpty ? null : cleanWebsite,
-        'is_active': active ? 1 : 0, 'updated_at': now,
-      }, where: 'id = ?', whereArgs: [id]);
-    }
+    final platformId = id ?? _id('catalog_platform');
+    await db.transaction((txn) async {
+      if (id == null) {
+        await txn.insert('catalog_platforms', {
+          'id': platformId, 'name': cleanName, 'platform_type': type,
+          'website': cleanWebsite == null || cleanWebsite.isEmpty ? null : cleanWebsite,
+          'is_active': active ? 1 : 0, 'created_at': now, 'updated_at': now,
+        });
+      } else {
+        final changed = await txn.update('catalog_platforms', {
+          'name': cleanName, 'platform_type': type,
+          'website': cleanWebsite == null || cleanWebsite.isEmpty ? null : cleanWebsite,
+          'is_active': active ? 1 : 0, 'updated_at': now,
+        }, where: 'id = ?', whereArgs: [id]);
+        if (changed == 0) throw ArgumentError('Store / Platform was not found.');
+      }
+      final selectedIds = territoryIds.map((value) => value.trim())
+          .where((value) => value.isNotEmpty).toSet();
+      for (final territoryId in selectedIds) {
+        final rows = await txn.query('catalog_territories', columns: ['id'],
+          where: 'id = ?', whereArgs: [territoryId], limit: 1);
+        if (rows.isEmpty) throw ArgumentError('A selected Territory was not found.');
+      }
+      await txn.delete('catalog_platform_territories',
+        where: 'platform_id = ?', whereArgs: [platformId]);
+      for (final territoryId in selectedIds) {
+        await txn.insert('catalog_platform_territories', {
+          'platform_id': platformId, 'territory_id': territoryId, 'created_at': now,
+        });
+      }
+    });
   }
 
   Future<void> deletePlatform(String id) async {

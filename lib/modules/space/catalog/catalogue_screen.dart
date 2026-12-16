@@ -154,7 +154,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   static const _catalogueTabNames = [
     'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Compositions', 'Royalties',
-    'Holders', 'Ownerships', 'Licenses', 'Claims',
+    'Rights Holders', 'Ownerships', 'Licenses', 'Claims',
   ];
 
   @override
@@ -178,7 +178,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   void openRightsSection(String kind, {bool addToHistory = true}) {
     final section = switch (kind) {
-      'Holder' => 'Holders',
+      'Rights Holder' => 'Rights Holders',
       'Ownership' => 'Ownerships',
       'License' => 'Licenses',
       'Claim' => 'Claims',
@@ -2146,7 +2146,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 6),
       (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 7),
       (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 8),
-      (title: 'Holders', count: _rightsHolders.length, icon: Icons.people_outline_rounded, tab: 9),
+      (title: 'Rights Holders', count: _rightsHolders.length, icon: Icons.people_outline_rounded, tab: 9),
       (title: 'Ownerships', count: _ownerships.length, icon: Icons.verified_user_outlined, tab: 10),
       (title: 'Licenses', count: _rightsLicenses.length, icon: Icons.description_outlined, tab: 11),
       (title: 'Claims', count: _rightsClaims.length, icon: Icons.gavel_rounded, tab: 12),
@@ -2467,7 +2467,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         tabName: 'Compositions',
         listLayout: true,
       ),
-      'Holders' => RightsManagementScreen.sectionPage('Holder', embedded: true),
+      'Rights Holders' => RightsManagementScreen.sectionPage('Rights Holder', embedded: true),
       'Ownerships' => RightsManagementScreen.sectionPage('Ownership', embedded: true),
       'Licenses' => RightsManagementScreen.sectionPage('License', embedded: true),
       'Claims' => RightsManagementScreen.sectionPage('Claim', embedded: true),

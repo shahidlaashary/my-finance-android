@@ -1596,8 +1596,8 @@ class TransactionDetailScreen extends StatelessWidget {
               AttachmentSection(
                 ownerType: 'transaction',
                 ownerId: transaction['id'] as int,
-                readOnly: true,
-                showAttachmentMenuWhenReadOnly: true,
+                allowAdd: false,
+                showManagementMenu: true,
               ),
             ],
           );

@@ -161,6 +161,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
               maxLines: 2, overflow: TextOverflow.ellipsis),
             onTap: () => _showDetails(context, row),
             trailing: PopupMenuButton<String>(
+              useRootNavigator: true,
               position: PopupMenuPosition.under,
               padding: EdgeInsets.zero,
               onSelected: (value) async {

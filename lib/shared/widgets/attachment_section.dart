@@ -17,6 +17,7 @@ class AttachmentSection extends StatefulWidget {
   final String ownerType;
   final int ownerId;
   final bool readOnly;
+  final bool showAttachmentMenuWhenReadOnly;
   final bool compact;
 
   const AttachmentSection({
@@ -24,6 +25,7 @@ class AttachmentSection extends StatefulWidget {
     required this.ownerType,
     required this.ownerId,
     this.readOnly = false,
+    this.showAttachmentMenuWhenReadOnly = false,
     this.compact = false,
   });
 
@@ -508,7 +510,9 @@ class _AttachmentSectionState extends State<AttachmentSection> {
                       '${_formatSize(attachment.fileSize)}',
                     ),
                     onTap: () => _openAttachment(attachment),
-                    trailing: widget.readOnly ? null : PopupMenuButton<String>(
+                    trailing: widget.readOnly && !widget.showAttachmentMenuWhenReadOnly
+                        ? null
+                        : PopupMenuButton<String>(
                       onSelected: (value) {
                         if (value == 'open') {
                           _openAttachment(attachment);

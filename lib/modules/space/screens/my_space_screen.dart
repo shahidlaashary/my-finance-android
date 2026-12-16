@@ -589,7 +589,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         ),
       ],
         ),
-      ),
     );
   }
 

@@ -2373,7 +2373,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                if (_agreementFormat.isNotEmpty) ...[
+                  const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -2414,6 +2415,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     ),
                   ],
                 ),
+                ],
               ],
             ),
           ),

@@ -13,7 +13,6 @@ import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/parties/services/party_service.dart';
 import 'package:my_finance/modules/finance/services/transactions_service.dart';
 import 'package:my_finance/modules/committee/services/committee_service.dart';
-import 'package:my_finance/modules/space/services/space_documents_service.dart';
 import 'package:my_finance/modules/installments/services/installment_service.dart';
 import 'package:my_finance/modules/stock/services/stock_service.dart';
 import 'package:my_finance/modules/staff/services/staff_service.dart';
@@ -53,7 +52,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     'Budgets',
     'Goals',
     'Assets',
-    'Documents',
     'Stock',
     'Staff',
     'Installments',
@@ -274,21 +272,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             title: item.name,
             subtitle: 'Asset  ·  ${item.category}${item.isSold ? '  ·  Sold' : ''}',
             icon: Icons.real_estate_agent_outlined,
-            data: data,
-          );
-        }
-      }),
-      _collect(() async {
-        final rows = await SpaceDocumentsService.instance.getDocuments();
-        for (final item in rows) {
-          final data = item.toMap();
-          _addRecord(
-            found,
-            query: query,
-            type: 'Documents',
-            title: item.title,
-            subtitle: 'Document  ·  ${item.category}${item.documentNumber.isEmpty ? '' : '  ·  ${item.documentNumber}'}',
-            icon: Icons.folder_copy_outlined,
             data: data,
           );
         }

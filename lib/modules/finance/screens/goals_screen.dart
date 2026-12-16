@@ -700,13 +700,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 ),
               ],
             ),
-            if (goal.id != null)
-              AttachmentSection(
-                ownerType: 'goal',
-                ownerId: goal.id!,
-                readOnly: true,
-                compact: true,
-              ),
           ],
         ),
       ),

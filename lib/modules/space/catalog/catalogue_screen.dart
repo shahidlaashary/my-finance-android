@@ -2453,7 +2453,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'Tracks' => _catalogueList(
         _visibleRows(_releaseTracks, 'Tracks'),
         (track) {
-          final release = _releases.where((row) => row['id']?.toString() == track['release_id']?.toString()).firstOrNull;
+          final matchingReleases = _releases.where((row) => row['id']?.toString() == track['release_id']?.toString()).toList();
+          final release = matchingReleases.isEmpty ? null : matchingReleases.first;
           return _namedEntityListTile(
             row: track,
             kind: 'Track',
@@ -2479,7 +2480,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         tabName: 'Contributors',
         listLayout: true,
       ),
-      'Territories' => RightsManagementScreen.sectionPage('Ownership', embedded: true),
+      'Territories' => _empty(
+        'Territory catalogue',
+        'Territory selection currently uses the shared built-in list in Rights Management forms. Editable territory CRUD is not connected yet.',
+        Icons.public_outlined,
+        addLabel: 'Open Rights Management',
+        onAdd: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RightsManagementScreen())),
+      ),
       'Compositions' => _catalogueList(
         _visibleRows(_compositions, 'Compositions'),
         (composition) => _namedEntityListTile(

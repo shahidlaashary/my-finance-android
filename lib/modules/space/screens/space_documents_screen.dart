@@ -698,6 +698,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         return PopupMenuButton<String>(
+          useRootNavigator: true,
           tooltip: label,
           position: PopupMenuPosition.under,
           offset: const Offset(0, 4),
@@ -831,43 +832,52 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 9),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _openDetails(document),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(_categoryIcon(document.category), size: 22, color: colors.primary),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _openDetails(document),
+                child: Row(
                   children: [
-                    Text(document.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 2),
-                    Text(document.category, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-                    const SizedBox(height: 2),
-                    Text(_expiryLabel(document), maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: expiryColor, fontWeight: FontWeight.w600)),
+                    Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(_categoryIcon(document.category), size: 22, color: colors.primary),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(document.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
+                          Text(document.category, maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                          const SizedBox(height: 2),
+                          Text(_expiryLabel(document), maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: expiryColor, fontWeight: FontWeight.w600)),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              PopupMenuButton<String>(
-                onSelected: (value) {
+            ),
+            const SizedBox(width: 8),
+            PopupMenuButton<String>(
+              useRootNavigator: true,
+              onSelected: (value) {
                   if (value == 'open') _openDetails(document);
                   if (value == 'edit') _showDocumentForm(document: document);
                   if (value == 'favorite') _toggleFavorite(document);
@@ -879,13 +889,12 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                   PopupMenuItem(value: 'favorite', child: Text(document.isFavorite ? 'Remove Favorite' : 'Add to Favorites')),
                   PopupMenuItem(value: 'delete', child: Text(appText(context, "Delete", "Delete"))),
                 ],
-                child: Icon(
-                  document.isFavorite ? Icons.star_rounded : Icons.more_vert_rounded,
-                  color: document.isFavorite ? colors.tertiary : colors.onSurfaceVariant,
-                ),
+              child: Icon(
+                document.isFavorite ? Icons.star_rounded : Icons.more_vert_rounded,
+                color: document.isFavorite ? colors.tertiary : colors.onSurfaceVariant,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

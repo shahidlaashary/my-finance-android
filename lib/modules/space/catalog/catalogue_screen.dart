@@ -39,14 +39,62 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   final _rightsService = RightsManagementService();
   final _mediaLibrary = MediaLibraryService();
   String _activeTabName = 'Catalog';
-  final List<String> _sectionHistory = [];
+  final GlobalKey<NavigatorState> _sectionNavigatorKey =
+      GlobalKey<NavigatorState>();
+  final ValueNotifier<int> _viewRevision = ValueNotifier<int>(0);
+  late final _CatalogueSectionNavigatorObserver _sectionNavigatorObserver =
+      _CatalogueSectionNavigatorObserver(_onSectionRouteChanged);
 
-  bool get canGoBack => _sectionHistory.isNotEmpty;
+  void __setState(VoidCallback callback) {
+    if (!mounted) return;
+    setState(callback);
+    _viewRevision.value++;
+  }
+
+  Widget _sectionPage(String section) => ValueListenableBuilder<int>(
+        valueListenable: _viewRevision,
+        builder: (_, __, ___) => _catalogueSectionPageFor(section),
+      );
+
+  bool get canGoBack =>
+      _sectionNavigatorKey.currentState?.canPop() ?? false;
 
   void goBack() {
-    if (_sectionHistory.isEmpty || !mounted) return;
-    final previousSection = _sectionHistory.removeLast();
-    _showCatalogueSection(previousSection, addToHistory: false);
+    if (!mounted || !canGoBack) return;
+    _sectionNavigatorKey.currentState?.pop();
+  }
+
+  void _onSectionRouteChanged(String? routeName) {
+    const prefix = 'catalogue:';
+    if (routeName == null || !routeName.startsWith(prefix)) return;
+    final section = routeName.substring(prefix.length);
+    if (!_catalogueTabNames.contains(section)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || section == _activeTabName) return;
+      __setState(() => _activeTabName = section);
+      widget.onSectionChanged?.call(section);
+    });
+  }
+
+  void _resetSectionStack(String section) {
+    void reset() {
+      if (!mounted) return;
+      final navigator = _sectionNavigatorKey.currentState;
+      if (navigator == null) return;
+      navigator.pushAndRemoveUntil<void>(
+        MaterialPageRoute<void>(
+          settings: RouteSettings(name: 'catalogue:$section'),
+          builder: (_) => _sectionPage(section),
+        ),
+        (route) => false,
+      );
+    }
+
+    if (_sectionNavigatorKey.currentState == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => reset());
+    } else {
+      reset();
+    }
   }
   bool _loading = true;
   bool _overviewSearchOpen = false;
@@ -98,6 +146,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _viewRevision.dispose();
     super.dispose();
   }
 
@@ -106,13 +155,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'Company' => 'Companies', 'Publisher' => 'Publishers', 'Label' => 'Labels',
       'Distributor' => 'Distributors', _ => 'Catalog',
     };
-    if (!addToHistory) _sectionHistory.clear();
     _showCatalogueSection(section, addToHistory: addToHistory);
   }
 
   void showCatalogueOverview() {
-    _sectionHistory.clear();
-    _showCatalogueSection('Catalog', addToHistory: false);
+    _resetSectionStack('Catalog');
   }
 
   void openRightsSection(String kind, {bool addToHistory = true}) {
@@ -129,16 +176,32 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   void _showCatalogueSection(String section, {bool addToHistory = true}) {
-    if (!addToHistory) _sectionHistory.clear();
-    if (!_catalogueTabNames.contains(section) || section == _activeTabName) return;
-    if (addToHistory) _sectionHistory.add(_activeTabName);
-    setState(() {
-      _activeTabName = section;
-      _searchController.text = section == 'Catalog'
-          ? _searchQuery
-          : (_tabSearchQueries[section] ?? '');
-    });
-    widget.onSectionChanged?.call(section);
+    if (!_catalogueTabNames.contains(section)) return;
+    if (addToHistory && section == _activeTabName) return;
+    _searchController.text = section == 'Catalog'
+        ? _searchQuery
+        : (_tabSearchQueries[section] ?? '');
+
+    void navigate() {
+      if (!mounted) return;
+      final navigator = _sectionNavigatorKey.currentState;
+      if (navigator == null) return;
+      final route = MaterialPageRoute<void>(
+        settings: RouteSettings(name: 'catalogue:$section'),
+        builder: (_) => _sectionPage(section),
+      );
+      if (addToHistory) {
+        navigator.push<void>(route);
+      } else {
+        navigator.pushAndRemoveUntil<void>(route, (route) => false);
+      }
+    }
+
+    if (_sectionNavigatorKey.currentState == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => navigate());
+    } else {
+      navigate();
+    }
   }
 
   Future<void> _loadRecords() {
@@ -165,7 +228,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   Future<void> _performLoadRecords() async {
-    setState(() { _loading = true; _error = null; });
+    _setState(() { _loading = true; _error = null; });
     try {
       final values = await Future.wait<dynamic>([
         _service.releaseCatalogue(),
@@ -195,7 +258,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       }
       final audioFiles = await _mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
       if (!mounted) return;
-      setState(() {
+      _setState(() {
         _releases = releaseRows;
         _releaseTracks = allTracks;
         final trackHealth = values[1] as Map<String, Object?>;
@@ -219,7 +282,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() { _error = error.toString(); _loading = false; });
+      _setState(() { _error = error.toString(); _loading = false; });
     }
   }
 
@@ -363,19 +426,19 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   onCreateArtist: (name) async {
                     await _service.createArtist(name);
                     final updated = await _service.artists();
-                    if (mounted) setState(() => _artists = updated);
+                    if (mounted) _setState(() => _artists = updated);
                     return updated;
                   },
                   onCreateCompany: (name) async {
                     await _service.createCompany(name);
                     final updated = await _service.companies();
-                    if (mounted) setState(() => _companies = updated);
+                    if (mounted) _setState(() => _companies = updated);
                     return updated;
                   },
                   onCreatePublisher: (name) async {
                     await _service.createPublisher(name);
                     final updated = await _service.publishers();
-                    if (mounted) setState(() => _publishers = updated);
+                    if (mounted) _setState(() => _publishers = updated);
                     return updated;
                   },
                   onSave: (values) async {
@@ -492,13 +555,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                       onCreateArtist: (name) async {
                     await _service.createArtist(name);
                     final updated = await _service.artists();
-                    if (mounted) setState(() => _artists = updated);
+                    if (mounted) _setState(() => _artists = updated);
                     return updated;
                   },
                   onCreateCompany: (name) async {
                     await _service.createCompany(name);
                     final updated = await _service.companies();
-                    if (mounted) setState(() => _companies = updated);
+                    if (mounted) _setState(() => _companies = updated);
                     return updated;
                   },
                       onSave: (values) async {
@@ -1043,7 +1106,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   void _toggleSearch() {
     final tab = _activeTabName;
     final opening = !_searchOpen;
-    setState(() {
+    _setState(() {
       if (tab == 'Catalog') {
         _overviewSearchOpen = opening;
         if (!opening) {
@@ -1148,13 +1211,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 tooltip: 'Clear search',
                 onPressed: () {
                   _searchController.clear();
-                  setState(() => _tabSearchQueries.remove(tab));
+                  _setState(() => _tabSearchQueries.remove(tab));
                 },
                 icon: const Icon(Icons.clear),
               ),
               border: const OutlineInputBorder(),
             ),
-            onChanged: (value) => setState(() => _tabSearchQueries[tab] = value),
+            onChanged: (value) => _setState(() => _tabSearchQueries[tab] = value),
           ),
           if (options.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -1167,7 +1230,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                     label: Text(option),
                     selected: filterMode == option,
                     visualDensity: VisualDensity.compact,
-                    onSelected: (_) => setState(() => _tabFilterModes[tab] = option),
+                    onSelected: (_) => _setState(() => _tabFilterModes[tab] = option),
                   ),
                 )).toList(),
               ),
@@ -1205,7 +1268,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         onTap: _selectionMode ? () => _toggleRecordSelection(kind, row) : onTap,
         onLongPress: () {
           if (!_selectionMode) {
-            setState(() {
+            _setState(() {
               _selectionMode = true;
               _selectedRecords.clear();
             });
@@ -1262,7 +1325,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             : () => _showArtist(artist),
         onLongPress: () {
           if (!_selectionMode) {
-            setState(() {
+            _setState(() {
               _selectionMode = true;
               _selectedRecords.clear();
             });
@@ -1432,7 +1495,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   void _toggleRecordSelection(String kind, Map<String, Object?> row) {
     final id = row['id'].toString();
-    setState(() {
+    _setState(() {
       final ids = _selectedRecords.putIfAbsent(kind, () => <String>{});
       if (!ids.add(id)) ids.remove(id);
       if (ids.isEmpty) _selectedRecords.remove(kind);
@@ -1574,7 +1637,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final selected = _selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
     return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: InkWell(
       onTap: _selectionMode ? () => _toggleRecordSelection(kind, row) : onTap,
-      onLongPress: () { if (!_selectionMode) setState(() { _selectionMode = true; _selectedRecords.clear(); }); _toggleRecordSelection(kind, row); },
+      onLongPress: () { if (!_selectionMode) _setState(() { _selectionMode = true; _selectedRecords.clear(); }); _toggleRecordSelection(kind, row); },
       child: Padding(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [SizedBox(width: 34, height: 34, child: FittedBox(child: leading)), const Spacer(),
           if (_selectionMode) Checkbox(visualDensity: VisualDensity.compact, value: selected, onChanged: (_) => _toggleRecordSelection(kind, row))
@@ -1931,7 +1994,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   Future<void> openSearchResult(Map<String, Object?> result) async {
-    _sectionHistory.clear();
+    _resetSectionStack(_activeTabName);
     final row = result['row'] as Map<String, Object?>;
     final kind = result['kind']?.toString() ?? '';
     switch (kind) {
@@ -2264,19 +2327,16 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? Center(child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const Text('Catalogue could not be loaded'),
-                    const SizedBox(height: 8),
-                    Text(_error!, textAlign: TextAlign.center),
-                    TextButton.icon(onPressed: _loadRecords, icon: const Icon(Icons.refresh), label: const Text('Retry')),
-                  ]),
-                ))
-              : _catalogueSectionPage(),
+      body: Navigator(
+        key: _sectionNavigatorKey,
+        observers: [_sectionNavigatorObserver],
+        onGenerateInitialRoutes: (navigator, initialRoute) => [
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: 'catalogue:Catalog'),
+            builder: (_) => _sectionPage('Catalog'),
+          ),
+        ],
+      ),
       floatingActionButton: switch (_activeTabName) {
         'Artists' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Artist'), icon: const Icon(Icons.add), label: const Text('Add Artist')),
         'Releases' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Release'), icon: const Icon(Icons.add), label: const Text('Add Release')),
@@ -2291,8 +2351,20 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
-  Widget _catalogueSectionPage() {
-    return switch (_activeTabName) {
+  Widget _catalogueSectionPageFor(String section) {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_error != null) {
+      return Center(child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('Catalogue could not be loaded'),
+          const SizedBox(height: 8),
+          Text(_error!, textAlign: TextAlign.center),
+          TextButton.icon(onPressed: _loadRecords, icon: const Icon(Icons.refresh), label: const Text('Retry')),
+        ]),
+      ));
+    }
+    return switch (section) {
       'Artists' => _catalogueList(
         _visibleRows(_artists, 'Artists'),
         (artist) => _artistListTile(artist),
@@ -2403,4 +2475,25 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     };
   }
 
+}
+
+class _CatalogueSectionNavigatorObserver extends NavigatorObserver {
+  _CatalogueSectionNavigatorObserver(this.onChanged);
+
+  final ValueChanged<String?> onChanged;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onChanged(route.settings.name);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    onChanged(previousRoute?.settings.name);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    onChanged(newRoute?.settings.name);
+  }
 }

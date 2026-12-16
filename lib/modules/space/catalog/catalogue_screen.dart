@@ -29,11 +29,13 @@ class CatalogueScreen extends StatefulWidget {
     this.onSectionChanged,
     this.initialSection = 'Catalog',
     this.openRoyaltyReportsOnStart = false,
+    this.showAppBar = false,
   });
 
   final ValueChanged<String>? onSectionChanged;
   final String initialSection;
   final bool openRoyaltyReportsOnStart;
+  final bool showAppBar;
 
   @override
   State<CatalogueScreen> createState() => CatalogueScreenState();
@@ -2343,6 +2345,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: widget.showAppBar ? AppBar(title: Text(_activeTabName)) : null,
       body: Navigator(
         key: _sectionNavigatorKey,
         observers: [_sectionNavigatorObserver],

@@ -380,31 +380,42 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                             ],
                           ),
                           SizedBox(height: 10),
-                          TextFormField(
-                            controller: titleController,
-                            textCapitalization: TextCapitalization.sentences,
-                            decoration: decoration('Document Name', Icons.description_outlined),
-                            validator: (value) => value == null || value.trim().isEmpty
-                                ? 'Enter document name' : null,
-                          ),
-                          SizedBox(height: 12),
-                          DropdownButtonFormField<String>(
-                            value: category,
-                            isExpanded: true,
-                            decoration: decoration('Category', Icons.category_outlined),
-                            items: _categories.map((value) => DropdownMenuItem(
-                              value: value, child: Text(value),
-                            )).toList(),
-                            onChanged: (value) {
-                              if (value != null) {
-                                setSheetState(() {
-                                  category = value;
-                                  for (final controller in categoryControllers.values) {
-                                    controller.clear();
-                                  }
-                                });
-                              }
-                            },
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: DropdownButtonFormField<String>(
+                                  value: category,
+                                  isExpanded: true,
+                                  decoration: decoration('Category', Icons.category_outlined),
+                                  items: _categories.map((value) => DropdownMenuItem(
+                                    value: value,
+                                    child: Text(value, overflow: TextOverflow.ellipsis),
+                                  )).toList(),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setSheetState(() {
+                                        category = value;
+                                        for (final controller in categoryControllers.values) {
+                                          controller.clear();
+                                        }
+                                      });
+                                    }
+                                  },
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              Expanded(
+                                flex: 7,
+                                child: TextFormField(
+                                  controller: titleController,
+                                  textCapitalization: TextCapitalization.sentences,
+                                  decoration: decoration('Document Name', Icons.description_outlined),
+                                  validator: (value) => value == null || value.trim().isEmpty
+                                      ? 'Enter document name' : null,
+                                ),
+                              ),
+                            ],
                           ),
                           if ((_documentCategoryFields[category] ?? []).isNotEmpty) ...[
                             SizedBox(height: 12),

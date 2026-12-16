@@ -29,6 +29,7 @@ class CatalogueForms extends StatefulWidget {
     this.initialValues = const {},
     this.isEditing = false,
     this.audioFiles = const [],
+    this.platforms = const [],
     this.onCreateArtist,
     this.onCreateCompany,
     this.onCreatePublisher,
@@ -43,6 +44,7 @@ class CatalogueForms extends StatefulWidget {
   final List<Map<String, Object?>> distributors;
   final List<Map<String, Object?>> releases;
   final List<Map<String, Object?>> audioFiles;
+  final List<Map<String, Object?>> platforms;
   final CatalogueFormSave onSave;
   final Map<String, Object?> initialValues;
   final bool isEditing;
@@ -120,6 +122,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   String? _publisherId;
   String? _labelCompanyId;
   String? _distributorId;
+  final Set<String> _selectedPlatformIds = {};
+  String _platformType = 'streaming';
+  bool _platformActive = true;
   String? _artworkPath;
   bool _clearArtwork = false;
   final Map<String, Set<String>> _compositionCredits = {
@@ -265,6 +270,12 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     final selectedLabel = widget.labels.where((label) => label['id']?.toString() == _labelId).toList();
     if (selectedLabel.isNotEmpty) _companyId = selectedLabel.first['company_id']?.toString();
     _distributorId = v['distributorId']?.toString();
+    final selectedPlatforms = v['platformIds'];
+    if (selectedPlatforms is Iterable) {
+      _selectedPlatformIds.addAll(selectedPlatforms.map((value) => value.toString()));
+    }
+    _platformType = v['platformType']?.toString() ?? 'streaming';
+    _platformActive = v['platformActive'] != false && v['platformActive']?.toString() != '0';
     _artworkPath = v['artworkPath']?.toString();
     if (widget.kind == 'Composition') {
       final initialCredits = v['credits'];
@@ -1353,6 +1364,18 @@ class _CatalogueFormsState extends State<CatalogueForms> {
           _field(_website, 'Website', keyboard: TextInputType.url),
           _field(_address, 'Address', lines: 2),
           _field(_country, 'Country'), _field(_notes, 'Notes', lines: 2)];
+      case 'Platform':
+        return [
+          _field(_name, 'Platform name', required: true),
+          _dropdown<String>('Platform type', _platformType, const [
+            DropdownMenuItem(value: 'streaming', child: Text('Streaming')),
+            DropdownMenuItem(value: 'download_store', child: Text('Download Store')),
+            DropdownMenuItem(value: 'video_platform', child: Text('Video Platform')),
+          ], (value) => setState(() => _platformType = value ?? 'streaming'), required: true),
+          _field(_website, 'Website URL', required: false, keyboard: TextInputType.url),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Active'),
+            value: _platformActive, onChanged: (value) => setState(() => _platformActive = value)),
+        ];
       case 'Distributor':
         return [_field(_name, 'Distributor name', required: true),
           _field(_contactPerson, 'Contact Person'),
@@ -1627,6 +1650,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               style: TextStyle(fontSize: 10, color: Colors.grey),
             ),
           ),
+          _platformSelectionField(),
           ..._releaseTrackFields(),
           _dateField(_date, 'Release date'),
           Padding(
@@ -1717,8 +1741,36 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     }
   }
 
+  Widget _platformSelectionField() {
+    final active = widget.platforms.where((row) =>
+      row['is_active'] == 1 || row['is_active'] == true || row['is_active']?.toString() == '1').toList();
+    final available = <Map<String, Object?>>[
+      ...active,
+      ...widget.platforms.where((row) => _selectedPlatformIds.contains(row['id'].toString()) &&
+        !active.any((item) => item['id'] == row['id'])),
+    ];
+    return InputDecorator(
+      decoration: const InputDecoration(labelText: 'Stores / Platforms',
+        border: OutlineInputBorder(), contentPadding: EdgeInsets.fromLTRB(12, 10, 12, 10)),
+      child: available.isEmpty
+        ? const Text('No active platforms added yet.')
+        : Wrap(spacing: 6, runSpacing: 2, children: available.map((row) {
+            final id = row['id'].toString();
+            return FilterChip(label: Text(row['name'].toString()),
+              selected: _selectedPlatformIds.contains(id),
+              onSelected: (selected) => setState(() {
+                if (selected) { _selectedPlatformIds.add(id); }
+                else { _selectedPlatformIds.remove(id); }
+              }));
+          }).toList()),
+    );
+  }
+
   Map<String, Object?> _values() => {
-    'name': _name.text.trim(), 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
+    'name': _name.text.trim(),
+    'platformType': _platformType,
+    'platformActive': _platformActive,
+    'platformIds': _selectedPlatformIds.toList(), 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
     'artistPhotoPath': _artistPhotoPath, 'clearArtistPhoto': _clearArtistPhoto,
     'city': _city.text.trim(), 'spotifyProfile': _spotifyProfile.text.trim(),
     'youtubeChannel': _youtubeChannel.text.trim(), 'appleMusicProfile': _appleMusicProfile.text.trim(),

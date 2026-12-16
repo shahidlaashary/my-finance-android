@@ -9,7 +9,7 @@ class RightsManagementScreen extends StatelessWidget {
   final ValueChanged<String>? onOpenSection;
 
   static const _sections = <({String title, String subtitle, String kind, IconData icon})>[
-    (title: 'Holder', subtitle: 'Manage rights holders', kind: 'Holder', icon: Icons.people_outline_rounded),
+    (title: 'Rights Holder', subtitle: 'Manage Rights Holders', kind: 'Rights Holder', icon: Icons.people_outline_rounded),
     (title: 'Ownership', subtitle: 'Manage asset ownership shares', kind: 'Ownership', icon: Icons.verified_user_outlined),
     (title: 'License', subtitle: 'Manage licences and permissions', kind: 'License', icon: Icons.description_outlined),
     (title: 'Claim', subtitle: 'Manage rights claims and evidence', kind: 'Claim', icon: Icons.gavel_rounded),
@@ -99,7 +99,7 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
 
   Future<List<Map<String, Object?>>> _loadRecords() {
     switch (widget.kind) {
-      case 'Holder': return _service.holders();
+      case 'Rights Holder': return _service.holders();
       case 'Ownership': return _service.ownerships();
       case 'License': return _service.licenses();
       default: return _service.claims();
@@ -162,7 +162,7 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
     try {
       final id = row['id'].toString();
       switch (widget.kind) {
-        case 'Holder': await _service.deleteHolder(id); break;
+        case 'Rights Holder': await _service.deleteHolder(id); break;
         case 'Ownership': await _service.deleteOwnership(id); break;
         case 'License': await _service.deleteLicense(id); break;
         case 'Claim': await _service.deleteClaim(id); break;
@@ -178,7 +178,7 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
 
   String _title(Map<String, Object?> row) {
     switch (widget.kind) {
-      case 'Holder': return row['name']?.toString() ?? 'Rights holder';
+      case 'Rights Holder': return row['name']?.toString() ?? 'Rights Holder';
       case 'Ownership': return row['holder_name']?.toString() ?? 'Ownership record';
       case 'License': return row['licensee']?.toString() ?? 'License record';
       default: return row['title']?.toString() ?? 'Rights claim';
@@ -187,7 +187,7 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
 
   String _subtitle(Map<String, Object?> row) {
     switch (widget.kind) {
-      case 'Holder': return row['holder_type']?.toString() ?? 'Rights holder';
+      case 'Rights Holder': return row['holder_type']?.toString() ?? 'Rights Holder';
       case 'Ownership': return '${row['asset_type'] ?? 'Asset'} • ${row['share_percent'] ?? 0}% • ${row['territory'] ?? 'Worldwide'}';
       case 'License': return '${row['licensor'] ?? ''} → ${row['licensee'] ?? ''} • ${row['status'] ?? 'active'}';
       default: return '${row['claim_type'] ?? 'Claim'} • ${row['status'] ?? 'draft'} • ${row['evidence_count'] ?? 0} evidence';
@@ -195,7 +195,7 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
   }
 
   IconData get _icon => switch (widget.kind) {
-    'Holder' => Icons.person_outline_rounded,
+    'Rights Holder' => Icons.person_outline_rounded,
     'Ownership' => Icons.verified_user_outlined,
     'License' => Icons.description_outlined,
     _ => Icons.gavel_rounded,
@@ -350,7 +350,7 @@ class _RightsEntryScreenState extends State<_RightsEntryScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not load rights holders: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not load Rights Holders: $error')));
     }
   }
 
@@ -362,7 +362,7 @@ class _RightsEntryScreenState extends State<_RightsEntryScreen> {
   Map<String, Object?> _initialValues() {
     final r = widget.record ?? const <String, Object?>{};
     switch (widget.kind) {
-      case 'Holder':
+      case 'Rights Holder':
         return {'name': r['name'], 'holderType': r['holder_type'], 'contact': r['contact'], 'notes': r['notes']};
       case 'Ownership':
         return {'holderId': r['holder_id'], 'assetType': r['asset_type'], 'assetId': r['asset_id'],
@@ -388,7 +388,7 @@ class _RightsEntryScreenState extends State<_RightsEntryScreen> {
       final notes = _nullable(data['notes']);
       final start = _nullable(data['startDate']);
       final end = _nullable(data['endDate']);
-      if (widget.kind == 'Holder') {
+      if (widget.kind == 'Rights Holder') {
         if (id == null) {
           await _service.createHolder(name: data['name'] as String, type: data['holderType'] as String,
             contact: _nullable(data['contact']), notes: notes);

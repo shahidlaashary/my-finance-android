@@ -531,7 +531,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       return true;
     }).toList();
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: _loading
           ? Center(child: CircularProgressIndicator())
           : RefreshIndicator(

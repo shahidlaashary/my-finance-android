@@ -427,7 +427,15 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope<Object?>(
+    final spaceTheme = Theme.of(context);
+    return Theme(
+      data: spaceTheme.copyWith(
+        appBarTheme: spaceTheme.appBarTheme.copyWith(
+          leadingWidth: 48,
+          titleSpacing: 0,
+        ),
+      ),
+      child: PopScope<Object?>(
       canPop: !_canHandleBack,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop && _canHandleBack) _handleBack();
@@ -445,7 +453,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
-        titleSpacing: 16,
         toolbarHeight: 56,
         title: Text(_appBarTitle, style: TextStyle(
           fontSize: 20,
@@ -563,6 +570,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         physics: const PageScrollPhysics(),
         onPageChanged: _onPageChanged,
         children: _swipeOrder.map(_buildTabNavigator).toList(),
+      ),
       ),
       ),
     );

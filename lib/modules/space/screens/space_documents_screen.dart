@@ -213,7 +213,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       ),
       prefixIcon: Transform.translate(
         offset: Offset(
-          Directionality.of(context) == TextDirection.ltr ? 5 : -5,
+          Directionality.of(context).name == 'rtl' ? -5 : 5,
           0,
         ),
         child: Icon(icon, size: 19),

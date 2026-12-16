@@ -466,6 +466,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   bool _isTerminated = false;
   String _agreementFormat = '';
   bool _agreementClausesVisible = true;
+  bool _canScrollClausesToolbarLeft = false;
+  bool _canScrollClausesToolbarRight = false;
   String _clauseBodySnapshot = '';
   late final TextEditingController _labelName, _address, _territory, _termYears, _tracks, _firstPartyRole, _secondPartyRole, _agreementDate, _witnessName, _firstPartySignedController, _secondPartySignedController, _terminationDate, _terminationReason, _signatureLabel, _agreementClauses;
   late quill.QuillController _clausesEditor;
@@ -517,6 +519,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   @override
   void initState() {
     super.initState();
+    _clausesToolbarScrollController.addListener(_updateClausesToolbarScrollState);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateClausesToolbarScrollState();
+    });
     final r = widget.record ?? {};
     _recordId = (r['id'] as num?)?.toInt();
     _selectedTemplateId = (r['template_id'] as num?)?.toInt();
@@ -643,6 +649,22 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
     _refreshStampVendorOptions();
     if (_isEStampFormat) _loadVendorStampOptions();
+  }
+
+  void _updateClausesToolbarScrollState() {
+    if (!mounted || !_clausesToolbarScrollController.hasClients) return;
+    final position = _clausesToolbarScrollController.position;
+    if (!position.hasContentDimensions) return;
+    final canScrollLeft = position.pixels > 1;
+    final canScrollRight = position.pixels < position.maxScrollExtent - 1;
+    if (canScrollLeft == _canScrollClausesToolbarLeft &&
+        canScrollRight == _canScrollClausesToolbarRight) {
+      return;
+    }
+    setState(() {
+      _canScrollClausesToolbarLeft = canScrollLeft;
+      _canScrollClausesToolbarRight = canScrollRight;
+    });
   }
 
   void _scrollClausesToolbar(double direction) {
@@ -1788,15 +1810,22 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                 padding: EdgeInsets.zero,
-                onPressed: () => _scrollClausesToolbar(-1),
+                onPressed: _canScrollClausesToolbarLeft
+                    ? () => _scrollClausesToolbar(-1)
+                    : null,
                 icon: const Icon(Icons.chevron_left_rounded, size: 22),
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                controller: _clausesToolbarScrollController,
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (_) {
+                  _updateClausesToolbarScrollState();
+                  return false;
+                },
+                child: SingleChildScrollView(
+                  controller: _clausesToolbarScrollController,
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
                   // Keep the complete formatting row on one line on phones.
                   width: constraints.maxWidth < 760 ? 760 : constraints.maxWidth - 64,
                   child: quill.QuillSimpleToolbar(
@@ -1893,7 +1922,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                 padding: EdgeInsets.zero,
-                onPressed: () => _scrollClausesToolbar(1),
+                onPressed: _canScrollClausesToolbarRight
+                    ? () => _scrollClausesToolbar(1)
+                    : null,
                 icon: const Icon(Icons.chevron_right_rounded, size: 22),
               ),
             ),

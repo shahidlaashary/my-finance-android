@@ -2381,7 +2381,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
-                height: 48,
+                height: 40,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [

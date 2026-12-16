@@ -2773,6 +2773,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
         if (_agreementClausesVisible) ...[
           _buildAgreementFormattingToolbar(),
+          const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: InputDecorator(

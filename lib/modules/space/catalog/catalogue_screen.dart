@@ -85,8 +85,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         PageRouteBuilder<void>(
           settings: RouteSettings(name: 'catalogue:$section'),
           pageBuilder: (_, __, ___) => _sectionPage(section),
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
         ),
         (route) => false,
       );
@@ -191,8 +189,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final route = PageRouteBuilder<void>(
         settings: RouteSettings(name: 'catalogue:$section'),
         pageBuilder: (_, __, ___) => _sectionPage(section),
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
       );
       if (addToHistory) {
         navigator.push<void>(route);

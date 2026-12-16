@@ -387,7 +387,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                           Row(
                             children: [
                               Expanded(
-                                flex: 35,
+                                flex: 40,
                                 child: DropdownButtonFormField<String>(
                                   value: category,
                                   isExpanded: true,
@@ -410,7 +410,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                               ),
                               SizedBox(width: 8),
                               Expanded(
-                                flex: 65,
+                                flex: 60,
                                 child: TextFormField(
                                   controller: titleController,
                                   textCapitalization: TextCapitalization.sentences,

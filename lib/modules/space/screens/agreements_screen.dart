@@ -31,6 +31,46 @@ String _agreementUiText(String english, String urdu) =>
         ? urdu
         : english;
 
+/// Shared Add/Edit Agreement bottom sheet used by both My Space and Work.
+Future<void> showAgreementFormSheet(
+  BuildContext context, {
+  Map<String, Object?>? record,
+}) async {
+  await showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: false,
+    backgroundColor: Colors.transparent,
+    builder: (sheet) {
+      final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
+      final height = MediaQuery.sizeOf(sheet).height;
+      return AnimatedPadding(
+        duration: const Duration(milliseconds: 180),
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: keyboard > 0
+                ? (height - keyboard).clamp(220.0, height).toDouble()
+                : height * .80,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Theme.of(sheet).colorScheme.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: AgreementFormScreen(record: record),
+          ),
+        ),
+      );
+    },
+  );
+}
+
 /// My Space agreements create, edit aur review karne ki screen.
 class AgreementsScreen extends StatefulWidget {
   const AgreementsScreen({super.key});
@@ -54,39 +94,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   }
 
   Future<void> _openForm([Map<String, Object?>? record]) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: false,
-      backgroundColor: Colors.transparent,
-      builder: (sheet) {
-        final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
-        final height = MediaQuery.sizeOf(sheet).height;
-        return AnimatedPadding(
-          duration: const Duration(milliseconds: 180),
-          padding: EdgeInsets.only(bottom: keyboard),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: keyboard > 0
-                  ? (height - keyboard).clamp(220.0, height).toDouble()
-                  : height * .80,
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(sheet).colorScheme.surface,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(26),
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: AgreementFormScreen(record: record),
-            ),
-          ),
-        );
-      },
-    );
+    await showAgreementFormSheet(context, record: record);
     if (!mounted) return;
     refreshAgreements();
   }

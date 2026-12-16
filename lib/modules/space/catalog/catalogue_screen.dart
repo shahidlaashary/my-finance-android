@@ -24,10 +24,16 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 
 /// My Space Business Catalog. Uses Studio media records only where needed.
 class CatalogueScreen extends StatefulWidget {
-  const CatalogueScreen({super.key, this.onSectionChanged, this.initialSection = 'Catalog'});
+  const CatalogueScreen({
+    super.key,
+    this.onSectionChanged,
+    this.initialSection = 'Catalog',
+    this.openRoyaltyReportsOnStart = false,
+  });
 
   final ValueChanged<String>? onSectionChanged;
   final String initialSection;
+  final bool openRoyaltyReportsOnStart;
 
   @override
   State<CatalogueScreen> createState() => CatalogueScreenState();
@@ -137,7 +143,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   void initState() {
     super.initState();
     _activeTabName = widget.initialSection;
-    _loadRecords();
+    _loadRecords().then((_) {
+      if (mounted && widget.openRoyaltyReportsOnStart) {
+        _openReports(replaceSectionStack: true);
+      }
+    });
   }
 
   static const _catalogueTabNames = [
@@ -1087,22 +1097,26 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     dateController.dispose();
   }
 
-  Future<void> _openReports() async {
+  Future<void> _openReports({bool replaceSectionStack = false}) async {
     final paymentHistory = <String, List<Map<String, Object?>>>{};
     for (final record in _royalties.where((row) => row['record_type'] == 'payable')) {
       final id = record['id'].toString();
       paymentHistory[id] = await _royaltyService.payments(id);
     }
     if (!mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => RoyaltyReport(
-          records: _royalties,
-          paymentsByPayable: paymentHistory,
-          onAddPayment: _recordRoyaltyPayment,
-        ),
+    final route = MaterialPageRoute<void>(
+      builder: (_) => RoyaltyReport(
+        records: _royalties,
+        paymentsByPayable: paymentHistory,
+        onAddPayment: _recordRoyaltyPayment,
       ),
     );
+    final navigator = _sectionNavigatorKey.currentState;
+    if (replaceSectionStack && navigator != null) {
+      await navigator.pushAndRemoveUntil<void>(route, (existing) => false);
+      return;
+    }
+    await Navigator.of(context).push(route);
   }
 
   void _toggleSearch() {

@@ -18,28 +18,17 @@ class ManagementScreen extends StatefulWidget {
     this.catalogueKey,
     this.onOpenCatalogEntity,
     this.onOpenRightsSection,
-    this.openIndustryPartnersOnStart = false,
   });
 
   final GlobalKey<CatalogueScreenState>? catalogueKey;
   final ValueChanged<String>? onOpenCatalogEntity;
   final ValueChanged<String>? onOpenRightsSection;
-  final bool openIndustryPartnersOnStart;
 
   @override
   State<ManagementScreen> createState() => _ManagementScreenState();
 }
 
 class _ManagementScreenState extends State<ManagementScreen> {
-  @override
-  void initState() {
-    super.initState();
-    if (widget.openIndustryPartnersOnStart) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _openIndustryPartners(context);
-      });
-    }
-  }
 
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context).push(

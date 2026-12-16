@@ -141,7 +141,6 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
     final businesses = _partners.where((p) => p['type'] == 'Business').length;
     final personals = _partners.where((p) => p['type'] == 'Personal').length;
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('My Partners', style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
@@ -404,7 +403,6 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
   Widget build(BuildContext context) {
     final p = _partner;
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: Text(p?['name']?.toString() ?? 'Partner Details', style: TextStyle(fontWeight: FontWeight.w800)), actions: [
         PopupMenuButton<String>(onSelected: (v) async {
           if (v == 'active') { await _service.setActive(widget.partnerId, (p?['is_active'] as int? ?? 1) == 0); await _load(); }

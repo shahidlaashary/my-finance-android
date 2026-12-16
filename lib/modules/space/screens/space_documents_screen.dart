@@ -427,15 +427,6 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                           ),
                           if ((_documentCategoryFields[category] ?? []).isNotEmpty) ...[
                             SizedBox(height: 12),
-                            Text(
-                              '$category Details',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                            SizedBox(height: 9),
                             ...List.generate(_documentCategoryFields[category]!.length, (index) {
                               final fields = _documentCategoryFields[category]!;
                               final field = fields[index];

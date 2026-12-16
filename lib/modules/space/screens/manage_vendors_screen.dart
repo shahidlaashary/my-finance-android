@@ -253,11 +253,15 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                       SizedBox(
                                         width: 36,
                                         height: 36,
-                                        child: CompactAnchoredPopupMenuButton<String>(
+                                        child: PopupMenuButton<String>(
                                           tooltip: 'More options',
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(
+                                            minWidth: 160,
+                                          ),
                                           icon: const Icon(Icons.more_vert),
-                                          items: [
-                                            const DropdownMenuItem<String>(
+                                          itemBuilder: (context) => [
+                                            const PopupMenuItem<String>(
                                               value: 'edit',
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
@@ -268,7 +272,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                                 ],
                                               ),
                                             ),
-                                            const DropdownMenuItem<String>(
+                                            const PopupMenuItem<String>(
                                               value: 'delete',
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,

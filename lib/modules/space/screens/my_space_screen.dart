@@ -33,17 +33,17 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _workKey = GlobalKey<WorkScreenState>();
   final _catalogueKey = GlobalKey<CatalogueScreenState>();
   final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
-    for (final index in const [1, 2, 3, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
+    for (final index in const [1, 2, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
   };
   late final Map<int, _SpaceTabNavigatorObserver> _tabNavigatorObservers = {
-    for (final index in const [1, 2, 3, 4, 5, 6])
+    for (final index in const [1, 2, 4, 5, 6])
       index: _SpaceTabNavigatorObserver(_onTabNavigationChanged),
   };
   late Future<List<Map<String, Object?>>> _bookItems;
   int _selectedTabIndex = 1;
   bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
-  static const List<int> _swipeOrder = [1, 2, 6, 5, 3, 4];
+  static const List<int> _swipeOrder = [1, 2, 6, 5, 4];
   int? _catalogueReturnTabIndex;
   bool _returnToManagement = false;
   bool _returnToIndustryPartners = false;
@@ -88,6 +88,12 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   void _selectTab(int index) {
+    if (index == 3) {
+      Navigator.of(context, rootNavigator: true).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const AiMusicScreen()),
+      );
+      return;
+    }
     final page = _swipeOrder.indexOf(index);
     if (page < 0 || index == _selectedTabIndex) return;
     if (_pageController.hasClients && _pageController.page?.round() != page) {
@@ -544,7 +550,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           builder: (_) => switch (index) {
             1 => _buildItems(_bookItems),
             2 => SpaceDocumentsScreen(key: _documentsKey),
-            3 => const AiMusicScreen(),
             4 => WorkScreen(key: _workKey),
             5 => CatalogueScreen(
               key: _catalogueKey,

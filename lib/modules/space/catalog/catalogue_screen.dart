@@ -1270,6 +1270,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     required IconData icon,
     required VoidCallback onTap,
     VoidCallback? onEdit,
+    VoidCallback? onDelete,
   }) {
     final selected = _selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
     return Card(
@@ -1311,7 +1312,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   if (action == 'edit') {
                     if (onEdit != null) { onEdit(); } else { _editNamedRecord(kind, row); }
                   } else if (action == 'delete') {
-                    _deleteCatalogueRecord(kind, row);
+                    if (onDelete != null) { onDelete(); } else { _deleteCatalogueRecord(kind, row); }
                   }
                 },
                 itemBuilder: (_) => const [

@@ -480,7 +480,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     final visibleRecords = _visibleRecords;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'Global Search',
@@ -759,7 +758,6 @@ class _SearchRecordDetailScreen extends StatelessWidget {
     }).toList();
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           record.title,

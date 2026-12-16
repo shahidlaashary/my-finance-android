@@ -81,7 +81,7 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
     );
   }
 
-  Widget _body() => ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 20), children: [
+  Widget _body() => ListView(primary: false, padding: const EdgeInsets.fromLTRB(14, 4, 14, 20), children: [
     _toolCard(title: 'Media Library', description: 'Import and manage media files for fingerprinting.', icon: Icons.perm_media_outlined, onTap: () => _open('Media Library')),
     const SizedBox(height: 9),
     _toolCard(title: 'Audio Match', description: 'Generate audio fingerprints and search for matching audio in your library.', icon: Icons.graphic_eq_rounded, onTap: () => _open('Audio Match')),
@@ -97,7 +97,12 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.embedded) return _body();
+    if (widget.embedded) {
+      return ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: _body(),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('Content ID'),

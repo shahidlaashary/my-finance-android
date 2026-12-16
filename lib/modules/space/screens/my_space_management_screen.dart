@@ -38,6 +38,9 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   Widget _industryPartnersScreen(BuildContext context) => IndustryPartnersScreen(
         onOpenEntity: (entity) {
+          // Close Industry Partners before switching tabs. Management remains
+          // on its original tab stack and is restored when the user goes back.
+          Navigator.of(context).pop();
           widget.onOpenCatalogEntity?.call(entity);
         },
       );

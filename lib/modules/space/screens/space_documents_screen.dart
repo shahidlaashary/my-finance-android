@@ -211,7 +211,13 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
         padding: const EdgeInsetsDirectional.only(start: 15),
         child: Text(label),
       ),
-      prefixIcon: Icon(icon, size: 19),
+      prefixIcon: Transform.translate(
+        offset: Offset(
+          Directionality.of(context) == TextDirection.ltr ? 10 : -10,
+          0,
+        ),
+        child: Icon(icon, size: 19),
+      ),
       prefixIconConstraints: const BoxConstraints(
         minWidth: 28,
         minHeight: 40,

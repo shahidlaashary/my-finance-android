@@ -2249,7 +2249,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             children: [
               Icon(
                 icon,
-                size: 18,
+                size: 19,
                 color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant,
               ),
               const SizedBox(height: 2),

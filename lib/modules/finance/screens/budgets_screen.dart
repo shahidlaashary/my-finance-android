@@ -1,5 +1,6 @@
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/shared/widgets/shared_app_bar_actions.dart';
@@ -10,6 +11,7 @@ import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/shared/widgets/attachment_section.dart';
+import 'package:my_finance/core/files/attachment_service.dart';
 /// Budget limits, spending progress aur budget alerts ki screen hai.
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key});
@@ -109,6 +111,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     String period = budget?.period ?? 'Monthly';
     int? attachmentBudgetId = budget?.id;
     bool savedInThisSession = false;
+    final List<PlatformFile> pendingAttachments = [];
     DateTime startDate = budget == null ? DateTime(DateTime.now().year, DateTime.now().month, 1) : budget.startDate;
     DateTime endDate = budget == null ? DateTime(DateTime.now().year, DateTime.now().month + 1, 0) : budget.endDate;
     InputDecoration decoration(String label, IconData icon) => InputDecoration(labelText: label, prefixIcon: Icon(icon, size: 19),
@@ -198,7 +201,64 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       ])),
                     )),
                   ]),
-                  if (attachmentBudgetId != null) ...[
+                  if (budget == null) ...[
+                    const SizedBox(height: 8),
+                    Card(
+                      margin: const EdgeInsets.symmetric(vertical: 8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(children: [
+                              const Icon(Icons.attach_file),
+                              const SizedBox(width: 8),
+                              const Expanded(child: Text('Attachments',
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+                              Text('${pendingAttachments.length}'),
+                            ]),
+                            const SizedBox(height: 10),
+                            OutlinedButton.icon(
+                              onPressed: () async {
+                                final result = await FilePicker.platform.pickFiles(
+                                  type: FileType.custom,
+                                  allowedExtensions: ['jpg', 'jpeg', 'png', 'webp', 'heic', 'pdf'],
+                                  allowMultiple: true,
+                                );
+                                if (result == null) return;
+                                final validFiles = result.files.where((file) => file.path != null).toList();
+                                setSheetState(() => pendingAttachments.addAll(validFiles));
+                              },
+                              icon: const Icon(Icons.add),
+                              label: const Text('Add Attachments'),
+                            ),
+                            if (pendingAttachments.isNotEmpty) ...[
+                              const Divider(height: 20),
+                              ...List.generate(pendingAttachments.length, (index) {
+                                final file = pendingAttachments[index];
+                                return ListTile(
+                                  dense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: Icon(file.extension?.toLowerCase() == 'pdf'
+                                      ? Icons.picture_as_pdf_outlined : Icons.image_outlined),
+                                  title: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                  trailing: IconButton(
+                                    tooltip: 'Remove',
+                                    onPressed: () => setSheetState(() => pendingAttachments.removeAt(index)),
+                                    icon: const Icon(Icons.close),
+                                  ),
+                                );
+                              }),
+                            ] else
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 8),
+                                child: Text('No attachments selected yet.'),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ] else ...[
                     const SizedBox(height: 8),
                     AttachmentSection(ownerType: 'budget', ownerId: attachmentBudgetId!),
                   ],
@@ -221,6 +281,21 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           if (attachmentBudgetId == null) {
                             attachmentBudgetId = await BudgetsService.addBudget(model);
                             await SoundSettingsService.instance.play('save');
+                            for (final file in pendingAttachments) {
+                              final path = file.path;
+                              if (path == null) continue;
+                              await AttachmentService.addAttachment(
+                                ownerType: 'budget',
+                                ownerId: attachmentBudgetId!,
+                                sourcePath: path,
+                                originalFileName: file.name,
+                              );
+                            }
+                            if (!sheetContext.mounted) return;
+                            Navigator.pop(sheetContext);
+                            await _loadData();
+                            _message('Budget created successfully.');
+                            return;
                           } else {
                             await BudgetsService.updateBudget(model);
                             await SoundSettingsService.instance.play('update');
@@ -228,7 +303,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           if (!sheetContext.mounted) return;
                           setSheetState(() => savedInThisSession = true);
                           await _loadData();
-                          _message(budget == null ? 'Budget created successfully. You can add attachments below.' : 'Budget updated successfully. You can manage attachments below.');
+                          _message('Budget updated successfully. You can manage attachments below.');
                         } catch (e) { _message('Error: $e'); }
                       }))]),
                 ]))),

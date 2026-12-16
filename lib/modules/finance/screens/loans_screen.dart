@@ -361,7 +361,13 @@ class LoansScreenState extends State<LoansScreen> {
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (pageContext) => Scaffold(
-                    body: SafeArea(
+          appBar: AppBar(
+            title: const Text('Loan Details'),
+            backgroundColor: Theme.of(pageContext).colorScheme.surface,
+            foregroundColor: Theme.of(pageContext).colorScheme.onSurface,
+            elevation: 0,
+          ),
+          body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
@@ -394,7 +400,8 @@ class LoansScreenState extends State<LoansScreen> {
                               fontWeight: FontWeight.w700)),
                           ),
                           const SizedBox(width: 2),
-                          PopupMenuButton<String>(
+                          if (!loan.isAssetLinked)
+                            PopupMenuButton<String>(
                             tooltip: 'Loan options',
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),

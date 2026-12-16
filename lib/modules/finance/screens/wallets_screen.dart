@@ -948,7 +948,6 @@ class _WalletsPageState extends State<WalletsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: loading
           ? const Center(child: CircularProgressIndicator())
           : Column(
@@ -2163,7 +2162,6 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor:Theme.of(context).scaffoldBackgroundColor,
     appBar:AppBar(
       title:Text(appText(context,'Manage Wallets','والٹس کا انتظام')),
       backgroundColor:Colors.white,

@@ -42,9 +42,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
         },
       );
 
-  Future<void> _openIndustryPartners(BuildContext context) =>
-      _open(context, _industryPartnersScreen(context));
-
 
   Widget _entry(
     BuildContext context, {

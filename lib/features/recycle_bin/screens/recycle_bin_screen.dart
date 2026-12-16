@@ -168,7 +168,7 @@ class RecycleBinDetailScreen extends StatelessWidget {
         _section(context, tr('Original Details'), fields.isEmpty ? [_row(context, tr('Details'), tr('No additional details available'))] : fields.map((e) => _row(context, label(e.key), val(e.value))).toList()),
         if (owner != null && sourceId != null) ...[
           const SizedBox(height: 16),
-          _section(context, tr('Attachments'), [AttachmentSection(ownerType: owner, ownerId: sourceId, readOnly: true, showAttachmentMenuWhenReadOnly: true)]),
+          _section(context, tr('Attachments'), [AttachmentSection(ownerType: owner, ownerId: sourceId, allowAdd: false, showManagementMenu: true)]),
         ],
       ]),
     );

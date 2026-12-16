@@ -131,8 +131,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Future<void> _openAgreementForm() async {
     if (!mounted) return;
     _selectTab(4);
-    await _tabNavigatorKeys[4]!.currentState?.push<void>(MaterialPageRoute(
-      builder: (_) => const AgreementFormScreen(),
+    await _tabNavigatorKeys[4]!.currentState?.push<void>(PageRouteBuilder<void>(
+      pageBuilder: (_, __, ___) => const AgreementFormScreen(),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
     ));
     if (!mounted) return;
     _workKey.currentState?.refreshAgreements();
@@ -395,7 +397,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       ((_catalogueKey.currentState?.canGoBack ?? false) ||
           _catalogueReturnTabIndex != null);
 
-  bool get _activeTabCanPop => _tabNavigatorKeys[_selectedTabIndex]?.currentState?.canPop() ?? false;
+  bool get _activeTabCanPop =>
+      _tabNavigatorObservers[_selectedTabIndex]?.canPop ?? false;
   bool get _canHandleBack => _activeTabCanPop || _canHandleCatalogueBack;
 
   void _handleBack() {
@@ -429,6 +432,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       },
       child: Scaffold(
       appBar: _activeTabCanPop ? null : AppBar(
+        automaticallyImplyLeading: false,
         leading: _canHandleCatalogueBack
             ? IconButton(
                 tooltip: 'Back',
@@ -678,18 +682,40 @@ class _SpaceTabNavigatorObserver extends NavigatorObserver {
   _SpaceTabNavigatorObserver(this.onChanged);
 
   final VoidCallback onChanged;
+  int _pageRouteCount = 0;
+
+  bool get canPop => _pageRouteCount > 1;
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute<dynamic>) {
+      _pageRouteCount++;
+      onChanged();
+    }
+  }
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute<dynamic>) {
+      _pageRouteCount--;
+      onChanged();
+    }
+  }
 
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => onChanged();
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute<dynamic>) {
+      _pageRouteCount--;
+      onChanged();
+    }
+  }
 
   @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => onChanged();
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    if (oldRoute is PageRoute<dynamic>) _pageRouteCount--;
+    if (newRoute is PageRoute<dynamic>) _pageRouteCount++;
+    onChanged();
+  }
 }
 
 class _SpaceSearchScreen extends StatefulWidget {

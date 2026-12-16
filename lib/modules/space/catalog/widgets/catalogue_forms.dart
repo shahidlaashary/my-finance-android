@@ -1750,44 +1750,227 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   }
 
   Widget _platformTerritorySelectionField() {
-    final selectedCount = _selectedPlatformTerritoryIds.length;
-    return InputDecorator(
-      decoration: InputDecoration(
-        labelText: 'Territories',
-        helperText: 'Select the regions and countries where this Store / Platform is available.',
-        border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+    final selectedNames = widget.territories
+        .where((row) => _selectedPlatformTerritoryIds.contains(row['id']?.toString()))
+        .map((row) => row['name']?.toString() ?? '')
+        .where((name) => name.isNotEmpty)
+        .toList(growable: false);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(4),
+      onTap: widget.territories.isEmpty ? null : _selectPlatformTerritories,
+      child: InputDecorator(
+        decoration: const InputDecoration(
+          labelText: 'Territories',
+          helperText: 'Select regions or individual countries.',
+          border: OutlineInputBorder(),
+          constraints: BoxConstraints(minHeight: 52),
+          contentPadding: EdgeInsets.fromLTRB(12, 10, 12, 10),
+          suffixIcon: Icon(Icons.arrow_drop_down),
+        ),
+        child: widget.territories.isEmpty
+            ? const Text('No territories added yet.')
+            : Text(
+                selectedNames.isEmpty
+                    ? 'Select regions and countries'
+                    : selectedNames.join(', '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
       ),
-      child: widget.territories.isEmpty
-          ? const Text('No territories added yet.')
-          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (selectedCount > 0)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text('$selectedCount selected',
-                    style: Theme.of(context).textTheme.bodySmall),
-                ),
-              Wrap(spacing: 6, runSpacing: 2, children: widget.territories.map((row) {
-                final id = row['id'].toString();
-                final isCountry = row['territory_type'] == 'country';
-                final parent = row['parent_region']?.toString();
-                final label = isCountry && parent != null && parent.isNotEmpty
-                    ? '${row['name']} · $parent'
-                    : row['name'].toString();
-                return FilterChip(
-                  label: Text(label),
-                  selected: _selectedPlatformTerritoryIds.contains(id),
-                  onSelected: (selected) => setState(() {
-                    if (selected) {
-                      _selectedPlatformTerritoryIds.add(id);
-                    } else {
-                      _selectedPlatformTerritoryIds.remove(id);
-                    }
-                  }),
-                );
-              }).toList()),
-            ]),
     );
+  }
+
+  Future<void> _selectPlatformTerritories() async {
+    final searchController = TextEditingController();
+    final regions = widget.territories
+        .where((row) => row['territory_type'] == 'region')
+        .toList(growable: false);
+    final countriesByRegion = <String, List<Map<String, Object?>>>{};
+    for (final region in regions) {
+      final regionName = region['name']?.toString() ?? '';
+      countriesByRegion[regionName] = widget.territories
+          .where((row) => row['territory_type'] == 'country' &&
+              row['parent_region']?.toString() == regionName)
+          .toList(growable: false);
+    }
+    final selected = Set<String>.of(_selectedPlatformTerritoryIds);
+
+    try {
+      final result = await showDialog<Set<String>>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) {
+            final query = searchController.text.trim().toLowerCase();
+            final visibleRegions = regions.where((region) {
+              final name = region['name']?.toString() ?? '';
+              final countries = countriesByRegion[name] ?? const <Map<String, Object?>>[];
+              return query.isEmpty ||
+                  name.toLowerCase().contains(query) ||
+                  countries.any((country) =>
+                      (country['name']?.toString() ?? '').toLowerCase().contains(query));
+            }).toList(growable: false);
+
+            void toggleRegion(
+              Map<String, Object?> region,
+              bool checked,
+            ) {
+              final regionId = region['id'].toString();
+              final regionName = region['name']?.toString() ?? '';
+              final countryIds = (countriesByRegion[regionName] ?? const <Map<String, Object?>>[])
+                  .map((country) => country['id'].toString());
+              setDialogState(() {
+                if (checked) {
+                  selected
+                    ..removeAll(countryIds)
+                    ..add(regionId);
+                } else {
+                  selected
+                    ..remove(regionId)
+                    ..removeAll(countryIds);
+                }
+              });
+            }
+
+            void toggleCountry(
+              Map<String, Object?> region,
+              Map<String, Object?> country,
+              bool checked,
+            ) {
+              final regionId = region['id'].toString();
+              final regionName = region['name']?.toString() ?? '';
+              final countryRows = countriesByRegion[regionName] ?? const <Map<String, Object?>>[];
+              final countryId = country['id'].toString();
+              setDialogState(() {
+                if (selected.remove(regionId)) {
+                  selected.addAll(countryRows
+                      .map((row) => row['id'].toString())
+                      .where((id) => id != countryId));
+                }
+                if (checked) {
+                  selected.add(countryId);
+                } else {
+                  selected.remove(countryId);
+                }
+              });
+            }
+
+            return AlertDialog(
+              title: const Text('Select Territories'),
+              content: SizedBox(
+                width: 420,
+                height: 460,
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: searchController,
+                      decoration: InputDecoration(
+                        hintText: 'Search regions or countries',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            searchController.clear();
+                            setDialogState(() {});
+                          },
+                        ),
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      onChanged: (_) => setDialogState(() {}),
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: ListView(
+                        children: visibleRegions.map((region) {
+                          final regionName = region['name']?.toString() ?? '';
+                          final regionId = region['id'].toString();
+                          final allCountries = countriesByRegion[regionName] ??
+                              const <Map<String, Object?>>[];
+                          final visibleCountries = allCountries.where((country) {
+                            return query.isEmpty ||
+                                regionName.toLowerCase().contains(query) ||
+                                (country['name']?.toString() ?? '')
+                                    .toLowerCase().contains(query);
+                          }).toList(growable: false);
+                          final allSelected = selected.contains(regionId) ||
+                              (allCountries.isNotEmpty &&
+                                  allCountries.every((country) =>
+                                      selected.contains(country['id'].toString())));
+                          final someSelected = selected.contains(regionId) ||
+                              allCountries.any((country) =>
+                                  selected.contains(country['id'].toString()));
+
+                          return ExpansionTile(
+                            key: PageStorageKey<String>('store-territory-$regionId'),
+                            tilePadding: EdgeInsets.zero,
+                            childrenPadding: const EdgeInsets.only(left: 12),
+                            initiallyExpanded: query.isNotEmpty,
+                            leading: Checkbox(
+                              tristate: true,
+                              value: allSelected ? true : (someSelected ? null : false),
+                              onChanged: (value) =>
+                                  toggleRegion(region, value == true),
+                            ),
+                            title: Text(
+                              regionName,
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            children: visibleCountries.map((country) {
+                              final countryId = country['id'].toString();
+                              return CheckboxListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(country['name']?.toString() ?? ''),
+                                value: selected.contains(regionId) ||
+                                    selected.contains(countryId),
+                                onChanged: (value) => toggleCountry(
+                                  region,
+                                  country,
+                                  value == true,
+                                ),
+                              );
+                            }).toList(),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${selected.length} selected',
+                        style: Theme.of(dialogContext).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, selected),
+                  child: const Text('Apply'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+
+      if (result != null && mounted) {
+        setState(() {
+          _selectedPlatformTerritoryIds
+            ..clear()
+            ..addAll(result);
+        });
+      }
+    } finally {
+      searchController.dispose();
+    }
   }
 
   Widget _platformSelectionField() {

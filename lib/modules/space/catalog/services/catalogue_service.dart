@@ -167,6 +167,12 @@ class CatalogueService {
       throw ArgumentError('Select a parent region for this country.');
     }
     final db = await _db;
+    if (type == 'country') {
+      final parentRows = await db.query('catalog_territories',
+        columns: ['id'], where: "name = ? AND territory_type = 'region'",
+        whereArgs: [parent], limit: 1);
+      if (parentRows.isEmpty) throw ArgumentError('Selected region does not exist.');
+    }
     final now = _now();
     if (id == null) {
       await db.insert('catalog_territories', {
@@ -182,6 +188,13 @@ class CatalogueService {
         if (current.isEmpty) throw ArgumentError('Territory was not found.');
         final oldName = current.first['name'].toString();
         final oldType = current.first['territory_type'].toString();
+        if (oldType == 'region' && type == 'country') {
+          final children = await txn.query('catalog_territories',
+            columns: ['id'], where: 'parent_region = ?', whereArgs: [oldName], limit: 1);
+          if (children.isNotEmpty) {
+            throw ArgumentError('Move or delete this region’s countries before changing its type.');
+          }
+        }
         if (oldType == 'region' && type == 'region' && oldName != cleanName) {
           await txn.update('catalog_territories', {'parent_region': cleanName, 'updated_at': now},
             where: 'parent_region = ?', whereArgs: [oldName]);

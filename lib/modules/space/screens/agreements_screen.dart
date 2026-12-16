@@ -2195,20 +2195,37 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     const terms = ['2', '5', '10', '15', '20'];
     final selectedTerm = terms.contains(_termYears.text) ? _termYears.text : '10';
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: _stageTwo
-            ? IconButton(
-                tooltip: _isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details',
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => setState(() => _stageTwo = false),
-              )
-            : null,
-        title: Text(_stageTwo
-            ? 'Agreement Details'
-            : _isEStampFormat ? 'E-Stamp Details' : 'General Details'),
-      ),
-      body: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+          child: Row(
+            children: [
+              if (_stageTwo)
+                IconButton(
+                  tooltip: _isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details',
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  onPressed: () => setState(() => _stageTwo = false),
+                ),
+              Expanded(
+                child: Text(
+                  _stageTwo
+                      ? 'Agreement Details'
+                      : _isEStampFormat ? 'E-Stamp Details' : 'General Details',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Close',
+                onPressed: _saving ? null : () => Navigator.pop(context),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(
+          child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [
         if (!_stageTwo)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -2709,6 +2726,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ]),
         ],
       ])),
+        ),
+      ],
     );
   }
 }

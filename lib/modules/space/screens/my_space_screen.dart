@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:my_finance/modules/space/screens/space_pdf_reader_screen.dart';
@@ -565,7 +566,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       key: ValueKey('my-space-tab-$index'),
       child: Theme(
         data: Theme.of(context).copyWith(
-          pageTransitionsTheme: const PageTransitionsTheme(
+          pageTransitionsTheme: PageTransitionsTheme(
             builders: <TargetPlatform, PageTransitionsBuilder>{
               TargetPlatform.android: CupertinoPageTransitionsBuilder(),
               TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),

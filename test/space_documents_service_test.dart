@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/space/services/space_documents_service.dart';
+import 'package:my_finance/modules/space/services/documents_service.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   late Database database;
-  late SpaceDocumentsService service;
+  late DocumentsService service;
 
   setUpAll(sqfliteFfiInit);
 
@@ -26,7 +26,7 @@ void main() {
         updated_at TEXT NOT NULL
       )
     ''');
-    service = SpaceDocumentsService.forTesting(databaseProvider: () async => database);
+    service = DocumentsService.forTesting(databaseProvider: () async => database);
   });
 
   tearDown(() async => database.close());

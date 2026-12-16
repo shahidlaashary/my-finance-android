@@ -101,13 +101,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     super.dispose();
   }
 
-  void openCatalogManagement(String entity) {
+  void openCatalogManagement(String entity, {bool addToHistory = false}) {
     final section = switch (entity) {
       'Company' => 'Companies', 'Publisher' => 'Publishers', 'Label' => 'Labels',
       'Distributor' => 'Distributors', _ => 'Catalog',
     };
-    _sectionHistory.clear();
-    _showCatalogueSection(section, addToHistory: false);
+    if (!addToHistory) _sectionHistory.clear();
+    _showCatalogueSection(section, addToHistory: addToHistory);
   }
 
   void showCatalogueOverview() {

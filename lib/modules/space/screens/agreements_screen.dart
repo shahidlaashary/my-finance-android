@@ -71,7 +71,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
             constraints: BoxConstraints(
               maxHeight: keyboard > 0
                   ? (height - keyboard).clamp(220.0, height).toDouble()
-                  : height * .94,
+                  : height * .80,
             ),
             child: Container(
               decoration: BoxDecoration(

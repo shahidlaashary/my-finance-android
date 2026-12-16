@@ -209,6 +209,10 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
     InputDecoration decoration(String label, IconData icon) => InputDecoration(
       labelText: label,
       prefixIcon: Icon(icon, size: 19),
+      prefixIconConstraints: const BoxConstraints(
+        minWidth: 38,
+        minHeight: 40,
+      ),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -218,7 +222,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
       isDense: true,
     );
 

@@ -13,8 +13,8 @@ class CatalogManagementScreen extends StatelessWidget {
     (title: 'Contributors', subtitle: 'Reuse existing Artist profiles for contributor credits', section: 'Contributors', icon: Icons.groups_outlined),
     (title: 'Releases', subtitle: 'Manage releases and their details', section: 'Releases', icon: Icons.album_outlined),
     (title: 'Tracks', subtitle: 'Manage tracks through their parent release form', section: 'Tracks', icon: Icons.audiotrack_outlined),
-    (title: 'Territories', subtitle: 'Manage territories used by Rights Management', section: 'Territories', icon: Icons.public_outlined),
     (title: 'Stores / Platforms', subtitle: 'Manage music streaming, download and video platforms', section: 'Stores / Platforms', icon: Icons.public_outlined),
+    (title: 'Territories', subtitle: 'Manage territories used by Rights Management', section: 'Territories', icon: Icons.public_outlined),
   ];
 
   @override

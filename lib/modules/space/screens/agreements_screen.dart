@@ -59,7 +59,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
+      showDragHandle: false,
       backgroundColor: Colors.transparent,
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
@@ -77,7 +77,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
               decoration: BoxDecoration(
                 color: Theme.of(sheet).colorScheme.surface,
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
+                  top: Radius.circular(26),
                 ),
               ),
               clipBehavior: Clip.antiAlias,
@@ -2309,34 +2309,57 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(18, 5, 12, 5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              if (_stageTwo)
-                IconButton(
-                  tooltip: _isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details',
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  onPressed: () => setState(() => _stageTwo = false),
-                ),
-              Expanded(
-                child: Text(
-                  _stageTwo
-                      ? 'Agreement Details'
-                      : _isEStampFormat ? 'E-Stamp Details' : 'General Details',
-                  style: Theme.of(context).textTheme.titleLarge,
+              const SizedBox(height: 5),
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).dividerColor,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
-              IconButton(
-                tooltip: 'Close',
-                onPressed: _saving ? null : () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded),
+              Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Row(
+                  children: [
+                    if (_stageTwo)
+                      IconButton(
+                        tooltip: _isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details',
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        onPressed: () => setState(() => _stageTwo = false),
+                      ),
+                    Expanded(
+                      child: Text(
+                        _stageTwo
+                            ? 'Agreement Details'
+                            : _isEStampFormat ? 'E-Stamp Details' : 'General Details',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'Close',
+                      onPressed: _saving ? null : () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-        const Divider(height: 1),
+        const SizedBox(height: 5),
         Expanded(
-          child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: [
+          child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
         if (!_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

@@ -2221,6 +2221,95 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
   }
 
+  Widget _agreementFormatCard({
+    required String format,
+    required IconData icon,
+    required String description,
+  }) {
+    final selected = _agreementFormat == format;
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: selected ? colors.primaryContainer : colors.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: _saving ? null : () => _selectAgreementFormat(format),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 82),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? colors.primary : colors.outlineVariant,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 23,
+                color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant,
+              ),
+              const SizedBox(height: 5),
+              Text(
+                format,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: selected ? colors.onPrimaryContainer : colors.onSurface,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                description,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _selectAgreementFormat(String format) async {
+    final formatConfig = await AgreementFormatService.instance.getFormat(format);
+    if (!mounted) return;
+    setState(() {
+      if (_recordId == null && widget.record?['id'] == null) {
+        _selectedVendorStampId = null;
+        _vendorStampSnapshot = null;
+        _applyVendorStamp = false;
+      }
+      _agreementFormat = format;
+      final clauseFields = formatConfig['fields'];
+      final configuredClauseFields = clauseFields is List
+          ? clauseFields.whereType<Map>().where(
+              (field) => field['key']?.toString() == 'agreement_clauses',
+            )
+          : const <Map>[];
+      _agreementClausesVisible = configuredClauseFields.isEmpty ||
+          configuredClauseFields.first['visible'] != false;
+      if (_recordId == null && widget.record?['id'] == null) {
+        final configuredPageSize = formatConfig['pageSize']?.toString();
+        if (_pageSizes.contains(configuredPageSize)) {
+          _pageSize = configuredPageSize!;
+        }
+      }
+      _stampId = format == 'E-Stamp' ? _stampId : '';
+      _customFormatFields.clear();
+      _loadCustomFormatFields();
+    });
+    _loadVendorStampOptions(formatConfig: formatConfig);
+    _loadReasonClauses();
+  }
+
   @override
   Widget build(BuildContext context) {
     const terms = ['2', '5', '10', '15', '20'];
@@ -2257,98 +2346,78 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         const Divider(height: 1),
         Expanded(
           child: Form(key: _formKey, child: ListView(padding: const EdgeInsets.all(16), children: [
-        if (!_stageTwo)
+        if (!_stageTwo) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  flex: 4,
-                  child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
-                    openBelow: true,
-                    value: const ['E-Stamp', 'General'].contains(_agreementFormat) ? _agreementFormat : null,
-                    decoration: const InputDecoration(labelText: 'Format', border: OutlineInputBorder(), isDense: true, floatingLabelBehavior: FloatingLabelBehavior.always),
-                    hint: const Text('Select format'),
-                    items: const ['E-Stamp', 'General'].map((format) => DropdownMenuItem<String>(
-                      value: format, child: Text(format, overflow: TextOverflow.ellipsis),
-                    )).toList(),
-                    onChanged: _saving ? null : (format) async {
-                      if (format == null) return;
-                      final formatConfig = await AgreementFormatService.instance.getFormat(format);
-                      if (!mounted) return;
-                      setState(() {
-                        if (_recordId == null && widget.record?['id'] == null) {
-                          _selectedVendorStampId = null;
-                          _vendorStampSnapshot = null;
-                          _applyVendorStamp = false;
-                        }
-                        _agreementFormat = format;
-                        final clauseFields = formatConfig['fields'];
-                        final configuredClauseFields = clauseFields is List
-                            ? clauseFields.whereType<Map>().where(
-                                (field) => field['key']?.toString() == 'agreement_clauses',
-                              )
-                            : const <Map>[];
-                        _agreementClausesVisible = configuredClauseFields.isEmpty ||
-                            configuredClauseFields.first['visible'] != false;
-                        if (_recordId == null && widget.record?['id'] == null) {
-                          final configuredPageSize = formatConfig['pageSize']?.toString();
-                          if (_pageSizes.contains(configuredPageSize)) {
-                            _pageSize = configuredPageSize!;
-                          }
-                        }
-                        _stampId = format == 'E-Stamp' ? _stampId : '';
-                        _customFormatFields.clear();
-                        _loadCustomFormatFields();
-                      });
-                      _loadVendorStampOptions(formatConfig: formatConfig);
-                      _loadReasonClauses();
-                    },
-                  )),
+                Text('Select Format', style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _agreementFormatCard(
+                        format: 'E-Stamp',
+                        icon: Icons.stamp_outlined,
+                        description: 'E-stamp agreement',
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _agreementFormatCard(
+                        format: 'General',
+                        icon: Icons.description_outlined,
+                        description: 'General agreement',
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 3,
-                  child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
-                    openBelow: true,
-                    value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
-                    decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
-                    items: _pageSizes.map((size) => DropdownMenuItem<String>(
-                      value: size, child: Text(size),
-                    )).toList(),
-                    onChanged: _saving ? null : (size) {
-                      if (size != null) setState(() => _pageSize = size);
-                    },
-                  )),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 3,
-                  child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
-                    openBelow: true,
-                    value: _agreementLanguages.contains(_language) ? _language : 'English',
-                    decoration: const InputDecoration(labelText: 'Language', border: OutlineInputBorder(), isDense: true),
-                    items: _agreementLanguages.map((language) => DropdownMenuItem<String>(
-                      value: language, child: Text(language, overflow: TextOverflow.ellipsis),
-                    )).toList(),
-                    onChanged: _saving ? null : (language) async {
-                      if (language == null || language == _language) return;
-                      setState(() {
-                        _language = language;
-                        _reason.clear();
-                        _category.clear();
-                        _selectedTemplateId = null;
-                        if (!_isEStampFormat) _title.clear();
-                      });
-                      await _refreshReasonOptions();
-                      await _loadReasonClauses();
-                    },
-                  )),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
+                        openBelow: true,
+                        value: _pageSizes.contains(_pageSize) ? _pageSize : 'Legal',
+                        decoration: const InputDecoration(labelText: 'Page Size', border: OutlineInputBorder(), isDense: true),
+                        items: _pageSizes.map((size) => DropdownMenuItem<String>(
+                          value: size, child: Text(size),
+                        )).toList(),
+                        onChanged: _saving ? null : (size) {
+                          if (size != null) setState(() => _pageSize = size);
+                        },
+                      )),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
+                        openBelow: true,
+                        value: _agreementLanguages.contains(_language) ? _language : 'English',
+                        decoration: const InputDecoration(labelText: 'Language', border: OutlineInputBorder(), isDense: true),
+                        items: _agreementLanguages.map((language) => DropdownMenuItem<String>(
+                          value: language, child: Text(language, overflow: TextOverflow.ellipsis),
+                        )).toList(),
+                        onChanged: _saving ? null : (language) async {
+                          if (language == null || language == _language) return;
+                          setState(() {
+                            _language = language;
+                            _reason.clear();
+                            _category.clear();
+                            _selectedTemplateId = null;
+                            if (!_isEStampFormat) _title.clear();
+                          });
+                          await _refreshReasonOptions();
+                          await _loadReasonClauses();
+                        },
+                      )),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
+        ],
         if (_agreementFormat.isEmpty && !_stageTwo)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),

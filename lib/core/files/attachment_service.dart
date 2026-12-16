@@ -23,6 +23,7 @@ class AttachmentOwnerTypes {
   static const String party = 'party';
   static const String recurring = 'recurring';
   static const String agreement = 'agreement';
+  static const String budget = 'budget';
 
   static const List<String> all = [
     transaction,
@@ -37,6 +38,7 @@ class AttachmentOwnerTypes {
     party,
     recurring,
     agreement,
+    budget,
   ];
 }
 

@@ -411,7 +411,10 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       'currency': existing?['currency_code'], 'status': existing?['status'] ?? 'pending',
       'paidAt': existing?['paid_at'], 'reference': existing?['reference'],
     };
-    if (editing && kind == 'Release') {
+    if (editing && kind == 'Platform') {
+      initialValues['platformTerritoryIds'] =
+          await _service.platformTerritoryIds(existing['id'].toString());
+    } else if (editing && kind == 'Release') {
       initialValues['tracks'] = await _service.releaseTracks(existing['id'].toString());
       initialValues['platformIds'] = await _service.releasePlatformIds(existing['id'].toString());
     } else if (editing && kind == 'Composition') {
@@ -448,7 +451,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 Expanded(child: CatalogueForms(
                   kind: formKind, artists: _artists, labels: _labels, companies: _companies,
                   publishers: _publishers, distributors: _distributors, releases: _releases,
-                  platforms: _platforms, audioFiles: _audioFiles,
+                  platforms: _platforms, territories: _territories, audioFiles: _audioFiles,
                   initialValues: initialValues, isEditing: editing,
                   onGenerateIsrc: _service.nextReleaseTrackIsrc,
                   onCreateArtist: (name) async {
@@ -1757,6 +1760,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         type: data['platformType']?.toString() ?? 'streaming',
         website: (data['website'] as String? ?? '').trim(),
         active: data['platformActive'] == true,
+        territoryIds: (data['platformTerritoryIds'] as List?)
+            ?.map((value) => value.toString()).toList() ?? const [],
       );
     } else if (kind == 'Label') {
       final companyId = data['labelCompanyId']?.toString() ?? '';

@@ -428,22 +428,26 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                               ),
                             ),
                             SizedBox(height: 9),
-                            ...(_documentCategoryFields[category]!).map((field) {
+                            ...(_documentCategoryFields[category]!).asMap().entries.map((entry) {
+                              final field = entry.value;
                               final controller = categoryControllers.putIfAbsent(
                                 field.key,
                                 () => TextEditingController(),
                               );
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: TextFormField(
-                                  controller: controller,
-                                  textCapitalization: TextCapitalization.sentences,
-                                  keyboardType: field.key == 'amount' ||
-                                          field.key == 'passing_year'
-                                      ? TextInputType.number
-                                      : TextInputType.text,
-                                  decoration: decoration(field.label, field.icon),
-                                ),
+                              return Column(
+                                children: [
+                                  TextFormField(
+                                    controller: controller,
+                                    textCapitalization: TextCapitalization.sentences,
+                                    keyboardType: field.key == 'amount' ||
+                                            field.key == 'passing_year'
+                                        ? TextInputType.number
+                                        : TextInputType.text,
+                                    decoration: decoration(field.label, field.icon),
+                                  ),
+                                  if (entry.key != _documentCategoryFields[category]!.length - 1)
+                                    SizedBox(height: 12),
+                                ],
                               );
                             }),
                           ],

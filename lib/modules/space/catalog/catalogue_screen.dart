@@ -2382,7 +2382,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   static const List<String> _contributorRoleOptions = [
     'Artist', 'Arranger', 'Composer', 'Lyricist',
-    'Musician', 'Music Producer', 'Remixer',
+    'Music Producer', 'Musician', 'Remixer',
   ];
 
   Future<void> _openContributorEditor({Map<String, Object?>? existing}) async {
@@ -2419,7 +2419,16 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                     onChanged: existing == null ? (value) {
                       if (value != null) setDialogState(() {
                         artistId = value;
-                        selected.clear();
+                        final assigned = _contributors.where(
+                          (row) => row['id']?.toString() == value,
+                        ).toList();
+                        selected
+                          ..clear()
+                          ..addAll((assigned.isEmpty
+                              ? <String>[]
+                              : assigned.first['contributor_roles'].toString().split(','))
+                            .map((role) => role.trim())
+                            .where(_contributorRoleOptions.contains));
                       });
                     } : null,
                   ),

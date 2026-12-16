@@ -721,7 +721,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           ListTile(dense: true, title: Text(appText(context, 'Fuel station', 'پیٹرول پمپ')), trailing: Text((f['station'] ?? '—').toString())),
           ListTile(dense: true, title: Text(appText(context, 'Tank fill', 'ٹینک بھرنا')), trailing: Text(f['full_tank'] == true ? 'Full tank' : 'Partial')),
           if ((f['notes'] ?? '').toString().isNotEmpty) ListTile(dense: true, title: Text(appText(context, 'Notes', 'نوٹس')), subtitle: Text(f['notes'].toString())),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: AttachmentSection(ownerType: 'vehicle_fuel', ownerId: f['id'] as int, readOnly: true, showAttachmentMenuWhenReadOnly: true)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: AttachmentSection(ownerType: 'vehicle_fuel', ownerId: f['id'] as int, allowAdd: false, showManagementMenu: true)),
         ],
       ),
     )).toList()));
@@ -744,7 +744,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           ListTile(dense: true, title: Text(appText(context, 'Paid from', 'ادائیگی کا اکاؤنٹ')), trailing: Text(_walletName(e['wallet_id']))),
           ListTile(dense: true, title: Text(appText(context, 'Workshop / Vendor', 'ورکشاپ / فروخت کنندہ')), trailing: Text((e['vendor'] ?? '—').toString())),
           if ((e['notes'] ?? '').toString().isNotEmpty) ListTile(dense: true, title: Text(appText(context, 'Notes', 'نوٹس')), subtitle: Text(e['notes'].toString())),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: AttachmentSection(ownerType: 'vehicle_expense', ownerId: e['id'] as int, readOnly: true, showAttachmentMenuWhenReadOnly: true)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: AttachmentSection(ownerType: 'vehicle_expense', ownerId: e['id'] as int, allowAdd: false, showManagementMenu: true)),
         ],
       ),
     )).toList()));

@@ -423,7 +423,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         if (!didPop && _canHandleBack) _handleBack();
       },
       child: Scaffold(
-      appBar: _activeTabCanPop ? null : AppBar(
+      appBar: (_selectedTabIndex == 3 || _activeTabCanPop) ? null : AppBar(
         automaticallyImplyLeading: false,
         leading: _canHandleCatalogueBack
             ? IconButton(
@@ -462,7 +462,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: (_selectedTabIndex == 5 &&
+      bottomNavigationBar: _selectedTabIndex == 3
+          ? null
+          : (_selectedTabIndex == 5 &&
               !_activeTabCanPop &&
               const {
                 'Companies', 'Distributors', 'Labels', 'Publishers',

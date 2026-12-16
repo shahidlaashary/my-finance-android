@@ -153,7 +153,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   static const _catalogueTabNames = [
-    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Compositions', 'Royalties',
+    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Territories', 'Royalties',
     'Rights Holders', 'Ownerships', 'Licenses', 'Claims',
   ];
 
@@ -2450,6 +2450,36 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         tabName: 'Releases',
         listLayout: true,
       ),
+      'Tracks' => _catalogueList(
+        _visibleRows(_releaseTracks, 'Tracks'),
+        (track) {
+          final release = _releases.where((row) => row['id']?.toString() == track['release_id']?.toString()).firstOrNull;
+          return _namedEntityListTile(
+            row: track,
+            kind: 'Track',
+            title: track['title']?.toString() ?? 'Untitled track',
+            subtitle: '${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}',
+            icon: Icons.audiotrack_outlined,
+            onTap: () { if (release != null) _showRelease(release); },
+            onEdit: () { if (release != null) _editRelease(release); },
+          );
+        },
+        'No tracks yet',
+        'Tracks are created and edited inside their existing Release form.',
+        Icons.audiotrack_outlined,
+        tabName: 'Tracks',
+        listLayout: true,
+      ),
+      'Contributors' => _catalogueList(
+        _visibleRows(_artists, 'Contributors'),
+        (artist) => _artistListTile(artist),
+        'No artist profiles yet',
+        'Contributor roles will be assigned to these existing Artist profiles.',
+        Icons.groups_outlined,
+        tabName: 'Contributors',
+        listLayout: true,
+      ),
+      'Territories' => RightsManagementScreen.sectionPage('Ownership', embedded: true),
       'Compositions' => _catalogueList(
         _visibleRows(_compositions, 'Compositions'),
         (composition) => _namedEntityListTile(

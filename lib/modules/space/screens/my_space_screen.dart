@@ -88,7 +88,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   void _selectTab(int index) {
     if (index == 3) {
       Navigator.of(context, rootNavigator: true).push<void>(
-        MaterialPageRoute<void>(builder: (_) => const AiMusicScreen()),
+        CupertinoPageRoute<void>(builder: (_) => const AiMusicScreen()),
       );
       return;
     }
@@ -805,7 +805,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   Future<void> _openEStampScanner() async {
     final scanned = await Navigator.push<EStampScanResult>(
       context,
-      MaterialPageRoute(builder: (_) => const EStampScannerScreen()),
+      CupertinoPageRoute(builder: (_) => const EStampScannerScreen()),
     );
     if (scanned == null || !mounted) return;
 

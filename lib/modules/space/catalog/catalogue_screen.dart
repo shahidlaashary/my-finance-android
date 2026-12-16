@@ -2455,14 +2455,17 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         (track) {
           final matchingReleases = _releases.where((row) => row['id']?.toString() == track['release_id']?.toString()).toList();
           final release = matchingReleases.isEmpty ? null : matchingReleases.first;
-          return _namedEntityListTile(
-            row: track,
-            kind: 'Track',
-            title: track['title']?.toString() ?? 'Untitled track',
-            subtitle: '${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}',
-            icon: Icons.audiotrack_outlined,
-            onTap: () { if (release != null) _showRelease(release); },
-            onEdit: () { if (release != null) _editRelease(release); },
+          return Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              dense: true,
+              leading: const CircleAvatar(child: Icon(Icons.audiotrack_outlined)),
+              title: Text(track['title']?.toString() ?? 'Untitled track'),
+              subtitle: Text('${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}'),
+              trailing: const Icon(Icons.edit_outlined, size: 19),
+              onTap: release == null ? null : () => _editRelease(release),
+            ),
           );
         },
         'No tracks yet',

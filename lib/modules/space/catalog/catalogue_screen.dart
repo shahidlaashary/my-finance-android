@@ -2382,14 +2382,28 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         actions: _activeTabName == 'Territories'
             ? [
                 PopupMenuButton<String>(
-                  tooltip: 'Add territory',
-                  icon: const Icon(Icons.add),
+                  tooltip: 'Manage territories',
+                  icon: const Icon(Icons.tune),
                   onSelected: (value) => _openTerritoryEditor(
                     initialType: value,
                   ),
                   itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'region', child: Text('Add Region')),
-                    PopupMenuItem(value: 'country', child: Text('Add Country')),
+                    PopupMenuItem(
+                      value: 'region',
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.add_location_alt_outlined),
+                        title: Text('Add Region'),
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'country',
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(Icons.flag_outlined),
+                        title: Text('Add Country'),
+                      ),
+                    ),
                   ],
                 ),
               ]

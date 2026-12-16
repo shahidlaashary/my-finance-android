@@ -130,6 +130,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   List<Map<String, Object?>> _companies = [];
   List<Map<String, Object?>> _publishers = [];
   List<Map<String, Object?>> _distributors = [];
+  List<Map<String, Object?>> _platforms = [];
   List<Map<String, Object?>> _royalties = [];
   List<Map<String, dynamic>> _wallets = [];
   List<Map<String, Object?>> _rightsHolders = [];
@@ -155,7 +156,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   static const _catalogueTabNames = [
-    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Territories', 'Royalties',
+    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Territories', 'Stores / Platforms', 'Royalties',
     'Rights Holders', 'Ownerships', 'Licenses', 'Claims',
   ];
 
@@ -275,6 +276,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       await _service.ensureDefaultTerritories();
       final contributorRows = await _service.contributors();
       final territoryRows = await _service.territories();
+      final platformRows = await _service.platforms();
       final audioFiles = await _mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
       if (!mounted) return;
       _setState(() {
@@ -292,6 +294,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _companies = values[5] as List<Map<String, Object?>>;
         _publishers = values[6] as List<Map<String, Object?>>;
         _distributors = values[7] as List<Map<String, Object?>>;
+        _platforms = platformRows;
         _royalties = values[8] as List<Map<String, Object?>>;
         _recentActivity = values[9] as List<Map<String, Object?>>;
         _wallets = values[10] as List<Map<String, dynamic>>;
@@ -375,6 +378,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final formKind = kind;
     final initialValues = <String, Object?>{
       'name': existing?[kind == 'Artist' ? 'display_name' : 'title'] ?? existing?['name'],
+    'platformType': existing?['platform_type'] ?? 'streaming',
+    'platformActive': existing?['is_active'] != 0,
       'legal': existing?['legal_name'], 'notes': existing?['notes'],
       'artistPhotoPath': existing?['photo_path'], 'city': existing?['city'],
       'spotifyProfile': existing?['spotify_profile'], 'youtubeChannel': existing?['youtube_channel'],
@@ -408,6 +413,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     };
     if (editing && kind == 'Release') {
       initialValues['tracks'] = await _service.releaseTracks(existing['id'].toString());
+      initialValues['platformIds'] = await _service.releasePlatformIds(existing['id'].toString());
     } else if (editing && kind == 'Composition') {
       final creditRows = await _compositionService.creditsForComposition(existing['id'].toString());
       final grouped = <String, List<String>>{};
@@ -441,7 +447,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 const Divider(height: 1),
                 Expanded(child: CatalogueForms(
                   kind: formKind, artists: _artists, labels: _labels, companies: _companies,
-                  publishers: _publishers, distributors: _distributors, releases: _releases, audioFiles: _audioFiles,
+                  publishers: _publishers, distributors: _distributors, releases: _releases,
+                  platforms: _platforms, audioFiles: _audioFiles,
                   initialValues: initialValues, isEditing: editing,
                   onGenerateIsrc: _service.nextReleaseTrackIsrc,
                   onCreateArtist: (name) async {
@@ -929,6 +936,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       if (query.isEmpty) return true;
       final fields = switch (tab) {
         'Artists' => [row['display_name'], row['legal_name']],
+        'Stores / Platforms' => [row['name'], row['platform_type'], row['website']],
         'Labels' => [row['name']],
         'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
         'Compositions' => [row['title'], row['iswc'], row['publisher_name'], row['composers'], row['lyricists']],
@@ -1434,6 +1442,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         'Companies' => 'Company',
         'Publishers' => 'Publisher',
         'Distributors' => 'Distributor',
+        'Stores / Platforms' => 'Platform',
         'Releases' => 'Release',
         'Compositions' => 'Composition',
         'Royalties' => 'Royalty',
@@ -1509,6 +1518,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         await _compositionService.deleteComposition(row['id'].toString());
       } else if (kind == 'Royalty') {
         await _royaltyService.deleteRecord(row);
+      } else if (kind == 'Platform') {
+        await _service.deletePlatform(row['id'].toString());
       } else {
         await _service.deleteCatalogueRecord(kind, row['id'].toString());
       }
@@ -1738,6 +1749,14 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           if (await oldFile.exists()) await oldFile.delete();
         }
       }
+    } else if (kind == 'Platform') {
+      await _service.savePlatform(
+        id: editing ? existing['id'].toString() : null,
+        name: name,
+        type: data['platformType']?.toString() ?? 'streaming',
+        website: (data['website'] as String? ?? '').trim(),
+        active: data['platformActive'] == true,
+      );
     } else if (kind == 'Label') {
       final companyId = data['labelCompanyId']?.toString() ?? '';
       final website = (data['website'] as String? ?? '').trim();
@@ -1832,6 +1851,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           clearArtwork: data['clearArtwork'] == true);
         await _service.replaceReleaseTracks(existing['id'].toString(),
           trackValues);
+        await _service.replaceReleasePlatforms(existing['id'].toString(),
+          (data['platformIds'] as List?)?.map((value) => value.toString()).toList() ?? const []);
       } else {
         final releaseId = await _service.createRelease(title: name, releaseType: releaseType,
           releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
@@ -1839,6 +1860,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           artworkPath: artworkPath, mainArtistId: data['mainArtistId']?.toString());
         await _service.replaceReleaseTracks(releaseId,
           trackValues);
+        await _service.replaceReleasePlatforms(releaseId,
+          (data['platformIds'] as List?)?.map((value) => value.toString()).toList() ?? const []);
       }
     } else if (kind == 'Composition') {
       final iswc = (data['iswc'] as String? ?? '').trim();
@@ -2075,7 +2098,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             'Release' => ReleaseForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases,
-              audioFiles: _audioFiles, onSave: save),
+              platforms: _platforms, audioFiles: _audioFiles, onSave: save),
             'Composition' => CompositionForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             'Rights' => const CatalogueRightsForm(),
@@ -2646,6 +2669,23 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         ),
         'No publishers yet', 'Manage independent publishing companies used by compositions.',
         Icons.account_balance_outlined, tabName: 'Publishers', listLayout: true,
+      ),
+      'Stores / Platforms' => _catalogueList(
+        _visibleRows(_platforms, 'Stores / Platforms'),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Platform', title: row['name'].toString(),
+          subtitle: '${switch (row['platform_type']) {
+            'streaming' => 'Streaming',
+            'download_store' => 'Download Store',
+            'video_platform' => 'Video Platform',
+            _ => 'Platform',
+          }} • ${row['is_active'] == 1 ? 'Active' : 'Inactive'}',
+          icon: Icons.public_outlined,
+          onTap: () => _openForm('Platform', existing: row),
+        ),
+        'No stores / platforms yet',
+        'Manage streaming services, download stores and video platforms.',
+        Icons.public_outlined, tabName: 'Stores / Platforms', listLayout: true,
       ),
       'Distributors' => _catalogueList(
         _visibleRows(_distributors, 'Distributors'),

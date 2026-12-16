@@ -681,7 +681,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               TextButton.icon(onPressed: () => _showVehicleForm(vehicle: v), icon: Icon(Icons.edit_outlined), label: Text(appText(context, "Edit", "Edit"))),
               TextButton.icon(onPressed: () => _deleteRecord(() async { await VehicleService.deleteVehicle(id); await AttachmentService.deleteOwnerAttachments(ownerType: 'vehicle', ownerId: id); }, 'vehicle'), icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error), label: Text(appText(context, "Delete", "Delete"), style: TextStyle(color: Theme.of(context).colorScheme.error))),
             ]),
-            AttachmentSection(ownerType: 'vehicle', ownerId: id, readOnly: true, showAttachmentMenuWhenReadOnly: true),
+            AttachmentSection(ownerType: 'vehicle', ownerId: id, allowAdd: false, showManagementMenu: true),
           ])),
         ],
       ),

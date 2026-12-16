@@ -2359,7 +2359,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     Expanded(
                       child: _agreementFormatCard(
                         format: 'E-Stamp',
-                        icon: Icons.stamp_outlined,
+                        icon: Icons.local_post_office_outlined,
                         description: 'E-stamp agreement',
                       ),
                     ),

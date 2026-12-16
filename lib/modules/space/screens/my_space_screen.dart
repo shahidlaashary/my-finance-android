@@ -45,8 +45,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   late final PageController _pageController;
   static const List<int> _swipeOrder = [1, 2, 6, 5, 4];
   int? _catalogueReturnTabIndex;
-  bool _returnToManagement = false;
-  bool _returnToIndustryPartners = false;
   String _catalogueSectionTitle = 'Catalog';
 
   // Shared labels keep the bottom navigation and AppBar in sync.
@@ -348,12 +346,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         openIndustryPartnersOnStart: openIndustryPartners,
         onOpenRightsSection: (kind) {
           if (!mounted) return;
-          _selectTab(5);
+          final originTab = _selectedTabIndex;
           setState(() {
-            _catalogueReturnTabIndex = null;
-            _returnToManagement = true;
-            _returnToIndustryPartners = false;
+            _catalogueReturnTabIndex = originTab == 5 ? null : originTab;
           });
+          _selectTab(5);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
             _catalogueKey.currentState?.openRightsSection(kind, addToHistory: false);
@@ -361,12 +358,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         },
         onOpenCatalogEntity: (entity) {
           if (!mounted) return;
-          _selectTab(5);
+          final originTab = _selectedTabIndex;
           setState(() {
-            _catalogueReturnTabIndex = null;
-            _returnToManagement = true;
-            _returnToIndustryPartners = true;
+            _catalogueReturnTabIndex = originTab == 5 ? null : originTab;
           });
+          _selectTab(5);
           // PageView may not have built the Catalog child yet. Wait until the
           // next frame so its GlobalKey has a mounted State before opening
           // the requested management section.
@@ -382,7 +378,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   bool get _canHandleCatalogueBack => _selectedTabIndex == 5 &&
       ((_catalogueKey.currentState?.canGoBack ?? false) ||
-          _returnToManagement || _catalogueReturnTabIndex != null);
+          _catalogueReturnTabIndex != null);
 
   bool get _activeTabCanPop => _tabNavigatorKeys[_selectedTabIndex]?.currentState?.canPop() ?? false;
   bool get _canHandleBack => _activeTabCanPop || _canHandleCatalogueBack;
@@ -402,16 +398,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   void _handleCatalogueBack() {
     if (_catalogueKey.currentState?.canGoBack ?? false) {
       _catalogueKey.currentState?.goBack();
-    } else if (_returnToManagement) {
-      final reopenIndustryPartners = _returnToIndustryPartners;
-      setState(() {
-        _returnToManagement = false;
-        _returnToIndustryPartners = false;
-      });
-      _openManagement(openIndustryPartners: reopenIndustryPartners);
     } else if (_catalogueReturnTabIndex != null) {
       final target = _catalogueReturnTabIndex!;
-      _catalogueReturnTabIndex = null;
+      setState(() => _catalogueReturnTabIndex = null);
       _selectTab(target);
     }
   }

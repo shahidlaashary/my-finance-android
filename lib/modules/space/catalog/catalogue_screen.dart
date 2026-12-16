@@ -124,6 +124,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   List<Map<String, Object?>> _compositions = [];
   List<Map<String, Object?>> _audioFiles = [];
   List<Map<String, Object?>> _artists = [];
+  List<Map<String, Object?>> _contributors = [];
   List<Map<String, Object?>> _labels = [];
   List<Map<String, Object?>> _companies = [];
   List<Map<String, Object?>> _publishers = [];
@@ -270,6 +271,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           allTracks.add({...track, 'release_title': releaseRows[i]['title']});
         }
       }
+      final contributorRows = await _service.contributors();
       final audioFiles = await _mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
       if (!mounted) return;
       _setState(() {
@@ -281,6 +283,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _compositions = values[2] as List<Map<String, Object?>>;
         _audioFiles = audioFiles.map((file) => file.toMap()).toList();
         _artists = values[3] as List<Map<String, Object?>>;
+        _contributors = contributorRows;
         _labels = values[4] as List<Map<String, Object?>>;
         _companies = values[5] as List<Map<String, Object?>>;
         _publishers = values[6] as List<Map<String, Object?>>;
@@ -2357,6 +2360,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         ],
       ),
       floatingActionButton: switch (_activeTabName) {
+        'Contributors' => FloatingActionButton.extended(onPressed: _openContributorEditor, icon: const Icon(Icons.add), label: const Text('Assign Roles')),
         'Artists' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Artist'), icon: const Icon(Icons.add), label: const Text('Add Artist')),
         'Releases' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Release'), icon: const Icon(Icons.add), label: const Text('Add Release')),
         'Compositions' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Composition'), icon: const Icon(Icons.add), label: const Text('Add Composition')),
@@ -2368,6 +2372,105 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         _ => null,
       },
     );
+  }
+
+  static const List<String> _contributorRoleOptions = [
+    'Artist', 'Arranger', 'Composer', 'Lyricist',
+    'Musician', 'Music Producer', 'Remixer',
+  ];
+
+  Future<void> _openContributorEditor({Map<String, Object?>? existing}) async {
+    if (_artists.isEmpty) {
+      _showMessage('Add an Artist profile first.');
+      return;
+    }
+    String artistId = existing?['id']?.toString() ?? _artists.first['id'].toString();
+    final selected = <String>{
+      ...(_contributorRoleOptions.where((role) =>
+          (existing?['contributor_roles']?.toString() ?? '')
+              .split(',').map((value) => value.trim()).contains(role))),
+    };
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(existing == null ? 'Assign Contributor Roles' : 'Edit Contributor Roles'),
+          content: SizedBox(
+            width: 360,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    value: artistId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Existing Artist'),
+                    items: _artists.map((artist) => DropdownMenuItem<String>(
+                      value: artist['id'].toString(),
+                      child: Text(artist['display_name'].toString(),
+                          overflow: TextOverflow.ellipsis),
+                    )).toList(),
+                    onChanged: existing == null ? (value) {
+                      if (value != null) setDialogState(() {
+                        artistId = value;
+                        selected.clear();
+                      });
+                    } : null,
+                  ),
+                  const SizedBox(height: 12),
+                  Align(alignment: Alignment.centerLeft,
+                    child: Text('Roles', style: Theme.of(dialogContext).textTheme.titleSmall)),
+                  for (final role in _contributorRoleOptions)
+                    CheckboxListTile(
+                      dense: true, contentPadding: EdgeInsets.zero,
+                      title: Text(role), value: selected.contains(role),
+                      onChanged: (checked) => setDialogState(() {
+                        if (checked == true) { selected.add(role); }
+                        else { selected.remove(role); }
+                      }),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel')),
+            FilledButton(
+              onPressed: selected.isEmpty ? null : () async {
+                try {
+                  await _service.setArtistContributorRoles(artistId, selected.toList());
+                  await _refreshRecords();
+                  if (dialogContext.mounted) Navigator.pop(dialogContext);
+                } catch (error) {
+                  _showMessage('Unable to save contributor roles: $error');
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteContributorRoles(Map<String, Object?> row) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove Contributor Roles?'),
+        content: Text('Remove all contributor roles from ${row['display_name']}? The Artist profile will remain.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Remove')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _service.deleteArtistContributorRoles(row['id'].toString());
+    await _refreshRecords();
   }
 
   Widget _catalogueSectionPageFor(String section) {
@@ -2475,10 +2578,18 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         listLayout: true,
       ),
       'Contributors' => _catalogueList(
-        _visibleRows(_artists, 'Contributors'),
-        (artist) => _artistListTile(artist),
-        'No artist profiles yet',
-        'Contributor roles will be assigned to these existing Artist profiles.',
+        _visibleRows(_contributors, 'Contributors'),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Contributor',
+          title: row['display_name']?.toString() ?? '',
+          subtitle: row['contributor_roles']?.toString() ?? '',
+          icon: Icons.groups_outlined,
+          onTap: () => _openContributorEditor(existing: row),
+          onEdit: () => _openContributorEditor(existing: row),
+          onDelete: () => _deleteContributorRoles(row),
+        ),
+        'No contributors assigned',
+        'Assign roles to existing Artist profiles. Artist identities remain shared.',
         Icons.groups_outlined,
         tabName: 'Contributors',
         listLayout: true,

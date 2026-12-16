@@ -129,6 +129,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   void _showCatalogueSection(String section, {bool addToHistory = true}) {
+    if (!addToHistory) _sectionHistory.clear();
     if (!_catalogueTabNames.contains(section) || section == _activeTabName) return;
     if (addToHistory) _sectionHistory.add(_activeTabName);
     setState(() {
@@ -1930,6 +1931,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   Future<void> openSearchResult(Map<String, Object?> result) async {
+    _sectionHistory.clear();
     final row = result['row'] as Map<String, Object?>;
     final kind = result['kind']?.toString() ?? '';
     switch (kind) {

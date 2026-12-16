@@ -140,7 +140,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
         ]),
         if (_savedBudgetId != null) ...[
           const SizedBox(height: 8),
-          AttachmentSection(ownerType: 'budget', ownerId: _savedBudgetId!),
+          AttachmentSection(ownerType: 'budget', ownerId: _savedBudgetId!, readOnly: false),
           const SizedBox(height: 12),
           FilledButton(onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)), child: const Text('Done')),

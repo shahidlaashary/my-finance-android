@@ -563,7 +563,20 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Widget _buildTabNavigator(int index) {
     return _MySpaceKeepAlivePage(
       key: ValueKey('my-space-tab-$index'),
-      child: Navigator(
+      child: Theme(
+        data: Theme.of(context).copyWith(
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: <TargetPlatform, PageTransitionsBuilder>{
+              TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
+            },
+          ),
+        ),
+        child: Navigator(
       key: _tabNavigatorKeys[index],
       observers: [_tabNavigatorObservers[index]!],
       onGenerateInitialRoutes: (navigator, initialRoute) => [
@@ -585,6 +598,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           },
         ),
       ],
+        ),
       ),
     );
   }

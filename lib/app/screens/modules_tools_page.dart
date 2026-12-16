@@ -87,7 +87,6 @@ class ModulesToolsPage extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           appText(context, 'Modules & Tools', 'ماڈیولز اور ٹولز'),

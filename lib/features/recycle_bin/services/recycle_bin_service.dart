@@ -19,7 +19,7 @@ import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/features/notifications/services/reminder_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/services/space_documents_service.dart';
+import 'package:my_finance/modules/space/services/documents_service.dart';
 import 'package:my_finance/modules/parties/services/party_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 import 'package:my_finance/modules/finance/services/goals_service.dart';
@@ -73,7 +73,7 @@ class RecycleBinService {
       final record = Map<String, dynamic>.from(
         jsonDecode(archivedRows.first['payload'].toString()) as Map,
       );
-      await SpaceDocumentsService.instance.restoreArchivedRecord(record);
+      await DocumentsService.instance.restoreArchivedRecord(record);
       await db.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
       AppRefreshController.notifyChanged();
       return;

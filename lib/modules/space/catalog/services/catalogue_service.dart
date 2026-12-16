@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
 
 /// Application service for My Space Business Catalog records.
 class CatalogueService {
@@ -117,6 +118,82 @@ class CatalogueService {
   Future<void> deleteArtistContributorRoles(String artistId) async {
     await (await _db).delete('artist_contributor_roles',
         where: 'artist_id = ?', whereArgs: [artistId]);
+  }
+
+  Future<void> ensureDefaultTerritories() async {
+    final db = await _db;
+    final count = Sqflite.firstIntValue(
+      await db.rawQuery('SELECT COUNT(*) FROM catalog_territories'),
+    ) ?? 0;
+    if (count > 0) return;
+    final now = _now();
+    await db.transaction((txn) async {
+      for (final entry in AgreementTerritoryService.regions.entries.take(6)) {
+        await txn.insert('catalog_territories', {
+          'id': _id('territory'), 'name': entry.key,
+          'territory_type': 'region', 'parent_region': null,
+          'created_at': now, 'updated_at': now,
+        });
+        for (final country in entry.value) {
+          final exists = await txn.query('catalog_territories',
+            columns: ['id'], where: 'name = ?', whereArgs: [country], limit: 1);
+          if (exists.isNotEmpty) continue;
+          await txn.insert('catalog_territories', {
+            'id': _id('territory'), 'name': country,
+            'territory_type': 'country', 'parent_region': entry.key,
+            'created_at': now, 'updated_at': now,
+          });
+        }
+      }
+    });
+  }
+
+  Future<List<Map<String, Object?>>> territories() async =>
+      (await _db).query('catalog_territories',
+        orderBy: "CASE territory_type WHEN 'region' THEN 0 ELSE 1 END, name COLLATE NOCASE");
+
+  Future<void> saveTerritory({
+    String? id, required String name, required String type, String? parentRegion,
+  }) async {
+    final cleanName = name.trim();
+    if (cleanName.isEmpty) throw ArgumentError('Territory name is required.');
+    if (type != 'region' && type != 'country') {
+      throw ArgumentError('Territory type must be Region or Country.');
+    }
+    final parent = parentRegion?.trim();
+    if (type == 'country' && (parent == null || parent.isEmpty)) {
+      throw ArgumentError('Select a parent region for this country.');
+    }
+    final db = await _db;
+    final now = _now();
+    if (id == null) {
+      await db.insert('catalog_territories', {
+        'id': _id('territory'), 'name': cleanName, 'territory_type': type,
+        'parent_region': type == 'country' ? parent : null,
+        'created_at': now, 'updated_at': now,
+      });
+    } else {
+      await db.update('catalog_territories', {
+        'name': cleanName, 'territory_type': type,
+        'parent_region': type == 'country' ? parent : null,
+        'updated_at': now,
+      }, where: 'id = ?', whereArgs: [id]);
+    }
+  }
+
+  Future<void> deleteTerritory(String id) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      final rows = await txn.query('catalog_territories',
+        columns: ['name', 'territory_type'], where: 'id = ?', whereArgs: [id], limit: 1);
+      if (rows.isEmpty) return;
+      final name = rows.first['name'].toString();
+      if (rows.first['territory_type'] == 'region') {
+        await txn.delete('catalog_territories',
+          where: 'parent_region = ?', whereArgs: [name]);
+      }
+      await txn.delete('catalog_territories', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   Future<void> createLabel(String name, {required String companyId, String? website, String? contactPerson, String? email, String? phone, String? notes}) async {

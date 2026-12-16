@@ -281,20 +281,30 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           if (attachmentBudgetId == null) {
                             attachmentBudgetId = await BudgetsService.addBudget(model);
                             await SoundSettingsService.instance.play('save');
+                            var failedAttachments = 0;
                             for (final file in pendingAttachments) {
                               final path = file.path;
-                              if (path == null) continue;
-                              await AttachmentService.addAttachment(
-                                ownerType: 'budget',
-                                ownerId: attachmentBudgetId!,
-                                sourcePath: path,
-                                originalFileName: file.name,
-                              );
+                              if (path == null) {
+                                failedAttachments++;
+                                continue;
+                              }
+                              try {
+                                await AttachmentService.addAttachment(
+                                  ownerType: 'budget',
+                                  ownerId: attachmentBudgetId!,
+                                  sourcePath: path,
+                                  originalFileName: file.name,
+                                );
+                              } catch (_) {
+                                failedAttachments++;
+                              }
                             }
                             if (!sheetContext.mounted) return;
                             Navigator.pop(sheetContext);
                             await _loadData();
-                            _message('Budget created successfully.');
+                            _message(failedAttachments == 0
+                                ? 'Budget created successfully.'
+                                : 'Budget created, but $failedAttachments attachment(s) could not be added.');
                             return;
                           } else {
                             await BudgetsService.updateBudget(model);

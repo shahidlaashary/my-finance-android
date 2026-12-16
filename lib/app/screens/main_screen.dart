@@ -115,7 +115,6 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-
   String _pageTitle(BuildContext context) {
     switch (selectedIndex) {
       case 1:

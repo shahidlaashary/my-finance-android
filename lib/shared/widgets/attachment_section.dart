@@ -24,7 +24,7 @@ class AttachmentSection extends StatefulWidget {
     super.key,
     required this.ownerType,
     required this.ownerId,
-    this.readOnly = false,
+    this.readOnly = true,
     this.showAttachmentMenuWhenReadOnly = false,
     this.compact = false,
   });

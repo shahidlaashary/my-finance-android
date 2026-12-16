@@ -12,7 +12,6 @@ abstract final class DesignSystem {
 
     return Theme(
       data: base.copyWith(
-        scaffoldBackgroundColor: colors.surfaceContainerLowest,
         appBarTheme: base.appBarTheme.copyWith(
           backgroundColor: colors.surfaceContainerLowest,
           surfaceTintColor: Colors.transparent,

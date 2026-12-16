@@ -94,6 +94,16 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS catalog_platform_territories (
+        platform_id TEXT NOT NULL,
+        territory_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (platform_id, territory_id),
+        FOREIGN KEY (platform_id) REFERENCES catalog_platforms(id) ON DELETE CASCADE,
+        FOREIGN KEY (territory_id) REFERENCES catalog_territories(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS release_platforms (
         release_id TEXT NOT NULL, platform_id TEXT NOT NULL, created_at TEXT NOT NULL,
         PRIMARY KEY (release_id, platform_id),

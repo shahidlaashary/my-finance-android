@@ -2235,8 +2235,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         borderRadius: BorderRadius.circular(12),
         onTap: _saving ? null : () => _selectAgreementFormat(format),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 60),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
@@ -2249,10 +2249,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             children: [
               Icon(
                 icon,
-                size: 20,
+                size: 18,
                 color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant,
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Text(
                 format,
                 maxLines: 1,
@@ -2343,8 +2343,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Select Format', style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(

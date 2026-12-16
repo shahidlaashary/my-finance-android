@@ -3,7 +3,7 @@ import 'package:my_finance/modules/space/catalog/services/rights_management_serv
 import 'package:my_finance/modules/space/catalog/widgets/rights_forms.dart';
 
 class CatalogueRightsForm extends StatefulWidget {
-  const CatalogueRightsForm({super.key, this.initialKind = 'Holder'});
+  const CatalogueRightsForm({super.key, this.initialKind = 'Rights Holder'});
   final String initialKind;
   @override
   State<CatalogueRightsForm> createState() => _CatalogueRightsFormState();
@@ -11,7 +11,7 @@ class CatalogueRightsForm extends StatefulWidget {
 
 class _CatalogueRightsFormState extends State<CatalogueRightsForm> {
   final _service = RightsManagementService();
-  static const _kinds = ['Holder', 'Ownership', 'License', 'Claim'];
+  static const _kinds = ['Rights Holder', 'Ownership', 'License', 'Claim'];
   late String _kind;
   List<Map<String, Object?>> _holders = [];
   bool _loading = true;
@@ -19,7 +19,7 @@ class _CatalogueRightsFormState extends State<CatalogueRightsForm> {
   @override
   void initState() {
     super.initState();
-    _kind = _kinds.contains(widget.initialKind) ? widget.initialKind : 'Holder';
+    _kind = _kinds.contains(widget.initialKind) ? widget.initialKind : 'Rights Holder';
     _loadHolders();
   }
 
@@ -42,7 +42,7 @@ class _CatalogueRightsFormState extends State<CatalogueRightsForm> {
     final notes = notesText.isEmpty ? null : notesText;
     final start = (data['startDate'] as String? ?? '').trim();
     final end = (data['endDate'] as String? ?? '').trim();
-    if (_kind == 'Holder') {
+    if (_kind == 'Rights Holder') {
       await _service.createHolder(
         name: data['name'] as String,
         type: data['holderType'] as String,

@@ -19,8 +19,12 @@ class _DocumentCategoryField {
 const Map<String, List<_DocumentCategoryField>> _documentCategoryFields = {
   'Personal': [
     _DocumentCategoryField('full_name', 'Full Name', Icons.person_outline_rounded),
+    _DocumentCategoryField('father_husband_name', 'Father / Husband Name', Icons.person_outline_rounded),
     _DocumentCategoryField('cnic_number', 'CNIC Number', Icons.badge_outlined),
     _DocumentCategoryField('date_of_birth', 'Date of Birth', Icons.cake_outlined),
+    _DocumentCategoryField('gender', 'Gender', Icons.wc_outlined),
+    _DocumentCategoryField('nationality', 'Nationality', Icons.flag_outlined),
+    _DocumentCategoryField('issuing_authority', 'Issuing Authority', Icons.account_balance_outlined),
   ],
   'Vehicle': [
     _DocumentCategoryField('registration_number', 'Registration Number', Icons.confirmation_number_outlined),

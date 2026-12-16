@@ -30,6 +30,7 @@ class CatalogueForms extends StatefulWidget {
     this.isEditing = false,
     this.audioFiles = const [],
     this.platforms = const [],
+    this.territories = const [],
     this.onCreateArtist,
     this.onCreateCompany,
     this.onCreatePublisher,
@@ -45,6 +46,7 @@ class CatalogueForms extends StatefulWidget {
   final List<Map<String, Object?>> releases;
   final List<Map<String, Object?>> audioFiles;
   final List<Map<String, Object?>> platforms;
+  final List<Map<String, Object?>> territories;
   final CatalogueFormSave onSave;
   final Map<String, Object?> initialValues;
   final bool isEditing;
@@ -123,6 +125,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   String? _labelCompanyId;
   String? _distributorId;
   final Set<String> _selectedPlatformIds = {};
+  final Set<String> _selectedPlatformTerritoryIds = {};
   String _platformType = 'streaming';
   bool _platformActive = true;
   String? _artworkPath;
@@ -275,6 +278,10 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       _selectedPlatformIds.addAll(selectedPlatforms.map((value) => value.toString()));
     }
     _platformType = v['platformType']?.toString() ?? 'streaming';
+    final selectedTerritories = v['platformTerritoryIds'];
+    if (selectedTerritories is Iterable) {
+      _selectedPlatformTerritoryIds.addAll(selectedTerritories.map((value) => value.toString()));
+    }
     _platformActive = v['platformActive'] != false && v['platformActive']?.toString() != '0';
     _artworkPath = v['artworkPath']?.toString();
     if (widget.kind == 'Composition') {
@@ -1373,6 +1380,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
             DropdownMenuItem(value: 'video_platform', child: Text('Video Platform')),
           ], (value) => setState(() => _platformType = value ?? 'streaming'), required: true),
           _field(_website, 'Website URL', required: false, keyboard: TextInputType.url),
+          _platformTerritorySelectionField(),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Active'),
             value: _platformActive, onChanged: (value) => setState(() => _platformActive = value)),
         ];
@@ -1741,6 +1749,47 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     }
   }
 
+  Widget _platformTerritorySelectionField() {
+    final selectedCount = _selectedPlatformTerritoryIds.length;
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: 'Territories',
+        helperText: 'Select the regions and countries where this Store / Platform is available.',
+        border: const OutlineInputBorder(),
+        contentPadding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      ),
+      child: widget.territories.isEmpty
+          ? const Text('No territories added yet.')
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (selectedCount > 0)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text('$selectedCount selected',
+                    style: Theme.of(context).textTheme.bodySmall),
+                ),
+              Wrap(spacing: 6, runSpacing: 2, children: widget.territories.map((row) {
+                final id = row['id'].toString();
+                final isCountry = row['territory_type'] == 'country';
+                final parent = row['parent_region']?.toString();
+                final label = isCountry && parent != null && parent.isNotEmpty
+                    ? '${row['name']} · $parent'
+                    : row['name'].toString();
+                return FilterChip(
+                  label: Text(label),
+                  selected: _selectedPlatformTerritoryIds.contains(id),
+                  onSelected: (selected) => setState(() {
+                    if (selected) {
+                      _selectedPlatformTerritoryIds.add(id);
+                    } else {
+                      _selectedPlatformTerritoryIds.remove(id);
+                    }
+                  }),
+                );
+              }).toList()),
+            ]),
+    );
+  }
+
   Widget _platformSelectionField() {
     final active = widget.platforms.where((row) =>
       row['is_active'] == 1 || row['is_active'] == true || row['is_active']?.toString() == '1').toList();
@@ -1770,6 +1819,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'name': _name.text.trim(),
     'platformType': _platformType,
     'platformActive': _platformActive,
+    'platformTerritoryIds': _selectedPlatformTerritoryIds.toList(),
     'platformIds': _selectedPlatformIds.toList(), 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
     'artistPhotoPath': _artistPhotoPath, 'clearArtistPhoto': _clearArtistPhoto,
     'city': _city.text.trim(), 'spotifyProfile': _spotifyProfile.text.trim(),

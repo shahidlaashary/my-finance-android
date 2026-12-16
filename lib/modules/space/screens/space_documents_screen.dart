@@ -207,10 +207,13 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
     final imagePicker = ImagePicker();
 
     InputDecoration decoration(String label, IconData icon) => InputDecoration(
-      labelText: label,
+      label: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 10),
+        child: Text(label),
+      ),
       prefixIcon: Icon(icon, size: 19),
       prefixIconConstraints: const BoxConstraints(
-        minWidth: 38,
+        minWidth: 28,
         minHeight: 40,
       ),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

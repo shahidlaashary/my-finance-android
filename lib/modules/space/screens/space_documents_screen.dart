@@ -6,7 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import 'package:my_finance/core/files/attachment_service.dart';
-import 'package:my_finance/modules/space/services/space_documents_service.dart';
+import 'package:my_finance/modules/space/services/documents_service.dart';
 import 'package:my_finance/shared/widgets/attachment_section.dart';
 
 class _DocumentCategoryField {
@@ -87,7 +87,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
     'Other',
   ];
 
-  final _service = SpaceDocumentsService.instance;
+  final _service = DocumentsService.instance;
   List<SpaceDocumentModel> _documents = [];
   bool _loading = true;
   String _category = 'All';

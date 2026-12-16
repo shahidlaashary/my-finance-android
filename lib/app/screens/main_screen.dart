@@ -32,14 +32,12 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int selectedIndex = 0;
   bool _suppressNextPageHaptic = false;
-  bool _skipHistoryForNextPageChange = false;
   late final List<Widget> _pages;
   late final PageController _pageController;
   final GlobalKey<LoansScreenState> _loansScreenKey = GlobalKey<LoansScreenState>();
   final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
     for (var i = 0; i < 8; i++) i: GlobalKey<NavigatorState>(),
   };
-  final List<int> _tabHistory = [];
   late final Map<int, _MainTabNavigatorObserver> _tabObservers = {
     for (var i = 0; i < 8; i++)
       i: _MainTabNavigatorObserver(_onTabNavigationChanged),
@@ -64,8 +62,6 @@ class _MainScreenState extends State<MainScreen> {
   void selectPage(int index) {
     if (index < 0 || index >= _pages.length || index == selectedIndex) return;
 
-    _tabHistory.add(selectedIndex);
-    _skipHistoryForNextPageChange = true;
     _suppressNextPageHaptic = true;
     _pageController.jumpToPage(index);
     setState(() => selectedIndex = index);
@@ -81,18 +77,12 @@ class _MainScreenState extends State<MainScreen> {
     if (!mounted) return;
     if (selectedIndex == index) {
       _suppressNextPageHaptic = false;
-      _skipHistoryForNextPageChange = false;
       return;
     }
     if (_suppressNextPageHaptic) {
       _suppressNextPageHaptic = false;
     } else {
       HapticFeedback.selectionClick();
-    }
-    if (_skipHistoryForNextPageChange) {
-      _skipHistoryForNextPageChange = false;
-    } else {
-      _tabHistory.add(selectedIndex);
     }
     setState(() => selectedIndex = index);
   }
@@ -106,20 +96,12 @@ class _MainScreenState extends State<MainScreen> {
   bool get _activeTabCanPop =>
       _tabNavigatorKeys[selectedIndex]?.currentState?.canPop() ?? false;
 
-  bool get _canHandleBack => _activeTabCanPop || _tabHistory.isNotEmpty;
+  bool get _canHandleBack => _activeTabCanPop;
 
   void _handleBack() {
     final navigator = _tabNavigatorKeys[selectedIndex]?.currentState;
     if (navigator?.canPop() ?? false) {
       navigator!.pop();
-      return;
-    }
-    if (_tabHistory.isNotEmpty) {
-      final previousIndex = _tabHistory.removeLast();
-      _skipHistoryForNextPageChange = true;
-      _suppressNextPageHaptic = true;
-      _pageController.jumpToPage(previousIndex);
-      setState(() => selectedIndex = previousIndex);
     }
   }
 
@@ -137,21 +119,21 @@ class _MainScreenState extends State<MainScreen> {
   String _pageTitle(BuildContext context) {
     switch (selectedIndex) {
       case 1:
-        return appText(context, 'My Assets', 'My Assets');
+        return appText(context, 'Assets', 'اثاثے');
       case 2:
-        return appText(context, 'My Budgets', 'My Budgets');
+        return appText(context, 'Budgets', 'بجٹ');
       case 3:
-        return appText(context, 'My Goals', 'میرے اہداف');
+        return appText(context, 'Goals', 'اہداف');
       case 4:
-        return appText(context, 'Loans & Repayments', 'قرضے اور واپسی');
+        return appText(context, 'Loans', 'قرضے');
       case 5:
-        return appText(context, 'Reports & Analytics', 'Reports & Analytics');
+        return appText(context, 'Stats', 'اعدادوشمار');
       case 6:
-        return appText(context, 'Transactions', 'Transactions');
+        return appText(context, 'Transactions', 'لین دین');
       case 7:
-        return appText(context, 'My Wallets', 'میرے والٹس');
+        return appText(context, 'Wallets', 'والٹس');
       default:
-        return appText(context, 'My Finance', 'My Finance');
+        return appText(context, 'Home', 'ہوم');
     }
   }
 
@@ -165,29 +147,26 @@ class _MainScreenState extends State<MainScreen> {
       },
       child: Scaffold(
       appBar: _activeTabCanPop ? null : AppBar(
-        leading: _tabHistory.isNotEmpty
-            ? IconButton(
-                tooltip: 'Back',
-                icon: const Icon(Icons.arrow_back),
-                onPressed: _handleBack,
-              )
-            : null,
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
         titleSpacing: 16,
         toolbarHeight: 56,
-        title: GeneralPreferences.instance.personalizedHeaderTitle(
-          context,
-          Text(pageTitle, style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onSurface,
-          )),
-        ),
-        actions: selectedIndex == 7
-            ? buildMainSectionAppBarActions(context)
-            : buildSharedAppBarActions(context),
+        title: selectedIndex == 0
+            ? GeneralPreferences.instance.personalizedHeaderTitle(
+                context,
+                Text(pageTitle, style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: Theme.of(context).colorScheme.onSurface,
+                )),
+              )
+            : Text(pageTitle, style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: Theme.of(context).colorScheme.onSurface,
+              )),
+        actions: buildSharedAppBarActions(context),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(

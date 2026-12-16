@@ -208,7 +208,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
 
     InputDecoration decoration(String label, IconData icon) => InputDecoration(
       label: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 10),
+        padding: const EdgeInsetsDirectional.only(start: 15),
         child: Text(label),
       ),
       prefixIcon: Icon(icon, size: 19),

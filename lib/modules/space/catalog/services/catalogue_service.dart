@@ -82,11 +82,18 @@ class CatalogueService {
   Future<List<Map<String, Object?>>> contributors() async =>
       (await _db).rawQuery('''
         SELECT a.id, a.display_name, a.legal_name,
-               GROUP_CONCAT(r.role, ', ') AS contributor_roles
+          (
+            SELECT GROUP_CONCAT(role, ', ')
+            FROM (
+              SELECT role FROM artist_contributor_roles
+              WHERE artist_id = a.id
+              ORDER BY role COLLATE NOCASE
+            )
+          ) AS contributor_roles
         FROM artists a
-        LEFT JOIN artist_contributor_roles r ON r.artist_id = a.id
-        GROUP BY a.id, a.display_name, a.legal_name
-        HAVING COUNT(r.role) > 0
+        WHERE EXISTS (
+          SELECT 1 FROM artist_contributor_roles r WHERE r.artist_id = a.id
+        )
         ORDER BY a.display_name COLLATE NOCASE
       ''');
 

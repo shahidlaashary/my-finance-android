@@ -15,7 +15,6 @@ import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/services/space_documents_service.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
 
@@ -136,9 +135,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         builder: (_) => _SpaceSearchScreen(
           space: _space,
           onOpen: (item) => _openItem(item, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState),
-          onOpenDocument: (document) => _documentsKey.currentState?.openDocumentFromSearch(
-            document, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState,
-          ),
           catalogueKey: _catalogueKey,
           onOpenCatalogueRecord: (record) {
             final returnTab = _selectedTabIndex;
@@ -651,10 +647,9 @@ class _SpaceTabNavigatorObserver extends NavigatorObserver {
 }
 
 class _SpaceSearchScreen extends StatefulWidget {
-  const _SpaceSearchScreen({required this.space, required this.onOpen, required this.onOpenDocument, required this.catalogueKey, required this.onOpenCatalogueRecord, required this.showEStampScanner, required this.onOpenAgreement});
+  const _SpaceSearchScreen({required this.space, required this.onOpen, required this.catalogueKey, required this.onOpenCatalogueRecord, required this.showEStampScanner, required this.onOpenAgreement});
   final MySpaceService space;
   final Future<void> Function(Map<String, Object?> item) onOpen;
-  final void Function(SpaceDocumentModel document) onOpenDocument;
   final GlobalKey<CatalogueScreenState> catalogueKey;
   final void Function(Map<String, Object?> record) onOpenCatalogueRecord;
   final bool showEStampScanner;
@@ -667,18 +662,12 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   Timer? _debounce;
   List<_SpaceSearchResult> _results = [];
   String _type = 'All';
-  String _documentCategory = 'All';  String _documentStatusFilter = 'All';
   bool _loading = false;
   String? _error;
   int _request = 0;
   static const _types = <String, String>{
-    'All': 'All', 'book': 'Books', 'document': 'Docs', 'agreements': 'Agreements', 'catalogue': 'Catalog',
+    'All': 'All', 'book': 'Books', 'agreements': 'Agreements', 'catalogue': 'Catalog',
   };
-  static const _categories = [
-    'All', 'Personal', 'Vehicle', 'Education', 'Property',
-    'Financial', 'Bills & Receipts', 'Business', 'Other',
-  ];
-  static const _documentStatusOptions = ['All', 'Favorites', 'Expiring Soon', 'Expired'];
 
   @override
   void dispose() { _debounce?.cancel(); _controller.dispose(); super.dispose(); }
@@ -714,19 +703,6 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
           final searchable = [item['title'], item['file_name'], item['file_path']]
               .whereType<Object>().join(' ');
           if (_containsAllTerms(searchable, q)) results.add(_SpaceSearchResult.book(item));
-        }
-      }
-      if (_type == 'All' || _type == 'document') {
-        final documents = await SpaceDocumentsService.instance.getDocuments(
-          category: _documentCategory, filter: _documentStatusFilter,
-        );
-        for (final document in documents) {
-          final searchable = [
-            document.title, document.documentNumber, document.category, document.notes,
-            document.issueDate?.toIso8601String() ?? '',
-            document.expiryDate?.toIso8601String() ?? '',
-          ].join(' ');
-          if (_containsAllTerms(searchable, q)) results.add(_SpaceSearchResult.document(document));
         }
       }
       if (_type == 'All' || _type == 'agreements') {
@@ -840,49 +816,6 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
     }
   }
 
-  Future<void> _showFilters() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true, showDragHandle: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Document filters', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 14),
-              Text('Category', style: Theme.of(context).textTheme.labelLarge),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: _categories.map((value) => ChoiceChip(
-                label: Text(value), selected: _documentCategory == value,
-                onSelected: (_) => setSheetState(() => _documentCategory = value),
-              )).toList()),
-              const SizedBox(height: 16),
-              Text('Status', style: Theme.of(context).textTheme.labelLarge),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, children: _documentStatusOptions.map((value) => ChoiceChip(
-                label: Text(value), selected: _documentStatusFilter == value,
-                onSelected: (_) => setSheetState(() => _documentStatusFilter = value),
-              )).toList()),
-              const SizedBox(height: 18),
-              Row(children: [
-                TextButton(onPressed: () => setSheetState(() {
-                  _documentCategory = 'All'; _documentStatusFilter = 'All';
-                }), child: const Text('Reset')),
-                const Spacer(),
-                FilledButton(onPressed: () {
-                  Navigator.pop(sheetContext);
-                  if (_controller.text.trim().isNotEmpty) _runSearch();
-                  setState(() {});
-                }, child: const Text('Apply')),
-              ]),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildResult(_SpaceSearchResult result) {
     if (result.catalogue != null) {
       final record = result.catalogue!;
@@ -903,20 +836,6 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
         title: Text(record['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text('Catalog • $detail', maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () => widget.onOpenCatalogueRecord(record),
-      );
-    }
-    if (result.document != null) {
-      final document = result.document!;
-      final detail = [
-        document.category,
-        if (document.documentNumber.isNotEmpty) document.documentNumber,
-        if (document.isFavorite) 'Favorite',
-      ].join(' • ');
-      return ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.description_outlined)),
-        title: Text(document.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis),
-        onTap: () => widget.onOpenDocument(document),
       );
     }
     if (result.section != null) {
@@ -981,10 +900,6 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Search My Space'),
-        actions: [IconButton(
-          tooltip: 'Document filters', onPressed: _showFilters,
-          icon: const Icon(Icons.tune_rounded),
-        )],
       ),
       body: Column(children: [
         Padding(          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
@@ -1050,16 +965,14 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
 
 class _SpaceSearchResult {
   final Map<String, Object?>? item;
-  final SpaceDocumentModel? document;
   final Map<String, Object?>? record;
   final Map<String, Object?>? catalogue;
   final String? section;
-  const _SpaceSearchResult._({this.item, this.document, this.record, this.catalogue, this.section});
+  const _SpaceSearchResult._({this.item, this.record, this.catalogue, this.section});
   factory _SpaceSearchResult.book(Map<String, Object?> item) => _SpaceSearchResult._(item: item);
-  factory _SpaceSearchResult.document(SpaceDocumentModel document) => _SpaceSearchResult._(document: document);
   factory _SpaceSearchResult.record(Map<String, Object?> record, String section) =>
       _SpaceSearchResult._(record: record, section: section);
   factory _SpaceSearchResult.catalogue(Map<String, Object?> record) =>
       _SpaceSearchResult._(catalogue: record);
-  String get title => document?.title ?? catalogue?['title']?.toString() ?? record?['title']?.toString() ?? item?['title']?.toString() ?? '';
+  String get title => catalogue?['title']?.toString() ?? record?['title']?.toString() ?? item?['title']?.toString() ?? '';
 }

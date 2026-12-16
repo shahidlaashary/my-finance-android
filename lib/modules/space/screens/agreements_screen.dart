@@ -2784,10 +2784,6 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               child: Container(
                 height: 250,
                 width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(4),
-                ),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 child: Theme(
                   data: Theme.of(context).copyWith(

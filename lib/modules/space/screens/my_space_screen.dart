@@ -379,7 +379,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           onOpenRightsSection: (kind) {
             if (!mounted) return;
             final section = switch (kind) {
-              'Holder' => 'Holders',
+              'Rights Holder' => 'Rights Holders',
               'Ownership' => 'Ownerships',
               'License' => 'Licenses',
               'Claim' => 'Claims',
@@ -514,7 +514,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               !_activeTabCanPop &&
               const {
                 'Companies', 'Distributors', 'Labels', 'Publishers',
-                'Holders', 'Ownerships', 'Licenses', 'Claims',
+                'Rights Holders', 'Ownerships', 'Licenses', 'Claims',
               }.contains(_catalogueSectionTitle))
           ? null
           : Container(

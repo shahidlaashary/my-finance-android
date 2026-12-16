@@ -110,7 +110,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         HapticFeedback.selectionClick();
       }
       _suppressNextPageHaptic = false;
-      setState(() => _selectedTabIndex = index);
+      setState(() {
+        _selectedTabIndex = index;
+        if (index != 5) _catalogueReturnTabIndex = null;
+      });
     }
   }
 

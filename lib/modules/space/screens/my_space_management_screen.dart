@@ -18,11 +18,13 @@ class ManagementScreen extends StatefulWidget {
     this.catalogueKey,
     this.onOpenCatalogEntity,
     this.onOpenRightsSection,
+    this.onOpenRoyaltyReport,
   });
 
   final GlobalKey<CatalogueScreenState>? catalogueKey;
   final ValueChanged<String>? onOpenCatalogEntity;
   final ValueChanged<String>? onOpenRightsSection;
+  final VoidCallback? onOpenRoyaltyReport;
 
   @override
   State<ManagementScreen> createState() => _ManagementScreenState();
@@ -128,7 +130,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
                 context,
                 RightsManagementScreen(
                   onOpenSection: (kind) {
-                    Navigator.of(context).pop();
                     widget.onOpenRightsSection?.call(kind);
                   },
                 ),
@@ -157,7 +158,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               onTap: () => _open(
                 context,
                 ReportsCenterScreen(
-                  onOpenRoyaltyReport: () => widget.catalogueKey?.currentState?.openRoyaltyReports(),
+                  onOpenRoyaltyReport: () => widget.onOpenRoyaltyReport?.call(),
                   onOpenContentIdReports: () => _open(
                     context,
                     const content_id_reports.ReportsScreen(),

@@ -404,6 +404,23 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               ),
             );
           },
+          onOpenCatalogManagement: (section) {
+            if (!mounted) return;
+            final target = switch (section) {
+              'Artists' => 'Artists',
+              'Compositions' => 'Compositions',
+              'Releases' => 'Releases',
+              'Tracks' => 'Tracks',
+              'Contributors' => 'Contributors',
+              'Territories' => 'Territories',
+              _ => 'Catalog',
+            };
+            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => CatalogueScreen(initialSection: target, showAppBar: true),
+              ),
+            );
+          },
           onOpenCatalogEntity: (entity) {
             if (!mounted) return;
             final section = switch (entity) {

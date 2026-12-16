@@ -566,15 +566,6 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
   }
 }
 
-// ============================================================
-// Home ka khulasa
-// ============================================================
-
-// ============================================================
-// Assets ka safha
-// ============================================================
-
-
 class _MainTabNavigatorObserver extends NavigatorObserver {
   _MainTabNavigatorObserver(this.onChanged);
 

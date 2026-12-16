@@ -2376,11 +2376,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 5, 12, 5),
+          padding: const EdgeInsets.fromLTRB(18, 2, 12, 2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 5),
               Center(
                 child: Container(
                   width: 38,
@@ -2391,9 +2390,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
+              const SizedBox(height: 2),
+              SizedBox(
+                height: 40,
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     if (_stageTwo)
                       IconButton(

@@ -71,7 +71,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     if (!_catalogueTabNames.contains(section)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || section == _activeTabName) return;
-      __setState(() => _activeTabName = section);
+      _setState(() => _activeTabName = section);
       widget.onSectionChanged?.call(section);
     });
   }

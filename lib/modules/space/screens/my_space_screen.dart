@@ -413,6 +413,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               'Tracks' => 'Tracks',
               'Contributors' => 'Contributors',
               'Territories' => 'Territories',
+              'Stores / Platforms' => 'Stores / Platforms',
               _ => 'Catalog',
             };
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(

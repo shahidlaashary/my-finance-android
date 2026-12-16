@@ -124,10 +124,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   Future<void> _openAgreementForm() async {
     if (!mounted) return;
-    _selectTab(4);
-    await _tabNavigatorKeys[4]!.currentState?.push<void>(MaterialPageRoute<void>(
-      builder: (_) => const AgreementFormScreen(),
-    ));
+    await _tabNavigatorKeys[_selectedTabIndex]!.currentState?.push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const AgreementFormScreen(),
+      ),
+    );
     if (!mounted) return;
     _workKey.currentState?.refreshAgreements();
   }

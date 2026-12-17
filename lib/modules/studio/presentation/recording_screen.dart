@@ -487,7 +487,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .12),
+                      color: colors.onPrimaryContainer.withValues(alpha: .12),
                       borderRadius: BorderRadius.circular(11),
                     ),
                     child: Icon(
@@ -580,7 +580,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                   const SizedBox(height: 6),
                   const Text(
                     'Saving recording to AI Music…',
-                    style: TextStyle(color: Colors.white70),
+                    style: TextStyle(color: colors.onSurfaceVariant),
                   ),
                 ],
               ],

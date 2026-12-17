@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -379,14 +380,13 @@ class _WalletsPageState extends State<WalletsPage> {
     Map<String, dynamic>? wallet,
   ]) async {
     // Wallet ka form aik behtar bottom sheet mein kholta hai.
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await AppFormSheet.show<bool>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      isDismissible: true,
-      enableDrag: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => WalletFormDialog(wallet: wallet),
+      maxHeightFactor: .72,
+      keyboardHeightFactor: .95,
+      cornerRadius: 26,
+      backgroundColor: Colors.white,
     );
 
     if (saved == true) {
@@ -1672,32 +1672,11 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-    final keyboardIsOpen = keyboardHeight > 0;
-    final maxSheetHeight = keyboardIsOpen
-        ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight) * 0.95
-        : screenHeight * 0.72;
-
-    // Keyboard khulne par bottom sheet uski jagah ke mutabiq narmi se upar jati hai.
-    // Keyboard band hone par sheet apni pehli jagah par wapas aa jati hai.
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: keyboardHeight),
-      child: SafeArea(
-        top: false,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxSheetHeight),
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-              child: Form(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+      child: Form(
                 key: formKey,
                 // Sheet ko scroll karne ke bajaye keyboard khulne par upar le jana.
                 child: SingleChildScrollView(
@@ -1977,10 +1956,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                     ],
                   ),
                 ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -2073,14 +2048,13 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
   }
 
   Future<void> _edit(Map<String, dynamic> wallet) async {
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await AppFormSheet.show<bool>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      isDismissible: true,
-      enableDrag: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => WalletFormDialog(wallet: wallet),
+      maxHeightFactor: .72,
+      keyboardHeightFactor: .95,
+      cornerRadius: 26,
+      backgroundColor: Colors.white,
     );
     if (saved == true) await _load();
   }

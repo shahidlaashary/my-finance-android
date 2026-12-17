@@ -43,9 +43,6 @@ void main() {
     final tables = rows.map((row) => row['name']).whereType<String>().toSet();
 
     expect(tables, containsAll([
-      'space_items',
-      'space_collections',
-      'space_collection_items',
       'work_agreements',
       'agreement_templates',
       'agreement_template_exclusions',
@@ -60,6 +57,9 @@ void main() {
       'royalty_records',
     ]));
     expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'composition_fingerprints', 'composition_match_histories', 'activity_logs', 'metadata']));
+    expect(tables, isNot(contains('space_items')));
+    expect(tables, isNot(contains('space_collections')));
+    expect(tables, isNot(contains('space_collection_items')));
     expect(tables, isNot(contains('ai_music_projects')));
     expect(tables, isNot(contains('space_estamp_inactive_vendors')));
     expect(tables, isNot(contains('agreement_stamps')));

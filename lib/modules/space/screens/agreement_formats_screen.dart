@@ -1507,7 +1507,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                       style: TextStyle(fontWeight: FontWeight.w700)),
                     SizedBox(height: 2),
                     Text(
-                      'Apply a natural scanned-paper look to shared PDFs only.',
+                      'Apply a scanned-paper effect to shared PDFs.',
                       style: TextStyle(fontSize: 12),
                     ),
                   ],

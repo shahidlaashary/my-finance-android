@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/distribution_management_service.dart';
+import '../services/distribution_routing_service.dart';
 import '../models/distribution_provider_capability.dart';
 
 class DistributionManagementScreen extends StatefulWidget {
@@ -12,13 +13,19 @@ class DistributionManagementScreen extends StatefulWidget {
 
 class _DistributionManagementScreenState extends State<DistributionManagementScreen> {
   final _service = DistributionManagementService();
+  final _routingService = DistributionRoutingService();
+  List<Map<String, Object?>> _releases = [];
   List<Map<String, Object?>> _rows = [];
   bool _loading = true;
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {
-    final rows = await _service.connections();
-    if (mounted) setState(() { _rows = rows; _loading = false; });
+    final results = await Future.wait([_service.connections(), _routingService.releases()]);
+    if (mounted) setState(() {
+      _rows = results[0] as List<Map<String, Object?>>;
+      _releases = results[1] as List<Map<String, Object?>>;
+      _loading = false;
+    });
   }
 
   DistributionProviderCapability _capability(String method, Map<String, Object?> provider) =>
@@ -133,6 +140,165 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     ])));
   }
 
+
+  Future<void> _configureReleaseRoutes(Map<String, Object?> release) async {
+    final releaseId = release['id'].toString();
+    final platformIds = await _routingService.releasePlatformIds(releaseId);
+    final routes = await _routingService.routes(releaseId);
+    final routeByPlatform = {
+      for (final route in routes) route['platform_id'].toString(): route,
+    };
+    final methods = <String, String>{
+      for (final id in platformIds)
+        id: routeByPlatform[id]?['delivery_method']?.toString() ?? 'direct',
+    };
+    final connections = <String, String?>{
+      for (final id in platformIds)
+        id: routeByPlatform[id]?['connection_id']?.toString(),
+    };
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, refresh) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            16, 8, 16, MediaQuery.viewInsetsOf(context).bottom + 20),
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * .72,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Distribution Routes',
+                    style: Theme.of(context).textTheme.titleLarge),
+                Text(release['title']?.toString() ?? 'Release',
+                    style: Theme.of(context).textTheme.bodyMedium),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: platformIds.isEmpty
+                      ? const Center(child: Text('No stores/platforms selected for this release.'))
+                      : ListView(
+                          children: platformIds.map((platformId) {
+                            final platformMatches = widget.platforms
+                                .where((p) => p['id'].toString() == platformId)
+                                .toList();
+                            if (platformMatches.isEmpty) return const SizedBox.shrink();
+                            final platform = platformMatches.first;
+                            final method = methods[platformId] ?? 'direct';
+                            final available = _rows.where((row) =>
+                              row['method'] == method &&
+                              row['is_enabled'] == 1 &&
+                              (method == 'distributor' ||
+                                row['provider_id'].toString() == platformId)).toList();
+                            final selected = connections[platformId];
+                            final selectedExists = available.any((row) => row['id'].toString() == selected);
+                            return Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(platform['name'].toString(),
+                                      style: Theme.of(context).textTheme.titleSmall),
+                                    const SizedBox(height: 8),
+                                    DropdownButtonFormField<String>(
+                                      value: method,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Delivery Method'),
+                                      items: const [
+                                        DropdownMenuItem(value: 'direct', child: Text('Direct Store Integration')),
+                                        DropdownMenuItem(value: 'distributor', child: Text('Distributor / Aggregator')),
+                                      ],
+                                      onChanged: (value) => refresh(() {
+                                        methods[platformId] = value ?? 'direct';
+                                        connections[platformId] = null;
+                                      }),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    DropdownButtonFormField<String>(
+                                      value: selectedExists ? selected : null,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Integration Profile (optional)'),
+                                      items: available.map((row) =>
+                                        DropdownMenuItem(
+                                          value: row['id'].toString(),
+                                          child: Text(row['name'].toString()),
+                                        )).toList(),
+                                      onChanged: (value) => refresh(() {
+                                        connections[platformId] = value;
+                                      }),
+                                      hint: Text(available.isEmpty
+                                        ? 'No enabled matching integration'
+                                        : 'Select integration'),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text('Status: Awaiting Backend',
+                                      style: Theme.of(context).textTheme.bodySmall),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                ),
+                FilledButton(
+                  onPressed: platformIds.isEmpty ? null : () async {
+                    for (final platformId in platformIds) {
+                      await _routingService.saveRoute(
+                        releaseId: releaseId,
+                        platformId: platformId,
+                        method: methods[platformId] ?? 'direct',
+                        connectionId: connections[platformId],
+                      );
+                    }
+                    if (sheet.mounted) Navigator.pop(sheet);
+                    if (mounted) {
+                      ScaffoldMessenger.of(this.context).showSnackBar(
+                        const SnackBar(content: Text('Distribution routes saved. Backend delivery is not connected yet.')),
+                      );
+                    }
+                  },
+                  child: const Text('Save Distribution Routes'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _releaseRoutingSection() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Release Distribution Routes',
+              style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text('Choose Direct Store Integration or Distributor / Aggregator separately for each selected store. This is outside the Release Form.',
+              style: Theme.of(context).textTheme.bodySmall),
+            const Divider(height: 16),
+            if (_releases.isEmpty)
+              const Text('No releases available yet.')
+            else
+              ..._releases.map((release) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.album_outlined),
+                title: Text(release['title']?.toString() ?? 'Untitled Release'),
+                subtitle: Text('Release #\${release['release_number'] ?? ''}'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _configureReleaseRoutes(release),
+              )),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _providerCapabilities() {
     final eligible = widget.platforms.where((p) =>
         DistributionProviderCapability.store(
@@ -188,6 +354,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         const Text('Set up how releases will be delivered. Both methods remain available for selection.'),
         const SizedBox(height: 12),
         _providerCapabilities(),
+        _releaseRoutingSection(),
         _methodCard('Store Integration', 'Connect a store/platform through its supported API or partner access.', 'direct', Icons.api_outlined),
         _methodCard('Distributor Integration', 'Connect a distributor or aggregator account.', 'distributor', Icons.local_shipping_outlined),
         const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.'))),

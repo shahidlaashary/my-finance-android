@@ -1241,7 +1241,7 @@ class LoansScreenState extends State<LoansScreen> {
                                             minWidth: 32,
                                             minHeight: 32,
                                           ),
-                                          icon: const Icon(
+                                          icon: Icon(
                                             Icons.more_vert_rounded,
                                             size: 21,
                                             color: Theme.of(context).colorScheme.onSurfaceVariant,

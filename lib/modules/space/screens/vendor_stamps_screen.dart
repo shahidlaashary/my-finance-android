@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/vendor_stamp_service.dart';
 import '../services/my_space_service.dart';
-import '../services/agreement_format_service.dart';
+import '../services/agreement_mode_service.dart';
 
-/// Stamp library opened from My Space > Work > Agreement Format Settings.
+/// Stamp library opened from My Space > Work > Agreement Mode Settings.
 class VendorStampsScreen extends StatefulWidget {
   const VendorStampsScreen({super.key});
   @override
@@ -20,15 +20,15 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
   bool _loadingVendors = true;
   int? _selectedVendorId;
   int? _selectedDefaultStampId;
-  Map<String, Object?> _formatConfig = {};
+  Map<String, Object?> _modeConfig = {};
   final _vendorStampService = VendorStampService.instance;
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {
     _vendors = await MySpaceService.instance.getEStampVendorCities();
-    _formatConfig = await AgreementFormatService.instance.getFormat('E-Stamp');
+    _modeConfig = await AgreementModeService.instance.getMode('E-Stamp');
     final defaults = Map<String, Object?>.from(
-      _formatConfig['defaultVendorStampByVendor'] as Map? ?? const {},
+      _modeConfig['defaultVendorStampByVendor'] as Map? ?? const {},
     );
     _selectedVendorId = _vendors
         .map((vendor) => vendor['id'] as int)
@@ -50,7 +50,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
   Future<void> _selectVendor(int? id) async {
     if (id == null) return;
     final defaults = Map<String, Object?>.from(
-      _formatConfig['defaultVendorStampByVendor'] as Map? ?? const {},
+      _modeConfig['defaultVendorStampByVendor'] as Map? ?? const {},
     );
     setState(() {
       _selectedVendorId = id;
@@ -60,7 +60,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
 
   Future<void> _saveDefaultStamp(int? stampId) async {
     final defaults = Map<String, Object?>.from(
-      _formatConfig['defaultVendorStampByVendor'] as Map? ?? const {},
+      _modeConfig['defaultVendorStampByVendor'] as Map? ?? const {},
     );
     if (_selectedVendorId == null) return;
     if (stampId == null) {
@@ -69,13 +69,13 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
       defaults['$_selectedVendorId'] = stampId;
     }
     final updated = <String, Object?>{
-      ..._formatConfig,
+      ..._modeConfig,
       'defaultVendorStampByVendor': defaults,
     };
-    await AgreementFormatService.instance.saveFormat('E-Stamp', updated);
+    await AgreementModeService.instance.saveMode('E-Stamp', updated);
     if (!mounted) return;
     setState(() {
-      _formatConfig = updated;
+      _modeConfig = updated;
       _selectedDefaultStampId = stampId;
     });
     ScaffoldMessenger.of(context).showSnackBar(
@@ -146,8 +146,8 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 'belowDetails',
                 'belowDeclaration',
                 'afterAgreement',
-              }.contains(_formatConfig['vendorStampPosition'])
-                  ? _formatConfig['vendorStampPosition'] as String
+              }.contains(_modeConfig['vendorStampPosition'])
+                  ? _modeConfig['vendorStampPosition'] as String
                   : 'belowQrCode',
               isExpanded: true,
               decoration: const InputDecoration(
@@ -164,12 +164,12 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               onChanged: (value) async {
                 if (value == null) return;
                 final updated = <String, Object?>{
-                  ..._formatConfig,
+                  ..._modeConfig,
                   'vendorStampPosition': value,
                 };
-                await AgreementFormatService.instance.saveFormat('E-Stamp', updated);
+                await AgreementModeService.instance.saveMode('E-Stamp', updated);
                 if (!mounted) return;
-                setState(() => _formatConfig = updated);
+                setState(() => _modeConfig = updated);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Vendor stamp position saved.')),
                 );

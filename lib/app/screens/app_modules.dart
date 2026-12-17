@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/app/screens/app_settings_screen.dart';
 
 import 'package:my_finance/modules/space/screens/my_space_screen.dart';
 import 'package:my_finance/modules/vehicles/screens/vehicles_screen.dart';
@@ -86,6 +87,18 @@ class AppModules extends StatelessWidget {
           appText(context, 'App Modules', 'ایپ ماڈیولز'),
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Settings',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const AppSettingsScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.settings_outlined),
+          ),
+        ],
       ),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),

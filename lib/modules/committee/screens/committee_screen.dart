@@ -91,20 +91,9 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Create Committee',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Close',
-                            onPressed: () => Navigator.pop(sheetContext, false),
-                            icon: const Icon(Icons.close_rounded),
-                          ),
-                        ],
+                      AppFormSheetHeader(
+                        title: 'Create Committee',
+                        onClose: () => Navigator.pop(sheetContext, false),
                       ),
                       const SizedBox(height: 4),
                       Expanded(

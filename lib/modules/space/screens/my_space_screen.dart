@@ -62,7 +62,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   static const Map<int, IconData> _tabIcons = {
     1: Icons.menu_book_outlined,
     2: Icons.description_outlined,
-    3: Icons.music_note_rounded,
+    3: Icons.auto_awesome_rounded,
     4: Icons.work_outline_rounded,
     5: Icons.library_music_outlined,
     6: Icons.fingerprint_rounded,

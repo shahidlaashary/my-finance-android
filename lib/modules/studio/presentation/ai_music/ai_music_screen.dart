@@ -718,7 +718,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             _homeActionCard(context, icon: Icons.library_music_rounded, title: 'Library',
               subtitle: '${_projects.length} saved projects', onTap: () => selectSection(3)),
             _homeActionCard(context, icon: Icons.build_circle_outlined, title: 'Tools',
-              subtitle: 'Audio and AI utilities', onTap: () => selectSection(5)),
+              subtitle: 'Audio and AI utilities', onTap: () => selectSection(6)),
           ],
         ),
         const SizedBox(height: 18),

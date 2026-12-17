@@ -254,7 +254,7 @@ class _StatusCard extends StatelessWidget {
         SizedBox(width: 110, height: 110, child: CustomPaint(painter: _RingPainter(values: vals.map((v) => v.toDouble()).toList(), colors: cols),
           child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('$total', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 24, fontWeight: FontWeight.w900)),
-            const Text('RECORDS', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 8, letterSpacing: .8)),
+            Text('RECORDS', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 8, letterSpacing: .8)),
           ])))),
         const SizedBox(width: 16),
         Expanded(child: Column(children: [

@@ -896,13 +896,13 @@ class _ManagePartiesState extends State<ManageParties> {
                                             ]),
                                           ],
                                           const SizedBox(height: 7),
-                                          Row(children: const [
+                                          Row(children: [
                                             Icon(Icons.menu_book_outlined, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                            SizedBox(width: 5),
+                                            const SizedBox(width: 5),
                                             Text('Tap to view ledger', style: TextStyle(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
-                                            Spacer(),
+                                            const Spacer(),
                                             Text('PARTY', style: TextStyle(fontSize: 9, letterSpacing: 1.0, color: Theme.of(context).colorScheme.outline, fontWeight: FontWeight.w800)),
-                                            SizedBox(width: 7),
+                                            const SizedBox(width: 7),
                                           ]),
                                         ],
                                       ),

@@ -175,7 +175,7 @@ class _ManagementScreenState extends State<ManagementScreen>
       case 'failed':
         return colors.error;
       case 'completed':
-        return Colors.green;
+        return colors.tertiary;
       case 'running':
       case 'queued':
         return colors.primary;

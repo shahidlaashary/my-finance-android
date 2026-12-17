@@ -19,6 +19,7 @@ import 'package:my_finance/modules/space/catalog/services/rights_management_serv
 
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'services/catalogue_service.dart';
+import 'screens/distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
@@ -2389,6 +2390,16 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               ]
             : _activeTabName == 'Stores / Platforms'
                 ? [
+                    IconButton(
+                      tooltip: 'Distribution Management',
+                      icon: const Icon(Icons.tune),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => DistributionManagementScreen(
+                          platforms: _platforms,
+                          distributors: _distributors,
+                        ),
+                      )),
+                    ),
                     IconButton(
                       tooltip: 'Add Platform',
                       icon: const Icon(Icons.add),

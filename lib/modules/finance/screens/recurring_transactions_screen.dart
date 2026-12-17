@@ -745,7 +745,7 @@ class _RecurringTransactionDialogState
       child: Column(children: [
         AppFormSheetHeader(
           title: widget.existing == null ? 'Add Schedule' : 'Edit Schedule',
-          onClose: _saving ? () {} : () => Navigator.pop(context, false),
+          onClose: _saving ? null : () => Navigator.pop(context, false),
           padding: const EdgeInsets.fromLTRB(18, 4, 8, 4),
         ),
         Container(width: 42, height: 4, decoration: BoxDecoration(color: Theme.of(context).dividerColor, borderRadius: BorderRadius.circular(8))),

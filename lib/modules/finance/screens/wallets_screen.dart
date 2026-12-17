@@ -12,7 +12,6 @@ import 'package:my_finance/core/currency/currency_catalog.dart';
 import 'package:intl/intl.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
-import 'package:my_finance/core/theme/app_colors.dart';
 
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/finance/services/currency_service.dart';
@@ -386,7 +385,7 @@ class _WalletsPageState extends State<WalletsPage> {
       maxHeightFactor: .72,
       keyboardHeightFactor: .95,
       cornerRadius: 26,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
     );
 
     if (saved == true) {
@@ -1144,7 +1143,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                   widthFactor: 1,
                                   heightFactor: 0.72,
                                   child: CustomPaint(
-                                    painter: _WalletWavePainter(AppColors.primary),
+                                    painter: _WalletWavePainter(Theme.of(context).colorScheme.primary),
                                   ),
                                 ),
                               ),
@@ -1158,11 +1157,11 @@ class _WalletsPageState extends State<WalletsPage> {
                                       Container(
                                         width: 34, height: 34,
                                         decoration: BoxDecoration(
-                                          color: AppColors.primary.withValues(alpha: 0.12),
+                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
                                           borderRadius: BorderRadius.circular(9),
                                         ),
                                         child: Icon(IconData(iconCode, fontFamily: 'MaterialIcons'),
-                                            color: AppColors.primary, size: 20),
+                                            color: Theme.of(context).colorScheme.primary, size: 20),
                                       ),
                                       SizedBox(width: 5),
                                       Expanded(
@@ -1173,12 +1172,12 @@ class _WalletsPageState extends State<WalletsPage> {
                                             Text(wallet['name'] as String,
                                               maxLines: 1, overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(fontSize: 11.5,
-                                                fontWeight: FontWeight.w800, color: AppColors.text)),
+                                                fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                                             SizedBox(height: 2),
                                             Text(walletType, maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(fontSize: 10,
-                                                fontWeight: FontWeight.w700, color: AppColors.primary)),
+                                                fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary)),
                                           ],
                                         ),
                                       ),
@@ -1187,7 +1186,7 @@ class _WalletsPageState extends State<WalletsPage> {
                                         child: const Icon(
                                           Icons.remove_circle_outline_rounded,
                                           size: 19,
-                                          color: AppColors.expense,
+                                          color: Theme.of(context).colorScheme.error,
                                         ),
                                       ),
                                     ],
@@ -1619,7 +1618,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: const BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
       isDense: true,
@@ -1648,12 +1647,12 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                 height: 37,
                 decoration: BoxDecoration(
                   color: selected
-                      ? AppColors.primary.withValues(alpha: 0.12)
+                      ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.12)
                       : const Color(0xFFF4F7F5),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: selected
-                        ? AppColors.primary
+                        ? Theme.of(context).colorScheme.primary
                         : const Color(0xFFE8EEEA),
                     width: selected ? 1.5 : 1,
                   ),
@@ -1661,7 +1660,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                 child: Icon(
                   icon,
                   size: 20,
-                  color: selected ? AppColors.primary : AppColors.muted,
+                  color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             );
@@ -1705,7 +1704,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         titleStyle: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.text,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                         padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
                       ),
@@ -1747,7 +1746,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                     ),
                                     child: Row(children: [
                                     Icon(_walletTypeIcons[selectedType] ?? Icons.wallet_outlined,
-                                      size: 19, color: AppColors.primary),
+                                      size: 19, color: Theme.of(context).colorScheme.primary),
                                     const SizedBox(width: 7),
                                     Expanded(child: Text(selectedType,
                                       maxLines: 1, overflow: TextOverflow.ellipsis,
@@ -1782,7 +1781,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.text,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       SizedBox(height: 5),
@@ -1874,13 +1873,13 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.text,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ),
                           Switch.adaptive(
                             value: excludeTotal,
-                            activeTrackColor: AppColors.primary,
+                            activeTrackColor: Theme.of(context).colorScheme.primary,
                             onChanged: (value) {
                               setState(() => excludeTotal = value);
                             },
@@ -1898,7 +1897,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                                   : () => Navigator.pop(context, false),
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size.fromHeight(48),
-                                foregroundColor: AppColors.text,
+                                foregroundColor: Theme.of(context).colorScheme.onSurface,
                                 side: const BorderSide(
                                   color: Color(0xFFDDE5E0),
                                 ),
@@ -1915,7 +1914,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                             child: FilledButton(
                               onPressed: saving ? null : saveWallet,
                               style: FilledButton.styleFrom(
-                                backgroundColor: AppColors.primary,
+                                backgroundColor: Theme.of(context).colorScheme.primary,
                                 minimumSize: const Size.fromHeight(48),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(13),
@@ -2041,7 +2040,7 @@ class _WalletManagementPageState extends State<WalletManagementPage> with Single
       maxHeightFactor: .72,
       keyboardHeightFactor: .95,
       cornerRadius: 26,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
     );
     if (saved == true) await _load();
   }

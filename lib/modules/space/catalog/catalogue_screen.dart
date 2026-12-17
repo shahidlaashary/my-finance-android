@@ -2159,10 +2159,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 6),
       (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 7),
       (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 8),
-      (title: 'Rights Holders', count: _rightsHolders.length, icon: Icons.people_outline_rounded, tab: 9),
-      (title: 'Ownerships', count: _ownerships.length, icon: Icons.verified_user_outlined, tab: 10),
-      (title: 'Licenses', count: _rightsLicenses.length, icon: Icons.description_outlined, tab: 11),
-      (title: 'Claims', count: _rightsClaims.length, icon: Icons.gavel_rounded, tab: 12),
     ];
 
     Widget heading(String title, {String? subtitle, String? inlineSubtitle, Widget? trailing, double bottomGap = 10}) => Padding(

@@ -54,16 +54,10 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      maxHeightFactor: .98, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
-          final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-          final screenHeight = MediaQuery.sizeOf(context).height;
-          final maxHeight = keyboardHeight > 0
-              ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight) * .95
-              : screenHeight * .82;
-
-          return Column(
+          return Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 16), child: return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Center(
@@ -181,7 +175,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                         ),
                       ),
                     ],
-                  );
+                  ));;
         },
       ),
     );

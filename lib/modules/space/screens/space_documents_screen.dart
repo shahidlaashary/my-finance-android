@@ -385,23 +385,15 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                             ),
                           ),
                           SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  document == null ? 'Add Document' : 'Edit Document',
-                                  style: TextStyle(
-                                    fontSize: 20, fontWeight: FontWeight.w800,
-                                    color: Theme.of(context).colorScheme.onSurface,
-                                  ),
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: () => Navigator.pop(sheetContext),
-                                icon: Icon(Icons.close_rounded),
-                                color: Theme.of(context).hintColor,
-                              ),
-                            ],
+                          AppFormSheetHeader(
+                            title: document == null ? 'Add Document' : 'Edit Document',
+                            onClose: () => Navigator.pop(sheetContext),
+                            titleStyle: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                            padding: EdgeInsets.zero,
                           ),
                           SizedBox(height: 10),
                           Row(

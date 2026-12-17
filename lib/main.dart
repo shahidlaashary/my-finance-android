@@ -6,7 +6,7 @@ import 'package:my_finance/app/screens/main_screen.dart' show MainScreen;
 import 'package:my_finance/app/screens/first_time_setup_screen.dart' show FirstTimeSetupScreen;
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:my_finance/app/screens/modules_tools_page.dart' show ModulesToolsPage;
+import 'package:my_finance/app/screens/app_modules_page.dart' show AppModulesPage;
 import 'package:my_finance/core/startup/app_bootstrap_service.dart';
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 
@@ -27,7 +27,7 @@ Future<void> main() async {
   runApp(
     MyFinanceApp(
       home: setupCompleted ? const MainScreen() : const FirstTimeSetupScreen(),
-      routes: {'/modules-tools': (_) => const ModulesToolsPage()},
+      routes: {'/app-modules': (_) => const AppModulesPage()},
     ),
   );
 

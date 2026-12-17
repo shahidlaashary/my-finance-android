@@ -1746,12 +1746,12 @@ class _AgreementScannedPreviewScreenState
         }
         final scannedBytes = snapshot.data!;
         return PdfPreview(
-          key: ValueKey(Object.hash(
+          key: ValueKey(Object.hashAll([
             widget.format,
             ...AgreementFormatService.scannedPdfEffectKeys.map(
               (key) => widget.scanConfig[key],
             ),
-          )),
+          ])),
           build: (_) async => scannedBytes,
           canChangePageFormat: false,
           allowPrinting: false,

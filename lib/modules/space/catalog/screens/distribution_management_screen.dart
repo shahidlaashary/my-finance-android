@@ -59,6 +59,13 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     final url = TextEditingController(text: row?['endpoint_url']?.toString() ?? '');
     final client = TextEditingController(text: row?['client_id']?.toString() ?? '');
     final scopes = TextEditingController(text: row?['scopes']?.toString() ?? '');
+    final authorizationUrl = TextEditingController(text: row?['authorization_url']?.toString() ?? '');
+    final tokenUrl = TextEditingController(text: row?['token_url']?.toString() ?? '');
+    final redirectUri = TextEditingController(text: row?['redirect_uri']?.toString() ?? '');
+    final apiKey = TextEditingController();
+    final clientSecret = TextEditingController();
+    final username = TextEditingController();
+    final password = TextEditingController();
     final form = GlobalKey<FormState>();
     await showModalBottomSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true,
@@ -139,15 +146,39 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               onChanged: (v) => refresh(() => auth = v ?? 'api_key'),
             ),
             TextFormField(controller: client, decoration: const InputDecoration(labelText: 'Client ID / Public Key')),
-            TextFormField(controller: scopes, decoration: const InputDecoration(labelText: 'OAuth Scopes')),
+            TextFormField(controller: scopes, decoration: const InputDecoration(labelText: 'OAuth Scopes', hintText: 'Separate multiple scopes with spaces')),
+            const Divider(height: 24),
+            Text('Authorization & API Credentials', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 6),
+            if (auth == 'oauth2') ...[
+              TextFormField(controller: authorizationUrl, decoration: const InputDecoration(labelText: 'Authorization URL'), keyboardType: TextInputType.url),
+              TextFormField(controller: tokenUrl, decoration: const InputDecoration(labelText: 'Token URL'), keyboardType: TextInputType.url),
+              TextFormField(controller: redirectUri, decoration: const InputDecoration(labelText: 'Redirect / Callback URI'), keyboardType: TextInputType.url),
+              TextFormField(controller: clientSecret, obscureText: true, decoration: const InputDecoration(labelText: 'Client Secret', helperText: 'Leave blank to keep the previously saved secret.')),
+            ],
+            if (auth == 'api_key')
+              TextFormField(controller: apiKey, obscureText: true, decoration: const InputDecoration(labelText: 'API Key / Access Token', helperText: 'Stored in encrypted device secure storage; leave blank to keep the saved value.')),
+            if (auth == 'basic') ...[
+              TextFormField(controller: username, decoration: const InputDecoration(labelText: 'Username', helperText: 'Leave blank to keep the saved value.')),
+              TextFormField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'Password', helperText: 'Leave blank to keep the saved password.')),
+            ],
+            if (auth == 'custom') ...[
+              TextFormField(controller: apiKey, obscureText: true, decoration: const InputDecoration(labelText: 'Provider Secret / Token', helperText: 'Stored in encrypted device secure storage.')),
+              TextFormField(controller: authorizationUrl, decoration: const InputDecoration(labelText: 'Authorization Endpoint (if required)'), keyboardType: TextInputType.url),
+              TextFormField(controller: tokenUrl, decoration: const InputDecoration(labelText: 'Token Endpoint (if required)'), keyboardType: TextInputType.url),
+              TextFormField(controller: redirectUri, decoration: const InputDecoration(labelText: 'Callback URI (if required)'), keyboardType: TextInputType.url),
+            ],
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Enable connection'), value: enabled, onChanged: (v) => refresh(() => enabled = v)),
-            const Text('API secrets/passwords, live testing and OAuth linking will be connected through the secure backend phase.', style: TextStyle(fontSize: 12)),
+            const Text('API credentials are stored in device secure storage. Live OAuth browser authorization, token refresh, provider API testing and release submission require the secure backend and provider-specific adapter.', style: TextStyle(fontSize: 12)),
             const SizedBox(height: 12),
             FilledButton(onPressed: providers.isEmpty ? null : () async {
               if (!form.currentState!.validate()) return;
               await _service.save(id: row?['id']?.toString(), method: method, name: name.text,
                 providerId: provider, accountLabel: account.text, endpointUrl: url.text,
                 authType: auth, clientId: client.text, scopes: scopes.text, enabled: enabled,
+                authorizationUrl: authorizationUrl.text, tokenUrl: tokenUrl.text,
+                redirectUri: redirectUri.text, apiKey: apiKey.text,
+                clientSecret: clientSecret.text, username: username.text, password: password.text,
                 supportedPlatformIds: supportedPlatformIds.toList());
               if (sheet.mounted) Navigator.pop(sheet);
               await _load();
@@ -157,6 +188,8 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
       )),
     );
     name.dispose(); account.dispose(); url.dispose(); client.dispose(); scopes.dispose();
+    authorizationUrl.dispose(); tokenUrl.dispose(); redirectUri.dispose();
+    apiKey.dispose(); clientSecret.dispose(); username.dispose(); password.dispose();
   }
 
   Widget _methodCard(String title, String subtitle, String method, IconData icon) {

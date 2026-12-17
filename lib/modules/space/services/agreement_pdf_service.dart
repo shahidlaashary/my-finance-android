@@ -1831,7 +1831,7 @@ class AgreementPdfService {
           // Use low-frequency paper variation as well as fine grain.
           // Tiny single-pixel noise disappears when the PDF is fitted to screen,
           // so larger texture cells keep the preview and shared PDF visibly scanned.
-          final edgeBand = math.min(width, height) * .085;
+          final edgeBand = math.min(width, height) * .14;
           const textureCellSize = 12;
           final textureColumns = (width / textureCellSize).ceil();
           final textureRows = (height / textureCellSize).ceil();
@@ -1868,7 +1868,7 @@ class AgreementPdfService {
               red = red * (1 - desaturation) + gray * desaturation;
               green = green * (1 - desaturation) + gray * desaturation;
               blue = blue * (1 - desaturation) + gray * desaturation;
-              final contrast = 1 + intensity * .58;
+              final contrast = 1 + intensity * .95;
               red = ((red - 128) * contrast + 128).clamp(0, 255).toDouble();
               green = ((green - 128) * contrast + 128).clamp(0, 255).toDouble();
               blue = ((blue - 128) * contrast + 128).clamp(0, 255).toDouble();
@@ -1876,14 +1876,14 @@ class AgreementPdfService {
               final luminance = red * .299 + green * .587 + blue * .114;
               // Age the whole paper tone, including slightly grey/off-white
               // areas, rather than limiting the effect to near-white pixels.
-              if (luminance > 145) {
-                final paperWeight = ((luminance - 145) / 110)
+              if (luminance > 100) {
+                final paperWeight = ((luminance - 100) / 155)
                     .clamp(0.0, 1.0)
                     .toDouble();
-                final ageOpacity = age * .48 * paperWeight;
-                red = red * (1 - ageOpacity) + 226 * ageOpacity;
-                green = green * (1 - ageOpacity) + 207 * ageOpacity;
-                blue = blue * (1 - ageOpacity) + 174 * ageOpacity;
+                final ageOpacity = age * .82 * paperWeight;
+                red = red * (1 - ageOpacity) + 224 * ageOpacity;
+                green = green * (1 - ageOpacity) + 198 * ageOpacity;
+                blue = blue * (1 - ageOpacity) + 155 * ageOpacity;
               }
 
               // Edge shadow is a page-level scanner effect; apply it over
@@ -1897,22 +1897,22 @@ class AgreementPdfService {
                   : ((edgeBand - edgeDistance) / edgeBand)
                       .clamp(0.0, 1.0)
                       .toDouble();
-              final shadowOpacity = edgeShadow * edgeFactor * .78;
+              final shadowOpacity = edgeShadow * edgeFactor * .92;
               red *= 1 - shadowOpacity;
               green *= 1 - shadowOpacity;
               blue *= 1 - shadowOpacity;
 
               // Texture is deliberately visible at low slider values while
               // remaining restricted to paper, not dark text or signatures.
-              final paperPixel = luminance > 145;
+              final paperPixel = luminance > 100;
               final textureIndex =
                   (y ~/ textureCellSize) * textureColumns +
                   (x ~/ textureCellSize);
               final coarseGrain = paperPixel
-                  ? paperTexture[textureIndex] * grain * 38.0
+                  ? paperTexture[textureIndex] * grain * 52.0
                   : 0.0;
               final fineGrain = paperPixel
-                  ? (random.nextDouble() * 2 - 1) * grain * 18.0
+                  ? (random.nextDouble() * 2 - 1) * grain * 26.0
                   : 0.0;
               final noise = coarseGrain + fineGrain;
               decoded.setPixelRgb(
@@ -1928,11 +1928,11 @@ class AgreementPdfService {
           // Visible but controlled paper marks; only light paper pixels are
           // affected, so printed text and signatures remain intact.
           final speckCount =
-              (width * height / 1100 * damage).round();
+              (width * height / 650 * damage).round();
           for (var i = 0; i < speckCount; i++) {
             final centerX = random.nextInt(width);
             final centerY = random.nextInt(height);
-            final radius = 2 + random.nextInt(5);
+            final radius = 3 + random.nextInt(7);
             for (var dy = -radius; dy <= radius; dy++) {
               for (var dx = -radius; dx <= radius; dx++) {
                 if (dx * dx + dy * dy > radius * radius) continue;
@@ -1942,8 +1942,8 @@ class AgreementPdfService {
                 final pixel = decoded.getPixel(x, y);
                 final luminance =
                     pixel.r * .299 + pixel.g * .587 + pixel.b * .114;
-                if (luminance > 215) {
-                  blendPixel(x, y, 132, 105, 72, .18 + damage * .58);
+                if (luminance > 190) {
+                  blendPixel(x, y, 112, 82, 48, .35 + damage * .55);
                 }
               }
             }

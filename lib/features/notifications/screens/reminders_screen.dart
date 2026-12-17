@@ -83,9 +83,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('New Reminder',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 14),
+                  AppFormSheetHeader(
+                    title: 'New Reminder',
+                    onClose: () => Navigator.pop(sheetContext, false),
+                  ),
+                  const SizedBox(height: 8),
                   TextFormField(
                     controller: title,
                     autofocus: true,

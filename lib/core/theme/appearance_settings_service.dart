@@ -5,7 +5,6 @@ enum AppThemePreset {
   deepTeal,
   lightMode,
   darkMode,
-  midnightGold,
 }
 
 /// Selected theme preset load, apply aur persist karta hai.
@@ -40,7 +39,6 @@ class AppearanceSettingsService {
       themePreset.value = switch (savedPreset) {
         'lightMode' => AppThemePreset.lightMode,
         'darkMode' => AppThemePreset.darkMode,
-        'midnightGold' => AppThemePreset.midnightGold,
         'emeraldGreen' => AppThemePreset.deepTeal,
         _ => AppThemePreset.deepTeal,
       };

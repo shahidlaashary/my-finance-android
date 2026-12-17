@@ -4,10 +4,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
+import 'package:my_finance/modules/space/services/agreement_mode_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+
+  test('scanned E-Stamp sample includes the complete agreement stage', () async {
+    final sample =
+        await AgreementModeService.instance.sampleAgreement('E-Stamp');
+
+    expect(sample['agreement_stage'], 2);
+    expect(sample['agreement_clauses'], isNotEmpty);
+  });
 
   test('uses the Agreement Form page size for PDF generation', () async {
     final page = await AgreementPdfService.instance.resolvePageFormat({

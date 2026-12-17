@@ -108,28 +108,10 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 10, 12, 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                direction == 'sell' ? 'Give / Sell on Installments' : 'Take / Buy on Installments',
-                                style: TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  color: Theme.of(context).colorScheme.onSurface,
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () => Navigator.pop(sheetContext, false),
-                              icon: const Icon(Icons.close_rounded),
-                              color: Theme.of(context).hintColor,
-                            ),
-                          ],
-                        ),
+                      AppFormSheetHeader(
+                        title: direction == 'sell' ? 'Give / Sell on Installments' : 'Take / Buy on Installments',
+                        onClose: () => Navigator.pop(sheetContext, false),
+                        padding: const EdgeInsets.fromLTRB(18, 4, 8, 4),
                       ),
                       Expanded(
                         child: SingleChildScrollView(

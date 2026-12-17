@@ -185,7 +185,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               context,
               icon: Icons.handshake_rounded,
               title: 'Work',
-              subtitle: 'Manage modes and templates',
+              subtitle: 'Manage formats and templates',
               onTap: () => _open(context, const WorkManagementScreen()),
             ),
           ],

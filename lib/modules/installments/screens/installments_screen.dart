@@ -75,7 +75,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      maxHeightFactor: .98, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (ctx, setD) {
           final screenHeight = MediaQuery.sizeOf(ctx).height;

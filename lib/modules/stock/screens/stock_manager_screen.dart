@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/stock/services/stock_service.dart';
@@ -18,20 +19,12 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
   void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
   String _qty(double n)=>n==n.roundToDouble()?n.toStringAsFixed(0):n.toStringAsFixed(2);
   Future<void> _edit([StockItem? item]) async {
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await AppFormSheet.show<bool>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => FractionallySizedBox(
-        heightFactor: 0.94,
-        child: ClipRRect(
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(22),
-          ),
-          child: StockItemFormScreen(item: item),
-        ),
-      ),
+      builder: (_) => StockItemFormScreen(item: item),
+      maxHeightFactor: .94,
+      keyboardHeightFactor: .95,
+      cornerRadius: 22,
     );
     if (saved == true && mounted) {
       await _load();

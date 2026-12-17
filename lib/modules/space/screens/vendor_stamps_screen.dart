@@ -283,9 +283,9 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 if (stamp == null && (stampCounts[vendorId] ?? 0) >= VendorStampService.maxStampsPerVendor)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 4),
-                    child: Text('This vendor has reached the 5-stamp limit.', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text('This vendor has reached the 5-stamp limit.', style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
                   ),
               ],
               const SizedBox(height: 7),

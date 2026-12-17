@@ -1863,10 +1863,10 @@ class AgreementPdfService {
 
               final luminance = red * .299 + green * .587 + blue * .114;
               if (luminance > 218) {
-                final ageOpacity = age * .34;
-                red = red * (1 - ageOpacity) + 246 * ageOpacity;
-                green = green * (1 - ageOpacity) + 240 * ageOpacity;
-                blue = blue * (1 - ageOpacity) + 226 * ageOpacity;
+                final ageOpacity = age * .72;
+                red = red * (1 - ageOpacity) + 238 * ageOpacity;
+                green = green * (1 - ageOpacity) + 226 * ageOpacity;
+                blue = blue * (1 - ageOpacity) + 198 * ageOpacity;
 
                 final edgeDistance = math.min(
                   math.min(x, width - 1 - x),
@@ -1877,13 +1877,13 @@ class AgreementPdfService {
                     : ((edgeBand - edgeDistance) / edgeBand)
                         .clamp(0.0, 1.0)
                         .toDouble();
-                final shadowOpacity = edgeShadow * edgeFactor * .24;
+                final shadowOpacity = edgeShadow * edgeFactor * .55;
                 red *= 1 - shadowOpacity;
                 green *= 1 - shadowOpacity;
                 blue *= 1 - shadowOpacity;
               }
 
-              final noise = (random.nextDouble() * 2 - 1) * grain * 10.0;
+              final noise = (random.nextDouble() * 2 - 1) * grain * 24.0;
               decoded.setPixelRgb(
                 x,
                 y,
@@ -1897,7 +1897,7 @@ class AgreementPdfService {
           // Small, low-contrast paper specks are limited to near-white areas;
           // they never punch holes through printed content.
           final speckCount =
-              (width * height / 12000 * damage).round();
+              (width * height / 5000 * damage).round();
           for (var i = 0; i < speckCount; i++) {
             final centerX = random.nextInt(width);
             final centerY = random.nextInt(height);
@@ -1912,7 +1912,7 @@ class AgreementPdfService {
                 final luminance =
                     pixel.r * .299 + pixel.g * .587 + pixel.b * .114;
                 if (luminance > 238) {
-                  blendPixel(x, y, 184, 169, 139, .16 + damage * .24);
+                  blendPixel(x, y, 164, 145, 112, .25 + damage * .55);
                 }
               }
             }

@@ -1,5 +1,6 @@
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
@@ -69,11 +70,12 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     String frequency = 'Monthly';
     DateTime start = DateTime.now();
     final formKey = GlobalKey<FormState>();
-    final result = await showModalBottomSheet<bool>(
+    final result = await AppFormSheet.show<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheetContext) => StatefulBuilder(
         builder: (ctx, setD) {
           final screenHeight = MediaQuery.sizeOf(ctx).height;

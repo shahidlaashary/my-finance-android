@@ -53,6 +53,22 @@ class DistributionRoutingService {
       if (connections.isEmpty) {
         throw ArgumentError('Select an enabled integration for this route.');
       }
+      if (method == 'direct' &&
+          connections.first['provider_id'].toString() != platformId) {
+        throw ArgumentError('The direct integration does not belong to this store.');
+      }
+      if (method == 'distributor') {
+        final coverage = await db.query(
+          'distribution_connection_platforms',
+          columns: ['platform_id'],
+          where: 'connection_id = ? AND platform_id = ?',
+          whereArgs: [connectionId, platformId],
+          limit: 1,
+        );
+        if (coverage.isEmpty) {
+          throw ArgumentError('This distributor is not configured for the selected store.');
+        }
+      }
     }
 
     await db.insert(

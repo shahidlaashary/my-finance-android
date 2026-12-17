@@ -1634,11 +1634,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                                             textAlign: TextAlign.center,
                                             style: TextStyle(fontSize: 9),
                                           ),
-                                          Text(
-                                            '3000 × 3000 px recommended',
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(fontSize: 8),
-                                          ),
                                         ],
                                       )
                                     : Image.file(

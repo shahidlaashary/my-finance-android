@@ -608,7 +608,7 @@ class LoansScreenState extends State<LoansScreen> {
                             border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF183D2D).withValues(alpha: 0.035),
+                                color: Colors.black.withValues(alpha: 0.035),
                                 blurRadius: 12,
                                 offset: const Offset(0, 3),
                               ),

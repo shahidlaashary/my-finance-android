@@ -4,77 +4,150 @@ import '../widgets/rights_forms.dart';
 import '../services/rights_management_service.dart';
 import 'rights_reports_screen.dart';
 
-class RightsManagementScreen extends StatelessWidget {
+class RightsManagementScreen extends StatefulWidget {
   const RightsManagementScreen({super.key, this.onOpenSection, this.showAppBar = true});
 
   final ValueChanged<String>? onOpenSection;
   final bool showAppBar;
 
-  static const _sections = <({String title, String subtitle, String kind, IconData icon})>[
-    (title: 'Rights Holder', subtitle: 'Manage Rights Holders', kind: 'Rights Holder', icon: Icons.people_outline_rounded),
-    (title: 'Ownership', subtitle: 'Manage asset ownership shares', kind: 'Ownership', icon: Icons.verified_user_outlined),
-    (title: 'License', subtitle: 'Manage licences and permissions', kind: 'License', icon: Icons.description_outlined),
-    (title: 'Claim', subtitle: 'Manage rights claims and evidence', kind: 'Claim', icon: Icons.gavel_rounded),
+  static const _sections = <({String title, String kind, IconData icon})>[
+    (title: 'Rights Holders', kind: 'Rights Holder', icon: Icons.people_outline_rounded),
+    (title: 'Ownerships', kind: 'Ownership', icon: Icons.verified_user_outlined),
+    (title: 'Licenses', kind: 'License', icon: Icons.description_outlined),
+    (title: 'Claims', kind: 'Claim', icon: Icons.gavel_rounded),
   ];
 
   static Widget sectionPage(String kind, {bool embedded = false}) =>
       _RightsSectionScreen(kind: kind, embedded: embedded);
 
-  Future<void> _open(BuildContext context, String kind) async {
-    final onOpenSection = this.onOpenSection;
-    if (onOpenSection != null) {
-      onOpenSection(kind);
+  @override
+  State<RightsManagementScreen> createState() => _RightsManagementScreenState();
+}
+
+class _RightsManagementScreenState extends State<RightsManagementScreen> {
+  final _service = RightsManagementService();
+  late Future<List<int>> _counts;
+
+  @override
+  void initState() {
+    super.initState();
+    _counts = _loadCounts();
+  }
+
+  Future<List<int>> _loadCounts() async {
+    final results = await Future.wait([
+      _service.holders(),
+      _service.ownerships(),
+      _service.licenses(),
+      _service.claims(),
+    ]);
+    return results.map((rows) => rows.length).toList(growable: false);
+  }
+
+  Future<void> _open(String kind) async {
+    final callback = widget.onOpenSection;
+    if (callback != null) {
+      callback(kind);
       return;
     }
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => _RightsSectionScreen(kind: kind),
     ));
+    if (mounted) setState(() => _counts = _loadCounts());
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    Widget card(String title, String subtitle, IconData icon, VoidCallback onTap) => Card(
+    final scheme = Theme.of(context).colorScheme;
+    Widget metricCard(
+      ({String title, String kind, IconData icon}) item,
+      int count,
+    ) => Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: () => _open(item.kind),
+        borderRadius: BorderRadius.circular(13),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: Row(children: [
             Container(
-              width: 42, height: 42,
-              decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(12)),
-              child: Icon(icon, color: colors.primary),
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(item.icon, size: 14, color: scheme.primary),
             ),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 2),
-              Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-            ])),
-            const Icon(Icons.chevron_right_rounded),
+            const SizedBox(width: 6),
+            Expanded(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(count.toString(),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800, height: 1.0,
+                  )),
+                const SizedBox(height: 2),
+                Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  )),
+              ],
+            )),
+            Icon(Icons.chevron_right_rounded, size: 15, color: scheme.primary),
           ]),
         ),
       ),
     );
 
     return Scaffold(
-      appBar: showAppBar ? AppBar(title: const Text('Rights Management')) : null,
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          for (final section in _sections) ...[
-            card(section.title, section.subtitle, section.icon, () => _open(context, section.kind)),
-            const SizedBox(height: 9),
-          ],
-          card('Reports', 'Rights overview, claim status and evidence history',
-            Icons.analytics_outlined, () {
-              Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const RightsReportsScreen(),
-              ));
-            }),
-        ],
+      appBar: widget.showAppBar ? AppBar(title: const Text('Rights Management')) : null,
+      body: FutureBuilder<List<int>>(
+        future: _counts,
+        builder: (context, snapshot) {
+          final counts = snapshot.data ?? const [0, 0, 0, 0];
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: RightsManagementScreen._sections.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 9,
+                  mainAxisSpacing: 9,
+                  mainAxisExtent: 58,
+                ),
+                itemBuilder: (context, index) => metricCard(
+                  RightsManagementScreen._sections[index],
+                  counts[index],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const RightsReportsScreen(),
+                  )),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                    child: Row(children: [
+                      Icon(Icons.analytics_outlined),
+                      SizedBox(width: 12),
+                      Expanded(child: Text('Reports')),
+                      Icon(Icons.chevron_right_rounded),
+                    ]),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

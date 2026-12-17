@@ -131,12 +131,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
         final screenHeight = MediaQuery.sizeOf(context).height;
         final maxHeight = keyboardHeight > 0 ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight) * .95 : screenHeight * .72;
-        return AnimatedPadding(duration: const Duration(milliseconds: 220), curve: Curves.easeOut,
-          padding: EdgeInsets.only(bottom: keyboardHeight),
-          child: SafeArea(top: false, child: ConstrainedBox(constraints: BoxConstraints(maxHeight: maxHeight),
-            child: Container(decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-              child: Form(key: formKey, child: SingleChildScrollView(primary: false,
+        return Form(key: formKey, child: SingleChildScrollView(primary: false,
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Theme.of(context).dividerColor, borderRadius: BorderRadius.circular(10)))),
@@ -320,8 +315,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           _message('Budget updated successfully. You can manage attachments below.');
                         } catch (e) { _message('Error: $e'); }
                       }))]),
-                ]))),
-          ))));
+                ])));
       }),
     );
     nameController.dispose(); amountController.dispose();

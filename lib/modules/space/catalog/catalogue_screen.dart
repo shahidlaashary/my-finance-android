@@ -2372,7 +2372,15 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   ],
                 ),
               ]
-            : null,
+            : _activeTabName == 'Stores / Platforms'
+                ? [
+                    IconButton(
+                      tooltip: 'Add Platform',
+                      icon: const Icon(Icons.add),
+                      onPressed: () => _openEmptyEntry('Platform'),
+                    ),
+                  ]
+                : null,
       ) : null,
       body: Navigator(
         key: _sectionNavigatorKey,

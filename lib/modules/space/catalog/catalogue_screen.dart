@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'widgets/catalogue_plus_sheet.dart';
@@ -426,10 +427,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       }
       initialValues['credits'] = grouped;
     }
-    await showModalBottomSheet<void>(
+    await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
       showDragHandle: true, backgroundColor: Colors.transparent,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
         final height = MediaQuery.sizeOf(sheet).height;
@@ -487,10 +489,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   Future<void> _openRoyaltyForm({Map<String, Object?>? existing}) async {
     final editing = existing != null;
-    await showModalBottomSheet<void>(
+    await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
       showDragHandle: true, backgroundColor: Colors.transparent,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
         final height = MediaQuery.sizeOf(sheet).height;
@@ -532,13 +535,14 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
   Future<void> _openEmptyEntry(String kind) async {
     if (kind == 'Royalty') { await _openRoyaltyForm(); return; }
-    await showModalBottomSheet<void>(
+    await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
       backgroundColor: Colors.transparent,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
         final height = MediaQuery.sizeOf(sheet).height;

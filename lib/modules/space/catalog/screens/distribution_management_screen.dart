@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import '../services/distribution_management_service.dart';
+
+class DistributionManagementScreen extends StatefulWidget {
+  const DistributionManagementScreen({super.key, required this.platforms, required this.distributors});
+  final List<Map<String, Object?>> platforms;
+  final List<Map<String, Object?>> distributors;
+  @override
+  State<DistributionManagementScreen> createState() => _DistributionManagementScreenState();
+}
+
+class _DistributionManagementScreenState extends State<DistributionManagementScreen> {
+  final _service = DistributionManagementService();
+  List<Map<String, Object?>> _rows = [];
+  bool _loading = true;
+  @override
+  void initState() { super.initState(); _load(); }
+  Future<void> _load() async {
+    final rows = await _service.connections();
+    if (mounted) setState(() { _rows = rows; _loading = false; });
+  }
+
+  Future<void> _edit(String method, [Map<String, Object?>? row]) async {
+    final providers = method == 'direct' ? widget.platforms : widget.distributors;
+    String provider = row?['provider_id']?.toString() ?? (providers.isEmpty ? '' : providers.first['id'].toString());
+    String auth = row?['auth_type']?.toString() ?? 'api_key';
+    bool enabled = (row?['is_enabled'] as num?)?.toInt() != 0;
+    final name = TextEditingController(text: row?['name']?.toString() ?? '');
+    final account = TextEditingController(text: row?['account_label']?.toString() ?? '');
+    final url = TextEditingController(text: row?['endpoint_url']?.toString() ?? '');
+    final client = TextEditingController(text: row?['client_id']?.toString() ?? '');
+    final scopes = TextEditingController(text: row?['scopes']?.toString() ?? '');
+    final form = GlobalKey<FormState>();
+    await showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true,
+      builder: (sheet) => StatefulBuilder(builder: (context, refresh) => Padding(
+        padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.viewInsetsOf(context).bottom + 20),
+        child: Form(key: form, child: SingleChildScrollView(child: Column(
+          mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(row == null ? (method == 'direct' ? 'Direct Integration' : 'Distributor Delivery') : 'Edit Connection',
+              style: Theme.of(context).textTheme.titleLarge),
+            DropdownButtonFormField<String>(
+              value: provider.isEmpty ? null : provider,
+              decoration: InputDecoration(labelText: method == 'direct' ? 'Store / Platform' : 'Distributor'),
+              items: providers.map((p) => DropdownMenuItem(value: p['id'].toString(), child: Text(p['name'].toString()))).toList(),
+              onChanged: (v) => refresh(() => provider = v ?? ''),
+              validator: (v) => v == null ? 'Select a provider' : null,
+            ),
+            TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Connection Name'),
+              validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null),
+            TextFormField(controller: account, decoration: const InputDecoration(labelText: 'Account / Partner Name')),
+            TextFormField(controller: url, decoration: const InputDecoration(labelText: 'API Base URL'), keyboardType: TextInputType.url),
+            DropdownButtonFormField<String>(
+              value: auth, decoration: const InputDecoration(labelText: 'Authentication Type'),
+              items: const [
+                DropdownMenuItem(value: 'api_key', child: Text('API Key')),
+                DropdownMenuItem(value: 'oauth2', child: Text('OAuth 2.0')),
+                DropdownMenuItem(value: 'basic', child: Text('Basic Authentication')),
+                DropdownMenuItem(value: 'custom', child: Text('Provider-specific')),
+              ],
+              onChanged: (v) => refresh(() => auth = v ?? 'api_key'),
+            ),
+            TextFormField(controller: client, decoration: const InputDecoration(labelText: 'Client ID / Public Key')),
+            TextFormField(controller: scopes, decoration: const InputDecoration(labelText: 'OAuth Scopes')),
+            SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Enable connection'), value: enabled, onChanged: (v) => refresh(() => enabled = v)),
+            const Text('API secrets/passwords, live testing and OAuth linking will be connected through the secure backend phase.', style: TextStyle(fontSize: 12)),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: providers.isEmpty ? null : () async {
+              if (!form.currentState!.validate()) return;
+              await _service.save(id: row?['id']?.toString(), method: method, name: name.text,
+                providerId: provider, accountLabel: account.text, endpointUrl: url.text,
+                authType: auth, clientId: client.text, scopes: scopes.text, enabled: enabled);
+              if (sheet.mounted) Navigator.pop(sheet);
+              await _load();
+            }, child: const Text('Save Connection')),
+          ],
+        ))),
+      )),
+    );
+    name.dispose(); account.dispose(); url.dispose(); client.dispose(); scopes.dispose();
+  }
+
+  Widget _methodCard(String title, String subtitle, String method, IconData icon) {
+    final rows = _rows.where((r) => r['method'] == method).toList();
+    return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [Icon(icon), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: Theme.of(context).textTheme.titleMedium), Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+      ])), IconButton(tooltip: 'Add connection', onPressed: () => _edit(method), icon: const Icon(Icons.add))]),
+      if (rows.isEmpty) const Text('No connection added yet.'),
+      ...rows.map((r) => ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.link),
+        title: Text(r['name'].toString()),
+        subtitle: Text('Backend Pending • ${r['is_enabled'] == 1 ? 'Enabled' : 'Disabled'}'),
+        onTap: () => _edit(method, r),
+        trailing: PopupMenuButton<String>(onSelected: (v) async {
+          if (v == 'edit') await _edit(method, r);
+          if (v == 'delete') { await _service.delete(r['id'].toString()); await _load(); }
+        }, itemBuilder: (_) => const [
+          PopupMenuItem(value: 'edit', child: Text('Edit')),
+          PopupMenuItem(value: 'delete', child: Text('Delete')),
+        ]),
+      )),
+    ])));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Distribution Management')),
+    body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
+      onRefresh: _load, child: ListView(padding: const EdgeInsets.all(12), children: [
+        const Text('Set up how releases will be delivered. Both methods remain available for selection.'),
+        const SizedBox(height: 12),
+        _methodCard('Direct Integration', 'Connect a store/platform through its supported API or partner access.', 'direct', Icons.api_outlined),
+        _methodCard('Distributor Delivery', 'Connect a distributor or aggregator account.', 'distributor', Icons.local_shipping_outlined),
+        const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.'))),
+      ]),
+    ),
+  );
+}

@@ -83,7 +83,7 @@ Do not treat this summary as a substitute for checking package versions, platfor
 The current local data ownership is separated by domain:
 
 - Finance uses the shared `DatabaseManager` connection and the local `finance.db` database.
-- My Space owns `space.db`, including Books, Docs, Agreements, Catalog and Content ID database tables.
+- My Space owns `space.db`, including Docs, Agreements, Catalog and Content ID database tables.
 - Studio owns `studio.db` for Studio recordings and AI Music project/generation data.
 - Media files and generated assets are stored through the relevant app-managed storage services.
 

@@ -418,7 +418,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   bool get _activeTabCanPop =>
       _tabNavigatorObservers[_selectedTabIndex]?.canPop ?? false;
   bool get _canHandleAiMusicBack =>
-      _selectedTabIndex == 3 && (_aiMusicKey.currentState?._selectedSectionIndex ?? 0) != 0;
+      _selectedTabIndex == 3 && !(_aiMusicKey.currentState?.isHomeSection ?? true);
   bool get _canHandleBack =>
       _activeTabCanPop || _canHandleCatalogueBack || _canHandleAiMusicBack;
 

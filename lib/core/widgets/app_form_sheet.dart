@@ -88,3 +88,62 @@ class AppFormSheet extends StatelessWidget {
     );
   }
 }
+
+/// Shared title row for every form sheet.
+class AppFormSheetHeader extends StatelessWidget {
+  const AppFormSheetHeader({
+    super.key,
+    required this.title,
+    required this.onClose,
+    this.actions,
+    this.height = 56,
+    this.padding = const EdgeInsets.fromLTRB(16, 4, 8, 4),
+    this.titleStyle,
+    this.closeTooltip = 'Close',
+  });
+
+  final String title;
+  final VoidCallback onClose;
+  final List<Widget>? actions;
+  final double height;
+  final EdgeInsetsGeometry padding;
+  final TextStyle? titleStyle;
+  final String closeTooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      height: height,
+      child: Padding(
+        padding: padding,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: titleStyle ??
+                    theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ),
+            if (actions != null) ...actions!,
+            IconButton(
+              tooltip: closeTooltip,
+              onPressed: onClose,
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+              padding: EdgeInsets.zero,
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+

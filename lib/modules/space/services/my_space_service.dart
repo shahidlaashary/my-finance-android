@@ -28,6 +28,10 @@ class MySpaceService {
   Database? _database;
   Future<Database>? _opening;
 
+  /// Shared file storage for active My Space modules such as Catalog and Royalty.
+  /// Books-specific storage and database features are not part of this directory API.
+  Future<Directory> get filesDirectory => spaceDirectory;
+
   Future<Directory> get spaceDirectory async {
     final provider = _documentsDirectoryProvider;
     final appDir = provider == null

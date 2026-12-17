@@ -56,7 +56,7 @@ class AgreementsScreen extends StatefulWidget {
 class AgreementsScreenState extends State<AgreementsScreen> {
   Future<List<Map<String, Object?>>>? _records;
   String _statusFilter = 'All';
-  String _formatFilter = 'All';
+  String _modeFilter = 'All';
 
   @override
   void initState() {
@@ -254,9 +254,9 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       final activeCount = rows.where((row) => row['status']?.toString() == 'Active').length;
       final filteredRows = rows.where((row) {
         final status = row['status']?.toString() ?? '';
-        final format = _agreementModeForRow(row);
+        final mode = _agreementModeForRow(row);
         return (_statusFilter == 'All' || status == _statusFilter) &&
-            (_formatFilter == 'All' || format == _formatFilter);
+            (_modeFilter == 'All' || mode == _modeFilter);
       }).toList();
 
       return Column(
@@ -298,10 +298,10 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                         Expanded(
                           child: _compactAgreementFilterDropdown(
                             label: 'FORMAT',
-                            value: _formatFilter,
+                            value: _modeFilter,
                             icon: Icons.description_outlined,
                             options: const ['All', 'E-Stamp', 'General'],
-                            onChanged: (value) => setState(() => _formatFilter = value),
+                            onChanged: (value) => setState(() => _modeFilter = value),
                           ),
                         ),
                       ],
@@ -681,7 +681,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Balochistan': 'BL', 'Islamabad Capital Territory': 'ICT',
     'Gilgit-Baltistan': 'GB', 'Azad Jammu & Kashmir': 'AJK',
   };
-  bool get _isEStampFormat => _agreementMode == 'E-Stamp';
+  bool get _isEStampMode => _agreementMode == 'E-Stamp';
   bool _applyVendorStamp = false;
   bool _vendorStampVisible = false;
   int? _selectedVendorStampId;
@@ -693,7 +693,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     return '${vendor['province_code']}-${vendor['city_code']}-$suffix';
   }
 
-  static String _formatPakistaniCnic(String value) {
+  static String _modePakistaniCnic(String value) {
     final digits = value.replaceAll(RegExp(r'\D'), '');
     final limited = digits.substring(0, math.min(13, digits.length));
     if (limited.length <= 5) return limited;
@@ -799,7 +799,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampDescription = TextEditingController(text: savedStampDescription);
     _loadDescriptionSettings();
     _stampApplicant = TextEditingController(text: stampMeta['applicant']?.toString() ?? agreementMeta['applicant']?.toString() ?? r['party_one']?.toString() ?? '');
-    _stampCnic = TextEditingController(text: _formatPakistaniCnic(r['cnic']?.toString() ?? stampMeta['cnic']?.toString() ?? agreementMeta['cnic']?.toString() ?? ''));
+    _stampCnic = TextEditingController(text: _modePakistaniCnic(r['cnic']?.toString() ?? stampMeta['cnic']?.toString() ?? agreementMeta['cnic']?.toString() ?? ''));
     _loadEStampTrackRows(_tracks.text);
     for (final row in _eStampTrackRows) {
       if (row['artist']!.text.trim().isEmpty) row['artist']!.text = _stampApplicant.text.trim();
@@ -834,12 +834,12 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _stampBarcodeValue = RegExp(r'([A-Z0-9]+-[A-Z0-9]+-\d+)')
           .firstMatch(_stampVendor.text)?.group(1) ?? '';
     }
-    if (!_isEStampFormat && _title.text.trim().isEmpty) _title.text = _reason.text;
+    if (!_isEStampMode && _title.text.trim().isEmpty) _title.text = _reason.text;
     if (_agreementMode.isNotEmpty) {
       _loadReasonClauses();
     }
     _refreshStampVendorOptions();
-    if (_isEStampFormat) _loadVendorStampOptions();
+    if (_isEStampMode) _loadVendorStampOptions();
   }
 
   void _updateClausesToolbarScrollState() {
@@ -871,7 +871,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   Future<void> _loadVendorStampOptions({Map<String, Object?>? modeConfig}) async {
-    if (!_isEStampFormat) {
+    if (!_isEStampMode) {
       if (mounted) setState(() {
         _vendorStampVisible = false;
         _vendorStampOptions = [];
@@ -1015,9 +1015,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   Future<void> _loadCustomFormatFields() async {
-    final format = _agreementMode;
-    if (format != 'General' && format != 'E-Stamp') return;
-    final config = await AgreementModeService.instance.getMode(format);
+    final mode = _agreementMode;
+    if (mode != 'General' && mode != 'E-Stamp') return;
+    final config = await AgreementModeService.instance.getMode(mode);
     final fields = (config['fields'] as List? ?? [])
         .whereType<Map>()
         .where((field) => field['custom'] == true)
@@ -1027,7 +1027,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       final key = field['key'].toString();
       _customFieldControllers.putIfAbsent(key, () => TextEditingController());
     }
-    if (!mounted || _agreementMode != format) return;
+    if (!mounted || _agreementMode != mode) return;
     setState(() {
       _customFormatFields..clear()..addAll(fields);
     });
@@ -1063,7 +1063,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ? 'Music Rights Agreement'
           : (titles.isNotEmpty ? titles.first : '');
       _category.text = _reason.text;
-      if (!_isEStampFormat && _title.text.trim().isEmpty) _title.text = _reason.text;
+      if (!_isEStampMode && _title.text.trim().isEmpty) _title.text = _reason.text;
     }
     setState(() => _reasonOptions = titles);
     if (_reason.text.trim() != selected && _agreementMode.isNotEmpty) {
@@ -1114,7 +1114,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           _reason.text = reason ?? '';
           _category.text = _reason.text;
           _clauseBodySnapshot = '';
-          if (!_isEStampFormat &&
+          if (!_isEStampMode &&
               (_title.text.trim().isEmpty || _title.text.trim() == previousReason)) {
             _title.text = _reason.text;
           }
@@ -1271,7 +1271,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
 
-  String _stampVendorInformation(Map<String, Object?> row, int serial) =>
+  String _stampVendorInmodeion(Map<String, Object?> row, int serial) =>
       '${row['vendor_name']} | ${row['province_code']}-${row['city_code']}-$serial | ${row['court_office_shop'] ?? 'District Courts'}, ${row['city']}';
 
   void _refreshStampVendorOptions() {
@@ -1309,7 +1309,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
       selected ??= rows.first;
       _stampVendorCityId = selected['id'] as int;
-      _stampVendor.text = _stampVendorInformation(
+      _stampVendor.text = _stampVendorInmodeion(
         selected, _stampSerial ?? selected['next_serial'] as int);
       _syncStampIdPrefix(selected);
       setState(() {});
@@ -1521,7 +1521,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _stampAmountWords.text = '${_stampNumberWords(amount)} Rupees Only';
   }
 
-  String _formatStampDate(DateTime value) {
+  String _modeStampDate(DateTime value) {
     const months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
@@ -1529,7 +1529,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     return '${value.day.toString().padLeft(2, '0')} ${months[value.month - 1]} ${value.year}';
   }
 
-  String _formatStampDateTime(DateTime value) {
+  String _modeStampDateTime(DateTime value) {
     final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
     final minute = value.minute.toString().padLeft(2, '0');
     final second = value.second.toString().padLeft(2, '0');
@@ -1551,8 +1551,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     final selected = DateTime(picked.year, picked.month, picked.day, now.hour, now.minute, now.second);
     final validity = selected.add(const Duration(days: 7));
     setState(() {
-      _stampIssueDate.text = _formatStampDateTime(selected);
-      _stampValidity.text = _formatStampDateTime(validity);
+      _stampIssueDate.text = _modeStampDateTime(selected);
+      _stampValidity.text = _modeStampDateTime(validity);
     });
   }
 
@@ -1975,7 +1975,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       ),
     );
     if (selected == null || !mounted) return;
-    _clausesEditor.formatSelection(
+    _clausesEditor.modeSelection(
       quill.Attribute.fromKeyValue('font', selected.family),
     );
     _clausesFocus.requestFocus();
@@ -2017,7 +2017,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   controller: _clausesToolbarScrollController,
                   scrollDirection: Axis.horizontal,
                   child: SizedBox(
-                  // Keep the complete formatting row on one line on phones.
+                  // Keep the complete modeting row on one line on phones.
                   width: constraints.maxWidth < 760 ? 760 : constraints.maxWidth - 64,
                   child: quill.QuillSimpleToolbar(
           controller: _clausesEditor,
@@ -2162,11 +2162,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final stampConfig = _isEStampFormat
+    final stampConfig = _isEStampMode
         ? await AgreementModeService.instance.getMode('E-Stamp')
         : <String, Object?>{};
     final vendorStampRequired = stampConfig['vendorStampRequired'] == true;
-    if (_isEStampFormat && _enableDescriptionOnForm &&
+    if (_isEStampMode && _enableDescriptionOnForm &&
         stampConfig['descriptionRequired'] == true &&
         _stampDescription.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2174,7 +2174,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       );
       return;
     }
-    if (_isEStampFormat && _vendorStampVisible && vendorStampRequired &&
+    if (_isEStampMode && _vendorStampVisible && vendorStampRequired &&
         _vendorStampSnapshot == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vendor Stamp is required. Please select a stamp from My Stamps.')));
       return;
@@ -2191,17 +2191,17 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     setState(() => _saving = true);
     try {
       Map<String, Object?>? selectedVendor;
-      if (_isEStampFormat) {
+      if (_isEStampMode) {
         final cityVendorId = _stampVendorCityId;
         if (cityVendorId == null) {
-          throw const FormatException('Please select a Vendor Information city.');
+          throw const FormatException('Please select a Vendor Inmodeion city.');
         }
         final vendorRows = await MySpaceService.instance.getEStampVendorCities();
         selectedVendor = vendorRows.firstWhere((row) => row['id'] == cityVendorId);
         final isExistingAgreement = _recordId != null || widget.record?['id'] != null;
         if (!isExistingAgreement) {
           _stampSerial ??= await MySpaceService.instance.allocateEStampSerial(cityVendorId);
-          _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
+          _stampVendor.text = _stampVendorInmodeion(selectedVendor, _stampSerial!);
           _stampBarcodeValue =
               '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
           _syncStampIdPrefix(selectedVendor);
@@ -2215,34 +2215,34 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
 
       final vendorSnapshot = <String, Object?>{
-        'vendor_name': _isEStampFormat
+        'vendor_name': _isEStampMode
             ? savedVendorSnapshotValue('vendor_name', selectedVendor?['vendor_name'] ?? '')
             : '',
-        'vendor_province': _isEStampFormat
+        'vendor_province': _isEStampMode
             ? savedVendorSnapshotValue('vendor_province', selectedVendor?['province'] ?? '')
             : '',
-        'vendor_province_code': _isEStampFormat
+        'vendor_province_code': _isEStampMode
             ? savedVendorSnapshotValue('vendor_province_code', selectedVendor?['province_code'] ?? '')
             : '',
-        'vendor_city': _isEStampFormat
+        'vendor_city': _isEStampMode
             ? savedVendorSnapshotValue('vendor_city', selectedVendor?['city'] ?? '')
             : '',
-        'vendor_city_code': _isEStampFormat
+        'vendor_city_code': _isEStampMode
             ? savedVendorSnapshotValue('vendor_city_code', selectedVendor?['city_code'] ?? '')
             : '',
-        'court_office_shop': _isEStampFormat
+        'court_office_shop': _isEStampMode
             ? savedVendorSnapshotValue('court_office_shop', selectedVendor?['court_office_shop'] ?? '')
             : '',
-        'vendor_serial': _isEStampFormat
+        'vendor_serial': _isEStampMode
             ? savedVendorSnapshotValue('vendor_serial', _stampSerial)
             : null,
-        'vendor_city_id': _isEStampFormat
+        'vendor_city_id': _isEStampMode
             ? savedVendorSnapshotValue('vendor_city_id', _stampVendorCityId)
             : null,
       };
 
       String buildAgreementNotes() {
-        final base = _isEStampFormat
+        final base = _isEStampMode
             ? '${_notes.text.trim()}\n[[ESTAMP_DATA:${base64Encode(utf8.encode(jsonEncode({
                 'id': _stampId, 'barcode_value': _stampBarcodeValue,
                 'type': _stampType.text, 'amount': _stampAmount.text, 'description': _stampDescription.text,
@@ -2258,7 +2258,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 'custom_field_values': _customFieldValues,
               })))}]]'.trim();
         var notes = base;
-        if (_isEStampFormat && _applyVendorStamp && _vendorStampSnapshot != null) {
+        if (_isEStampMode && _applyVendorStamp && _vendorStampSnapshot != null) {
           final snapshot = <String, Object?>{..._vendorStampSnapshot!, 'enabled': true};
           notes = '$notes\n[[VENDOR_STAMP_DATA:${base64Encode(utf8.encode(jsonEncode(snapshot)))}]]'.trim();
         }
@@ -2267,7 +2267,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
       Future<int> persistAgreement() => MySpaceService.instance.saveAgreement({
         'id': _recordId ?? widget.record?['id'],
-        'title': _isEStampFormat ? 'E-Stamp' : (_title.text.trim().isEmpty ? _reason.text : _title.text),
+        'title': _isEStampMode ? 'E-Stamp' : (_title.text.trim().isEmpty ? _reason.text : _title.text),
         'category': _reason.text,
         // Keep the shared Stage 1 Applicant / First Party value in the canonical
         // party_one column from the first save; Stage 2 may then edit it.
@@ -2288,8 +2288,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'second_party_role': _secondPartyRole.text, 'witness_name': _witnessName.text,
         'custom_field_values': _customFieldValues, 'notes': buildAgreementNotes(),
         ...vendorSnapshot,
-        'e_stamp_id': _isEStampFormat ? _stampId : null,
-        'barcode_value': _isEStampFormat ? _stampBarcodeValue : null,
+        'e_stamp_id': _isEStampMode ? _stampId : null,
+        'barcode_value': _isEStampMode ? _stampBarcodeValue : null,
       });
 
       int? savedId;
@@ -2303,7 +2303,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               message.contains('unique constraint failed: estamp_identifiers.barcode_value');
           final isStampIdCollision =
               message.contains('unique constraint failed: estamp_identifiers.e_stamp_id');
-          if (!_isEStampFormat || (!isBarcodeCollision && !isStampIdCollision) ||
+          if (!_isEStampMode || (!isBarcodeCollision && !isStampIdCollision) ||
               attempt == 7 || selectedVendor == null) {
             rethrow;
           }
@@ -2311,7 +2311,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           // same selected vendor. The allocator skips already-registered values.
           if (isBarcodeCollision) {
             _stampSerial = await MySpaceService.instance.allocateEStampSerial(_stampVendorCityId!);
-            _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
+            _stampVendor.text = _stampVendorInmodeion(selectedVendor, _stampSerial!);
             _stampBarcodeValue =
                 '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
           } else {
@@ -2394,26 +2394,26 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       // Allocate the real vendor serial on the first preview for a new
       // E-Stamp. Keep it in form state so Save persists this exact barcode
       // instead of allocating a different serial later.
-      if (_isEStampFormat &&
+      if (_isEStampMode &&
           _recordId == null &&
           widget.record?['id'] == null &&
           _stampSerial == null) {
         final cityVendorId = _stampVendorCityId;
         if (cityVendorId == null) {
-          throw const FormatException('Please select a Vendor Information city.');
+          throw const FormatException('Please select a Vendor Inmodeion city.');
         }
         final vendorRows = await MySpaceService.instance.getEStampVendorCities();
         final selectedVendor = vendorRows.firstWhere(
           (row) => row['id'] == cityVendorId,
         );
         _stampSerial = await MySpaceService.instance.allocateEStampSerial(cityVendorId);
-        _stampVendor.text = _stampVendorInformation(selectedVendor, _stampSerial!);
+        _stampVendor.text = _stampVendorInmodeion(selectedVendor, _stampSerial!);
         _stampBarcodeValue =
             '${selectedVendor['province_code']}-${selectedVendor['city_code']}-$_stampSerial';
         _syncStampIdPrefix(selectedVendor);
       }
       var previewNotes = _notes.text.trim();
-      if (_isEStampFormat && _applyVendorStamp && _vendorStampSnapshot != null) {
+      if (_isEStampMode && _applyVendorStamp && _vendorStampSnapshot != null) {
         final stampSnapshot = <String, Object?>{
           ..._vendorStampSnapshot!,
           'enabled': true,
@@ -2421,7 +2421,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         previewNotes = '$previewNotes\n[[VENDOR_STAMP_DATA:${base64Encode(utf8.encode(jsonEncode(stampSnapshot)))}]]'.trim();
       }
       final data = <String, Object?>{
-        'title': _isEStampFormat ? 'E-Stamp' : _title.text,
+        'title': _isEStampMode ? 'E-Stamp' : _title.text,
         'template_title_snapshot': _agreementMode,
         'agreement_heading': _reason.text,
         'category': _reason.text,
@@ -2452,7 +2452,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'language': _language,
         'template_title_snapshot': _agreementMode,
         'template_body_snapshot': _clauseBodySnapshot,
-        'agreement_stage': _isEStampFormat ? (_stageTwo ? 2 : 1) : 2,
+        'agreement_stage': _isEStampMode ? (_stageTwo ? 2 : 1) : 2,
         'agreement_clauses': _agreementClauses.text,
         'signature_label': _signatureLabel.text,
         'label_name': _labelName.text,
@@ -2479,18 +2479,18 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   Widget _agreementModeCard({
-    required String format,
+    required String mode,
     required IconData icon,
     required String description,
   }) {
-    final selected = _agreementMode == format;
+    final selected = _agreementMode == mode;
     final colors = Theme.of(context).colorScheme;
     return Material(
       color: selected ? colors.primaryContainer : colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: _saving ? null : () => _selectAgreementMode(format),
+        onTap: _saving ? null : () => _selectAgreementMode(mode),
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -2511,7 +2511,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                format,
+                mode,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -2526,8 +2526,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     );
   }
 
-  Future<void> _selectAgreementMode(String format) async {
-    final modeConfig = await AgreementModeService.instance.getMode(format);
+  Future<void> _selectAgreementMode(String mode) async {
+    final modeConfig = await AgreementModeService.instance.getMode(mode);
     if (!mounted) return;
     setState(() {
       if (_recordId == null && widget.record?['id'] == null) {
@@ -2535,7 +2535,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _vendorStampSnapshot = null;
         _applyVendorStamp = false;
       }
-      _agreementMode = format;
+      _agreementMode = mode;
       final clauseFields = modeConfig['fields'];
       final configuredClauseFields = clauseFields is List
           ? clauseFields.whereType<Map>().where(
@@ -2550,7 +2550,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           _pageSize = configuredPageSize!;
         }
       }
-      _stampId = format == 'E-Stamp' ? _stampId : '';
+      _stampId = mode == 'E-Stamp' ? _stampId : '';
       _customFormatFields.clear();
       _loadCustomFormatFields();
     });
@@ -2568,11 +2568,11 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         AppFormSheetHeader(
           title: _stageTwo
               ? 'Agreement Details'
-              : _isEStampFormat ? 'E-Stamp Details' : 'General Details',
+              : _isEStampMode ? 'E-Stamp Details' : 'General Details',
           onClose: _saving ? null : () => Navigator.pop(context),
           leading: _stageTwo
               ? IconButton(
-                  tooltip: _isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details',
+                  tooltip: _isEStampMode ? 'Back to E-Stamp Details' : 'Back to General Details',
                   icon: const Icon(Icons.arrow_back_rounded),
                   onPressed: () => setState(() => _stageTwo = false),
                 )
@@ -2596,7 +2596,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   children: [
                     Expanded(
                       child: _agreementModeCard(
-                        format: 'E-Stamp',
+                        mode: 'E-Stamp',
                         icon: Icons.local_post_office_outlined,
                         description: 'E-stamp agreement',
                       ),
@@ -2604,7 +2604,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: _agreementModeCard(
-                        format: 'General',
+                        mode: 'General',
                         icon: Icons.description_outlined,
                         description: 'General agreement',
                       ),
@@ -2644,7 +2644,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                             _reason.clear();
                             _category.clear();
                             _selectedTemplateId = null;
-                            if (!_isEStampFormat) _title.clear();
+                            if (!_isEStampMode) _title.clear();
                           });
                           await _refreshReasonOptions();
                           await _loadReasonClauses();
@@ -2665,7 +2665,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             const Text('Select a Format to open its form.', textAlign: TextAlign.center),
           ]))
         else ...[
-        if (_isEStampFormat && !_stageTwo)
+        if (_isEStampMode && !_stageTwo)
           EStampAgreementForm(children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -2773,7 +2773,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 final selectedExists = vendors.any((row) => row['id'] == _stampVendorCityId);
                 return LayoutBuilder(builder: (context, constraints) => CompactDropdownButtonFormField<int>(
                   value: selectedExists ? _stampVendorCityId : null,
-                  decoration: const InputDecoration(labelText: 'Vendor Information', border: OutlineInputBorder(), isDense: true),
+                  decoration: const InputDecoration(labelText: 'Vendor Inmodeion', border: OutlineInputBorder(), isDense: true),
                   hint: Text(snapshot.connectionState == ConnectionState.waiting ? 'Loading vendors...' : 'Select vendor'),
                   items: vendors.map((row) => DropdownMenuItem<int>(
                     value: row['id'] as int,
@@ -2787,7 +2787,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           setState(() {
                             _stampVendorCityId = id;
                             _stampSerial = null;
-                            _stampVendor.text = _stampVendorInformation(selected, selected['next_serial'] as int);
+                            _stampVendor.text = _stampVendorInmodeion(selected, selected['next_serial'] as int);
                             _syncStampIdPrefix(selected);
                             _selectedVendorStampId = null;
                             _vendorStampSnapshot = null;
@@ -2897,7 +2897,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _field(_partyOne, 'First Party', required: _isEStampFormat),
+              _field(_partyOne, 'First Party', required: _isEStampMode),
               if (_stageTwo) ...[
                 CompactDropdownButtonFormField<String>(
                   value: _firstPartyRoleOptions.contains(_firstPartyRole.text) ? _firstPartyRole.text : _firstPartyRoleOptions.first,
@@ -3215,7 +3215,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     final boundary = _key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     if (boundary == null || _strokes.isEmpty) return null;
     final image = await boundary.toImage(pixelRatio: 3);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    final data = await image.toByteData(mode: ui.ImageByteFormat.png);
     image.dispose();
     return data == null ? null : base64Encode(data.buffer.asUint8List());
   }
@@ -3246,7 +3246,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     final boundary = _typeKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     if (boundary == null) return null;
     final image = await boundary.toImage(pixelRatio: 3);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    final data = await image.toByteData(mode: ui.ImageByteFormat.png);
     image.dispose();
     return data == null ? null : base64Encode(data.buffer.asUint8List());
   }
@@ -3279,20 +3279,20 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
     Row(
       children: [
         _signatureFormatButton(
-          icon: Icons.format_bold_rounded,
+          icon: Icons.mode_bold_rounded,
           label: 'Bold',
           selected: _typeBold,
           onTap: () => setState(() => _typeBold = !_typeBold),
         ),
         const SizedBox(width: 4),
         _signatureFormatButton(
-          icon: Icons.format_italic_rounded,
+          icon: Icons.mode_italic_rounded,
           label: 'Italic',
           selected: _typeItalic,
           onTap: () => setState(() => _typeItalic = !_typeItalic),
         ),
         const SizedBox(width: 5),
-        const Icon(Icons.format_size_rounded, size: 17),
+        const Icon(Icons.mode_size_rounded, size: 17),
         Expanded(
           child: Slider(
             value: _typeSize,
@@ -4113,10 +4113,10 @@ class GeneralAgreementForm extends StatelessWidget {
 
 class _PakistaniCnicInputFormatter extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue modeEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
     final limited = digits.substring(0, math.min(13, digits.length));
-    final formatted = limited.length <= 5 ? limited : limited.length <= 12 ? '${limited.substring(0, 5)}-${limited.substring(5)}' : '${limited.substring(0, 5)}-${limited.substring(5, 12)}-${limited.substring(12)}';
-    return TextEditingValue(text: formatted, selection: TextSelection.collapsed(offset: formatted.length));
+    final modeted = limited.length <= 5 ? limited : limited.length <= 12 ? '${limited.substring(0, 5)}-${limited.substring(5)}' : '${limited.substring(0, 5)}-${limited.substring(5, 12)}-${limited.substring(12)}';
+    return TextEditingValue(text: modeted, selection: TextSelection.collapsed(offset: modeted.length));
   }
 }

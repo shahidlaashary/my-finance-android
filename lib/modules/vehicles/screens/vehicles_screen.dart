@@ -295,15 +295,12 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     );
   }
 
-  Widget _sheetHeader(String title, BuildContext context) => Column(children: [
-    Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Theme.of(context).dividerColor, borderRadius: BorderRadius.circular(10)))),
-    SizedBox(height: 12),
-    Row(children: [
-      Expanded(child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink))),
-      IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.close_rounded), color: Theme.of(context).hintColor),
-    ]),
-    SizedBox(height: 8),
-  ]);
+  Widget _sheetHeader(String title, BuildContext context) => AppFormSheetHeader(
+    title: title,
+    onClose: () => Navigator.pop(context),
+    titleStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
+    padding: EdgeInsets.zero,
+  );
 
   Future<void> _showVehicleForm({Map<String, dynamic>? vehicle}) async {
     final key = GlobalKey<FormState>();

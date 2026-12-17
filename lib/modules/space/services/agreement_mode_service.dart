@@ -170,7 +170,7 @@ class AgreementModeService {
   }
 
   Future<Map<String, Object?>> getMode(String format) async {
-    if (!formats.contains(format)) throw ArgumentError.value(format, 'format');
+    if (!modes.contains(format)) throw ArgumentError.value(format, 'format');
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('$_storagePrefix$format');
     final base = defaults(format);
@@ -210,7 +210,7 @@ class AgreementModeService {
   }
 
   Future<void> saveMode(String format, Map<String, Object?> value) async {
-    if (!formats.contains(format)) throw ArgumentError.value(format, 'format');
+    if (!modes.contains(format)) throw ArgumentError.value(format, 'format');
     final merged = <String, Object?>{...defaults(format), ...value, 'format': format};
     final allowedSizes = ['Legal', 'A4', 'Letter', 'A3', 'A5', 'Custom Size'];
     if (!allowedSizes.contains(merged['pageSize'])) {

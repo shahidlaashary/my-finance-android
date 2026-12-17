@@ -447,7 +447,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 AppFormSheetHeader(
                   title: '${editing ? 'Edit' : 'Add'} $kind',
                   onClose: () => Navigator.pop(sheet),
-                  padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
                   titleStyle: Theme.of(sheet).textTheme.titleLarge,
                 ),
                 const Divider(height: 1),
@@ -511,7 +511,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                 AppFormSheetHeader(
                   title: editing ? 'Edit Royalty' : 'Add Royalty',
                   onClose: () => Navigator.pop(sheet),
-                  padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
                   titleStyle: Theme.of(sheet).textTheme.titleLarge,
                 ),
                 const Divider(height: 1),
@@ -567,7 +567,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   AppFormSheetHeader(
                     title: 'Add $kind',
                     onClose: () => Navigator.pop(sheet),
-                    padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
                     titleStyle: Theme.of(sheet).textTheme.titleLarge,
                   ),
                   const Divider(height: 1),

@@ -2142,9 +2142,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                               _releasePlatformTerritoryScopes[id] = nextScope;
                               if (nextScope == 'worldwide') {
                                 _releasePlatformTerritoryIds.remove(id);
-                              } else {
-                                _releasePlatformTerritoryIds.putIfAbsent(
-                                  id, () => <String>{});
+                              } else if (nextScope != scope) {
+                                _releasePlatformTerritoryIds[id] = <String>{};
                               }
                             }),
                           ),

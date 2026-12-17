@@ -219,11 +219,9 @@ class _ManagePartiesState extends State<ManageParties> {
     final saved = await AppFormSheet.show<bool>(
       context: context, isScrollControlled: true, useSafeArea: true,
       showDragHandle: false, backgroundColor: Theme.of(context).colorScheme.surface,
-      maxHeightFactor: .98, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
-          final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-          final screen = MediaQuery.sizeOf(context).height;
           final photo = pickedPhoto?.path ?? profilePath;
           final photoExists = photo.isNotEmpty && File(photo).existsSync();
           Future<void> choosePhoto(ImageSource source) async {

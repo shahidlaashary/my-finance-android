@@ -95,6 +95,7 @@ class AppFormSheetHeader extends StatelessWidget {
     super.key,
     required this.title,
     required this.onClose,
+    this.leading,
     this.actions,
     this.height = 56,
     this.padding = const EdgeInsets.fromLTRB(16, 4, 8, 4),
@@ -104,6 +105,7 @@ class AppFormSheetHeader extends StatelessWidget {
 
   final String title;
   final VoidCallback? onClose;
+  final Widget? leading;
   final List<Widget>? actions;
   final double height;
   final EdgeInsetsGeometry padding;
@@ -120,6 +122,7 @@ class AppFormSheetHeader extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            if (leading != null) ...[leading!, const SizedBox(width: 4)],
             Expanded(
               child: Text(
                 title,

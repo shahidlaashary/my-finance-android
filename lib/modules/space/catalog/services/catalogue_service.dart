@@ -511,7 +511,39 @@ class CatalogueService {
     return rows.map((row) => row['platform_id'].toString()).toList();
   }
 
-  Future<void> replaceReleasePlatforms(String releaseId, List<String> platformIds) async {
+  Future<Map<String, Map<String, Object?>>> releasePlatformTerritories(
+    String releaseId,
+  ) async {
+    final db = await _db;
+    final distributionRows = await db.query(
+      'release_platform_distribution',
+      where: 'release_id = ?',
+      whereArgs: [releaseId],
+    );
+    final result = <String, Map<String, Object?>>{};
+    for (final row in distributionRows) {
+      final platformId = row['platform_id'].toString();
+      final territoryRows = await db.query(
+        'release_platform_distribution_territories',
+        columns: ['territory_id'],
+        where: 'release_id = ? AND platform_id = ?',
+        whereArgs: [releaseId, platformId],
+      );
+      result[platformId] = {
+        'scope': row['territory_scope'].toString(),
+        'territoryIds': territoryRows
+            .map((territory) => territory['territory_id'].toString())
+            .toList(),
+      };
+    }
+    return result;
+  }
+
+  Future<void> replaceReleasePlatforms(
+    String releaseId,
+    List<String> platformIds, {
+    Map<String, Map<String, Object?>> distribution = const {},
+  }) async {
     final db = await _db;
     await db.transaction((txn) async {
       final release = await txn.query('releases', columns: ['id'],
@@ -523,11 +555,57 @@ class CatalogueService {
           where: 'id = ?', whereArgs: [id], limit: 1);
         if (rows.isEmpty) throw ArgumentError('A selected Store / Platform was not found.');
       }
+
       await txn.delete('release_platforms', where: 'release_id = ?', whereArgs: [releaseId]);
       for (final id in ids) {
         await txn.insert('release_platforms', {
           'release_id': releaseId, 'platform_id': id, 'created_at': _now(),
         });
+        final config = distribution[id] ?? const <String, Object?>{};
+        final scope = config['scope']?.toString() ?? 'worldwide';
+        if (!const {'worldwide', 'regions', 'countries'}.contains(scope)) {
+          throw ArgumentError('Invalid distribution territory scope for $id.');
+        }
+        final territoryIds = scope == 'worldwide'
+            ? <String>{}
+            : ((config['territoryIds'] as Iterable?)
+                    ?.map((value) => value.toString().trim())
+                    .where((value) => value.isNotEmpty)
+                    .toSet() ??
+                <String>{});
+        if (scope != 'worldwide' && territoryIds.isEmpty) {
+          throw ArgumentError('Select at least one territory for the selected store.');
+        }
+        final now = _now();
+        await txn.insert('release_platform_distribution', {
+          'release_id': releaseId,
+          'platform_id': id,
+          'territory_scope': scope,
+          'created_at': now,
+          'updated_at': now,
+        });
+        for (final territoryId in territoryIds) {
+          final territoryRows = await txn.query(
+            'catalog_territories',
+            columns: ['id', 'territory_type'],
+            where: 'id = ?',
+            whereArgs: [territoryId],
+            limit: 1,
+          );
+          if (territoryRows.isEmpty) {
+            throw ArgumentError('A selected distribution territory was not found.');
+          }
+          final expectedType = scope == 'regions' ? 'region' : 'country';
+          if (territoryRows.first['territory_type'] != expectedType) {
+            throw ArgumentError('Choose only $expectedType territories for this store.');
+          }
+          await txn.insert('release_platform_distribution_territories', {
+            'release_id': releaseId,
+            'platform_id': id,
+            'territory_id': territoryId,
+            'created_at': now,
+          });
+        }
       }
     });
   }

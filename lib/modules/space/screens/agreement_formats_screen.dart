@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
@@ -62,6 +63,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   late Future<void> _loading;
   Map<String, Object?> _config = {};
   bool _saving = false;
+  Future<Uint8List>? _scanPreviewFuture;
+  Timer? _scanPreviewDebounce;
   final TextEditingController _enableVendorStampLabelController =
       TextEditingController(text: 'Enable Vendor Stamp');
   final TextEditingController _qrVerificationTextController =
@@ -1417,6 +1420,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   @override
   void dispose() {
+    _scanPreviewDebounce?.cancel();
     for (final controller in _labels.values) { controller.dispose(); }
     for (final controller in _margins.values) { controller.dispose(); }
     _declarationEnglishController.dispose();
@@ -1498,6 +1502,80 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     }
   }
 
+  Future<Uint8List> _buildLiveScannedPreview() async {
+    final sample = await _service.sampleAgreement(widget.format);
+    final formatConfig = Map<String, Object?>.from(sample['format_config'] as Map);
+    final pageFormat = switch (formatConfig['pageSize']) {
+      'Legal' => PdfPageFormat.legal,
+      'Letter' => PdfPageFormat.letter,
+      'A3' => PdfPageFormat.a3,
+      'A5' => PdfPageFormat.a5,
+      'Custom Size' => PdfPageFormat(
+          ((formatConfig['customPageWidthMm'] as num?)?.toDouble() ?? 210) *
+              PdfPageFormat.mm,
+          ((formatConfig['customPageHeightMm'] as num?)?.toDouble() ?? 297) *
+              PdfPageFormat.mm,
+        ),
+      _ => PdfPageFormat.a4,
+    };
+    final scanConfig = <String, Object?>{
+      for (final key in AgreementFormatService.scannedPdfEffectKeys)
+        key: _config[key] ??
+            AgreementFormatService.scannedPdfEffectDefaults[key],
+    };
+    return AgreementPdfService.instance.buildScanned(
+      sample,
+      pageFormat: pageFormat,
+      scanConfig: scanConfig,
+    );
+  }
+
+  void _scheduleLiveScannedPreview() {
+    _scanPreviewDebounce?.cancel();
+    _scanPreviewDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      setState(() {
+        _scanPreviewFuture = _buildLiveScannedPreview();
+      });
+    });
+  }
+
+  Widget _liveScannedPreview() {
+    _scanPreviewFuture ??= _buildLiveScannedPreview();
+    return SizedBox(
+      height: 560,
+      child: FutureBuilder<Uint8List>(
+        future: _scanPreviewFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError || !snapshot.hasData) {
+            return Center(
+              child: Text('Unable to update live preview: ${snapshot.error}'),
+            );
+          }
+          final bytes = snapshot.data!;
+          final previewKey = Object.hashAll([
+            widget.format,
+            ...AgreementFormatService.scannedPdfEffectKeys.map(
+              (key) => _config[key],
+            ),
+          ]);
+          return PdfPreview(
+            key: ValueKey(previewKey),
+            build: (_) async => bytes,
+            canChangePageFormat: false,
+            allowPrinting: false,
+            allowSharing: false,
+            canDebug: false,
+            pdfFileName: '${widget.format.replaceAll(' ', '_')}_Scanned_Preview.pdf',
+          );
+        },
+      ),
+    );
+  }
+
   Widget _scanEffectSlider(String label, String key) {
     final value = ((_config[key] as num?)?.toDouble() ?? 0)
         .clamp(0.0, 100.0)
@@ -1514,9 +1592,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           min: 0,
           max: 100,
           divisions: 20,
-          onChanged: (next) => setState(() {
-            _config[key] = next;
-          }),
+          onChanged: (next) {
+            setState(() => _config[key] = next);
+            _scheduleLiveScannedPreview();
+          },
           onChangeEnd: (_) => _saveScannedPdfEffectDraft(),
         ),
       ],
@@ -1564,6 +1643,10 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               _scanEffectSlider('Paper Damage', 'scannedPdfPaperDamage'),
               _scanEffectSlider('Scan Grain', 'scannedPdfGrain'),
               _scanEffectSlider('Edge Shadow', 'scannedPdfEdgeShadow'),
+              const SizedBox(height: 8),
+              const Text('Live Preview', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              _liveScannedPreview(),
               const SizedBox(height: 4),
               OutlinedButton.icon(
                 onPressed: _previewScannedPdfEffect,

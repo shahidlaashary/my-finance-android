@@ -1419,11 +1419,11 @@ class AssetDetailsScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
-                      color: asset.isSold ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: .16) : Theme.of(context).colorScheme.onPrimary,
+                      color: Theme.of(context).colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(asset.isSold ? 'Sold' : 'Active',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 10, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer, fontSize: 10, fontWeight: FontWeight.w700)),
                   ),
                 ]),
                 const SizedBox(height: 10),

@@ -26,9 +26,9 @@ My Space is the workspace for personal files, music-business records and agreeme
 
 My Space also provides shared search and management tools for its records and content.
 
-## Other Modules & Tools
+## App Modules
 
-Available from **Modules & Tools**:
+Available from **App Modules**:
 
 - **Properties Manager** — properties, owners, tenants, contracts, rent, maintenance and reports.
 - **Staff Manager** — staff profiles, attendance and salary records.

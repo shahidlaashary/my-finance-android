@@ -850,7 +850,7 @@ class AssetsScreenState extends State<AssetsScreen> {
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: .82),
           borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: const Color(0xFFE5EBF3)),
+          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -859,7 +859,7 @@ class AssetsScreenState extends State<AssetsScreen> {
               Icon(icon, size: 15, color: color),
               const SizedBox(width: 6),
               Expanded(child: Text(title, style: const TextStyle(
-                fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF263B59)))),
+                fontSize: 11.5, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface))),
               Text('${(progress * 100).round()}%', style: TextStyle(
                 fontSize: 12, fontWeight: FontWeight.w800, color: color)),
             ]),
@@ -891,9 +891,9 @@ class AssetsScreenState extends State<AssetsScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E5E9)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         boxShadow: const [
           BoxShadow(color: Color(0x08000000), blurRadius: 9, offset: Offset(0, 3)),
         ],
@@ -908,19 +908,19 @@ class AssetsScreenState extends State<AssetsScreen> {
               Container(
                 width: 38, height: 38,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5EEFA),
+                  color: Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(categoryIcon, color: const Color(0xFF315F9B), size: 21),
+                child: Icon(categoryIcon, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 21),
               ),
               const SizedBox(width: 8),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF101D3A))),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                 const SizedBox(height: 3),
                 Text('${asset.category} • ${asset.paymentType.toUpperCase()} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10.5, color: Color(0xFF5B6F91))),
+                  style: const TextStyle(fontSize: 10.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ])),
               const SizedBox(width: 5),
               Container(
@@ -962,22 +962,22 @@ class AssetsScreenState extends State<AssetsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: const Color(0xFFE5EBF3)),
+              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
             ),
             child: Row(children: [
               Expanded(child: _assetCardMetric('Purchase Value', '$currency ${_money(asset.purchasePrice)}',
-                valueColor: const Color(0xFF263B59))),
-              Container(width: 1, height: 31, color: const Color(0xFFE0E8F1)),
+                valueColor: const Theme.of(context).colorScheme.onSurface)),
+              Container(width: 1, height: 31, color: Theme.of(context).colorScheme.outlineVariant),
               const SizedBox(width: 10),
               Expanded(child: _assetCardMetric(asset.isSold ? 'Sale Value' : 'Current Value',
-                '$currency ${_money(displayedValue)}', valueColor: const Color(0xFF263B59))),
-              Container(width: 1, height: 31, color: const Color(0xFFE0E8F1)),
+                '$currency ${_money(displayedValue)}', valueColor: const Theme.of(context).colorScheme.onSurface)),
+              Container(width: 1, height: 31, color: Theme.of(context).colorScheme.outlineVariant),
               const SizedBox(width: 10),
               Expanded(child: _assetCardMetric(asset.isSold ? 'Realized P/L' : 'Unrealized P/L',
                 '$currency ${_money(profitLoss)}',
-                valueColor: profitLoss >= 0 ? const Color(0xFF159B61) : const Color(0xFFDA3A50))),
+                valueColor: profitLoss >= 0 ? Theme.of(context).colorScheme.tertiary : Theme.of(context).colorScheme.error)),
             ]),
           ),
           if (showPurchaseProgress || showSaleProgress) ...[
@@ -990,7 +990,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                 total: purchaseLoan.amount,
                 remaining: purchaseLoan.remainingAmount,
                 progress: purchaseProgress,
-                color: const Color(0xFF159B61),
+                color: Theme.of(context).colorScheme.tertiary,
                 icon: Icons.payments_outlined,
               ),
             if (showPurchaseProgress && showSaleProgress) const SizedBox(height: 6),
@@ -1002,7 +1002,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                 total: saleLoan.amount,
                 remaining: saleLoan.remainingAmount,
                 progress: saleProgress,
-                color: const Color(0xFF2674E8),
+                color: Theme.of(context).colorScheme.secondary,
                 icon: Icons.call_received_rounded,
               ),
           ],
@@ -1012,7 +1012,7 @@ class AssetsScreenState extends State<AssetsScreen> {
               TextButton.icon(
                 onPressed: () => _addAssetRepayment(purchaseLoan),
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF159B61),
+                  foregroundColor: Theme.of(context).colorScheme.tertiary,
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   minimumSize: const Size(0, 32),
@@ -1024,7 +1024,7 @@ class AssetsScreenState extends State<AssetsScreen> {
               TextButton.icon(
                 onPressed: () => _addAssetRepayment(saleLoan),
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF2674E8),
+                  foregroundColor: Theme.of(context).colorScheme.secondary,
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   minimumSize: const Size(0, 32),

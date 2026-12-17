@@ -2373,7 +2373,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             fontSize: 19,
             fontWeight: FontWeight.w800,
           ),
-          padding: const EdgeInsets.fromLTRB(18, 2, 12, 2),
+          padding: const EdgeInsets.fromLTRB(18, 0, 12, 0),
         ),
         const Divider(height: 1),
         Expanded(

@@ -488,6 +488,59 @@ class RightsManagementService {
     });
   }
 
+  Future<Map<String, Object?>> claimIssueSummary() async {
+    final rows = await (await _db).rawQuery('''
+      SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) AS drafts,
+        SUM(CASE WHEN status = 'submitted' THEN 1 ELSE 0 END) AS awaiting_review,
+        SUM(CASE WHEN status = 'under_review' THEN 1 ELSE 0 END) AS under_review,
+        SUM(CASE
+          WHEN due_at IS NOT NULL
+            AND due_at < ?
+            AND status NOT IN ('resolved', 'rejected', 'withdrawn')
+          THEN 1 ELSE 0 END) AS overdue
+      FROM rights_claims
+    ''', [_now()]);
+    return rows.isEmpty ? const <String, Object?>{} : rows.first;
+  }
+
+  Future<List<Map<String, Object?>>> recentActivity({int limit = 6}) async {
+    return (await _db).rawQuery('''
+      SELECT kind, title, action, activity_at FROM (
+        SELECT
+          'Rights Holder' AS kind,
+          name AS title,
+          CASE WHEN created_at = updated_at THEN 'Added' ELSE 'Updated' END AS action,
+          CASE WHEN updated_at > created_at THEN updated_at ELSE created_at END AS activity_at
+        FROM rights_holders
+        UNION ALL
+        SELECT
+          'Ownership' AS kind,
+          asset_type || ' • ' || asset_id AS title,
+          'Added' AS action,
+          created_at AS activity_at
+        FROM ownership_records
+        UNION ALL
+        SELECT
+          'License' AS kind,
+          licensor || ' → ' || licensee AS title,
+          CASE WHEN created_at = updated_at THEN 'Added' ELSE 'Updated' END AS action,
+          CASE WHEN updated_at > created_at THEN updated_at ELSE created_at END AS activity_at
+        FROM licenses
+        UNION ALL
+        SELECT
+          'Claim' AS kind,
+          title AS title,
+          CASE WHEN created_at = updated_at THEN 'Added' ELSE 'Updated' END AS action,
+          CASE WHEN updated_at > created_at THEN updated_at ELSE created_at END AS activity_at
+        FROM rights_claims
+      )
+      ORDER BY activity_at DESC
+      LIMIT ?
+    ''', [limit]);
+  }
+
   Future<List<Map<String,Object?>>> claimEvidence(String claimId) async =>
       (await _db).query('claim_evidence',
           where: 'claim_id = ?', whereArgs: [claimId], orderBy: 'created_at DESC');

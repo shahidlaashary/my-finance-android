@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/distribution_management_service.dart';
+import '../models/distribution_provider_capability.dart';
 
 class DistributionManagementScreen extends StatefulWidget {
   const DistributionManagementScreen({super.key, required this.platforms, required this.distributors});
@@ -20,6 +21,14 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     if (mounted) setState(() { _rows = rows; _loading = false; });
   }
 
+  DistributionProviderCapability _capability(String method, Map<String, Object?> provider) =>
+      method == 'direct'
+          ? DistributionProviderCapability.store(
+              name: provider['name'].toString(),
+              platformType: provider['platform_type']?.toString() ?? '',
+            )
+          : DistributionProviderCapability.distributor;
+
   Future<void> _edit(String method, [Map<String, Object?>? row]) async {
     final providers = method == 'direct' ? widget.platforms : widget.distributors;
     String provider = row?['provider_id']?.toString() ?? (providers.isEmpty ? '' : providers.first['id'].toString());
@@ -39,6 +48,28 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
           mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(row == null ? (method == 'direct' ? 'Store Integration' : 'Distributor Integration') : 'Edit Integration',
               style: Theme.of(context).textTheme.titleLarge),
+            if (providers.isNotEmpty)
+              Builder(builder: (context) {
+                final matches = providers.where((p) => p['id'].toString() == provider).toList();
+                if (matches.isEmpty) return const SizedBox.shrink();
+                final capability = _capability(method, matches.first);
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(capability.label, style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 4),
+                    Text(capability.description, style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 4),
+                    Text('API status: \${capability.directApiStatus}',
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ]),
+                );
+              }),
             DropdownButtonFormField<String>(
               value: provider.isEmpty ? null : provider,
               decoration: InputDecoration(labelText: method == 'direct' ? 'Store / Platform' : 'Distributor'),
@@ -72,7 +103,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                 authType: auth, clientId: client.text, scopes: scopes.text, enabled: enabled);
               if (sheet.mounted) Navigator.pop(sheet);
               await _load();
-            }, child: const Text('Save Connection')),
+            }, child: const Text('Save Integration')),
           ],
         ))),
       )),
@@ -102,6 +133,53 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     ])));
   }
 
+  Widget _providerCapabilities() {
+    final eligible = widget.platforms.where((p) =>
+        DistributionProviderCapability.store(
+          name: p['name'].toString(),
+          platformType: p['platform_type']?.toString() ?? '',
+        ).canReceiveReleaseDelivery).length;
+    final special = widget.platforms.where((p) =>
+        !DistributionProviderCapability.store(
+          name: p['name'].toString(),
+          platformType: p['platform_type']?.toString() ?? '',
+        ).canReceiveReleaseDelivery).toList();
+    return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Provider Types & Capabilities',
+            style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 6),
+        Text('\$eligible release destinations are eligible for delivery routing. Direct API availability is not assumed; each provider must be verified.',
+            style: Theme.of(context).textTheme.bodySmall),
+        if (special.isNotEmpty) ...[
+          const Divider(height: 20),
+          Text('Special-purpose platforms',
+              style: Theme.of(context).textTheme.titleSmall),
+          ...special.map((p) {
+            final capability = DistributionProviderCapability.store(
+              name: p['name'].toString(),
+              platformType: p['platform_type']?.toString() ?? '',
+            );
+            return ListTile(
+              dense: true, contentPadding: EdgeInsets.zero,
+              leading: Icon(capability.role == DistributionProviderRole.discovery
+                  ? Icons.manage_search_outlined : Icons.graphic_eq_outlined),
+              title: Text(p['name'].toString()),
+              subtitle: Text('\${capability.label} • Not a standard release-delivery destination'),
+            );
+          }),
+        ],
+        const Divider(height: 20),
+        const ListTile(
+          dense: true, contentPadding: EdgeInsets.zero,
+          leading: Icon(Icons.local_shipping_outlined),
+          title: Text('Distributor / Aggregator'),
+          subtitle: Text('One distributor integration can deliver to the stores supported by that distributor.'),
+        ),
+      ],
+    )));
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Distribution Integrations')),
@@ -109,6 +187,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
       onRefresh: _load, child: ListView(padding: const EdgeInsets.all(12), children: [
         const Text('Set up how releases will be delivered. Both methods remain available for selection.'),
         const SizedBox(height: 12),
+        _providerCapabilities(),
         _methodCard('Store Integration', 'Connect a store/platform through its supported API or partner access.', 'direct', Icons.api_outlined),
         _methodCard('Distributor Integration', 'Connect a distributor or aggregator account.', 'distributor', Icons.local_shipping_outlined),
         const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.'))),

@@ -13,6 +13,7 @@ import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_management_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/rights_overview_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 /// Independent My Space library mein files aur media browse karne ki main screen.
@@ -416,23 +417,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   
   Widget _buildRightsTab() {
-    return RightsManagementScreen(
-      showAppBar: false,
+    return RightsOverviewScreen(
       onOpenSection: (kind) {
-        final section = switch (kind) {
-          'Rights Holder' => 'Rights Holders',
-          'Ownership' => 'Ownerships',
-          'License' => 'Licenses',
-          'Claim' => 'Claims',
-          _ => null,
-        };
-        if (section == null) return;
         _tabNavigatorKeys[1]?.currentState?.push<void>(
           MaterialPageRoute<void>(
-            builder: (_) => CatalogueScreen(
-              initialSection: section,
-              showAppBar: true,
-            ),
+            builder: (_) => RightsManagementScreen.sectionPage(kind),
           ),
         );
       },

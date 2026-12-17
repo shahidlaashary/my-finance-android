@@ -366,8 +366,8 @@ class CatalogueService {
     await db.transaction((txn) async {
       final seeded = await txn.query(
         'catalog_seed_state',
-        columns: ['flag'],
-        where: 'flag = ?',
+        columns: ['seed_key'],
+        where: 'seed_key = ?',
         whereArgs: [seedFlag],
         limit: 1,
       );
@@ -439,7 +439,7 @@ class CatalogueService {
         }
       }
 
-      await txn.insert('catalog_seed_state', {'flag': seedFlag});
+      await txn.insert('catalog_seed_state', {'seed_key': seedFlag, 'created_at': now});
     });
   }
 

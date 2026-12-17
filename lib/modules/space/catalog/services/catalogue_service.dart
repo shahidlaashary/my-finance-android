@@ -359,8 +359,94 @@ class CatalogueService {
     }, where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<List<Map<String, Object?>>> platforms() async =>
-      (await _db).query('catalog_platforms', orderBy: 'name COLLATE NOCASE');
+  Future<void> _ensureDefaultPlatforms() async {
+    final db = await _db;
+    const seedFlag = 'catalog_default_platforms_seeded_v1';
+    final now = _now();
+    await db.transaction((txn) async {
+      final seeded = await txn.query(
+        'space_data_flags',
+        columns: ['flag'],
+        where: 'flag = ?',
+        whereArgs: [seedFlag],
+        limit: 1,
+      );
+      if (seeded.isNotEmpty) return;
+
+      final count = Sqflite.firstIntValue(
+        await txn.rawQuery('SELECT COUNT(*) FROM catalog_platforms'),
+      ) ?? 0;
+      if (count == 0) {
+        const entries = <(String, String, String)>[
+          ('Spotify', 'streaming', 'https://www.spotify.com'),
+          ('Apple Music', 'streaming', 'https://music.apple.com'),
+          ('iTunes', 'download_store', 'https://www.apple.com/itunes'),
+          ('YouTube Music', 'streaming', 'https://music.youtube.com'),
+          ('Amazon Music', 'streaming', 'https://music.amazon.com'),
+          ('Deezer', 'streaming', 'https://www.deezer.com'),
+          ('TIDAL', 'streaming', 'https://tidal.com'),
+          ('Qobuz', 'streaming', 'https://www.qobuz.com'),
+          ('Napster', 'streaming', 'https://www.napster.com'),
+          ('Pandora', 'streaming', 'https://www.pandora.com'),
+          ('iHeartRadio', 'streaming', 'https://www.iheart.com'),
+          ('SoundCloud', 'streaming', 'https://soundcloud.com'),
+          ('Audiomack', 'streaming', 'https://audiomack.com'),
+          ('Bandcamp', 'download_store', 'https://bandcamp.com'),
+          ('Boomplay', 'streaming', 'https://www.boomplay.com'),
+          ('Claro Música', 'streaming', 'https://www.claromusica.com'),
+          ('MediaNet', 'streaming', 'https://www.mndigital.com'),
+          ('JioSaavn', 'streaming', 'https://www.jiosaavn.com'),
+          ('Gaana', 'streaming', 'https://gaana.com'),
+          ('Hungama Music', 'streaming', 'https://www.hungama.com'),
+          ('Wynk Music', 'streaming', 'https://wynk.in/music'),
+          ('Resso', 'streaming', 'https://www.resso.com'),
+          ('Joox', 'streaming', 'https://www.joox.com'),
+          ('Tencent Music', 'streaming', 'https://www.tencentmusic.com'),
+          ('QQ Music', 'streaming', 'https://y.qq.com'),
+          ('Kugou Music', 'streaming', 'https://www.kugou.com'),
+          ('Kuwo Music', 'streaming', 'https://www.kuwo.cn'),
+          ('NetEase Cloud Music', 'streaming', 'https://music.163.com'),
+          ('LINE MUSIC', 'streaming', 'https://music.line.me'),
+          ('AWA', 'streaming', 'https://awa.fm'),
+          ('Rakuten Music', 'streaming', 'https://music.rakuten.co.jp'),
+          ('Melon', 'streaming', 'https://www.melon.com'),
+          ('Genie Music', 'streaming', 'https://www.genie.co.kr'),
+          ('FLO', 'streaming', 'https://www.music-flo.com'),
+          ('Bugs!', 'streaming', 'https://music.bugs.co.kr'),
+          ('VIBE', 'streaming', 'https://vibe.naver.com'),
+          ('Anghami', 'streaming', 'https://www.anghami.com'),
+          ('Mdundo', 'streaming', 'https://mdundo.com'),
+          ('MusicTime', 'streaming', 'https://musictime.com'),
+          ('Yandex Music', 'streaming', 'https://music.yandex.com'),
+          ('VK Music', 'streaming', 'https://vk.com/music'),
+          ('TikTok', 'video_platform', 'https://www.tiktok.com'),
+          ('Instagram / Facebook', 'video_platform', 'https://www.meta.com'),
+          ('YouTube', 'video_platform', 'https://www.youtube.com'),
+          ('Snapchat', 'video_platform', 'https://www.snapchat.com'),
+          ('Triller', 'video_platform', 'https://triller.co'),
+        ];
+
+        for (final entry in entries) {
+          await txn.insert('catalog_platforms', {
+            'id': _id('catalog_platform'),
+            'name': entry.$1,
+            'platform_type': entry.$2,
+            'website': entry.$3,
+            'is_active': 1,
+            'created_at': now,
+            'updated_at': now,
+          });
+        }
+      }
+
+      await txn.insert('space_data_flags', {'flag': seedFlag});
+    });
+  }
+
+  Future<List<Map<String, Object?>>> platforms() async {
+    await _ensureDefaultPlatforms();
+    return (await _db).query('catalog_platforms', orderBy: 'name COLLATE NOCASE');
+  }
 
   Future<List<String>> platformTerritoryIds(String platformId) async {
     final rows = await (await _db).query('catalog_platform_territories',

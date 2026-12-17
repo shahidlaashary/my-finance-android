@@ -92,7 +92,7 @@ class AppTheme {
     final p = switch (preset) {
       AppThemePreset.deepTeal => const _AppThemePalette(
         primary: Color(0xFF174253), secondary: Color(0xFF267B7A), onSecondary: Colors.white,
-        background: Color(0xFFF1F7F6), surface: Color(0xFFFFFFFF),
+        background: Color(0xFFEEF0F2), surface: Color(0xFFFFFFFF),
         surfaceContainer: Color(0xFFDDF3EE), text: Color(0xFF18343A),
         input: Color(0xFFF6FAF9), onPrimary: Colors.white,
         outline: Color(0xFFB8CEC9), muted: Color(0xFF687A78),

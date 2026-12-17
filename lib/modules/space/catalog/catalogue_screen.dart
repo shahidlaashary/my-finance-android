@@ -2364,7 +2364,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             ? [
                 PopupMenuButton<String>(
                   tooltip: 'Manage territories',
-                  icon: const Icon(Icons.tune),
+                  icon: const Icon(Icons.hub_outlined),
                   onSelected: (value) => _openTerritoryEditor(
                     initialType: value,
                   ),
@@ -2391,7 +2391,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             : _activeTabName == 'Stores / Platforms'
                 ? [
                     IconButton(
-                      tooltip: 'Distribution Management',
+                      tooltip: 'Distribution Integrations',
                       icon: const Icon(Icons.tune),
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                         builder: (_) => DistributionManagementScreen(

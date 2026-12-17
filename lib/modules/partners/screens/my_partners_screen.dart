@@ -68,22 +68,10 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 10, 10, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(sheetContext),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
-            ),
+          AppFormSheetHeader(
+            title: title,
+            onClose: () => Navigator.pop(sheetContext),
+            padding: const EdgeInsets.fromLTRB(18, 4, 8, 4),
           ),
           Expanded(
             child: SingleChildScrollView(

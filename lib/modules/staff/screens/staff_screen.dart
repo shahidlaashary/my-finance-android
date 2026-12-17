@@ -67,12 +67,9 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
           children: [
             const SizedBox(height: 12),
             Container(width: 42, height: 4, decoration: BoxDecoration(color: Theme.of(context).hintColor.withOpacity(.4), borderRadius: BorderRadius.circular(8))),
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(children: [
-                Expanded(child: Text(member == null ? tr('Add Staff') : tr('Edit Staff'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
-                IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
-              ]),
+            AppFormSheetHeader(
+              title: member == null ? tr('Add Staff') : tr('Edit Staff'),
+              onClose: () => Navigator.pop(sheet),
             ),
             Expanded(
               child: Form(key: key, child: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 22), children: [
@@ -117,9 +114,8 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
         builder: (context, refresh) => Form(
           key: key,
           child: ListView(padding: const EdgeInsets.all(18), children: [
-            Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: Theme.of(context).hintColor.withOpacity(.4), borderRadius: BorderRadius.circular(8)))),
-            const SizedBox(height: 18), Text(tr('Pay Salary'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 18), DropdownButtonFormField<int>(value: staffId, decoration: InputDecoration(labelText: tr('Staff Member'), border: const OutlineInputBorder()), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() { staffId = v; amount.text = _staff.firstWhere((s) => s['id'] == v)['salary'].toString(); }); }),
+            AppFormSheetHeader(title: tr('Pay Salary'), onClose: () => Navigator.pop(sheet)),
+            const SizedBox(height: 8), DropdownButtonFormField<int>(value: staffId, decoration: InputDecoration(labelText: tr('Staff Member'), border: const OutlineInputBorder()), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() { staffId = v; amount.text = _staff.firstWhere((s) => s['id'] == v)['salary'].toString(); }); }),
             const SizedBox(height: 12), TextFormField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final parsed = double.tryParse((v ?? '').trim()); return parsed == null || !parsed.isFinite || parsed <= 0 ? tr('Enter a valid amount') : null; }, decoration: InputDecoration(labelText: tr('Amount'), prefixIcon: const Icon(Icons.payments_outlined), border: const OutlineInputBorder())),
             const SizedBox(height: 12), DropdownButtonFormField<int>(value: walletId, decoration: InputDecoration(labelText: tr('Wallet'), border: const OutlineInputBorder()), items: _wallets.map((w) => DropdownMenuItem(value: w['id'] as int, child: Text(w['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => walletId = v); }),
             const SizedBox(height: 8), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Payment Date')), subtitle: Text(DateFormat.yMMMd().format(date)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) refresh(() => date = d); }),
@@ -143,9 +139,8 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
       cornerRadius: 24,
       builder: (sheet) => StatefulBuilder(
         builder: (context, refresh) => ListView(padding: const EdgeInsets.all(18), children: [
-          Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: Theme.of(context).hintColor.withOpacity(.4), borderRadius: BorderRadius.circular(8)))),
-          const SizedBox(height: 18), Text(tr('Mark Attendance'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 18), DropdownButtonFormField<int>(value: staffId, decoration: InputDecoration(labelText: tr('Staff Member'), border: const OutlineInputBorder()), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => staffId = v); }),
+          AppFormSheetHeader(title: tr('Mark Attendance'), onClose: () => Navigator.pop(sheet)),
+          const SizedBox(height: 8), DropdownButtonFormField<int>(value: staffId, decoration: InputDecoration(labelText: tr('Staff Member'), border: const OutlineInputBorder()), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => staffId = v); }),
           const SizedBox(height: 12), DropdownButtonFormField<String>(value: status, decoration: InputDecoration(labelText: tr('Status'), border: const OutlineInputBorder()), items: ['Present','Absent','Late','Leave','Half Day'].map((s) => DropdownMenuItem(value: s, child: Text(tr(s)))).toList(), onChanged: (v) { if (v != null) refresh(() => status = v); }),
           const SizedBox(height: 8), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Date')), subtitle: Text(DateFormat.yMMMd().format(date)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) refresh(() => date = d); }),
           TextField(controller: note, maxLines: 2, decoration: InputDecoration(labelText: tr('Notes (optional)'), border: const OutlineInputBorder())),

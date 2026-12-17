@@ -65,7 +65,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                     const SizedBox(height: 4),
                     Text(capability.description, style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 4),
-                    Text('API status: \${capability.directApiStatus}',
+                    Text('API status: ${capability.directApiStatus}',
                         style: Theme.of(context).textTheme.bodySmall),
                   ]),
                 );
@@ -165,7 +165,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               leading: Icon(capability.role == DistributionProviderRole.discovery
                   ? Icons.manage_search_outlined : Icons.graphic_eq_outlined),
               title: Text(p['name'].toString()),
-              subtitle: Text('\${capability.label} • Not a standard release-delivery destination'),
+              subtitle: Text('${capability.label} • Not a standard release-delivery destination'),
             );
           }),
         ],

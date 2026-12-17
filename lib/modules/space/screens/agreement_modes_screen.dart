@@ -11,11 +11,11 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 class AgreementModesScreen extends StatelessWidget {
   const AgreementModesScreen({super.key});
 
-  Future<void> _open(BuildContext context, String format, String action) async {
+  Future<void> _open(BuildContext context, String mode, String action) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => action == 'edit'
-          ? AgreementModeEditorScreen(format: format)
-          : AgreementModePreviewScreen(format: format),
+          ? AgreementModeEditorScreen(mode: mode)
+          : AgreementModePreviewScreen(mode: mode),
     ));
   }
 
@@ -24,19 +24,19 @@ class AgreementModesScreen extends StatelessWidget {
     appBar: AppBar(title: const Text('Agreement Modes')),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: AgreementModeService.modes.map((format) => Card(
+      children: AgreementModeService.modes.map((mode) => Card(
         child: ListTile(
           contentPadding: const EdgeInsets.only(left: 16, right: 2),
-          leading: CircleAvatar(child: Icon(format == 'E-Stamp'
+          leading: CircleAvatar(child: Icon(mode == 'E-Stamp'
               ? Icons.receipt_long_outlined : Icons.description_outlined)),
-          title: Text(format),
+          title: Text(mode),
           subtitle: const Text('Document layout and PDF appearance'),
-          onTap: () => _open(context, format, 'preview'),
+          onTap: () => _open(context, mode, 'preview'),
           trailing: PopupMenuButton<String>(
             position: PopupMenuPosition.under,
             padding: EdgeInsets.zero,
             tooltip: 'Format options',
-            onSelected: (value) => _open(context, format, value),
+            onSelected: (value) => _open(context, mode, value),
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'edit', child: ListTile(
                 dense: true, contentPadding: EdgeInsets.zero,
@@ -50,8 +50,8 @@ class AgreementModesScreen extends StatelessWidget {
 }
 
 class AgreementModeEditorScreen extends StatefulWidget {
-  const AgreementModeEditorScreen({super.key, required this.format});
-  final String format;
+  const AgreementModeEditorScreen({super.key, required this.mode});
+  final String mode;
 
   @override
   State<AgreementModeEditorScreen> createState() => _AgreementModeEditorScreenState();
@@ -97,7 +97,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
   }
 
   Future<void> _load() async {
-    _config = await _service.getMode(widget.format);
+    _config = await _service.getMode(widget.mode);
     _config.addAll(await _service.getScannedPdfEffect());
     _pageNumberLabelController.text =
         _config['pageNumberLabel']?.toString().trim().isNotEmpty == true
@@ -113,7 +113,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
         savedLabel == null || savedLabel.isEmpty
             ? 'Enable Vendor Stamp'
             : savedLabel;
-    if (widget.format == 'E-Stamp') {
+    if (widget.mode == 'E-Stamp') {
       _config['descriptionRequired'] ??= false;
       _eStampVendors = await MySpaceService.instance.getEStampVendorCities();
       final savedDefaults = _vendorStampDefaults;
@@ -156,7 +156,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       _config['declarationUrduFont'] = 'urdu';
     }
     await _loadUrduPreviewFont();
-    if (widget.format == 'E-Stamp') {
+    if (widget.mode == 'E-Stamp') {
       _descriptions = await _service.getDescriptions();
       _selectedDescription =
           _descriptions.isEmpty ? null : _descriptions.first;
@@ -276,7 +276,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete Custom Field?'),
         content: Text(
-          '“$label” will be permanently removed from this format and will no longer appear in the Agreement Form or PDFs. Saved values in existing agreements will be preserved.',
+          '“$label” will be permanently removed from this mode and will no longer appear in the Agreement Form or PDFs. Saved values in existing agreements will be preserved.',
         ),
         actions: [
           TextButton(
@@ -597,7 +597,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                   DropdownMenuItem(value: 'standard',
                                     child: Text('Standard Declaration')),
                                   DropdownMenuItem(value: 'accuracy',
-                                    child: Text('Information Accuracy')),
+                                    child: Text('Inmodeion Accuracy')),
                                   DropdownMenuItem(value: 'transaction',
                                     child: Text('Transaction & Verification')),
                                 ],
@@ -1104,7 +1104,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
     final stageFields = allFields.where((field) =>
       field['stage']?.toString() == stage && field['enabled'] != false).toList();
     final includeVendorStampCard =
-        widget.format == 'E-Stamp' && stage == 'Stage 1';
+        widget.mode == 'E-Stamp' && stage == 'Stage 1';
     final includePageNumberCard = stage == 'Stage 2';
 
     // Build the normal/system fields first, then apply the user's saved
@@ -1269,7 +1269,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Reset All Settings?'),
         content: Text(
-          'All ${widget.format} format settings will be restored to their defaults. This will not affect the other format or existing agreements.',
+          'All ${widget.mode} mode settings will be restored to their defaults. This will not affect the other mode or existing agreements.',
         ),
         actions: [
           TextButton(
@@ -1285,7 +1285,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
     );
     if (confirmed != true || !mounted) return;
 
-    final defaults = _service.defaults(widget.format);
+    final defaults = _service.defaults(widget.mode);
     defaults.addAll(AgreementModeService.scannedPdfEffectDefaults);
     setState(() {
       _config = defaults;
@@ -1317,7 +1317,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       }
     });
 
-    if (widget.format == 'E-Stamp' && _eStampVendors.isNotEmpty) {
+    if (widget.mode == 'E-Stamp' && _eStampVendors.isNotEmpty) {
       final vendorId = _eStampVendors.first['id'] as int;
       final stamps = await VendorStampService.instance
           .getVendorStamps(vendorId: vendorId);
@@ -1347,7 +1347,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       _config['fields'] = fields;
       final pageNumberLabel = _pageNumberLabelController.text.trim();
       _config['pageNumberLabel'] = pageNumberLabel.isEmpty ? 'Page' : pageNumberLabel;
-      if (widget.format == 'E-Stamp') {
+      if (widget.mode == 'E-Stamp') {
         final enableVendorStampLabel =
             _enableVendorStampLabelController.text.trim();
         _config['enableVendorStampLabel'] = enableVendorStampLabel.isEmpty
@@ -1393,23 +1393,23 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
         }
         _config[entry.key] = value;
       }
-      final formatConfig = Map<String, Object?>.from(_config);
+      final modeConfig = Map<String, Object?>.from(_config);
       for (final key in AgreementModeService.scannedPdfEffectKeys) {
-        formatConfig.remove(key);
+        modeConfig.remove(key);
       }
-      await _service.saveMode(widget.format, formatConfig);
+      await _service.saveMode(widget.mode, modeConfig);
       await _service.saveScannedPdfEffect(_config);
-      if (widget.format == 'E-Stamp') {
+      if (widget.mode == 'E-Stamp') {
         await _service.setEnableDescriptionOnForm(
           _enableDescriptionOnForm);
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Agreement mode saved. Existing and future agreements will use this format.')));
+        content: Text('Agreement mode saved. Existing and future agreements will use this mode.')));
       Navigator.pop(context);
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to save format: ' + error.toString())));
+        SnackBar(content: Text('Unable to save mode: ' + error.toString())));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1468,7 +1468,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) => AgreementScannedPreviewScreen(
-            format: widget.format,
+            mode: widget.mode,
             scanConfig: Map<String, Object?>.from(scanConfig),
           ),
         ),
@@ -1583,7 +1583,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text('Edit ' + widget.format + ' Format'),
+      title: Text('Edit ' + widget.mode + ' Format'),
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context),
           child: const Text('Cancel')),
@@ -1601,7 +1601,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (snapshot.hasError) return Center(child: Text('Unable to load format: ' + snapshot.error.toString()));
+        if (snapshot.hasError) return Center(child: Text('Unable to load mode: ' + snapshot.error.toString()));
         final fields = _fields;
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
@@ -1694,11 +1694,11 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
 class AgreementScannedPreviewScreen extends StatefulWidget {
   const AgreementScannedPreviewScreen({
     super.key,
-    required this.format,
+    required this.mode,
     required this.scanConfig,
   });
 
-  final String format;
+  final String mode;
   final Map<String, Object?> scanConfig;
 
   @override
@@ -1718,8 +1718,8 @@ class _AgreementScannedPreviewScreenState
 
   Future<Uint8List> _buildScannedSample() async {
     final sample =
-        await AgreementModeService.instance.sampleAgreement(widget.format);
-    final config = Map<String, Object?>.from(sample['format_config'] as Map);
+        await AgreementModeService.instance.sampleAgreement(widget.mode);
+    final config = Map<String, Object?>.from(sample['mode_config'] as Map);
     final pageFormat = switch (config['pageSize']) {
       'Legal' => PdfPageFormat.legal,
       'Letter' => PdfPageFormat.letter,
@@ -1782,7 +1782,7 @@ class _AgreementScannedPreviewScreenState
         final scannedBytes = snapshot.data!;
         return PdfPreview(
           key: ValueKey(Object.hashAll([
-            widget.format,
+            widget.mode,
             ...AgreementModeService.scannedPdfEffectKeys.map(
               (key) => widget.scanConfig[key],
             ),
@@ -1793,7 +1793,7 @@ class _AgreementScannedPreviewScreenState
           allowSharing: false,
           canDebug: false,
           pdfFileName:
-              '${widget.format.replaceAll(' ', '_')}_Scanned_Sample.pdf',
+              '${widget.mode.replaceAll(' ', '_')}_Scanned_Sample.pdf',
         );
       },
     ),
@@ -1801,21 +1801,21 @@ class _AgreementScannedPreviewScreenState
 }
 
 class AgreementModePreviewScreen extends StatelessWidget {
-  const AgreementModePreviewScreen({super.key, required this.format});
-  final String format;
+  const AgreementModePreviewScreen({super.key, required this.mode});
+  final String mode;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(format + ' Preview')),
+    appBar: AppBar(title: Text(mode + ' Preview')),
     body: FutureBuilder<Map<String, Object?>>(
-      future: AgreementModeService.instance.sampleAgreement(format),
+      future: AgreementModeService.instance.sampleAgreement(mode),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) return Center(child: Text('Unable to prepare preview: ' + snapshot.error.toString()));
         final sample = snapshot.data!;
-        final config = Map<String, Object?>.from(sample['format_config'] as Map);
+        final config = Map<String, Object?>.from(sample['mode_config'] as Map);
         final PdfPageFormat pageFormat = switch (config['pageSize']) {
           'Legal' => PdfPageFormat.legal,
           'Letter' => PdfPageFormat.letter,
@@ -1837,7 +1837,7 @@ class AgreementModePreviewScreen extends StatelessWidget {
           allowPrinting: false,
           allowSharing: false,
           canDebug: false,
-          pdfFileName: format.replaceAll(' ', '_') + '_Preview.pdf',
+          pdfFileName: mode.replaceAll(' ', '_') + '_Preview.pdf',
         );
       },
     ),

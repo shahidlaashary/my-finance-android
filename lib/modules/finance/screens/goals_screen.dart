@@ -151,19 +151,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
       maxHeightFactor: .80,
       keyboardHeightFactor: .95,
       cornerRadius: 24,
-      manageKeyboardInsets: false,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
-        final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-        final screenHeight = MediaQuery.sizeOf(context).height;
-        final maxHeight = keyboardHeight > 0 ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight) * .95 : screenHeight * .72;
-        return Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        return Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Theme.of(context).dividerColor, borderRadius: BorderRadius.circular(10)))),
-                  SizedBox(height: 12),
-                  Row(children: [Expanded(child: Text(goal == null ? 'New Goal' : 'Edit Goal', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface))),
-                    IconButton(onPressed: () => Navigator.pop(sheetContext), icon: Icon(Icons.close_rounded), color: Theme.of(context).hintColor)]),
-                  SizedBox(height: 10),
-                  TextFormField(controller: nameController, decoration: decoration('Goal Name', Icons.flag_outlined),
+                  AppFormSheetHeader(title: goal == null ? 'New Goal' : 'Edit Goal', onClose: () => Navigator.pop(sheetContext)),\n                  const SizedBox(height: 10),\n                  TextFormField(controller: nameController, decoration: decoration('Goal Name', Icons.flag_outlined),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter goal name', 'ہدف کا نام درج کریں') : null),
                   SizedBox(height: 12),
                   Row(children: [
@@ -301,7 +292,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           _message(goal == null ? 'Savings goal created.' : 'Savings goal updated.');
                         } catch (e) { _message('Error: $e'); }
                       }))]),
-                ])));
+                ]))));;
       }),
     );
     nameController.dispose(); targetController.dispose(); notesController.dispose();

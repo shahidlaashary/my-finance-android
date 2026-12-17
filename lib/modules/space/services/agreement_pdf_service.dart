@@ -1938,8 +1938,8 @@ class AgreementPdfService {
   }
 
   Future<void> shareAgreement(Map<String, Object?> data) async {
-    final resolved = await _resolveFormat(data);
-    final scanConfig = _formatConfig(resolved);
+    final scanConfig =
+        await AgreementFormatService.instance.getScannedPdfEffect();
     final useScannedCopy =
         scanConfig['scannedPdfEffectEnabled'] == true &&
         scanConfig['scannedPdfEffectApproved'] == true;

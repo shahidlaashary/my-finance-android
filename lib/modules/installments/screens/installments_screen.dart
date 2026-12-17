@@ -84,20 +84,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
               ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight) * 0.95
               : screenHeight * 0.82;
 
-          return AnimatedPadding(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(bottom: keyboardHeight),
-            child: SafeArea(
-              top: false,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxSheetHeight),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-                  ),
-                  child: Column(
+          return Column(
                     children: [
                       const SizedBox(height: 10),
                       Container(
@@ -214,11 +201,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                         ),
                       ),
                     ],
-                  ),
-                ),
-              ),
-            ),
-          );
+                  );
         },
       ),
     );

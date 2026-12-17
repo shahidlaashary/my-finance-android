@@ -60,13 +60,18 @@ class AppFormSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.sizeOf(context).height;
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
+    // Sheet geometry is app-wide; per-form constructor values are retained
+    // only for source compatibility and do not create screen-specific layouts.
+    const sheetMaxHeightFactor = .80;
+    const sheetKeyboardHeightFactor = .95;
+    const sheetCornerRadius = 24.0;
     // Keyboard insets are owned by the shared sheet. Legacy forms that still
     // contain their own inset padding receive a zero viewInsets MediaQuery so
     // they cannot apply the same keyboard offset a second time.
     final maxHeight = keyboardHeight > 0
         ? (screenHeight - keyboardHeight).clamp(220.0, screenHeight).toDouble() *
-            keyboardHeightFactor
-        : screenHeight * maxHeightFactor;
+            sheetKeyboardHeightFactor
+        : screenHeight * sheetMaxHeightFactor;
 
     final sheetChild = manageKeyboardInsets
         ? child
@@ -85,9 +90,9 @@ class AppFormSheet extends StatelessWidget {
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: Container(
             decoration: BoxDecoration(
-              color: backgroundColor ?? Theme.of(context).colorScheme.surface,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.vertical(
-                top: Radius.circular(cornerRadius),
+                top: Radius.circular(sheetCornerRadius),
               ),
             ),
             clipBehavior: Clip.antiAlias,

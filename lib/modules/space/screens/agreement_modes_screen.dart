@@ -35,7 +35,7 @@ class AgreementModesScreen extends StatelessWidget {
           trailing: PopupMenuButton<String>(
             position: PopupMenuPosition.under,
             padding: EdgeInsets.zero,
-            tooltip: 'Format options',
+            tooltip: 'Mode options',
             onSelected: (value) => _open(context, mode, value),
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'edit', child: ListTile(

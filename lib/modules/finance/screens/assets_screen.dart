@@ -858,7 +858,7 @@ class AssetsScreenState extends State<AssetsScreen> {
             Row(children: [
               Icon(icon, size: 15, color: color),
               const SizedBox(width: 6),
-              Expanded(child: Text(title, style: const TextStyle(
+              Expanded(child: Text(title, style: TextStyle(
                 fontSize: 11.5, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface))),
               Text('${(progress * 100).round()}%', style: TextStyle(
                 fontSize: 12, fontWeight: FontWeight.w800, color: color)),

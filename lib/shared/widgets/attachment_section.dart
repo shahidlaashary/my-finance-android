@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:open_filex/open_filex.dart';
-import 'package:my_finance/modules/space/screens/space_pdf_reader_screen.dart';
+import 'package:my_finance/shared/widgets/pdf_attachment_viewer_screen.dart';
 
 import 'package:my_finance/core/models/attachment_model.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
@@ -268,7 +268,7 @@ class _AttachmentSectionState extends State<AttachmentSection> {
         await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => SpacePdfReaderScreen.fromFile(
+            builder: (_) => PdfAttachmentViewerScreen.fromFile(
               filePath: attachment.filePath,
               documentTitle: attachment.fileName,
             ),

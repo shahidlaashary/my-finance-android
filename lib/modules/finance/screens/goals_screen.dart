@@ -154,7 +154,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
         return Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: Form(key: formKey, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  AppFormSheetHeader(title: goal == null ? 'New Goal' : 'Edit Goal', onClose: () => Navigator.pop(sheetContext)),\n                  const SizedBox(height: 10),\n                  TextFormField(controller: nameController, decoration: decoration('Goal Name', Icons.flag_outlined),
+                  AppFormSheetHeader(title: goal == null ? 'New Goal' : 'Edit Goal', onClose: () => Navigator.pop(sheetContext)),
+                  const SizedBox(height: 10),
+                  TextFormField(controller: nameController, decoration: decoration('Goal Name', Icons.flag_outlined),
                     validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter goal name', 'ہدف کا نام درج کریں') : null),
                   SizedBox(height: 12),
                   Row(children: [

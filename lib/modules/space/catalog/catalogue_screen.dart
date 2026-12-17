@@ -444,11 +444,12 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               decoration: BoxDecoration(color: Theme.of(sheet).colorScheme.surface,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
               child: Column(children: [
-                Padding(padding: const EdgeInsets.fromLTRB(20, 8, 12, 12), child: Row(children: [
-                  Expanded(child: Text('${editing ? 'Edit' : 'Add'} $kind',
-                    style: Theme.of(sheet).textTheme.titleLarge)),
-                  IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
-                ])),
+                AppFormSheetHeader(
+                  title: '${editing ? 'Edit' : 'Add'} $kind',
+                  onClose: () => Navigator.pop(sheet),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+                  titleStyle: Theme.of(sheet).textTheme.titleLarge,
+                ),
                 const Divider(height: 1),
                 Expanded(child: CatalogueForms(
                   kind: formKind, artists: _artists, labels: _labels, companies: _companies,
@@ -507,11 +508,12 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               decoration: BoxDecoration(color: Theme.of(sheet).colorScheme.surface,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
               child: Column(children: [
-                Padding(padding: const EdgeInsets.fromLTRB(20, 8, 12, 12), child: Row(children: [
-                  Expanded(child: Text(editing ? 'Edit Royalty' : 'Add Royalty',
-                    style: Theme.of(sheet).textTheme.titleLarge)),
-                  IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
-                ])),
+                AppFormSheetHeader(
+                  title: editing ? 'Edit Royalty' : 'Add Royalty',
+                  onClose: () => Navigator.pop(sheet),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+                  titleStyle: Theme.of(sheet).textTheme.titleLarge,
+                ),
                 const Divider(height: 1),
                 Expanded(child: RoyaltyForms(
                   artists: _artists, labels: _labels, publishers: _publishers,
@@ -562,18 +564,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               ),
               child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 12, 12),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text('Add $kind',
-                          style: Theme.of(sheet).textTheme.titleLarge)),
-                        IconButton(
-                          onPressed: () => Navigator.pop(sheet),
-                          icon: const Icon(Icons.close),
-                        ),
-                      ],
-                    ),
+                  AppFormSheetHeader(
+                    title: 'Add $kind',
+                    onClose: () => Navigator.pop(sheet),
+                    padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+                    titleStyle: Theme.of(sheet).textTheme.titleLarge,
                   ),
                   const Divider(height: 1),
                   Expanded(

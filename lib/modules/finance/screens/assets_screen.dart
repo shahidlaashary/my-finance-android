@@ -916,11 +916,11 @@ class AssetsScreenState extends State<AssetsScreen> {
               const SizedBox(width: 8),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                 const SizedBox(height: 3),
                 Text('${asset.category} • ${asset.paymentType.toUpperCase()} • ${DateFormat('dd MMM yyyy').format(asset.purchaseDate)}',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  style: TextStyle(fontSize: 10.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ])),
               const SizedBox(width: 5),
               Container(
@@ -968,11 +968,11 @@ class AssetsScreenState extends State<AssetsScreen> {
             ),
             child: Row(children: [
               Expanded(child: _assetCardMetric('Purchase Value', '$currency ${_money(asset.purchasePrice)}',
-                valueColor: const Theme.of(context).colorScheme.onSurface)),
+                valueColor: Theme.of(context).colorScheme.onSurface)),
               Container(width: 1, height: 31, color: Theme.of(context).colorScheme.outlineVariant),
               const SizedBox(width: 10),
               Expanded(child: _assetCardMetric(asset.isSold ? 'Sale Value' : 'Current Value',
-                '$currency ${_money(displayedValue)}', valueColor: const Theme.of(context).colorScheme.onSurface)),
+                '$currency ${_money(displayedValue)}', valueColor: Theme.of(context).colorScheme.onSurface)),
               Container(width: 1, height: 31, color: Theme.of(context).colorScheme.outlineVariant),
               const SizedBox(width: 10),
               Expanded(child: _assetCardMetric(asset.isSold ? 'Realized P/L' : 'Unrealized P/L',

@@ -56,7 +56,7 @@ class AgreementPdfService {
   }
 
   Map<String, Object?> _modeConfig(Map<String, Object?> data) {
-    final raw = data['mode_config'];
+    final raw = data['format_config'];
     return raw is Map ? Map<String, Object?>.from(raw) : <String, Object?>{};
   }
 
@@ -384,7 +384,7 @@ class AgreementPdfService {
     }
   }
 
-  String _modeEStampDate(String value) {
+  String _formatEStampDate(String value) {
     final raw = value.trim();
     if (raw.isEmpty) return raw;
 
@@ -407,8 +407,8 @@ class AgreementPdfService {
   }
 
 
-  String _modeEStampIssueDate(String value) {
-    final date = _modeEStampDate(value);
+  String _formatEStampIssueDate(String value) {
+    final date = _formatEStampDate(value);
     if (date.isEmpty) return date;
     final time = RegExp(r'(\d{1,2}:\d{2}:\d{2}\s*(?:AM|PM))', caseSensitive: false)
         .firstMatch(value.trim());
@@ -441,14 +441,14 @@ class AgreementPdfService {
       '{{label_name}}': _fieldVisible(data, 'label_name') ? _value(data, 'label_name', '[Label]') : '',
       '{{territory}}': _fieldVisible(data, 'territory') ? territory : '',
       '{{term_years}}': _fieldVisible(data, 'term_years') ? _value(data, 'term_years', '10') : '',
-      '{{agreement_date}}': _fieldVisible(data, 'agreement_date') ? _modeEStampDate(_value(data, 'agreement_date', '[Agreement Date]')) : '',
+      '{{agreement_date}}': _fieldVisible(data, 'agreement_date') ? _formatEStampDate(_value(data, 'agreement_date', '[Agreement Date]')) : '',
       '{{first_party_role}}': _fieldVisible(data, 'first_party_role') ? _value(data, 'first_party_role') : '',
       '{{second_party_role}}': _fieldVisible(data, 'second_party_role') ? _value(data, 'second_party_role') : '',
       '{{first_party_sign}}': '',
       '{{second_party_sign}}': '',
       '{{witness_name}}': _fieldVisible(data, 'witness_name') ? _value(data, 'witness_name') : '',
-      '{{first_party_signed}}': _fieldVisible(data, 'first_party_signed') ? _modeEStampDate(_value(data, 'first_party_signed')) : '',
-      '{{second_party_signed}}': _fieldVisible(data, 'second_party_signed') ? _modeEStampDate(_value(data, 'second_party_signed')) : '',
+      '{{first_party_signed}}': _fieldVisible(data, 'first_party_signed') ? _formatEStampDate(_value(data, 'first_party_signed')) : '',
+      '{{second_party_signed}}': _fieldVisible(data, 'second_party_signed') ? _formatEStampDate(_value(data, 'second_party_signed')) : '',
     };
 
     final widgets = <pw.Widget>[];
@@ -747,7 +747,7 @@ class AgreementPdfService {
         _value(data, 'agreement_clauses', 'Agreement terms have not been added.'));
     // Rich template snapshots are decoded to semantic text before resolving
     // agreement fields. This keeps PDF generation compatible with both the
-    // new Quill Delta mode and legacy plain-text snapshots.
+    // new Quill Delta format and legacy plain-text snapshots.
     body = AgreementTemplateDocumentService.toPlainText(body);
     final territory = _value(data, 'territory', 'Worldwide');
     final replacements = <String, String>{
@@ -758,14 +758,14 @@ class AgreementPdfService {
       '{{label_name}}': _fieldVisible(data, 'label_name') ? _value(data, 'label_name', '[Label]') : '',
       '{{territory}}': _fieldVisible(data, 'territory') ? territory : '',
       '{{term_years}}': _fieldVisible(data, 'term_years') ? _value(data, 'term_years', '10') : '',
-      '{{agreement_date}}': _fieldVisible(data, 'agreement_date') ? _modeEStampDate(_value(data, 'agreement_date', '[Agreement Date]')) : '',
+      '{{agreement_date}}': _fieldVisible(data, 'agreement_date') ? _formatEStampDate(_value(data, 'agreement_date', '[Agreement Date]')) : '',
       '{{first_party_role}}': _fieldVisible(data, 'first_party_role') ? _value(data, 'first_party_role') : '',
       '{{second_party_role}}': _fieldVisible(data, 'second_party_role') ? _value(data, 'second_party_role') : '',
       '{{first_party_sign}}': '',
       '{{second_party_sign}}': '',
       '{{witness_name}}': _fieldVisible(data, 'witness_name') ? _value(data, 'witness_name') : '',
-      '{{first_party_signed}}': _fieldVisible(data, 'first_party_signed') ? _modeEStampDate(_value(data, 'first_party_signed')) : '',
-      '{{second_party_signed}}': _fieldVisible(data, 'second_party_signed') ? _modeEStampDate(_value(data, 'second_party_signed')) : '',
+      '{{first_party_signed}}': _fieldVisible(data, 'first_party_signed') ? _formatEStampDate(_value(data, 'first_party_signed')) : '',
+      '{{second_party_signed}}': _fieldVisible(data, 'second_party_signed') ? _formatEStampDate(_value(data, 'second_party_signed')) : '',
     };
     replacements.forEach((key, value) => body = body.replaceAll(key, value));
     // Older saved template snapshots may contain a literal "worldwide"
@@ -865,23 +865,23 @@ class AgreementPdfService {
   }
 
   Future<Map<String, Object?>> _resolveFormat(Map<String, Object?> data) async {
-    final mode = _value(data, 'template_title_snapshot');
-    if (mode != 'General' && mode != 'E-Stamp') return Map<String, Object?>.from(data);
-    final config = await AgreementModeService.instance.getMode(mode);
-    if (mode == 'E-Stamp') {
+    final format = _value(data, 'template_title_snapshot');
+    if (format != 'General' && format != 'E-Stamp') return Map<String, Object?>.from(data);
+    final config = await AgreementModeService.instance.getMode(format);
+    if (format == 'E-Stamp') {
       // The Description card's On/Off setting controls both PDF Preview and
       // the final PDF. Read the same persisted preference used by the form.
       config['descriptionDropdownEnabled'] =
           await AgreementModeService.instance.getEnableDescriptionOnForm();
     }
     // The Agreement Form stores the final page size on each agreement. Use
-    // that saved choice for PDF output while retaining the mode settings
+    // that saved choice for PDF output while retaining the format settings
     // as the default presented when a new agreement is created.
     final selectedPageSize = data['page_size']?.toString();
     if (const ['Legal', 'A4', 'Letter', 'A3', 'A5', 'Custom Size'].contains(selectedPageSize)) {
       config['pageSize'] = selectedPageSize;
     }
-    return <String, Object?>{...data, 'mode_config': config};
+    return <String, Object?>{...data, 'format_config': config};
   }
 
   Future<PdfPageFormat> resolvePageFormat(Map<String, Object?> data) async {
@@ -894,10 +894,10 @@ class AgreementPdfService {
     PdfPageFormat? pageFormat,
   }) async {
     data = await _resolveFormat(data);
-    // PdfPreview supplies its own default page mode on every rebuild. For
+    // PdfPreview supplies its own default page format on every rebuild. For
     // a saved Agreement Form record, its explicit page_size must take
-    // precedence; mode-settings previews without a saved choice may still
-    // use the page mode selected by PdfPreview.
+    // precedence; format-settings previews without a saved choice may still
+    // use the page format selected by PdfPreview.
     final hasSavedPageSize = data['page_size'] != null &&
         data['page_size'].toString().trim().isNotEmpty;
     final savedPageFormat = _pageFormat(data);
@@ -907,11 +907,11 @@ class AgreementPdfService {
             ? savedPageFormat.landscape
             : savedPageFormat.portrait)
         : pageFormat ?? savedPageFormat;
-    final mode = _value(data, 'template_title_snapshot');
-    if (mode == 'E-Stamp') {
+    final format = _value(data, 'template_title_snapshot');
+    if (format == 'E-Stamp') {
       return _buildEStamp(data, pageFormat: selectedPageFormat);
     }
-    if (mode == 'General') {
+    if (format == 'General') {
       return _buildGeneral(data, pageFormat: selectedPageFormat);
     }
     final document = pw.Document();
@@ -1010,7 +1010,7 @@ class AgreementPdfService {
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of First Party', style: const pw.TextStyle(fontSize: 9)),
             pw.SizedBox(height: 8),
-            pw.Text('Date: ${_modeEStampDate(_value(data, 'first_party_signed'))}'),
+            pw.Text('Date: ${_formatEStampDate(_value(data, 'first_party_signed'))}'),
           ])),
           pw.SizedBox(width: 24),
           pw.Expanded(child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -1022,7 +1022,7 @@ class AgreementPdfService {
             pw.Container(width: 180, height: 1, color: PdfColors.black),
             pw.Text('Signature of Second Party', style: const pw.TextStyle(fontSize: 9)),
             pw.SizedBox(height: 8),
-            pw.Text('Date: ${_modeEStampDate(_value(data, 'second_party_signed'))}'),
+            pw.Text('Date: ${_formatEStampDate(_value(data, 'second_party_signed'))}'),
           ])),
         ]),
         pw.SizedBox(height: 28),
@@ -1557,11 +1557,11 @@ class AgreementPdfService {
       's/o': ['S/O', _value(data, 's/o', v('s/o', '[S/O]'))],
       'agent': ['Agent', signatoryValue],
       'address': ['Address', _value(data, 'address', '[Address]')],
-      'issue_date': ['Issue Date', _modeEStampIssueDate(_value(data, 'issue_date', v('issue_date', '')))],
-      'validity': ['Delisted On/Validity', _modeEStampIssueDate(_value(data, 'validity', v('validity', '')))],
+      'issue_date': ['Issue Date', _formatEStampIssueDate(_value(data, 'issue_date', v('issue_date', '')))],
+      'validity': ['Delisted On/Validity', _formatEStampIssueDate(_value(data, 'validity', v('validity', '')))],
       'amount_words': ['Amount in Words', _value(data, 'amount_words', v('amount_words', 'One Hundred Rupees Only'))],
       'reason': ['Reason', _value(data, 'reason', v('reason', _value(data, 'category')))],
-      'vendor': ['Vender Inmodeion', _value(data, 'vendor', v('vendor', '[Vendor Inmodeion]'))],
+      'vendor': ['Vender Information', _value(data, 'vendor', v('vendor', '[Vendor Information]'))],
     };
     data['custom_field_values'] = _customFieldValues(data);
     final configuredFields = _modeConfig(data)['fields'];
@@ -1797,7 +1797,7 @@ class AgreementPdfService {
           final raster = await page.render(
             width: page.width * 2,
             height: page.height * 2,
-            mode: pdfx.PdfPageImageFormat.png,
+            format: pdfx.PdfPageImageFormat.png,
           );
           if (raster == null) {
             throw StateError('Unable to render agreement page for scanning.');

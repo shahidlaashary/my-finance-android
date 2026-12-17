@@ -2037,9 +2037,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
         query.isEmpty ||
         (platform['name']?.toString() ?? '').toLowerCase().contains(query);
 
-    final globalPlatforms = available
-        .where((platform) => territoryIds(platform).isEmpty)
-        .toList(growable: false);
     final selected = Set<String>.of(_selectedPlatformIds);
 
     try {
@@ -2066,10 +2063,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               );
             }
 
-            final visibleGlobal = globalPlatforms
-                .where((platform) => matchesPlatform(platform, query))
-                .toList(growable: false);
-
             final regionWidgets = <Widget>[];
             for (final region in regions) {
               final regionId = region['id'].toString();
@@ -2084,13 +2077,16 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               for (final country in countries) {
                 final countryId = country['id'].toString();
                 final countryName = country['name']?.toString() ?? '';
-                final countryPlatforms = available.where((platform) =>
-                    territoryIds(platform).contains(countryId) &&
-                    matchesPlatform(platform, query)).toList(growable: false);
+                final countryPlatforms = available.where((platform) {
+                  final ids = territoryIds(platform);
+                  return (ids.isEmpty || ids.contains(countryId)) &&
+                      matchesPlatform(platform, query);
+                }).toList(growable: false);
                 final countryMatches = query.isEmpty ||
+                    regionName.toLowerCase().contains(query) ||
                     countryName.toLowerCase().contains(query) ||
                     countryPlatforms.isNotEmpty;
-                if (!countryMatches || countryPlatforms.isEmpty) continue;
+                if (!countryMatches) continue;
 
                 countryWidgets.add(
                   ExpansionTile(
@@ -2099,7 +2095,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     childrenPadding: const EdgeInsets.only(left: 12),
                     title: Text(countryName),
                     subtitle: Text('${countryPlatforms.length} platforms'),
-                    children: countryPlatforms.map(platformTile).toList(),
+                    children: countryPlatforms.isEmpty
+                        ? const [
+                            ListTile(
+                              dense: true,
+                              title: Text('No platforms available for this country.'),
+                            ),
+                          ]
+                        : countryPlatforms.map(platformTile).toList(),
                   ),
                 );
               }
@@ -2108,10 +2111,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                   regionName.toLowerCase().contains(query) ||
                   regionPlatforms.isNotEmpty ||
                   countryWidgets.isNotEmpty;
-              if (!regionMatches ||
-                  (regionPlatforms.isEmpty && countryWidgets.isEmpty)) {
-                continue;
-              }
+              if (!regionMatches) continue;
 
               regionWidgets.add(
                 ExpansionTile(
@@ -2120,7 +2120,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                   title: Text(regionName,
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
-                    '${regionPlatforms.length + countryWidgets.length} groups',
+                    '${regionPlatforms.length} region-wide platforms • ${countryWidgets.length} countries',
                   ),
                   children: [
                     if (regionPlatforms.isNotEmpty) ...[
@@ -2165,19 +2165,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                     Expanded(
                       child: ListView(
                         children: [
-                          if (visibleGlobal.isNotEmpty)
-                            ExpansionTile(
-                              initiallyExpanded: query.isNotEmpty,
-                              tilePadding: EdgeInsets.zero,
-                              title: const Text(
-                                'Global platforms',
-                                style: TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                              subtitle: Text('${visibleGlobal.length} platforms'),
-                              children: visibleGlobal.map(platformTile).toList(),
-                            ),
                           ...regionWidgets,
-                          if (visibleGlobal.isEmpty && regionWidgets.isEmpty)
+                          if (regionWidgets.isEmpty)
                             const Padding(
                               padding: EdgeInsets.all(20),
                               child: Text('No platforms found for this region or country.'),

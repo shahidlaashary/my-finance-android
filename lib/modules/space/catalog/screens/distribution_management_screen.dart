@@ -289,7 +289,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.album_outlined),
                 title: Text(release['title']?.toString() ?? 'Untitled Release'),
-                subtitle: Text('Release #\${release['release_number'] ?? ''}'),
+                subtitle: Text('Release #${release['release_number'] ?? ''}'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _configureReleaseRoutes(release),
               )),
@@ -315,7 +315,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         Text('Provider Types & Capabilities',
             style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),
-        Text('\$eligible release destinations are eligible for delivery routing. Direct API availability is not assumed; each provider must be verified.',
+        Text('$eligible release destinations are eligible for delivery routing. Direct API availability is not assumed; each provider must be verified.',
             style: Theme.of(context).textTheme.bodySmall),
         if (special.isNotEmpty) ...[
           const Divider(height: 20),

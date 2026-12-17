@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+
+/// One shared shell for modal form sheets across app modules.
+class AppFormSheet extends StatelessWidget {
+  const AppFormSheet({
+    super.key,
+    required this.child,
+    this.maxHeightFactor = .80,
+    this.keyboardHeightFactor = .95,
+    this.cornerRadius = 24,
+    this.backgroundColor,
+  });
+
+  final Widget child;
+  final double maxHeightFactor;
+  final double keyboardHeightFactor;
+  final double cornerRadius;
+  final Color? backgroundColor;
+
+  static Future<T?> show<T>({
+    required BuildContext context,
+    required WidgetBuilder builder,
+    double maxHeightFactor = .80,
+    double keyboardHeightFactor = .95,
+    double cornerRadius = 24,
+    Color? backgroundColor,
+    bool useRootNavigator = true,
+  }) {
+    return showModalBottomSheet<T>(
+      context: context,
+      useRootNavigator: useRootNavigator,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: false,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => AppFormSheet(
+        maxHeightFactor: maxHeightFactor,
+        keyboardHeightFactor: keyboardHeightFactor,
+        cornerRadius: cornerRadius,
+        backgroundColor: backgroundColor,
+        child: builder(sheetContext),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
+    final maxHeight = keyboardHeight > 0
+        ? (screenHeight - keyboardHeight).clamp(220.0, screenHeight).toDouble() *
+            keyboardHeightFactor
+        : screenHeight * maxHeightFactor;
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: keyboardHeight),
+      child: SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: Container(
+            decoration: BoxDecoration(
+              color: backgroundColor ?? Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(cornerRadius),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}

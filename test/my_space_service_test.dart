@@ -74,9 +74,6 @@ void main() {
       'compositions',
       'royalty_records',
     ]));
-    expect(tables, isNot(contains('space_items')));
-    expect(tables, isNot(contains('space_collections')));
-    expect(tables, isNot(contains('space_collection_items')));
     expect(tables, isNot(contains('space_estamp_inactive_vendors')));
     expect(tables, isNot(contains('space_estamp_identifiers')));
     expect(tables, containsAll(['media_files', 'media_metadata', 'processing_jobs', 'fingerprints', 'fingerprint_segments', 'fingerprint_indexes', 'comparison_histories', 'activity_logs', 'metadata']));

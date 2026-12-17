@@ -55,6 +55,8 @@ class AgreementsScreen extends StatefulWidget {
 
 class AgreementsScreenState extends State<AgreementsScreen> {
   Future<List<Map<String, Object?>>>? _records;
+  String _statusFilter = 'All';
+  String _formatFilter = 'All';
 
   @override
   void initState() {
@@ -73,6 +75,136 @@ class AgreementsScreenState extends State<AgreementsScreen> {
     refreshAgreements();
   }
 
+
+  String _agreementFormatForRow(Map<String, Object?> row) {
+    final vendorName = row['vendor_name']?.toString().trim() ?? '';
+    return vendorName.isNotEmpty ? 'E-Stamp' : 'General';
+  }
+
+  Widget _compactAgreementFilterDropdown({
+    required String label,
+    required String value,
+    required IconData icon,
+    required List<String> options,
+    required ValueChanged<String> onChanged,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return LayoutBuilder(
+      builder: (context, constraints) => PopupMenuButton<String>(
+        useRootNavigator: true,
+        tooltip: label,
+        position: PopupMenuPosition.under,
+        offset: const Offset(0, 4),
+        padding: EdgeInsets.zero,
+        constraints: BoxConstraints.tightFor(width: constraints.maxWidth),
+        color: colors.surface,
+        elevation: 8,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(13),
+          side: BorderSide(color: colors.outlineVariant.withValues(alpha: .8)),
+        ),
+        onSelected: onChanged,
+        itemBuilder: (menuContext) => options.map((option) {
+          final selected = option == value;
+          final optionIcon = switch (option) {
+            'Active' => Icons.check_circle_outline_rounded,
+            'Expired' => Icons.event_busy_outlined,
+            'Terminated' => Icons.block_outlined,
+            'E-Stamp' => Icons.verified_outlined,
+            'General' => Icons.description_outlined,
+            _ => Icons.grid_view_rounded,
+          };
+          return PopupMenuItem<String>(
+            value: option,
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Icon(optionIcon, size: 17,
+                  color: selected ? colors.primary : colors.onSurfaceVariant),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(option, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected ? colors.primary : colors.onSurface)),
+                ),
+                if (selected) Icon(Icons.check_rounded, size: 17, color: colors.primary),
+              ],
+            ),
+          );
+        }).toList(),
+        child: Container(
+          height: 27,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: colors.outlineVariant.withValues(alpha: .8)),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 13, color: colors.primary),
+              const SizedBox(width: 3),
+              Expanded(
+                child: Text(
+                  '${label == 'STATUS' ? _agreementUiText('Status', 'حیثیت') : _agreementUiText('Format', 'فارمیٹ')}: $value',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700,
+                    color: colors.onSurface),
+                ),
+              ),
+              Icon(Icons.keyboard_arrow_down_rounded, size: 14, color: colors.primary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _agreementSummaryCard(String label, int value, IconData icon, Color color) {
+    final colors = Theme.of(context).colorScheme;
+    return Expanded(
+      child: Container(
+        height: 58,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: colors.outlineVariant.withValues(alpha: .65)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 31,
+              height: 31,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: .11),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(icon, color: color, size: 17),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('$value', style: const TextStyle(fontSize: 17, height: 1.05,
+                    fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 2),
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 9, height: 1.1,
+                      color: Theme.of(context).hintColor)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<List<Map<String, Object?>>>(
@@ -118,105 +250,181 @@ class AgreementsScreenState extends State<AgreementsScreen> {
           ),
         );
       }
-      return ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-        itemCount: rows.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
-        itemBuilder: (context, index) {
-          final row = rows[index];
-          final cardTitle = (row['template_title_snapshot']?.toString().trim().isNotEmpty ?? false)
-              ? row['template_title_snapshot'].toString()
-              : (row['title']?.toString() ?? '');
-          final reason = row['category']?.toString().trim() ?? '';
-          final subtitle = [
-            if (reason.isNotEmpty) '${_agreementUiText('Reason', 'وجہ')}: $reason',
-            row['party_one'],
-            row['party_two'],
-            _localizedAgreementStatus(row['status']?.toString()),
-          ].where((v) => v != null && v.toString().trim().isNotEmpty).join(' • ');
-          return Card(child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              child: Icon(Icons.handshake_outlined, color: Theme.of(context).colorScheme.onPrimaryContainer)),
-            title: Text(cardTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(subtitle.isEmpty ? (row['description']?.toString() ?? '') : subtitle,
-              maxLines: 2, overflow: TextOverflow.ellipsis),
-            onTap: () => _showDetails(context, row),
-            trailing: PopupMenuButton<String>(
-              useRootNavigator: true,
-              position: PopupMenuPosition.under,
-              padding: EdgeInsets.zero,
-              onSelected: (value) async {
-                if (value == 'edit') {
-                  await _openForm(row);
-                } else if (value == 'share') {
-                  await AgreementPdfService.instance.shareAgreement(row);
-                } else if (value == 'terminate') {
-                  await _terminateAgreement(row);
-                } else if (value == 'reinstate') {
-                  await _reinstateAgreement(row);
-                } else if (value == 'delete') {
-                  final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-                    title: Text(_agreementUiText('Delete agreement?', 'معاہدہ حذف کریں؟')),
-                    content: Text(_agreementUiText('“${row['title']}” will be permanently removed.', '“${row['title']}” مستقل طور پر حذف ہو جائے گا۔')),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_agreementUiText('Cancel', 'منسوخ کریں'))),
-                      FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_agreementUiText('Delete', 'حذف کریں'))),
-                    ],
-                  ));
-                  if (yes == true) {
-                    await MySpaceService.instance.deleteAgreement(row['id'] as int);
-                    refreshAgreements();
-                  }
-                }
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'edit',
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.edit_outlined, size: 18),
-                    SizedBox(width: 10),
-                    Text(_agreementUiText('Edit', 'ترمیم کریں')),
-                  ]),
+
+      final activeCount = rows.where((row) => row['status']?.toString() == 'Active').length;
+      final filteredRows = rows.where((row) {
+        final status = row['status']?.toString() ?? '';
+        final format = _agreementFormatForRow(row);
+        return (_statusFilter == 'All' || status == _statusFilter) &&
+            (_formatFilter == 'All' || format == _formatFilter);
+      }).toList();
+
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _agreementSummaryCard(
+                  _agreementUiText('Total Agreements', 'کل معاہدے'),
+                  rows.length,
+                  Icons.handshake_outlined,
+                  Theme.of(context).colorScheme.primary,
                 ),
-                PopupMenuItem(
-                  value: 'share',
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.share_outlined, size: 18),
-                    SizedBox(width: 10),
-                    Text(_agreementUiText('Share PDF', 'PDF شیئر کریں')),
-                  ]),
+                const SizedBox(width: 8),
+                _agreementSummaryCard(
+                  _agreementUiText('Active Agreements', 'فعال معاہدے'),
+                  activeCount,
+                  Icons.check_circle_outline_rounded,
+                  Theme.of(context).colorScheme.tertiary,
                 ),
-                if (row['status']?.toString() == 'Terminated')
-                  PopupMenuItem(
-                    value: 'reinstate',
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.restore_rounded, size: 18),
-                      SizedBox(width: 10),
-                      Text(_agreementUiText('Reinstate', 'بحال کریں')),
-                    ]),
-                  )
-                else
-                  PopupMenuItem(
-                    value: 'terminate',
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.block_outlined, size: 18),
-                      SizedBox(width: 10),
-                      Text(_agreementUiText('Terminate', 'ختم کریں')),
-                    ]),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SizedBox(
+                    height: 58,
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: _compactAgreementFilterDropdown(
+                            label: 'STATUS',
+                            value: _statusFilter,
+                            icon: Icons.filter_list_rounded,
+                            options: const ['All', 'Active', 'Expired', 'Terminated'],
+                            onChanged: (value) => setState(() => _statusFilter = value),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Expanded(
+                          child: _compactAgreementFilterDropdown(
+                            label: 'FORMAT',
+                            value: _formatFilter,
+                            icon: Icons.description_outlined,
+                            options: const ['All', 'E-Stamp', 'General'],
+                            onChanged: (value) => setState(() => _formatFilter = value),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                PopupMenuItem(
-                  value: 'delete',
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.delete_outline_rounded, size: 18),
-                    SizedBox(width: 10),
-                    Text(_agreementUiText('Delete', 'حذف کریں')),
-                  ]),
                 ),
               ],
             ),
-          ));
-        },
+          ),
+          const SizedBox(height: 4),
+          Expanded(
+            child: filteredRows.isEmpty
+                ? Center(
+                    child: Text(
+                      _agreementUiText('No agreements match these filters.', 'ان فلٹرز کے مطابق کوئی معاہدہ موجود نہیں۔'),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                    itemCount: filteredRows.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final row = filteredRows[index];
+                      final cardTitle = (row['template_title_snapshot']?.toString().trim().isNotEmpty ?? false)
+                          ? row['template_title_snapshot'].toString()
+                          : (row['title']?.toString() ?? '');
+                      final reason = row['category']?.toString().trim() ?? '';
+                      final subtitle = [
+                        if (reason.isNotEmpty) '${_agreementUiText('Reason', 'وجہ')}: $reason',
+                        row['party_one'],
+                        row['party_two'],
+                        _localizedAgreementStatus(row['status']?.toString()),
+                      ].where((v) => v != null && v.toString().trim().isNotEmpty).join(' • ');
+                      return Card(child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                          child: Icon(Icons.handshake_outlined, color: Theme.of(context).colorScheme.onPrimaryContainer)),
+                        title: Text(cardTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        subtitle: Text(subtitle.isEmpty ? (row['description']?.toString() ?? '') : subtitle,
+                          maxLines: 2, overflow: TextOverflow.ellipsis),
+                        onTap: () => _showDetails(context, row),
+                        trailing: PopupMenuButton<String>(
+                          useRootNavigator: true,
+                          position: PopupMenuPosition.under,
+                          padding: EdgeInsets.zero,
+                          onSelected: (value) async {
+                            if (value == 'edit') {
+                              await _openForm(row);
+                            } else if (value == 'share') {
+                              await AgreementPdfService.instance.shareAgreement(row);
+                            } else if (value == 'terminate') {
+                              await _terminateAgreement(row);
+                            } else if (value == 'reinstate') {
+                              await _reinstateAgreement(row);
+                            } else if (value == 'delete') {
+                              final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+                                title: Text(_agreementUiText('Delete agreement?', 'معاہدہ حذف کریں؟')),
+                                content: Text(_agreementUiText('“${row['title']}” will be permanently removed.', '“${row['title']}” مستقل طور پر حذف ہو جائے گا۔')),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_agreementUiText('Cancel', 'منسوخ کریں'))),
+                                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_agreementUiText('Delete', 'حذف کریں'))),
+                                ],
+                              ));
+                              if (yes == true) {
+                                await MySpaceService.instance.deleteAgreement(row['id'] as int);
+                                refreshAgreements();
+                              }
+                            }
+                          },
+                          itemBuilder: (_) => [
+                            PopupMenuItem(
+                              value: 'edit',
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(Icons.edit_outlined, size: 18),
+                                SizedBox(width: 10),
+                                Text(_agreementUiText('Edit', 'ترمیم کریں')),
+                              ]),
+                            ),
+                            PopupMenuItem(
+                              value: 'share',
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(Icons.share_outlined, size: 18),
+                                SizedBox(width: 10),
+                                Text(_agreementUiText('Share PDF', 'PDF شیئر کریں')),
+                              ]),
+                            ),
+                            if (row['status']?.toString() == 'Terminated')
+                              PopupMenuItem(
+                                value: 'reinstate',
+                                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Icon(Icons.restore_rounded, size: 18),
+                                  SizedBox(width: 10),
+                                  Text(_agreementUiText('Reinstate', 'بحال کریں')),
+                                ]),
+                              )
+                            else
+                              PopupMenuItem(
+                                value: 'terminate',
+                                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Icon(Icons.block_outlined, size: 18),
+                                  SizedBox(width: 10),
+                                  Text(_agreementUiText('Terminate', 'ختم کریں')),
+                                ]),
+                              ),
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(Icons.delete_outline_rounded, size: 18),
+                                SizedBox(width: 10),
+                                Text(_agreementUiText('Delete', 'حذف کریں')),
+                              ]),
+                            ),
+                          ],
+                        ),
+                      ));
+                    },
+                  ),
+          ),
+        ],
       );
     },
   );

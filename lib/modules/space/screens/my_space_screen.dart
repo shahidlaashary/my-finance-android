@@ -45,7 +45,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   int _selectedTabIndex = 1;
   bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
-  static const List<int> _swipeOrder = [1, 2, 3, 6, 5, 4];
+  static const List<int> _swipeOrder = [3, 5, 6, 1, 2, 4];
   int? _catalogueReturnTabIndex;
   String _catalogueSectionTitle = 'Catalog';
 
@@ -77,7 +77,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: 0);
+    _pageController = PageController(initialPage: _swipeOrder.indexOf(_selectedTabIndex));
     _refresh();
   }
 
@@ -525,7 +525,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               children: [
                 Expanded(
                   child: Row(
-                    children: [1, 2, 6]
+                    children: [3, 5, 6]
                         .map((index) => Expanded(child: _navItem(index)))
                         .toList(),
                   ),
@@ -579,7 +579,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                   ),
                 Expanded(
                   child: Row(
-                    children: [5, 3, 4]
+                    children: [1, 2, 4]
                         .map((index) => Expanded(child: _navItem(index)))
                         .toList(),
                   ),

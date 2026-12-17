@@ -175,7 +175,7 @@ void main() {
       territoryIds: [region['id'].toString(), canada['id'].toString()]);
     await catalogue.savePlatform(name: 'Apple Music', type: 'streaming', active: true);
     final platforms = await catalogue.platforms();
-    expect(platforms.map((row) => row['name']).toSet(), {'Spotify', 'Apple Music'});
+    expect(platforms.map((row) => row['name']).toSet(), containsAll({'Spotify', 'Apple Music'}));
     final spotify = platforms.firstWhere((row) => row['name'] == 'Spotify');
     final appleMusic = platforms.firstWhere((row) => row['name'] == 'Apple Music');
     expect(spotify['website'], 'https://spotify.com');

@@ -20,7 +20,7 @@ class AiMusicScreen extends StatefulWidget {
   State<AiMusicScreen> createState() => _AiMusicScreenState();
 }
 
-class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProviderStateMixin {
+class _AiMusicScreenState extends State<AiMusicScreen> {
   final _service = AiMusicService();
   final _storage = StorageManager();
   final _previewPlayer = AudioPlayer();
@@ -30,7 +30,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   final _prompt = TextEditingController();
   final _lyrics = TextEditingController();
   final _excluded = TextEditingController();
-  late final TabController _tabs;
+  int _selectedSectionIndex = 0;
 
   static const _genres = ['Pop','Rock','Classical','Qawwali','Folk','Saraiki Folk','Saraiki Sufi','Ghazal','Hip-hop','Electronic','Acoustic','Cinematic','Other'];
   static const _languages = ['Saraiki','Urdu','Punjabi','English','Arabic','Other'];
@@ -39,6 +39,11 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   String _model = 'acestep-v15-turbo', _gender = 'any', _voiceId = '';
   static const _traditionalInstruments = ['Tabla', 'Dholak', 'Harmonium', 'Algoza', 'Sarangi', 'Rubab', 'Chimta'];
   final Set<String> _selectedTraditionalInstruments = {'Tabla', 'Dholak', 'Harmonium'};
+
+  void _selectSection(int index) {
+    if (index == _selectedSectionIndex) return;
+    setState(() => _selectedSectionIndex = index);
+  }
 
   String _promptWithInstrumentDirection() {
     final base = _prompt.text.trim();
@@ -70,10 +75,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 7, vsync: this);
-    _tabs.addListener(() {
-      if (mounted) setState(() {});
-    });
     _previewCompleteSubscription = _previewPlayer.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playingProjectId = null);
     });
@@ -97,7 +98,6 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     _engineProgressSubscription?.cancel();
     _previewCompleteSubscription?.cancel();
     unawaited(_previewPlayer.dispose());
-    _tabs.dispose();
     _title.dispose();
     _prompt.dispose();
     _lyrics.dispose();
@@ -286,7 +286,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       if (!mounted) return;
       _message('Song project saved in AI Music library.');
       await _load();
-      _tabs.animateTo(2);
+      _selectSection(2);
       if (project.id.isEmpty) _message('Project could not be created.');
     } catch (e) {
       _message('Could not save project: ' + e.toString());
@@ -458,7 +458,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
       } else {
         _message('Song generated and imported. Content ID fingerprint needs attention.');
       }
-      _tabs.animateTo(2);
+      _selectSection(2);
     } catch (e) {
       _message('Song generation could not finish: ' + e.toString());
       await _load();
@@ -714,19 +714,19 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           childAspectRatio: 1.65,
           children: [
             _homeActionCard(context, icon: Icons.auto_awesome_rounded, title: 'Create song',
-              subtitle: 'Start a new track', onTap: () => _tabs.animateTo(1)),
+              subtitle: 'Start a new track', onTap: () => _selectSection(1)),
             _homeActionCard(context, icon: Icons.multitrack_audio_rounded, title: 'Studio',
-              subtitle: 'Edit and mix projects', onTap: () => _tabs.animateTo(2)),
+              subtitle: 'Edit and mix projects', onTap: () => _selectSection(2)),
             _homeActionCard(context, icon: Icons.library_music_rounded, title: 'Library',
-              subtitle: '${_projects.length} saved projects', onTap: () => _tabs.animateTo(3)),
+              subtitle: '${_projects.length} saved projects', onTap: () => _selectSection(3)),
             _homeActionCard(context, icon: Icons.build_circle_outlined, title: 'Tools',
-              subtitle: 'Audio and AI utilities', onTap: () => _tabs.animateTo(5)),
+              subtitle: 'Audio and AI utilities', onTap: () => _selectSection(5)),
           ],
         ),
         const SizedBox(height: 18),
         Row(children: [
           Expanded(child: _heading(context, 'Recent projects', 'Continue where you left off.')),
-          TextButton(onPressed: () => _tabs.animateTo(3), child: const Text('View all')),
+          TextButton(onPressed: () => _selectSection(3), child: const Text('View all')),
         ]),
         if (recent.isEmpty)
           Card(child: Padding(
@@ -735,7 +735,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
               Icon(Icons.music_note_rounded, color: colors.onSurfaceVariant),
               const SizedBox(width: 10),
               const Expanded(child: Text('No projects yet. Create your first song to see it here.')),
-              IconButton(onPressed: () => _tabs.animateTo(1), icon: const Icon(Icons.add_circle_outline_rounded)),
+              IconButton(onPressed: () => _selectSection(1), icon: const Icon(Icons.add_circle_outline_rounded)),
             ]),
           ))
         else
@@ -745,7 +745,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
               title: Text(project.title, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text('${project.genre} · ${project.language} · ${project.status}'),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => _tabs.animateTo(3),
+              onTap: () => _selectSection(3),
             ),
           )),
       ],
@@ -796,21 +796,21 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           title: const Text('Audio editor & production'),
           subtitle: const Text('Multitrack editing, effects, mixing and MIDI workspace'),
           trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => _tabs.animateTo(2),
+          onTap: () => _selectSection(2),
         )),
         Card(child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.fingerprint_rounded)),
           title: const Text('Content ID & originality'),
           subtitle: const Text('Import a finished master, create its fingerprint and review reports'),
           trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => _tabs.animateTo(3),
+          onTap: () => _selectSection(3),
         )),
         Card(child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.record_voice_over_rounded)),
           title: const Text('Voice profiles'),
           subtitle: const Text('Browse built-in profiles and manage authorized voice references'),
           trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => _tabs.animateTo(4),
+          onTap: () => _selectSection(4),
         )),
         const SizedBox(height: 8),
         _heading(context, 'More audio tools', 'These are not available yet and are not shown as working features.'),
@@ -1138,7 +1138,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
             const Text('Create or save a song project first to open its production workspace.'),
             const SizedBox(height: 10),
             FilledButton.icon(
-              onPressed: () => _tabs.animateTo(0),
+              onPressed: () => _selectSection(0),
               icon: const Icon(Icons.add),
               label: const Text('Create a song project'),
             ),
@@ -1211,7 +1211,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     if (_projects.isEmpty) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Icon(Icons.library_music_outlined, size: 48), const SizedBox(height: 12),
       const Text('Your song projects will appear here.'),
-      const SizedBox(height: 10), FilledButton(onPressed: () => _tabs.animateTo(0), child: const Text('Create a song')),
+      const SizedBox(height: 10), FilledButton(onPressed: () => _selectSection(0), child: const Text('Create a song')),
     ])));
     return ListView(padding: const EdgeInsets.all(16), children: [
       _heading(context, 'Your music library', _projects.length.toString() + ' saved projects'),
@@ -1296,9 +1296,9 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
     return DesignSystem.wrap(context, child: Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: Text(const ['Home', 'Create', 'Studio', 'Recording', 'Library', 'Voices', 'Tools'][_tabs.index]),
+        title: Text(const ['Home', 'Create', 'Studio', 'Recording', 'Library', 'Voices', 'Tools'][_selectedSectionIndex]),
         actions: [
-          if (_tabs.index == 0)
+          if (_selectedSectionIndex == 0)
             IconButton(
               onPressed: _showDeviceModelsSheet,
               tooltip: 'Device performance and AI model storage',
@@ -1312,12 +1312,12 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           const Icon(Icons.error_outline_rounded, size: 42), const SizedBox(height: 10),
           Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: const Text('Retry')),
         ])))
-        : IndexedStack(index: _tabs.index, children: [
+        : IndexedStack(index: _selectedSectionIndex, children: [
           _homeTab(context), _createTab(context), _studioTab(context), const RecordingScreen(embedded: true), _libraryTab(context), _voicesTab(context), _toolsTab(context),
         ]),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabs.index,
-        onDestinationSelected: (index) => _tabs.animateTo(index),
+        selectedIndex: _selectedSectionIndex,
+        onDestinationSelected: _selectSection,
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),

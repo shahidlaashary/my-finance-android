@@ -228,11 +228,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF128C55), Color(0xFF075E42)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: Theme.of(context).colorScheme.primaryContainer,
                   ),
                   child: const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,7 +240,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                           Expanded(
                             child: Text('Automatic Party Reminders',
                                 style: TextStyle(
-                                    color: Colors.white,
+                                    color: Theme.of(context).colorScheme.onPrimaryContainer,
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800)),
                           ),
@@ -254,7 +250,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                       Text(
                         'Due payments, overdue reminders aur payment confirmations WhatsApp par bhejne ka control.',
                         style: TextStyle(
-                            color: Colors.white, fontSize: 12, height: 1.4),
+                            color: Theme.of(context).colorScheme.onPrimaryContainer, fontSize: 12, height: 1.4),
                       ),
                     ],
                   ),

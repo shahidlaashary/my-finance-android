@@ -1831,7 +1831,7 @@ class AgreementPdfService {
           // Use low-frequency paper variation as well as fine grain.
           // Tiny single-pixel noise disappears when the PDF is fitted to screen,
           // so larger texture cells keep the preview and shared PDF visibly scanned.
-          final edgeBand = math.min(width, height) * .14;
+          final edgeBand = math.min(width, height) * .28;
           const textureCellSize = 12;
           final textureColumns = (width / textureCellSize).ceil();
           final textureRows = (height / textureCellSize).ceil();
@@ -1868,7 +1868,7 @@ class AgreementPdfService {
               red = red * (1 - desaturation) + gray * desaturation;
               green = green * (1 - desaturation) + gray * desaturation;
               blue = blue * (1 - desaturation) + gray * desaturation;
-              final contrast = 1 + intensity * .95;
+              final contrast = 1 + intensity * 3.2;
               red = ((red - 128) * contrast + 128).clamp(0, 255).toDouble();
               green = ((green - 128) * contrast + 128).clamp(0, 255).toDouble();
               blue = ((blue - 128) * contrast + 128).clamp(0, 255).toDouble();
@@ -1880,10 +1880,10 @@ class AgreementPdfService {
                 final paperWeight = ((luminance - 100) / 155)
                     .clamp(0.0, 1.0)
                     .toDouble();
-                final ageOpacity = age * .82 * paperWeight;
-                red = red * (1 - ageOpacity) + 224 * ageOpacity;
-                green = green * (1 - ageOpacity) + 198 * ageOpacity;
-                blue = blue * (1 - ageOpacity) + 155 * ageOpacity;
+                final ageOpacity = age * 1.0 * paperWeight;
+                red = red * (1 - ageOpacity) + 205 * ageOpacity;
+                green = green * (1 - ageOpacity) + 150 * ageOpacity;
+                blue = blue * (1 - ageOpacity) + 88 * ageOpacity;
               }
 
               // Edge shadow is a page-level scanner effect; apply it over
@@ -1897,7 +1897,7 @@ class AgreementPdfService {
                   : ((edgeBand - edgeDistance) / edgeBand)
                       .clamp(0.0, 1.0)
                       .toDouble();
-              final shadowOpacity = edgeShadow * edgeFactor * .92;
+              final shadowOpacity = edgeShadow * edgeFactor * 1.0;
               red *= 1 - shadowOpacity;
               green *= 1 - shadowOpacity;
               blue *= 1 - shadowOpacity;
@@ -1909,10 +1909,10 @@ class AgreementPdfService {
                   (y ~/ textureCellSize) * textureColumns +
                   (x ~/ textureCellSize);
               final coarseGrain = paperPixel
-                  ? paperTexture[textureIndex] * grain * 52.0
+                  ? paperTexture[textureIndex] * grain * 105.0
                   : 0.0;
               final fineGrain = paperPixel
-                  ? (random.nextDouble() * 2 - 1) * grain * 26.0
+                  ? (random.nextDouble() * 2 - 1) * grain * 65.0
                   : 0.0;
               final noise = coarseGrain + fineGrain;
               decoded.setPixelRgb(
@@ -1928,11 +1928,11 @@ class AgreementPdfService {
           // Visible but controlled paper marks; only light paper pixels are
           // affected, so printed text and signatures remain intact.
           final speckCount =
-              (width * height / 650 * damage).round();
+              (width * height / 180 * damage).round();
           for (var i = 0; i < speckCount; i++) {
             final centerX = random.nextInt(width);
             final centerY = random.nextInt(height);
-            final radius = 3 + random.nextInt(7);
+            final radius = 5 + random.nextInt(11);
             for (var dy = -radius; dy <= radius; dy++) {
               for (var dx = -radius; dx <= radius; dx++) {
                 if (dx * dx + dy * dy > radius * radius) continue;
@@ -1942,8 +1942,8 @@ class AgreementPdfService {
                 final pixel = decoded.getPixel(x, y);
                 final luminance =
                     pixel.r * .299 + pixel.g * .587 + pixel.b * .114;
-                if (luminance > 190) {
-                  blendPixel(x, y, 112, 82, 48, .35 + damage * .55);
+                if (luminance > 150) {
+                  blendPixel(x, y, 75, 38, 12, .75 + damage * .25);
                 }
               }
             }

@@ -98,7 +98,7 @@ class AppFormSheetHeader extends StatelessWidget {
     this.leading,
     this.actions,
     this.height = 40,
-    this.padding = const EdgeInsets.fromLTRB(16, 4, 8, 4),
+    this.padding = const EdgeInsets.fromLTRB(16, 0, 8, 0),
     this.titleStyle,
     this.closeTooltip = 'Close',
   });

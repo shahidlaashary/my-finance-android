@@ -24,7 +24,7 @@ import 'package:my_finance/modules/space/services/agreement_template_document_se
 import 'package:my_finance/modules/space/screens/template_editor_screen.dart' show AgreementTemplateEmbedBuilder;
 import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
-import 'package:my_finance/modules/space/services/agreement_format_service.dart';
+import 'package:my_finance/modules/space/services/agreement_mode_service.dart';
 import 'package:my_finance/modules/space/services/vendor_stamp_service.dart';
 
 String _agreementUiText(String english, String urdu) =>
@@ -76,7 +76,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   }
 
 
-  String _agreementFormatForRow(Map<String, Object?> row) {
+  String _agreementModeForRow(Map<String, Object?> row) {
     final vendorName = row['vendor_name']?.toString().trim() ?? '';
     return vendorName.isNotEmpty ? 'E-Stamp' : 'General';
   }
@@ -254,7 +254,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       final activeCount = rows.where((row) => row['status']?.toString() == 'Active').length;
       final filteredRows = rows.where((row) {
         final status = row['status']?.toString() ?? '';
-        final format = _agreementFormatForRow(row);
+        final format = _agreementModeForRow(row);
         return (_statusFilter == 'All' || status == _statusFilter) &&
             (_formatFilter == 'All' || format == _formatFilter);
       }).toList();
@@ -655,7 +655,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   String _firstPartySign = '';
   String _secondPartySign = '';
   bool _isTerminated = false;
-  String _agreementFormat = '';
+  String _agreementMode = '';
   bool _agreementClausesVisible = true;
   bool _canScrollClausesToolbarLeft = false;
   bool _canScrollClausesToolbarRight = false;
@@ -681,7 +681,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     'Balochistan': 'BL', 'Islamabad Capital Territory': 'ICT',
     'Gilgit-Baltistan': 'GB', 'Azad Jammu & Kashmir': 'AJK',
   };
-  bool get _isEStampFormat => _agreementFormat == 'E-Stamp';
+  bool get _isEStampFormat => _agreementMode == 'E-Stamp';
   bool _applyVendorStamp = false;
   bool _vendorStampVisible = false;
   int? _selectedVendorStampId;
@@ -754,8 +754,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     
     _isTerminated = r['status']?.toString() == 'Terminated';
     final savedFormat = r['template_title_snapshot']?.toString() ?? '';
-    _agreementFormat = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
-    if (_agreementFormat.isNotEmpty) {
+    _agreementMode = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
+    if (_agreementMode.isNotEmpty) {
       _loadVendorStampOptions();
       _loadAgreementClausesVisibility();
     }
@@ -766,7 +766,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             TextEditingController(text: entry.value?.toString() ?? '');
       }
     }
-    if (_agreementFormat.isNotEmpty) _loadCustomFormatFields();
+    if (_agreementMode.isNotEmpty) _loadCustomFormatFields();
     _labelName = TextEditingController(text: r['label_name']?.toString() ?? '');
     _address = TextEditingController(text: r['address']?.toString() ?? '');
     _territory = TextEditingController(text: r['territory']?.toString() ?? 'Worldwide');
@@ -835,7 +835,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           .firstMatch(_stampVendor.text)?.group(1) ?? '';
     }
     if (!_isEStampFormat && _title.text.trim().isEmpty) _title.text = _reason.text;
-    if (_agreementFormat.isNotEmpty) {
+    if (_agreementMode.isNotEmpty) {
       _loadReasonClauses();
     }
     _refreshStampVendorOptions();
@@ -870,7 +870,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     );
   }
 
-  Future<void> _loadVendorStampOptions({Map<String, Object?>? formatConfig}) async {
+  Future<void> _loadVendorStampOptions({Map<String, Object?>? modeConfig}) async {
     if (!_isEStampFormat) {
       if (mounted) setState(() {
         _vendorStampVisible = false;
@@ -886,9 +886,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ? <Map<String, Object?>>[]
         : await VendorStampService.instance.getVendorStamps(vendorId: vendorCityId);
     if (!mounted) return;
-    final config = formatConfig ?? (_agreementFormat.isEmpty
+    final config = modeConfig ?? (_agreementMode.isEmpty
         ? <String, Object?>{}
-        : await AgreementFormatService.instance.getFormat(_agreementFormat));
+        : await AgreementModeService.instance.getMode(_agreementMode));
     if (!mounted) return;
     setState(() {
       _vendorStampVisible = (config['visible'] ??
@@ -1015,9 +1015,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   Future<void> _loadCustomFormatFields() async {
-    final format = _agreementFormat;
+    final format = _agreementMode;
     if (format != 'General' && format != 'E-Stamp') return;
-    final config = await AgreementFormatService.instance.getFormat(format);
+    final config = await AgreementModeService.instance.getMode(format);
     final fields = (config['fields'] as List? ?? [])
         .whereType<Map>()
         .where((field) => field['custom'] == true)
@@ -1027,7 +1027,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       final key = field['key'].toString();
       _customFieldControllers.putIfAbsent(key, () => TextEditingController());
     }
-    if (!mounted || _agreementFormat != format) return;
+    if (!mounted || _agreementMode != format) return;
     setState(() {
       _customFormatFields..clear()..addAll(fields);
     });
@@ -1066,7 +1066,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       if (!_isEStampFormat && _title.text.trim().isEmpty) _title.text = _reason.text;
     }
     setState(() => _reasonOptions = titles);
-    if (_reason.text.trim() != selected && _agreementFormat.isNotEmpty) {
+    if (_reason.text.trim() != selected && _agreementMode.isNotEmpty) {
       await _loadReasonClauses();
     }
   }
@@ -1560,7 +1560,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       LayoutBuilder(builder: (context, constraints) => builder(constraints.maxWidth));
 
   Future<void> _loadDescriptionSettings() async {
-    final service = AgreementFormatService.instance;
+    final service = AgreementModeService.instance;
     final descriptions = await service.getDescriptions();
     final allowAdd = await service.getEnableDescriptionOnForm();
     final saved = _stampDescription.text.trim();
@@ -1605,7 +1605,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         ),
       );
       if (value == null || value.trim().isEmpty || !mounted) return;
-      await AgreementFormatService.instance.addDescription(value);
+      await AgreementModeService.instance.addDescription(value);
       await _loadDescriptionSettings();
       if (mounted) setState(() => _stampDescription.text = value.trim());
     } catch (error) {
@@ -1854,14 +1854,14 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
 
   Future<void> _loadAgreementClausesVisibility({
-    Map<String, Object?>? formatConfig,
+    Map<String, Object?>? modeConfig,
   }) async {
-    if (_agreementFormat != 'General' && _agreementFormat != 'E-Stamp') {
+    if (_agreementMode != 'General' && _agreementMode != 'E-Stamp') {
       if (mounted) setState(() => _agreementClausesVisible = true);
       return;
     }
-    final config = formatConfig ??
-        await AgreementFormatService.instance.getFormat(_agreementFormat);
+    final config = modeConfig ??
+        await AgreementModeService.instance.getMode(_agreementMode);
     final configuredFields = config['fields'];
     final clauseFields = configuredFields is List
         ? configuredFields.whereType<Map>().where(
@@ -1873,8 +1873,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   }
 
   Future<String?> _missingRequiredFormatField() async {
-    if (_agreementFormat != 'General' && _agreementFormat != 'E-Stamp') return null;
-    final config = await AgreementFormatService.instance.getFormat(_agreementFormat);
+    if (_agreementMode != 'General' && _agreementMode != 'E-Stamp') return null;
+    final config = await AgreementModeService.instance.getMode(_agreementMode);
     final values = <String, String>{
       'agreement_heading': _reason.text,
       'party_one': _stageTwo ? _partyOne.text : _stampApplicant.text,
@@ -2163,7 +2163,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final stampConfig = _isEStampFormat
-        ? await AgreementFormatService.instance.getFormat('E-Stamp')
+        ? await AgreementModeService.instance.getMode('E-Stamp')
         : <String, Object?>{};
     final vendorStampRequired = stampConfig['vendorStampRequired'] == true;
     if (_isEStampFormat && _enableDescriptionOnForm &&
@@ -2279,7 +2279,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'first_party_signed': _firstPartySignedController.text, 'second_party_signed': _secondPartySignedController.text,
         'agreement_date': _agreementDate.text, 'termination_date': _terminationDate.text,
         'termination_reason': _terminationReason.text, 'template_id': _selectedTemplateId,
-        'page_size': _pageSize, 'language': _language, 'template_title_snapshot': _agreementFormat,
+        'page_size': _pageSize, 'language': _language, 'template_title_snapshot': _agreementMode,
         'template_body_snapshot': _clauseBodySnapshot,
         'agreement_stage': _stageTwo ? 2 : 1, 'agreement_clauses': _agreementClauses.text,
         'signature_label': _signatureLabel.text, 'label_name': _labelName.text,
@@ -2422,7 +2422,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       }
       final data = <String, Object?>{
         'title': _isEStampFormat ? 'E-Stamp' : _title.text,
-        'template_title_snapshot': _agreementFormat,
+        'template_title_snapshot': _agreementMode,
         'agreement_heading': _reason.text,
         'category': _reason.text,
         'reason': _reason.text,
@@ -2450,7 +2450,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         'template_id': _selectedTemplateId,
         'page_size': _pageSize,
         'language': _language,
-        'template_title_snapshot': _agreementFormat,
+        'template_title_snapshot': _agreementMode,
         'template_body_snapshot': _clauseBodySnapshot,
         'agreement_stage': _isEStampFormat ? (_stageTwo ? 2 : 1) : 2,
         'agreement_clauses': _agreementClauses.text,
@@ -2478,19 +2478,19 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     }
   }
 
-  Widget _agreementFormatCard({
+  Widget _agreementModeCard({
     required String format,
     required IconData icon,
     required String description,
   }) {
-    final selected = _agreementFormat == format;
+    final selected = _agreementMode == format;
     final colors = Theme.of(context).colorScheme;
     return Material(
       color: selected ? colors.primaryContainer : colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: _saving ? null : () => _selectAgreementFormat(format),
+        onTap: _saving ? null : () => _selectAgreementMode(format),
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -2526,8 +2526,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     );
   }
 
-  Future<void> _selectAgreementFormat(String format) async {
-    final formatConfig = await AgreementFormatService.instance.getFormat(format);
+  Future<void> _selectAgreementMode(String format) async {
+    final modeConfig = await AgreementModeService.instance.getMode(format);
     if (!mounted) return;
     setState(() {
       if (_recordId == null && widget.record?['id'] == null) {
@@ -2535,8 +2535,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         _vendorStampSnapshot = null;
         _applyVendorStamp = false;
       }
-      _agreementFormat = format;
-      final clauseFields = formatConfig['fields'];
+      _agreementMode = format;
+      final clauseFields = modeConfig['fields'];
       final configuredClauseFields = clauseFields is List
           ? clauseFields.whereType<Map>().where(
               (field) => field['key']?.toString() == 'agreement_clauses',
@@ -2545,7 +2545,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _agreementClausesVisible = configuredClauseFields.isEmpty ||
           configuredClauseFields.first['visible'] != false;
       if (_recordId == null && widget.record?['id'] == null) {
-        final configuredPageSize = formatConfig['pageSize']?.toString();
+        final configuredPageSize = modeConfig['pageSize']?.toString();
         if (_pageSizes.contains(configuredPageSize)) {
           _pageSize = configuredPageSize!;
         }
@@ -2554,7 +2554,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
       _customFormatFields.clear();
       _loadCustomFormatFields();
     });
-    _loadVendorStampOptions(formatConfig: formatConfig);
+    _loadVendorStampOptions(modeConfig: modeConfig);
     _loadReasonClauses();
   }
 
@@ -2595,7 +2595,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: _agreementFormatCard(
+                      child: _agreementModeCard(
                         format: 'E-Stamp',
                         icon: Icons.local_post_office_outlined,
                         description: 'E-stamp agreement',
@@ -2603,7 +2603,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _agreementFormatCard(
+                      child: _agreementModeCard(
                         format: 'General',
                         icon: Icons.description_outlined,
                         description: 'General agreement',
@@ -2611,7 +2611,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                     ),
                   ],
                 ),
-                if (_agreementFormat.isNotEmpty) ...[
+                if (_agreementMode.isNotEmpty) ...[
                   const SizedBox(height: 12),
                 Row(
                   children: [
@@ -2658,7 +2658,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             ),
           ),
         ],
-        if (_agreementFormat.isEmpty && !_stageTwo)
+        if (_agreementMode.isEmpty && !_stageTwo)
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 10),
@@ -2764,7 +2764,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               )),
             ]),
           ),
-        if (_agreementFormat.isNotEmpty) _buildReasonDropdown(),
+        if (_agreementMode.isNotEmpty) _buildReasonDropdown(),
           Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: FutureBuilder<List<Map<String, Object?>>>(
               future: _stampVendorOptions,

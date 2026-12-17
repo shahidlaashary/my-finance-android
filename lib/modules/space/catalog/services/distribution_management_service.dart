@@ -47,6 +47,16 @@ class DistributionManagementService {
     });
   }
 
-  Future<List<String>> supportedPlatformIds(String connectionId) async {\n    final rows = await (await _db).query(\n      'distribution_connection_platforms',\n      columns: ['platform_id'],\n      where: 'connection_id = ?',\n      whereArgs: [connectionId],\n    );\n    return rows.map((row) => row['platform_id'].toString()).toList();\n  }\n\n  Future<void> delete(String id) async =>
+  Future<List<String>> supportedPlatformIds(String connectionId) async {
+    final rows = await (await _db).query(
+      'distribution_connection_platforms',
+      columns: ['platform_id'],
+      where: 'connection_id = ?',
+      whereArgs: [connectionId],
+    );
+    return rows.map((row) => row['platform_id'].toString()).toList();
+  }
+
+  Future<void> delete(String id) async =>
       (await _db).delete('distribution_connections', where: 'id = ?', whereArgs: [id]);
 }

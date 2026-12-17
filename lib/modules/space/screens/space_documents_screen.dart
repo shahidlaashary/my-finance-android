@@ -68,7 +68,6 @@ const Map<String, List<_DocumentCategoryField>> _documentCategoryFields = {
     _DocumentCategoryField('edition', 'Edition', Icons.menu_book_outlined),
     _DocumentCategoryField('publication_year', 'Publication Year', Icons.event_outlined),
     _DocumentCategoryField('language', 'Language', Icons.language_rounded),
-    _DocumentCategoryField('genre', 'Genre', Icons.category_outlined),
   ],
   'Other': [
     _DocumentCategoryField('issuing_authority', 'Issuing Authority', Icons.account_balance_outlined),

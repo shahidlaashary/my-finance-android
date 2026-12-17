@@ -222,7 +222,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             const Icon(Icons.folder_outlined),
             const SizedBox(width: 12),
             Expanded(child: Text(folder['name'] as String)),
-            if (current == folder['id']) const Icon(Icons.check, color: Colors.green),
+            if (current == folder['id']) Icon(Icons.check, color: Theme.of(context).colorScheme.primary),
           ]),
         )).toList(),
       ),

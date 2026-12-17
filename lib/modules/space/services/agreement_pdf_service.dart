@@ -8,7 +8,7 @@ import 'package:pdf_multilingual/pdf_multilingual.dart' as ml;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:image/image.dart' as img;
-import 'package:pdfx/pdfx.dart';
+import 'package:pdfx/pdfx.dart' as pdfx;
 import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
@@ -1786,7 +1786,7 @@ class AgreementPdfService {
     Map<String, Object?> config, {
     required PdfPageFormat pageFormat,
   }) async {
-    final sourceDocument = await PdfDocument.openData(sourceBytes);
+    final sourceDocument = await pdfx.PdfDocument.openData(sourceBytes);
     final scannedDocument = pw.Document();
     try {
       for (var pageNumber = 1;
@@ -1797,7 +1797,7 @@ class AgreementPdfService {
           final raster = await page.render(
             width: page.width * 2,
             height: page.height * 2,
-            format: PdfPageImageFormat.png,
+            format: pdfx.PdfPageImageFormat.png,
           );
           if (raster == null) {
             throw StateError('Unable to render agreement page for scanning.');

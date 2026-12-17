@@ -348,7 +348,7 @@ class LoansScreenState extends State<LoansScreen> {
         ? 0.0
         : (loan.repaidAmount / loan.amount).clamp(0.0, 1.0).toDouble();
     final statusColor = loan.isOverdue
-        ? const Color(0xFFD94841)
+        ? Theme.of(context).colorScheme.error
         : Theme.of(context).colorScheme.primary;
     final statusLabel = loan.isPaid
         ? 'Paid'
@@ -403,7 +403,7 @@ class LoansScreenState extends State<LoansScreen> {
                             tooltip: 'Loan options',
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                            icon: Icon(Icons.more_vert_rounded, size: 21, color: Color(0xFF536987)),
+                            icon: Icon(Icons.more_vert_rounded, size: 21, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             onSelected: (value) async {
                               if (value == 'edit') {
                                 final updated = await _editLoan(loan);
@@ -483,7 +483,7 @@ class LoansScreenState extends State<LoansScreen> {
                             value: progress, minHeight: 7,
                             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              loan.isOverdue ? const Color(0xFFE34D59) : const Color(0xFF28B879)),
+                              loan.isOverdue ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.tertiary),
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -595,8 +595,8 @@ class LoansScreenState extends State<LoansScreen> {
                     return Column(
                       children: repayments.map((repayment) {
                         final repaymentColor = loan.loanType == 'given'
-                            ? const Color(0xFF159B65)
-                            : const Color(0xFFE45B5B);
+                            ? Theme.of(context).colorScheme.tertiary
+                            : Theme.of(context).colorScheme.error;
                         final repaymentIcon = loan.loanType == 'given'
                             ? Icons.south_west_rounded
                             : Icons.north_east_rounded;
@@ -1022,7 +1022,7 @@ class LoansScreenState extends State<LoansScreen> {
                               Expanded(
                                 child: Row(
                                   children: [
-                                    Icon(Icons.receipt_long_rounded, color: Color(0xFFBCEBD7), size: 13),
+                                    Icon(Icons.receipt_long_rounded, color: Theme.of(context).colorScheme.onTertiaryContainer, size: 13),
                                     const SizedBox(width: 4),
                                     Flexible(
                                       child: Text('Total Loans  ${_loans.length}',
@@ -1037,7 +1037,7 @@ class LoansScreenState extends State<LoansScreen> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
-                                    Icon(Icons.warning_amber_rounded, color: Color(0xFFFFD18A), size: 13),
+                                    Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.onTertiaryContainer, size: 13),
                                     const SizedBox(width: 3),
                                     Flexible(
                                       child: Text('Overdue  $overdueCount',
@@ -1109,10 +1109,10 @@ class LoansScreenState extends State<LoansScreen> {
                         elevation: 2,
                         margin: const EdgeInsets.only(bottom: 12),
                         color: Theme.of(context).colorScheme.onPrimary,
-                        shadowColor: const Color(0xFF173D2E).withValues(alpha: 0.10),
+                        shadowColor: Colors.black.withValues(alpha: 0.10),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(22),
-                          side: const BorderSide(color: Color(0xFFE5ECF3)),
+                          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
                         ),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(22),
@@ -1131,10 +1131,10 @@ class LoansScreenState extends State<LoansScreen> {
                                         height: 44,
                                         decoration: BoxDecoration(
                                           color: loan.isAssetLinked
-                                              ? const Color(0xFFFFE8ED)
+                                              ? Theme.of(context).colorScheme.errorContainer
                                               : loan.loanType == 'taken'
-                                                  ? const Color(0xFFE4F0FF)
-                                                  : const Color(0xFFF0E9FF),
+                                                  ? Theme.of(context).colorScheme.primaryContainer
+                                                  : Theme.of(context).colorScheme.secondaryContainer,
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(
@@ -1144,10 +1144,10 @@ class LoansScreenState extends State<LoansScreen> {
                                                   ? Icons.account_balance_rounded
                                                   : Icons.person_rounded,
                                           color: loan.isAssetLinked
-                                              ? const Color(0xFFD92D48)
+                                              ? Theme.of(context).colorScheme.error
                                               : loan.loanType == 'taken'
-                                                  ? const Color(0xFF1763A8)
-                                                  : const Color(0xFF7252C7),
+                                                  ? Theme.of(context).colorScheme.primary
+                                                  : Theme.of(context).colorScheme.secondary,
                                           size: 23,
                                         ),
                                       ),
@@ -1163,7 +1163,7 @@ class LoansScreenState extends State<LoansScreen> {
                                               style: TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w800,
-                                                color: Color(0xFF101D3A),
+                                                color: Theme.of(context).colorScheme.onSurface,
                                               ),
                                             ),
                                             const SizedBox(height: 2),
@@ -1193,10 +1193,10 @@ class LoansScreenState extends State<LoansScreen> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: loan.isPaid
-                                              ? const Color(0xFFE8F1FF)
+                                              ? Theme.of(context).colorScheme.primaryContainer
                                               : loan.isOverdue
                                                   ? const Color(0xFFFFE9ED)
-                                                  : const Color(0xFFE7F8ED),
+                                                  : Theme.of(context).colorScheme.tertiaryContainer,
                                           borderRadius: BorderRadius.circular(22),
                                         ),
                                         child: Row(
@@ -1207,10 +1207,10 @@ class LoansScreenState extends State<LoansScreen> {
                                               height: 7,
                                               decoration: BoxDecoration(
                                                 color: loan.isPaid
-                                                    ? const Color(0xFF2674E8)
+                                                    ? Theme.of(context).colorScheme.secondary
                                                     : loan.isOverdue
-                                                        ? const Color(0xFFEA263F)
-                                                        : const Color(0xFF159B55),
+                                                        ? Theme.of(context).colorScheme.error
+                                                        : Theme.of(context).colorScheme.tertiary,
                                                 shape: BoxShape.circle,
                                               ),
                                             ),
@@ -1219,10 +1219,10 @@ class LoansScreenState extends State<LoansScreen> {
                                               statusLabel,
                                               style: TextStyle(
                                                 color: loan.isPaid
-                                                    ? const Color(0xFF2674E8)
+                                                    ? Theme.of(context).colorScheme.secondary
                                                     : loan.isOverdue
-                                                        ? const Color(0xFFDA233C)
-                                                        : const Color(0xFF11864A),
+                                                        ? Theme.of(context).colorScheme.error
+                                                        : Theme.of(context).colorScheme.tertiary,
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w800,
                                               ),
@@ -1244,7 +1244,7 @@ class LoansScreenState extends State<LoansScreen> {
                                           icon: const Icon(
                                             Icons.more_vert_rounded,
                                             size: 21,
-                                            color: Color(0xFF536987),
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                                           ),
                                           onSelected: (value) async {
                                             if (loan.isAssetLinked) return;
@@ -1292,7 +1292,7 @@ class LoansScreenState extends State<LoansScreen> {
                                         child: Icon(
                                           Icons.chevron_right_rounded,
                                           size: 23,
-                                          color: Color(0xFF536987),
+                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ],
@@ -1327,7 +1327,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                   Container(
                                                     width: 1,
                                                     height: 22,
-                                                    color: const Color(0xFFCAD5E3),
+                                                    color: Theme.of(context).colorScheme.outlineVariant,
                                                   ),
                                                   const SizedBox(width: 9),
                                                   Expanded(
@@ -1339,7 +1339,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                         style: TextStyle(
                                                           fontSize: 18,
                                                           fontWeight: FontWeight.w800,
-                                                          color: Color(0xFF101D3A),
+                                                          color: Theme.of(context).colorScheme.onSurface,
                                                         ),
                                                       ),
                                                     ),
@@ -1355,11 +1355,11 @@ class LoansScreenState extends State<LoansScreen> {
                                                       child: LinearProgressIndicator(
                                                         value: progress,
                                                         minHeight: 9,
-                                                        backgroundColor: const Color(0xFFE8EDF4),
+                                                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                                                         valueColor: AlwaysStoppedAnimation<Color>(
                                                           loan.isOverdue
-                                                              ? const Color(0xFFEF3155)
-                                                              : const Color(0xFF25B875),
+                                                              ? Theme.of(context).colorScheme.error
+                                                              : Theme.of(context).colorScheme.tertiary,
                                                         ),
                                                       ),
                                                     ),
@@ -1371,8 +1371,8 @@ class LoansScreenState extends State<LoansScreen> {
                                                       fontSize: 13,
                                                       fontWeight: FontWeight.w800,
                                                       color: loan.isOverdue
-                                                          ? const Color(0xFFEF3155)
-                                                          : const Color(0xFF159E61),
+                                                          ? Theme.of(context).colorScheme.error
+                                                          : Theme.of(context).colorScheme.tertiary,
                                                     ),
                                                   ),
                                                 ],
@@ -1385,7 +1385,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                     'Repaid: ${_money(loan.repaidAmount)}',
                                                     style: TextStyle(
                                                       fontSize: 12,
-                                                      color: Color(0xFF536987),
+                                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                                                     ),
                                                   ),
                                                   const SizedBox(height: 2),
@@ -1393,7 +1393,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                     'Remaining: ${_money(loan.remainingAmount)}',
                                                     style: TextStyle(
                                                       fontSize: 12,
-                                                      color: Color(0xFF536987),
+                                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                                                     ),
                                                   ),
                                                 ],
@@ -1405,7 +1405,7 @@ class LoansScreenState extends State<LoansScreen> {
                                         Container(
                                           width: 1,
                                           height: 88,
-                                          color: const Color(0xFFE0E8F1),
+                                          color: Theme.of(context).colorScheme.outlineVariant,
                                         ),
                                         const SizedBox(width: 10),
                                         Expanded(
@@ -1432,7 +1432,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                      padding: const EdgeInsets.symmetric(horizontal: 4),
                                                      minimumSize: const Size(0, 26),
                                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                     foregroundColor: const Color(0xFF1763A8),
+                                                     foregroundColor: Theme.of(context).colorScheme.primary,
                                                    ),
                                                    onPressed: () => _addRepayment(loan),
                                                    icon: Icon(Icons.payments_outlined, size: 17),

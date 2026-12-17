@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 
-import 'package:my_finance/app/screens/app_settings_screen.dart' show AppSettingsScreen;
 import 'package:my_finance/modules/space/screens/my_space_screen.dart';
 import 'package:my_finance/modules/vehicles/screens/vehicles_screen.dart';
 import 'package:my_finance/modules/finance/screens/exchange_rates_screen.dart';
@@ -78,11 +77,6 @@ class ModulesToolsPage extends StatelessWidget {
         'subtitle': 'Restore deleted records or permanently remove them',
         'icon': Icons.delete_outline_rounded,
       },
-      {
-        'title': 'Settings',
-        'subtitle': 'Manage app preferences, appearance and security',
-        'icon': Icons.settings_outlined,
-      },
 
     ];
 
@@ -110,9 +104,6 @@ class ModulesToolsPage extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (_) {
-                        if (feature['title'] == 'Settings') {
-                          return const AppSettingsScreen();
-                        }
                         if (feature['title'] == 'Vehicle Manager') {
                           return const VehiclesScreen();
                         }

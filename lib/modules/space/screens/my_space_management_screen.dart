@@ -123,7 +123,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               context,
               icon: Icons.library_music_rounded,
               title: 'Catalog Management',
-              subtitle: 'Manage artists, compositions, contributors, releases, tracks and territories',
+              subtitle: 'Manage catalog records and related details.',
               onTap: () => _open(context, _catalogManagementScreen(context)),
             ),
             const SizedBox(height: 9),

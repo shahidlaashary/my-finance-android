@@ -210,6 +210,7 @@ class _RecurringTransactionsScreenState
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
       backgroundColor: Colors.transparent,
       builder: (context) => _RecurringTransactionDialog(
         wallets: _wallets,
@@ -732,11 +733,7 @@ class _RecurringTransactionDialogState
   @override
   Widget build(BuildContext context) {
     final categories = _availableCategories;
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      clipBehavior: Clip.antiAlias,
-      child: Column(children: [
+    return Column(children: [
         AppFormSheetHeader(
           title: widget.existing == null ? 'Add Schedule' : 'Edit Schedule',
           onClose: _saving ? null : () => Navigator.pop(context, false),
@@ -835,6 +832,5 @@ class _RecurringTransactionDialogState
           SizedBox(width: 12),
           Expanded(child: FilledButton(onPressed: _saving ? null : _save, style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)), child: _saving ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.existing == null ? 'Save Schedule' : 'Update Schedule'))),
         ])),
-      ]),
-    );
+      ]);;
   }}

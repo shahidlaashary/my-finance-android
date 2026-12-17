@@ -18,7 +18,6 @@ My Finance is a personal and business management app. It brings financial record
 
 My Space is the workspace for personal files, music-business records and agreements. Its main sections are:
 
-- **Books** — organize PDF books, folders and reading progress with an in-app PDF reader.
 - **Docs** — manage document records, details and attachments.
 - **Studio** — AI Music creation, lyrics, recording and music-production tools.
 - **Work** — create and manage General and E-Stamp agreements, parties, clauses, templates, vendor stamps and agreement PDFs. Shared PDFs can optionally use the Scanned PDF Effect.

@@ -101,13 +101,13 @@ class AppTheme {
         brightness: Brightness.light,
       ),
       AppThemePreset.lightMode => const _AppThemePalette(
-        primary: Color(0xFF315FC4), secondary: Color(0xFF16865B), onSecondary: Colors.white,
-        background: Color(0xFFF3F6FC), surface: Color(0xFFFFFFFF),
-        surfaceContainer: Color(0xFFE9EFF9), text: Color(0xFF202B40),
-        input: Color(0xFFF8FAFE), onPrimary: Colors.white,
-        outline: Color(0xFFC7D1E2), muted: Color(0xFF68758B),
-        income: Color(0xFF16865B), expense: Color(0xFFD64D55),
-        warning: Color(0xFFAA6A12), success: Color(0xFF16865B),
+        primary: Color(0xFF315F98), secondary: Color(0xFF216B65), onSecondary: Colors.white,
+        background: Color(0xFFF4F6F9), surface: Color(0xFFFFFFFF),
+        surfaceContainer: Color(0xFFE8EDF3), text: Color(0xFF202A36),
+        input: Color(0xFFF8FAFC), onPrimary: Colors.white,
+        outline: Color(0xFF8795A5), muted: Color(0xFF596879),
+        income: Color(0xFF216B55), expense: Color(0xFFB9363E),
+        warning: Color(0xFF80520C), success: Color(0xFF216B55),
         brightness: Brightness.light,
       ),
       AppThemePreset.darkMode => const _AppThemePalette(
@@ -174,7 +174,45 @@ class AppTheme {
             shadow: Colors.black,
             surfaceTint: const Color(0xFFA9C7F7),
           )
-        : baseScheme;
+        : p.brightness == Brightness.light &&
+                preset == AppThemePreset.lightMode
+            ? baseScheme.copyWith(
+                primary: const Color(0xFF315F98),
+                onPrimary: Colors.white,
+                primaryContainer: const Color(0xFFDCE9F8),
+                onPrimaryContainer: const Color(0xFF102F52),
+                secondary: const Color(0xFF216B65),
+                onSecondary: Colors.white,
+                secondaryContainer: const Color(0xFFD1EAE5),
+                onSecondaryContainer: const Color(0xFF123D39),
+                tertiary: const Color(0xFF805B18),
+                onTertiary: Colors.white,
+                tertiaryContainer: const Color(0xFFF4E3BD),
+                onTertiaryContainer: const Color(0xFF382707),
+                error: const Color(0xFFB3261E),
+                onError: Colors.white,
+                errorContainer: const Color(0xFFF9DEDC),
+                onErrorContainer: const Color(0xFF410E0B),
+                surface: const Color(0xFFFFFFFF),
+                onSurface: const Color(0xFF202A36),
+                surfaceDim: const Color(0xFFE1E6ED),
+                surfaceBright: const Color(0xFFFFFFFF),
+                surfaceContainerLowest: const Color(0xFFFFFFFF),
+                surfaceContainerLow: const Color(0xFFF4F6F9),
+                surfaceContainer: const Color(0xFFE8EDF3),
+                surfaceContainerHigh: const Color(0xFFDFE6EE),
+                surfaceContainerHighest: const Color(0xFFD5DEE8),
+                onSurfaceVariant: const Color(0xFF465568),
+                outline: const Color(0xFF8795A5),
+                outlineVariant: const Color(0xFFC2CCD7),
+                inverseSurface: const Color(0xFF2B3440),
+                onInverseSurface: const Color(0xFFEFF3F8),
+                inversePrimary: const Color(0xFFA9C7F7),
+                scrim: Colors.black,
+                shadow: Colors.black,
+                surfaceTint: const Color(0xFF315F98),
+              )
+            : baseScheme;
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(13),

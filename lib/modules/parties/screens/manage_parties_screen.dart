@@ -563,7 +563,7 @@ class _ManagePartiesState extends State<ManageParties> {
                         itemBuilder: (_, index) {
                           final loan = loans[index];
                           final isGiven = loan.loanType == 'given';
-                          final color = isGiven ? const Color(0xFF168451) : const Color(0xFFB66A35);
+                          final color = isGiven ? Theme.of(context).colorScheme.tertiary : Theme.of(context).colorScheme.secondary;
                           final icon = isGiven ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded;
                           return Material(
                             color: Colors.transparent,
@@ -706,10 +706,10 @@ class _ManagePartiesState extends State<ManageParties> {
                     icon: Icon(Icons.close_rounded),
                   ),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: Theme.of(context).colorScheme.surface,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFE2EBE5))),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.3)),
                 ),
               ),
@@ -775,7 +775,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                   borderRadius: BorderRadius.circular(19),
                                   border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   boxShadow: [
-                                    BoxShadow(color: const Color(0xFF173F30).withValues(alpha: .055),
+                                    BoxShadow(color: Colors.black.withValues(alpha: .055),
                                       blurRadius: 14, offset: const Offset(0, 5)),
                                   ],
                                 ),
@@ -796,7 +796,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                                 padding: const EdgeInsets.all(2),
                                                 decoration: BoxDecoration(
                                                   shape: BoxShape.circle,
-                                                  gradient: LinearGradient(colors: [Color(0xFF16865D), Color(0xFFB9E2CB)]),
+                                                  gradient: LinearGradient(colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primaryContainer]),
                                                 ),
                                                 child: CircleAvatar(
                                                   radius: 23,
@@ -866,7 +866,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                             ),
                                             child: balances.isEmpty
                                                 ? Row(children: const [
-                                                    Icon(Icons.receipt_long_outlined, size: 16, color: Color(0xFF87958D)),
+                                                    Icon(Icons.receipt_long_outlined, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                                     SizedBox(width: 7),
                                                     Text('No loan history yet', style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
                                                   ])
@@ -875,7 +875,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                                     children: balances.map((item) {
                                                       final isReceivable = item['loan_type'] == 'given';
                                                       final amount = (item['outstanding'] as num?) ?? 0;
-                                                      final color = isReceivable ? const Color(0xFF168451) : const Color(0xFFB66A35);
+                                                      final color = isReceivable ? Theme.of(context).colorScheme.tertiary : Theme.of(context).colorScheme.secondary;
                                                       final bg = isReceivable ? Theme.of(context).colorScheme.tertiaryContainer : Theme.of(context).colorScheme.secondaryContainer;
                                                       final label = isReceivable ? 'Receivable' : 'Payable';
                                                       return Container(
@@ -897,9 +897,9 @@ class _ManagePartiesState extends State<ManageParties> {
                                           ],
                                           const SizedBox(height: 7),
                                           Row(children: const [
-                                            Icon(Icons.menu_book_outlined, size: 13, color: Color(0xFF87958D)),
+                                            Icon(Icons.menu_book_outlined, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                             SizedBox(width: 5),
-                                            Text('Tap to view ledger', style: TextStyle(fontSize: 9, color: Color(0xFF87958D), fontWeight: FontWeight.w600)),
+                                            Text('Tap to view ledger', style: TextStyle(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
                                             Spacer(),
                                             Text('PARTY', style: TextStyle(fontSize: 9, letterSpacing: 1.0, color: Theme.of(context).colorScheme.outline, fontWeight: FontWeight.w800)),
                                             SizedBox(width: 7),
@@ -931,7 +931,7 @@ class _ManagePartiesState extends State<ManageParties> {
       ),
       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
-          color: selected ? Colors.white : const Color(0xFF65756C))),
+          color: selected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant)),
         const SizedBox(width: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
@@ -940,7 +940,7 @@ class _ManagePartiesState extends State<ManageParties> {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text('$count', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800,
-            color: selected ? Colors.white : const Color(0xFF65756C))),
+            color: selected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant)),
         ),
       ]),
     ),
@@ -949,12 +949,12 @@ class _ManagePartiesState extends State<ManageParties> {
   Widget _partyInfo(IconData icon, String value) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 12, color: const Color(0xFF84938A)),
+      Icon(icon, size: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
       const SizedBox(width: 4),
       ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 190),
         child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 10, color: Color(0xFF6F7E75))),
+          style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ),
     ],
   );
@@ -967,7 +967,7 @@ class _ManagePartiesState extends State<ManageParties> {
       borderRadius: BorderRadius.circular(9),
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: TextStyle(fontSize: 9, color: Color(0xFF87958D))),
+      Text(label, style: TextStyle(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height: 2),
       Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
         style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w800)),

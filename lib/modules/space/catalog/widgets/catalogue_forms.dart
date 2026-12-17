@@ -1988,6 +1988,7 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     final allSelected = activeIds.isNotEmpty &&
         activeIds.every(_selectedPlatformIds.contains);
     final selectedCount = _selectedPlatformIds.length;
+    final hasActiveSelection = activeIds.any(_selectedPlatformIds.contains);
 
     return Container(
       decoration: BoxDecoration(
@@ -2010,8 +2011,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               dense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: 8),
               title: const Text('Select All'),
-              value: allSelected,
-              tristate: selectedCount > 0 && !allSelected,
+              value: allSelected ? true : (hasActiveSelection ? null : false),
+              tristate: true,
               onChanged: (checked) => setState(() {
                 if (checked == true) {
                   _selectedPlatformIds.addAll(activeIds);
@@ -2206,10 +2207,9 @@ class ReleaseForm extends CatalogueForms {
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     List<Map<String,Object?>> platforms = const [],
-    List<Map<String,Object?>> territories = const [],
     List<Map<String,Object?>> audioFiles = const [], required CatalogueFormSave onSave})
       : super(key:key,kind:'Release',artists:artists,labels:labels,companies:companies,publishers:publishers,
-          distributors:distributors,releases:releases,platforms:platforms,territories:territories,
+          distributors:distributors,releases:releases,platforms:platforms,
           audioFiles:audioFiles,onSave:onSave);
 }
 class CompositionForm extends CatalogueForms {

@@ -392,6 +392,19 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_release_distribution_routes_connection ON release_distribution_routes(connection_id)');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS distribution_connection_platforms (
+        connection_id TEXT NOT NULL,
+        platform_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (connection_id, platform_id),
+        FOREIGN KEY (connection_id)
+          REFERENCES distribution_connections(id) ON DELETE CASCADE,
+        FOREIGN KEY (platform_id)
+          REFERENCES catalog_platforms(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_distribution_connection_platforms_platform ON distribution_connection_platforms(platform_id)');
 
 
   }

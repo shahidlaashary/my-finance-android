@@ -417,9 +417,16 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   bool get _activeTabCanPop =>
       _tabNavigatorObservers[_selectedTabIndex]?.canPop ?? false;
-  bool get _canHandleBack => _activeTabCanPop || _canHandleCatalogueBack;
+  bool get _canHandleAiMusicBack =>
+      _selectedTabIndex == 3 && (_aiMusicKey.currentState?._selectedSectionIndex ?? 0) != 0;
+  bool get _canHandleBack =>
+      _activeTabCanPop || _canHandleCatalogueBack || _canHandleAiMusicBack;
 
   void _handleBack() {
+    if (_canHandleAiMusicBack) {
+      _aiMusicKey.currentState?.selectSection(0);
+      return;
+    }
     final navigator = _tabNavigatorKeys[_selectedTabIndex]?.currentState;
     if (navigator?.canPop() ?? false) {
       navigator!.pop();
@@ -459,9 +466,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       child: Scaffold(
       appBar: _activeTabCanPop ? null : AppBar(
         automaticallyImplyLeading: false,
-        leading: _canHandleCatalogueBack
+        leading: (_canHandleCatalogueBack || _canHandleAiMusicBack)
             ? IconButton(
-                tooltip: 'Back',
+                tooltip: 'Back to AI Music home',
                 icon: const Icon(Icons.arrow_back_rounded),
                 onPressed: _handleBack,
               )

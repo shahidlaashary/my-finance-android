@@ -16,14 +16,20 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
   final _routingService = DistributionRoutingService();
   List<Map<String, Object?>> _releases = [];
   List<Map<String, Object?>> _rows = [];
+  List<Map<String, Object?>> _deliveryRows = [];
   bool _loading = true;
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {
-    final results = await Future.wait([_service.connections(), _routingService.releases()]);
+    final results = await Future.wait([
+      _service.connections(),
+      _routingService.releases(),
+      _routingService.deliveryOverview(),
+    ]);
     if (mounted) setState(() {
       _rows = results[0] as List<Map<String, Object?>>;
       _releases = results[1] as List<Map<String, Object?>>;
+      _deliveryRows = results[2] as List<Map<String, Object?>>;
       _loading = false;
     });
   }
@@ -359,6 +365,68 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     );
   }
 
+  Widget _deliveryQueueSection() {
+    const statuses = <String, String>{
+      'awaiting_backend': 'Awaiting Backend',
+      'queued': 'Queued',
+      'submitted': 'Submitted',
+      'delivered': 'Delivered',
+      'failed': 'Failed',
+    };
+    final counts = <String, int>{
+      for (final status in statuses.keys)
+        status: _deliveryRows.where((row) => row['delivery_status'] == status).length,
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Delivery Queue & Status',
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              'Track the saved delivery route for each release and store. Status changes require the secure backend.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: statuses.entries.map((entry) => Chip(
+                label: Text('${entry.value}: ${counts[entry.key]}'),
+                visualDensity: VisualDensity.compact,
+              )).toList(),
+            ),
+            const Divider(height: 20),
+            if (_deliveryRows.isEmpty)
+              const Text('No delivery routes have been configured yet.')
+            else
+              ..._deliveryRows.map((row) {
+                final status = statuses[row['delivery_status']] ?? 'Unknown';
+                final method = row['delivery_method'] == 'distributor'
+                    ? 'Distributor'
+                    : 'Direct';
+                final integration = row['integration_name']?.toString();
+                return ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.outbox_outlined),
+                  title: Text(row['platform_name']?.toString() ?? 'Store'),
+                  subtitle: Text(
+                    '${row['release_title'] ?? 'Release'} • $method'
+                    '${integration == null ? '' : ' • $integration'}'
+                    ' • $status',
+                  ),
+                );
+              }),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _providerCapabilities() {
     final eligible = widget.platforms.where((p) =>
         DistributionProviderCapability.store(
@@ -415,6 +483,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         const SizedBox(height: 12),
         _providerCapabilities(),
         _releaseRoutingSection(),
+        _deliveryQueueSection(),
         _methodCard('Store Integration', 'Connect a store/platform through its supported API or partner access.', 'direct', Icons.api_outlined),
         _methodCard('Distributor Integration', 'Connect a distributor or aggregator account.', 'distributor', Icons.local_shipping_outlined),
         const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.'))),

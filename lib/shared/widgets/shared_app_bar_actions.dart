@@ -30,7 +30,7 @@ List<Widget> buildSharedAppBarActions(BuildContext context) {
         context,
         MaterialPageRoute(builder: (_) => const AppModulesPage()),
       ),
-      icon: const _CombineIcon(),
+      icon: const _AppModulesIcon(),
     ),
     IconButton(
       tooltip: 'Settings',
@@ -258,15 +258,15 @@ List<Widget> buildMainSectionAppBarActions(BuildContext context) {
     IconButton(
       tooltip: 'App Modules',
       onPressed: () => Navigator.pushNamed(context, '/app-modules'),
-      icon: const _CombineIcon(),
+      icon: const _AppModulesIcon(),
     ),
   ];
 }
 
 
-/// Lucide-style Combine icon used for the App Modules action.
-class _CombineIcon extends StatelessWidget {
-  const _CombineIcon();
+/// Lucide-style App Modules navigation icon.
+class _AppModulesIcon extends StatelessWidget {
+  const _AppModulesIcon();
 
   @override
   Widget build(BuildContext context) {
@@ -274,13 +274,13 @@ class _CombineIcon extends StatelessWidget {
         Theme.of(context).colorScheme.onSurface;
     return CustomPaint(
       size: const Size(24, 24),
-      painter: _CombineIconPainter(color),
+      painter: _AppModulesIconPainter(color),
     );
   }
 }
 
-class _CombineIconPainter extends CustomPainter {
-  const _CombineIconPainter(this.color);
+class _AppModulesIconPainter extends CustomPainter {
+  const _AppModulesIconPainter(this.color);
 
   final Color color;
 
@@ -335,6 +335,6 @@ class _CombineIconPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CombineIconPainter oldDelegate) =>
+  bool shouldRepaint(covariant _AppModulesIconPainter oldDelegate) =>
       oldDelegate.color != color;
 }

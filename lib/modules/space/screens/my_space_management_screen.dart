@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/screens/manage_vendors_screen.dart';
-import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/screens/import_export_catalog_screen.dart';
 import 'package:my_finance/modules/space/screens/industry_partners_screen.dart';
 import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
@@ -109,14 +108,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            _entry(
-              context,
-              icon: Icons.folder_open_rounded,
-              title: 'Space Tools',
-              subtitle: 'Manage folders and storage',
-              onTap: () => _open(context, const SpaceToolsScreen()),
-            ),
-            const SizedBox(height: 9),
             _entry(
               context,
               icon: Icons.business_center_rounded,

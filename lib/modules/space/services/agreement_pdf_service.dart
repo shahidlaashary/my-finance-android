@@ -1856,14 +1856,14 @@ class AgreementPdfService {
               // Very light desaturation gives the restrained tonal character
               // of a scanner without flattening dark text or signatures.
               final gray = red * .299 + green * .587 + blue * .114;
-              final desaturation = intensity * .38;
+              final desaturation = intensity * .78;
               red = red * (1 - desaturation) + gray * desaturation;
               green = green * (1 - desaturation) + gray * desaturation;
               blue = blue * (1 - desaturation) + gray * desaturation;
 
               final luminance = red * .299 + green * .587 + blue * .114;
               if (luminance > 218) {
-                final ageOpacity = age * .72;
+                final ageOpacity = age * .92;
                 red = red * (1 - ageOpacity) + 238 * ageOpacity;
                 green = green * (1 - ageOpacity) + 226 * ageOpacity;
                 blue = blue * (1 - ageOpacity) + 198 * ageOpacity;
@@ -1877,13 +1877,13 @@ class AgreementPdfService {
                     : ((edgeBand - edgeDistance) / edgeBand)
                         .clamp(0.0, 1.0)
                         .toDouble();
-                final shadowOpacity = edgeShadow * edgeFactor * .55;
+                final shadowOpacity = edgeShadow * edgeFactor * .82;
                 red *= 1 - shadowOpacity;
                 green *= 1 - shadowOpacity;
                 blue *= 1 - shadowOpacity;
               }
 
-              final noise = (random.nextDouble() * 2 - 1) * grain * 24.0;
+              final noise = (random.nextDouble() * 2 - 1) * grain * 48.0;
               decoded.setPixelRgb(
                 x,
                 y,
@@ -1897,7 +1897,7 @@ class AgreementPdfService {
           // Small, low-contrast paper specks are limited to near-white areas;
           // they never punch holes through printed content.
           final speckCount =
-              (width * height / 5000 * damage).round();
+              (width * height / 2500 * damage).round();
           for (var i = 0; i < speckCount; i++) {
             final centerX = random.nextInt(width);
             final centerY = random.nextInt(height);
@@ -1912,7 +1912,7 @@ class AgreementPdfService {
                 final luminance =
                     pixel.r * .299 + pixel.g * .587 + pixel.b * .114;
                 if (luminance > 238) {
-                  blendPixel(x, y, 164, 145, 112, .25 + damage * .55);
+                  blendPixel(x, y, 150, 128, 94, .35 + damage * .60);
                 }
               }
             }

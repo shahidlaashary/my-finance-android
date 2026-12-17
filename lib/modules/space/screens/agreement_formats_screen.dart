@@ -1285,7 +1285,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     if (confirmed != true || !mounted) return;
 
     final defaults = _service.defaults(widget.format);
-    defaults.addAll(await _service.getScannedPdfEffect());
+    defaults.addAll(AgreementFormatService.scannedPdfEffectDefaults);
     setState(() {
       _config = defaults;
       _pageNumberLabelController.text = 'Page';

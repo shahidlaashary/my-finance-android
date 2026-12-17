@@ -1289,7 +1289,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF183D2D).withValues(alpha: 0.035),
+                                      color: Colors.black.withValues(alpha: 0.035),
                                       blurRadius: 12,
                                       offset: const Offset(0, 3),
                                     ),
@@ -1378,7 +1378,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontSize: 10.5,
-                                                color: Color(0xFF9AA49F),
+                                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                                               ),
                                             ),
                                           ],
@@ -1406,7 +1406,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                                child: Text('Scheduled', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 9.5, fontWeight: FontWeight.w800)),
                                              )
                                            else if (isSourceRecord)
-                                            const Padding(padding: EdgeInsets.all(6), child: Icon(Icons.lock_outline_rounded, size: 16, color: Color(0xFF9AA49F)))
+                                            Padding(padding: const EdgeInsets.all(6), child: Icon(Icons.lock_outline_rounded, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant))
                                            else
                                            PopupMenuButton<String>(
                                             padding: EdgeInsets.zero,
@@ -1420,7 +1420,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                             ),
                                             icon: Icon(
                                               Icons.more_horiz,
-                                              color: Color(0xFF89958E),
+                                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                                               size: 19,
                                             ),
                                             onSelected: (value) {
@@ -1580,7 +1580,7 @@ class TransactionDetailScreen extends StatelessWidget {
                     if (isTransfer && toAmount != null) ...[
                       const SizedBox(height: 2),
                       Text('Received: ${toAmount.toStringAsFixed(2)}',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF65736B))),
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     ],
                   ],
                 ),
@@ -1617,7 +1617,7 @@ class TransactionDetailScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: const Color(0xFFE8EEE9)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

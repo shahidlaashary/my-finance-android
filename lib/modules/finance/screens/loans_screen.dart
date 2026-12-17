@@ -371,7 +371,7 @@ class LoansScreenState extends State<LoansScreen> {
               children: [
                 Card(
                   elevation: 2,
-                  shadowColor: const Color(0xFF173D2E).withValues(alpha: 0.08),
+                  shadowColor: Colors.black.withValues(alpha: 0.08),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                     side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
@@ -1177,7 +1177,7 @@ class LoansScreenState extends State<LoansScreen> {
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontSize: 11,
-                                                color: Color(0xFF5B6F91),
+                                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                                                 fontWeight: FontWeight.w500,
                                               ),
                                             ),

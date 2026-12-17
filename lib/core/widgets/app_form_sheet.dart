@@ -9,6 +9,7 @@ class AppFormSheet extends StatelessWidget {
     this.keyboardHeightFactor = .95,
     this.cornerRadius = 24,
     this.backgroundColor,
+    this.manageKeyboardInsets = true,
   });
 
   final Widget child;
@@ -16,6 +17,7 @@ class AppFormSheet extends StatelessWidget {
   final double keyboardHeightFactor;
   final double cornerRadius;
   final Color? backgroundColor;
+  final bool manageKeyboardInsets;
 
   static Future<T?> show<T>({
     required BuildContext context,
@@ -24,6 +26,7 @@ class AppFormSheet extends StatelessWidget {
     double keyboardHeightFactor = .95,
     double cornerRadius = 24,
     Color? backgroundColor,
+    bool manageKeyboardInsets = true,
     bool useRootNavigator = true,
   }) {
     return showModalBottomSheet<T>(
@@ -38,6 +41,7 @@ class AppFormSheet extends StatelessWidget {
         keyboardHeightFactor: keyboardHeightFactor,
         cornerRadius: cornerRadius,
         backgroundColor: backgroundColor,
+        manageKeyboardInsets: manageKeyboardInsets,
         child: builder(sheetContext),
       ),
     );
@@ -47,7 +51,7 @@ class AppFormSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.sizeOf(context).height;
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-    final maxHeight = keyboardHeight > 0
+    final maxHeight = manageKeyboardInsets && keyboardHeight > 0
         ? (screenHeight - keyboardHeight).clamp(220.0, screenHeight).toDouble() *
             keyboardHeightFactor
         : screenHeight * maxHeightFactor;
@@ -55,7 +59,7 @@ class AppFormSheet extends StatelessWidget {
     return AnimatedPadding(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: keyboardHeight),
+      padding: EdgeInsets.only(bottom: manageKeyboardInsets ? keyboardHeight : 0),
       child: SafeArea(
         top: false,
         child: ConstrainedBox(

@@ -1,6 +1,7 @@
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/currency/currency_catalog.dart';
@@ -660,11 +661,12 @@ class AssetsScreenState extends State<AssetsScreen> {
       },
     );
 
-    await showModalBottomSheet(
+    await AppFormSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      maxHeightFactor: .80,
+      keyboardHeightFactor: .95,
+      cornerRadius: 24,
+      manageKeyboardInsets: false,
       builder: (_) => assetForm,
     );
     disposeAssetControllers();

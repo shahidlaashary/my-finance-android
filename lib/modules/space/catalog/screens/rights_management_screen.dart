@@ -327,6 +327,7 @@ class _RightsManagementScreenState extends State<RightsManagementScreen> {
                                   ]),
                                 );
                               }).toList(),
+                ),
               ),
             ),
             const SizedBox(height: 12),

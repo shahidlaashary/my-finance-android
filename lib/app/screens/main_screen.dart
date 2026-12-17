@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -432,12 +433,6 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-    final maxSheetHeight = keyboardHeight > 0
-        ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight) * 0.95
-        : screenHeight * 0.70;
-
     return Column(
               children: [
                 const SizedBox(height: 10),

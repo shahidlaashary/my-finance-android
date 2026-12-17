@@ -241,12 +241,10 @@ class _ManagePartiesState extends State<ManageParties> {
               child: Form(
                 key: formKey,
                 child: Column(children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 10, 6),
-                    child: Row(children: [
-                      Expanded(child: Text(party == null ? 'Add New Party' : 'Edit Party', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
-                      IconButton(onPressed: () => Navigator.pop(sheetContext, false), icon: Icon(Icons.close_rounded)),
-                    ]),
+                  AppFormSheetHeader(
+                    title: party == null ? 'Add New Party' : 'Edit Party',
+                    onClose: () => Navigator.pop(sheetContext, false),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
                   ),
                   Expanded(
                     child: SingleChildScrollView(

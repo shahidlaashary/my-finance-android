@@ -217,10 +217,14 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      appBar: AppBar(
-        title: Text(
-          _isEditing ? 'Edit Stock Item' : 'Add Stock Item',
-          style: const TextStyle(fontWeight: FontWeight.w800),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(56),
+        child: Material(
+          color: theme.colorScheme.surface,
+          child: AppFormSheetHeader(
+            title: _isEditing ? 'Edit Stock Item' : 'Add Stock Item',
+            onClose: () => Navigator.of(context).pop(false),
+          ),
         ),
       ),
       body: Form(

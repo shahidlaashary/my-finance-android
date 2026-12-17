@@ -1648,12 +1648,12 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                 decoration: BoxDecoration(
                   color: selected
                       ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.12)
-                      : const Color(0xFFF4F7F5),
+                      : Theme.of(context).colorScheme.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: selected
                         ? Theme.of(context).colorScheme.primary
-                        : const Color(0xFFE8EEEA),
+                        : Theme.of(context).colorScheme.outlineVariant,
                     width: selected ? 1.5 : 1,
                   ),
                 ),

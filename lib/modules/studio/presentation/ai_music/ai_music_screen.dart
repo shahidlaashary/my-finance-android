@@ -715,16 +715,16 @@ class AiMusicScreenState extends State<AiMusicScreen> {
               subtitle: 'Start a new track', onTap: () => selectSection(1)),
             _homeActionCard(context, icon: Icons.multitrack_audio_rounded, title: 'Studio',
               subtitle: 'Edit and mix projects', onTap: () => selectSection(2)),
+            _homeActionCard(context, icon: Icons.mic_none_rounded, title: 'Recording',
+              subtitle: 'Record audio on this device', onTap: () => selectSection(3)),
             _homeActionCard(context, icon: Icons.library_music_rounded, title: 'Library',
-              subtitle: '${_projects.length} saved projects', onTap: () => selectSection(3)),
-            _homeActionCard(context, icon: Icons.build_circle_outlined, title: 'Tools',
-              subtitle: 'Audio and AI utilities', onTap: () => selectSection(6)),
+              subtitle: '${_projects.length} saved projects', onTap: () => selectSection(4)),
           ],
         ),
         const SizedBox(height: 18),
         Row(children: [
           Expanded(child: _heading(context, 'Recent projects', 'Continue where you left off.')),
-          TextButton(onPressed: () => selectSection(3), child: const Text('View all')),
+          TextButton(onPressed: () => selectSection(4), child: const Text('View all')),
         ]),
         if (recent.isEmpty)
           Card(child: Padding(
@@ -743,7 +743,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
               title: Text(project.title, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text('${project.genre} · ${project.language} · ${project.status}'),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => selectSection(3),
+              onTap: () => selectSection(4),
             ),
           )),
       ],
@@ -801,7 +801,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           title: const Text('Content ID & originality'),
           subtitle: const Text('Import a finished master, create its fingerprint and review reports'),
           trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => selectSection(3),
+          onTap: () => selectSection(4),
         )),
         Card(child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.record_voice_over_rounded)),
@@ -1136,7 +1136,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             const Text('Create or save a song project first to open its production workspace.'),
             const SizedBox(height: 10),
             FilledButton.icon(
-              onPressed: () => selectSection(0),
+              onPressed: () => selectSection(1),
               icon: const Icon(Icons.add),
               label: const Text('Create a song project'),
             ),
@@ -1209,7 +1209,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     if (_projects.isEmpty) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Icon(Icons.library_music_outlined, size: 48), const SizedBox(height: 12),
       const Text('Your song projects will appear here.'),
-      const SizedBox(height: 10), FilledButton(onPressed: () => selectSection(0), child: const Text('Create a song')),
+      const SizedBox(height: 10), FilledButton(onPressed: () => selectSection(1), child: const Text('Create a song')),
     ])));
     return ListView(padding: const EdgeInsets.all(16), children: [
       _heading(context, 'Your music library', _projects.length.toString() + ' saved projects'),
@@ -1291,53 +1291,23 @@ class AiMusicScreenState extends State<AiMusicScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const sections = <({String label, IconData icon})>[
-      (label: 'Home', icon: Icons.home_outlined),
-      (label: 'Create', icon: Icons.auto_awesome_outlined),
-      (label: 'Studio', icon: Icons.multitrack_audio_outlined),
-      (label: 'Recording', icon: Icons.mic_none_rounded),
-      (label: 'Library', icon: Icons.library_music_outlined),
-    ];
-    return DesignSystem.wrap(context, child: Column(children: [
-      Material(
-        color: Theme.of(context).colorScheme.surface,
-        child: SizedBox(height: 54, child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          itemCount: sections.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 6),
-          itemBuilder: (context, index) {
-            final selected = _selectedSectionIndex == index;
-            final colors = Theme.of(context).colorScheme;
-            return InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => selectSection(index),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  color: selected ? colors.secondaryContainer : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(sections[index].icon, size: 18, color: selected ? colors.onSecondaryContainer : colors.onSurfaceVariant),
-                  const SizedBox(width: 6),
-                  Text(sections[index].label, style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: selected ? colors.onSecondaryContainer : colors.onSurfaceVariant)),
-                ]),
-              ),
-            );
-          },
-        )),
-      ),
-      Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
-      Expanded(child: _loading ? const Center(child: CircularProgressIndicator())
-        : _error != null ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.error_outline_rounded, size: 42), const SizedBox(height: 10),
-          Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: const Text('Retry')),
-        ])))
-        : IndexedStack(index: _selectedSectionIndex, children: [
-          _homeTab(context), _createTab(context), _studioTab(context), const RecordingScreen(embedded: true), _libraryTab(context), _voicesTab(context), _toolsTab(context),
-        ])),
-    ]));
+    return DesignSystem.wrap(context, child: _loading
+      ? const Center(child: CircularProgressIndicator())
+      : _error != null
+          ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.error_outline_rounded, size: 42),
+              const SizedBox(height: 10),
+              Text(_error!, textAlign: TextAlign.center),
+              TextButton(onPressed: _load, child: const Text('Retry')),
+            ]))
+          : IndexedStack(index: _selectedSectionIndex, children: [
+              _homeTab(context),
+              _createTab(context),
+              _studioTab(context),
+              const RecordingScreen(embedded: true),
+              _libraryTab(context),
+              _voicesTab(context),
+              _toolsTab(context),
+            ]));
   }
 }

@@ -25,13 +25,28 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS artist_contributor_roles (
-        artist_id TEXT NOT NULL,
-        role TEXT NOT NULL,
+      CREATE TABLE IF NOT EXISTS catalog_contributors (
+        id TEXT PRIMARY KEY,
+        display_name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        legal_name TEXT,
+        email TEXT,
+        phone TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS contributor_roles (
+        contributor_id TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN (
+          'Arranger', 'Composer', 'Lyricist',
+          'Musician', 'Music Producer', 'Remixer'
+        )),
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
-        PRIMARY KEY (artist_id, role),
-        FOREIGN KEY (artist_id) REFERENCES artists(id) ON DELETE CASCADE
+        PRIMARY KEY (contributor_id, role),
+        FOREIGN KEY (contributor_id) REFERENCES catalog_contributors(id) ON DELETE CASCADE
       )
     ''');
     await db.execute('''

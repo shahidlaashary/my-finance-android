@@ -153,7 +153,7 @@ class RecycleBinDetailScreen extends StatelessWidget {
       appBar: AppBar(title: Text(tr('Deleted Item Details'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(18), border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2))), child: Column(children: [
-          const CircleAvatar(radius: 25, backgroundColor: Color(0x1F3979C6), child: Icon(Icons.delete_outline_rounded, color: Color(0xFF3979C6))),
+          CircleAvatar(radius: 25, backgroundColor: Theme.of(context).colorScheme.primaryContainer, child: Icon(Icons.delete_outline_rounded, color: Theme.of(context).colorScheme.onPrimaryContainer)),
           const SizedBox(height: 10),
           Text(item['entity_title']?.toString() ?? tr('Deleted item'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           Text(tr(item['entity_type']?.toString() ?? 'Item'), style: TextStyle(color: Theme.of(context).hintColor)),

@@ -1407,6 +1407,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final addKind = switch (tabName) {
         'Artists' => 'Artist',
         'Contributors' => 'Contributor',
+        'Contributors' => 'Contributor',
         'Labels' => 'Label',
         'Companies' => 'Company',
         'Publishers' => 'Publisher',

@@ -1,5 +1,6 @@
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/localization/app_text.dart';
@@ -56,15 +57,25 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     final salary = TextEditingController(text: member?['salary']?.toString() ?? '');
     final notes = TextEditingController(text: member?['notes']?.toString() ?? '');
     DateTime joined = DateTime.tryParse(member?['joined_at']?.toString() ?? '') ?? DateTime.now();
-    await showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: Colors.transparent, builder: (sheet) => StatefulBuilder(builder: (context, refresh) {
-        return Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-          child: Container(height: (MediaQuery.of(context).size.height - MediaQuery.of(context).viewInsets.bottom) * .88,
-            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
-            child: Column(children: [
-              const SizedBox(height: 12), Container(width: 42, height: 4, decoration: BoxDecoration(color: Theme.of(context).hintColor.withOpacity(.4), borderRadius: BorderRadius.circular(8))),
-              Padding(padding: const EdgeInsets.all(18), child: Row(children: [Expanded(child: Text(member == null ? tr('Add Staff') : tr('Edit Staff'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))), IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close))])),
-              Expanded(child: Form(key: key, child: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 22), children: [
+    await AppFormSheet.show<void>(
+      context: context,
+      maxHeightFactor: .88,
+      keyboardHeightFactor: .95,
+      cornerRadius: 24,
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, refresh) => Column(
+          children: [
+            const SizedBox(height: 12),
+            Container(width: 42, height: 4, decoration: BoxDecoration(color: Theme.of(context).hintColor.withOpacity(.4), borderRadius: BorderRadius.circular(8))),
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(children: [
+                Expanded(child: Text(member == null ? tr('Add Staff') : tr('Edit Staff'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
+                IconButton(onPressed: () => Navigator.pop(sheet), icon: const Icon(Icons.close)),
+              ]),
+            ),
+            Expanded(
+              child: Form(key: key, child: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 22), children: [
                 _field(name, 'Staff Name', Icons.person_outline, requiredField: true),
                 const SizedBox(height: 12), _field(phone, 'Phone', Icons.phone_outlined, keyboard: TextInputType.phone),
                 const SizedBox(height: 12), _field(role, 'Job Title', Icons.work_outline),
@@ -76,11 +87,12 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
                   try { await StaffService.saveStaff(id: member?['id'] as int?, name: name.text, phone: phone.text, role: role.text, salary: double.tryParse(salary.text) ?? 0, joinedAt: joined, notes: notes.text); await SoundSettingsService.instance.play(member == null ? 'save' : 'update'); if (sheet.mounted) Navigator.pop(sheet); await _load(); }
                   catch (e) { _message(e.toString()); }
                 }, child: Text(tr('Save Staff'))),
-              ]))),
-            ]),
-          ),
-        );
-      }));
+              ])),
+            ),
+          ],
+        ),
+      ),
+    );
     name.dispose(); phone.dispose(); role.dispose(); salary.dispose(); notes.dispose();
   }
 
@@ -96,11 +108,15 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     final note = TextEditingController();
     DateTime date = DateTime.now();
     final key = GlobalKey<FormState>();
-    await showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent,
-      builder: (sheet) => StatefulBuilder(builder: (context, refresh) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: Container(height: (MediaQuery.of(context).size.height - MediaQuery.of(context).viewInsets.bottom) * .82, padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
-          child: Form(key: key, child: ListView(children: [
+    await AppFormSheet.show<void>(
+      context: context,
+      maxHeightFactor: .82,
+      keyboardHeightFactor: .95,
+      cornerRadius: 24,
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, refresh) => Form(
+          key: key,
+          child: ListView(padding: const EdgeInsets.all(18), children: [
             Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: Theme.of(context).hintColor.withOpacity(.4), borderRadius: BorderRadius.circular(8)))),
             const SizedBox(height: 18), Text(tr('Pay Salary'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
             const SizedBox(height: 18), DropdownButtonFormField<int>(value: staffId, decoration: InputDecoration(labelText: tr('Staff Member'), border: const OutlineInputBorder()), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() { staffId = v; amount.text = _staff.firstWhere((s) => s['id'] == v)['salary'].toString(); }); }),
@@ -109,9 +125,10 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
             const SizedBox(height: 8), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Payment Date')), subtitle: Text(DateFormat.yMMMd().format(date)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) refresh(() => date = d); }),
             const SizedBox(height: 8), TextFormField(controller: note, maxLines: 2, decoration: InputDecoration(labelText: tr('Notes (optional)'), border: const OutlineInputBorder())),
             const SizedBox(height: 20), FilledButton(onPressed: () async { if (!key.currentState!.validate()) return; try { await StaffService.paySalary(staffId: staffId, amount: double.parse(amount.text), walletId: walletId, date: date, note: note.text); await SoundSettingsService.instance.play('expense'); if (sheet.mounted) Navigator.pop(sheet); await _load(); } catch (e) { _message(e.toString()); } }, child: Text(tr('Save Salary Payment'))),
-          ])),
+          ]),
         ),
-      )));
+      ),
+    );
     amount.dispose(); note.dispose();
   }
 
@@ -119,24 +136,25 @@ class _StaffScreenState extends State<StaffScreen> with SingleTickerProviderStat
     if (_staff.isEmpty) { _message(tr('Add staff first.')); return; }
     int staffId = _staff.first['id'] as int; String status = 'Present'; DateTime date = DateTime.now();
     final note = TextEditingController();
-    await showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent,
-      builder: (sheet) => StatefulBuilder(builder: (context, refresh) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: Container(height: (MediaQuery.of(context).size.height - MediaQuery.of(context).viewInsets.bottom) * .72, padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
-          child: ListView(children: [
-            Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: Theme.of(context).hintColor.withOpacity(.4), borderRadius: BorderRadius.circular(8)))),
-            const SizedBox(height: 18), Text(tr('Mark Attendance'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 18), DropdownButtonFormField<int>(value: staffId, decoration: InputDecoration(labelText: tr('Staff Member'), border: const OutlineInputBorder()), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => staffId = v); }),
-            const SizedBox(height: 12), DropdownButtonFormField<String>(value: status, decoration: InputDecoration(labelText: tr('Status'), border: const OutlineInputBorder()), items: ['Present','Absent','Late','Leave','Half Day'].map((s) => DropdownMenuItem(value: s, child: Text(tr(s)))).toList(), onChanged: (v) { if (v != null) refresh(() => status = v); }),
-            const SizedBox(height: 8), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Date')), subtitle: Text(DateFormat.yMMMd().format(date)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) refresh(() => date = d); }),
-            TextField(controller: note, maxLines: 2, decoration: InputDecoration(labelText: tr('Notes (optional)'), border: const OutlineInputBorder())),
-            const SizedBox(height: 20), FilledButton(onPressed: () async { try { await StaffService.saveAttendance(staffId: staffId, date: date, status: status, note: note.text); await SoundSettingsService.instance.play('save'); if (sheet.mounted) Navigator.pop(sheet); await _load(); } catch (e) { _message(e.toString()); } }, child: Text(tr('Save Attendance'))),
-          ]),
-        ),
-      )));
+    await AppFormSheet.show<void>(
+      context: context,
+      maxHeightFactor: .72,
+      keyboardHeightFactor: .95,
+      cornerRadius: 24,
+      builder: (sheet) => StatefulBuilder(
+        builder: (context, refresh) => ListView(padding: const EdgeInsets.all(18), children: [
+          Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: Theme.of(context).hintColor.withOpacity(.4), borderRadius: BorderRadius.circular(8)))),
+          const SizedBox(height: 18), Text(tr('Mark Attendance'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 18), DropdownButtonFormField<int>(value: staffId, decoration: InputDecoration(labelText: tr('Staff Member'), border: const OutlineInputBorder()), items: _staff.map((s) => DropdownMenuItem(value: s['id'] as int, child: Text(s['name'].toString()))).toList(), onChanged: (v) { if (v != null) refresh(() => staffId = v); }),
+          const SizedBox(height: 12), DropdownButtonFormField<String>(value: status, decoration: InputDecoration(labelText: tr('Status'), border: const OutlineInputBorder()), items: ['Present','Absent','Late','Leave','Half Day'].map((s) => DropdownMenuItem(value: s, child: Text(tr(s)))).toList(), onChanged: (v) { if (v != null) refresh(() => status = v); }),
+          const SizedBox(height: 8), ListTile(contentPadding: EdgeInsets.zero, title: Text(tr('Date')), subtitle: Text(DateFormat.yMMMd().format(date)), trailing: const Icon(Icons.calendar_month), onTap: () async { final d = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(2100)); if (d != null) refresh(() => date = d); }),
+          TextField(controller: note, maxLines: 2, decoration: InputDecoration(labelText: tr('Notes (optional)'), border: const OutlineInputBorder())),
+          const SizedBox(height: 20), FilledButton(onPressed: () async { try { await StaffService.saveAttendance(staffId: staffId, date: date, status: status, note: note.text); await SoundSettingsService.instance.play('save'); if (sheet.mounted) Navigator.pop(sheet); await _load(); } catch (e) { _message(e.toString()); } }, child: Text(tr('Save Attendance'))),
+        ]),
+      ),
+    );
     note.dispose();
   }
-
 
   Widget _compactRecordCard({
     required IconData icon,

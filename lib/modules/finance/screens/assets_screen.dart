@@ -343,24 +343,7 @@ class AssetsScreenState extends State<AssetsScreen> {
               }
             } catch (e) { _message('PDF select error: $e'); }
           }
-          final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-          final screenHeight = MediaQuery.sizeOf(context).height;
-          final keyboardOpen = keyboardHeight > 0;
-          final maxHeight = keyboardOpen
-              ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight) * .95
-              : screenHeight * .72;
-          return AnimatedPadding(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(bottom: keyboardHeight),
-            child: SafeArea(
-              top: false,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxHeight),
-                child: Container(
-                  decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-                  child: Form(
+          return Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: Form(
                     key: formKey,
                     child: SingleChildScrollView(
                       primary: false,
@@ -369,13 +352,8 @@ class AssetsScreenState extends State<AssetsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: Theme.of(context).dividerColor, borderRadius: BorderRadius.circular(10)))),
-                          SizedBox(height: 12),
-                          Row(children: [
-                            Expanded(child: Text(asset == null ? 'Add Asset' : 'Edit Asset', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface))),
-                            IconButton(onPressed: () => _closeAssetForm(sheetContext), icon: Icon(Icons.close_rounded), color: Theme.of(context).hintColor),
-                          ]),
-                          SizedBox(height: 10),
+                          AppFormSheetHeader(title: asset == null ? 'Add Asset' : 'Edit Asset', onClose: () => _closeAssetForm(sheetContext)),
+                          const SizedBox(height: 10),
                           TextFormField(controller: nameController, decoration: fieldDecoration('Asset Name', Icons.inventory_2_outlined),
                             validator: (v) => v == null || v.trim().isEmpty ? appText(context, 'Enter asset name', 'اثاثے کا نام درج کریں') : null),
                           SizedBox(height: 12),
@@ -653,11 +631,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                         ],
                       ),
                     ),
-                  ),
-                ),
-              ),
-            ),
-          );
+                  ));;
       },
     );
 
@@ -666,7 +640,6 @@ class AssetsScreenState extends State<AssetsScreen> {
       maxHeightFactor: .80,
       keyboardHeightFactor: .95,
       cornerRadius: 24,
-      manageKeyboardInsets: false,
       builder: (_) => assetForm,
     );
     disposeAssetControllers();

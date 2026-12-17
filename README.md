@@ -63,6 +63,15 @@ Studio provides a music-creation workspace with:
 - Shared form-sheet experience for supported create/edit forms.
 - Recycle Bin for supported record types.
 
+## Developer Documentation
+
+Technical setup, code organization, testing, CI and platform guidance are maintained separately:
+
+- [Developer Guide](docs/DEVELOPER_GUIDE.md)
+- [Cross-platform Architecture](docs/CROSS_PLATFORM_ARCHITECTURE.md)
+- [Application Architecture](lib/README.md)
+- [All technical documents](docs/)
+
 ## Repository
 
 https://github.com/shahidlaashary/my-finance-android

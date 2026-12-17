@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -264,12 +265,13 @@ class LoansScreenState extends State<LoansScreen> {
     DateTime? dueDate = loan.dueDate == null ? null : DateTime.tryParse(loan.dueDate!);
     bool saved = false;
     try {
-      saved = await showModalBottomSheet<bool>(
+      saved = await AppFormSheet.show<bool>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.transparent,
-        builder: (sheetContext) => StatefulBuilder(
+        maxHeightFactor: .98, manageKeyboardInsets: false,
+      builder: (sheetContext) => StatefulBuilder(
           builder: (context, setSheetState) => Padding(
             padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
             child: Container(

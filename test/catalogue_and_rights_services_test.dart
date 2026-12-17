@@ -187,9 +187,24 @@ void main() {
       title: 'Platform-linked Release', releaseType: 'single');
     await catalogue.replaceReleasePlatforms(releaseId, [
       spotify['id'].toString(), appleMusic['id'].toString(),
-    ]);
+    ], distribution: {
+      spotify['id'].toString(): {
+        'scope': 'countries',
+        'territoryIds': [canada['id'].toString()],
+      },
+      appleMusic['id'].toString(): {
+        'scope': 'worldwide',
+        'territoryIds': <String>[],
+      },
+    });
     expect((await catalogue.releasePlatformIds(releaseId)).toSet(),
       {spotify['id'].toString(), appleMusic['id'].toString()});
+    final savedDistribution = await catalogue.releasePlatformTerritories(releaseId);
+    expect(savedDistribution[spotify['id'].toString()], {
+      'scope': 'countries',
+      'territoryIds': [canada['id'].toString()],
+    });
+    expect(savedDistribution[appleMusic['id'].toString()]?['scope'], 'worldwide');
 
     await catalogue.savePlatform(id: spotify['id'].toString(),
       name: 'Spotify', type: 'streaming', active: false,

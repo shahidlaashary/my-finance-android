@@ -463,23 +463,11 @@ class _RightsEntryScreenState extends State<_RightsEntryScreen> {
     final editing = widget.record != null;
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 12, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${editing ? 'Edit' : 'Add'} ${widget.kind}',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close),
-                tooltip: 'Close',
-              ),
-            ],
-          ),
+        AppFormSheetHeader(
+          title: '${editing ? 'Edit' : 'Add'} ${widget.kind}',
+          onClose: () => Navigator.of(context).pop(),
+          padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+          titleStyle: Theme.of(context).textTheme.titleLarge,
         ),
         const Divider(height: 1),
         Expanded(

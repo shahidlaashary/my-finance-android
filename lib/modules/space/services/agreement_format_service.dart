@@ -159,7 +159,6 @@ class AgreementFormatService {
         if (value.containsKey(key)) key: value[key],
     };
     for (final key in scannedPdfEffectKeys.where((key) =>
-        key != 'scannedPdfEffectEnabled' &&
         key != 'scannedPdfEffectEnabled')) {
       merged[key] = ((merged[key] as num?)?.toDouble() ??
               (scannedPdfEffectDefaults[key] as double))

@@ -1517,7 +1517,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                 value: enabled,
                 onChanged: (value) => setState(() {
                   _config['scannedPdfEffectEnabled'] = value;
-                  _config['scannedPdfEffectApproved'] = false;
                 }),
               ),
             ]),

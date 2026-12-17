@@ -43,7 +43,7 @@ The Parties module is the shared source for party-management screens and party o
 
 - `app/my_finance_app.dart` — root Material application, routes, theme and app-lock gate.
 - `app/screens/main_screen.dart` — primary bottom navigation and central create-action sheet.
-- `app/screens/modules_tools_page.dart` — Modules & Tools navigation.
+- `app/screens/app_modules_page.dart` — App Modules navigation.
 - `app/screens/app_settings_screen.dart` — settings and appearance entry points.
 
 ## Automated Test Organization

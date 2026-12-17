@@ -262,16 +262,6 @@ class RecycleBinService {
       final key = table.substring('vehicle_manager_data_v1:'.length);
       ownerType = key == 'vehicles' ? 'vehicle' : key == 'fuel_logs' ? 'vehicle_fuel' : key == 'expenses' ? 'vehicle_expense' : null;
     }
-    if (table == 'space_items') {
-      try {
-        final record = Map<String, dynamic>.from(jsonDecode(item['payload']?.toString() ?? '{}') as Map);
-        final path = record['file_path']?.toString();
-        if (path != null && path.isNotEmpty) { final file = File(path); if (await file.exists()) await file.delete(); }
-      } on FileSystemException { /* best effort cleanup */ }
-    }
-    if (ownerType != null && sourceId != null) {
-      await AttachmentService.deleteOwnerAttachments(ownerType: ownerType, ownerId: sourceId);
-    }
     if (table == 'assets') {
       final raw = item['related_payload']?.toString();
       if (raw != null && raw.isNotEmpty) {

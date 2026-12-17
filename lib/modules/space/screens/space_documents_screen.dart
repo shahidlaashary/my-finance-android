@@ -248,15 +248,9 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      maxHeightFactor: .92, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
-          final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-          final screenHeight = MediaQuery.sizeOf(context).height;
-          final maxHeight = keyboardHeight > 0
-              ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight) * .95
-              : screenHeight * .86;
-
           Future<void> chooseFiles() async {
             try {
               final result = await FilePicker.platform.pickFiles(
@@ -352,21 +346,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
             );
           }
 
-          return AnimatedPadding(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(bottom: keyboardHeight),
-            child: SafeArea(
-              top: false,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxHeight),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-                  child: Form(
+          return Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: Form(
                     key: formKey,
                     child: SingleChildScrollView(
                       primary: false,
@@ -375,16 +355,6 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Center(
-                            child: Container(
-                              width: 38, height: 4,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFD9E0DC),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 12),
                           AppFormSheetHeader(
                             title: document == null ? 'Add Document' : 'Edit Document',
                             onClose: () => Navigator.pop(sheetContext),
@@ -646,11 +616,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                         ],
                       ),
                     ),
-                  ),
-                ),
-              ),
-            ),
-          );
+                  ));;
         },
       ),
     );

@@ -1941,8 +1941,7 @@ class AgreementPdfService {
     final scanConfig =
         await AgreementFormatService.instance.getScannedPdfEffect();
     final useScannedCopy =
-        scanConfig['scannedPdfEffectEnabled'] == true &&
-        scanConfig['scannedPdfEffectApproved'] == true;
+        scanConfig['scannedPdfEffectEnabled'] == true;
     final bytes = useScannedCopy
         ? await buildScanned(data, scanConfig: scanConfig)
         : await build(data);

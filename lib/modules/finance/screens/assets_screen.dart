@@ -869,7 +869,7 @@ class AssetsScreenState extends State<AssetsScreen> {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 4,
-                backgroundColor: const Color(0xFFE8EDF4),
+                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                 valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
             ),
@@ -926,12 +926,12 @@ class AssetsScreenState extends State<AssetsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: asset.isSold ? const Color(0xFFFFE9ED) : const Color(0xFFE7F8ED),
+                  color: asset.isSold ? Theme.of(context).colorScheme.errorContainer : Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(asset.isSold ? 'SOLD' : 'ACTIVE',
                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800,
-                    color: asset.isSold ? const Color(0xFFDA233C) : const Color(0xFF11864A))),
+                    color: asset.isSold ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
               ),
               PopupMenuButton<String>(
                 tooltip: 'Manage Asset',

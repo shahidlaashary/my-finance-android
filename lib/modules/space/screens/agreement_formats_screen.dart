@@ -1638,7 +1638,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             _slider('Heading Font Size', 'headingFontSize', 10, 24, .5),
             _slider('Line Spacing', 'lineSpacing', 0, 10, .5),
             const SizedBox(height: 8),
-            _scannedPdfEffectSettings(),
             const SizedBox(height: 4),
             Row(children: [
               Expanded(child: Text('Document Fields & Controls', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
@@ -1647,6 +1646,8 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             ]),
             _stageSection('Stage 1', fields),
             _stageSection('Stage 2', fields),
+            const SizedBox(height: 8),
+            _scannedPdfEffectSettings(),
           ],
         );
       },

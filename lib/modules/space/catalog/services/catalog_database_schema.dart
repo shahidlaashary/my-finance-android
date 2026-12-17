@@ -406,6 +406,28 @@ class CatalogDatabaseSchema {
     ''');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_distribution_connection_platforms_platform ON distribution_connection_platforms(platform_id)');
 
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS distribution_delivery_attempts (
+        id TEXT PRIMARY KEY,
+        release_id TEXT NOT NULL,
+        platform_id TEXT NOT NULL,
+        connection_id TEXT,
+        delivery_method TEXT NOT NULL CHECK (delivery_method IN ('direct', 'distributor')),
+        attempt_number INTEGER NOT NULL CHECK (attempt_number > 0),
+        status TEXT NOT NULL CHECK (status IN ('queued', 'submitted', 'delivered', 'failed')),
+        request_reference TEXT,
+        response_summary TEXT,
+        error_message TEXT,
+        attempted_at TEXT NOT NULL,
+        FOREIGN KEY (release_id, platform_id)
+          REFERENCES release_platforms(release_id, platform_id) ON DELETE CASCADE,
+        FOREIGN KEY (connection_id)
+          REFERENCES distribution_connections(id) ON DELETE SET NULL
+      )
+    ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_distribution_delivery_attempts_release ON distribution_delivery_attempts(release_id, attempted_at DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_distribution_delivery_attempts_platform ON distribution_delivery_attempts(platform_id, attempted_at DESC)');
+
 
   }
 }

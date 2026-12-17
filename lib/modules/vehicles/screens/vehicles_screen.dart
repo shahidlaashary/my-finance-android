@@ -963,7 +963,13 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         final cards=[('Vehicle',Icons.directions_car_outlined,_green),('Fuel',Icons.local_gas_station_outlined,Theme.of(ctx).colorScheme.tertiary),('Expense',Icons.build_outlined,Theme.of(ctx).colorScheme.error),('Reminder',Icons.notifications_active_outlined,Theme.of(ctx).colorScheme.secondary)];
         return Padding(padding:EdgeInsets.only(bottom:MediaQuery.viewInsetsOf(ctx).bottom),child:SafeArea(top:false,child:Container(constraints:BoxConstraints(maxHeight:MediaQuery.sizeOf(ctx).height*.88),decoration:BoxDecoration(color:Theme.of(ctx).colorScheme.surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(26))),padding:const EdgeInsets.fromLTRB(14,10,14,16),child:SingleChildScrollView(keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Center(child:Container(width:38,height:4,decoration:BoxDecoration(color:Theme.of(ctx).dividerColor,borderRadius:BorderRadius.circular(8)))),const SizedBox(height:12),
-          Text(heading(),style:TextStyle(fontSize:19,fontWeight:FontWeight.w800,color:_ink)),const SizedBox(height:8),
+          AppFormSheetHeader(
+            title: heading(),
+            onClose: () => Navigator.pop(sheet),
+            titleStyle: TextStyle(fontSize:19,fontWeight:FontWeight.w800,color:_ink),
+            padding: EdgeInsets.zero,
+          ),
+          const SizedBox(height:8),
           LayoutBuilder(builder:(context,constraints){
             final cardWidth=constraints.maxWidth<376?(constraints.maxWidth-18)/4:88.0;
             return Row(mainAxisAlignment:MainAxisAlignment.center,children:[

@@ -190,7 +190,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
 
   Color _color(String value) {
     try { return Color(int.parse(value.replaceFirst('#', '0xFF'))); }
-    catch (_) { return Colors.red.shade800; }
+    catch (_) { return Theme.of(context).colorScheme.error; }
   }
 
   Future<void> _editVendorStamp([Map<String, Object?>? stamp]) async {
@@ -285,7 +285,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 if (stamp == null && (stampCounts[vendorId] ?? 0) >= VendorStampService.maxStampsPerVendor)
                   const Padding(
                     padding: EdgeInsets.only(top: 4),
-                    child: Text('This vendor has reached the 5-stamp limit.', style: TextStyle(color: Colors.red)),
+                    child: Text('This vendor has reached the 5-stamp limit.', style: TextStyle(color: Theme.of(context).colorScheme.error)),
                   ),
               ],
               const SizedBox(height: 7),

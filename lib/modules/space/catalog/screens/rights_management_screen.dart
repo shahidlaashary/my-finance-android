@@ -5,9 +5,10 @@ import '../services/rights_management_service.dart';
 import 'rights_reports_screen.dart';
 
 class RightsManagementScreen extends StatelessWidget {
-  const RightsManagementScreen({super.key, this.onOpenSection});
+  const RightsManagementScreen({super.key, this.onOpenSection, this.showAppBar = true});
 
   final ValueChanged<String>? onOpenSection;
+  final bool showAppBar;
 
   static const _sections = <({String title, String subtitle, String kind, IconData icon})>[
     (title: 'Rights Holder', subtitle: 'Manage Rights Holders', kind: 'Rights Holder', icon: Icons.people_outline_rounded),
@@ -59,7 +60,7 @@ class RightsManagementScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Rights Management')),
+      appBar: showAppBar ? AppBar(title: const Text('Rights Management')) : null,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [

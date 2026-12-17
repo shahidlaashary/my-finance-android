@@ -251,7 +251,7 @@ class _StatusCard extends StatelessWidget {
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(19), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
       child: Row(children: [
-        SizedBox(width: 110, height: 110, child: CustomPaint(painter: _RingPainter(values: vals.map((v) => v.toDouble()).toList(), colors: cols),
+        SizedBox(width: 110, height: 110, child: CustomPaint(painter: _RingPainter(values: vals.map((v) => v.toDouble()).toList(), colors: cols, lineColor: Theme.of(context).colorScheme.surfaceContainerHighest),
           child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('$total', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 24, fontWeight: FontWeight.w900)),
             Text('RECORDS', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 8, letterSpacing: .8)),
@@ -374,7 +374,8 @@ class _BarRow extends StatelessWidget {
 class _RingPainter extends CustomPainter {
   final List<double> values;
   final List<Color> colors;
-  const _RingPainter({required this.values, required this.colors});
+  final Color lineColor;
+  const _RingPainter({required this.values, required this.colors, required this.lineColor});
   @override
   void paint(Canvas canvas, Size size) {
     final total = values.fold<double>(0, (a, b) => a + b);

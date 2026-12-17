@@ -37,7 +37,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.viewInsetsOf(context).bottom + 20),
         child: Form(key: form, child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(row == null ? (method == 'direct' ? 'Direct Integration' : 'Distributor Delivery') : 'Edit Connection',
+            Text(row == null ? (method == 'direct' ? 'Store Integration' : 'Distributor Integration') : 'Edit Integration',
               style: Theme.of(context).textTheme.titleLarge),
             DropdownButtonFormField<String>(
               value: provider.isEmpty ? null : provider,
@@ -46,7 +46,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               onChanged: (v) => refresh(() => provider = v ?? ''),
               validator: (v) => v == null ? 'Select a provider' : null,
             ),
-            TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Connection Name'),
+            TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Integration Name'),
               validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null),
             TextFormField(controller: account, decoration: const InputDecoration(labelText: 'Account / Partner Name')),
             TextFormField(controller: url, decoration: const InputDecoration(labelText: 'API Base URL'), keyboardType: TextInputType.url),
@@ -85,11 +85,11 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     return Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [Icon(icon), const SizedBox(width: 10), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: Theme.of(context).textTheme.titleMedium), Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-      ])), IconButton(tooltip: 'Add connection', onPressed: () => _edit(method), icon: const Icon(Icons.add))]),
-      if (rows.isEmpty) const Text('No connection added yet.'),
-      ...rows.map((r) => ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.link),
+      ])), IconButton(tooltip: 'Add Integration', onPressed: () => _edit(method), icon: const Icon(Icons.add))]),
+      if (rows.isEmpty) const Text('No integrations added yet.'),
+      ...rows.map((r) => ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.hub_outlined),
         title: Text(r['name'].toString()),
-        subtitle: Text('Backend Pending • ${r['is_enabled'] == 1 ? 'Enabled' : 'Disabled'}'),
+        subtitle: Text('Integration Pending • ${r['is_enabled'] == 1 ? 'Enabled' : 'Disabled'}'),
         onTap: () => _edit(method, r),
         trailing: PopupMenuButton<String>(onSelected: (v) async {
           if (v == 'edit') await _edit(method, r);
@@ -104,13 +104,13 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Distribution Management')),
+    appBar: AppBar(title: const Text('Distribution Integrations')),
     body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
       onRefresh: _load, child: ListView(padding: const EdgeInsets.all(12), children: [
         const Text('Set up how releases will be delivered. Both methods remain available for selection.'),
         const SizedBox(height: 12),
-        _methodCard('Direct Integration', 'Connect a store/platform through its supported API or partner access.', 'direct', Icons.api_outlined),
-        _methodCard('Distributor Delivery', 'Connect a distributor or aggregator account.', 'distributor', Icons.local_shipping_outlined),
+        _methodCard('Store Integration', 'Connect a store/platform through its supported API or partner access.', 'direct', Icons.api_outlined),
+        _methodCard('Distributor Integration', 'Connect a distributor or aggregator account.', 'distributor', Icons.local_shipping_outlined),
         const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.'))),
       ]),
     ),

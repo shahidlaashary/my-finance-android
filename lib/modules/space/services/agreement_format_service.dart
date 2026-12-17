@@ -11,6 +11,25 @@ class AgreementFormatService {
 
   static const formats = ['General', 'E-Stamp'];
   static const _storagePrefix = 'space_agreement_format_v1_';
+  static const _scannedPdfEffectKey = 'agreement_scanned_pdf_effect';
+  static const scannedPdfEffectKeys = <String>[
+    'scannedPdfEffectEnabled',
+    'scannedPdfEffectApproved',
+    'scannedPdfScanIntensity',
+    'scannedPdfPaperAge',
+    'scannedPdfPaperDamage',
+    'scannedPdfGrain',
+    'scannedPdfEdgeShadow',
+  ];
+  static const scannedPdfEffectDefaults = <String, Object?>{
+    'scannedPdfEffectEnabled': false,
+    'scannedPdfEffectApproved': false,
+    'scannedPdfScanIntensity': 35.0,
+    'scannedPdfPaperAge': 15.0,
+    'scannedPdfPaperDamage': 5.0,
+    'scannedPdfGrain': 20.0,
+    'scannedPdfEdgeShadow': 15.0,
+  };
   static const defaultDeclarationEnglish =
       'This agreement has been prepared with the consent of both parties. All terms and conditions have been accepted after being read and understood.';
   static const defaultDeclarationUrdu =
@@ -93,13 +112,6 @@ class AgreementFormatService {
       'bodyFontSize': 10.5,
       'headingFontSize': 17.0,
       'lineSpacing': 3.0,
-      'scannedPdfEffectEnabled': false,
-      'scannedPdfEffectApproved': false,
-      'scannedPdfScanIntensity': 35.0,
-      'scannedPdfPaperAge': 15.0,
-      'scannedPdfPaperDamage': 5.0,
-      'scannedPdfGrain': 20.0,
-      'scannedPdfEdgeShadow': 15.0,
       'barcodeEnabled': true,
       'qrCodeEnabled': true,
       'vendorStampPosition': 'belowQrCode',
@@ -124,6 +136,40 @@ class AgreementFormatService {
         'required': const ['party_one', 'applicant', 'agreement_date'].contains(field['key']),
       }).toList(),
     };
+  }
+
+  Future<Map<String, Object?>> getScannedPdfEffect() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_scannedPdfEffectKey);
+    if (raw == null || raw.isEmpty) {
+      return Map<String, Object?>.from(scannedPdfEffectDefaults);
+    }
+    try {
+      return <String, Object?>{
+        ...scannedPdfEffectDefaults,
+        ...Map<String, dynamic>.from(jsonDecode(raw) as Map),
+      };
+    } catch (_) {
+      return Map<String, Object?>.from(scannedPdfEffectDefaults);
+    }
+  }
+
+  Future<void> saveScannedPdfEffect(Map<String, Object?> value) async {
+    final merged = <String, Object?>{
+      ...scannedPdfEffectDefaults,
+      for (final key in scannedPdfEffectKeys)
+        if (value.containsKey(key)) key: value[key],
+    };
+    for (final key in scannedPdfEffectKeys.where((key) =>
+        key != 'scannedPdfEffectEnabled' &&
+        key != 'scannedPdfEffectApproved')) {
+      merged[key] = ((merged[key] as num?)?.toDouble() ??
+              (scannedPdfEffectDefaults[key] as double))
+          .clamp(0.0, 100.0)
+          .toDouble();
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_scannedPdfEffectKey, jsonEncode(merged));
   }
 
   Future<Map<String, Object?>> getFormat(String format) async {

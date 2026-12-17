@@ -185,6 +185,19 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                                 .toList();
                             if (platformMatches.isEmpty) return const SizedBox.shrink();
                             final platform = platformMatches.first;
+                            final capability = DistributionProviderCapability.store(
+                              name: platform['name'].toString(),
+                              platformType: platform['platform_type']?.toString() ?? '',
+                            );
+                            if (!capability.canReceiveReleaseDelivery) {
+                              return Card(
+                                child: ListTile(
+                                  leading: const Icon(Icons.info_outline),
+                                  title: Text(platform['name'].toString()),
+                                  subtitle: Text(capability.label + ' • Not eligible for release delivery routing'),
+                                ),
+                              );
+                            }
                             final method = methods[platformId] ?? 'direct';
                             final available = _rows.where((row) =>
                               row['method'] == method &&
@@ -245,6 +258,14 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                 FilledButton(
                   onPressed: platformIds.isEmpty ? null : () async {
                     for (final platformId in platformIds) {
+                      final matching = widget.platforms.where(
+                        (p) => p['id'].toString() == platformId).toList();
+                      if (matching.isEmpty) continue;
+                      final capability = DistributionProviderCapability.store(
+                        name: matching.first['name'].toString(),
+                        platformType: matching.first['platform_type']?.toString() ?? '',
+                      );
+                      if (!capability.canReceiveReleaseDelivery) continue;
                       await _routingService.saveRoute(
                         releaseId: releaseId,
                         platformId: platformId,

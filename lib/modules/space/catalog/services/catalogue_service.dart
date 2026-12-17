@@ -1102,7 +1102,6 @@ class CatalogueService {
         final marks = List.filled(ids.length, '?').join(',');
         switch (entry.key) {
           case 'Artist':
-            await txn.delete('artist_contributor_roles', where: 'artist_id IN ($marks)', whereArgs: ids);
             await txn.delete('composition_credits', where: 'artist_id IN ($marks)', whereArgs: ids);
             await txn.delete('artists', where: 'id IN ($marks)', whereArgs: ids);
             break;

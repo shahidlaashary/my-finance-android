@@ -1447,6 +1447,120 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     ]);
   }
 
+  Future<void> _previewScannedPdfEffect() async {
+    final approved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => AgreementScannedPreviewScreen(
+          format: widget.format,
+          scanConfig: Map<String, Object?>.from(_config),
+        ),
+      ),
+    );
+    if (approved == true && mounted) {
+      setState(() => _config['scannedPdfEffectApproved'] = true);
+    }
+  }
+
+  Widget _scanEffectSlider(String label, String key) {
+    final value = ((_config[key] as num?)?.toDouble() ?? 0)
+        .clamp(0.0, 100.0)
+        .toDouble();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(children: [
+          Expanded(child: Text(label)),
+          Text('${value.round()}%'),
+        ]),
+        Slider(
+          value: value,
+          min: 0,
+          max: 100,
+          divisions: 20,
+          onChanged: (next) => setState(() {
+            _config[key] = next;
+            _config['scannedPdfEffectApproved'] = false;
+          }),
+        ),
+      ],
+    );
+  }
+
+  Widget _scannedPdfEffectSettings() {
+    final enabled = _config['scannedPdfEffectEnabled'] == true;
+    final approved = _config['scannedPdfEffectApproved'] == true;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Scanned PDF Effect',
+                      style: TextStyle(fontWeight: FontWeight.w700)),
+                    SizedBox(height: 2),
+                    Text(
+                      'Apply a natural scanned-paper look to shared PDFs only.',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: enabled,
+                onChanged: (value) => setState(() {
+                  _config['scannedPdfEffectEnabled'] = value;
+                  _config['scannedPdfEffectApproved'] = false;
+                }),
+              ),
+            ]),
+            if (enabled) ...[
+              const Divider(height: 18),
+              _scanEffectSlider('Scan Intensity', 'scannedPdfScanIntensity'),
+              _scanEffectSlider('Paper Age', 'scannedPdfPaperAge'),
+              _scanEffectSlider('Paper Damage', 'scannedPdfPaperDamage'),
+              _scanEffectSlider('Scan Grain', 'scannedPdfGrain'),
+              _scanEffectSlider('Edge Shadow', 'scannedPdfEdgeShadow'),
+              const SizedBox(height: 4),
+              OutlinedButton.icon(
+                onPressed: _previewScannedPdfEffect,
+                icon: const Icon(Icons.document_scanner_outlined),
+                label: const Text('Preview Sample'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(40),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(children: [
+                Icon(
+                  approved ? Icons.verified_outlined : Icons.info_outline,
+                  size: 16,
+                  color: approved
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    approved
+                        ? 'Sample design approved. Save to apply on Share.'
+                        : 'Preview and approve the sample before this effect is used.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ]),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
@@ -1540,7 +1654,9 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             _slider('Body Font Size', 'bodyFontSize', 8, 16, .5),
             _slider('Heading Font Size', 'headingFontSize', 10, 24, .5),
             _slider('Line Spacing', 'lineSpacing', 0, 10, .5),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            _scannedPdfEffectSettings(),
+            const SizedBox(height: 4),
             Row(children: [
               Expanded(child: Text('Document Fields & Controls', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
               TextButton.icon(onPressed: _addCustomField,
@@ -1549,6 +1665,75 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
             _stageSection('Stage 1', fields),
             _stageSection('Stage 2', fields),
           ],
+        );
+      },
+    ),
+  );
+}
+
+class AgreementScannedPreviewScreen extends StatelessWidget {
+  const AgreementScannedPreviewScreen({
+    super.key,
+    required this.format,
+    required this.scanConfig,
+  });
+
+  final String format;
+  final Map<String, Object?> scanConfig;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('Scanned PDF Sample'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Approve Look'),
+        ),
+        const SizedBox(width: 8),
+      ],
+    ),
+    body: FutureBuilder<Map<String, Object?>>(
+      future: AgreementFormatService.instance.sampleAgreement(format),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(
+            child: Text('Unable to prepare sample: ${snapshot.error}'),
+          );
+        }
+        final sample = snapshot.data!;
+        final config = Map<String, Object?>.from(
+          sample['format_config'] as Map,
+        );
+        final pageFormat = switch (config['pageSize']) {
+          'Legal' => PdfPageFormat.legal,
+          'Letter' => PdfPageFormat.letter,
+          'A3' => PdfPageFormat.a3,
+          'A5' => PdfPageFormat.a5,
+          'Custom Size' => PdfPageFormat(
+            ((config['customPageWidthMm'] as num?)?.toDouble() ?? 210) *
+                PdfPageFormat.mm,
+            ((config['customPageHeightMm'] as num?)?.toDouble() ?? 297) *
+                PdfPageFormat.mm,
+          ),
+          _ => PdfPageFormat.a4,
+        };
+        return PdfPreview(
+          build: (selectedPageFormat) =>
+              AgreementPdfService.instance.buildScanned(
+            sample,
+            pageFormat: selectedPageFormat,
+            scanConfig: scanConfig,
+          ),
+          initialPageFormat: pageFormat,
+          canChangePageFormat: false,
+          allowPrinting: false,
+          allowSharing: false,
+          canDebug: false,
+          pdfFileName: '${format.replaceAll(' ', '_')}_Scanned_Sample.pdf',
         );
       },
     ),

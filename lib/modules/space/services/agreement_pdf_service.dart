@@ -7,6 +7,8 @@ import 'package:pdf_multilingual/pdf_multilingual.dart' as ml;
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:image/image.dart' as img;
+import 'package:pdfx/pdfx.dart';
 import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/services/agreement_format_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
@@ -1763,8 +1765,184 @@ class AgreementPdfService {
     return document.save();
   }
 
+  /// Creates a rasterized, naturally scanned copy for external sharing only.
+  /// The normal build() path remains vector-based and unchanged for in-app use.
+  Future<Uint8List> buildScanned(
+    Map<String, Object?> data, {
+    PdfPageFormat? pageFormat,
+    Map<String, Object?>? scanConfig,
+  }) async {
+    final resolved = await _resolveFormat(data);
+    final originalBytes = await build(data, pageFormat: pageFormat);
+    return _applyScannedEffect(
+      originalBytes,
+      scanConfig ?? _formatConfig(resolved),
+      pageFormat: pageFormat ?? _pageFormat(resolved),
+    );
+  }
+
+  Future<Uint8List> _applyScannedEffect(
+    Uint8List sourceBytes,
+    Map<String, Object?> config, {
+    required PdfPageFormat pageFormat,
+  }) async {
+    final sourceDocument = await PdfDocument.openData(sourceBytes);
+    final scannedDocument = pw.Document();
+    try {
+      for (var pageNumber = 1;
+          pageNumber <= sourceDocument.pagesCount;
+          pageNumber++) {
+        final page = await sourceDocument.getPage(pageNumber);
+        try {
+          final raster = await page.render(
+            width: page.width * 2,
+            height: page.height * 2,
+            format: PdfPageImageFormat.png,
+            forPrint: true,
+          );
+          if (raster == null) {
+            throw StateError('Unable to render agreement page for scanning.');
+          }
+          final decoded = img.decodePng(raster.bytes);
+          if (decoded == null) {
+            throw StateError('Unable to process scanned agreement page.');
+          }
+
+          final intensity =
+              ((config['scannedPdfScanIntensity'] as num?)?.toDouble() ?? 35)
+                  .clamp(0, 100) / 100;
+          final age =
+              ((config['scannedPdfPaperAge'] as num?)?.toDouble() ?? 15)
+                  .clamp(0, 100) / 100;
+          final damage =
+              ((config['scannedPdfPaperDamage'] as num?)?.toDouble() ?? 5)
+                  .clamp(0, 100) / 100;
+          final grain =
+              ((config['scannedPdfGrain'] as num?)?.toDouble() ?? 20)
+                  .clamp(0, 100) / 100;
+          final edgeShadow =
+              ((config['scannedPdfEdgeShadow'] as num?)?.toDouble() ?? 15)
+                  .clamp(0, 100) / 100;
+
+          final random = math.Random(pageNumber * 7919 + 17);
+          final width = decoded.width;
+          final height = decoded.height;
+          final edgeBand = math.min(width, height) * .045;
+
+          int channel(num value) => value.round().clamp(0, 255).toInt();
+          void blendPixel(int x, int y, int targetR, int targetG,
+              int targetB, double opacity) {
+            if (opacity <= 0) return;
+            final pixel = decoded.getPixel(x, y);
+            decoded.setPixelRgb(
+              x,
+              y,
+              channel(pixel.r * (1 - opacity) + targetR * opacity),
+              channel(pixel.g * (1 - opacity) + targetG * opacity),
+              channel(pixel.b * (1 - opacity) + targetB * opacity),
+            );
+          }
+
+          for (var y = 0; y < height; y++) {
+            for (var x = 0; x < width; x++) {
+              final pixel = decoded.getPixel(x, y);
+              var red = pixel.r.toDouble();
+              var green = pixel.g.toDouble();
+              var blue = pixel.b.toDouble();
+
+              // Very light desaturation gives the restrained tonal character
+              // of a scanner without flattening dark text or signatures.
+              final gray = red * .299 + green * .587 + blue * .114;
+              final desaturation = intensity * .10;
+              red = red * (1 - desaturation) + gray * desaturation;
+              green = green * (1 - desaturation) + gray * desaturation;
+              blue = blue * (1 - desaturation) + gray * desaturation;
+
+              final luminance = red * .299 + green * .587 + blue * .114;
+              if (luminance > 232) {
+                final ageOpacity = age * .13;
+                red = red * (1 - ageOpacity) + 246 * ageOpacity;
+                green = green * (1 - ageOpacity) + 240 * ageOpacity;
+                blue = blue * (1 - ageOpacity) + 226 * ageOpacity;
+
+                final edgeDistance = math.min(
+                  math.min(x, width - 1 - x),
+                  math.min(y, height - 1 - y),
+                ).toDouble();
+                final edgeFactor = edgeBand <= 0
+                    ? 0.0
+                    : ((edgeBand - edgeDistance) / edgeBand)
+                        .clamp(0.0, 1.0)
+                        .toDouble();
+                final shadowOpacity = edgeShadow * edgeFactor * .075;
+                red *= 1 - shadowOpacity;
+                green *= 1 - shadowOpacity;
+                blue *= 1 - shadowOpacity;
+              }
+
+              final noise = (random.nextDouble() * 2 - 1) * grain * 2.2;
+              decoded.setPixelRgb(
+                x,
+                y,
+                channel(red + noise),
+                channel(green + noise),
+                channel(blue + noise),
+              );
+            }
+          }
+
+          // Small, low-contrast paper specks are limited to near-white areas;
+          // they never punch holes through printed content.
+          final speckCount =
+              (width * height / 25000 * damage).round();
+          for (var i = 0; i < speckCount; i++) {
+            final centerX = random.nextInt(width);
+            final centerY = random.nextInt(height);
+            final radius = 1 + random.nextInt(2);
+            for (var dy = -radius; dy <= radius; dy++) {
+              for (var dx = -radius; dx <= radius; dx++) {
+                if (dx * dx + dy * dy > radius * radius) continue;
+                final x = centerX + dx;
+                final y = centerY + dy;
+                if (x < 0 || x >= width || y < 0 || y >= height) continue;
+                final pixel = decoded.getPixel(x, y);
+                final luminance =
+                    pixel.r * .299 + pixel.g * .587 + pixel.b * .114;
+                if (luminance > 238) {
+                  blendPixel(x, y, 190, 177, 151, .12 + damage * .12);
+                }
+              }
+            }
+          }
+
+          final pageImage = Uint8List.fromList(img.encodePng(decoded));
+          scannedDocument.addPage(pw.Page(
+            pageFormat: pageFormat,
+            margin: pw.EdgeInsets.zero,
+            build: (_) => pw.Image(
+              pw.MemoryImage(pageImage),
+              fit: pw.BoxFit.fill,
+            ),
+          ));
+        } finally {
+          await page.close();
+        }
+      }
+      return scannedDocument.save();
+    } finally {
+      await sourceDocument.close();
+    }
+  }
+
   Future<void> shareAgreement(Map<String, Object?> data) async {
-    final bytes = await build(data);
+    final resolved = await _resolveFormat(data);
+    final scanConfig = _formatConfig(resolved);
+    final useScannedCopy =
+        scanConfig['scannedPdfEffectEnabled'] == true &&
+        scanConfig['scannedPdfEffectApproved'] == true;
+    final bytes = useScannedCopy
+        ? await buildScanned(data, scanConfig: scanConfig)
+        : await build(data);
     final safeName = _value(data, 'title', 'Music Rights Agreement')
       .replaceAll(RegExp(r'[^a-zA-Z0-9 _-]'), '').trim().replaceAll(' ', '_');
     await Printing.sharePdf(bytes: bytes,

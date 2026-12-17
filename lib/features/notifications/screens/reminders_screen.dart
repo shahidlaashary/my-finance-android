@@ -70,12 +70,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      maxHeightFactor: .92, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            18, 18, 18, MediaQuery.of(context).viewInsets.bottom + 18,
-          ),
+          padding: const EdgeInsets.all(18),
           child: SingleChildScrollView(
             child: Form(
               key: formKey,

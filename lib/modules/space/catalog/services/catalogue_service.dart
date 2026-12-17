@@ -79,52 +79,90 @@ class CatalogueService {
     });
   }
 
+  static const List<String> contributorRoleOptions = [
+    'Arranger', 'Composer', 'Lyricist',
+    'Musician', 'Music Producer', 'Remixer',
+  ];
+
   Future<List<Map<String, Object?>>> contributors() async =>
       (await _db).rawQuery('''
-        SELECT a.id, a.display_name, a.legal_name,
+        SELECT c.id, c.display_name, c.legal_name, c.email, c.phone, c.notes,
           (
             SELECT GROUP_CONCAT(role, ', ')
             FROM (
-              SELECT role FROM artist_contributor_roles
-              WHERE artist_id = a.id
+              SELECT role FROM contributor_roles
+              WHERE contributor_id = c.id
               ORDER BY role COLLATE NOCASE
             )
           ) AS contributor_roles
-        FROM artists a
-        WHERE EXISTS (
-          SELECT 1 FROM artist_contributor_roles r WHERE r.artist_id = a.id
-        )
-        ORDER BY a.display_name COLLATE NOCASE
+        FROM catalog_contributors c
+        ORDER BY c.display_name COLLATE NOCASE
       ''');
 
-  Future<void> setArtistContributorRoles(String artistId, List<String> roles) async {
-    if (artistId.trim().isEmpty) throw ArgumentError('Artist is required.');
-    const allowed = <String>{
-      'Artist', 'Arranger', 'Composer', 'Lyricist',
-      'Musician', 'Music Producer', 'Remixer',
+  Future<void> saveContributor({
+    String? id,
+    required String displayName,
+    String? legalName,
+    String? email,
+    String? phone,
+    String? notes,
+  }) async {
+    final name = displayName.trim();
+    if (name.isEmpty) throw ArgumentError('Contributor name is required.');
+    final db = await _db;
+    final now = _now();
+    final values = <String, Object?>{
+      'display_name': name,
+      'legal_name': _nullableText(legalName),
+      'email': _nullableText(email),
+      'phone': _nullableText(phone),
+      'notes': _nullableText(notes),
+      'updated_at': now,
     };
+    if (id == null) {
+      await db.insert('catalog_contributors', {
+        'id': _id('contributor'),
+        ...values,
+        'created_at': now,
+      });
+    } else {
+      final updated = await db.update('catalog_contributors', values,
+          where: 'id = ?', whereArgs: [id]);
+      if (updated == 0) throw ArgumentError('Contributor does not exist.');
+    }
+  }
+
+  String? _nullableText(String? value) {
+    final text = value?.trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+
+  Future<void> setContributorRoles(String contributorId, List<String> roles) async {
+    if (contributorId.trim().isEmpty) throw ArgumentError('Contributor is required.');
     final selected = roles.map((role) => role.trim())
-        .where((role) => allowed.contains(role)).toSet();
+        .where(contributorRoleOptions.contains).toSet();
     final db = await _db;
     final now = _now();
     await db.transaction((txn) async {
-      final artist = await txn.query('artists', columns: ['id'],
-          where: 'id = ?', whereArgs: [artistId], limit: 1);
-      if (artist.isEmpty) throw ArgumentError('Selected Artist does not exist.');
-      await txn.delete('artist_contributor_roles',
-          where: 'artist_id = ?', whereArgs: [artistId]);
+      final contributor = await txn.query('catalog_contributors',
+          columns: ['id'], where: 'id = ?', whereArgs: [contributorId], limit: 1);
+      if (contributor.isEmpty) throw ArgumentError('Selected Contributor does not exist.');
+      await txn.delete('contributor_roles',
+          where: 'contributor_id = ?', whereArgs: [contributorId]);
       for (final role in selected) {
-        await txn.insert('artist_contributor_roles', {
-          'artist_id': artistId, 'role': role,
-          'created_at': now, 'updated_at': now,
+        await txn.insert('contributor_roles', {
+          'contributor_id': contributorId,
+          'role': role,
+          'created_at': now,
+          'updated_at': now,
         });
       }
     });
   }
 
-  Future<void> deleteArtistContributorRoles(String artistId) async {
-    await (await _db).delete('artist_contributor_roles',
-        where: 'artist_id = ?', whereArgs: [artistId]);
+  Future<void> deleteContributor(String contributorId) async {
+    await (await _db).delete('catalog_contributors',
+        where: 'id = ?', whereArgs: [contributorId]);
   }
 
   Future<void> ensureDefaultTerritories() async {

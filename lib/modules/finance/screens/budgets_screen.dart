@@ -1,5 +1,6 @@
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -120,9 +121,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13), isDense: true);
 
-    await showModalBottomSheet(
-      context: context, isScrollControlled: true, useSafeArea: true,
-      backgroundColor: Colors.transparent, elevation: 0,
+    await AppFormSheet.show<void>(
+      context: context,
+      maxHeightFactor: .80,
+      keyboardHeightFactor: .95,
+      cornerRadius: 24,
+      manageKeyboardInsets: false,
       builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) {
         final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
         final screenHeight = MediaQuery.sizeOf(context).height;

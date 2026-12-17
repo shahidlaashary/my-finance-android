@@ -249,7 +249,7 @@ class _AssetPurchaseEntryFormState extends State<AssetPurchaseEntryForm> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAF9),
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(13),
                 border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               ),

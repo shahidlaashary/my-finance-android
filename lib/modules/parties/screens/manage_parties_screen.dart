@@ -865,7 +865,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                               borderRadius: BorderRadius.circular(13),
                                             ),
                                             child: balances.isEmpty
-                                                ? Row(children: const [
+                                                ? Row(children: [
                                                     Icon(Icons.receipt_long_outlined, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                                     SizedBox(width: 7),
                                                     Text('No loan history yet', style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),

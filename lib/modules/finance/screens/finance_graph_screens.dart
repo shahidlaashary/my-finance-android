@@ -5,9 +5,6 @@ import 'package:my_finance/modules/finance/models/loans_model.dart';
 import 'package:my_finance/modules/finance/services/assets_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
 
-const _bg = Color(0xFF101B2D), _card = Color(0xFF18263B), _card2 = Color(0xFF203149);
-const _line = Color(0xFF2B3D54), _muted = Color(0xFF9AABC0), _white = Color(0xFFF4F7FB);
-const _teal = Color(0xFF36C6B0), _blue = Color(0xFF65A8FF), _rose = Color(0xFFFF7D91);
 
 /// Asset values aur un se mutaliq financial progress ka graph dikhata hai.
 class AssetGraphScreen extends StatefulWidget {
@@ -96,9 +93,9 @@ class _DashboardState extends State<_Dashboard> {
     final metric = compareBase ? (widget.assets ? 'Purchase value' : 'Original amount')
       : (widget.assets ? 'Current / sale value' : 'Outstanding');
     return Scaffold(
-      backgroundColor: _bg,
-      appBar: AppBar(backgroundColor: _bg, foregroundColor: _white, elevation: 0,
-        title: Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(backgroundColor: Theme.of(context).scaffoldBackgroundColor, foregroundColor: Theme.of(context).colorScheme.onSurface, elevation: 0,
+        title: Text(widget.title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
       body: all.isEmpty ? const _Empty() : ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
@@ -108,12 +105,12 @@ class _DashboardState extends State<_Dashboard> {
             currencyCount: currencySet.length),
           const SizedBox(height: 13),
           Row(children: [
-            Expanded(child: _Kpi(label: 'Active', value: '$active', color: _teal, icon: Icons.radio_button_checked_rounded)),
+            Expanded(child: _Kpi(label: 'Active', value: '$active', color: Theme.of(context).colorScheme.primary, icon: Icons.radio_button_checked_rounded)),
             const SizedBox(width: 8),
-            Expanded(child: _Kpi(label: widget.assets ? 'Sold' : 'Paid', value: '$closed', color: _blue, icon: Icons.check_circle_outline_rounded)),
+            Expanded(child: _Kpi(label: widget.assets ? 'Sold' : 'Paid', value: '$closed', color: Theme.of(context).colorScheme.secondary, icon: Icons.check_circle_outline_rounded)),
             if (!widget.assets) ...[
               const SizedBox(width: 8),
-              Expanded(child: _Kpi(label: 'Overdue', value: '$overdue', color: _rose, icon: Icons.warning_amber_rounded)),
+              Expanded(child: _Kpi(label: 'Overdue', value: '$overdue', color: Theme.of(context).colorScheme.error, icon: Icons.warning_amber_rounded)),
             ],
           ]),
           const SizedBox(height: 20),
@@ -125,25 +122,25 @@ class _DashboardState extends State<_Dashboard> {
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(17), border: Border.all(color: _line)),
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('FILTER RECORDS', style: TextStyle(color: _muted, fontSize: 9, letterSpacing: 1, fontWeight: FontWeight.w900)),
+              Text('FILTER RECORDS', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9, letterSpacing: 1, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
               SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
                 for (final f in labels) ...[
                   ChoiceChip(label: Text(f), selected: filter == f, onSelected: (_) => setState(() => filter = f),
-                    showCheckmark: false, selectedColor: _teal,
-                    backgroundColor: _card2, side: BorderSide(color: filter == f ? _teal : _line),
-                    labelStyle: TextStyle(color: filter == f ? _bg : _muted, fontSize: 10, fontWeight: FontWeight.w800),
+                    showCheckmark: false, selectedColor: Theme.of(context).colorScheme.primary,
+                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh, side: BorderSide(color: filter == f ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant),
+                    labelStyle: TextStyle(color: filter == f ? Theme.of(context).scaffoldBackgroundColor : Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800),
                     visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 4)),
                   const SizedBox(width: 5),
                 ],
               ])),
               const SizedBox(height: 10),
-              Container(height: 1, color: _line),
+              Container(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
               const SizedBox(height: 9),
               Row(children: [
-                const Expanded(child: Text('Compare values', style: TextStyle(color: _muted, fontSize: 10, fontWeight: FontWeight.w700))),
+                Expanded(child: Text('Compare values', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700))),
                 _Toggle(label: widget.assets ? 'Current / Sale' : 'Outstanding', selected: !compareBase,
                   onTap: () => setState(() => compareBase = false)),
                 const SizedBox(width: 5),
@@ -159,7 +156,7 @@ class _DashboardState extends State<_Dashboard> {
               value: value, metric: metric, money: money, assets: widget.assets),
           const SizedBox(height: 5),
           Text('${visible.length} records • ${currencies.length} currencies',
-            textAlign: TextAlign.center, style: const TextStyle(color: _muted, fontSize: 10, fontWeight: FontWeight.w600)),
+            textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -183,17 +180,17 @@ class _Hero extends StatelessWidget {
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Container(width: 42, height: 42, decoration: BoxDecoration(color: _teal.withValues(alpha: .15), borderRadius: BorderRadius.circular(13)),
-          child: Icon(icon, color: _teal, size: 22)),
+        Container(width: 42, height: 42, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: .15), borderRadius: BorderRadius.circular(13)),
+          child: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 22)),
         const SizedBox(width: 11),
-        Expanded(child: Text(subtitle, style: const TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w600))),
-        const Icon(Icons.insights_rounded, color: _teal, size: 23),
+        Expanded(child: Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w600))),
+        Icon(Icons.insights_rounded, color: Theme.of(context).colorScheme.primary, size: 23),
       ]),
       const SizedBox(height: 21),
-      Text(label, style: const TextStyle(color: _muted, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w800)),
+      Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10, letterSpacing: 1.15, fontWeight: FontWeight.w800)),
       const SizedBox(height: 5),
       Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: _white, fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -.5)),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -.5)),
       const SizedBox(height: 16),
       Container(height: 1, color: Colors.white.withValues(alpha: .10)),
       const SizedBox(height: 12),
@@ -211,9 +208,9 @@ class _HeroMeta extends StatelessWidget {
   const _HeroMeta({required this.icon, required this.value, required this.label});
   @override
   Widget build(BuildContext context) => Row(children: [
-    Icon(icon, size: 14, color: _teal), const SizedBox(width: 6),
-    Text(value, style: const TextStyle(color: _white, fontSize: 12, fontWeight: FontWeight.w800)),
-    const SizedBox(width: 4), Text(label, style: const TextStyle(color: _muted, fontSize: 10)),
+    Icon(icon, size: 14, color: Theme.of(context).colorScheme.primary), const SizedBox(width: 6),
+    Text(value, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w800)),
+    const SizedBox(width: 4), Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
   ]);
 }
 class _Kpi extends StatelessWidget {
@@ -224,12 +221,12 @@ class _Kpi extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
-    decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(16), border: Border.all(color: _line)),
+    decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(icon, color: color, size: 17), const SizedBox(height: 9),
-      Text(value, style: const TextStyle(color: _white, fontSize: 21, fontWeight: FontWeight.w900)),
+      Text(value, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 21, fontWeight: FontWeight.w900)),
       const SizedBox(height: 2), Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: _muted, fontSize: 10, fontWeight: FontWeight.w700)),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700)),
     ]),
   );
 }
@@ -238,8 +235,8 @@ class _Heading extends StatelessWidget {
   const _Heading({required this.title, required this.subtitle});
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text(title, style: const TextStyle(color: _white, fontSize: 16, fontWeight: FontWeight.w900)),
-    const SizedBox(height: 3), Text(subtitle, style: const TextStyle(color: _muted, fontSize: 10)),
+    Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 3), Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
   ]);
 }
 class _StatusCard extends StatelessWidget {
@@ -249,22 +246,22 @@ class _StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vals = assets ? [active, closed] : [active, closed, overdue];
-    final cols = assets ? [_teal, _blue] : [_teal, _blue, _rose];
+    final cols = assets ? [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary] : [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary, Theme.of(context).colorScheme.error];
     return Container(
       padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(19), border: Border.all(color: _line)),
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(19), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
       child: Row(children: [
         SizedBox(width: 110, height: 110, child: CustomPaint(painter: _RingPainter(values: vals.map((v) => v.toDouble()).toList(), colors: cols),
           child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('$total', style: const TextStyle(color: _white, fontSize: 24, fontWeight: FontWeight.w900)),
-            const Text('RECORDS', style: TextStyle(color: _muted, fontSize: 8, letterSpacing: .8)),
+            Text('$total', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 24, fontWeight: FontWeight.w900)),
+            const Text('RECORDS', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 8, letterSpacing: .8)),
           ])))),
         const SizedBox(width: 16),
         Expanded(child: Column(children: [
-          _StatusLine(color: _teal, label: 'Active', count: active, total: total),
+          _StatusLine(color: Theme.of(context).colorScheme.primary, label: 'Active', count: active, total: total),
           const SizedBox(height: 12),
-          _StatusLine(color: _blue, label: assets ? 'Sold' : 'Paid', count: closed, total: total),
-          if (!assets) ...[const SizedBox(height: 12), _StatusLine(color: _rose, label: 'Overdue', count: overdue, total: total)],
+          _StatusLine(color: Theme.of(context).colorScheme.secondary, label: assets ? 'Sold' : 'Paid', count: closed, total: total),
+          if (!assets) ...[const SizedBox(height: 12), _StatusLine(color: Theme.of(context).colorScheme.error, label: 'Overdue', count: overdue, total: total)],
         ])),
       ]),
     );
@@ -278,8 +275,8 @@ class _StatusLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
     Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-    const SizedBox(width: 8), Expanded(child: Text(label, style: const TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w600))),
-    Text('$count', style: const TextStyle(color: _white, fontSize: 12, fontWeight: FontWeight.w900)),
+    const SizedBox(width: 8), Expanded(child: Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w600))),
+    Text('$count', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w900)),
     const SizedBox(width: 6), Text(total == 0 ? '0%' : '${(count * 100 / total).round()}%',
       style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800)),
   ]);
@@ -292,9 +289,9 @@ class _Toggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(9),
     child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-      decoration: BoxDecoration(color: selected ? _teal.withValues(alpha: .16) : _card2,
-        borderRadius: BorderRadius.circular(9), border: Border.all(color: selected ? _teal : _line)),
-      child: Text(label, style: TextStyle(color: selected ? _teal : _muted, fontSize: 9, fontWeight: FontWeight.w800))));
+      decoration: BoxDecoration(color: selected ? Theme.of(context).colorScheme.primary.withValues(alpha: .16) : Theme.of(context).colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(9), border: Border.all(color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant)),
+      child: Text(label, style: TextStyle(color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800))));
 }
 class _CurrencyCard extends StatelessWidget {
   final String currency, metric;
@@ -311,26 +308,26 @@ class _CurrencyCard extends StatelessWidget {
     final maxValue = sorted.fold<double>(0, (m, e) => value(e) > m ? value(e) : m);
     return Container(
       margin: const EdgeInsets.only(bottom: 11), padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(19), border: Border.all(color: _line)),
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(19), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Container(width: 36, height: 36, decoration: BoxDecoration(color: _teal.withValues(alpha: .12), borderRadius: BorderRadius.circular(11)),
-            child: Center(child: Text(currency, style: const TextStyle(color: _teal, fontSize: 9, fontWeight: FontWeight.w900)))),
+          Container(width: 36, height: 36, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(11)),
+            child: Center(child: Text(currency, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 9, fontWeight: FontWeight.w900)))),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$currency portfolio', style: const TextStyle(color: _white, fontSize: 13, fontWeight: FontWeight.w900)),
-            Text('${entries.length} records • highest value first', style: const TextStyle(color: _muted, fontSize: 9)),
+            Text('$currency portfolio', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 13, fontWeight: FontWeight.w900)),
+            Text('${entries.length} records • highest value first', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9)),
           ])),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(money(total), style: const TextStyle(color: _teal, fontSize: 15, fontWeight: FontWeight.w900)),
-            Text(metric, style: const TextStyle(color: _muted, fontSize: 9)),
+            Text(money(total), style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 15, fontWeight: FontWeight.w900)),
+            Text(metric, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9)),
           ]),
         ]),
         const SizedBox(height: 15),
         for (var i = 0; i < sorted.length; i++) ...[
           _BarRow(entry: sorted[i], rank: i + 1, value: value(sorted[i]), maxValue: maxValue,
-            color: sorted[i].status == 'Overdue' ? _rose :
-              (sorted[i].status == 'Sold' || sorted[i].status == 'Paid' ? _blue : (assets ? _teal : _blue)),
+            color: sorted[i].status == 'Overdue' ? Theme.of(context).colorScheme.error :
+              (sorted[i].status == 'Sold' || sorted[i].status == 'Paid' ? Theme.of(context).colorScheme.secondary : (assets ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.secondary)),
             money: money),
           if (i != sorted.length - 1) const SizedBox(height: 15),
         ],
@@ -351,22 +348,22 @@ class _BarRow extends StatelessWidget {
     final ratio = maxValue <= 0 ? 0.0 : (value / maxValue).clamp(0.0, 1.0).toDouble();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Container(width: 19, height: 19, alignment: Alignment.center, decoration: BoxDecoration(color: _card2, borderRadius: BorderRadius.circular(6)),
-          child: Text('$rank', style: const TextStyle(color: _muted, fontSize: 9, fontWeight: FontWeight.w800))),
+        Container(width: 19, height: 19, alignment: Alignment.center, decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(6)),
+          child: Text('$rank', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800))),
         const SizedBox(width: 7),
         Expanded(child: Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: _white, fontSize: 10, fontWeight: FontWeight.w700))),
-        Text(money(value), style: const TextStyle(color: _white, fontSize: 10, fontWeight: FontWeight.w900)),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 10, fontWeight: FontWeight.w700))),
+        Text(money(value), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 10, fontWeight: FontWeight.w900)),
       ]),
       const SizedBox(height: 7),
       ClipRRect(borderRadius: BorderRadius.circular(20), child: Stack(children: [
-        Container(height: 7, color: _card2),
+        Container(height: 7, color: Theme.of(context).colorScheme.surfaceContainerHigh),
         FractionallySizedBox(widthFactor: ratio, child: Container(height: 7,
           decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)))),
       ])),
       const SizedBox(height: 5),
       Row(children: [
-        Expanded(child: Text(entry.type, style: const TextStyle(color: _muted, fontSize: 9))),
+        Expanded(child: Text(entry.type, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 9))),
         Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
           decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
           child: Text(entry.status, style: TextStyle(color: color, fontSize: 8, fontWeight: FontWeight.w900))),
@@ -382,7 +379,7 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final total = values.fold<double>(0, (a, b) => a + b);
     final rect = Offset.zero & size;
-    final base = Paint()..style = PaintingStyle.stroke..strokeWidth = 12..strokeCap = StrokeCap.round..color = _line;
+    final base = Paint()..style = PaintingStyle.stroke..strokeWidth = 12..strokeCap = StrokeCap.round..color = lineColor;
     canvas.drawArc(rect.deflate(9), 0, 6.28318, false, base);
     if (total <= 0) return;
     final paint = Paint()..style = PaintingStyle.stroke..strokeWidth = 12..strokeCap = StrokeCap.round;
@@ -402,32 +399,32 @@ class _NoMatches extends StatelessWidget {
   const _NoMatches();
   @override
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(24),
-    decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(16), border: Border.all(color: _line)),
-    child: const Center(child: Text('No records match this filter.', style: TextStyle(color: _muted, fontSize: 12))));
+    decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
+    child: Center(child: Text('No records match this filter.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12))));
 }
 class _Empty extends StatelessWidget {
   const _Empty();
   @override
-  Widget build(BuildContext context) => const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-    Icon(Icons.query_stats_rounded, color: _teal, size: 48), SizedBox(height: 12),
-    Text('Nothing to analyse yet', style: TextStyle(color: _white, fontSize: 16, fontWeight: FontWeight.w800)),
-    SizedBox(height: 5), Text('Add records to see your analytics here.', style: TextStyle(color: _muted, fontSize: 11)),
+  Widget build(BuildContext context) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+    Icon(Icons.query_stats_rounded, color: Theme.of(context).colorScheme.primary, size: 48), SizedBox(height: 12),
+    Text('Nothing to analyse yet', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 16, fontWeight: FontWeight.w800)),
+    SizedBox(height: 5), Text('Add records to see your analytics here.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11)),
   ]));
 }
 class _LoadingPage extends StatelessWidget {
   final String title;
   const _LoadingPage({required this.title});
   @override
-  Widget build(BuildContext context) => Scaffold(backgroundColor: _bg,
-    appBar: AppBar(title: Text(title), backgroundColor: _bg, foregroundColor: _white),
-    body: const Center(child: CircularProgressIndicator(color: _teal)));
+  Widget build(BuildContext context) => Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    appBar: AppBar(title: Text(title), backgroundColor: Theme.of(context).scaffoldBackgroundColor, foregroundColor: Theme.of(context).colorScheme.onSurface),
+    body: Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary)));
 }
 class _ErrorPage extends StatelessWidget {
   final String title, message;
   const _ErrorPage({required this.title, required this.message});
   @override
-  Widget build(BuildContext context) => Scaffold(backgroundColor: _bg,
-    appBar: AppBar(title: Text(title), backgroundColor: _bg, foregroundColor: _white),
+  Widget build(BuildContext context) => Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    appBar: AppBar(title: Text(title), backgroundColor: Theme.of(context).scaffoldBackgroundColor, foregroundColor: Theme.of(context).colorScheme.onSurface),
     body: Center(child: Padding(padding: const EdgeInsets.all(24),
-      child: Text('Could not load analytics: $message', textAlign: TextAlign.center, style: const TextStyle(color: _muted)))));
+      child: Text('Could not load analytics: $message', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)))));
 }

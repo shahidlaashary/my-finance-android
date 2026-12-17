@@ -91,13 +91,13 @@ class AppTheme {
   static ThemeData forPreset(AppThemePreset preset, {String? fontFamily}) {
     final p = switch (preset) {
       AppThemePreset.deepTeal => const _AppThemePalette(
-        primary: Color(0xFF174253), secondary: Color(0xFF267B7A), onSecondary: Colors.white,
-        background: Color(0xFFEEF0F2), surface: Color(0xFFFFFFFF),
-        surfaceContainer: Color(0xFFDDF3EE), text: Color(0xFF18343A),
-        input: Color(0xFFF6FAF9), onPrimary: Colors.white,
-        outline: Color(0xFFB8CEC9), muted: Color(0xFF687A78),
-        income: Color(0xFF267B7A), expense: Color(0xFFD9534F),
-        warning: Color(0xFFB7791F), success: Color(0xFF267B7A),
+        primary: Color(0xFF174253), secondary: Color(0xFFB56B45), onSecondary: Colors.white,
+        background: Color(0xFFF2F3F1), surface: Color(0xFFFFFFFF),
+        surfaceContainer: Color(0xFFE4EBE8), text: Color(0xFF24363A),
+        input: Color(0xFFF8FAF8), onPrimary: Colors.white,
+        outline: Color(0xFFA7B8B2), muted: Color(0xFF657773),
+        income: Color(0xFF16836A), expense: Color(0xFFC94C55),
+        warning: Color(0xFFB7791F), success: Color(0xFF557D3E),
         brightness: Brightness.light,
       ),
       AppThemePreset.lightMode => const _AppThemePalette(

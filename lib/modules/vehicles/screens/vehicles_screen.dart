@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -314,9 +315,10 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var type = (vehicle?['type'] ?? 'Car').toString();
     var fuelType = (vehicle?['fuel_type'] ?? 'Petrol').toString();
     var purchaseDate = DateTime.tryParse(vehicle?['purchase_date']?.toString() ?? '') ?? DateTime.now();
-    await showModalBottomSheet<void>(
+    await AppFormSheet.show<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent, elevation: 0,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -382,7 +384,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var date = DateTime.tryParse(record?['date']?.toString() ?? '') ?? DateTime.now();
     var fullTank = (record?['full_tank'] as bool?) ?? true;
     String unit = (record?['unit'] ?? (_vehicles.firstWhere((v) => v['id'] == vehicleId)['fuel_type'] == 'Electric' ? 'kWh' : 'L')).toString();
-    await showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
+    await AppFormSheet.show<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -455,7 +458,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var walletId = (record?['wallet_id'] as int?) ?? (_wallets.first['id'] as int);
     var category = (record?['category'] ?? _expenseCategories.first).toString();
     var date = DateTime.tryParse(record?['date']?.toString() ?? '') ?? DateTime.now();
-    await showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
+    await AppFormSheet.show<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -521,7 +525,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     final notes = TextEditingController(text: reminder?['notes']?.toString() ?? '');
     var vehicleId = (reminder?['vehicle_id'] as int?) ?? (_vehicles.first['id'] as int);
     var dueDate = DateTime.tryParse(reminder?['due_date']?.toString() ?? '') ?? DateTime.now().add(const Duration(days: 30));
-    await showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
+    await AppFormSheet.show<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [

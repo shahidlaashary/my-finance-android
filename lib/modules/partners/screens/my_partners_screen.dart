@@ -1,5 +1,6 @@
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/modules/partners/services/my_partners_service.dart';
@@ -50,42 +51,67 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
     required String saveLabel,
     required Widget Function(BuildContext, StateSetter) body,
     required VoidCallback onSave,
-  }) => showModalBottomSheet<T>(
-    context: context, isScrollControlled: true, useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    builder: (sc) => StatefulBuilder(builder: (context, setS) {
-      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-      final height = MediaQuery.sizeOf(context).height;
-      final maxHeight = keyboard > 0 ? (height - keyboard).clamp(180.0, height) * .96 : height * .82;
-      return AnimatedPadding(
-        duration: const Duration(milliseconds: 220), curve: Curves.easeOut,
-        padding: EdgeInsets.only(bottom: keyboard),
-        child: SafeArea(top: false, child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: Container(
-            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
-            child: Column(children: [
-              const SizedBox(height: 10),
-              Container(width: 38, height: 4, decoration: BoxDecoration(color: Theme.of(context).dividerColor, borderRadius: BorderRadius.circular(8))),
-              Padding(padding: const EdgeInsets.fromLTRB(18, 10, 10, 8), child: Row(children: [
-                Expanded(child: Text(title, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
-                IconButton(onPressed: () => Navigator.pop(sc), icon: Icon(Icons.close_rounded)),
-              ])),
-              Expanded(child: SingleChildScrollView(
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
-                child: body(context, setS),
-              )),
-              Padding(padding: const EdgeInsets.fromLTRB(18, 8, 18, 14), child: Row(children: [
-                Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(sc), child: Text('Cancel'))),
-                const SizedBox(width: 10),
-                Expanded(child: FilledButton(onPressed: onSave, child: Text(saveLabel))),
-              ])),
-            ]),
+  }) => AppFormSheet.show<T>(
+    context: context,
+    maxHeightFactor: .82,
+    keyboardHeightFactor: .96,
+    cornerRadius: 25,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (context, setS) => Column(
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            width: 38,
+            height: 4,
+            decoration: BoxDecoration(
+              color: Theme.of(context).dividerColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
-        )),
-      );
-    }),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 10, 10, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(sheetContext),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+              child: body(context, setS),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(sheetContext),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(onPressed: onSave, child: Text(saveLabel)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
   );
 
   Future<void> _editPartner([Map<String, dynamic>? partner]) async {
@@ -276,17 +302,73 @@ class _PartnerDetailScreenState extends State<PartnerDetailScreen> {
 
   String _money(dynamic value, [String currency = 'PKR']) => currency + ' ' + ((value as num?)?.toDouble() ?? 0).toStringAsFixed(2);
 
-  Future<T?> _sheet<T>({required String title, required String save, required Widget Function(BuildContext, StateSetter) body, required VoidCallback onSave}) =>
-    showModalBottomSheet<T>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, builder: (sc) => StatefulBuilder(builder: (context, setS) {
-      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-      final h = MediaQuery.sizeOf(context).height;
-      return AnimatedPadding(duration: const Duration(milliseconds: 220), padding: EdgeInsets.only(bottom: keyboard), child: SafeArea(top: false, child: ConstrainedBox(constraints: BoxConstraints(maxHeight: keyboard > 0 ? (h-keyboard).clamp(180.0,h)*.96 : h*.82), child: Container(decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(25))), child: Column(children: [
-        const SizedBox(height: 10), Container(width: 38,height: 4,decoration: BoxDecoration(color: Theme.of(context).dividerColor,borderRadius: BorderRadius.circular(8))),
-        Padding(padding: const EdgeInsets.fromLTRB(18,10,10,8), child: Row(children: [Expanded(child: Text(title,style: TextStyle(fontSize:19,fontWeight:FontWeight.w800))),IconButton(onPressed:()=>Navigator.pop(sc),icon:Icon(Icons.close_rounded))])),
-        Expanded(child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,padding: const EdgeInsets.fromLTRB(18,4,18,18),child: body(context,setS))),
-        Padding(padding: const EdgeInsets.fromLTRB(18,8,18,14),child: Row(children: [Expanded(child: OutlinedButton(onPressed:()=>Navigator.pop(sc),child:Text('Cancel'))),const SizedBox(width:10),Expanded(child:FilledButton(onPressed:onSave,child:Text(save)))])),
-      ])))));
-    }));
+  Future<T?> _sheet<T>({
+    required String title,
+    required String save,
+    required Widget Function(BuildContext, StateSetter) body,
+    required VoidCallback onSave,
+  }) => AppFormSheet.show<T>(
+    context: context,
+    maxHeightFactor: .82,
+    keyboardHeightFactor: .96,
+    cornerRadius: 25,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (context, setS) => Column(
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            width: 38,
+            height: 4,
+            decoration: BoxDecoration(
+              color: Theme.of(context).dividerColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 10, 10, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(sheetContext),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+              child: body(context, setS),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(sheetContext),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(onPressed: onSave, child: Text(save)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Future<void> _manageWallets() async {
     final selected = _linked.map((w) => w['id'] as int).toSet();

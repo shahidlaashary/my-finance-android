@@ -3,103 +3,99 @@
 ## Goal
 
 Maintain one Flutter application and one shared codebase for Android, iOS,
-Windows and macOS. Linux remains a useful development target where the
-required plugins support it. Platform folders and build workflows are enabled
-only when their native toolchains and plugin support are verified.
+Web and macOS. Reuse domain logic and shared UI where practical, while
+isolating platform-specific file, database, media and device behavior behind
+appropriate services or adapters.
+
+A shared Flutter codebase does not mean every plugin or workflow is
+automatically portable. Each target must pass its own build and functional
+validation before being described as supported for release.
 
 ## Application layers
 
 - `lib/app/`: application composition, navigation and responsive layout.
-- `lib/core/`: infrastructure shared by multiple modules and features,
-  including database, platform capabilities, files, security, notifications,
-  startup and theme.
-- `lib/modules/`: independent business/domain areas. Each module owns its
-  screens, models and services where applicable.
+- `lib/core/`: shared infrastructure, including database, platform
+  capabilities, security, preferences, startup, localization and theme.
+- `lib/modules/`: independent business/domain areas and their screens,
+  models and services.
 - `lib/features/`: app-wide capabilities shared across domain modules.
 - `lib/shared/`: reusable UI, common models and utilities.
 
-## Domain modules
+See [Application Architecture](../lib/README.md) for the current module map
+and data ownership.
 
-The current module structure is:
+## Architecture principles
 
-- `modules/finance/` — wallets, transactions, assets, loans, budgets, goals,
-  reports, categories, recurring transactions and exchange rates.
-- `modules/parties/` — centralized party management and records reusable by
-  Finance, Installments, Committee, Staff, Stock, Vehicles and future modules.
-- `modules/committee/`
-- `modules/installments/`
-- `modules/partners/`
-- `modules/space/`
-- `modules/staff/`
-- `modules/stock/`
-- `modules/vehicles/`
-
-A shared domain record should have one authoritative owner. Modules that need
-party data should use the Parties module rather than maintaining duplicate
-party databases or management screens.
-
-## App-wide features
-
-- `features/dashboard/`
-- `features/backup_restore/`
-- `features/notifications/`
-- `features/recycle_bin/`
-- `features/search/`
-- `features/security/`
-- `features/settings/`
-
-## Platform boundaries
-
-- Use `core/platform/` for platform identification and capability decisions.
-- Use `core/database/` to select the correct SQLite implementation.
-- Use `core/files/` for shared file and attachment contracts, with native
-  adapters only where a platform requires different behavior.
-- Keep app-lock/biometric, notification, backup and file-picker integrations
-  behind services so feature screens do not own plugin-specific behavior.
-- Prefer Flutter's cross-platform APIs and conditional imports when a native
-  implementation is genuinely required.
-- Do not scatter `dart:io Platform` checks through shared UI or domain logic.
+- Keep each shared domain record under one authoritative owner.
+- Use the Parties module for shared party records rather than duplicating
+  party stores or management screens in other modules.
+- Keep platform identification and capability decisions in
+  `lib/core/platform/`.
+- Keep database selection and platform-specific database setup behind the
+  shared database layer.
+- Keep file, attachment, notification, app-lock, biometric and media
+  integrations behind services where practical.
+- Prefer Flutter cross-platform APIs and conditional imports when native
+  implementations are required.
+- Avoid scattering `dart:io Platform` checks through shared UI and domain
+  logic.
+- Do not assume a native plugin supported on Android is also supported on
+  Web, iOS or desktop.
 
 ## Responsive application
 
-Use the shared breakpoints in `app/responsive/`. Mobile keeps the existing
-navigation and interaction model. Tablet and desktop can progressively adopt
-wider content constraints, adaptive navigation, keyboard/mouse support and
-resizable-window layouts without duplicating module logic.
+Use the shared responsive foundations under `lib/app/`. Preserve the
+established mobile navigation and interaction model while progressively
+adapting layouts for tablet, browser and desktop sizes. Wider layouts may use
+adaptive navigation, keyboard/mouse support and resizable-window constraints
+without duplicating business logic.
 
-## Native projects and builds
+## Platform status in this repository
 
-The intended Flutter project targets are:
+- **Android:** active development and APK testing target; the `android/`
+  project is committed.
+- **iOS:** included in the manually triggered Apple build-check workflow;
+  requires macOS/Xcode and platform-specific validation.
+- **macOS:** included in the manually triggered Apple build-check workflow;
+  requires native validation.
+- **Web:** part of the intended shared-codebase direction, but the repository
+  does not currently contain a `web/` runner or a dedicated Web build check.
+- **Windows:** included in the manually triggered cross-platform build-check
+  workflow; it is not currently a primary release target.
 
-- `android/` — current Android release target.
-- `ios/` — add and validate with macOS and Xcode.
-- `windows/` — add and validate with the Windows desktop toolchain.
-- `macos/` — add and validate with macOS and Xcode.
-- `test/` and `integration_test/` — shared and platform regression coverage.
+The workflow at
+`.github/workflows/cross-platform-build-checks.yml` generates Windows,
+iOS and macOS runner projects during the CI job and attempts builds. These
+temporary CI checks do not add native runner folders to the repository and
+do not establish full release readiness. Check the actual workflow result
+for the commit under review.
 
-Do not generate native folders by hand. Generate them with Flutter tooling in a
-controlled change, then verify each platform's native configuration. Keep the
-Android APK workflow Android-only; add separate workflows for iOS, Windows and
-macOS when the matching runners and signing requirements are ready.
+## Development data and schema policy
 
-## Development data and migration policy
+The current project is in active development and uses disposable test data.
+Implement the intended fresh database schema directly.
 
-During the active development and testing phase, entered records are disposable
-test data. Database schema changes, table additions and version updates may be
-made when a feature or platform implementation technically requires them.
-Explain significant changes and test them before merging.
+Do not add database migrations, legacy-record compatibility, fallback schema
+paths or old-data preservation code unless the product owner explicitly
+requests them. Do not assume development databases contain production
+records.
 
-The production-data protection phase begins only when the product owner
-explicitly declares the app complete and in regular use. From that point onward,
-every update that can affect stored records must include a reviewed migration,
-a backup/restore plan and regression tests. Existing user records must be
-preserved unless the product owner explicitly requests otherwise.
+When a schema or data-owner change is needed, update the relevant schema,
+models and services together, then add or update focused tests. Keep database
+ownership clear between Finance (`finance.db`), My Space (`space.db`) and
+Studio (`studio.db`).
 
-## Delivery sequence
+## Validation and delivery
 
-1. Audit plugin/platform compatibility and current platform-specific code.
-2. Add shared platform, database and responsive foundations.
-3. Keep app-wide features separate from business/domain modules.
-4. Add native platform projects and dedicated build workflows.
-5. Test Android regression first, then validate each additional platform on
-   its supported native toolchain.
+1. Review plugin and native API support for the target platform.
+2. Keep shared domain logic independent from platform-specific UI and APIs.
+3. Run `flutter pub get`, `flutter analyze` and `flutter test`.
+4. Build the target using its supported native toolchain.
+5. Test device-dependent workflows on real hardware, not only in CI.
+6. Update [Developer Guide](DEVELOPER_GUIDE.md) and the focused platform
+   documentation when support status or architecture changes.
+
+Android is the current regression baseline. Additional platforms should be
+marked release-ready only after their build, storage, database, media,
+notifications and other required workflows have been validated on that
+platform.

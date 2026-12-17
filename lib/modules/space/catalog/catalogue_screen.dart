@@ -1406,6 +1406,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
 
       final addKind = switch (tabName) {
         'Artists' => 'Artist',
+        'Contributors' => 'Contributor',
         'Labels' => 'Label',
         'Companies' => 'Company',
         'Publishers' => 'Publisher',
@@ -2385,7 +2386,15 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   ],
                 ),
               ]
-            : _activeTabName == 'Stores / Platforms'
+            : _activeTabName == 'Contributors'
+                ? [
+                    IconButton(
+                      tooltip: 'Add Contributor',
+                      icon: const Icon(Icons.add),
+                      onPressed: () => _openContributorProfileEditor(),
+                    ),
+                  ]
+                : _activeTabName == 'Stores / Platforms'
                 ? [
                     IconButton(
                       tooltip: 'Distribution Integrations',
@@ -2544,7 +2553,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
             FilledButton(
-              onPressed: selected.isEmpty ? null : () async {
+              onPressed: () async {
                 try {
                   await _service.setContributorRoles(contributorId, selected.toList());
                   await _refreshRecords();

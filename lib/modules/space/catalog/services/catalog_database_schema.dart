@@ -118,6 +118,30 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS release_platform_distribution (
+        release_id TEXT NOT NULL,
+        platform_id TEXT NOT NULL,
+        territory_scope TEXT NOT NULL CHECK (territory_scope IN ('worldwide', 'regions', 'countries')),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (release_id, platform_id),
+        FOREIGN KEY (release_id, platform_id)
+          REFERENCES release_platforms(release_id, platform_id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS release_platform_distribution_territories (
+        release_id TEXT NOT NULL,
+        platform_id TEXT NOT NULL,
+        territory_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (release_id, platform_id, territory_id),
+        FOREIGN KEY (release_id, platform_id)
+          REFERENCES release_platform_distribution(release_id, platform_id) ON DELETE CASCADE,
+        FOREIGN KEY (territory_id) REFERENCES catalog_territories(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS release_tracks (
         id TEXT PRIMARY KEY, release_id TEXT NOT NULL, title TEXT NOT NULL,
         isrc TEXT UNIQUE, isrc_source TEXT,

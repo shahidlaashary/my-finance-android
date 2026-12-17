@@ -418,6 +418,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     } else if (editing && kind == 'Release') {
       initialValues['tracks'] = await _service.releaseTracks(existing['id'].toString());
       initialValues['platformIds'] = await _service.releasePlatformIds(existing['id'].toString());
+      initialValues['releasePlatformTerritories'] =
+          await _service.releasePlatformTerritories(existing['id'].toString());
     } else if (editing && kind == 'Composition') {
       final creditRows = await _compositionService.creditsForComposition(existing['id'].toString());
       final grouped = <String, List<String>>{};
@@ -1808,6 +1810,16 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       final distributorId = data['distributorId'] as String?;
       final trackValues = (data['tracks'] as List<Map<String, Object?>>? ?? const <Map<String, Object?>>[])
           .map((track) => Map<String, Object?>.of(track)).toList();
+      final platformTerritoryConfig = <String, Map<String, Object?>>{};
+      final rawPlatformTerritories = data['releasePlatformTerritories'];
+      if (rawPlatformTerritories is Map) {
+        for (final entry in rawPlatformTerritories.entries) {
+          if (entry.value is Map) {
+            platformTerritoryConfig[entry.key.toString()] =
+                Map<String, Object?>.from(entry.value as Map);
+          }
+        }
+      }
       if (editing) {
         await _service.updateRelease(id: existing['id'].toString(), title: name,
           releaseType: releaseType, releaseDate: date.isEmpty ? null : date,
@@ -1818,7 +1830,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         await _service.replaceReleaseTracks(existing['id'].toString(),
           trackValues);
         await _service.replaceReleasePlatforms(existing['id'].toString(),
-          (data['platformIds'] as List?)?.map((value) => value.toString()).toList() ?? const []);
+          (data['platformIds'] as List?)?.map((value) => value.toString()).toList() ?? const [],
+          distribution: platformTerritoryConfig);
       } else {
         final releaseId = await _service.createRelease(title: name, releaseType: releaseType,
           releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
@@ -1827,7 +1840,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         await _service.replaceReleaseTracks(releaseId,
           trackValues);
         await _service.replaceReleasePlatforms(releaseId,
-          (data['platformIds'] as List?)?.map((value) => value.toString()).toList() ?? const []);
+          (data['platformIds'] as List?)?.map((value) => value.toString()).toList() ?? const [],
+          distribution: platformTerritoryConfig);
       }
     } else if (kind == 'Composition') {
       final iswc = (data['iswc'] as String? ?? '').trim();

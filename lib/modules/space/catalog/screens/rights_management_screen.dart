@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import '../widgets/rights_forms.dart';
 import '../services/rights_management_service.dart';
 import 'rights_reports_screen.dart';
@@ -113,13 +114,14 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
   }
 
   Future<void> _openForm({Map<String, Object?>? record}) async {
-    await showModalBottomSheet<void>(
+    await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
       backgroundColor: Colors.transparent,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheetContext) {
         final keyboard = MediaQuery.viewInsetsOf(sheetContext).bottom;
         final height = MediaQuery.sizeOf(sheetContext).height;

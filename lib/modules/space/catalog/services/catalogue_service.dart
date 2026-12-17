@@ -365,7 +365,7 @@ class CatalogueService {
     final now = _now();
     await db.transaction((txn) async {
       final seeded = await txn.query(
-        'space_data_flags',
+        'catalog_seed_state',
         columns: ['flag'],
         where: 'flag = ?',
         whereArgs: [seedFlag],
@@ -439,7 +439,7 @@ class CatalogueService {
         }
       }
 
-      await txn.insert('space_data_flags', {'flag': seedFlag});
+      await txn.insert('catalog_seed_state', {'flag': seedFlag});
     });
   }
 

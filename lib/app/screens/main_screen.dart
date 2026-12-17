@@ -446,29 +446,7 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 5, 12, 5),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _sheetTitle(context),
-                          style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close_rounded),
-                        color: Theme.of(context).hintColor,
-                      ),
-                    ],
-                  ),
-                ),
+                AppFormSheetHeader(title: _sheetTitle(context), onClose: () => Navigator.pop(context)),
                 Padding(
                   // Seven quick actions remain in one consistent, horizontally scrollable row.
                   padding: const EdgeInsets.symmetric(horizontal: 18),

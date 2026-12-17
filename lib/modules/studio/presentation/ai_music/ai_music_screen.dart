@@ -703,8 +703,6 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Welcome to AI Music', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
-        const SizedBox(height: 12),
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,

@@ -1853,20 +1853,24 @@ class AgreementPdfService {
               var green = pixel.g.toDouble();
               var blue = pixel.b.toDouble();
 
-              // Very light desaturation gives the restrained tonal character
-              // of a scanner without flattening dark text or signatures.
+              // Apply scanner contrast as well as desaturation. Contrast makes
+              // Scan Intensity visible even on documents that are already B/W.
               final gray = red * .299 + green * .587 + blue * .114;
-              final desaturation = intensity * .78;
+              final desaturation = intensity;
               red = red * (1 - desaturation) + gray * desaturation;
               green = green * (1 - desaturation) + gray * desaturation;
               blue = blue * (1 - desaturation) + gray * desaturation;
+              final contrast = 1 + intensity * .32;
+              red = ((red - 128) * contrast + 128).clamp(0, 255).toDouble();
+              green = ((green - 128) * contrast + 128).clamp(0, 255).toDouble();
+              blue = ((blue - 128) * contrast + 128).clamp(0, 255).toDouble();
 
               final luminance = red * .299 + green * .587 + blue * .114;
-              if (luminance > 218) {
-                final ageOpacity = age * .92;
-                red = red * (1 - ageOpacity) + 238 * ageOpacity;
-                green = green * (1 - ageOpacity) + 226 * ageOpacity;
-                blue = blue * (1 - ageOpacity) + 198 * ageOpacity;
+              if (luminance > 205) {
+                final ageOpacity = (age * 1.25).clamp(0.0, .78);
+                red = red * (1 - ageOpacity) + 232 * ageOpacity;
+                green = green * (1 - ageOpacity) + 211 * ageOpacity;
+                blue = blue * (1 - ageOpacity) + 174 * ageOpacity;
 
                 final edgeDistance = math.min(
                   math.min(x, width - 1 - x),
@@ -1877,13 +1881,13 @@ class AgreementPdfService {
                     : ((edgeBand - edgeDistance) / edgeBand)
                         .clamp(0.0, 1.0)
                         .toDouble();
-                final shadowOpacity = edgeShadow * edgeFactor * .82;
+                final shadowOpacity = edgeShadow * edgeFactor * .95;
                 red *= 1 - shadowOpacity;
                 green *= 1 - shadowOpacity;
                 blue *= 1 - shadowOpacity;
               }
 
-              final noise = (random.nextDouble() * 2 - 1) * grain * 48.0;
+              final noise = (random.nextDouble() * 2 - 1) * grain * 88.0;
               decoded.setPixelRgb(
                 x,
                 y,
@@ -1894,10 +1898,10 @@ class AgreementPdfService {
             }
           }
 
-          // Small, low-contrast paper specks are limited to near-white areas;
-          // they never punch holes through printed content.
+          // Visible but controlled paper marks; only light paper pixels are
+          // affected, so printed text and signatures remain intact.
           final speckCount =
-              (width * height / 2500 * damage).round();
+              (width * height / 1400 * damage).round();
           for (var i = 0; i < speckCount; i++) {
             final centerX = random.nextInt(width);
             final centerY = random.nextInt(height);
@@ -1912,7 +1916,7 @@ class AgreementPdfService {
                 final luminance =
                     pixel.r * .299 + pixel.g * .587 + pixel.b * .114;
                 if (luminance > 238) {
-                  blendPixel(x, y, 150, 128, 94, .35 + damage * .60);
+                  blendPixel(x, y, 132, 105, 72, .55 + damage * .40);
                 }
               }
             }

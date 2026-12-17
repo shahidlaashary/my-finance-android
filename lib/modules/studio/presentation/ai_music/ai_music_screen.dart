@@ -1312,7 +1312,7 @@ class _AiMusicScreenState extends State<AiMusicScreen> with SingleTickerProvider
           const Icon(Icons.error_outline_rounded, size: 42), const SizedBox(height: 10),
           Text(_error!, textAlign: TextAlign.center), TextButton(onPressed: _load, child: const Text('Retry')),
         ])))
-        : TabBarView(controller: _tabs, children: [
+        : IndexedStack(index: _tabs.index, children: [
           _homeTab(context), _createTab(context), _studioTab(context), const RecordingScreen(embedded: true), _libraryTab(context), _voicesTab(context), _toolsTab(context),
         ]),
       bottomNavigationBar: NavigationBar(

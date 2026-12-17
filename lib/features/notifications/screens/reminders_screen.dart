@@ -1,5 +1,6 @@
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/features/notifications/services/reminder_service.dart';
@@ -65,10 +66,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
     DateTime selectedDate = DateTime.now().add(const Duration(hours: 1));
     TimeOfDay selectedTime = TimeOfDay.fromDateTime(selectedDate);
     String category = 'Personal';
-    final result = await showModalBottomSheet<bool>(
+    final result = await AppFormSheet.show<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      maxHeightFactor: .92, manageKeyboardInsets: false,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => Padding(
           padding: EdgeInsets.fromLTRB(

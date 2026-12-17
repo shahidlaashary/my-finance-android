@@ -608,7 +608,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             color: (pair['is_rate_pending'] as num?)?.toInt() == 1
-                                ? Colors.orange.shade800
+                                ? Theme.of(context).colorScheme.tertiary
                                 : colors.primary,
                             fontWeight: FontWeight.w700,
                           ),
@@ -715,8 +715,8 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                                     horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: (_online
-                                          ? Colors.green
-                                          : Colors.orange)
+                                          ? Theme.of(context).colorScheme.tertiary
+                                          : Theme.of(context).colorScheme.error)
                                       .withValues(alpha: .10),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
@@ -727,8 +727,8 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                                     letterSpacing: .3,
                                     fontWeight: FontWeight.w800,
                                     color: _online
-                                        ? Colors.green.shade700
-                                        : Colors.orange.shade800,
+                                        ? Theme.of(context).colorScheme.tertiary
+                                        : Theme.of(context).colorScheme.tertiary,
                                   ),
                                 ),
                               ),
@@ -856,7 +856,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                   if (_message != null && _messageIsError) ...[
                     const SizedBox(height: 9),
                     Material(
-                      color: Colors.red.withValues(alpha: .08),
+                      color: Theme.of(context).colorScheme.errorContainer,
                       borderRadius: BorderRadius.circular(10),
                       child: Padding(
                         padding: const EdgeInsets.all(10),
@@ -864,7 +864,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                           _message!,
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.red.shade700,
+                            color: Theme.of(context).colorScheme.error,
                           ),
                         ),
                       ),

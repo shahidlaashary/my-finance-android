@@ -172,7 +172,7 @@ class LoansScreenState extends State<LoansScreen> {
                 fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
             Text(_displayLoanDate(value), maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: Color(0xFF263B32),
+              style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700)),
           ],
         )),
@@ -1195,7 +1195,7 @@ class LoansScreenState extends State<LoansScreen> {
                                           color: loan.isPaid
                                               ? Theme.of(context).colorScheme.primaryContainer
                                               : loan.isOverdue
-                                                  ? const Color(0xFFFFE9ED)
+                                                  ? Theme.of(context).colorScheme.errorContainer
                                                   : Theme.of(context).colorScheme.tertiaryContainer,
                                           borderRadius: BorderRadius.circular(22),
                                         ),
@@ -1319,7 +1319,7 @@ class LoansScreenState extends State<LoansScreen> {
                                                     loan.currency.toUpperCase(),
                                                     style: TextStyle(
                                                       fontSize: 12,
-                                                      color: Color(0xFF526987),
+                                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                                                       fontWeight: FontWeight.w700,
                                                     ),
                                                   ),
@@ -1447,7 +1447,7 @@ class LoansScreenState extends State<LoansScreen> {
                                       ],
                                     ),
                                   ),
-                                  const Divider(height: 1, color: Color(0xFFE7EDF4)),
+                                  Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
                                 ],
                               ),
                             ),

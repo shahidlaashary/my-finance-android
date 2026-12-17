@@ -221,33 +221,36 @@ class _RightsManagementScreenState extends State<RightsManagementScreen> {
             ),
             const SizedBox(height: 12),
             heading(
-              'Claim Issues Detected',
-              bottomGap: 8,
-              trailing: Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: issueStatusColor.withValues(alpha: .10),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  issueCount == 0 ? Icons.check_circle_outline : Icons.health_and_safety_outlined,
-                  size: 20,
-                  color: issueStatusColor,
+              issueCount == 0 ? 'No Claim Issues' : 'Claim Issues Detected',
+              bottomGap: issueCount == 0 ? 8 : 8,
+              trailing: issueCount == 0
+                  ? null
+                  : Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: issueStatusColor.withValues(alpha: .10),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.health_and_safety_outlined,
+                        size: 20,
+                        color: issueStatusColor,
+                      ),
+                    ),
+            ),
+            if (issueCount > 0)
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 1),
+                  child: Column(children: [
+                    issueRow('Draft claims', drafts, totalClaims, Icons.edit_note_outlined),
+                    issueRow('Claims awaiting review', awaitingReview, totalClaims, Icons.hourglass_top_rounded),
+                    issueRow('Claims under review', underReview, totalClaims, Icons.rate_review_outlined),
+                    issueRow('Overdue claims', overdue, totalClaims, Icons.event_busy_outlined),
+                  ]),
                 ),
               ),
-            ),
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 1),
-                child: Column(children: [
-                  issueRow('Draft claims', drafts, totalClaims, Icons.edit_note_outlined),
-                  issueRow('Claims awaiting review', awaitingReview, totalClaims, Icons.hourglass_top_rounded),
-                  issueRow('Claims under review', underReview, totalClaims, Icons.rate_review_outlined),
-                  issueRow('Overdue claims', overdue, totalClaims, Icons.event_busy_outlined),
-                ]),
-              ),
-            ),
             const SizedBox(height: 12),
             heading(
               'Recent Activity',

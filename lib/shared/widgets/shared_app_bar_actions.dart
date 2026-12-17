@@ -5,7 +5,7 @@ import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/modules/finance/models/budgets_model.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/features/search/screens/global_search_screen.dart';
-import 'package:my_finance/app/screens/app_modules_page.dart';
+import 'package:my_finance/app/screens/app_modules.dart';
 import 'package:my_finance/app/screens/app_settings_screen.dart';
 
 /// Har main section ke liye mushtarka notifications aur App Modules actions banata hai.
@@ -28,7 +28,7 @@ List<Widget> buildSharedAppBarActions(BuildContext context) {
       tooltip: 'App Modules',
       onPressed: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const AppModulesPage()),
+        MaterialPageRoute(builder: (_) => const AppModules()),
       ),
       icon: const _AppModulesIcon(),
     ),

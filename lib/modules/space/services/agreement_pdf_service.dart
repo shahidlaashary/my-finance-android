@@ -1830,7 +1830,17 @@ class AgreementPdfService {
           final random = math.Random(documentSeed + pageNumber * 7919 + 17);
           final width = decoded.width;
           final height = decoded.height;
-          final edgeBand = math.min(width, height) * .045;
+          // Use low-frequency paper variation as well as fine grain.
+          // Tiny single-pixel noise disappears when the PDF is fitted to screen,
+          // so larger texture cells keep the preview and shared PDF visibly scanned.
+          final edgeBand = math.min(width, height) * .065;
+          const textureCellSize = 12;
+          final textureColumns = (width / textureCellSize).ceil();
+          final textureRows = (height / textureCellSize).ceil();
+          final paperTexture = List<double>.generate(
+            textureColumns * textureRows,
+            (_) => random.nextDouble() * 2 - 1,
+          );
 
           int channel(num value) => value.round().clamp(0, 255).toInt();
           void blendPixel(int x, int y, int targetR, int targetG,
@@ -1881,13 +1891,24 @@ class AgreementPdfService {
                     : ((edgeBand - edgeDistance) / edgeBand)
                         .clamp(0.0, 1.0)
                         .toDouble();
-                final shadowOpacity = edgeShadow * edgeFactor * .95;
+                final shadowOpacity = edgeShadow * edgeFactor * .62;
                 red *= 1 - shadowOpacity;
                 green *= 1 - shadowOpacity;
                 blue *= 1 - shadowOpacity;
               }
 
-              final noise = (random.nextDouble() * 2 - 1) * grain * 88.0;
+              // Keep grain on the paper only so printed content stays crisp.
+              final paperPixel = luminance > 175;
+              final textureIndex =
+                  (y ~/ textureCellSize) * textureColumns +
+                  (x ~/ textureCellSize);
+              final coarseGrain = paperPixel
+                  ? paperTexture[textureIndex] * grain * 25.0
+                  : 0.0;
+              final fineGrain = paperPixel
+                  ? (random.nextDouble() * 2 - 1) * grain * 9.0
+                  : 0.0;
+              final noise = coarseGrain + fineGrain;
               decoded.setPixelRgb(
                 x,
                 y,
@@ -1901,11 +1922,11 @@ class AgreementPdfService {
           // Visible but controlled paper marks; only light paper pixels are
           // affected, so printed text and signatures remain intact.
           final speckCount =
-              (width * height / 1400 * damage).round();
+              (width * height / 1800 * damage).round();
           for (var i = 0; i < speckCount; i++) {
             final centerX = random.nextInt(width);
             final centerY = random.nextInt(height);
-            final radius = 1 + random.nextInt(2);
+            final radius = 2 + random.nextInt(4);
             for (var dy = -radius; dy <= radius; dy++) {
               for (var dx = -radius; dx <= radius; dx++) {
                 if (dx * dx + dy * dy > radius * radius) continue;
@@ -1916,7 +1937,7 @@ class AgreementPdfService {
                 final luminance =
                     pixel.r * .299 + pixel.g * .587 + pixel.b * .114;
                 if (luminance > 238) {
-                  blendPixel(x, y, 132, 105, 72, .55 + damage * .40);
+                  blendPixel(x, y, 132, 105, 72, .24 + damage * .42);
                 }
               }
             }

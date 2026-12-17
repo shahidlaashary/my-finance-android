@@ -2480,7 +2480,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             const Text('Select a Format to open its form.', textAlign: TextAlign.center),
           ]))
         else ...[
-        if (_isEStampFormat && !_stageTwo) ...[
+        if (_isEStampFormat && !_stageTwo)
+          EStampAgreementForm(children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2666,7 +2667,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                 ],
               ),
             ),
-        ] else if (!_stageTwo) ...[
+        ]) else if (!_stageTwo)
+          GeneralAgreementForm(children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
@@ -2705,7 +2707,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           ),
           _field(_stampFather, 'S/O'),
           _field(_address, 'Address', lines: 2),
-        ] else ...[
+        ]) else ...[
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -3892,6 +3894,36 @@ class _AnchoredDropdownMenuRoute<T> extends PopupRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) => child;
+}
+
+/// Dedicated E-Stamp Stage 1 form body. Shared agreement state and Stage 2
+/// remain coordinated by AgreementFormScreen.
+class EStampAgreementForm extends StatelessWidget {
+  const EStampAgreementForm({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+}
+
+/// Dedicated General Stage 1 form body. It uses the same shared sheet shell
+/// while keeping its fields separate from the E-Stamp form.
+class GeneralAgreementForm extends StatelessWidget {
+  const GeneralAgreementForm({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
 }
 
 class _PakistaniCnicInputFormatter extends TextInputFormatter {

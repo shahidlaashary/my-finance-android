@@ -1,6 +1,7 @@
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
@@ -205,11 +206,12 @@ class _RecurringTransactionsScreenState
       return;
     }
 
-    final result = await showModalBottomSheet<bool>(
+    final result = await AppFormSheet.show<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
+      maxHeightFactor: .94, manageKeyboardInsets: true,
       builder: (context) => FractionallySizedBox(
         // Fill the available sheet height while the keyboard is visible.
         // The modal route moves the sheet above the keyboard automatically.

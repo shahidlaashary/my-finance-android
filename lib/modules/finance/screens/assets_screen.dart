@@ -848,7 +848,7 @@ class AssetsScreenState extends State<AssetsScreen> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: .82),
+          color: Theme.of(context).colorScheme.surface.withValues(alpha: .82),
           borderRadius: BorderRadius.circular(13),
           border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         ),

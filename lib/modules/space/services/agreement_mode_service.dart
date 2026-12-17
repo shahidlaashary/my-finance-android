@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Stores the two reusable document-format definitions independently of
+/// Stores the two reusable document-mode definitions independently of
 /// individual agreements. Changing a definition changes presentation only;
 /// agreement records and their captured signatures are never rewritten.
 class AgreementModeService {
@@ -33,7 +33,7 @@ class AgreementModeService {
   static const defaultDeclarationUrdu =
       'یہ معاہدہ دونوں فریقین کی رضامندی سے تیار کیا گیا ہے۔ تمام شرائط و ضوابط پڑھنے اور سمجھنے کے بعد قبول کیے گئے ہیں۔';
   static const defaultAccuracyDeclarationEnglish =
-      'I hereby declare that the information provided for this E-Stamp is true and correct to the best of my knowledge. I understand that this instrument is subject to applicable laws and the terms governing its use.';
+      'I hereby declare that the inmodeion provided for this E-Stamp is true and correct to the best of my knowledge. I understand that this instrument is subject to applicable laws and the terms governing its use.';
   static const defaultAccuracyDeclarationUrdu =
       'میں تصدیق کرتا/کرتی ہوں کہ اس ای اسٹامپ پر درج تمام معلومات میرے علم اور فراہم کردہ ریکارڈ کے مطابق درست ہیں۔ میں سمجھتا/سمجھتی ہوں کہ اس دستاویز کا استعمال متعلقہ قوانین اور اس پر لاگو شرائط کے تابع ہے۔';
   static const defaultTransactionDeclarationEnglish =
@@ -76,7 +76,7 @@ class AgreementModeService {
       {'key': 'validity', 'label': 'Delisted On / Validity', 'stage': 'Stage 1'},
       {'key': 'amount_words', 'label': 'Amount in Words', 'stage': 'Stage 1'},
       {'key': 'reason', 'label': 'Reason', 'stage': 'Stage 1'},
-      {'key': 'vendor', 'label': 'Vendor Information', 'stage': 'Stage 1'},
+      {'key': 'vendor', 'label': 'Vendor Inmodeion', 'stage': 'Stage 1'},
       {'key': 'agreement_clauses', 'label': 'Agreement Clauses', 'stage': 'Stage 2'},
       {'key': 'party_one', 'label': 'First Party', 'stage': 'Stage 2'},
       {'key': 'party_two', 'label': 'Second Party', 'stage': 'Stage 2'},
@@ -95,10 +95,10 @@ class AgreementModeService {
     ],
   };
 
-  Map<String, Object?> defaults(String format) {
-    final catalog = fieldCatalog[format] ?? fieldCatalog['General']!;
+  Map<String, Object?> defaults(String mode) {
+    final catalog = fieldCatalog[mode] ?? fieldCatalog['General']!;
     return {
-      'format': format,
+      'mode': mode,
       'pageSize': 'Legal',
       'customPageWidthMm': 210.0,
       'customPageHeightMm': 297.0,
@@ -113,7 +113,7 @@ class AgreementModeService {
       'barcodeEnabled': true,
       'qrCodeEnabled': true,
       'vendorStampPosition': 'belowQrCode',
-      if (format == 'E-Stamp') ...{
+      if (mode == 'E-Stamp') ...{
         'visible': true,
         'vendorStampRequired': false,
       },
@@ -169,11 +169,11 @@ class AgreementModeService {
     await prefs.setString(_scannedPdfEffectKey, jsonEncode(merged));
   }
 
-  Future<Map<String, Object?>> getMode(String format) async {
-    if (!formats.contains(format)) throw ArgumentError.value(format, 'format');
+  Future<Map<String, Object?>> getMode(String mode) async {
+    if (!modes.contains(mode)) throw ArgumentError.value(mode, 'mode');
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('$_storagePrefix$format');
-    final base = defaults(format);
+    final raw = prefs.getString('$_storagePrefix$mode');
+    final base = defaults(mode);
     if (raw == null || raw.isEmpty) return base;
     try {
       final decoded = Map<String, dynamic>.from(jsonDecode(raw) as Map);
@@ -209,9 +209,9 @@ class AgreementModeService {
     }
   }
 
-  Future<void> saveMode(String format, Map<String, Object?> value) async {
-    if (!formats.contains(format)) throw ArgumentError.value(format, 'format');
-    final merged = <String, Object?>{...defaults(format), ...value, 'format': format};
+  Future<void> saveMode(String mode, Map<String, Object?> value) async {
+    if (!modes.contains(mode)) throw ArgumentError.value(mode, 'mode');
+    final merged = <String, Object?>{...defaults(mode), ...value, 'mode': mode};
     final allowedSizes = ['Legal', 'A4', 'Letter', 'A3', 'A5', 'Custom Size'];
     if (!allowedSizes.contains(merged['pageSize'])) {
       throw const FormatException('Select a supported page size.');
@@ -233,7 +233,7 @@ class AgreementModeService {
       merged[key] = margin;
     }
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('$_storagePrefix$format', jsonEncode(merged));
+    await prefs.setString('$_storagePrefix$mode', jsonEncode(merged));
   }
 
   static const List<String> defaultDescriptions = [
@@ -293,11 +293,11 @@ class AgreementModeService {
     await prefs.setBool(_enableDescriptionOnFormKey, value);
   }
 
-  Future<Map<String, Object?>> sampleAgreement(String format) async {
-    final config = await getMode(format);
+  Future<Map<String, Object?>> sampleAgreement(String mode) async {
+    final config = await getMode(mode);
     final sample = <String, Object?>{
       'title': 'Sample Agreement',
-      'template_title_snapshot': format,
+      'template_title_snapshot': mode,
       'agreement_heading': 'MUSIC RIGHTS AGREEMENT',
       'category': 'Music Rights Agreement',
       'reason': 'Music Rights Agreement',
@@ -318,9 +318,9 @@ class AgreementModeService {
       'status': 'Draft',
       'agreement_date': '2026-12-08',
       'page_size': config['pageSize'],
-      // The built-in E-Stamp format preview represents Stage 1 only.
+      // The built-in E-Stamp mode preview represents Stage 1 only.
       // Real agreements retain their own agreement_stage value and Stage 2 content.
-      'agreement_stage': format == 'E-Stamp' ? 1 : 2,
+      'agreement_stage': mode == 'E-Stamp' ? 1 : 2,
       'agreement_clauses': '1. Rights Holder & Authorization\nI, {{first_party}}, residing at {{address}}, authorize {{label_name}} as my exclusive digital content partner.\n\n2. Ownership Declaration\nThe rights holder confirms ownership of the listed content.',
       'template_body_snapshot': '1. Rights Holder & Authorization\nI, {{first_party}}, residing at {{address}}, authorize {{label_name}} as my exclusive digital content partner.\n\n2. Ownership Declaration\nThe rights holder confirms ownership of the listed content.',
       'address': 'Dera Ghazi Khan, Pakistan',
@@ -336,7 +336,7 @@ class AgreementModeService {
       'second_party_sign': '',
       'first_party_signed': '',
       'second_party_signed': '',
-      'format_config': config,
+      'mode_config': config,
     };
     return sample;
   }

@@ -86,6 +86,12 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS catalog_seed_state (
+        seed_key TEXT PRIMARY KEY,
+        created_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS catalog_platforms (
         id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
         platform_type TEXT NOT NULL CHECK (platform_type IN ('streaming', 'download_store', 'video_platform')),

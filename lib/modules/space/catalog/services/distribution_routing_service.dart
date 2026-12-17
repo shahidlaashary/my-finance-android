@@ -21,6 +21,27 @@ class DistributionRoutingService {
         whereArgs: [releaseId],
       );
 
+  Future<List<Map<String, Object?>>> deliveryOverview() async =>
+      (await _db).rawQuery('''
+        SELECT
+          route.release_id,
+          release.title AS release_title,
+          release.release_number,
+          route.platform_id,
+          platform.name AS platform_name,
+          route.delivery_method,
+          route.delivery_status,
+          route.connection_id,
+          connection.name AS integration_name,
+          route.updated_at
+        FROM release_distribution_routes route
+        JOIN releases release ON release.id = route.release_id
+        JOIN catalog_platforms platform ON platform.id = route.platform_id
+        LEFT JOIN distribution_connections connection
+          ON connection.id = route.connection_id
+        ORDER BY route.updated_at DESC, release.title COLLATE NOCASE
+      ''');
+
   Future<void> saveRoute({
     required String releaseId,
     required String platformId,

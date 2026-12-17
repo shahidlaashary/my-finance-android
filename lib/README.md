@@ -18,10 +18,10 @@ This directory contains the Flutter application source code, organized into appl
 - `modules/committee/` — committee cycles, members, installments and payouts.
 - `modules/installments/` — installment contracts and payments.
 - `modules/partners/` — partner profiles and linked financial records.
-- `modules/space/` — My Space, including Books, Docs, Work (Agreements), the Business Catalog and Content ID. Content ID's database tables are stored in My Space's `space.db`.
+- `modules/space/` — My Space, including Books, Docs, Work (Agreements), the Business Catalog and Content ID. Content ID database tables are stored in My Space's `space.db`.
 - `modules/studio/` — Studio creative tools, recording and AI Music.
 - `modules/space/content_id/` — Content ID domain schema, media library, audio/video fingerprinting and matching, reference library, processing queue and fingerprint management; its database connection is owned by `MySpaceService`.
-- `modules/space/catalog/` — Business catalog and rights managementent, processing queue, storage health and reports. It does not own the Business Catalog UI or catalogue services.
+- `modules/space/catalog/` — Business Catalog and rights-management domain code. The Business Catalog UI and catalogue services are owned by My Space.
 - `modules/staff/` — staff profiles, attendance and salary records.
 - `modules/stock/` — stock and inventory management.
 - `modules/vehicles/` — vehicle records, fuel, expenses and related reports.
@@ -63,14 +63,14 @@ The repository-root `test/` directory contains the centralized automated test su
 ## Data and Platform Boundaries
 
 - Android is the active development and APK testing target.
-- Finance uses the shared `DatabaseManager` connection and the fresh-install version-1 `finance.db` schema.
+- Finance uses the shared `DatabaseManager` connection and local `finance.db`.
 - My Space owns `space.db`, including Books, Docs, Agreements, Catalog and all Content ID tables.
-- Studio contains creative tools, recording and AI Music. Studio uses its own `studio.db` for recordings and AI Music data; Content ID media and fingerprint files retain their existing storage paths for compatibility.
-- Database migrations and legacy-schema compatibility are not part of the current disposable testing setup.
+- Studio uses its own `studio.db` for recordings and AI Music data.
+- Database migrations, legacy-schema compatibility and fallback paths are not part of the current development setup unless explicitly requested.
 - Cloud synchronization is not currently a complete production feature.
-- Backup and Restore are disabled during testing; test data is disposable. Recycle Bin code remains in the app and is not permanently removed.
-- All automated tests are centralized directly under the repository-root `test/` folder; no module-specific test subfolders remain.
+- Backup and Restore are disabled during testing; test data is disposable. Recycle Bin remains an active app feature.
+- All automated tests are centralized directly under the repository-root `test/` folder.
 - Use package imports (`package:my_finance/...`) to keep file references stable.
 - Keep platform/plugin interactions within appropriate core services where practical.
 
-See the repository [README](../README.md) for the current feature inventory, limitations, setup instructions and platform status.
+For setup commands, testing, CI workflows, current platform status and development policies, see the [Developer Guide](../docs/DEVELOPER_GUIDE.md). For cross-platform boundaries and validation strategy, see [Cross-platform Architecture](../docs/CROSS_PLATFORM_ARCHITECTURE.md).

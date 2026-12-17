@@ -1392,12 +1392,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         }
         _config[entry.key] = value;
       }
-      if (_config['scannedPdfEffectEnabled'] == true &&
-          _config['scannedPdfEffectApproved'] != true) {
-        throw const FormatException(
-          'Preview and approve the scanned PDF sample before saving this effect.',
-        );
-      }
       final formatConfig = Map<String, Object?>.from(_config);
       for (final key in AgreementFormatService.scannedPdfEffectKeys) {
         formatConfig.remove(key);
@@ -1461,7 +1455,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   }
 
   Future<void> _previewScannedPdfEffect() async {
-    final approved = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => AgreementScannedPreviewScreen(
           format: widget.format,
@@ -1469,9 +1463,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         ),
       ),
     );
-    if (approved == true && mounted) {
-      setState(() => _config['scannedPdfEffectApproved'] = true);
-    }
   }
 
   Widget _scanEffectSlider(String label, String key) {
@@ -1492,7 +1483,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           divisions: 20,
           onChanged: (next) => setState(() {
             _config[key] = next;
-            _config['scannedPdfEffectApproved'] = false;
           }),
         ),
       ],
@@ -1501,7 +1491,6 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Widget _scannedPdfEffectSettings() {
     final enabled = _config['scannedPdfEffectEnabled'] == true;
-    final approved = _config['scannedPdfEffectApproved'] == true;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -1548,25 +1537,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
                   minimumSize: const Size.fromHeight(40),
                 ),
               ),
-              const SizedBox(height: 6),
-              Row(children: [
-                Icon(
-                  approved ? Icons.verified_outlined : Icons.info_outline,
-                  size: 16,
-                  color: approved
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    approved
-                        ? 'Sample design approved. Save to apply on Share.'
-                        : 'Preview and approve the sample before this effect is used.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              ]),
+
             ],
           ],
         ),
@@ -1700,8 +1671,24 @@ class AgreementScannedPreviewScreen extends StatelessWidget {
       title: const Text('Scanned PDF Sample'),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Approve Look'),
+          onPressed: () async {
+            try {
+              await AgreementFormatService.instance.saveScannedPdfEffect(
+                scanConfig,
+              );
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Scanned PDF effect settings saved.')),
+              );
+              Navigator.pop(context);
+            } catch (error) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Unable to save scanned PDF settings: $error')),
+              );
+            }
+          },
+          child: const Text('Save'),
         ),
         const SizedBox(width: 8),
       ],

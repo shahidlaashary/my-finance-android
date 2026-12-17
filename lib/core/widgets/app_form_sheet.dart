@@ -103,7 +103,7 @@ class AppFormSheetHeader extends StatelessWidget {
   });
 
   final String title;
-  final VoidCallback onClose;
+  final VoidCallback? onClose;
   final List<Widget>? actions;
   final double height;
   final EdgeInsetsGeometry padding;

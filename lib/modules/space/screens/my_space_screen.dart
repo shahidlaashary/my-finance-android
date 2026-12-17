@@ -383,8 +383,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .8)),
                     ),
                     itemBuilder: (_) => [
-                      _addMenuItem('document', Icons.description_outlined, 'Add Document'),
-                      _addMenuItem('agreement', Icons.handshake_outlined, 'Add Agmt'),
+                      _addMenuItem('document', Icons.description_outlined, 'Document'),
+                      _addMenuItem('agreement', Icons.handshake_outlined, 'Agreement'),
                       _addMenuItem('catalogue', Icons.library_music_outlined, 'Add Record'),
                     ],
                   ),

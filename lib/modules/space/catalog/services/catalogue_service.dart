@@ -443,8 +443,45 @@ class CatalogueService {
     });
   }
 
+  Future<void> _ensureApprovedDiscoveryPlatforms() async {
+    final db = await _db;
+    const seedKey = 'catalog_approved_discovery_platforms_seed_v1';
+    final now = _now();
+    await db.transaction((txn) async {
+      final seeded = await txn.query(
+        'catalog_seed_state',
+        columns: ['seed_key'],
+        where: 'seed_key = ?',
+        whereArgs: [seedKey],
+        limit: 1,
+      );
+      if (seeded.isNotEmpty) return;
+
+      const entries = <(String, String, String)>[
+        ('Shazam', 'streaming', 'https://www.shazam.com'),
+        ('ACRCloud', 'streaming', 'https://www.acrcloud.com'),
+      ];
+      for (final entry in entries) {
+        await txn.insert('catalog_platforms', {
+          'id': _id('catalog_platform'),
+          'name': entry.$1,
+          'platform_type': entry.$2,
+          'website': entry.$3,
+          'is_active': 1,
+          'created_at': now,
+          'updated_at': now,
+        });
+      }
+      await txn.insert('catalog_seed_state', {
+        'seed_key': seedKey,
+        'created_at': now,
+      });
+    });
+  }
+
   Future<List<Map<String, Object?>>> platforms() async {
     await _ensureDefaultPlatforms();
+    await _ensureApprovedDiscoveryPlatforms();
     return (await _db).query(
       'catalog_platforms',
       orderBy: 'name COLLATE NOCASE',

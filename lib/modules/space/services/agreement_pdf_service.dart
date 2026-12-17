@@ -1798,7 +1798,6 @@ class AgreementPdfService {
             width: page.width * 2,
             height: page.height * 2,
             format: PdfPageImageFormat.png,
-            forPrint: true,
           );
           if (raster == null) {
             throw StateError('Unable to render agreement page for scanning.');
@@ -1824,7 +1823,11 @@ class AgreementPdfService {
               ((config['scannedPdfEdgeShadow'] as num?)?.toDouble() ?? 15)
                   .clamp(0, 100) / 100;
 
-          final random = math.Random(pageNumber * 7919 + 17);
+          final documentSeed = sourceBytes.take(1024).fold<int>(
+            0,
+            (sum, byte) => (sum + byte) & 0x7fffffff,
+          );
+          final random = math.Random(documentSeed + pageNumber * 7919 + 17);
           final width = decoded.width;
           final height = decoded.height;
           final edgeBand = math.min(width, height) * .045;

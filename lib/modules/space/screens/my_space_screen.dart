@@ -12,6 +12,7 @@ import 'package:my_finance/modules/space/screens/my_space_management_screen.dart
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/rights_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 /// Independent My Space library mein files aur media browse karne ki main screen.
@@ -415,67 +416,26 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   
   Widget _buildRightsTab() {
-    const sections = <({String title, String section, IconData icon})>[
-      (title: 'Rights Holders', section: 'Rights Holders', icon: Icons.people_outline_rounded),
-      (title: 'Ownerships', section: 'Ownerships', icon: Icons.verified_user_outlined),
-      (title: 'Licenses', section: 'Licenses', icon: Icons.description_outlined),
-      (title: 'Claims', section: 'Claims', icon: Icons.gavel_rounded),
-    ];
-
-    return Scaffold(
-      body: GridView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        itemCount: sections.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 9,
-          mainAxisSpacing: 9,
-          mainAxisExtent: 58,
-        ),
-        itemBuilder: (context, index) {
-          final item = sections[index];
-          final colors = Theme.of(context).colorScheme;
-          return Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => _tabNavigatorKeys[1]?.currentState?.push<void>(
-                MaterialPageRoute<void>(
-                  builder: (_) => CatalogueScreen(initialSection: item.section, showAppBar: true),
-                ),
-              ),
-              borderRadius: BorderRadius.circular(13),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Row(children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainer,
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    child: Icon(item.icon, size: 14, color: colors.primary),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  Icon(Icons.chevron_right_rounded, size: 15, color: colors.primary),
-                ]),
-              ),
+    return RightsManagementScreen(
+      showAppBar: false,
+      onOpenSection: (kind) {
+        final section = switch (kind) {
+          'Rights Holder' => 'Rights Holders',
+          'Ownership' => 'Ownerships',
+          'License' => 'Licenses',
+          'Claim' => 'Claims',
+          _ => null,
+        };
+        if (section == null) return;
+        _tabNavigatorKeys[1]?.currentState?.push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => CatalogueScreen(
+              initialSection: section,
+              showAppBar: true,
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 

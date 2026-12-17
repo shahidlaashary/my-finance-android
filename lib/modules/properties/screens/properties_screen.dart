@@ -131,7 +131,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final key=GlobalKey<FormState>();
     await AppFormSheet.show<void>(context:context,isScrollControlled:true,useSafeArea:true,maxHeightFactor: .98, manageKeyboardInsets: false,
       builder:(sheet)=>StatefulBuilder(builder:(ctx,refresh)=>Padding(padding:EdgeInsets.only(bottom:MediaQuery.viewInsetsOf(ctx).bottom),child:Container(height:MediaQuery.sizeOf(ctx).height*.88,padding:const EdgeInsets.all(18),decoration:BoxDecoration(color:Theme.of(ctx).colorScheme.surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(24))),child:Form(key:key,child:ListView(children:[
-      Text(row==null?tr('Add Property'):tr('Edit Property'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:14),
+      AppFormSheetHeader(title:row==null?tr('Add Property'):tr('Edit Property'),onClose:()=>Navigator.pop(sheet)),const SizedBox(height:8),
       field(name,'Property Name',requiredField:true),const SizedBox(height:10),
       DropdownButtonFormField<String>(value:type,decoration:InputDecoration(labelText:tr('Property Type'),border:const OutlineInputBorder()),items:['House','Shop','Flat','Plot','Office','Warehouse','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>type=v);}),
       const SizedBox(height:10),field(address,'Address / Location',lines:2),const SizedBox(height:10),
@@ -157,7 +157,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final n=TextEditingController(text:row?['name']?.toString()??''),p1=TextEditingController(text:row?['phone']?.toString()??''),e=TextEditingController(text:row?['email']?.toString()??''),identity=TextEditingController(text:row?['identity_number']?.toString()??''),notes=TextEditingController(text:row?['notes']?.toString()??'');
     await AppFormSheet.show<void>(context:context,isScrollControlled:true,useSafeArea:true,maxHeightFactor: .98, manageKeyboardInsets: false,
       builder:(s)=>Padding(padding:EdgeInsets.only(bottom:MediaQuery.viewInsetsOf(s).bottom),child:SingleChildScrollView(padding:const EdgeInsets.all(18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-      Text(row==null?tr('Add Tenant'):tr('Edit Tenant'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:14),
+      AppFormSheetHeader(title:row==null?tr('Add Tenant'):tr('Edit Tenant'),onClose:()=>Navigator.pop(s)),const SizedBox(height:8),
       field(n,'Tenant Name',requiredField:true),const SizedBox(height:10),field(p1,'Phone'),const SizedBox(height:10),field(e,'Email'),const SizedBox(height:10),field(identity,'ID / Passport Number'),const SizedBox(height:10),field(notes,'Notes',lines:2),const SizedBox(height:16),
       FilledButton(onPressed:()async{try{await PropertiesService.saveTenant(id:row?['id'] as int?,name:n.text,phone:p1.text,email:e.text,identityNumber:identity.text,notes:notes.text);if(s.mounted)Navigator.pop(s);await load();}catch(err){message(err.toString());}},child:Text(tr('Save Tenant'))),
     ]))));
@@ -168,7 +168,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final n=TextEditingController(text:row?['name']?.toString()??''),phone=TextEditingController(text:row?['phone']?.toString()??''),email=TextEditingController(text:row?['email']?.toString()??''),identity=TextEditingController(text:row?['identity_number']?.toString()??''),address=TextEditingController(text:row?['address']?.toString()??''),notes=TextEditingController(text:row?['notes']?.toString()??'');
     await AppFormSheet.show<void>(context:context,isScrollControlled:true,useSafeArea:true,maxHeightFactor: .98, manageKeyboardInsets: false,
       builder:(s)=>Padding(padding:EdgeInsets.only(bottom:MediaQuery.viewInsetsOf(s).bottom),child:SingleChildScrollView(padding:const EdgeInsets.all(18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-      Text(tr(row==null?'Add Owner':'Edit Owner'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:14),
+      AppFormSheetHeader(title:tr(row==null?'Add Owner':'Edit Owner'),onClose:()=>Navigator.pop(s)),const SizedBox(height:8),
       field(n,'Owner Name',requiredField:true),const SizedBox(height:10),field(phone,'Phone'),const SizedBox(height:10),field(email,'Email'),const SizedBox(height:10),field(identity,'ID / Passport Number'),const SizedBox(height:10),field(address,'Address',lines:2),const SizedBox(height:10),field(notes,'Notes',lines:2),const SizedBox(height:16),
       FilledButton(onPressed:()async{try{await PropertiesService.saveOwner(id:row?['id'] as int?,name:n.text,phone:phone.text,email:email.text,identityNumber:identity.text,address:address.text,notes:notes.text);if(s.mounted)Navigator.pop(s);await load();}catch(e){message(e.toString());}},child:Text(tr(row==null?'Save Owner':'Update Owner'))),
     ]))));
@@ -189,7 +189,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final title=TextEditingController(text:row?['title']?.toString()??''),description=TextEditingController(text:row?['description']?.toString()??''),assigned=TextEditingController(text:row?['assigned_to']?.toString()??''),estimated=TextEditingController(text:(row?['estimated_cost']??0).toString()),actual=TextEditingController(text:(row?['actual_cost']??0).toString());
     await AppFormSheet.show<void>(context:context,isScrollControlled:true,useSafeArea:true,maxHeightFactor: .98, manageKeyboardInsets: false,
       builder:(sheet)=>StatefulBuilder(builder:(ctx,refresh)=>Padding(padding:EdgeInsets.only(bottom:MediaQuery.viewInsetsOf(ctx).bottom),child:SizedBox(height:MediaQuery.sizeOf(ctx).height*.88,child:Padding(padding:const EdgeInsets.all(18),child:Column(children:[
-      Text(tr(row==null?'Add Maintenance':'Edit Maintenance'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:12),
+      AppFormSheetHeader(title:tr(row==null?'Add Maintenance':'Edit Maintenance'),onClose:()=>Navigator.pop(sheet)),const SizedBox(height:8),
       Expanded(child:ListView(children:[
         DropdownButtonFormField<int>(value:propertyId,decoration:InputDecoration(labelText:tr('Property'),border:const OutlineInputBorder()),items:properties.map((p)=>DropdownMenuItem(value:p['id'] as int,child:Text(p['name'].toString()))).toList(),onChanged:(v){if(v!=null)refresh(()=>propertyId=v);}),
         const SizedBox(height:10),field(title,'Maintenance Title',requiredField:true),const SizedBox(height:10),field(description,'Description',lines:3),const SizedBox(height:10),
@@ -218,7 +218,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final notes=TextEditingController(text:row?['notes']?.toString()??'');
     await AppFormSheet.show<void>(context:context,isScrollControlled:true,useSafeArea:true,maxHeightFactor: .98, manageKeyboardInsets: false,
       builder:(s)=>StatefulBuilder(builder:(ctx,refresh)=>Padding(padding:EdgeInsets.only(bottom:MediaQuery.viewInsetsOf(ctx).bottom),child:SingleChildScrollView(padding:const EdgeInsets.all(18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-      Text(tr(row==null?'Create Rent Schedule':'Edit Rent Schedule'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:14),
+      AppFormSheetHeader(title:tr(row==null?'Create Rent Schedule':'Edit Rent Schedule'),onClose:()=>Navigator.pop(s)),const SizedBox(height:8),
       field(amount,'Rent Amount',keyboard:TextInputType.number),const SizedBox(height:10),
       DropdownButtonFormField<String>(value:frequency,decoration:InputDecoration(labelText:tr('Frequency'),border:const OutlineInputBorder()),items:['Weekly','Monthly','Quarterly','Yearly','One-time'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>frequency=v);}),
       ListTile(title:Text(tr('Start Date')),subtitle:Text(MaterialLocalizations.of(ctx).formatMediumDate(start)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:start,firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>start=d);}),
@@ -277,7 +277,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final notes=TextEditingController(text:row?['notes']?.toString()??'');
     await AppFormSheet.show<void>(context:context,isScrollControlled:true,useSafeArea:true,maxHeightFactor: .98, manageKeyboardInsets: false,
       builder:(s)=>StatefulBuilder(builder:(ctx,refresh)=>Padding(padding:EdgeInsets.only(bottom:MediaQuery.viewInsetsOf(ctx).bottom),child:SingleChildScrollView(padding:const EdgeInsets.all(18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-      Text(tr(row==null?'Record Rent Payment':'Edit Rent Payment'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:14),
+      AppFormSheetHeader(title:tr(row==null?'Record Rent Payment':'Edit Rent Payment'),onClose:()=>Navigator.pop(s)),const SizedBox(height:8),
       ListTile(title:Text(tr('Due Date')),subtitle:Text(MaterialLocalizations.of(ctx).formatMediumDate(due)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:due,firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>due=d);}),
       field(dueAmount,'Amount Due',keyboard:TextInputType.number),const SizedBox(height:10),field(paidAmount,'Amount Paid',keyboard:TextInputType.number),const SizedBox(height:10),
       ListTile(title:Text(tr('Paid Date')),subtitle:Text(MaterialLocalizations.of(ctx).formatMediumDate(paid)),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:paid,firstDate:DateTime(1990),lastDate:DateTime(2100));if(d!=null)refresh(()=>paid=d);}),
@@ -293,7 +293,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final rent=TextEditingController(text:row?['rent']?.toString()??''),deposit=TextEditingController(text:row?['deposit']?.toString()??''),notes=TextEditingController(text:row?['notes']?.toString()??'');
     await AppFormSheet.show<void>(context:context,isScrollControlled:true,useSafeArea:true,maxHeightFactor: .98, manageKeyboardInsets: false,
       builder:(s)=>StatefulBuilder(builder:(ctx,refresh)=>Padding(padding:EdgeInsets.only(bottom:MediaQuery.viewInsetsOf(ctx).bottom),child:SingleChildScrollView(padding:const EdgeInsets.all(18),child:Column(mainAxisSize:MainAxisSize.min,children:[
-      Text(tr(row==null?'Add Contract':'Edit Contract'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:14),
+      AppFormSheetHeader(title:tr(row==null?'Add Contract':'Edit Contract'),onClose:()=>Navigator.pop(s)),const SizedBox(height:8),
       DropdownButtonFormField<int>(value:propertyId,decoration:InputDecoration(labelText:tr('Property'),border:const OutlineInputBorder()),items:properties.map((v)=>DropdownMenuItem(value:v['id'] as int,child:Text(v['name'].toString()))).toList(),onChanged:(v){if(v!=null)refresh(()=>propertyId=v);}),
       const SizedBox(height:10),DropdownButtonFormField<int>(value:tenantId,decoration:InputDecoration(labelText:tr('Tenant'),border:const OutlineInputBorder()),items:tenants.map((v)=>DropdownMenuItem(value:v['id'] as int,child:Text(v['name'].toString()))).toList(),onChanged:(v){if(v!=null)refresh(()=>tenantId=v);}),
       const SizedBox(height:10),DropdownButtonFormField<String>(value:kind,decoration:InputDecoration(labelText:tr('Contract Type'),border:const OutlineInputBorder()),items:['Rental','Lease','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)refresh(()=>kind=v);}),

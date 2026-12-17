@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -36,38 +37,11 @@ Future<void> showAgreementFormSheet(
   BuildContext context, {
   Map<String, Object?>? record,
 }) async {
-  await showModalBottomSheet<void>(
+  await AppFormSheet.show<void>(
     context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: false,
-    backgroundColor: Colors.transparent,
-    builder: (sheet) {
-      final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
-      final height = MediaQuery.sizeOf(sheet).height;
-      return AnimatedPadding(
-        duration: const Duration(milliseconds: 180),
-        padding: EdgeInsets.only(bottom: keyboard),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: keyboard > 0
-                ? (height - keyboard).clamp(220.0, height).toDouble()
-                : height * .80,
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(sheet).colorScheme.surface,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(24),
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: AgreementFormScreen(record: record),
-          ),
-        ),
-      );
-    },
+    builder: (_) => AgreementFormScreen(record: record),
+    maxHeightFactor: .80,
+    cornerRadius: 24,
   );
 }
 

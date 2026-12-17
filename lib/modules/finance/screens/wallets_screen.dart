@@ -1672,7 +1672,6 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),

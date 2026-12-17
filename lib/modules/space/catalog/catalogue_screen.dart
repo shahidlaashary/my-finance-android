@@ -2064,7 +2064,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             'Release' => ReleaseForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases,
-              platforms: _platforms, territories: _territories,
+              platforms: _platforms,
               audioFiles: _audioFiles, onSave: save),
             'Composition' => CompositionForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),

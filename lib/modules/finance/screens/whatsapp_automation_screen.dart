@@ -235,7 +235,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.chat_rounded, color: Colors.white, size: 27),
+                          Icon(Icons.chat_rounded, color: Theme.of(context).colorScheme.onPrimaryContainer, size: 27),
                           SizedBox(width: 9),
                           Expanded(
                             child: Text('Automatic Party Reminders',
@@ -266,7 +266,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                           children: [
                             Icon(
                               _connected ? Icons.check_circle_rounded : Icons.link_rounded,
-                              color: _connected ? Colors.green : Theme.of(context).colorScheme.primary,
+                              color: _connected ? Theme.of(context).colorScheme.tertiary : Theme.of(context).colorScheme.primary,
                             ),
                             const SizedBox(width: 9),
                             Expanded(

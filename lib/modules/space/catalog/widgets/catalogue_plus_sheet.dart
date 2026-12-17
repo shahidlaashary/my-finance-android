@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 
 class CataloguePlusAction {
   const CataloguePlusAction({
@@ -20,12 +21,9 @@ Future<void> showCataloguePlusSheet({
   required List<CataloguePlusAction> actions,
   int initialIndex = 0,
 }) async {
-  await showModalBottomSheet<void>(
+  await AppFormSheet.show<void>(
     context: context,
-      useRootNavigator: true,
-    backgroundColor: Colors.transparent,
-    isScrollControlled: true,
-    useSafeArea: true,
+    useRootNavigator: true,
     builder: (sheetContext) => _CataloguePlusSheet(
       title: title,
       actions: actions,
@@ -60,83 +58,34 @@ class _CataloguePlusSheetState extends State<_CataloguePlusSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-    final maxHeight = keyboardHeight > 0
-        ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight).toDouble() * .77
-        : screenHeight * .70;
     final selected = widget.actions[_selectedIndex];
 
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 180),
-      padding: EdgeInsets.only(bottom: keyboardHeight),
-      child: SafeArea(
-        top: false,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-            ),
-            child: Column(
+    return Column(
+      children: [
+        AppFormSheetHeader(
+          title: selected.title ?? widget.title,
+          onClose: () => Navigator.pop(context),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
               children: [
-                const SizedBox(height: 10),
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).dividerColor,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 5, 12, 5),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          selected.title ?? widget.title,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w800,
-                              ),
-                        ),
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < widget.actions.length; i++)
-                          _actionTab(context, i),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Expanded(
-                  child: KeyedSubtree(
-                    key: ValueKey(selected.label),
-                    child: selected.formBuilder(context),
-                  ),
-                ),
+                for (var i = 0; i < widget.actions.length; i++)
+                  _actionTab(context, i),
               ],
             ),
           ),
         ),
-      ),
+        const SizedBox(height: 5),
+        Expanded(
+          child: KeyedSubtree(
+            key: ValueKey(selected.label),
+            child: selected.formBuilder(context),
+          ),
+        ),
+      ],
     );
   }
 

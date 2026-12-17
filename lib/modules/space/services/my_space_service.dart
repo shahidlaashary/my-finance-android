@@ -24,9 +24,6 @@ class MySpaceService {
   final Future<Directory> Function()? _documentsDirectoryProvider;
 
   static const _databaseName = 'space.db';
-  static const _tableName = 'space_items';
-  static const _collectionsTable = 'space_collections';
-  static const _collectionItemsTable = 'space_collection_items';
 
   Database? _database;
   Future<Database>? _opening;
@@ -37,12 +34,6 @@ class MySpaceService {
         ? await getApplicationDocumentsDirectory()
         : await provider();
     final directory = Directory(p.join(appDir.path, 'my_space'));
-    await directory.create(recursive: true);
-    return directory;
-  }
-
-  Future<Directory> get filesDirectory async {
-    final directory = Directory(p.join((await spaceDirectory).path, 'files'));
     await directory.create(recursive: true);
     return directory;
   }
@@ -69,23 +60,9 @@ class MySpaceService {
       p.join(directory.path, _databaseName),
       version: 1,
       onCreate: (db, version) async {
-        await db.execute('''
-          CREATE TABLE $_tableName (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            file_name TEXT NOT NULL,
-            file_path TEXT NOT NULL,
-            file_type TEXT NOT NULL,
-            file_size INTEGER NOT NULL,
-            added_at TEXT NOT NULL,
-            last_page INTEGER NOT NULL DEFAULT 1
-          )
-        ''');
-      },
+          },
       onConfigure: (db) async => db.execute('PRAGMA foreign_keys = ON'),
     );
-    // Idempotent add-on tables; no change to the existing Space schema.
-    await _ensureCollectionTables(db);
     await _ensureSectionTables(db);
     await _ensureDocumentTables(db);
     await CatalogDatabaseSchema.ensure(db);
@@ -95,12 +72,6 @@ class MySpaceService {
   }
 
 
-
-  Future<void> _ensureCollectionTables(Database db) async {
-    await db.execute('CREATE TABLE IF NOT EXISTS $_collectionsTable (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL)');
-    await db.execute('CREATE TABLE IF NOT EXISTS $_collectionItemsTable (collection_id INTEGER NOT NULL, item_id INTEGER NOT NULL UNIQUE, added_at TEXT NOT NULL, PRIMARY KEY (collection_id, item_id), FOREIGN KEY (collection_id) REFERENCES $_collectionsTable(id) ON DELETE CASCADE, FOREIGN KEY (item_id) REFERENCES $_tableName(id) ON DELETE CASCADE)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_space_collection_items_collection ON $_collectionItemsTable(collection_id)');
-  }
 
   Future<void> _ensureDocumentTables(Database db) async {
     await db.execute('''
@@ -902,171 +873,6 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
 
   Future<void> deleteAgreement(int id) async {
     await (await database).delete('work_agreements', where: 'id = ?', whereArgs: [id]);
-  }
-
-  Future<List<Map<String, Object?>>> getItems({String? fileType}) async {
-    final db = await database;
-    return db.query(
-      _tableName,
-      where: fileType == 'book'
-          ? "file_type = ? AND lower(file_name) LIKE '%.pdf'"
-          : (fileType == null ? null : 'file_type = ?'),
-      whereArgs: fileType == null ? null : [fileType],
-      orderBy: 'added_at DESC',
-    );
-  }
-
-  Future<void> addFile(File source, String originalName) async {
-    final extension = p.extension(originalName).toLowerCase();
-    const bookExtensions = {'.pdf'};
-    if (!bookExtensions.contains(extension)) {
-      throw const FormatException('Supported format: PDF.');
-    }
-    if (!await source.exists()) throw Exception('Selected file could not be found.');
-
-    final db = await database;
-    final destinationDirectory = await filesDirectory;
-    final safeName = '${DateTime.now().microsecondsSinceEpoch}_${p.basename(originalName)}';
-    final destination = File(p.join(destinationDirectory.path, safeName));
-
-    try {
-      final copied = await source.copy(destination.path);
-      final fileSize = await copied.length();
-      await db.insert(_tableName, {
-        'title': p.basenameWithoutExtension(originalName),
-        'file_name': originalName,
-        'file_path': copied.path,
-        'file_type': 'book',
-        'file_size': fileSize,
-        'added_at': DateTime.now().toIso8601String(),
-        'last_page': 1,
-      });
-    } catch (_) {
-      if (await destination.exists()) await destination.delete();
-      rethrow;
-    }
-  }
-
-  Future<List<Map<String, Object?>>> getCollections() async =>
-      (await database).query(_collectionsTable, orderBy: 'name COLLATE NOCASE');
-
-  Future<int> createCollection(String name) async {
-    final clean = name.trim();
-    if (clean.isEmpty) throw const FormatException('Folder name is required.');
-    return (await database).insert(_collectionsTable, {'name': clean, 'created_at': DateTime.now().toIso8601String()});
-  }
-
-  Future<void> renameCollection(int id, String name) async {
-    final clean = name.trim();
-    if (clean.isEmpty) throw const FormatException('Folder name is required.');
-    await (await database).update(_collectionsTable, {'name': clean}, where: 'id = ?', whereArgs: [id]);
-  }
-
-  Future<void> deleteCollection(int id) async {
-    final db = await database;
-    final rows = await db.query(_collectionsTable, where: 'id = ?', whereArgs: [id], limit: 1);
-    if (rows.isEmpty) return;
-    final record = Map<String,dynamic>.from(rows.first);
-    final links = await db.query(_collectionItemsTable, where: 'collection_id = ?', whereArgs: [id]);
-    await RecycleBinService.archive(
-      type: 'Space Folder', title: record['name']?.toString() ?? 'Folder',
-      table: 'space_collections', id: id, record: record,
-      related: links.map((e) => Map<String,dynamic>.from(e)).toList(),
-    );
-    await db.transaction((txn) async {
-      await txn.delete(_collectionItemsTable, where: 'collection_id = ?', whereArgs: [id]);
-      await txn.delete(_collectionsTable, where: 'id = ?', whereArgs: [id]);
-    });
-  }
-
-  Future<void> restoreArchivedSpaceCollection(
-    Map<String, dynamic> record, List<Map<String, dynamic>> related,
-  ) async {
-    final db = await database;
-    await db.transaction((txn) async {
-      final existing = await txn.query(_collectionsTable, where: 'id = ?', whereArgs: [record['id']], limit: 1);
-      if (existing.isNotEmpty) throw StateError('This Space folder already exists.');
-      await txn.insert(_collectionsTable, record);
-      for (final link in related) {
-        await txn.insert(_collectionItemsTable, link);
-      }
-    });
-  }
-
-  Future<void> moveItemToCollection(int itemId, int? collectionId) async {
-    final db = await database;
-    await db.transaction((txn) async {
-      await txn.delete(_collectionItemsTable, where: 'item_id = ?', whereArgs: [itemId]);
-      if (collectionId != null) {
-        await txn.insert(_collectionItemsTable, {
-          'collection_id': collectionId,
-          'item_id': itemId,
-          'added_at': DateTime.now().toIso8601String(),
-        });
-      }
-    });
-  }
-
-  Future<Map<String, Object>> getStorageInformation() async {
-    final row = await (await database).rawQuery(
-      "SELECT COUNT(*) AS total_count, "
-      "COALESCE(SUM(file_size), 0) AS total_bytes, "
-      "SUM(CASE WHEN file_type = 'book' THEN 1 ELSE 0 END) AS book_count "
-      "FROM $_tableName",
-    );
-    final value = row.first;
-    return {
-      'total_count': (value['total_count'] as int?) ?? 0,
-      'total_bytes': (value['total_bytes'] as int?) ?? 0,
-      'book_count': (value['book_count'] as int?) ?? 0,
-    };
-  }
-
-  Future<void> saveReadingPage(int id, int page) async {
-    final db = await database;
-    await db.update(
-      _tableName,
-      {'last_page': page < 1 ? 1 : page},
-      where: 'id = ?',
-      whereArgs: [id],
-    );
-  }
-
-
-  Future<void> deleteItem(Map<String, Object?> item) async {
-    final db = await database;
-    final id = item['id'] as int;
-    final record = Map<String, dynamic>.from(item);
-    // Keep the original media file in Space storage until the central Recycle Bin expires or the user permanently deletes it.
-    await RecycleBinService.archive(
-      type: 'Space ${item['file_type'] ?? 'media'}',
-      title: (item['title'] ?? item['file_name'] ?? 'Space item').toString(),
-      table: 'space_items',
-      id: id,
-      record: record,
-    );
-    await db.delete(_tableName, where: 'id = ?', whereArgs: [id]);
-  }
-
-  /// Restores a deleted Space item into the independent space.db database.
-  /// The archive envelope itself remains in the finance Recycle Bin.
-  Future<void> restoreArchivedSpaceItem(Map<String, dynamic> record) async {
-    final db = await database;
-    final id = (record['id'] as num?)?.toInt();
-    if (id == null || id <= 0) {
-      throw Exception('The archived Space item has an invalid ID.');
-    }
-    final existing = await db.query(
-      _tableName,
-      columns: ['id'],
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
-    if (existing.isNotEmpty) {
-      throw Exception('This Space item already exists.');
-    }
-    await db.insert(_tableName, record);
   }
 
   /// Closes the database before a whole-app backup/restore operation.

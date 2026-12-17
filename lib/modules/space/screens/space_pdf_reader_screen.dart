@@ -2,22 +2,17 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:pdfx/pdfx.dart';
-import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 /// My Space ki PDF file ko app ke andar open aur read karne ka reader.
 class SpacePdfReaderScreen extends StatefulWidget {
-  final Map<String, Object?>? item;
   final String? filePath;
   final String? documentTitle;
-
-  const SpacePdfReaderScreen({super.key, required Map<String, Object?> item})
-      : item = item, filePath = null, documentTitle = null;
 
   const SpacePdfReaderScreen.fromFile({
     super.key,
     required this.filePath,
     required this.documentTitle,
-  }) : item = null;
+  });
 
   @override
   State<SpacePdfReaderScreen> createState() => _SpacePdfReaderScreenState();
@@ -30,10 +25,8 @@ class _SpacePdfReaderScreenState extends State<SpacePdfReaderScreen> {
   int _pageCount = 0;
   bool _loading = true;
 
-  String get _path => widget.filePath ?? widget.item?['file_path'] as String;
-  String get _title => widget.documentTitle ??
-      widget.item?['title'] as String? ?? 'PDF Reader';
-  int? get _spaceItemId => widget.item?['id'] as int?;
+  String get _path => widget.filePath!;
+  String get _title => widget.documentTitle ?? 'PDF Reader';
 
   @override
   void initState() {
@@ -48,7 +41,7 @@ class _SpacePdfReaderScreenState extends State<SpacePdfReaderScreen> {
     });
     try {
       if (!await File(_path).exists()) throw Exception('PDF file is missing.');
-      final savedPage = (widget.item?['last_page'] as int?) ?? 1;
+      const savedPage = 1;
       final document = await PdfDocument.openFile(_path);
       final pageCount = document.pagesCount;
       if (pageCount < 1) throw Exception('This PDF has no readable pages.');
@@ -75,16 +68,6 @@ class _SpacePdfReaderScreenState extends State<SpacePdfReaderScreen> {
     }
   }
 
-  Future<void> _savePage(int page) async {
-    final id = _spaceItemId;
-    if (id == null) return;
-    try {
-      await MySpaceService.instance.saveReadingPage(id, page);
-    } catch (_) {
-      // Reading remains available if progress storage fails.
-    }
-  }
-
   Future<void> _previousPage() async {
     if (_controller != null && _currentPage > 1) await _controller!.previousPage(duration: const Duration(milliseconds: 250), curve: Curves.easeInOut);
   }
@@ -95,7 +78,6 @@ class _SpacePdfReaderScreenState extends State<SpacePdfReaderScreen> {
 
   @override
   void dispose() {
-    _savePage(_currentPage);
     _controller?.dispose();
     super.dispose();
   }
@@ -135,7 +117,6 @@ class _SpacePdfReaderScreenState extends State<SpacePdfReaderScreen> {
                   onPageChanged: (page) {
                     if (!mounted) return;
                     setState(() => _currentPage = page);
-                    _savePage(page);
                   },
                 ),
       bottomNavigationBar: _pageCount == 0 || _error != null

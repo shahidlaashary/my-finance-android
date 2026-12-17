@@ -230,7 +230,7 @@ class _WhatsAppAutomationScreenState extends State<WhatsAppAutomationScreen> {
                     borderRadius: BorderRadius.circular(18),
                     color: Theme.of(context).colorScheme.primaryContainer,
                   ),
-                  child: const Column(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(

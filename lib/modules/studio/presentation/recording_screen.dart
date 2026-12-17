@@ -465,14 +465,14 @@ class _RecordingScreenState extends State<RecordingScreen> {
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF10283C), Color(0xFF1F5667), Color(0xFF267B7A)],
+                colors: [colors.primaryContainer, colors.secondaryContainer, colors.primary],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF174A5A).withValues(alpha: .18),
+                  color: colors.primary.withValues(alpha: .18),
                   blurRadius: 24,
                   offset: const Offset(0, 9),
                 ),
@@ -492,7 +492,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     ),
                     child: Icon(
                       _recording ? Icons.graphic_eq_rounded : Icons.mic_none_rounded,
-                      color: _recording ? const Color(0xFFFFA0A8) : const Color(0xFF8FE1D1),
+                      color: _recording ? colors.error : colors.onPrimaryContainer,
                       size: 20,
                     ),
                   ),
@@ -500,20 +500,20 @@ class _RecordingScreenState extends State<RecordingScreen> {
                   Text(
                     'Recording',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Colors.white,
+                      color: colors.onPrimaryContainer,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -0.8,
                     ),
                   ),
                   const Spacer(),
-                  const Icon(Icons.graphic_eq_rounded, color: Colors.white70, size: 19),
+                  Icon(Icons.graphic_eq_rounded, color: colors.onPrimaryContainer.withValues(alpha: .8), size: 19),
                 ]),
                 Center(
                   child: Column(children: [
                     Text(
                       _format(_elapsed),
                       style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                        color: Colors.white,
+                        color: colors.onPrimaryContainer,
                         fontWeight: FontWeight.w800,
                         fontFeatures: const [],
                         letterSpacing: 1.2,
@@ -523,7 +523,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     Text(
                       _recording ? (_paused ? 'RECORDING PAUSED' : 'RECORDING IN PROGRESS') : 'READY TO RECORD',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: _recording ? (_paused ? const Color(0xFFFFD18A) : const Color(0xFFFFA0A8)) : Colors.white70,
+                        color: _recording ? (_paused ? colors.tertiary : colors.error) : colors.onPrimaryContainer.withValues(alpha: .8),
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1,
                       ),
@@ -535,8 +535,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF174A5A),
+                        backgroundColor: colors.primary,
+                        foregroundColor: colors.onPrimary,
                         minimumSize: const Size.fromHeight(46),
                       ),
                       onPressed: _saving ? null : _startRecording,
@@ -550,21 +550,21 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     children: [
                       if (_recording) ...[
                         Expanded(child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withValues(alpha: .55)), minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
+                          style: OutlinedButton.styleFrom(foregroundColor: colors.onPrimaryContainer, side: BorderSide(color: colors.outline.withValues(alpha: .55)), minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
                           onPressed: _saving ? null : _togglePause,
                           icon: Icon(_paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 18),
                           label: Text(_paused ? 'Resume' : 'Pause', maxLines: 1, overflow: TextOverflow.ellipsis),
                         )),
                         const SizedBox(width: 6),
                         Expanded(child: FilledButton.icon(
-                          style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF174A5A), minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
+                          style: FilledButton.styleFrom(backgroundColor: colors.primary, foregroundColor: colors.onPrimary, minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 4)),
                           onPressed: _saving ? null : _stopAndSave,
                           icon: const Icon(Icons.stop_rounded, size: 18),
                           label: const Text('Stop & Save', maxLines: 1, overflow: TextOverflow.ellipsis),
                         )),
                       ] else
                         Expanded(child: FilledButton.icon(
-                          style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF174A5A), minimumSize: const Size.fromHeight(44)),
+                          style: FilledButton.styleFrom(backgroundColor: colors.primary, foregroundColor: colors.onPrimary, minimumSize: const Size.fromHeight(44)),
                           onPressed: _saving ? null : _stopAndSave,
                           icon: const Icon(Icons.save_rounded),
                           label: const Text('Retry Save'),
@@ -573,9 +573,9 @@ class _RecordingScreenState extends State<RecordingScreen> {
                   ),
                 if (_saving) ...[
                   const SizedBox(height: 18),
-                  const LinearProgressIndicator(
-                    color: Color(0xFF8FE1D1),
-                    backgroundColor: Color(0x44000000),
+                  LinearProgressIndicator(
+                    color: colors.primary,
+                    backgroundColor: colors.surfaceContainerHighest,
                   ),
                   const SizedBox(height: 6),
                   const Text(

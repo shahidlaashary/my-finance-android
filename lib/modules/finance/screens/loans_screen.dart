@@ -270,14 +270,9 @@ class LoansScreenState extends State<LoansScreen> {
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: Colors.transparent,
-        maxHeightFactor: .98, manageKeyboardInsets: false,
+        manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
-          builder: (context, setSheetState) => Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-            child: Container(
-              decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-              child: SingleChildScrollView(
+          builder: (context, setSheetState) => Padding(padding: const EdgeInsets.fromLTRB(18, 18, 18, 20), child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,9 +313,7 @@ class LoansScreenState extends State<LoansScreen> {
                     ]),
                   ],
                 ),
-              ),
-            ),
-          ),
+              )),
         ),
       ) ?? false;
       if (!saved) return false;

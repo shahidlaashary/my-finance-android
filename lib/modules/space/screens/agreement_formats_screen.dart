@@ -1456,14 +1456,46 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   }
 
   Future<void> _previewScannedPdfEffect() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => AgreementScannedPreviewScreen(
-          format: widget.format,
-          scanConfig: Map<String, Object?>.from(_config),
+    final scanConfig = <String, Object?>{
+      for (final key in AgreementFormatService.scannedPdfEffectKeys)
+        key: _config[key] ??
+            AgreementFormatService.scannedPdfEffectDefaults[key],
+    };
+    try {
+      // Keep the sample and the settings used by Share in sync.
+      await _service.saveScannedPdfEffect(scanConfig);
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => AgreementScannedPreviewScreen(
+            format: widget.format,
+            scanConfig: Map<String, Object?>.from(scanConfig),
+          ),
         ),
-      ),
-    );
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Unable to prepare scanned sample: $error')),
+      );
+    }
+  }
+
+  Future<void> _saveScannedPdfEffectDraft() async {
+    final scanConfig = <String, Object?>{
+      for (final key in AgreementFormatService.scannedPdfEffectKeys)
+        key: _config[key] ??
+            AgreementFormatService.scannedPdfEffectDefaults[key],
+    };
+    try {
+      await _service.saveScannedPdfEffect(scanConfig);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Unable to save scanned PDF settings: $error')),
+        );
+      }
+    }
   }
 
   Widget _scanEffectSlider(String label, String key) {
@@ -1485,6 +1517,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           onChanged: (next) => setState(() {
             _config[key] = next;
           }),
+          onChangeEnd: (_) => _saveScannedPdfEffectDraft(),
         ),
       ],
     );
@@ -1516,9 +1549,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
               ),
               Switch.adaptive(
                 value: enabled,
-                onChanged: (value) => setState(() {
-                  _config['scannedPdfEffectEnabled'] = value;
-                }),
+                onChanged: (value) {
+                  setState(() {
+                    _config['scannedPdfEffectEnabled'] = value;
+                  });
+                  _saveScannedPdfEffectDraft();
+                },
               ),
             ]),
             if (enabled) ...[

@@ -197,7 +197,7 @@ class _LoanRepaymentEntryFormState extends State<LoanRepaymentEntryForm> {
         if (_useManualRate && _loan.currency.toUpperCase() != _walletCurrency)
           TextFormField(controller: _manualRate, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Wallet Amount to Deduct ($_walletCurrency)', hintText: 'Enter wallet amount', suffixText: _walletCurrency), onChanged: (_) => setState(() {}), validator: (v) { if (!_useManualRate) return null; final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid wallet amount.' : null; }),
         if (!_useManualRate && (_loanRate == null || _walletRate == null))
-          const Align(alignment: Alignment.centerLeft, child: Text('Exchange rate unavailable. Set the required currency rates or enter a manual wallet amount.', style: TextStyle(color: Colors.red, fontSize: 12))),
+          Align(alignment: Alignment.centerLeft, child: Text('Exchange rate unavailable. Set the required currency rates or enter a manual wallet amount.', style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12))),
         
         if (_useManualRate && _loan.currency.toUpperCase() != _walletCurrency && _loanRate != null && _walletRate != null && _walletRate! > 0)
           Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(top: 4), child: Text('Automatic reference: $_walletCurrency ${(_loanRate! / _walletRate!).toStringAsFixed(2)}', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)))),

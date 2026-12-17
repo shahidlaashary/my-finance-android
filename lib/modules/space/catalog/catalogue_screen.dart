@@ -431,19 +431,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       context: context,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
       showDragHandle: true, backgroundColor: Colors.transparent,
-      maxHeightFactor: .98, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
         final height = MediaQuery.sizeOf(sheet).height;
-        return AnimatedPadding(
-          duration: const Duration(milliseconds: 180), padding: EdgeInsets.only(bottom: keyboard),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: keyboard > 0
-                ? (height - keyboard).clamp(220.0, height).toDouble() : height * .7),
-            child: Container(
-              decoration: BoxDecoration(color: Theme.of(sheet).colorScheme.surface,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
-              child: Column(children: [
+        return Column(children: [
                 AppFormSheetHeader(
                   title: '${editing ? 'Edit' : 'Add'} $kind',
                   onClose: () => Navigator.pop(sheet),
@@ -480,10 +472,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                     if (mounted) Navigator.pop(sheet);
                   },
                 )),
-              ]),
-            ),
-          ),
-        );
+              ]);
       },
     );
   }
@@ -498,16 +487,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
         final height = MediaQuery.sizeOf(sheet).height;
-        return AnimatedPadding(
-          duration: const Duration(milliseconds: 180),
-          padding: EdgeInsets.only(bottom: keyboard),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: keyboard > 0
-                ? (height - keyboard).clamp(220.0, height).toDouble() : height * .82),
-            child: Container(
-              decoration: BoxDecoration(color: Theme.of(sheet).colorScheme.surface,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
-              child: Column(children: [
+        return Column(children: [
                 AppFormSheetHeader(
                   title: editing ? 'Edit Royalty' : 'Add Royalty',
                   onClose: () => Navigator.pop(sheet),
@@ -527,10 +507,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                     if (sheet.mounted) Navigator.pop(sheet);
                   },
                 )),
-              ]),
-            ),
-          ),
-        );
+              ]);
       },
     );
   }
@@ -548,21 +525,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
         final height = MediaQuery.sizeOf(sheet).height;
-        return AnimatedPadding(
-          duration: const Duration(milliseconds: 180),
-          padding: EdgeInsets.only(bottom: keyboard),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: keyboard > 0
-                  ? (height - keyboard).clamp(220.0, height).toDouble()
-                  : height * .7,
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(sheet).colorScheme.surface,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              child: Column(
+        return Column(
                 children: [
                   AppFormSheetHeader(
                     title: 'Add $kind',
@@ -603,10 +566,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                     ),
                   ),
                 ],
-              ),
-            ),
-          ),
-        );
+              );
       },
     );
   }

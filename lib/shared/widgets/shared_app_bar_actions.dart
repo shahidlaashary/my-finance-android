@@ -5,10 +5,10 @@ import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/modules/finance/models/budgets_model.dart';
 import 'package:my_finance/modules/finance/services/budgets_service.dart';
 import 'package:my_finance/features/search/screens/global_search_screen.dart';
-import 'package:my_finance/app/screens/modules_tools_page.dart';
+import 'package:my_finance/app/screens/app_modules_page.dart';
 import 'package:my_finance/app/screens/app_settings_screen.dart';
 
-/// Har main section ke liye mushtarka notifications aur Modules & Tools actions banata hai.
+/// Har main section ke liye mushtarka notifications aur App Modules actions banata hai.
 List<Widget> buildSharedAppBarActions(BuildContext context) {
   return [
     IconButton(
@@ -25,10 +25,10 @@ List<Widget> buildSharedAppBarActions(BuildContext context) {
       icon: const Icon(Icons.notifications_none_rounded),
     ),
     IconButton(
-      tooltip: 'Modules & Tools',
+      tooltip: 'App Modules',
       onPressed: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const ModulesToolsPage()),
+        MaterialPageRoute(builder: (_) => const AppModulesPage()),
       ),
       icon: const _CombineIcon(),
     ),
@@ -256,15 +256,15 @@ List<Widget> buildMainSectionAppBarActions(BuildContext context) {
       icon: const Icon(Icons.notifications_none_rounded),
     ),
     IconButton(
-      tooltip: 'Modules & Tools',
-      onPressed: () => Navigator.pushNamed(context, '/modules-tools'),
+      tooltip: 'App Modules',
+      onPressed: () => Navigator.pushNamed(context, '/app-modules'),
       icon: const _CombineIcon(),
     ),
   ];
 }
 
 
-/// Lucide-style Combine icon used for the Modules & Tools action.
+/// Lucide-style Combine icon used for the App Modules action.
 class _CombineIcon extends StatelessWidget {
   const _CombineIcon();
 

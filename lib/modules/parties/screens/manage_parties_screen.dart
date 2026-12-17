@@ -138,9 +138,9 @@ class _ManagePartiesState extends State<ManageParties> {
         ]),
         const SizedBox(height: 10),
         Row(children: [
-          _overviewAmount('RECEIVABLE', _receivableByCurrency, const Color(0xFF167447), const Color(0xFFE7F5EC)),
+          _overviewAmount('RECEIVABLE', _receivableByCurrency, Theme.of(context).colorScheme.tertiary, Theme.of(context).colorScheme.tertiaryContainer),
           const SizedBox(width: 8),
-          _overviewAmount('PAYABLE', _payableByCurrency, const Color(0xFF9A5726), const Color(0xFFFFF0E3)),
+          _overviewAmount('PAYABLE', _payableByCurrency, Theme.of(context).colorScheme.secondary, Theme.of(context).colorScheme.secondaryContainer),
         ]),
       ]),
     );
@@ -194,10 +194,10 @@ class _ManagePartiesState extends State<ManageParties> {
       prefixIconConstraints: const BoxConstraints(minWidth: 24, minHeight: 40),
       isCollapsed: false,
       filled: true,
-      fillColor: const Color(0xFFFBFDFC),
+      fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
       constraints: const BoxConstraints(minHeight: 42),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFE1E9E4))),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.4)),
     );
     Widget field(TextEditingController c, String label, IconData icon, {TextInputType? type, int lines = 1, String? Function(String?)? validator}) => TextFormField(
@@ -209,7 +209,7 @@ class _ManagePartiesState extends State<ManageParties> {
       child: Row(children: [
         Icon(icon, color: Theme.of(context).colorScheme.primary, size: 17),
         const SizedBox(width: 7),
-        Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF263B32))),
+        Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
       ]),
     );
     Widget pair(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -247,7 +247,7 @@ class _ManagePartiesState extends State<ManageParties> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Center(child: Column(children: [
                           Stack(alignment: Alignment.bottomRight, children: [
-                            CircleAvatar(radius: 32, backgroundColor: const Color(0xFFEAF3EE),
+                            CircleAvatar(radius: 32, backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                               backgroundImage: photoExists ? FileImage(File(photo)) : null,
                               child: photoExists ? null : Icon(Icons.person_outline_rounded, size: 32, color: Theme.of(context).colorScheme.primary)),
                             Container(
@@ -346,7 +346,7 @@ class _ManagePartiesState extends State<ManageParties> {
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(9),
-                            decoration: BoxDecoration(color: const Color(0xFFF5F8F6), borderRadius: BorderRadius.circular(10)),
+                            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerLow, borderRadius: BorderRadius.circular(10)),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -356,7 +356,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                     Icon(Icons.attach_file, size: 15),
                                     const SizedBox(width: 6),
                                     Expanded(child: Text(item.fileName, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                                    Text('Saved', style: TextStyle(fontSize: 10, color: Color(0xFF16865B))),
+                                    Text('Saved', style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary)),
                                   ]),
                                 )),
                                 ...pendingNoteAttachments.asMap().entries.map((entry) => Padding(
@@ -583,7 +583,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                   border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF183D2D).withValues(alpha: 0.035),
+                                      color: Colors.black.withValues(alpha: 0.035),
                                       blurRadius: 12,
                                       offset: const Offset(0, 3),
                                     ),
@@ -669,7 +669,7 @@ class _ManagePartiesState extends State<ManageParties> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F6),
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       appBar: AppBar(
         title: Text('Manage Parties'),
         actions: [
@@ -721,7 +721,7 @@ class _ManagePartiesState extends State<ManageParties> {
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary, borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE3ECE6))),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)),
                 child: Row(children: [
                   Expanded(child: _partyTabButton('Active', _parties.where((p) => (p['is_archived'] as num?)?.toInt() != 1).length, !_showArchived,
                     () => setState(() => _showArchived = false))),
@@ -741,10 +741,10 @@ class _ManagePartiesState extends State<ManageParties> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(_search.isEmpty ? Icons.people_outline_rounded : Icons.search_off_rounded,
-                                size: 42, color: const Color(0xFF9AA9A0)),
+                                size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             const SizedBox(height: 10),
                             Text(_search.isNotEmpty ? 'No matching parties found.' : (_showArchived ? 'No archived parties.' : 'No active parties added yet.'),
-                                style: TextStyle(color: Color(0xFF748279), fontWeight: FontWeight.w600)),
+                                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
                           ],
                         ),
                       )
@@ -773,7 +773,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                 decoration: BoxDecoration(
                                   color: Theme.of(context).colorScheme.onPrimary,
                                   borderRadius: BorderRadius.circular(19),
-                                  border: Border.all(color: const Color(0xFFE3ECE6)),
+                                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   boxShadow: [
                                     BoxShadow(color: const Color(0xFF173F30).withValues(alpha: .055),
                                       blurRadius: 14, offset: const Offset(0, 5)),
@@ -800,7 +800,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                                 ),
                                                 child: CircleAvatar(
                                                   radius: 23,
-                                                  backgroundColor: const Color(0xFFEAF5EF),
+                                                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                                                   backgroundImage: hasPhoto ? FileImage(File(photo)) : null,
                                                   child: hasPhoto ? null : Icon(Icons.person_rounded, color: Theme.of(context).colorScheme.primary, size: 24),
                                                 ),
@@ -812,14 +812,14 @@ class _ManagePartiesState extends State<ManageParties> {
                                                   children: [
                                                     Text(party['name']?.toString() ?? '',
                                                       maxLines: 1, overflow: TextOverflow.ellipsis,
-                                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF20352B))),
+                                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                                                     const SizedBox(height: 4),
                                                     Row(children: [
                                                       Flexible(child: Text(business.isNotEmpty ? business : partyType,
                                                         maxLines: 1, overflow: TextOverflow.ellipsis,
-                                                        style: TextStyle(fontSize: 10, color: Color(0xFF78877E), fontWeight: FontWeight.w500))),
+                                                        style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500))),
                                                       const SizedBox(width: 6),
-                                                      Container(width: 3, height: 3, decoration: BoxDecoration(color: Color(0xFFB4C0B8), shape: BoxShape.circle)),
+                                                      Container(width: 3, height: 3, decoration: BoxDecoration(color: Theme.of(context).colorScheme.outlineVariant, shape: BoxShape.circle)),
                                                       const SizedBox(width: 6),
                                                       Text(currency, style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w800)),
                                                     ]),
@@ -861,14 +861,14 @@ class _ManagePartiesState extends State<ManageParties> {
                                             width: double.infinity,
                                             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFF5F8F6),
+                                              color: Theme.of(context).colorScheme.surfaceContainerLow,
                                               borderRadius: BorderRadius.circular(13),
                                             ),
                                             child: balances.isEmpty
                                                 ? Row(children: const [
                                                     Icon(Icons.receipt_long_outlined, size: 16, color: Color(0xFF87958D)),
                                                     SizedBox(width: 7),
-                                                    Text('No loan history yet', style: TextStyle(fontSize: 11, color: Color(0xFF78877E), fontWeight: FontWeight.w600)),
+                                                    Text('No loan history yet', style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
                                                   ])
                                                 : Wrap(
                                                     spacing: 7, runSpacing: 7,
@@ -876,7 +876,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                                       final isReceivable = item['loan_type'] == 'given';
                                                       final amount = (item['outstanding'] as num?) ?? 0;
                                                       final color = isReceivable ? const Color(0xFF168451) : const Color(0xFFB66A35);
-                                                      final bg = isReceivable ? const Color(0xFFE6F4EB) : const Color(0xFFFFF0E5);
+                                                      final bg = isReceivable ? Theme.of(context).colorScheme.tertiaryContainer : Theme.of(context).colorScheme.secondaryContainer;
                                                       final label = isReceivable ? 'Receivable' : 'Payable';
                                                       return Container(
                                                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
@@ -901,7 +901,7 @@ class _ManagePartiesState extends State<ManageParties> {
                                             SizedBox(width: 5),
                                             Text('Tap to view ledger', style: TextStyle(fontSize: 9, color: Color(0xFF87958D), fontWeight: FontWeight.w600)),
                                             Spacer(),
-                                            Text('PARTY', style: TextStyle(fontSize: 9, letterSpacing: 1.0, color: Color(0xFFA1AEA6), fontWeight: FontWeight.w800)),
+                                            Text('PARTY', style: TextStyle(fontSize: 9, letterSpacing: 1.0, color: Theme.of(context).colorScheme.outline, fontWeight: FontWeight.w800)),
                                             SizedBox(width: 7),
                                           ]),
                                         ],
@@ -936,7 +936,7 @@ class _ManagePartiesState extends State<ManageParties> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
-            color: selected ? Colors.white.withValues(alpha: .18) : const Color(0xFFF0F4F1),
+            color: selected ? Colors.white.withValues(alpha: .18) : Theme.of(context).colorScheme.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text('$count', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800,
@@ -962,7 +962,7 @@ class _ManagePartiesState extends State<ManageParties> {
   Widget _partyMeta(String label, String value) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
     decoration: BoxDecoration(
-      color: const Color(0xFFFAFBFA),
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
       border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       borderRadius: BorderRadius.circular(9),
     ),
@@ -970,7 +970,7 @@ class _ManagePartiesState extends State<ManageParties> {
       Text(label, style: TextStyle(fontSize: 9, color: Color(0xFF87958D))),
       const SizedBox(height: 2),
       Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 10, color: Color(0xFF42564B), fontWeight: FontWeight.w800)),
+        style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w800)),
     ]),
   );
 

@@ -106,11 +106,8 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void openPlusSheet() {
-    showModalBottomSheet<void>(
+    AppFormSheet.show<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (context) => const PlusActionSheet(),
     );
   }
@@ -441,20 +438,7 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
         ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight) * 0.95
         : screenHeight * 0.70;
 
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: keyboardHeight),
-      child: SafeArea(
-        top: false,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxSheetHeight),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            ),
-            child: Column(
+    return Column(
               children: [
                 const SizedBox(height: 10),
                 Center(
@@ -515,11 +499,7 @@ class _PlusActionSheetState extends State<PlusActionSheet> {
                 const SizedBox(height: 8),
                 Expanded(child: _buildQuickEntryForm()),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
+            );;
   }
 
   Widget _transactionTab({

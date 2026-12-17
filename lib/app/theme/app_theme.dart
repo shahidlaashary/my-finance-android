@@ -111,18 +111,18 @@ class AppTheme {
         brightness: Brightness.light,
       ),
       AppThemePreset.darkMode => const _AppThemePalette(
-        primary: Color(0xFF8AB4F8), secondary: Color(0xFF5DD39E), onSecondary: Color(0xFF10271B),
-        background: Color(0xFF101419), surface: Color(0xFF1A2129),
-        surfaceContainer: Color(0xFF242D37), text: Color(0xFFEAF0F6),
-        input: Color(0xFF252E38), onPrimary: Color(0xFF10243D),
-        outline: Color(0xFF3C4855), muted: Color(0xFFA1ADBA),
-        income: Color(0xFF5DD39E), expense: Color(0xFFFF7777),
-        warning: Color(0xFFF2C46D), success: Color(0xFF5DD39E),
+        primary: Color(0xFFA9C7F7), secondary: Color(0xFF80CBC4), onSecondary: Color(0xFF102B2A),
+        background: Color(0xFF0D1319), surface: Color(0xFF151D25),
+        surfaceContainer: Color(0xFF222D38), text: Color(0xFFE7EDF4),
+        input: Color(0xFF1B2631), onPrimary: Color(0xFF14263D),
+        outline: Color(0xFF8996A5), muted: Color(0xFFB0BCC9),
+        income: Color(0xFF81D6AE), expense: Color(0xFFFF8A8A),
+        warning: Color(0xFFF2CC7D), success: Color(0xFF81D6AE),
         brightness: Brightness.dark,
       ),
     };
 
-    final scheme = ColorScheme.fromSeed(
+    final baseScheme = ColorScheme.fromSeed(
       seedColor: p.primary, brightness: p.brightness,
       surface: p.surface,
     ).copyWith(
@@ -134,6 +134,47 @@ class AppTheme {
       outline: p.outline, outlineVariant: p.outline.withOpacity(.55),
       error: p.expense, onError: Colors.white,
     );
+
+    // Explicit Material 3 tonal roles keep every dark component on one
+    // coherent neutral-blue surface scale instead of mixing generated tones.
+    final scheme = p.brightness == Brightness.dark
+        ? baseScheme.copyWith(
+            primary: const Color(0xFFA9C7F7),
+            onPrimary: const Color(0xFF14263D),
+            primaryContainer: const Color(0xFF29435F),
+            onPrimaryContainer: const Color(0xFFDCE9FF),
+            secondary: const Color(0xFF80CBC4),
+            onSecondary: const Color(0xFF102B2A),
+            secondaryContainer: const Color(0xFF23433F),
+            onSecondaryContainer: const Color(0xFFC4F1E7),
+            tertiary: const Color(0xFFF2CC7D),
+            onTertiary: const Color(0xFF382B0B),
+            tertiaryContainer: const Color(0xFF51401D),
+            onTertiaryContainer: const Color(0xFFFFE8B5),
+            error: const Color(0xFFFF8A8A),
+            onError: const Color(0xFF601414),
+            errorContainer: const Color(0xFF5C2525),
+            onErrorContainer: const Color(0xFFFFDAD6),
+            surface: const Color(0xFF151D25),
+            onSurface: const Color(0xFFE7EDF4),
+            surfaceDim: const Color(0xFF0D1319),
+            surfaceBright: const Color(0xFF343F4B),
+            surfaceContainerLowest: const Color(0xFF10171E),
+            surfaceContainerLow: const Color(0xFF1B2631),
+            surfaceContainer: const Color(0xFF222D38),
+            surfaceContainerHigh: const Color(0xFF2B3743),
+            surfaceContainerHighest: const Color(0xFF34414E),
+            onSurfaceVariant: const Color(0xFFC0CAD5),
+            outline: const Color(0xFF8996A5),
+            outlineVariant: const Color(0xFF465362),
+            inverseSurface: const Color(0xFFE1E6EC),
+            onInverseSurface: const Color(0xFF202830),
+            inversePrimary: const Color(0xFF315F98),
+            scrim: Colors.black,
+            shadow: Colors.black,
+            surfaceTint: const Color(0xFFA9C7F7),
+          )
+        : baseScheme;
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(13),

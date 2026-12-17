@@ -1950,12 +1950,21 @@ class AgreementPdfService {
           }
 
           final pageImage = Uint8List.fromList(img.encodePng(decoded));
+          // Give the raster an explicit full-page box. Without explicit
+          // dimensions, the PDF image widget can retain its pixel intrinsic
+          // size and be laid out/clipped instead of covering the PDF page.
           scannedDocument.addPage(pw.Page(
             pageFormat: pageFormat,
             margin: pw.EdgeInsets.zero,
-            build: (_) => pw.Image(
-              pw.MemoryImage(pageImage),
-              fit: pw.BoxFit.fill,
+            build: (_) => pw.SizedBox(
+              width: pageFormat.width,
+              height: pageFormat.height,
+              child: pw.Image(
+                pw.MemoryImage(pageImage),
+                width: pageFormat.width,
+                height: pageFormat.height,
+                fit: pw.BoxFit.fill,
+              ),
             ),
           ));
         } finally {

@@ -789,13 +789,13 @@ class _StatsScreenState extends State<StatsScreen> {
                       Row(children: [
                         _metricCard(title: 'Income', amount: _money(_totals['income']), icon: Icons.trending_up_rounded, color: Theme.of(context).colorScheme.secondary),
                         const SizedBox(width: 9),
-                        _metricCard(title: 'Expenses', amount: _money(_totals['expense']), icon: Icons.trending_down_rounded, color: const Color(0xFFD9534F)),
+                        _metricCard(title: 'Expenses', amount: _money(_totals['expense']), icon: Icons.trending_down_rounded, color: Theme.of(context).colorScheme.error),
                       ]),
                       const SizedBox(height: 9),
                       Row(children: [
                         _metricCard(title: 'Net Savings', amount: _money(_totals['net']), icon: Icons.account_balance_wallet_outlined, color: Theme.of(context).colorScheme.primary),
                         const SizedBox(width: 9),
-                        _metricCard(title: 'Transactions', amount: _transactionCount.toString(), icon: Icons.receipt_long_outlined, color: const Color(0xFF536B60)),
+                        _metricCard(title: 'Transactions', amount: _transactionCount.toString(), icon: Icons.receipt_long_outlined, color: Theme.of(context).colorScheme.secondary),
                       ]),
                       const SizedBox(height: 18),
                       Card(child: Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

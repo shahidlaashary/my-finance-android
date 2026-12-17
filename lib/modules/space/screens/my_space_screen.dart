@@ -1,12 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:my_finance/modules/space/screens/space_pdf_reader_screen.dart';
-import 'package:my_finance/modules/space/screens/space_tools_screen.dart';
 import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
 import 'package:my_finance/modules/space/services/documents_service.dart';
 import 'package:my_finance/modules/space/screens/work_screen.dart';
@@ -17,8 +13,6 @@ import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:open_filex/open_filex.dart';
-import 'package:path/path.dart' as p;
 
 /// Independent My Space library mein files aur media browse karne ki main screen.
 class MySpaceScreen extends StatefulWidget {
@@ -35,23 +29,21 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _catalogueKey = GlobalKey<CatalogueScreenState>();
   final _aiMusicKey = GlobalKey<AiMusicScreenState>();
   final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
-    for (final index in const [1, 2, 3, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
+    for (final index in const [2, 3, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
   };
   late final Map<int, _SpaceTabNavigatorObserver> _tabNavigatorObservers = {
-    for (final index in const [1, 2, 3, 4, 5, 6])
+    for (final index in const [2, 3, 4, 5, 6])
       index: _SpaceTabNavigatorObserver(_onTabNavigationChanged),
   };
-  late Future<List<Map<String, Object?>>> _bookItems;
-  int _selectedTabIndex = 1;
+  int _selectedTabIndex = 2;
   bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
-  static const List<int> _swipeOrder = [3, 5, 6, 1, 2, 4];
+  static const List<int> _swipeOrder = [3, 5, 6, 2, 4];
   int? _catalogueReturnTabIndex;
   String _catalogueSectionTitle = 'Catalog';
 
   // Shared labels keep the bottom navigation and AppBar in sync.
   static const Map<int, String> _tabLabels = {
-    1: 'Books',
     2: 'Docs',
     3: 'AI Music',
     4: 'Work',
@@ -60,7 +52,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   };
 
   static const Map<int, IconData> _tabIcons = {
-    1: Icons.menu_book_outlined,
     2: Icons.description_outlined,
     3: Icons.auto_awesome_rounded,
     4: Icons.work_outline_rounded,
@@ -78,7 +69,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   void initState() {
     super.initState();
     _pageController = PageController(initialPage: _swipeOrder.indexOf(_selectedTabIndex));
-    _refresh();
   }
 
   @override
@@ -119,9 +109,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     });
   }
 
-  void _refresh() {
-    _bookItems = _space.getItems(fileType: 'book');
-  }
 
   Future<void> _openAgreementForm() async {
     if (!mounted) return;
@@ -138,7 +125,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       MaterialPageRoute(
         builder: (_) => _SpaceSearchScreen(
           space: _space,
-          onOpen: (item) => _openItem(item, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState),
           onOpenDocument: (document) => _documentsKey.currentState?.openDocumentFromSearch(
             document, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState,
           ),
@@ -157,185 +143,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           },
         ),
       ),
-    );
-  }
-
-  Future<void> _addFile() async {
-    const allowed = ['pdf'];
-    try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowMultiple: true,
-        withData: false,
-        allowedExtensions: allowed,
-      );
-      if (result == null || result.files.isEmpty) return;
-      var added = 0;
-      final failures = <String>[];
-      for (final picked in result.files) {
-        final path = picked.path;
-        if (path == null) { failures.add(picked.name); continue; }
-        try { await _space.addFile(File(path), picked.name); added++; }
-        catch (_) { failures.add(picked.name); }
-      }
-      if (!mounted) return;
-      setState(_refresh);
-      final message = failures.isEmpty ? '$added file(s) imported successfully.' : '$added imported; ' + failures.length.toString() + ' failed: ' + failures.take(3).join(', ');
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Unable to add file: $e')));
-    }
-  }
-
-  Future<void> _openItem(Map<String, Object?> item, {NavigatorState? navigator}) async {
-    final path = item['file_path'] as String;
-    if (!await File(path).exists()) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This space file is missing.')));
-      return;
-    }
-    final extension = p.extension(path).toLowerCase();
-    if (extension == '.pdf') {
-      await (navigator ?? _tabNavigatorKeys[1]!.currentState)?.push<void>(MaterialPageRoute<void>(builder: (_) => SpacePdfReaderScreen(item: item)));
-    } else {
-      await OpenFilex.open(path);
-    }
-    if (mounted) setState(() => _bookItems = _space.getItems(fileType: 'book'));
-  }
-
-  Future<void> _moveItemToFolder(Map<String, Object?> item) async {
-    final folders = await _space.getCollections();
-    if (!mounted) return;
-    if (folders.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create a folder first in Space Tools.')));
-      return;
-    }
-    final current = item['collection_id'] as int?;
-    final selected = await showDialog<int>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: const Text('Move to folder'),
-        children: folders.map((folder) => SimpleDialogOption(
-          onPressed: () => Navigator.pop(context, folder['id'] as int),
-          child: Row(children: [
-            const Icon(Icons.folder_outlined),
-            const SizedBox(width: 12),
-            Expanded(child: Text(folder['name'] as String)),
-            if (current == folder['id']) Icon(Icons.check, color: Theme.of(context).colorScheme.primary),
-          ]),
-        )).toList(),
-      ),
-    );
-    if (selected == null) return;
-    await _space.moveItemToCollection(item['id'] as int, selected);
-    if (mounted) {
-      setState(_refresh);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('File moved to folder.')));
-    }
-  }
-
-  Future<void> _deleteItem(Map<String, Object?> item) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Remove from My Space?'),
-        content: Text('“${item['title']}” will be removed from this device.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
-        ],
-      ),
-    );
-    if (confirm != true) return;
-    try {
-      await _space.deleteItem(item);
-      if (mounted) setState(_refresh);
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Unable to remove file: $e')));
-    }
-  }
-
-  Widget _buildItems(Future<List<Map<String, Object?>>> future) {
-    return _buildBookList(future);
-  }
-
-  Widget _buildBookList(Future<List<Map<String, Object?>>> future) {
-    final colors = Theme.of(context).colorScheme;
-    return FutureBuilder<List<Map<String, Object?>>>(
-      future: future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-        if (snapshot.hasError) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('Unable to load My Space: ${snapshot.error}')));
-        final items = snapshot.data ?? [];
-        if (items.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Icon(Icons.menu_book_rounded, size: 26, color: colors.onPrimaryContainer),
-                  ),
-                  const SizedBox(height: 9),
-                  Text('Books', textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text('Add PDF books to your space.',
-                    maxLines: 1, softWrap: false, textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-                  const SizedBox(height: 11),
-                  FilledButton.icon(
-                    onPressed: _addFile,
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Add Book'),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-          itemCount: items.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),          itemBuilder: (context, index) {            final item = items[index];
-            final size = (item['file_size'] as int) / (1024 * 1024);
-            final progress = (item['last_page'] as int? ?? 1) > 1
-                ? ' • Page ${item['last_page']}' : '';
-            return Card(
-              child: ListTile(
-                onTap: () => _openItem(item),
-                leading: CircleAvatar(
-                  backgroundColor: colors.primaryContainer,
-                  child: Icon(Icons.menu_book_rounded, color: colors.onPrimaryContainer),
-                ),
-                title: Text(item['title'] as String, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text('Book • ${size.toStringAsFixed(1)} MB$progress', maxLines: 2),
-                trailing: PopupMenuButton<String>(
-                  useRootNavigator: true,
-                  onSelected: (value) {
-                    if (value == 'open') _openItem(item);
-                    if (value == 'delete') _deleteItem(item);
-                    if (value == 'folder') _moveItemToFolder(item);
-                  },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'open', child: Text('Open')),
-                    PopupMenuItem(value: 'folder', child: Text('Move to folder')),
-                    PopupMenuItem(value: 'delete', child: Text('Remove')),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
     );
   }
 
@@ -563,8 +370,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                           if (!mounted) return;
                           _catalogueKey.currentState?.openAddSheet();
                         });
-                      } else {
-                        _addFile();
                       }
                     },
                     position: PopupMenuPosition.under,
@@ -578,7 +383,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .8)),
                     ),
                     itemBuilder: (_) => [
-                      _addMenuItem('book', Icons.menu_book_outlined, 'Add Book'),
                       _addMenuItem('document', Icons.description_outlined, 'Add Document'),
                       _addMenuItem('agreement', Icons.handshake_outlined, 'Add Agmt'),
                       _addMenuItem('catalogue', Icons.library_music_outlined, 'Add Record'),
@@ -587,7 +391,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 Expanded(
                   child: Row(
                     children: [1, 2, 4]
-                        .map((index) => Expanded(child: _navItem(index)))
+                        .map((index) => Expanded(child: index == 1 ? const SizedBox.shrink() : _navItem(index)))
                         .toList(),
                   ),
                 ),
@@ -616,7 +420,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         MaterialPageRoute<void>(
           settings: RouteSettings(name: 'my-space-tab-$index'),
           builder: (_) => switch (index) {
-            1 => _buildItems(_bookItems),
             2 => SpaceDocumentsScreen(key: _documentsKey),
             3 => AiMusicScreen(key: _aiMusicKey),
             4 => WorkScreen(key: _workKey),
@@ -714,9 +517,8 @@ class _SpaceTabNavigatorObserver extends NavigatorObserver {
 }
 
 class _SpaceSearchScreen extends StatefulWidget {
-  const _SpaceSearchScreen({required this.space, required this.onOpen, required this.onOpenDocument, required this.catalogueKey, required this.onOpenCatalogueRecord, required this.showEStampScanner, required this.onOpenAgreement});
+  const _SpaceSearchScreen({required this.space, required this.onOpenDocument, required this.catalogueKey, required this.onOpenCatalogueRecord, required this.showEStampScanner, required this.onOpenAgreement});
   final MySpaceService space;
-  final Future<void> Function(Map<String, Object?> item) onOpen;
   final void Function(SpaceDocumentModel document) onOpenDocument;
   final GlobalKey<CatalogueScreenState> catalogueKey;
   final void Function(Map<String, Object?> record) onOpenCatalogueRecord;
@@ -735,7 +537,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   String? _error;
   int _request = 0;
   static const _types = <String, String>{
-    'All': 'All', 'book': 'Books', 'document': 'Docs', 'agreements': 'Agreements', 'catalogue': 'Catalog',
+    'All': 'All', 'document': 'Docs', 'agreements': 'Agreements', 'catalogue': 'Catalog',
   };
   static const _categories = [
     'All', 'Personal', 'Vehicle', 'Education', 'Property',
@@ -771,15 +573,6 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
     setState(() { _loading = true; _error = null; });
     try {
       final results = <_SpaceSearchResult>[];
-      if (_type == 'All' || _type == 'book') {
-        final items = await widget.space.getItems(fileType: 'book');
-        for (final item in items) {
-          final searchable = [item['title'], item['file_name'], item['file_path']]
-              .whereType<Object>().join(' ');
-          if (_containsAllTerms(searchable, q)) results.add(_SpaceSearchResult.book(item));
-        }
-      }
-      if (_type == 'All' || _type == 'agreements') {
       if (_type == 'All' || _type == 'document') {
         final documents = await DocumentsService.instance.getDocuments(
           category: _documentCategory, filter: _documentStatusFilter,
@@ -793,6 +586,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
           if (_containsAllTerms(searchable, q)) results.add(_SpaceSearchResult.document(document));
         }
       }
+      if (_type == 'All' || _type == 'agreements') {
         final records = await widget.space.getAgreements();
         for (final record in records) {
           final searchable = [
@@ -1029,13 +823,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
         },
       );
     }
-    final item = result.item!;
-    return ListTile(
-      leading: const CircleAvatar(child: Icon(Icons.menu_book_rounded)),
-      title: Text(item['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: const Text('Book'),
-      onTap: () { Navigator.pop(context); widget.onOpen(item); },
-    );
+    return const SizedBox.shrink();
   }
 
   @override
@@ -1112,17 +900,15 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
 }
 
 class _SpaceSearchResult {
-  final Map<String, Object?>? item;
   final SpaceDocumentModel? document;
   final Map<String, Object?>? record;
   final Map<String, Object?>? catalogue;
   final String? section;
-  const _SpaceSearchResult._({this.item, this.document, this.record, this.catalogue, this.section});
-  factory _SpaceSearchResult.book(Map<String, Object?> item) => _SpaceSearchResult._(item: item);
+  const _SpaceSearchResult._({this.document, this.record, this.catalogue, this.section});
   factory _SpaceSearchResult.document(SpaceDocumentModel document) => _SpaceSearchResult._(document: document);
   factory _SpaceSearchResult.record(Map<String, Object?> record, String section) =>
       _SpaceSearchResult._(record: record, section: section);
   factory _SpaceSearchResult.catalogue(Map<String, Object?> record) =>
       _SpaceSearchResult._(catalogue: record);
-  String get title => document?.title ?? catalogue?['title']?.toString() ?? record?['title']?.toString() ?? item?['title']?.toString() ?? '';
+  String get title => document?.title ?? catalogue?['title']?.toString() ?? record?['title']?.toString() ?? '';
 }

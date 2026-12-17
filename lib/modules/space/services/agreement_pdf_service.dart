@@ -10,10 +10,10 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:image/image.dart' as img;
 import 'package:pdfx/pdfx.dart' as pdfx;
 import 'package:printing/printing.dart';
-import 'package:my_finance/modules/space/services/agreement_format_service.dart';
+import 'package:my_finance/modules/space/services/agreement_mode_service.dart';
 import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
 
-/// Agreement-specific saved data aur latest saved Agreement Format settings se PDF banata hai.
+/// Agreement-specific saved data aur latest saved Agreement Mode settings se PDF banata hai.
 
 class AgreementPdfService {
   AgreementPdfService._();
@@ -867,12 +867,12 @@ class AgreementPdfService {
   Future<Map<String, Object?>> _resolveFormat(Map<String, Object?> data) async {
     final format = _value(data, 'template_title_snapshot');
     if (format != 'General' && format != 'E-Stamp') return Map<String, Object?>.from(data);
-    final config = await AgreementFormatService.instance.getFormat(format);
+    final config = await AgreementModeService.instance.getMode(format);
     if (format == 'E-Stamp') {
       // The Description card's On/Off setting controls both PDF Preview and
       // the final PDF. Read the same persisted preference used by the form.
       config['descriptionDropdownEnabled'] =
-          await AgreementFormatService.instance.getEnableDescriptionOnForm();
+          await AgreementModeService.instance.getEnableDescriptionOnForm();
     }
     // The Agreement Form stores the final page size on each agreement. Use
     // that saved choice for PDF output while retaining the format settings
@@ -1455,20 +1455,20 @@ class AgreementPdfService {
     final transactionDeclaration = declarationType == 'transaction';
     final declarationEnglish = accuracyDeclaration
         ? (displayConfig['declarationAccuracyTextEnglish']?.toString().trim() ??
-            AgreementFormatService.defaultAccuracyDeclarationEnglish)
+            AgreementModeService.defaultAccuracyDeclarationEnglish)
         : transactionDeclaration
             ? (displayConfig['declarationTransactionTextEnglish']?.toString().trim() ??
-                AgreementFormatService.defaultTransactionDeclarationEnglish)
+                AgreementModeService.defaultTransactionDeclarationEnglish)
             : (displayConfig['declarationTextEnglish']?.toString().trim() ??
-                AgreementFormatService.defaultDeclarationEnglish);
+                AgreementModeService.defaultDeclarationEnglish);
     final declarationUrdu = accuracyDeclaration
         ? (displayConfig['declarationAccuracyTextUrdu']?.toString().trim() ??
-            AgreementFormatService.defaultAccuracyDeclarationUrdu)
+            AgreementModeService.defaultAccuracyDeclarationUrdu)
         : transactionDeclaration
             ? (displayConfig['declarationTransactionTextUrdu']?.toString().trim() ??
-                AgreementFormatService.defaultTransactionDeclarationUrdu)
+                AgreementModeService.defaultTransactionDeclarationUrdu)
             : (displayConfig['declarationTextUrdu']?.toString().trim() ??
-                AgreementFormatService.defaultDeclarationUrdu);
+                AgreementModeService.defaultDeclarationUrdu);
     final declarationContent = <pw.Widget>[];
     if (declarationEnabled) {
       if (declarationLanguage == 'English' &&
@@ -1970,7 +1970,7 @@ class AgreementPdfService {
 
   Future<void> shareAgreement(Map<String, Object?> data) async {
     final scanConfig =
-        await AgreementFormatService.instance.getScannedPdfEffect();
+        await AgreementModeService.instance.getScannedPdfEffect();
     final useScannedCopy =
         scanConfig['scannedPdfEffectEnabled'] == true;
     final bytes = useScannedCopy

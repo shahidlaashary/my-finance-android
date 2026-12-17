@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/screens/agreement_formats_screen.dart';
+import 'package:my_finance/modules/space/screens/agreement_modes_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/screens/manage_vendors_screen.dart';
 import 'package:my_finance/modules/space/screens/import_export_catalog_screen.dart';
@@ -193,7 +193,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
       );
 }
 
-/// Work administration hub for agreement formats and reusable templates.
+/// Work administration hub for agreement modes and reusable templates.
 class WorkManagementScreen extends StatelessWidget {
   const WorkManagementScreen({super.key});
 
@@ -265,9 +265,9 @@ class WorkManagementScreen extends StatelessWidget {
             _entry(
               context,
               icon: Icons.description_outlined,
-              title: 'Agreement Formats',
-              subtitle: 'Edit agreement formats',
-              onTap: () => _open(context, const AgreementFormatsScreen()),
+              title: 'Agreement Modes',
+              subtitle: 'Edit agreement modes',
+              onTap: () => _open(context, const AgreementModesScreen()),
             ),
             const SizedBox(height: 9),
             _entry(

@@ -85,6 +85,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
     'Financial',
     'Bills & Receipts',
     'Business',
+    'Book',
     'Other',
   ];
 
@@ -162,6 +163,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       case 'Financial': return Icons.account_balance_outlined;
       case 'Bills & Receipts': return Icons.receipt_long_outlined;
       case 'Business': return Icons.business_center_outlined;
+      case 'Book': return Icons.menu_book_outlined;
       default: return Icons.folder_outlined;
     }
   }

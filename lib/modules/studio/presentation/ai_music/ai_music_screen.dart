@@ -45,6 +45,8 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     setState(() => _selectedSectionIndex = index);
   }
 
+  bool get isHomeSection => _selectedSectionIndex == 0;
+
   String _promptWithInstrumentDirection() {
     final base = _prompt.text.trim();
     if (_selectedTraditionalInstruments.isEmpty) return base;
@@ -808,7 +810,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           title: const Text('Voice profiles'),
           subtitle: const Text('Browse built-in profiles and manage authorized voice references'),
           trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => selectSection(4),
+          onTap: () => selectSection(5),
         )),
         const SizedBox(height: 8),
         _heading(context, 'More audio tools', 'These are not available yet and are not shown as working features.'),

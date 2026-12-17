@@ -59,8 +59,6 @@ class MySpaceService {
     final db = await openDatabase(
       p.join(directory.path, _databaseName),
       version: 1,
-      onCreate: (db, version) async {
-          },
       onConfigure: (db) async => db.execute('PRAGMA foreign_keys = ON'),
     );
     await _ensureSectionTables(db);

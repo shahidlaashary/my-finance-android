@@ -1,5 +1,6 @@
 import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
 import 'package:my_finance/modules/committee/services/committee_service.dart';
@@ -47,12 +48,13 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
     DateTime start = DateTime.now();
     DateTime due = DateTime.now();
 
-    final ok = await showModalBottomSheet<bool>(
+    final ok = await AppFormSheet.show<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
           final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;

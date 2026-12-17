@@ -356,5 +356,25 @@ class CatalogDatabaseSchema {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_composition_credits_artist ON composition_credits(artist_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalties_asset ON royalty_records(asset_type, asset_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalties_status ON royalty_records(status, period_end DESC)');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS distribution_connections (
+        id TEXT PRIMARY KEY,
+        method TEXT NOT NULL CHECK (method IN ('direct', 'distributor')),
+        name TEXT NOT NULL,
+        provider_id TEXT NOT NULL,
+        account_label TEXT NOT NULL DEFAULT '',
+        endpoint_url TEXT NOT NULL DEFAULT '',
+        auth_type TEXT NOT NULL DEFAULT 'api_key',
+        client_id TEXT NOT NULL DEFAULT '',
+        scopes TEXT NOT NULL DEFAULT '',
+        is_enabled INTEGER NOT NULL DEFAULT 1 CHECK (is_enabled IN (0, 1)),
+        connection_status TEXT NOT NULL DEFAULT 'backend_pending',
+        last_tested_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_distribution_connections_provider ON distribution_connections(method, provider_id)');
+
   }
 }

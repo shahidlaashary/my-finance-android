@@ -788,7 +788,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAF9),
+                          color: Theme.of(context).colorScheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(13),
                           border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                         ),

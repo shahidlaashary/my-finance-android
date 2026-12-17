@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
@@ -215,9 +216,10 @@ class _ManagePartiesState extends State<ManageParties> {
       Expanded(child: a), const SizedBox(width: 7), Expanded(child: b),
     ]);
 
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await AppFormSheet.show<bool>(
       context: context, isScrollControlled: true, useSafeArea: true,
       showDragHandle: false, backgroundColor: Theme.of(context).colorScheme.surface,
+      maxHeightFactor: .98, manageKeyboardInsets: false,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
           final keyboard = MediaQuery.viewInsetsOf(context).bottom;

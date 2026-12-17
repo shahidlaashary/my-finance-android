@@ -97,6 +97,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
 
   Future<void> _load() async {
     _config = await _service.getFormat(widget.format);
+    _config.addAll(await _service.getScannedPdfEffect());
     _pageNumberLabelController.text =
         _config['pageNumberLabel']?.toString().trim().isNotEmpty == true
             ? _config['pageNumberLabel'].toString()
@@ -1284,6 +1285,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
     if (confirmed != true || !mounted) return;
 
     final defaults = _service.defaults(widget.format);
+    defaults.addAll(await _service.getScannedPdfEffect());
     setState(() {
       _config = defaults;
       _pageNumberLabelController.text = 'Page';
@@ -1396,7 +1398,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
           'Preview and approve the scanned PDF sample before saving this effect.',
         );
       }
-      await _service.saveFormat(widget.format, _config);
+      final formatConfig = Map<String, Object?>.from(_config);
+      for (final key in AgreementFormatService.scannedPdfEffectKeys) {
+        formatConfig.remove(key);
+      }
+      await _service.saveFormat(widget.format, formatConfig);
+      await _service.saveScannedPdfEffect(_config);
       if (widget.format == 'E-Stamp') {
         await _service.setEnableDescriptionOnForm(
           _enableDescriptionOnForm);

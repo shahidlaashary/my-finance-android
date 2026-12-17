@@ -111,7 +111,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
                       AppFormSheetHeader(
                         title: direction == 'sell' ? 'Give / Sell on Installments' : 'Take / Buy on Installments',
                         onClose: () => Navigator.pop(sheetContext, false),
-                        padding: const EdgeInsets.fromLTRB(18, 4, 8, 4),
+                        padding: const EdgeInsets.fromLTRB(18, 0, 8, 0),
                       ),
                       Expanded(
                         child: SingleChildScrollView(

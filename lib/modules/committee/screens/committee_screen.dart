@@ -57,7 +57,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
       manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
-          return Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 16), child: return Column(
+          return Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 16), child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Center(

@@ -870,7 +870,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
     return Scaffold(
       appBar: widget.showAppBar ? AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
         titleSpacing: 16,
@@ -1286,7 +1286,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                 decoration: BoxDecoration(
                                   color: Theme.of(context).colorScheme.surface,
                                   borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: const Color(0xFFE9EFEB)),
+                                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   boxShadow: [
                                     BoxShadow(
                                       color: const Color(0xFF183D2D).withValues(alpha: 0.035),

@@ -224,6 +224,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
           child: AppFormSheetHeader(
             title: _isEditing ? 'Edit Stock Item' : 'Add Stock Item',
             onClose: () => Navigator.of(context).pop(false),
+            height: 56,
           ),
         ),
       ),

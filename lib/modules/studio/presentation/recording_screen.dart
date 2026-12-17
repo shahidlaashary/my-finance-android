@@ -578,7 +578,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     backgroundColor: colors.surfaceContainerHighest,
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Saving recording to AI Music…',
                     style: TextStyle(color: colors.onSurfaceVariant),
                   ),

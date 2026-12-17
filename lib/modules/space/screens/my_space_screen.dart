@@ -33,6 +33,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _documentsKey = GlobalKey<SpaceDocumentsScreenState>();
   final _workKey = GlobalKey<WorkScreenState>();
   final _catalogueKey = GlobalKey<CatalogueScreenState>();
+  final _aiMusicKey = GlobalKey<AiMusicScreenState>();
   final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
     for (final index in const [1, 2, 3, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
   };
@@ -52,7 +53,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   static const Map<int, String> _tabLabels = {
     1: 'Books',
     2: 'Docs',
-    3: 'Studio',
+    3: 'AI Music',
     4: 'Work',
     5: 'Catalog',
     6: 'C-ID',
@@ -456,7 +457,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         if (!didPop && _canHandleBack) _handleBack();
       },
       child: Scaffold(
-      appBar: (_selectedTabIndex == 3 || _activeTabCanPop) ? null : AppBar(
+      appBar: _activeTabCanPop ? null : AppBar(
         automaticallyImplyLeading: false,
         leading: _canHandleCatalogueBack
             ? IconButton(
@@ -475,6 +476,16 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           color: Theme.of(context).colorScheme.onSurface,
         )),
         actions: [
+          if (_selectedTabIndex == 3)
+            PopupMenuButton<int>(
+              tooltip: 'AI Music settings',
+              icon: const Icon(Icons.settings_outlined),
+              onSelected: (section) => _aiMusicKey.currentState?.selectSection(section),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 5, child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.record_voice_over_outlined), title: Text('Voices'))),
+                PopupMenuItem(value: 6, child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.build_outlined), title: Text('Tools'))),
+              ],
+            ),
           IconButton(
             tooltip: 'Search My Space',
             icon: const Icon(Icons.search_rounded),
@@ -494,9 +505,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _selectedTabIndex == 3
-          ? null
-          : (_selectedTabIndex == 5 &&
+      bottomNavigationBar: (_selectedTabIndex == 5 &&
               !_activeTabCanPop &&
               const {
                 'Companies', 'Distributors', 'Labels', 'Publishers',
@@ -602,7 +611,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           builder: (_) => switch (index) {
             1 => _buildItems(_bookItems),
             2 => SpaceDocumentsScreen(key: _documentsKey),
-            3 => const AiMusicScreen(),
+            3 => AiMusicScreen(key: _aiMusicKey),
             4 => WorkScreen(key: _workKey),
             5 => CatalogueScreen(
               key: _catalogueKey,

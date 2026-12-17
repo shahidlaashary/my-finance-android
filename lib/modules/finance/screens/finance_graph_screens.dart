@@ -173,9 +173,9 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(19),
     decoration: BoxDecoration(
-      gradient: const LinearGradient(colors: [Color(0xFF203B50), Color(0xFF1A3044), Color(0xFF25334A)],
+      gradient: LinearGradient(colors: [Theme.of(context).colorScheme.primaryContainer, Theme.of(context).colorScheme.surfaceContainerHigh, Theme.of(context).colorScheme.secondaryContainer],
         begin: Alignment.topLeft, end: Alignment.bottomRight),
-      borderRadius: BorderRadius.circular(23), border: Border.all(color: const Color(0xFF3A566B)),
+      borderRadius: BorderRadius.circular(23), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       boxShadow: const [BoxShadow(color: Color(0x33101B2D), blurRadius: 22, offset: Offset(0, 9))],
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -192,7 +192,7 @@ class _Hero extends StatelessWidget {
       Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
         style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -.5)),
       const SizedBox(height: 16),
-      Container(height: 1, color: Colors.white.withValues(alpha: .10)),
+      Container(height: 1, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .10)),
       const SizedBox(height: 12),
       Row(children: [
         _HeroMeta(icon: Icons.layers_outlined, value: '$count', label: 'Records'),

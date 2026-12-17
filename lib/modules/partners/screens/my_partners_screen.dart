@@ -71,7 +71,7 @@ class _MyPartnersScreenState extends State<MyPartnersScreen> {
           AppFormSheetHeader(
             title: title,
             onClose: () => Navigator.pop(sheetContext),
-            padding: const EdgeInsets.fromLTRB(18, 4, 8, 4),
+            padding: const EdgeInsets.fromLTRB(18, 0, 8, 0),
           ),
           Expanded(
             child: SingleChildScrollView(

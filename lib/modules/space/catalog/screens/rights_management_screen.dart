@@ -466,7 +466,7 @@ class _RightsEntryScreenState extends State<_RightsEntryScreen> {
         AppFormSheetHeader(
           title: '${editing ? 'Edit' : 'Add'} ${widget.kind}',
           onClose: () => Navigator.of(context).pop(),
-          padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+          padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
           titleStyle: Theme.of(context).textTheme.titleLarge,
         ),
         const Divider(height: 1),

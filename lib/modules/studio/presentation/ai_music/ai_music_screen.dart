@@ -454,7 +454,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
       await _load();
       if (!mounted) return;
       if (result['fingerprintStatus'] == 'completed') {
-        _message('Song generated, added to Studio Content ID and fingerprinted.');
+        _message('Song generated, added to AI Music Content ID and fingerprinted.');
       } else {
         _message('Song generated and imported. Content ID fingerprint needs attention.');
       }

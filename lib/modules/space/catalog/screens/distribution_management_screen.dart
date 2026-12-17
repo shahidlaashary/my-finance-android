@@ -17,6 +17,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
   List<Map<String, Object?>> _releases = [];
   List<Map<String, Object?>> _rows = [];
   List<Map<String, Object?>> _deliveryRows = [];
+  List<Map<String, Object?>> _attemptRows = [];
   bool _loading = true;
   @override
   void initState() { super.initState(); _load(); }
@@ -25,11 +26,13 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
       _service.connections(),
       _routingService.releases(),
       _routingService.deliveryOverview(),
+      _routingService.deliveryAttempts(),
     ]);
     if (mounted) setState(() {
       _rows = results[0] as List<Map<String, Object?>>;
       _releases = results[1] as List<Map<String, Object?>>;
       _deliveryRows = results[2] as List<Map<String, Object?>>;
+      _attemptRows = results[3] as List<Map<String, Object?>>;
       _loading = false;
     });
   }
@@ -427,6 +430,45 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     );
   }
 
+  Widget _deliveryHistorySection() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Delivery History & Attempt Logs',
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              'Each backend submission attempt will be recorded here with its status and response. No attempt is created until a real submission is made.',
+              style: Theme.of(context).textTheme.bodySmall),
+            const Divider(height: 20),
+            if (_attemptRows.isEmpty)
+              const Text('No delivery attempts recorded yet.')
+            else
+              ..._attemptRows.map((row) {
+                final failed = row['status'] == 'failed';
+                final detail = row['error_message']?.toString().trim();
+                final response = row['response_summary']?.toString().trim();
+                return ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(failed ? Icons.error_outline : Icons.history),
+                  title: Text('${row['platform_name']} • ${row['release_title']}'),
+                  subtitle: Text(
+                    'Attempt #${row['attempt_number']} • ${row['status']}'
+                    '${detail != null && detail.isNotEmpty ? ' • $detail' : ''}'
+                    '${response != null && response.isNotEmpty ? ' • $response' : ''}',
+                  ),
+                );
+              }),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _providerCapabilities() {
     final eligible = widget.platforms.where((p) =>
         DistributionProviderCapability.store(
@@ -484,6 +526,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
         _providerCapabilities(),
         _releaseRoutingSection(),
         _deliveryQueueSection(),
+        _deliveryHistorySection(),
         _methodCard('Store Integration', 'Connect a store/platform through its supported API or partner access.', 'direct', Icons.api_outlined),
         _methodCard('Distributor Integration', 'Connect a distributor or aggregator account.', 'distributor', Icons.local_shipping_outlined),
         const Card(child: Padding(padding: EdgeInsets.all(14), child: Text('Profiles can be saved now. Live connection tests, OAuth authorization, credential linking, release submission and delivery-status updates will activate after the secure backend is connected.'))),

@@ -753,8 +753,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     _secondPartySign = r['second_party_sign']?.toString() ?? '';
     
     _isTerminated = r['status']?.toString() == 'Terminated';
-    final savedFormat = r['template_title_snapshot']?.toString() ?? '';
-    _agreementMode = savedFormat == 'E-Stamp' || savedFormat == 'General' ? savedFormat : '';
+    final savedMode = r['template_title_snapshot']?.toString() ?? '';
+    _agreementMode = savedMode == 'E-Stamp' || savedMode == 'General' ? savedMode : '';
     if (_agreementMode.isNotEmpty) {
       _loadVendorStampOptions();
       _loadAgreementClausesVisibility();

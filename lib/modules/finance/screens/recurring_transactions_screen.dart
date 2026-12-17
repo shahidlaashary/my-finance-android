@@ -268,7 +268,7 @@ class _RecurringTransactionsScreenState
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 2,
-      shadowColor: const Color(0xFF183D2D).withOpacity(0.08),
+      shadowColor: Colors.black.withOpacity(0.08),
       color: scheme.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: scheme.outlineVariant.withOpacity(0.75))),

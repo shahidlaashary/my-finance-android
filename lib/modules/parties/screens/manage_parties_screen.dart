@@ -234,11 +234,7 @@ class _ManagePartiesState extends State<ManageParties> {
               if (mounted) ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('Photo select error: $e')));
             }
           }
-          return Padding(
-            padding: EdgeInsets.only(bottom: keyboard),
-            child: SizedBox(
-              height: (screen - keyboard).clamp(300.0, screen) * .94,
-              child: Form(
+          return Form(
                 key: formKey,
                 child: Column(children: [
                   AppFormSheetHeader(
@@ -396,9 +392,7 @@ class _ManagePartiesState extends State<ManageParties> {
                     )),
                   ),
                 ]),
-              ),
-            ),
-          );
+              );
         },
       ),
     );

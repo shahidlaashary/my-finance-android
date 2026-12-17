@@ -877,11 +877,11 @@ class AssetsScreenState extends State<AssetsScreen> {
             Row(children: [
               Expanded(child: Text('$completedLabel: $currency ${_money(completed)}',
                 maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 10, color: Color(0xFF536987), fontWeight: FontWeight.w600))),
+                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600))),
               const SizedBox(width: 6),
               Expanded(child: Text('Remaining: $currency ${_money(remaining)}', textAlign: TextAlign.end,
                 maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 9, color: Color(0xFF536987), fontWeight: FontWeight.w600))),
+                style: TextStyle(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600))),
             ]),
           ],
         ),
@@ -937,7 +937,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                 tooltip: 'Manage Asset',
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 160),
-                icon: const Icon(Icons.more_vert_rounded, size: 20, color: Color(0xFF536987)),
+                icon: Icon(Icons.more_vert_rounded, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 onSelected: (value) {
                   if (value == 'edit' && !asset.isSold) {
                     _showAssetDialog(asset: asset);

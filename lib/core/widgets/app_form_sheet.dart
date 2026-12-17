@@ -60,15 +60,25 @@ class AppFormSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.sizeOf(context).height;
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-    final maxHeight = manageKeyboardInsets && keyboardHeight > 0
+    // Keyboard insets are owned by the shared sheet. Legacy forms that still
+    // contain their own inset padding receive a zero viewInsets MediaQuery so
+    // they cannot apply the same keyboard offset a second time.
+    final maxHeight = keyboardHeight > 0
         ? (screenHeight - keyboardHeight).clamp(220.0, screenHeight).toDouble() *
             keyboardHeightFactor
         : screenHeight * maxHeightFactor;
 
+    final sheetChild = manageKeyboardInsets
+        ? child
+        : MediaQuery(
+            data: MediaQuery.of(context).copyWith(viewInsets: EdgeInsets.zero),
+            child: child,
+          );
+
     return AnimatedPadding(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: manageKeyboardInsets ? keyboardHeight : 0),
+      padding: EdgeInsets.only(bottom: keyboardHeight),
       child: SafeArea(
         top: false,
         child: ConstrainedBox(
@@ -81,7 +91,7 @@ class AppFormSheet extends StatelessWidget {
               ),
             ),
             clipBehavior: Clip.antiAlias,
-            child: child,
+            child: sheetChild,
           ),
         ),
       ),
@@ -116,9 +126,9 @@ class AppFormSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SizedBox(
-      height: height,
+      height: 40,
       child: Padding(
-        padding: padding,
+        padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

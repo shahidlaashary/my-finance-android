@@ -1,6 +1,7 @@
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -240,13 +241,14 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       isDense: true,
     );
 
-    await showModalBottomSheet<void>(
+    await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       elevation: 0,
+      maxHeightFactor: .92, manageKeyboardInsets: false,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {
           final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;

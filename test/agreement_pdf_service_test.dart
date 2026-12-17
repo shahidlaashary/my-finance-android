@@ -11,6 +11,25 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
 
+
+  test('persists scanned PDF effect toggle and slider values', () async {
+    final service = AgreementModeService.instance;
+    await service.saveScannedPdfEffect({
+      'scannedPdfEffectEnabled': true,
+      'scannedPdfScanIntensity': 100.0,
+      'scannedPdfPaperAge': 100.0,
+      'scannedPdfPaperDamage': 100.0,
+      'scannedPdfGrain': 100.0,
+      'scannedPdfEdgeShadow': 100.0,
+    });
+
+    final saved = await service.getScannedPdfEffect();
+    expect(saved['scannedPdfEffectEnabled'], isTrue);
+    for (final key in AgreementModeService.scannedPdfEffectKeys.skip(1)) {
+      expect(saved[key], 100.0);
+    }
+  });
+
   test('scanned E-Stamp sample includes the complete agreement stage', () async {
     final sample =
         await AgreementModeService.instance.sampleAgreement('E-Stamp');

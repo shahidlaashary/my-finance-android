@@ -18,7 +18,6 @@ import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/features/notifications/services/reminder_service.dart';
-import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/documents_service.dart';
 import 'package:my_finance/modules/parties/services/party_service.dart';
 import 'package:my_finance/modules/finance/services/loans_service.dart';
@@ -200,20 +199,8 @@ class RecycleBinService {
         await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
         return;
       }
-      if (table == 'space_collections') {
-        final related = (jsonDecode(item['related_payload']?.toString() ?? '[]') as List)
-          .whereType<Map>().map((e) => Map<String,dynamic>.from(e)).toList();
-        await MySpaceService.instance.restoreArchivedSpaceCollection(record, related);
-        await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
-        return;
-      }
       if (table == 'finance_reminders_v1') {
         await ReminderService.instance.restoreReminder(record);
-        await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
-        return;
-      }
-      if (table == 'space_items') {
-        await MySpaceService.instance.restoreArchivedSpaceItem(record);
         await txn.delete('recycle_bin', where: 'id = ?', whereArgs: [recycleId]);
         return;
       }

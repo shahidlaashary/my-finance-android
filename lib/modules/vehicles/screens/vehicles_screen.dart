@@ -278,20 +278,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   );
 
   Widget _sheetFrame(BuildContext context, Widget child) {
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final height = MediaQuery.sizeOf(context).height;
-    final maxHeight = keyboard > 0 ? (height - keyboard).clamp(0.0, height) * .95 : height * .82;
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 220), curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: keyboard),
-      child: SafeArea(top: false, child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Container(
-          decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-          padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-          child: child,
-        ),
-      )),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+      child: child,
     );
   }
 
@@ -315,7 +304,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     await AppFormSheet.show<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
       backgroundColor: Colors.transparent, elevation: 0,
-      maxHeightFactor: .98, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -382,7 +371,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var fullTank = (record?['full_tank'] as bool?) ?? true;
     String unit = (record?['unit'] ?? (_vehicles.firstWhere((v) => v['id'] == vehicleId)['fuel_type'] == 'Electric' ? 'kWh' : 'L')).toString();
     await AppFormSheet.show<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
-      maxHeightFactor: .98, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -456,7 +445,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var category = (record?['category'] ?? _expenseCategories.first).toString();
     var date = DateTime.tryParse(record?['date']?.toString() ?? '') ?? DateTime.now();
     await AppFormSheet.show<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
-      maxHeightFactor: .98, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -523,7 +512,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     var vehicleId = (reminder?['vehicle_id'] as int?) ?? (_vehicles.first['id'] as int);
     var dueDate = DateTime.tryParse(reminder?['due_date']?.toString() ?? '') ?? DateTime.now().add(const Duration(days: 30));
     await AppFormSheet.show<void>(context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, elevation: 0,
-      maxHeightFactor: .98, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheet) => StatefulBuilder(builder: (context, setSheet) => _sheetFrame(context,
         Form(key: key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -955,10 +944,10 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       }catch(e){_message('Unable to save: $e');}finally{if(mounted)setState(()=>_saving=false);upd((){});}
     }
     try{
-      await AppFormSheet.show<void>(context:context,backgroundColor:Colors.transparent,isScrollControlled:true,useSafeArea:true,maxHeightFactor: .98, manageKeyboardInsets: false,
+      await AppFormSheet.show<void>(context:context,backgroundColor:Colors.transparent,isScrollControlled:true,useSafeArea:true,manageKeyboardInsets: true,
       builder:(sheet)=>StatefulBuilder(builder:(ctx,setSheet){
         final cards=[('Vehicle',Icons.directions_car_outlined,_green),('Fuel',Icons.local_gas_station_outlined,Theme.of(ctx).colorScheme.tertiary),('Expense',Icons.build_outlined,Theme.of(ctx).colorScheme.error),('Reminder',Icons.notifications_active_outlined,Theme.of(ctx).colorScheme.secondary)];
-        return Padding(padding:EdgeInsets.only(bottom:MediaQuery.viewInsetsOf(ctx).bottom),child:SafeArea(top:false,child:Container(constraints:BoxConstraints(maxHeight:MediaQuery.sizeOf(ctx).height*.88),decoration:BoxDecoration(color:Theme.of(ctx).colorScheme.surface,borderRadius:const BorderRadius.vertical(top:Radius.circular(26))),padding:const EdgeInsets.fromLTRB(14,10,14,16),child:SingleChildScrollView(keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+        return Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 16), child: SingleChildScrollView(keyboardDismissBehavior:ScrollViewKeyboardDismissBehavior.onDrag,child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Center(child:Container(width:38,height:4,decoration:BoxDecoration(color:Theme.of(ctx).dividerColor,borderRadius:BorderRadius.circular(8)))),const SizedBox(height:12),
           AppFormSheetHeader(
             title: heading(),
@@ -981,7 +970,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           }),
           const SizedBox(height:14),form(ctx,setSheet),const SizedBox(height:14),
           Row(children:[Expanded(child:OutlinedButton(onPressed:()=>Navigator.pop(sheet),child:const Text('Cancel'))),const SizedBox(width:10),Expanded(child:ElevatedButton.icon(onPressed:_saving?null:()=>saveTab(setSheet,sheet),icon:const Icon(Icons.check_rounded),label:Text(tab=='Vehicle'?'Save Vehicle':tab=='Fuel'?'Save Fuel Entry':tab=='Expense'?'Save Expense':'Save Reminder'),style:ElevatedButton.styleFrom(backgroundColor:_green,foregroundColor:Theme.of(ctx).colorScheme.onPrimary,padding:const EdgeInsets.symmetric(vertical:13))))])
-        ])))));
+        ])));;
       }));
     }finally{for(final ctrl in cs)ctrl.dispose();}
   }

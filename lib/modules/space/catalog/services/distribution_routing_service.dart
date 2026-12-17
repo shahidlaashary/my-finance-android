@@ -21,6 +21,22 @@ class DistributionRoutingService {
         whereArgs: [releaseId],
       );
 
+  Future<List<Map<String, Object?>>> deliveryAttempts() async =>
+      (await _db).rawQuery('''
+        SELECT attempt.id, attempt.release_id, release.title AS release_title,
+          attempt.platform_id, platform.name AS platform_name,
+          attempt.delivery_method, attempt.attempt_number, attempt.status,
+          attempt.request_reference, attempt.response_summary,
+          attempt.error_message, attempt.attempted_at,
+          connection.name AS integration_name
+        FROM distribution_delivery_attempts attempt
+        JOIN releases release ON release.id = attempt.release_id
+        JOIN catalog_platforms platform ON platform.id = attempt.platform_id
+        LEFT JOIN distribution_connections connection
+          ON connection.id = attempt.connection_id
+        ORDER BY attempt.attempted_at DESC
+      ''');
+
   Future<List<Map<String, Object?>>> deliveryOverview() async =>
       (await _db).rawQuery('''
         SELECT

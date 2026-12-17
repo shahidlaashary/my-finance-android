@@ -2357,46 +2357,23 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(18, 2, 12, 2),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                height: 40,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (_stageTwo)
-                      IconButton(
-                        tooltip: _isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details',
-                        icon: const Icon(Icons.arrow_back_rounded),
-                        onPressed: () => setState(() => _stageTwo = false),
-                      ),
-                    Expanded(
-                      child: Text(
-                        _stageTwo
-                            ? 'Agreement Details'
-                            : _isEStampFormat ? 'E-Stamp Details' : 'General Details',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Close',
-                      onPressed: _saving ? null : () => Navigator.pop(context),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        AppFormSheetHeader(
+          title: _stageTwo
+              ? 'Agreement Details'
+              : _isEStampFormat ? 'E-Stamp Details' : 'General Details',
+          onClose: _saving ? null : () => Navigator.pop(context),
+          leading: _stageTwo
+              ? IconButton(
+                  tooltip: _isEStampFormat ? 'Back to E-Stamp Details' : 'Back to General Details',
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  onPressed: () => setState(() => _stageTwo = false),
+                )
+              : null,
+          titleStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
           ),
+          padding: const EdgeInsets.fromLTRB(18, 2, 12, 2),
         ),
         const Divider(height: 1),
         Expanded(

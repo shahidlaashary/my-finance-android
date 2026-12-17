@@ -12,6 +12,7 @@ import 'package:my_finance/modules/space/screens/my_space_management_screen.dart
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/rights_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 /// Independent My Space library mein files aur media browse karne ki main screen.
@@ -29,21 +30,22 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _catalogueKey = GlobalKey<CatalogueScreenState>();
   final _aiMusicKey = GlobalKey<AiMusicScreenState>();
   final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
-    for (final index in const [2, 3, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
+    for (final index in const [1, 2, 3, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
   };
   late final Map<int, _SpaceTabNavigatorObserver> _tabNavigatorObservers = {
-    for (final index in const [2, 3, 4, 5, 6])
+    for (final index in const [1, 2, 3, 4, 5, 6])
       index: _SpaceTabNavigatorObserver(_onTabNavigationChanged),
   };
   int _selectedTabIndex = 2;
   bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
-  static const List<int> _swipeOrder = [3, 5, 6, 2, 4];
+  static const List<int> _swipeOrder = [3, 5, 6, 1, 2, 4];
   int? _catalogueReturnTabIndex;
   String _catalogueSectionTitle = 'Catalog';
 
   // Shared labels keep the bottom navigation and AppBar in sync.
   static const Map<int, String> _tabLabels = {
+    1: 'Rights',
     2: 'Docs',
     3: 'AI Music',
     4: 'Work',
@@ -52,6 +54,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   };
 
   static const Map<int, IconData> _tabIcons = {
+    1: Icons.gavel_rounded,
     2: Icons.description_outlined,
     3: Icons.auto_awesome_rounded,
     4: Icons.work_outline_rounded,
@@ -391,7 +394,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 Expanded(
                   child: Row(
                     children: [1, 2, 4]
-                        .map((index) => Expanded(child: index == 1 ? const SizedBox.shrink() : _navItem(index)))
+                        .map((index) => Expanded(child: _navItem(index)))
                         .toList(),
                   ),
                 ),
@@ -420,6 +423,24 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         MaterialPageRoute<void>(
           settings: RouteSettings(name: 'my-space-tab-$index'),
           builder: (_) => switch (index) {
+            1 => RightsManagementScreen(
+              showAppBar: false,
+              onOpenSection: (kind) {
+                final section = switch (kind) {
+                  'Rights Holder' => 'Rights Holders',
+                  'Ownership' => 'Ownerships',
+                  'License' => 'Licenses',
+                  'Claim' => 'Claims',
+                  _ => null,
+                };
+                if (section == null) return;
+                _tabNavigatorKeys[1]?.currentState?.push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CatalogueScreen(initialSection: section, showAppBar: true),
+                  ),
+                );
+              },
+            ),
             2 => SpaceDocumentsScreen(key: _documentsKey),
             3 => AiMusicScreen(key: _aiMusicKey),
             4 => WorkScreen(key: _workKey),

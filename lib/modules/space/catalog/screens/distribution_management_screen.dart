@@ -41,6 +41,10 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     String provider = row?['provider_id']?.toString() ?? (providers.isEmpty ? '' : providers.first['id'].toString());
     String auth = row?['auth_type']?.toString() ?? 'api_key';
     bool enabled = (row?['is_enabled'] as num?)?.toInt() != 0;
+    final supportedPlatformIds = <String>{};
+    if (method == 'distributor' && row != null) {
+      supportedPlatformIds.addAll(await _service.supportedPlatformIds(row['id'].toString()));
+    }
     final name = TextEditingController(text: row?['name']?.toString() ?? '');
     final account = TextEditingController(text: row?['account_label']?.toString() ?? '');
     final url = TextEditingController(text: row?['endpoint_url']?.toString() ?? '');
@@ -84,6 +88,33 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               onChanged: (v) => refresh(() => provider = v ?? ''),
               validator: (v) => v == null ? 'Select a provider' : null,
             ),
+            if (method == 'distributor') ...[
+              const SizedBox(height: 12),
+              const Text('Stores Supported by This Distributor'),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: widget.platforms.where((p) =>
+                  DistributionProviderCapability.store(
+                    name: p['name'].toString(),
+                    platformType: p['platform_type']?.toString() ?? '',
+                  ).canReceiveReleaseDelivery).map((platform) {
+                    final platformId = platform['id'].toString();
+                    return FilterChip(
+                      label: Text(platform['name'].toString()),
+                      selected: supportedPlatformIds.contains(platformId),
+                      onSelected: (selected) => refresh(() {
+                        if (selected) {
+                          supportedPlatformIds.add(platformId);
+                        } else {
+                          supportedPlatformIds.remove(platformId);
+                        }
+                      }),
+                    );
+                  }).toList(),
+              ),
+            ],
             TextFormField(controller: name, decoration: const InputDecoration(labelText: 'Integration Name'),
               validator: (v) => (v ?? '').trim().isEmpty ? 'Required' : null),
             TextFormField(controller: account, decoration: const InputDecoration(labelText: 'Account / Partner Name')),
@@ -107,7 +138,8 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
               if (!form.currentState!.validate()) return;
               await _service.save(id: row?['id']?.toString(), method: method, name: name.text,
                 providerId: provider, accountLabel: account.text, endpointUrl: url.text,
-                authType: auth, clientId: client.text, scopes: scopes.text, enabled: enabled);
+                authType: auth, clientId: client.text, scopes: scopes.text, enabled: enabled,
+                supportedPlatformIds: supportedPlatformIds.toList());
               if (sheet.mounted) Navigator.pop(sheet);
               await _load();
             }, child: const Text('Save Integration')),
@@ -145,6 +177,12 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
     final releaseId = release['id'].toString();
     final platformIds = await _routingService.releasePlatformIds(releaseId);
     final routes = await _routingService.routes(releaseId);
+    final distributorSupport = <String, Set<String>>{};
+    for (final row in _rows.where((item) => item['method'] == 'distributor')) {
+      final connectionId = row['id'].toString();
+      distributorSupport[connectionId] =
+          (await _service.supportedPlatformIds(connectionId)).toSet();
+    }
     final routeByPlatform = {
       for (final route in routes) route['platform_id'].toString(): route,
     };
@@ -202,8 +240,9 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
                             final available = _rows.where((row) =>
                               row['method'] == method &&
                               row['is_enabled'] == 1 &&
-                              (method == 'distributor' ||
-                                row['provider_id'].toString() == platformId)).toList();
+                              (method == 'distributor'
+                                ? (distributorSupport[row['id'].toString()]?.contains(platformId) ?? false)
+                                : row['provider_id'].toString() == platformId)).toList();
                             final selected = connections[platformId];
                             final selectedExists = available.any((row) => row['id'].toString() == selected);
                             return Card(

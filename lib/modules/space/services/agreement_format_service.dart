@@ -14,7 +14,6 @@ class AgreementFormatService {
   static const _scannedPdfEffectKey = 'agreement_scanned_pdf_effect';
   static const scannedPdfEffectKeys = <String>[
     'scannedPdfEffectEnabled',
-    'scannedPdfEffectApproved',
     'scannedPdfScanIntensity',
     'scannedPdfPaperAge',
     'scannedPdfPaperDamage',
@@ -23,7 +22,6 @@ class AgreementFormatService {
   ];
   static const scannedPdfEffectDefaults = <String, Object?>{
     'scannedPdfEffectEnabled': false,
-    'scannedPdfEffectApproved': false,
     'scannedPdfScanIntensity': 35.0,
     'scannedPdfPaperAge': 15.0,
     'scannedPdfPaperDamage': 5.0,

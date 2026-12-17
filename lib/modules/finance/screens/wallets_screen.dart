@@ -1171,19 +1171,19 @@ class _WalletsPageState extends State<WalletsPage> {
                                           children: [
                                             Text(wallet['name'] as String,
                                               maxLines: 1, overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(fontSize: 11.5,
+                                              style: TextStyle(fontSize: 11.5,
                                                 fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                                             SizedBox(height: 2),
                                             Text(walletType, maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(fontSize: 10,
+                                              style: TextStyle(fontSize: 10,
                                                 fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary)),
                                           ],
                                         ),
                                       ),
                                       if (excluded) Padding(
                                         padding: const EdgeInsets.only(bottom: 8),
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.remove_circle_outline_rounded,
                                           size: 19,
                                           color: Theme.of(context).colorScheme.error,
@@ -1618,7 +1618,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
       isDense: true,
@@ -1701,7 +1701,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                       AppFormSheetHeader(
                         title: isEditing ? 'Edit Wallet' : 'Add Wallet',
                         onClose: saving ? null : () => Navigator.pop(context, false),
-                        titleStyle: const TextStyle(
+                        titleStyle: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
                           color: Theme.of(context).colorScheme.onSurface,

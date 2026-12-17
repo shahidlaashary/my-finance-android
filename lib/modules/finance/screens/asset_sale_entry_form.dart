@@ -195,7 +195,7 @@ class _AssetSaleEntryFormState extends State<AssetSaleEntryForm> {
           if (_manualAmount)
             TextField(controller: _manualWalletAmount, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: 'Amount Received ($_walletCurrency)', suffixText: _walletCurrency)),
           if (!_manualAmount && (_assetRate == null || _walletRate == null))
-            const Align(alignment: Alignment.centerLeft, child: Text('Exchange rate unavailable. Set rates or enter a manual wallet amount.', style: TextStyle(color: Colors.red, fontSize: 12))),
+            Align(alignment: Alignment.centerLeft, child: Text('Exchange rate unavailable. Set rates or enter a manual wallet amount.', style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12))),
           if (_manualAmount && _assetRate != null && _walletRate != null)
             Align(alignment: Alignment.centerLeft, child: Text('Automatic reference: ${_walletCurrency} ${(_assetRate! / _walletRate!).toStringAsFixed(4)} per $_assetCurrency', style: const TextStyle(fontSize: 11))),
         ],

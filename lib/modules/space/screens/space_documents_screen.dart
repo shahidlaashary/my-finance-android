@@ -61,6 +61,15 @@ const Map<String, List<_DocumentCategoryField>> _documentCategoryFields = {
     _DocumentCategoryField('tax_number', 'Tax Number', Icons.request_quote_outlined),
     _DocumentCategoryField('issuing_authority', 'Issuing Authority', Icons.account_balance_outlined),
   ],
+  'Book': [
+    _DocumentCategoryField('author', 'Author', Icons.person_outline_rounded),
+    _DocumentCategoryField('publisher', 'Publisher', Icons.business_outlined),
+    _DocumentCategoryField('isbn', 'ISBN', Icons.numbers_rounded),
+    _DocumentCategoryField('edition', 'Edition', Icons.menu_book_outlined),
+    _DocumentCategoryField('publication_year', 'Publication Year', Icons.event_outlined),
+    _DocumentCategoryField('language', 'Language', Icons.language_rounded),
+    _DocumentCategoryField('genre', 'Genre', Icons.category_outlined),
+  ],
   'Other': [
     _DocumentCategoryField('issuing_authority', 'Issuing Authority', Icons.account_balance_outlined),
     _DocumentCategoryField('reference_number', 'Reference Number', Icons.numbers_rounded),
@@ -398,9 +407,9 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                                 child: TextFormField(
                                   controller: titleController,
                                   textCapitalization: TextCapitalization.sentences,
-                                  decoration: decoration('Document Name', Icons.description_outlined),
+                                  decoration: decoration(category == 'Book' ? 'Book Name' : 'Document Name', Icons.description_outlined),
                                   validator: (value) => value == null || value.trim().isEmpty
-                                      ? 'Enter document name' : null,
+                                      ? (category == 'Book' ? 'Enter book name' : 'Enter document name') : null,
                                 ),
                               ),
                             ],
@@ -420,7 +429,8 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                                   controller: controller,
                                   textCapitalization: TextCapitalization.sentences,
                                   keyboardType: item.key == 'amount' ||
-                                          item.key == 'passing_year'
+                                          item.key == 'passing_year' ||
+                                          item.key == 'publication_year'
                                       ? TextInputType.number
                                       : TextInputType.text,
                                   decoration: decoration(item.label, item.icon),
@@ -695,6 +705,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       case 'Financial': return Icons.account_balance_outlined;
       case 'Bills & Receipts': return Icons.receipt_long_outlined;
       case 'Business': return Icons.business_center_outlined;
+      case 'Book': return Icons.menu_book_outlined;
       case 'Other': return Icons.folder_open_outlined;
       case 'All': return Icons.grid_view_rounded;
       default: return Icons.folder_outlined;

@@ -6,14 +6,7 @@ import 'package:my_finance/app/theme/app_theme.dart';
 class AppColors {
   AppColors._();
 
-  // Purane call sites ki compatibility ke liye defaults. Naye UI mein neeche
-  // diye theme-aware helpers use karein taake preset change par har section recolor ho.
-  static const Color primary = Color(0xFF174253);
-  static const Color background = Color(0xFFF1F7F6);
-  static const Color income = Color(0xFF267B7A);
-  static const Color expense = Color(0xFFD9534F);
-  static const Color text = Color(0xFF18343A);
-  static const Color muted = Color(0xFF687A78);
+  // UI colors are resolved from the active ThemeData; no fixed palette defaults.
 
   static Color primaryOf(BuildContext context) =>
       Theme.of(context).colorScheme.primary;

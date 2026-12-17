@@ -78,12 +78,6 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
       manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (ctx, setD) {
-          final screenHeight = MediaQuery.sizeOf(ctx).height;
-          final keyboardHeight = MediaQuery.viewInsetsOf(ctx).bottom;
-          final maxSheetHeight = keyboardHeight > 0
-              ? (screenHeight - keyboardHeight).clamp(0.0, screenHeight) * 0.95
-              : screenHeight * 0.82;
-
           return Column(
                     children: [
                       const SizedBox(height: 10),

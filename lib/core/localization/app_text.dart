@@ -1390,7 +1390,7 @@ const Map<String, Map<String, String>> _translations = {
     "Expense by Category": "قسم موجب خرچ",
     "Transactions": "ڏيتي ليتي",
     "Wallets": "والٽ",
-    "App Modules": "ماڊيول ۽ اوزار",
+    "App Modules": "ايپ ماڊيولز",
     "About": "بابت",
     "My Documents": "منهنجا دستاويز",
     "Recurring Transactions": "بار بار ٿيندڙ ڏيتي ليتي",

@@ -1301,7 +1301,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
               const SizedBox(height: 10),
               Text(_error!, textAlign: TextAlign.center),
               TextButton(onPressed: _load, child: const Text('Retry')),
-            ]))
+            ])))
           : IndexedStack(index: _selectedSectionIndex, children: [
               _homeTab(context),
               _createTab(context),

@@ -126,6 +126,8 @@ class _CatalogueFormsState extends State<CatalogueForms> {
   String? _distributorId;
   final Set<String> _selectedPlatformIds = {};
   final Set<String> _selectedPlatformTerritoryIds = {};
+  final Map<String, String> _releasePlatformTerritoryScopes = {};
+  final Map<String, Set<String>> _releasePlatformTerritoryIds = {};
   String _platformType = 'streaming';
   bool _platformActive = true;
   String? _artworkPath;
@@ -281,6 +283,27 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     final selectedTerritories = v['platformTerritoryIds'];
     if (selectedTerritories is Iterable) {
       _selectedPlatformTerritoryIds.addAll(selectedTerritories.map((value) => value.toString()));
+    }
+    final releasePlatformTerritories = v['releasePlatformTerritories'];
+    if (releasePlatformTerritories is Map) {
+      for (final entry in releasePlatformTerritories.entries) {
+        final platformId = entry.key.toString();
+        final config = entry.value;
+        if (config is! Map) continue;
+        final scope = config['scope']?.toString() ?? 'worldwide';
+        _releasePlatformTerritoryScopes[platformId] =
+            const {'worldwide', 'regions', 'countries'}.contains(scope)
+                ? scope
+                : 'worldwide';
+        final ids = config['territoryIds'];
+        if (ids is Iterable) {
+          _releasePlatformTerritoryIds[platformId] =
+              ids.map((value) => value.toString()).toSet();
+        }
+      }
+    }
+    for (final platformId in _selectedPlatformIds) {
+      _releasePlatformTerritoryScopes.putIfAbsent(platformId, () => 'worldwide');
     }
     _platformActive = v['platformActive'] != false && v['platformActive']?.toString() != '0';
     _artworkPath = v['artworkPath']?.toString();
@@ -1605,6 +1628,17 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                                             textAlign: TextAlign.center,
                                             style: TextStyle(fontSize: 12),
                                           ),
+                                          SizedBox(height: 4),
+                                          Text(
+                                            'Minimum 1400 × 1400 px',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(fontSize: 9),
+                                          ),
+                                          Text(
+                                            '3000 × 3000 px recommended',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(fontSize: 8),
+                                          ),
                                         ],
                                       )
                                     : Image.file(
@@ -1650,13 +1684,6 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                 ],
               );
             },
-          ),
-          const Padding(
-            padding: EdgeInsets.only(top: 4),
-            child: Text(
-              'Minimum 1400 × 1400 px',
-              style: TextStyle(fontSize: 10, color: Colors.grey),
-            ),
           ),
           _platformSelectionField(),
           ..._releaseTrackFields(),
@@ -1781,7 +1808,11 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     );
   }
 
-  Future<void> _selectPlatformTerritories() async {
+  Future<void> _selectPlatformTerritories({
+    Set<String>? initialSelection,
+    String mode = 'all',
+    ValueChanged<Set<String>>? onApply,
+  }) async {
     final searchController = TextEditingController();
     final regions = widget.territories
         .where((row) => row['territory_type'] == 'region')
@@ -1794,7 +1825,9 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               row['parent_region']?.toString() == regionName)
           .toList(growable: false);
     }
-    final selected = Set<String>.of(_selectedPlatformTerritoryIds);
+    final selected = Set<String>.of(
+      initialSelection ?? _selectedPlatformTerritoryIds,
+    );
 
     try {
       final result = await showDialog<Set<String>>(
@@ -1907,31 +1940,39 @@ class _CatalogueFormsState extends State<CatalogueForms> {
                             tilePadding: EdgeInsets.zero,
                             childrenPadding: const EdgeInsets.only(left: 12),
                             initiallyExpanded: query.isNotEmpty,
-                            leading: Checkbox(
-                              tristate: true,
-                              value: allSelected ? true : (someSelected ? null : false),
-                              onChanged: (value) =>
-                                  toggleRegion(region, value == true),
-                            ),
+                            leading: mode == 'countries'
+                                ? const SizedBox(width: 40)
+                                : Checkbox(
+                                    tristate: true,
+                                    value: allSelected
+                                        ? true
+                                        : (someSelected ? null : false),
+                                    onChanged: (value) =>
+                                        toggleRegion(region, value == true),
+                                  ),
                             title: Text(
                               regionName,
                               style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
-                            children: visibleCountries.map((country) {
-                              final countryId = country['id'].toString();
-                              return CheckboxListTile(
-                                dense: true,
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(country['name']?.toString() ?? ''),
-                                value: selected.contains(regionId) ||
-                                    selected.contains(countryId),
-                                onChanged: (value) => toggleCountry(
-                                  region,
-                                  country,
-                                  value == true,
-                                ),
-                              );
-                            }).toList(),
+                            children: mode == 'regions'
+                                ? const <Widget>[]
+                                : visibleCountries.map((country) {
+                                    final countryId = country['id'].toString();
+                                    return CheckboxListTile(
+                                      dense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                      title: Text(country['name']?.toString() ?? ''),
+                                      value: mode == 'all'
+                                          ? selected.contains(regionId) ||
+                                              selected.contains(countryId)
+                                          : selected.contains(countryId),
+                                      onChanged: (value) => toggleCountry(
+                                        region,
+                                        country,
+                                        value == true,
+                                      ),
+                                    );
+                                  }).toList(),
                           );
                         }).toList(),
                       ),
@@ -1962,11 +2003,15 @@ class _CatalogueFormsState extends State<CatalogueForms> {
       );
 
       if (result != null && mounted) {
-        setState(() {
-          _selectedPlatformTerritoryIds
-            ..clear()
-            ..addAll(result);
-        });
+        if (onApply != null) {
+          onApply(result);
+        } else {
+          setState(() {
+            _selectedPlatformTerritoryIds
+              ..clear()
+              ..addAll(result);
+          });
+        }
       }
     } finally {
       searchController.dispose();
@@ -2016,28 +2061,135 @@ class _CatalogueFormsState extends State<CatalogueForms> {
               onChanged: (checked) => setState(() {
                 if (checked == true) {
                   _selectedPlatformIds.addAll(activeIds);
+                  for (final id in activeIds) {
+                    _releasePlatformTerritoryScopes.putIfAbsent(
+                      id, () => 'worldwide');
+                  }
                 } else {
                   _selectedPlatformIds.removeAll(activeIds);
+                  for (final id in activeIds) {
+                    _releasePlatformTerritoryScopes.remove(id);
+                    _releasePlatformTerritoryIds.remove(id);
+                  }
                 }
               }),
             ),
             const Divider(height: 1),
             ...available.map((platform) {
               final id = platform['id'].toString();
-              return CheckboxListTile(
-                key: ValueKey<String>('release-platform-$id'),
-                dense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                title: Text(platform['name']?.toString() ?? ''),
-                subtitle: activeIds.contains(id) ? null : const Text('Inactive'),
-                value: _selectedPlatformIds.contains(id),
-                onChanged: (checked) => setState(() {
-                  if (checked == true) {
-                    _selectedPlatformIds.add(id);
-                  } else {
-                    _selectedPlatformIds.remove(id);
-                  }
-                }),
+              final selected = _selectedPlatformIds.contains(id);
+              final scope = _releasePlatformTerritoryScopes[id] ?? 'worldwide';
+              final territoryIds =
+                  _releasePlatformTerritoryIds[id] ?? <String>{};
+              final territoryNames = widget.territories
+                  .where((row) => territoryIds.contains(row['id']?.toString()))
+                  .map((row) => row['name']?.toString() ?? '')
+                  .where((name) => name.isNotEmpty)
+                  .toList(growable: false);
+              final scopeLabel = switch (scope) {
+                'regions' => 'Specific Regions',
+                'countries' => 'Specific Countries',
+                _ => 'Worldwide',
+              };
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CheckboxListTile(
+                    key: ValueKey<String>('release-platform-$id'),
+                    dense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    title: Text(platform['name']?.toString() ?? ''),
+                    subtitle: activeIds.contains(id) ? null : const Text('Inactive'),
+                    value: selected,
+                    onChanged: (checked) => setState(() {
+                      if (checked == true) {
+                        _selectedPlatformIds.add(id);
+                        _releasePlatformTerritoryScopes.putIfAbsent(
+                          id, () => 'worldwide');
+                      } else {
+                        _selectedPlatformIds.remove(id);
+                        _releasePlatformTerritoryScopes.remove(id);
+                        _releasePlatformTerritoryIds.remove(id);
+                      }
+                    }),
+                  ),
+                  if (selected)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          DropdownButtonFormField<String>(
+                            initialValue: scope,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Distribution Territory',
+                              border: OutlineInputBorder(),
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'worldwide', child: Text('Worldwide')),
+                              DropdownMenuItem(
+                                value: 'regions', child: Text('Specific Regions')),
+                              DropdownMenuItem(
+                                value: 'countries', child: Text('Specific Countries')),
+                            ],
+                            onChanged: (value) => setState(() {
+                              final nextScope = value ?? 'worldwide';
+                              _releasePlatformTerritoryScopes[id] = nextScope;
+                              if (nextScope == 'worldwide') {
+                                _releasePlatformTerritoryIds.remove(id);
+                              } else {
+                                _releasePlatformTerritoryIds.putIfAbsent(
+                                  id, () => <String>{});
+                              }
+                            }),
+                          ),
+                          if (scope != 'worldwide') ...[
+                            const SizedBox(height: 8),
+                            InkWell(
+                              borderRadius: BorderRadius.circular(4),
+                              onTap: widget.territories.isEmpty
+                                  ? null
+                                  : () => _selectPlatformTerritories(
+                                      initialSelection:
+                                          Set<String>.of(territoryIds),
+                                      mode: scope,
+                                      onApply: (result) => setState(() {
+                                        _releasePlatformTerritoryIds[id] = result;
+                                      }),
+                                    ),
+                              child: InputDecorator(
+                                decoration: InputDecoration(
+                                  labelText: scopeLabel,
+                                  helperText: scope == 'regions'
+                                      ? 'Choose one or more regions.'
+                                      : 'Choose one or more countries.',
+                                  border: const OutlineInputBorder(),
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.fromLTRB(
+                                    12, 10, 12, 10),
+                                  suffixIcon: const Icon(Icons.arrow_drop_down),
+                                ),
+                                child: Text(
+                                  widget.territories.isEmpty
+                                      ? 'No territories added yet.'
+                                      : territoryNames.isEmpty
+                                          ? 'Select $scopeLabel'
+                                          : territoryNames.join(', '),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                ],
               );
             }),
           ] else
@@ -2055,7 +2207,14 @@ class _CatalogueFormsState extends State<CatalogueForms> {
     'platformType': _platformType,
     'platformActive': _platformActive,
     'platformTerritoryIds': _selectedPlatformTerritoryIds.toList(),
-    'platformIds': _selectedPlatformIds.toList(), 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
+    'platformIds': _selectedPlatformIds.toList(),
+    'releasePlatformTerritories': {
+      for (final platformId in _selectedPlatformIds)
+        platformId: {
+          'scope': _releasePlatformTerritoryScopes[platformId] ?? 'worldwide',
+          'territoryIds': (_releasePlatformTerritoryIds[platformId] ?? <String>{}).toList(),
+        },
+    }, 'legal': _legal.text.trim(), 'notes': _notes.text.trim(),
     'artistPhotoPath': _artistPhotoPath, 'clearArtistPhoto': _clearArtistPhoto,
     'city': _city.text.trim(), 'spotifyProfile': _spotifyProfile.text.trim(),
     'youtubeChannel': _youtubeChannel.text.trim(), 'appleMusicProfile': _appleMusicProfile.text.trim(),

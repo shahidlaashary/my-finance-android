@@ -282,8 +282,11 @@ class LoansScreenState extends State<LoansScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Edit Loan', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 14),
+                    AppFormSheetHeader(
+                      title: 'Edit Loan',
+                      onClose: () => Navigator.pop(sheetContext, false),
+                    ),
+                    const SizedBox(height: 8),
                     TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Loan Amount (${loan.currency})')),
                     const SizedBox(height: 12),
                     Row(children: [

@@ -516,6 +516,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   Future<void> _openEmptyEntry(String kind) async {
+    if (kind == 'Contributor') { await _openContributorProfileEditor(); return; }
     if (kind == 'Royalty') { await _openRoyaltyForm(); return; }
     await AppFormSheet.show<void>(
       context: context,
@@ -2429,86 +2430,126 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
-  static const List<String> _contributorRoleOptions = [
-    'Artist', 'Arranger', 'Composer', 'Lyricist',
-    'Music Producer', 'Musician', 'Remixer',
-  ];
+  static const List<String> _contributorRoleOptions = CatalogueService.contributorRoleOptions;
+
+  Future<void> _openContributorProfileEditor({Map<String, Object?>? existing}) async {
+    final name = TextEditingController(text: existing?['display_name']?.toString() ?? '');
+    final legalName = TextEditingController(text: existing?['legal_name']?.toString() ?? '');
+    final email = TextEditingController(text: existing?['email']?.toString() ?? '');
+    final phone = TextEditingController(text: existing?['phone']?.toString() ?? '');
+    final notes = TextEditingController(text: existing?['notes']?.toString() ?? '');
+    final formKey = GlobalKey<FormState>();
+    try {
+      await AppFormSheet.show<void>(
+        context: context, useRootNavigator: true, isScrollControlled: true,
+        useSafeArea: true, showDragHandle: true,
+        backgroundColor: Colors.transparent, manageKeyboardInsets: true,
+        builder: (sheet) => Column(children: [
+          AppFormSheetHeader(
+            title: existing == null ? 'Add Contributor' : 'Edit Contributor',
+            onClose: () => Navigator.pop(sheet),
+            padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+            titleStyle: Theme.of(sheet).textTheme.titleLarge,
+          ),
+          const Divider(height: 1),
+          Expanded(child: Form(key: formKey, child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+            children: [
+              TextFormField(controller: name, autofocus: true,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'Contributor Name', border: OutlineInputBorder()),
+                validator: (value) => value == null || value.trim().isEmpty ? 'Contributor name is required.' : null),
+              const SizedBox(height: 12),
+              TextFormField(controller: legalName, textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'Legal Name', border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              TextFormField(controller: email, keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              TextFormField(controller: phone, keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Phone', border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              TextFormField(controller: notes, minLines: 3, maxLines: 5,
+                decoration: const InputDecoration(labelText: 'Notes / Biography', alignLabelWithHint: true, border: OutlineInputBorder())),
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) return;
+                  try {
+                    await _service.saveContributor(
+                      id: existing?['id']?.toString(), displayName: name.text,
+                      legalName: legalName.text, email: email.text,
+                      phone: phone.text, notes: notes.text,
+                    );
+                    await _refreshRecords();
+                    if (sheet.mounted) Navigator.pop(sheet);
+                    if (mounted) _showMessage(existing == null ? 'Contributor added.' : 'Contributor updated.');
+                  } catch (error) {
+                    if (mounted) _showMessage('Unable to save contributor: $error');
+                  }
+                },
+                icon: const Icon(Icons.save_outlined),
+                label: Text(existing == null ? 'Add Contributor' : 'Save Changes'),
+              ),
+            ],
+          ))),
+        ]),
+      );
+    } finally {
+      name.dispose(); legalName.dispose(); email.dispose(); phone.dispose(); notes.dispose();
+    }
+  }
 
   Future<void> _openContributorEditor({Map<String, Object?>? existing}) async {
-    if (_artists.isEmpty) {
-      _showMessage('Add an Artist profile first.');
-      return;
-    }
-    String artistId = existing?['id']?.toString() ?? _artists.first['id'].toString();
+    if (_contributors.isEmpty) { _showMessage('Add a Contributor profile first.'); return; }
+    String contributorId = existing?['id']?.toString() ?? _contributors.first['id'].toString();
     final selected = <String>{
-      ...(_contributorRoleOptions.where((role) =>
-          (existing?['contributor_roles']?.toString() ?? '')
-              .split(',').map((value) => value.trim()).contains(role))),
+      ...(existing?['contributor_roles']?.toString() ?? '').split(',')
+        .map((value) => value.trim()).where(_contributorRoleOptions.contains),
     };
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(existing == null ? 'Assign Contributor Roles' : 'Edit Contributor Roles'),
-          content: SizedBox(
-            width: 360,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DropdownButtonFormField<String>(
-                    value: artistId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Existing Artist'),
-                    items: _artists.map((artist) => DropdownMenuItem<String>(
-                      value: artist['id'].toString(),
-                      child: Text(artist['display_name'].toString(),
-                          overflow: TextOverflow.ellipsis),
-                    )).toList(),
-                    onChanged: existing == null ? (value) {
-                      if (value != null) setDialogState(() {
-                        artistId = value;
-                        final assigned = _contributors.where(
-                          (row) => row['id']?.toString() == value,
-                        ).toList();
-                        selected
-                          ..clear()
-                          ..addAll((assigned.isEmpty
-                              ? <String>[]
-                              : assigned.first['contributor_roles'].toString().split(','))
-                            .map((role) => role.trim())
-                            .where(_contributorRoleOptions.contains));
-                      });
-                    } : null,
-                  ),
-                  const SizedBox(height: 12),
-                  Align(alignment: Alignment.centerLeft,
-                    child: Text('Roles', style: Theme.of(dialogContext).textTheme.titleSmall)),
-                  for (final role in _contributorRoleOptions)
-                    CheckboxListTile(
-                      dense: true, contentPadding: EdgeInsets.zero,
-                      title: Text(role), value: selected.contains(role),
-                      onChanged: (checked) => setDialogState(() {
-                        if (checked == true) { selected.add(role); }
-                        else { selected.remove(role); }
-                      }),
-                    ),
-                ],
+          title: const Text('Assign Contributor Roles'),
+          content: SizedBox(width: 360, child: SingleChildScrollView(child: Column(
+            mainAxisSize: MainAxisSize.min, children: [
+              DropdownButtonFormField<String>(
+                value: contributorId, isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Contributor'),
+                items: _contributors.map((contributor) => DropdownMenuItem<String>(
+                  value: contributor['id'].toString(),
+                  child: Text(contributor['display_name'].toString(), overflow: TextOverflow.ellipsis),
+                )).toList(),
+                onChanged: existing == null ? (value) {
+                  if (value == null) return;
+                  setDialogState(() {
+                    contributorId = value;
+                    final assigned = _contributors.firstWhere((row) => row['id']?.toString() == value);
+                    selected..clear()..addAll((assigned['contributor_roles']?.toString() ?? '')
+                      .split(',').map((role) => role.trim()).where(_contributorRoleOptions.contains));
+                  });
+                } : null,
               ),
-            ),
-          ),
+              const SizedBox(height: 12),
+              Align(alignment: Alignment.centerLeft, child: Text('Roles', style: Theme.of(dialogContext).textTheme.titleSmall)),
+              for (final role in _contributorRoleOptions)
+                CheckboxListTile(dense: true, contentPadding: EdgeInsets.zero,
+                  title: Text(role), value: selected.contains(role),
+                  onChanged: (checked) => setDialogState(() {
+                    if (checked == true) selected.add(role); else selected.remove(role);
+                  })),
+            ],
+          ))),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
             FilledButton(
               onPressed: selected.isEmpty ? null : () async {
                 try {
-                  await _service.setArtistContributorRoles(artistId, selected.toList());
+                  await _service.setContributorRoles(contributorId, selected.toList());
                   await _refreshRecords();
                   if (dialogContext.mounted) Navigator.pop(dialogContext);
-                } catch (error) {
-                  _showMessage('Unable to save contributor roles: $error');
-                }
+                } catch (error) { _showMessage('Unable to save contributor roles: $error'); }
               },
               child: const Text('Save'),
             ),
@@ -2518,25 +2559,22 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
-  Future<void> _deleteContributorRoles(Map<String, Object?> row) async {
+  Future<void> _deleteContributor(Map<String, Object?> row) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove Contributor Roles?'),
-        content: Text('Remove all contributor roles from ${row['display_name']}? The Artist profile will remain.'),
+        title: const Text('Delete Contributor?'),
+        content: Text('Delete ${row['display_name']} and all assigned roles?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Remove')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
         ],
       ),
     );
     if (confirmed != true) return;
-    await _service.deleteArtistContributorRoles(row['id'].toString());
+    await _service.deleteContributor(row['id'].toString());
     await _refreshRecords();
   }
-
   Future<void> _openTerritoryEditor({Map<String, Object?>? existing, String initialType = 'region'}) async {
     final nameController = TextEditingController(text: existing?['name']?.toString() ?? '');
     String type = existing?['territory_type']?.toString() ?? initialType;
@@ -2770,14 +2808,14 @@ class CatalogueScreenState extends State<CatalogueScreen> {
         (row) => _namedEntityListTile(
           row: row, kind: 'Contributor',
           title: row['display_name']?.toString() ?? '',
-          subtitle: row['contributor_roles']?.toString() ?? '',
+          subtitle: (row['contributor_roles']?.toString() ?? '').isEmpty ? 'No roles assigned' : row['contributor_roles'].toString(),
           icon: Icons.groups_outlined,
-          onTap: () => _openContributorEditor(existing: row),
-          onEdit: () => _openContributorEditor(existing: row),
-          onDelete: () => _deleteContributorRoles(row),
+          onTap: () => _openContributorProfileEditor(existing: row),
+          onEdit: () => _openContributorProfileEditor(existing: row),
+          onDelete: () => _deleteContributor(row),
         ),
-        'No contributors assigned',
-        'Assign roles to existing Artist profiles. Artist identities remain shared.',
+        'No contributors yet',
+        'Add contributor profiles, then assign their professional roles.',
         Icons.groups_outlined,
         tabName: 'Contributors',
         listLayout: true,

@@ -1390,6 +1390,12 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
         }
         _config[entry.key] = value;
       }
+      if (_config['scannedPdfEffectEnabled'] == true &&
+          _config['scannedPdfEffectApproved'] != true) {
+        throw const FormatException(
+          'Preview and approve the scanned PDF sample before saving this effect.',
+        );
+      }
       await _service.saveFormat(widget.format, _config);
       if (widget.format == 'E-Stamp') {
         await _service.setEnableDescriptionOnForm(

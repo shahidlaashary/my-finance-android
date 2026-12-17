@@ -1056,7 +1056,6 @@ class CatalogueService {
     await db.transaction((txn) async {
       switch (kind) {
         case 'Artist':
-          await txn.delete('artist_contributor_roles', where: 'artist_id = ?', whereArgs: [id]);
           await txn.delete('composition_credits', where: 'artist_id = ?', whereArgs: [id]);
           await txn.delete('artists', where: 'id = ?', whereArgs: [id]);
           break;

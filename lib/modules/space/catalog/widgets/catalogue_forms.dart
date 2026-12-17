@@ -1975,240 +1975,78 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 
   Widget _platformSelectionField() {
     final active = widget.platforms.where((row) =>
-      row['is_active'] == 1 || row['is_active'] == true || row['is_active']?.toString() == '1').toList();
+      row['is_active'] == 1 ||
+      row['is_active'] == true ||
+      row['is_active']?.toString() == '1').toList(growable: false);
     final available = <Map<String, Object?>>[
       ...active,
-      ...widget.platforms.where((row) => _selectedPlatformIds.contains(row['id'].toString()) &&
-        !active.any((item) => item['id'] == row['id'])),
+      ...widget.platforms.where((row) =>
+          _selectedPlatformIds.contains(row['id'].toString()) &&
+          !active.any((item) => item['id'] == row['id'])),
     ];
-    final selectedNames = available
-        .where((row) => _selectedPlatformIds.contains(row['id'].toString()))
-        .map((row) => row['name']?.toString() ?? '')
-        .where((name) => name.isNotEmpty)
-        .toList(growable: false);
+    final activeIds = active.map((row) => row['id'].toString()).toSet();
+    final allSelected = activeIds.isNotEmpty &&
+        activeIds.every(_selectedPlatformIds.contains);
+    final selectedCount = _selectedPlatformIds.length;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(4),
-      onTap: available.isEmpty ? null : () => _selectReleasePlatforms(available),
-      child: InputDecorator(
-        decoration: const InputDecoration(
-          labelText: 'Stores / Platforms',
-          helperText: 'Choose platforms by region and country.',
-          border: OutlineInputBorder(),
-          contentPadding: EdgeInsets.fromLTRB(12, 10, 12, 10),
-          suffixIcon: Icon(Icons.arrow_drop_down),
-        ),
-        child: available.isEmpty
-            ? const Text('No active platforms added yet.')
-            : Text(
-                selectedNames.isEmpty
-                    ? 'Select platforms by region'
-                    : selectedNames.join(', '),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+        borderRadius: BorderRadius.circular(4),
       ),
-    );
-  }
-
-  Future<void> _selectReleasePlatforms(
-    List<Map<String, Object?>> available,
-  ) async {
-    final searchController = TextEditingController();
-    final regions = widget.territories
-        .where((row) => row['territory_type'] == 'region')
-        .toList(growable: false);
-    final countriesByRegion = <String, List<Map<String, Object?>>>{};
-    for (final region in regions) {
-      final regionName = region['name']?.toString() ?? '';
-      countriesByRegion[region['id'].toString()] = widget.territories
-          .where((row) => row['territory_type'] == 'country' &&
-              row['parent_region']?.toString() == regionName)
-          .toList(growable: false);
-    }
-
-    List<String> territoryIds(Map<String, Object?> platform) {
-      final value = platform['territory_ids'];
-      if (value is Iterable) return value.map((id) => id.toString()).toList();
-      return const [];
-    }
-
-    bool matchesPlatform(Map<String, Object?> platform, String query) =>
-        query.isEmpty ||
-        (platform['name']?.toString() ?? '').toLowerCase().contains(query);
-
-    final selected = Set<String>.of(_selectedPlatformIds);
-
-    try {
-      final result = await showDialog<Set<String>>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (dialogContext, setDialogState) {
-            final query = searchController.text.trim().toLowerCase();
-
-            Widget platformTile(Map<String, Object?> platform) {
+      child: ExpansionTile(
+        key: const PageStorageKey<String>('release-store-platform-picker'),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+        childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+        title: const Text('Stores / Platforms'),
+        subtitle: Text(
+          available.isEmpty
+              ? 'No active platforms added yet.'
+              : '$selectedCount selected',
+        ),
+        children: [
+          if (active.isNotEmpty) ...[
+            CheckboxListTile(
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              title: const Text('Select All'),
+              value: allSelected,
+              tristate: selectedCount > 0 && !allSelected,
+              onChanged: (checked) => setState(() {
+                if (checked == true) {
+                  _selectedPlatformIds.addAll(activeIds);
+                } else {
+                  _selectedPlatformIds.removeAll(activeIds);
+                }
+              }),
+            ),
+            const Divider(height: 1),
+            ...available.map((platform) {
               final id = platform['id'].toString();
               return CheckboxListTile(
+                key: ValueKey<String>('release-platform-$id'),
                 dense: true,
-                contentPadding: const EdgeInsets.only(left: 8, right: 4),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                 title: Text(platform['name']?.toString() ?? ''),
-                value: selected.contains(id),
-                onChanged: (checked) => setDialogState(() {
+                subtitle: activeIds.contains(id) ? null : const Text('Inactive'),
+                value: _selectedPlatformIds.contains(id),
+                onChanged: (checked) => setState(() {
                   if (checked == true) {
-                    selected.add(id);
+                    _selectedPlatformIds.add(id);
                   } else {
-                    selected.remove(id);
+                    _selectedPlatformIds.remove(id);
                   }
                 }),
               );
-            }
-
-            final regionWidgets = <Widget>[];
-            for (final region in regions) {
-              final regionId = region['id'].toString();
-              final regionName = region['name']?.toString() ?? '';
-              final regionPlatforms = available.where((platform) =>
-                  territoryIds(platform).contains(regionId) &&
-                  matchesPlatform(platform, query)).toList(growable: false);
-              final countries = countriesByRegion[regionId] ??
-                  const <Map<String, Object?>>[];
-              final countryWidgets = <Widget>[];
-
-              for (final country in countries) {
-                final countryId = country['id'].toString();
-                final countryName = country['name']?.toString() ?? '';
-                final countryPlatforms = available.where((platform) {
-                  final ids = territoryIds(platform);
-                  return (ids.isEmpty || ids.contains(countryId)) &&
-                      matchesPlatform(platform, query);
-                }).toList(growable: false);
-                final countryMatches = query.isEmpty ||
-                    regionName.toLowerCase().contains(query) ||
-                    countryName.toLowerCase().contains(query) ||
-                    countryPlatforms.isNotEmpty;
-                if (!countryMatches) continue;
-
-                countryWidgets.add(
-                  ExpansionTile(
-                    key: PageStorageKey<String>('release-platform-country-$countryId'),
-                    tilePadding: const EdgeInsets.only(left: 12, right: 4),
-                    childrenPadding: const EdgeInsets.only(left: 12),
-                    title: Text(countryName),
-                    subtitle: Text('${countryPlatforms.length} platforms'),
-                    children: countryPlatforms.isEmpty
-                        ? const [
-                            ListTile(
-                              dense: true,
-                              title: Text('No platforms available for this country.'),
-                            ),
-                          ]
-                        : countryPlatforms.map(platformTile).toList(),
-                  ),
-                );
-              }
-
-              final regionMatches = query.isEmpty ||
-                  regionName.toLowerCase().contains(query) ||
-                  regionPlatforms.isNotEmpty ||
-                  countryWidgets.isNotEmpty;
-              if (!regionMatches) continue;
-
-              regionWidgets.add(
-                ExpansionTile(
-                  key: PageStorageKey<String>('release-platform-region-$regionId'),
-                  tilePadding: EdgeInsets.zero,
-                  title: Text(regionName,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(
-                    '${regionPlatforms.length} region-wide platforms • ${countryWidgets.length} countries',
-                  ),
-                  children: [
-                    if (regionPlatforms.isNotEmpty) ...[
-                      const ListTile(
-                        dense: true,
-                        title: Text('Available across this region'),
-                      ),
-                      ...regionPlatforms.map(platformTile),
-                    ],
-                    ...countryWidgets,
-                  ],
-                ),
-              );
-            }
-
-            return AlertDialog(
-              title: const Text('Select Stores / Platforms'),
-              content: SizedBox(
-                width: 440,
-                height: 480,
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: searchController,
-                      decoration: InputDecoration(
-                        hintText: 'Search regions, countries or platforms',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: IconButton(
-                          tooltip: 'Clear search',
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            searchController.clear();
-                            setDialogState(() {});
-                          },
-                        ),
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      onChanged: (_) => setDialogState(() {}),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: ListView(
-                        children: [
-                          ...regionWidgets,
-                          if (regionWidgets.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.all(20),
-                              child: Text('No platforms found for this region or country.'),
-                            ),
-                        ],
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        '${selected.length} selected',
-                        style: Theme.of(dialogContext).textTheme.bodySmall,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(dialogContext, selected),
-                  child: const Text('Apply'),
-                ),
-              ],
-            );
-          },
-        ),
-      );
-
-      if (result != null && mounted) {
-        setState(() {
-          _selectedPlatformIds
-            ..clear()
-            ..addAll(result);
-        });
-      }
-    } finally {
-      searchController.dispose();
-    }
+            }),
+          ] else
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text('No active platforms added yet.'),
+            ),
+        ],
+      ),
+    );
   }
 
   Map<String, Object?> _values() => {

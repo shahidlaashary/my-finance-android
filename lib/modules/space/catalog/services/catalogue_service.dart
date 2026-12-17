@@ -445,7 +445,23 @@ class CatalogueService {
 
   Future<List<Map<String, Object?>>> platforms() async {
     await _ensureDefaultPlatforms();
-    return (await _db).query('catalog_platforms', orderBy: 'name COLLATE NOCASE');
+    final db = await _db;
+    final platformRows = await db.query(
+      'catalog_platforms',
+      orderBy: 'name COLLATE NOCASE',
+    );
+    final territoryRows = await db.query('catalog_platform_territories');
+    final territoryIdsByPlatform = <String, List<String>>{};
+    for (final row in territoryRows) {
+      territoryIdsByPlatform
+          .putIfAbsent(row['platform_id'].toString(), () => <String>[])
+          .add(row['territory_id'].toString());
+    }
+    return platformRows.map((platform) => <String, Object?>{
+      ...platform,
+      'territory_ids':
+          territoryIdsByPlatform[platform['id'].toString()] ?? <String>[],
+    }).toList(growable: false);
   }
 
   Future<List<String>> platformTerritoryIds(String platformId) async {

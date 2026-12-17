@@ -1699,27 +1699,15 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
                         ),
                       ),
                       SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              isEditing ? 'Edit Wallet' : 'Add Wallet',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.text,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            onPressed: saving
-                                ? null
-                                : () => Navigator.pop(context, false),
-                            icon: const Icon(Icons.close_rounded),
-                            color: AppColors.muted,
-                          ),
-                        ],
+                      AppFormSheetHeader(
+                        title: isEditing ? 'Edit Wallet' : 'Add Wallet',
+                        onClose: saving ? null : () => Navigator.pop(context, false),
+                        titleStyle: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.text,
+                        ),
+                        padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
                       ),
                       SizedBox(height: 10),
 

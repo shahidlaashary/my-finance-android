@@ -211,16 +211,10 @@ class _RecurringTransactionsScreenState
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      maxHeightFactor: .94, manageKeyboardInsets: true,
-      builder: (context) => FractionallySizedBox(
-        // Fill the available sheet height while the keyboard is visible.
-        // The modal route moves the sheet above the keyboard automatically.
-        heightFactor: MediaQuery.of(context).viewInsets.bottom > 0 ? 1.0 : 0.94,
-        child: _RecurringTransactionDialog(
-          wallets: _wallets,
-          categories: _categories,
-          existing: existing,
-        ),
+      builder: (context) => _RecurringTransactionDialog(
+        wallets: _wallets,
+        categories: _categories,
+        existing: existing,
       ),
     );
 

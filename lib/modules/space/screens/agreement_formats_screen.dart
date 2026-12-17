@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -1655,7 +1656,7 @@ class _AgreementFormatEditorScreenState extends State<AgreementFormatEditorScree
   );
 }
 
-class AgreementScannedPreviewScreen extends StatelessWidget {
+class AgreementScannedPreviewScreen extends StatefulWidget {
   const AgreementScannedPreviewScreen({
     super.key,
     required this.format,
@@ -1666,6 +1667,45 @@ class AgreementScannedPreviewScreen extends StatelessWidget {
   final Map<String, Object?> scanConfig;
 
   @override
+  State<AgreementScannedPreviewScreen> createState() =>
+      _AgreementScannedPreviewScreenState();
+}
+
+class _AgreementScannedPreviewScreenState
+    extends State<AgreementScannedPreviewScreen> {
+  late final Future<Uint8List> _scannedPdfFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _scannedPdfFuture = _buildScannedSample();
+  }
+
+  Future<Uint8List> _buildScannedSample() async {
+    final sample =
+        await AgreementFormatService.instance.sampleAgreement(widget.format);
+    final config = Map<String, Object?>.from(sample['format_config'] as Map);
+    final pageFormat = switch (config['pageSize']) {
+      'Legal' => PdfPageFormat.legal,
+      'Letter' => PdfPageFormat.letter,
+      'A3' => PdfPageFormat.a3,
+      'A5' => PdfPageFormat.a5,
+      'Custom Size' => PdfPageFormat(
+          ((config['customPageWidthMm'] as num?)?.toDouble() ?? 210) *
+              PdfPageFormat.mm,
+          ((config['customPageHeightMm'] as num?)?.toDouble() ?? 297) *
+              PdfPageFormat.mm,
+        ),
+      _ => PdfPageFormat.a4,
+    };
+    return AgreementPdfService.instance.buildScanned(
+      sample,
+      pageFormat: pageFormat,
+      scanConfig: widget.scanConfig,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Scanned PDF Sample'),
@@ -1674,7 +1714,7 @@ class AgreementScannedPreviewScreen extends StatelessWidget {
           onPressed: () async {
             try {
               await AgreementFormatService.instance.saveScannedPdfEffect(
-                scanConfig,
+                widget.scanConfig,
               );
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
@@ -1693,91 +1733,32 @@ class AgreementScannedPreviewScreen extends StatelessWidget {
         const SizedBox(width: 8),
       ],
     ),
-    body: FutureBuilder<Map<String, Object?>>(
-      future: AgreementFormatService.instance.sampleAgreement(format),
+    body: FutureBuilder<Uint8List>(
+      future: _scannedPdfFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (snapshot.hasError) {
+        if (snapshot.hasError || !snapshot.hasData) {
           return Center(
-            child: Text('Unable to prepare sample: ${snapshot.error}'),
+            child: Text('Unable to prepare scanned sample: ${snapshot.error}'),
           );
         }
-        final sample = snapshot.data!;
-        final config = Map<String, Object?>.from(
-          sample['format_config'] as Map,
-        );
-        final pageFormat = switch (config['pageSize']) {
-          'Legal' => PdfPageFormat.legal,
-          'Letter' => PdfPageFormat.letter,
-          'A3' => PdfPageFormat.a3,
-          'A5' => PdfPageFormat.a5,
-          'Custom Size' => PdfPageFormat(
-            ((config['customPageWidthMm'] as num?)?.toDouble() ?? 210) *
-                PdfPageFormat.mm,
-            ((config['customPageHeightMm'] as num?)?.toDouble() ?? 297) *
-                PdfPageFormat.mm,
-          ),
-          _ => PdfPageFormat.a4,
-        };
+        final scannedBytes = snapshot.data!;
         return PdfPreview(
-          build: (selectedPageFormat) =>
-              AgreementPdfService.instance.buildScanned(
-            sample,
-            pageFormat: selectedPageFormat,
-            scanConfig: scanConfig,
-          ),
-          initialPageFormat: pageFormat,
+          key: ValueKey(Object.hash(
+            widget.format,
+            ...AgreementFormatService.scannedPdfEffectKeys.map(
+              (key) => widget.scanConfig[key],
+            ),
+          )),
+          build: (_) async => scannedBytes,
           canChangePageFormat: false,
           allowPrinting: false,
           allowSharing: false,
           canDebug: false,
-          pdfFileName: '${format.replaceAll(' ', '_')}_Scanned_Sample.pdf',
-        );
-      },
-    ),
-  );
-}
-
-class AgreementFormatPreviewScreen extends StatelessWidget {
-  const AgreementFormatPreviewScreen({super.key, required this.format});
-  final String format;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(format + ' Preview')),
-    body: FutureBuilder<Map<String, Object?>>(
-      future: AgreementFormatService.instance.sampleAgreement(format),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError) return Center(child: Text('Unable to prepare preview: ' + snapshot.error.toString()));
-        final sample = snapshot.data!;
-        final config = Map<String, Object?>.from(sample['format_config'] as Map);
-        final PdfPageFormat pageFormat = switch (config['pageSize']) {
-          'Legal' => PdfPageFormat.legal,
-          'Letter' => PdfPageFormat.letter,
-          'A3' => PdfPageFormat.a3,
-          'A5' => PdfPageFormat.a5,
-          'Custom Size' => PdfPageFormat(
-            ((config['customPageWidthMm'] as num?)?.toDouble() ?? 210) * PdfPageFormat.mm,
-            ((config['customPageHeightMm'] as num?)?.toDouble() ?? 297) * PdfPageFormat.mm,
-          ),
-          _ => PdfPageFormat.a4,
-        };
-        return PdfPreview(
-          build: (pageFormat) => AgreementPdfService.instance.build(
-            sample,
-            pageFormat: pageFormat,
-          ),
-          initialPageFormat: pageFormat,
-          canChangePageFormat: false,
-          allowPrinting: false,
-          allowSharing: false,
-          canDebug: false,
-          pdfFileName: format.replaceAll(' ', '_') + '_Preview.pdf',
+          pdfFileName:
+              '${widget.format.replaceAll(' ', '_')}_Scanned_Sample.pdf',
         );
       },
     ),

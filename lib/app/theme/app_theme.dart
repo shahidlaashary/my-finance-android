@@ -120,16 +120,6 @@ class AppTheme {
         warning: Color(0xFFF2C46D), success: Color(0xFF5DD39E),
         brightness: Brightness.dark,
       ),
-      AppThemePreset.midnightGold => const _AppThemePalette(
-        primary: Color(0xFFE0BC63), secondary: Color(0xFF66C99B), onSecondary: Color(0xFF10271B),
-        background: Color(0xFF0D1420), surface: Color(0xFF172231),
-        surfaceContainer: Color(0xFF202D3D), text: Color(0xFFF6F1E5),
-        input: Color(0xFF243141), onPrimary: Color(0xFF17130A),
-        outline: Color(0xFF4B4A40), muted: Color(0xFFB7B2A5),
-        income: Color(0xFF66C99B), expense: Color(0xFFFF8580),
-        warning: Color(0xFFE0BC63), success: Color(0xFF66C99B),
-        brightness: Brightness.dark,
-      ),
     };
 
     final scheme = ColorScheme.fromSeed(

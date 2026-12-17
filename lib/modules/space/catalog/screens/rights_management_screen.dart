@@ -121,28 +121,9 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
       useSafeArea: true,
       showDragHandle: true,
       backgroundColor: Colors.transparent,
-      maxHeightFactor: .98, manageKeyboardInsets: false,
+      manageKeyboardInsets: true,
       builder: (sheetContext) {
-        final keyboard = MediaQuery.viewInsetsOf(sheetContext).bottom;
-        final height = MediaQuery.sizeOf(sheetContext).height;
-        return AnimatedPadding(
-          duration: const Duration(milliseconds: 180),
-          padding: EdgeInsets.only(bottom: keyboard),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: keyboard > 0
-                  ? (height - keyboard).clamp(220.0, height).toDouble()
-                  : height * .9,
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(sheetContext).colorScheme.surface,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              child: _RightsEntryScreen(kind: widget.kind, record: record),
-            ),
-          ),
-        );
+        return _RightsEntryScreen(kind: widget.kind, record: record);;
       },
     );
     if (mounted) await _refresh();

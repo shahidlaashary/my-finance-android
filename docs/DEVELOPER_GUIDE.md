@@ -120,6 +120,13 @@ Native file access, audio/video, database and device integrations must be audite
 
 See [Cross-platform Architecture](CROSS_PLATFORM_ARCHITECTURE.md) for the architecture and validation approach.
 
+## Feature ownership and scope boundaries
+
+- The Business Catalog and Catalog Rights Management belong to My Space; they are not a separate Studio catalogue.
+- My Space Content ID owns media-library registration, fingerprints, matching, processing and reports. Studio owns its recording and AI Music creation workflows and hands media to Content ID through the defined integration.
+- Debt Payoff Planner and Asset Depreciation are not part of the current application scope.
+- Do not reintroduce removed or relocated feature screens under a different module without confirming the intended ownership.
+
 ## Current limitations and acceptance gates
 
 - Android CI compilation and automated tests are useful checks, but physical-device regression is still required for device-dependent features.

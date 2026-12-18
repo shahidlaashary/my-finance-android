@@ -138,7 +138,7 @@ class CatalogManagementScreen extends StatelessWidget {
                           children: [
                             Text('Import & Export', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                             const SizedBox(height: 2),
-                            Text('Import or export catalog CSV', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                            Text('Import or export a complete Catalog backup', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                           ],
                         ),
                       ),

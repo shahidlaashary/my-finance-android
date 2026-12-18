@@ -24,7 +24,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 
-part 'catalog_management_sections.dart';
+part 'catalog_management_pages.dart';
 part 'industry_partners_sections.dart';
 part 'rights_management_sections.dart';
 
@@ -2935,7 +2935,7 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
         ]),
       ));
     }
-    return _catalogManagementSectionPage(section) ??
+    return _catalogManagementPage(section) ??
         _industryPartnersSectionPage(section) ??
         _rightsManagementSectionPage(section) ??
         _overviewPage();

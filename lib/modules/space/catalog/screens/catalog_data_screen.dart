@@ -2936,10 +2936,16 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         ]),
       ));
     }
-    return _catalogManagementPage(page) ??
-        _industryPartnersPage(page) ??
-        _rightsManagementPage(page) ??
-        _overviewPage();
+    if (CatalogManagementRecordsScreen.pageNames.contains(page)) {
+      return CatalogManagementRecordsScreen(host: this, pageName: page);
+    }
+    if (IndustryPartnersRecordsScreen.pageNames.contains(page)) {
+      return IndustryPartnersRecordsScreen(host: this, pageName: page);
+    }
+    if (RightsManagementRecordsScreen.pageNames.contains(page)) {
+      return RightsManagementRecordsScreen(host: this, pageName: page);
+    }
+    return _overviewPage();
   }
 
 }

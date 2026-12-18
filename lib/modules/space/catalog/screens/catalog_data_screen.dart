@@ -26,7 +26,8 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 
 part 'catalog_management_screen.dart';
 part 'industry_partners_screen.dart';
-part 'rights_management_hub_screen.dart';
+part 'rights_management_screen.dart';
+import 'rights_management_hub_screen.dart';
 
 /// Shared Catalog page host. Each page is opened through a stable key.
 class CatalogDataScreen extends StatefulWidget {

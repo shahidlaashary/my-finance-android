@@ -1,6 +1,6 @@
-part of 'catalog_section_screen.dart';
+part of 'catalog_data_screen.dart';
 
-extension _RightsManagementPages on CatalogSectionScreenState {
+extension _RightsManagementPages on CatalogDataScreenState {
   Widget? _rightsManagementPage(String section) {
     return switch (section) {
       'Territories' => _catalogueList(

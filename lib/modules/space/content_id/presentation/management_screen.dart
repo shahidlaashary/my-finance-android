@@ -20,6 +20,9 @@ class _ManagementScreenState extends State<ManagementScreen>
   late Future<_Diagnostics> _diagnostics;
   late Future<List<Map<String, Object?>>> _jobs;
   final _queue = ProcessingQueueService();
+  final _queueSearchController = TextEditingController();
+  bool _queueSearchOpen = false;
+  String _queueSearchQuery = '';
   bool _batchRunning = false;
   bool _cancelBatchRequested = false;
   String? _batchProgress;
@@ -34,6 +37,7 @@ class _ManagementScreenState extends State<ManagementScreen>
 
   @override
   void dispose() {
+    _queueSearchController.dispose();
     _tabs.dispose();
     super.dispose();
   }
@@ -235,8 +239,43 @@ class _ManagementScreenState extends State<ManagementScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Content ID Management'),
+        title: _queueSearchOpen
+            ? TextField(
+                controller: _queueSearchController,
+                autofocus: true,
+                onChanged: (value) => setState(() => _queueSearchQuery = value),
+                decoration: InputDecoration(
+                  hintText: 'Search processing queue',
+                  border: InputBorder.none,
+                  suffixIcon: _queueSearchQuery.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _queueSearchController.clear();
+                            setState(() => _queueSearchQuery = '');
+                          },
+                        ),
+                ),
+              )
+            : const Text('Content ID Management'),
         actions: [
+          IconButton(
+            tooltip: _queueSearchOpen ? 'Close queue search' : 'Search processing queue',
+            icon: Icon(_queueSearchOpen ? Icons.close_rounded : Icons.search_rounded),
+            onPressed: () {
+              setState(() {
+                _queueSearchOpen = !_queueSearchOpen;
+                if (_queueSearchOpen) {
+                  _tabs.animateTo(1);
+                } else {
+                  _queueSearchQuery = '';
+                  _queueSearchController.clear();
+                }
+              });
+            },
+          ),
           IconButton(
             tooltip: 'Fingerprint entire media library',
             onPressed: _batchRunning ? null : _runLibraryBatch,
@@ -459,7 +498,15 @@ class _ManagementScreenState extends State<ManagementScreen>
           return _errorState('Queue could not be loaded: ${snapshot.error}',
               onRetry: _refreshJobs);
         }
-        final jobs = snapshot.data ?? const [];
+        final jobs = snapshot.data ?? const <Map<String, Object?>>[];
+        final query = _queueSearchQuery.trim().toLowerCase();
+        final visibleJobs = query.isEmpty
+            ? jobs
+            : jobs.where((job) => job.values
+                .map((value) => value?.toString() ?? '')
+                .join(' ')
+                .toLowerCase()
+                .contains(query)).toList();
         if (jobs.isEmpty) {
           return RefreshIndicator(
             onRefresh: _refreshJobs,
@@ -475,14 +522,17 @@ class _ManagementScreenState extends State<ManagementScreen>
             ),
           );
         }
+        if (visibleJobs.isEmpty) {
+          return const Center(child: Text('No matching processing jobs.'));
+        }
         return RefreshIndicator(
           onRefresh: _refreshJobs,
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
-            itemCount: jobs.length,
+            itemCount: visibleJobs.length,
             separatorBuilder: (_, __) => const SizedBox(height: 9),
             itemBuilder: (context, index) {
-              final job = jobs[index];
+              final job = visibleJobs[index];
               final status = job['status'].toString();
               final progress = (job['progress'] as num?)?.toDouble() ?? 0;
               final canRetry = status == 'failed';

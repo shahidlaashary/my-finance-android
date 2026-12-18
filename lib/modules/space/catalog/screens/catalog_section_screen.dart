@@ -2673,7 +2673,7 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
                           },
                         ),
                       ]
-                    : null),
+                    : null) ?? const <Widget>[],
         ],
       ) : null,
       body: Navigator(

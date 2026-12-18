@@ -2534,7 +2534,13 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
     return Scaffold(
       appBar: widget.showAppBar ? AppBar(
         title: Text(_activeTabName),
-        actions: _activeTabName == 'Territories'
+        actions: [
+          IconButton(
+            tooltip: _searchOpen ? 'Close search' : 'Search $_activeTabName',
+            icon: Icon(_searchOpen ? Icons.close_rounded : Icons.search_rounded),
+            onPressed: _toggleSearch,
+          ),
+          ...(_activeTabName == 'Territories'
             ? [
                 PopupMenuButton<String>(
                   tooltip: 'Manage territories',
@@ -2667,7 +2673,8 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
                           },
                         ),
                       ]
-                    : null,
+                    : null),
+        ],
       ) : null,
       body: Navigator(
         key: _sectionNavigatorKey,

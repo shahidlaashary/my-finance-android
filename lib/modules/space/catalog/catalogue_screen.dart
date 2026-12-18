@@ -2437,7 +2437,54 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                       onPressed: () => _openEmptyEntry('Platform'),
                     ),
                   ]
-                : null,
+                : const {
+                    'Companies': 'Company',
+                    'Publishers': 'Publisher',
+                    'Labels': 'Label',
+                    'Distributors': 'Distributor',
+                    'Rights Holders': 'Rights Holder',
+                    'Ownerships': 'Ownership',
+                    'Licenses': 'License',
+                    'Claims': 'Claim',
+                  }.containsKey(_activeTabName)
+                    ? [
+                        IconButton(
+                          tooltip: 'Add ${const {
+                            'Companies': 'Company',
+                            'Publishers': 'Publisher',
+                            'Labels': 'Label',
+                            'Distributors': 'Distributor',
+                            'Rights Holders': 'Rights Holder',
+                            'Ownerships': 'Ownership',
+                            'Licenses': 'License',
+                            'Claims': 'Claim',
+                          }[_activeTabName]}',
+                          icon: const Icon(Icons.add),
+                          onPressed: () async {
+                            final catalogueKind = const {
+                              'Companies': 'Company',
+                              'Publishers': 'Publisher',
+                              'Labels': 'Label',
+                              'Distributors': 'Distributor',
+                            }[_activeTabName];
+                            if (catalogueKind != null) {
+                              await _openEmptyEntry(catalogueKind);
+                              return;
+                            }
+                            final rightsKind = const {
+                              'Rights Holders': 'Rights Holder',
+                              'Ownerships': 'Ownership',
+                              'Licenses': 'License',
+                              'Claims': 'Claim',
+                            }[_activeTabName];
+                            if (rightsKind != null) {
+                              await RightsManagementScreen.openSectionEntry(context, rightsKind);
+                              await _loadRecords();
+                            }
+                          },
+                        ),
+                      ]
+                    : null,
       ) : null,
       body: Navigator(
         key: _sectionNavigatorKey,
@@ -2449,15 +2496,13 @@ class CatalogueScreenState extends State<CatalogueScreen> {
           ),
         ],
       ),
-      floatingActionButton: switch (_activeTabName) {
-        'Contributors' => null,
-        'Royalties' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Royalty'), icon: const Icon(Icons.add), label: const Text('Add Royalty')),
-        'Companies' => Padding(padding: const EdgeInsets.only(bottom: 66), child: FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Company'), icon: const Icon(Icons.add), label: const Text('Add Company'))),
-        'Publishers' => Padding(padding: const EdgeInsets.only(bottom: 66), child: FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Publisher'), icon: const Icon(Icons.add), label: const Text('Add Publisher'))),
-        'Labels' => Padding(padding: const EdgeInsets.only(bottom: 66), child: FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Label'), icon: const Icon(Icons.add), label: const Text('Add Label'))),
-        'Distributors' => Padding(padding: const EdgeInsets.only(bottom: 66), child: FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Distributor'), icon: const Icon(Icons.add), label: const Text('Add Distributor'))),
-        _ => null,
-      },
+      floatingActionButton: _activeTabName == 'Royalties'
+          ? FloatingActionButton.extended(
+              onPressed: () => _openEmptyEntry('Royalty'),
+              icon: const Icon(Icons.add),
+              label: const Text('Add Royalty'),
+            )
+          : null,
     );
   }
 

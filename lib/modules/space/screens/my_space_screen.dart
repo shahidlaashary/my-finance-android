@@ -412,11 +412,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   
   Widget _buildRightsTab() {
     return _RightsTabScreen(
-      onOpenSection: (kind) {
+      onOpenSection: (sectionKey) {
+        final page = RightsManagementScreen.sectionPageForKey(sectionKey);
+        if (page == null) return;
         _tabNavigatorKeys[4]?.currentState?.push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => RightsManagementScreen.sectionPage(kind),
-          ),
+          MaterialPageRoute<void>(builder: (_) => page),
         );
       },
     );
@@ -930,25 +930,17 @@ class _RightsTabScreen extends StatefulWidget {
   const _RightsTabScreen({super.key, this.onOpenSection});
 
   final ValueChanged<String>? onOpenSection;
-  
-
-  static const _sections = <({String title, String kind, IconData icon})>[
-    (title: 'Rights Holders', kind: 'Rights Holder', icon: Icons.people_outline_rounded),
-    (title: 'Ownerships', kind: 'Ownership', icon: Icons.verified_user_outlined),
-    (title: 'Licenses', kind: 'License', icon: Icons.description_outlined),
-    (title: 'Claims', kind: 'Claim', icon: Icons.gavel_rounded),
-  ];
 
     @override
   State<_RightsTabScreen> createState() => _RightsTabScreenState();
 }
 
 class _RightsTabScreenState extends State<_RightsTabScreen> {
-  static const _sections = <({String title, String kind, IconData icon})>[
-    (title: 'Rights Holders', kind: 'Rights Holder', icon: Icons.people_outline_rounded),
-    (title: 'Ownerships', kind: 'Ownership', icon: Icons.verified_user_outlined),
-    (title: 'Licenses', kind: 'License', icon: Icons.description_outlined),
-    (title: 'Claims', kind: 'Claim', icon: Icons.gavel_rounded),
+  static const _sections = <({String title, String sectionKey, IconData icon})>[
+    (title: 'Rights Holders', sectionKey: 'rights_holders', icon: Icons.people_outline_rounded),
+    (title: 'Ownerships', sectionKey: 'ownerships', icon: Icons.verified_user_outlined),
+    (title: 'Licenses', sectionKey: 'licenses', icon: Icons.description_outlined),
+    (title: 'Claims', sectionKey: 'claims', icon: Icons.gavel_rounded),
   ];
 
   final _service = RightsManagementService();
@@ -999,15 +991,15 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
     }
   }
 
-  Future<void> _open(String kind) async {
+  Future<void> _open(String sectionKey) async {
     final callback = widget.onOpenSection;
     if (callback != null) {
-      callback(kind);
+      callback(sectionKey);
       return;
     }
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => RightsManagementScreen.sectionPage(kind),
-    ));
+    final page = RightsManagementScreen.sectionPageForKey(sectionKey);
+    if (page == null) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     if (mounted) await _loadOverview();
   }
 
@@ -1050,11 +1042,11 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
       ]),
     );
 
-    Widget metricCard(({String title, String kind, IconData icon}) item, int count) => Card(
+    Widget metricCard(({String title, String sectionKey, IconData icon}) item, int count) => Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _open(item.kind),
+        onTap: () => _open(item.sectionKey),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

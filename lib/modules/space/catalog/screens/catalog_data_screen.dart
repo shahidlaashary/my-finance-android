@@ -12,7 +12,6 @@ import '../widgets/catalogue_forms.dart';
 import '../widgets/royalty_report.dart';
 import '../widgets/royalty_forms.dart';
 import '../widgets/catalogue_rights_form.dart';
-import 'rights_management_hub_screen.dart';
 import '../services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
@@ -20,6 +19,7 @@ import 'package:my_finance/modules/space/catalog/services/rights_management_serv
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import '../services/catalogue_service.dart';
 import 'distribution_management_screen.dart';
+import 'rights_management_hub_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';

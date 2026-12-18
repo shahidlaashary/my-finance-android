@@ -182,7 +182,7 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
 
   static const _catalogueTabNames = [
     'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Territories', 'Royalties',
-    'Rights Holders', 'Ownerships', 'Licenses', 'Claims', 'Stores / Platforms',
+    'Rights Holders', 'Ownerships', 'Licenses', 'Claims', 'Stores / Platforms', 'Royalty Reports',
   ];
 
   @override
@@ -1395,6 +1395,7 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
     }
     if (!mounted) return;
     final route = MaterialPageRoute<void>(
+      settings: const RouteSettings(name: 'catalogue:Royalty Reports'),
       builder: (_) => RoyaltyReport(
         records: _royalties,
         paymentsByPayable: paymentHistory,
@@ -1402,11 +1403,12 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
       ),
     );
     final navigator = _sectionNavigatorKey.currentState;
-    if (replaceSectionStack && navigator != null) {
+    if (navigator == null) return;
+    if (replaceSectionStack) {
       await navigator.pushAndRemoveUntil<void>(route, (existing) => false);
       return;
     }
-    await Navigator.of(context).push(route);
+    await navigator.push(route);
   }
 
   void _toggleSearch() {

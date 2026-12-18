@@ -134,6 +134,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           onOpenDocument: (document) => _documentsKey.currentState?.openDocumentFromSearch(
             document, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState,
           ),
+          catalogueKey: _catalogueKey,
           onOpenCatalogueRecord: (record) {
             final returnTab = _selectedTabIndex;
             setState(() => _catalogueReturnTabIndex = returnTab == 2 ? null : returnTab);
@@ -536,7 +537,7 @@ class _SpaceSearchScreen extends StatefulWidget {
   const _SpaceSearchScreen({required this.space, required this.onOpenDocument, required this.catalogueKey, required this.onOpenCatalogueRecord, required this.showEStampScanner, required this.onOpenAgreement});
   final MySpaceService space;
   final void Function(SpaceDocumentModel document) onOpenDocument;
-  final GlobalKey<CatalogueScreenState> catalogueKey;
+  final GlobalKey<CatalogTabScreenState> catalogueKey;
   final void Function(Map<String, Object?> record) onOpenCatalogueRecord;
   final bool showEStampScanner;
   final Future<void> Function(Map<String, Object?> agreement) onOpenAgreement;

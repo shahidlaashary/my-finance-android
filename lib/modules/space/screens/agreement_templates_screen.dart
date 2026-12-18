@@ -17,6 +17,15 @@ class AgreementTemplatesScreen extends StatefulWidget {
 class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   late Future<List<Map<String, Object?>>> _templates;
   String _selectedLanguage = 'English';
+  final _searchController = TextEditingController();
+  bool _searchOpen = false;
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -108,7 +117,27 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
   @override
   Widget build(BuildContext context) => DefaultTabController(length: 2, child: Scaffold(
     appBar: AppBar(
-      title: const Text('Agreement Templates'),
+      title: _searchOpen
+          ? TextField(
+              controller: _searchController,
+              autofocus: true,
+              onChanged: (value) => setState(() => _searchQuery = value),
+              decoration: InputDecoration(
+                hintText: 'Search $_selectedLanguage templates',
+                border: InputBorder.none,
+                suffixIcon: _searchQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      ),
+              ),
+            )
+          : const Text('Agreement Templates'),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(48),
         child: TabBar(
@@ -123,6 +152,19 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
         ),
       ),
       actions: [
+        IconButton(
+          tooltip: _searchOpen ? 'Close search' : 'Search $_selectedLanguage templates',
+          icon: Icon(_searchOpen ? Icons.close_rounded : Icons.search_rounded),
+          onPressed: () {
+            setState(() {
+              _searchOpen = !_searchOpen;
+              if (!_searchOpen) {
+                _searchQuery = '';
+                _searchController.clear();
+              }
+            });
+          },
+        ),
         IconButton(
           tooltip: 'Add Agreement Template',
           icon: const Icon(Icons.add),
@@ -140,15 +182,24 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
           return Center(child: Text('Unable to load agreement templates: ${snapshot.error}'));
         }
         final rows = snapshot.data ?? [];
+        final query = _searchQuery.trim().toLowerCase();
+        final visibleRows = query.isEmpty
+            ? rows
+            : rows.where((row) =>
+                (row['title']?.toString() ?? '').toLowerCase().contains(query) ||
+                (row['body']?.toString() ?? '').toLowerCase().contains(query)).toList();
         if (rows.isEmpty) {
           return Center(child: Text('No $_selectedLanguage templates. Tap + to add one.'));
         }
+        if (visibleRows.isEmpty) {
+          return const Center(child: Text('No matching templates.'));
+        }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-          itemCount: rows.length,
+          itemCount: visibleRows.length,
           separatorBuilder: (_, __) => const SizedBox(height: 1),
           itemBuilder: (context, index) {
-            final row = rows[index];
+            final row = visibleRows[index];
             final configured = (row['body']?.toString() ?? '').trim().isNotEmpty;
             return Card(
               child: ListTile(

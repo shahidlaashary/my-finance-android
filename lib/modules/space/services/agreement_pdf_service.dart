@@ -1877,6 +1877,25 @@ class AgreementPdfService {
               green = ((green - 128) * contrast + 128).clamp(0, 255).toDouble();
               blue = ((blue - 128) * contrast + 128).clamp(0, 255).toDouble();
 
+              // Real scans rarely have perfectly uniform illumination. Add a
+              // subtle page-wide exposure falloff and horizontal lamp bands
+              // controlled by Scan Intensity. This remains visible on
+              // already monochrome PDFs, where desaturation/contrast alone
+              // cannot change pure black and white pixels.
+              final horizontalPosition = x / math.max(1, width - 1);
+              final verticalPosition = y / math.max(1, height - 1);
+              final exposureFalloff =
+                  .035 * horizontalPosition +
+                  .018 * (1 - verticalPosition);
+              final scannerBanding =
+                  .018 * (1 + math.sin(verticalPosition * math.pi * 6)) / 2;
+              final scanExposure =
+                  (exposureFalloff + scannerBanding) * intensity;
+              final exposure = 1 - scanExposure;
+              red *= exposure;
+              green *= exposure;
+              blue *= exposure;
+
               final luminance = red * .299 + green * .587 + blue * .114;
               // Age the whole paper tone, including slightly grey/off-white
               // areas, rather than limiting the effect to near-white pixels.

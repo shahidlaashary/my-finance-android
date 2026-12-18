@@ -372,7 +372,10 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
                   const SizedBox(height: 9),
                   Material(
                     color: theme.colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(18),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(color: theme.colorScheme.outline),
+                    ),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(18),
                       onTap: _saving ? null : _showCurrencyPicker,

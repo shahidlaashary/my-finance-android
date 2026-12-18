@@ -26,7 +26,7 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 
 part 'catalog_management_pages.dart';
 part 'industry_partners_pages.dart';
-part 'rights_management_sections.dart';
+part 'rights_management_pages.dart';
 
 /// Shared Catalog section host. Each section is opened through a stable key.
 class CatalogSectionScreen extends StatefulWidget {
@@ -2937,7 +2937,7 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
     }
     return _catalogManagementPage(section) ??
         _industryPartnersPage(section) ??
-        _rightsManagementSectionPage(section) ??
+        _rightsManagementPage(section) ??
         _overviewPage();
   }
 

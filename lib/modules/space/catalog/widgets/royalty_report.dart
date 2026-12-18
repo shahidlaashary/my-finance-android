@@ -115,11 +115,23 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
               final received = row['record_type'] == 'received';
               final code = row['currency_code']?.toString() ?? '';
               if (received) {
+                final partnerType = row['type']?.toString() == 'publisher'
+                    ? 'Publisher'
+                    : 'Distributor';
+                final partnerName = (row['type']?.toString() == 'publisher'
+                        ? row['publisher']
+                        : row['distributor'])
+                    ?.toString()
+                    .trim();
+                final sourceName = partnerName == null || partnerName.isEmpty
+                    ? partnerType
+                    : partnerName;
                 return Card(
                   child: ListTile(
                     leading: const Icon(Icons.call_received_rounded),
-                    title: Text(row['distributor_name']?.toString() ?? 'Company / Distributor'),
+                    title: Text(sourceName),
                     subtitle: Text([
+                      partnerType,
                       row['label_name']?.toString(),
                       '${row['period_start'] ?? ''} – ${row['period_end'] ?? ''}',
                     ].where((v) => v != null && v.toString().trim().isNotEmpty).join(' • ')),

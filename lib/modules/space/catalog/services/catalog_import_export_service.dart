@@ -103,7 +103,7 @@ class CatalogImportExportService {
             row,
             conflictAlgorithm: ConflictAlgorithm.ignore,
           );
-          if (result != 0) inserted++;
+          if (result > 0) inserted++;
         }
       }
     });

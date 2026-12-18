@@ -30,7 +30,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   final _space = MySpaceService.instance;
   final _documentsKey = GlobalKey<SpaceDocumentsScreenState>();
   final _workKey = GlobalKey<WorkScreenState>();
-  final _catalogueKey = GlobalKey<CatalogTabScreenState>();
+  final _catalogTabKey = GlobalKey<CatalogTabScreenState>();
   final _aiMusicKey = GlobalKey<AiMusicScreenState>();
   final Map<int, GlobalKey<NavigatorState>> _tabNavigatorKeys = {
     for (final index in const [1, 2, 3, 4, 5, 6]) index: GlobalKey<NavigatorState>(),
@@ -43,8 +43,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
   static const List<int> _swipeOrder = [1, 2, 3, 4, 5, 6];
-  int? _catalogueReturnTabIndex;
-  String _catalogueSectionTitle = 'Catalog';
+  int? _catalogReturnTabIndex;
+  String _catalogSectionTitle = 'Catalog';
 
   // Shared labels keep the bottom navigation and AppBar in sync.
   static const Map<int, String> _tabLabels = {
@@ -66,7 +66,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   };
 
   String get _appBarTitle => _selectedTabIndex == 2
-      ? _catalogueSectionTitle
+      ? _catalogSectionTitle
       : (_selectedTabIndex == 3
           ? 'Content ID'
           : (_tabLabels[_selectedTabIndex] ?? 'My Space'));
@@ -104,7 +104,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       _suppressNextPageHaptic = false;
       setState(() {
         _selectedTabIndex = index;
-        if (index != 2) _catalogueReturnTabIndex = null;
+        if (index != 2) _catalogReturnTabIndex = null;
       });
     }
   }
@@ -134,10 +134,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           onOpenDocument: (document) => _documentsKey.currentState?.openDocumentFromSearch(
             document, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState,
           ),
-          catalogueKey: _catalogueKey,
+          catalogueKey: _catalogTabKey,
           onOpenCatalogueRecord: (record) {
             final returnTab = _selectedTabIndex;
-            setState(() => _catalogueReturnTabIndex = returnTab == 2 ? null : returnTab);
+            setState(() => _catalogReturnTabIndex = returnTab == 2 ? null : returnTab);
             _selectTab(2);
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!mounted) return;
@@ -198,11 +198,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           },
           onOpenCatalogManagement: (section) {
             if (!mounted) return;
-            final target = switch (section) {
-              'Artists' => 'artists', 'Compositions' => 'compositions',
-              'Releases' => 'releases', 'Tracks' => 'tracks', 'Contributors' => 'contributors',
-              'Territories' => 'territories', 'Stores / Platforms' => 'stores_platforms', _ => 'artists',
-            };
+            final target = section;
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
                 builder: (_) => CatalogSectionScreen.sectionPageForKey(target)!,
@@ -226,7 +222,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  bool get _canHandleCatalogueBack => _selectedTabIndex == 2 && _catalogueReturnTabIndex != null;
+  bool get _canHandleCatalogueBack => _selectedTabIndex == 2 && _catalogReturnTabIndex != null;
 
   bool get _activeTabCanPop =>
       _tabNavigatorObservers[_selectedTabIndex]?.canPop ?? false;
@@ -252,9 +248,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   }
 
   void _handleCatalogueBack() {
-    if (_catalogueReturnTabIndex != null) {
-      final target = _catalogueReturnTabIndex!;
-      setState(() => _catalogueReturnTabIndex = null);
+    if (_catalogReturnTabIndex != null) {
+      final target = _catalogReturnTabIndex!;
+      setState(() => _catalogReturnTabIndex = null);
       _selectTab(target);
     }
   }
@@ -328,7 +324,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               const {
                 'Companies', 'Distributors', 'Labels', 'Publishers',
                 'Rights Holders', 'Ownerships', 'Licenses', 'Claims',
-              }.contains(_catalogueSectionTitle))
+              }.contains(_catalogSectionTitle))
           ? null
           : Container(
         decoration: BoxDecoration(
@@ -438,7 +434,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           builder: (_) => switch (index) {
             1 => AiMusicScreen(key: _aiMusicKey),
             2 => CatalogTabScreen(
-              key: _catalogueKey,
+              key: _catalogTabKey,
               onOpenSection: (sectionKey) {
                 final page = CatalogSectionScreen.sectionPageForKey(sectionKey);
                 if (page != null) _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => page));

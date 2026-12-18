@@ -1,0 +1,140 @@
+import 'package:flutter/material.dart';
+import '../services/catalogue_service.dart';
+import '../services/composition_service.dart';
+import '../services/royalty_service.dart';
+
+class CatalogTabScreen extends StatefulWidget {
+  const CatalogTabScreen({super.key, required this.onOpenSection});
+  final ValueChanged<String> onOpenSection;
+  @override
+  State<CatalogTabScreen> createState() => _CatalogTabScreenState();
+}
+class _CatalogTabScreenState extends State<CatalogTabScreen> {
+  final _catalogue = CatalogueService();
+  final _compositions = CompositionService();
+  final _royalties = RoyaltyService();
+  bool _loading = true;
+  String? _error;
+  int _artists = 0, _releases = 0, _compositionsCount = 0, _royaltiesCount = 0;
+  int _missingUpc = 0, _missingArtwork = 0, _missingIsrc = 0, _releaseCount = 0, _missingTracks = 0;
+  List<Map<String, Object?>> _activity = [];
+  @override
+  void initState() { super.initState(); _load(); }
+  Future<void> _load() async {
+    if (mounted) setState(() { _loading = true; _error = null; });
+    try {
+      final values = await Future.wait<dynamic>([
+        _catalogue.artists(), _catalogue.releaseCatalogue(), _compositions.compositions(),
+        _royalties.allRecords(), _catalogue.releaseTrackHealthSummary(), _catalogue.recentCatalogueActivity(),
+      ]);
+      final releases = values[1] as List<Map<String, Object?>>;
+      final health = values[4] as Map<String, Object?>;
+      if (!mounted) return;
+      setState(() {
+        _artists = (values[0] as List).length; _releases = releases.length;
+        _compositionsCount = (values[2] as List).length; _royaltiesCount = (values[3] as List).length;
+        _releaseCount = (health['total'] as num?)?.toInt() ?? 0;
+        _missingUpc = releases.where((r) => (r['upc']?.toString() ?? '').isEmpty).length;
+        _missingArtwork = releases.where((r) => (r['artwork_path']?.toString() ?? '').isEmpty).length;
+        _missingIsrc = (health['missing_isrc'] as num?)?.toInt() ?? 0;
+        _missingTracks = releases.where((r) => ((r['track_count'] as num?)?.toInt() ?? 0) == 0).length;
+        _activity = values[5] as List<Map<String, Object?>>; _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() { _error = error.toString(); _loading = false; });
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final sections = <({String title, String key, int count, IconData icon})>[
+      (title: 'Artists', key: 'artists', count: _artists, icon: Icons.person_outline),
+      (title: 'Releases', key: 'releases', count: _releases, icon: Icons.album_outlined),
+      (title: 'Compositions', key: 'compositions', count: _compositionsCount, icon: Icons.library_music_outlined),
+      (title: 'Royalties', key: 'royalties', count: _royaltiesCount, icon: Icons.payments_outlined),
+    ];
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_error != null) return Center(child: Padding(padding: const EdgeInsets.all(24),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Text('Catalog could not be loaded'), const SizedBox(height: 8),
+        Text(_error!, textAlign: TextAlign.center),
+        TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Retry')),
+      ])));
+    final issues = _missingUpc + _missingArtwork + _missingIsrc + _missingTracks;
+    Widget healthRow(String label, int count, int total, IconData icon) {
+      final ratio = total == 0 ? 0.0 : (count / total).clamp(0.0, 1.0).toDouble();
+      final color = count == 0 ? colors.tertiary : colors.error;
+      return Padding(padding: const EdgeInsets.only(bottom: 13), child: Column(children: [
+        Row(children: [Icon(icon, size: 18, color: colors.primary), const SizedBox(width: 9),
+          Expanded(child: Text(label)), Text('$count', style: TextStyle(fontWeight: FontWeight.w800, color: color))]),
+        const SizedBox(height: 7),
+        ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(
+          value: ratio, minHeight: 5, backgroundColor: colors.surfaceContainerHighest, color: color)),
+      ]));
+    }
+    return RefreshIndicator(onRefresh: _load, child: ListView(
+      physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: [
+        Text('Catalog at a Glance', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 10),
+        GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: sections.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2, crossAxisSpacing: 9, mainAxisSpacing: 9, mainAxisExtent: 58),
+          itemBuilder: (context, index) {
+            final item = sections[index];
+            return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: InkWell(
+              onTap: () => widget.onOpenSection(item.key),
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Row(children: [
+                  Container(width: 24, height: 24,
+                    decoration: BoxDecoration(color: colors.surfaceContainer, borderRadius: BorderRadius.circular(9)),
+                    child: Icon(item.icon, size: 14, color: colors.primary)),
+                  const SizedBox(width: 6),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center,
+                    children: [Text('${item.count}', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant))])),
+                  Icon(Icons.chevron_right_rounded, size: 15, color: colors.primary),
+                ]))));
+          }),
+        const SizedBox(height: 12),
+        Row(children: [Expanded(child: Text(
+          issues == 0 ? 'No metadata issues detected' : '$issues metadata checks need attention',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+          Icon(issues == 0 ? Icons.check_circle_outline : Icons.health_and_safety_outlined,
+            color: issues == 0 ? colors.tertiary : colors.error)]),
+        const SizedBox(height: 8),
+        Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.fromLTRB(14, 14, 14, 1),
+          child: Column(children: [
+            healthRow('Releases missing UPC', _missingUpc, _releases, Icons.qr_code_2),
+            healthRow('Releases missing artwork', _missingArtwork, _releases, Icons.image_outlined),
+            healthRow('Tracks missing ISRC', _missingIsrc, _releaseCount, Icons.fingerprint),
+            healthRow('Releases without tracks', _missingTracks, _releases, Icons.queue_music_outlined),
+          ]))),
+        const SizedBox(height: 12),
+        Row(children: [Expanded(child: Text('Recent Activity',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+          TextButton(onPressed: _load, child: const Text('Refresh'))]),
+        Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(14),
+          child: _activity.isEmpty
+            ? const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: Text('Your latest catalogue activity will appear here.')))
+            : Column(children: _activity.take(6).toList().map((item) {
+                final kind = item['kind']?.toString() ?? 'Record';
+                final timestamp = item['updated_at'] ?? item['created_at'];
+                return Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(children: [
+                  CircleAvatar(radius: 17, child: Icon(switch (kind) {
+                    'Artist' => Icons.person_outline, 'Release' => Icons.album_outlined,
+                    'Composition' => Icons.library_music_outlined, _ => Icons.business_outlined,
+                  }, size: 18)),
+                  const SizedBox(width: 10),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(item['title']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text('$kind • $timestamp', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                  ])),
+                ]));
+              }).toList()))),
+      ],
+    ));
+  }
+}

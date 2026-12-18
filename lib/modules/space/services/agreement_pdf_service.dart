@@ -1771,6 +1771,7 @@ class AgreementPdfService {
     Map<String, Object?> data, {
     PdfPageFormat? pageFormat,
     Map<String, Object?>? scanConfig,
+    double renderScale = 2.0,
   }) async {
     final resolved = await _resolveFormat(data);
     final originalBytes = await build(data, pageFormat: pageFormat);
@@ -1778,6 +1779,7 @@ class AgreementPdfService {
       originalBytes,
       scanConfig ?? _modeConfig(resolved),
       pageFormat: pageFormat ?? _pageFormat(resolved),
+      renderScale: renderScale,
     );
   }
 
@@ -1785,6 +1787,7 @@ class AgreementPdfService {
     Uint8List sourceBytes,
     Map<String, Object?> config, {
     required PdfPageFormat pageFormat,
+    double renderScale = 2.0,
   }) async {
     final sourceDocument = await pdfx.PdfDocument.openData(sourceBytes);
     final scannedDocument = pw.Document();
@@ -1798,8 +1801,8 @@ class AgreementPdfService {
           // transparent page backgrounds; scan ageing/grain must operate on
           // actual paper pixels rather than transparent pixels.
           final raster = await page.render(
-            width: page.width * 2,
-            height: page.height * 2,
+            width: (page.width * renderScale).round().clamp(1, 10000),
+            height: (page.height * renderScale).round().clamp(1, 10000),
             format: pdfx.PdfPageImageFormat.jpeg,
             backgroundColor: '#ffffff',
           );

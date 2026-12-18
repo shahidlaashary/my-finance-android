@@ -133,7 +133,8 @@ class AgreementPdfService {
       final imageData = stamp['image_data']?.toString() ?? '';
       final image = imageData.isEmpty ? null : pw.MemoryImage(base64Decode(imageData));
       final stampWidth = (shape == 'Round' ? 112 : 178) * sizeScale;
-      final stampHeight = (shape == 'Round' ? 112 : 72) * sizeScale;
+      // A round stamp must always occupy a true square, independent of layout.
+      final stampHeight = shape == 'Round' ? stampWidth : 72 * sizeScale;
 
       List<pw.Widget> arcCharacters(String value, double start, double end) {
         final chars = value.runes.map(String.fromCharCode).toList();
@@ -1684,18 +1685,31 @@ class AgreementPdfService {
                 pw.SizedBox(width: 12),
                 pw.SizedBox(
                   width: qrSize + 50 + qrHorizontalOffset,
-                  child: pw.Align(
-                    alignment: pw.Alignment.topCenter,
-                    child: pw.Container(
-                      width: qrSize,
-                      height: qrSize,
-                      child: pw.BarcodeWidget(
-                        barcode: stampQr,
-                        data: stampId,
-                        width: qrSize,
-                        height: qrSize,
+                  height: qrSize,
+                  child: pw.Stack(
+                    clip: false,
+                    children: [
+                      pw.Align(
+                        alignment: pw.Alignment.topCenter,
+                        child: pw.SizedBox(
+                          width: qrSize,
+                          height: qrSize,
+                          child: pw.BarcodeWidget(
+                            barcode: stampQr,
+                            data: stampId,
+                            width: qrSize,
+                            height: qrSize,
+                          ),
+                        ),
                       ),
-                    ),
+                      if (vendorStamp != null &&
+                          vendorStampPosition == 'belowQrCode')
+                        pw.Positioned(
+                          left: 0,
+                          top: qrSize + 22,
+                          child: vendorStamp,
+                        ),
+                    ],
                   ),
                 ),
               ],
@@ -1718,22 +1732,6 @@ class AgreementPdfService {
                           style: pw.TextStyle(fontSize: fieldFontSize),
                         ),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-            if (vendorStamp != null &&
-                vendorStampPosition == 'belowQrCode')
-              pw.Row(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Expanded(child: pw.SizedBox()),
-                  pw.SizedBox(width: 12),
-                  pw.SizedBox(
-                    width: qrSize + qrHorizontalOffset,
-                    child: pw.Align(
-                      alignment: pw.Alignment.topLeft,
-                      child: vendorStamp,
                     ),
                   ),
                 ],

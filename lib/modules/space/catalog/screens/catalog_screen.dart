@@ -61,12 +61,12 @@ extension _CatalogPages on CatalogDataScreenState {
               title: Text(track['title']?.toString() ?? 'Untitled track'),
               subtitle: Text('${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}'),
               trailing: const Icon(Icons.edit_outlined, size: 19),
-              onTap: release == null ? null : () => _editRelease(release),
+              onTap: release == null ? null : () => _openTrackForm(release, existing: track),
             ),
           );
         },
         'No tracks yet',
-        'Tracks are created and edited inside their existing Release form.',
+        'Manage each track independently, including its ISRC, audio file and credits.',
         Icons.audiotrack_outlined,
         tabName: 'Tracks',
         listLayout: true,
@@ -800,17 +800,29 @@ Future<void> _addTrackFromTracksScreen() async {
     await _openTrackForm(matching.first);
   }
 
-Future<void> _openTrackForm(Map<String, Object?> release) async {
-    final titleController = TextEditingController();
-    final isrcController = TextEditingController();
-    final notesController = TextEditingController();
-    String? mediaFileId;
-    String? composerArtistId;
-    String? lyricistArtistId;
-    String? featureArtistId;
-    String? compilationArtistId;
-    var artistSource = 'release';
-    var aiGenerated = false;
+Future<void> _openTrackForm(
+    Map<String, Object?> release, {
+    Map<String, Object?>? existing,
+  }) async {
+    final editing = existing != null;
+    final titleController = TextEditingController(
+      text: existing?['title']?.toString() ?? '',
+    );
+    final isrcController = TextEditingController(
+      text: existing?['isrc']?.toString() ?? '',
+    );
+    final notesController = TextEditingController(
+      text: existing?['notes']?.toString() ?? '',
+    );
+    String? mediaFileId = existing?['media_file_id']?.toString();
+    String? composerArtistId = existing?['composer_artist_id']?.toString();
+    String? lyricistArtistId = existing?['lyricist_artist_id']?.toString();
+    String? featureArtistId = existing?['feature_artist_id']?.toString();
+    String? compilationArtistId = existing?['artist_id']?.toString();
+    var artistSource = existing?['artist_source']?.toString() == 'other'
+        ? 'other'
+        : 'release';
+    var aiGenerated = (existing?['ai_generated'] as num?)?.toInt() == 1;
     var saving = false;
     final formKey = GlobalKey<FormState>();
 
@@ -827,7 +839,7 @@ Future<void> _openTrackForm(Map<String, Object?> release) async {
         builder: (sheet, setSheetState) => Column(
           children: [
             AppFormSheetHeader(
-              title: 'Add Track',
+              title: editing ? 'Edit Track' : 'Add Track',
               onClose: () => Navigator.pop(sheet),
               padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
               titleStyle: Theme.of(sheet).textTheme.titleLarge,
@@ -1031,22 +1043,43 @@ Future<void> _openTrackForm(Map<String, Object?> release) async {
                     if (!formKey.currentState!.validate()) return;
                     setSheetState(() => saving = true);
                     try {
-                      await _service.createReleaseTrack(
-                        title: titleController.text.trim(),
-                        releaseId: release['id'].toString(),
-                        isrc: isrcController.text.trim(),
-                        mediaFileId: mediaFileId,
-                        aiGenerated: aiGenerated,
-                        artistSource: artistSource,
-                        artistId: compilationArtistId,
-                        composerArtistId: composerArtistId,
-                        lyricistArtistId: lyricistArtistId,
-                        featureArtistId: featureArtistId,
-                        notes: notesController.text.trim(),
-                      );
+                      if (editing) {
+                        await _service.updateReleaseTrack(
+                          id: existing['id'].toString(),
+                          title: titleController.text.trim(),
+                          isrc: isrcController.text.trim(),
+                          mediaFileId: mediaFileId,
+                          notes: notesController.text.trim(),
+                          aiGenerated: aiGenerated,
+                          artistSource: artistSource,
+                          artistId: compilationArtistId,
+                          composerArtistId: composerArtistId,
+                          lyricistArtistId: lyricistArtistId,
+                          featureArtistId: featureArtistId,
+                          updateCredits: true,
+                        );
+                      } else {
+                        await _service.createReleaseTrack(
+                          title: titleController.text.trim(),
+                          releaseId: release['id'].toString(),
+                          isrc: isrcController.text.trim(),
+                          mediaFileId: mediaFileId,
+                          aiGenerated: aiGenerated,
+                          artistSource: artistSource,
+                          artistId: compilationArtistId,
+                          composerArtistId: composerArtistId,
+                          lyricistArtistId: lyricistArtistId,
+                          featureArtistId: featureArtistId,
+                          notes: notesController.text.trim(),
+                        );
+                      }
                       if (sheet.mounted) Navigator.pop(sheet);
                       await _refreshRecords();
-                      if (mounted) _showMessage('Track added successfully.');
+                      if (mounted) {
+                        _showMessage(editing
+                            ? 'Track updated successfully.'
+                            : 'Track added successfully.');
+                      }
                     } catch (error) {
                       if (sheet.mounted) {
                         setSheetState(() => saving = false);
@@ -1057,7 +1090,9 @@ Future<void> _openTrackForm(Map<String, Object?> release) async {
                   icon: saving
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.save_outlined),
-                  label: Text(saving ? 'Saving…' : 'Save Track'),
+                  label: Text(saving
+                      ? 'Saving…'
+                      : editing ? 'Update Track' : 'Save Track'),
                 ),
               ),
             ),

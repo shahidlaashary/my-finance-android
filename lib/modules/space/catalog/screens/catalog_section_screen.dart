@@ -32,6 +32,7 @@ class CatalogSectionScreen extends StatefulWidget {
     this.initialSection = 'Artists',
     this.openRoyaltyReportsOnStart = false,
     this.showAppBar = true,
+    this.actionsOnly = false,
     this.initialAction,
     this.initialSearchResult,
   });
@@ -40,6 +41,7 @@ class CatalogSectionScreen extends StatefulWidget {
   final String initialSection;
   final bool openRoyaltyReportsOnStart;
   final bool showAppBar;
+  final bool actionsOnly;
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
 
@@ -2070,8 +2072,15 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
 
   Future<void> openAddSheet({int initialIndex = 2}) async => _openPlusSheet(initialIndex: initialIndex);
 
-  Future<void> importCatalogue() async => _importCatalogueCsv();
-  Future<void> exportCatalogue() async => _exportCatalogueCsv();
+  Future<void> importCatalogue() async {
+    await _loadRecords();
+    if (mounted && !_loading && _error == null) await _importCatalogueCsv();
+  }
+
+  Future<void> exportCatalogue() async {
+    await _loadRecords();
+    if (mounted && !_loading && _error == null) await _exportCatalogueCsv();
+  }
   Future<void> openRoyaltyReports() async => _openReports();
 
   Future<void> openRightsManagement() async {
@@ -2386,6 +2395,7 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.actionsOnly) return const SizedBox.shrink();
     return Scaffold(
       appBar: widget.showAppBar ? AppBar(
         title: Text(_activeTabName),

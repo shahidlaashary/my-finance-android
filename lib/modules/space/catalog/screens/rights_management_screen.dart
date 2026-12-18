@@ -113,11 +113,20 @@ class _RightsSectionScreen extends StatefulWidget {
 class _RightsSectionScreenState extends State<_RightsSectionScreen> {
   final _service = RightsManagementService();
   late Future<List<Map<String, Object?>>> _records;
+  final _searchController = TextEditingController();
+  bool _searchOpen = false;
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _records = _loadRecords();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<List<Map<String, Object?>>> _loadRecords() {
@@ -226,6 +235,17 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
           ));
         }
         final rows = snapshot.data ?? const <Map<String, Object?>>[];
+        final query = _searchQuery.trim().toLowerCase();
+        final visibleRows = query.isEmpty
+            ? rows
+            : rows.where((row) {
+                final searchable = [
+                  _title(row),
+                  _subtitle(row),
+                  ...row.values.map((value) => value?.toString() ?? ''),
+                ].join(' ').toLowerCase();
+                return searchable.contains(query);
+              }).toList();
         if (rows.isEmpty) {
           return RefreshIndicator(
             onRefresh: _refresh,
@@ -252,15 +272,18 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
             ),
           );
         }
+        if (visibleRows.isEmpty) {
+          return Center(child: Text('No matching ${widget.kind.toLowerCase()} records.'));
+        }
         return RefreshIndicator(
           onRefresh: _refresh,
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-            itemCount: rows.length,
+            itemCount: visibleRows.length,
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
-              final row = rows[index];
+              final row = visibleRows[index];
               final editable = _claimEditable(row);
               return Card(
                 margin: EdgeInsets.zero,
@@ -294,8 +317,41 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
     if (!widget.embedded) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(widget.kind),
+          title: _searchOpen
+              ? TextField(
+                  controller: _searchController,
+                  autofocus: true,
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  decoration: InputDecoration(
+                    hintText: 'Search ${widget.kind}',
+                    border: InputBorder.none,
+                    suffixIcon: _searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          ),
+                  ),
+                )
+              : Text(widget.kind),
           actions: [
+            IconButton(
+              tooltip: _searchOpen ? 'Close search' : 'Search ${widget.kind}',
+              icon: Icon(_searchOpen ? Icons.close_rounded : Icons.search_rounded),
+              onPressed: () {
+                setState(() {
+                  _searchOpen = !_searchOpen;
+                  if (!_searchOpen) {
+                    _searchQuery = '';
+                    _searchController.clear();
+                  }
+                });
+              },
+            ),
             IconButton(
               tooltip: 'Add ${widget.kind}',
               icon: const Icon(Icons.add),

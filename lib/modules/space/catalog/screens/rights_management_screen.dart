@@ -87,7 +87,7 @@ class RightsManagementScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => section.kind == 'Territory'
-                          ? const CatalogueScreen(initialSection: 'Territories', showAppBar: true)
+                          ? CatalogSectionScreen.sectionPageForKey('territories')!
                           : sectionPage(section.kind),
                     ),
                   );

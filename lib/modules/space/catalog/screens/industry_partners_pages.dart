@@ -1,8 +1,8 @@
 part of 'catalog_data_screen.dart';
 
 extension _IndustryPartnersPages on CatalogDataScreenState {
-  Widget? _industryPartnersPage(String section) {
-    return switch (section) {
+  Widget? _industryPartnersPage(String page) {
+    return switch (page) {
       'Labels' => _catalogueList(
         _visibleRows(_labels, 'Labels'),
         (row) => _namedEntityListTile(

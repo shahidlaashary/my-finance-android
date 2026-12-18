@@ -10,19 +10,19 @@ import 'package:my_finance/modules/space/catalog/screens/rights_management_scree
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
 import 'package:my_finance/modules/space/content_id/presentation/reports_screen.dart' as content_id_reports;
 
-/// Shared management hub for My Space tools and section-specific administration.
+/// Shared management hub for My Space tools and page-specific administration.
 class ManagementScreen extends StatefulWidget {
   const ManagementScreen({
     super.key,
     this.onOpenCatalogEntity,
     this.onOpenCatalogManagement,
-    this.onOpenRightsSection,
+    this.onOpenRightsPage,
     this.onOpenRoyaltyReport,
   });
 
   final ValueChanged<String>? onOpenCatalogEntity;
   final ValueChanged<String>? onOpenCatalogManagement;
-  final ValueChanged<String>? onOpenRightsSection;
+  final ValueChanged<String>? onOpenRightsPage;
   final VoidCallback? onOpenRoyaltyReport;
 
   @override
@@ -38,7 +38,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
   }
 
   Widget _catalogManagementScreen() => CatalogManagementScreen(
-        onOpenSection: (section) => widget.onOpenCatalogManagement?.call(section),
+        onOpenPage: (page) => widget.onOpenCatalogManagement?.call(page),
         onOpenRoyaltyReport: () => widget.onOpenRoyaltyReport?.call(),
       );
 
@@ -133,8 +133,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
               onTap: () => _open(
                 context,
                 RightsManagementScreen(
-                  onOpenSection: (kind) {
-                    widget.onOpenRightsSection?.call(kind);
+                  onOpenPage: (kind) {
+                    widget.onOpenRightsPage?.call(kind);
                   },
                 ),
               ),

@@ -28,26 +28,26 @@ part 'catalog_management_pages.dart';
 part 'industry_partners_pages.dart';
 part 'rights_management_pages.dart';
 
-/// Shared Catalog section host. Each section is opened through a stable key.
+/// Shared Catalog page host. Each page is opened through a stable key.
 class CatalogDataScreen extends StatefulWidget {
   const CatalogDataScreen({
     super.key,
-    this.onSectionChanged,
-    this.initialSection = 'Artists',
+    this.onPageChanged,
+    this.initialPage = 'Artists',
     this.openRoyaltyReportsOnStart = false,
     this.showAppBar = true,
     this.initialAction,
     this.initialSearchResult,
   });
 
-  final ValueChanged<String>? onSectionChanged;
-  final String initialSection;
+  final ValueChanged<String>? onPageChanged;
+  final String initialPage;
   final bool openRoyaltyReportsOnStart;
   final bool showAppBar;
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
 
-  static const Map<String, String> _sectionNamesByKey = {
+  static const Map<String, String> _pageNamesByKey = {
     'artists': 'Artists', 'labels': 'Labels', 'companies': 'Companies',
     'publishers': 'Publishers', 'distributors': 'Distributors',
     'releases': 'Releases', 'tracks': 'Tracks', 'compositions': 'Compositions',
@@ -55,10 +55,10 @@ class CatalogDataScreen extends StatefulWidget {
     'royalties': 'Royalties', 'stores_platforms': 'Stores / Platforms',
   };
 
-  static Widget? sectionPageForKey(String sectionKey) {
-    final section = _sectionNamesByKey[sectionKey];
-    if (section == null) return null;
-    return CatalogDataScreen(initialSection: section, showAppBar: true);
+  static Widget? pageForKey(String pageKey) {
+    final page = _pageNamesByKey[pageKey];
+    if (page == null) return null;
+    return CatalogDataScreen(initialPage: page, showAppBar: true);
   }
 
   @override
@@ -72,11 +72,11 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   final _rightsService = RightsManagementService();
   final _mediaLibrary = MediaLibraryService();
   late String _activeTabName;
-  final GlobalKey<NavigatorState> _sectionNavigatorKey =
+  final GlobalKey<NavigatorState> _pageNavigatorKey =
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _viewRevision = ValueNotifier<int>(0);
-  late final _CatalogSectionNavigatorObserver _sectionNavigatorObserver =
-      _CatalogSectionNavigatorObserver(_onSectionRouteChanged);
+  late final _CatalogPageNavigatorObserver _pageNavigatorObserver =
+      _CatalogPageNavigatorObserver(_onPageRouteChanged);
 
   void _setState(VoidCallback callback) {
     if (!mounted) return;
@@ -84,46 +84,46 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     _viewRevision.value++;
   }
 
-  Widget _sectionPage(String section) => ValueListenableBuilder<int>(
+  Widget _page(String page) => ValueListenableBuilder<int>(
         valueListenable: _viewRevision,
-        builder: (_, __, ___) => _catalogueSectionPageFor(section),
+        builder: (_, __, ___) => _cataloguePageFor(page),
       );
 
   bool get canGoBack =>
-      _sectionNavigatorKey.currentState?.canPop() ?? false;
+      _pageNavigatorKey.currentState?.canPop() ?? false;
 
   void goBack() {
     if (!mounted || !canGoBack) return;
-    _sectionNavigatorKey.currentState?.pop();
+    _pageNavigatorKey.currentState?.pop();
   }
 
-  void _onSectionRouteChanged(String? routeName) {
+  void _onPageRouteChanged(String? routeName) {
     const prefix = 'catalogue:';
     if (routeName == null || !routeName.startsWith(prefix)) return;
-    final section = routeName.substring(prefix.length);
-    if (!_catalogueTabNames.contains(section)) return;
+    final page = routeName.substring(prefix.length);
+    if (!_catalogueTabNames.contains(page)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || section == _activeTabName) return;
-      _setState(() => _activeTabName = section);
-      widget.onSectionChanged?.call(section);
+      if (!mounted || page == _activeTabName) return;
+      _setState(() => _activeTabName = page);
+      widget.onPageChanged?.call(page);
     });
   }
 
-  void _resetSectionStack(String section) {
+  void _resetPageStack(String page) {
     void reset() {
       if (!mounted) return;
-      final navigator = _sectionNavigatorKey.currentState;
+      final navigator = _pageNavigatorKey.currentState;
       if (navigator == null) return;
       navigator.pushAndRemoveUntil<void>(
         MaterialPageRoute<void>(
-          settings: RouteSettings(name: 'catalogue:$section'),
-          builder: (_) => _sectionPage(section),
+          settings: RouteSettings(name: 'catalogue:$page'),
+          builder: (_) => _page(page),
         ),
         (route) => false,
       );
     }
 
-    if (_sectionNavigatorKey.currentState == null) {
+    if (_pageNavigatorKey.currentState == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => reset());
     } else {
       reset();
@@ -171,7 +171,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   @override
   void initState() {
     super.initState();
-    _activeTabName = widget.initialSection;
+    _activeTabName = widget.initialPage;
     _loadRecords().then((_) async {
       if (!mounted || _loading || _error != null) return;
       if (widget.openRoyaltyReportsOnStart) {
@@ -197,44 +197,44 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   }
 
   void openCatalogManagement(String entity, {bool addToHistory = false}) {
-    final section = switch (entity) {
+    final page = switch (entity) {
       'Company' => 'Companies', 'Publisher' => 'Publishers', 'Label' => 'Labels',
       'Distributor' => 'Distributors', _ => 'Catalog',
     };
-    _showCatalogueSection(section, addToHistory: addToHistory);
+    _showCataloguePage(page, addToHistory: addToHistory);
   }
 
   void showCatalogueOverview() {
-    _resetSectionStack('Catalog');
+    _resetPageStack('Catalog');
   }
 
-  void openRightsSection(String kind, {bool addToHistory = true}) {
-    final section = switch (kind) {
+  void openRightsPage(String kind, {bool addToHistory = true}) {
+    final page = switch (kind) {
       'Rights Holder' => 'Rights Holders',
       'Ownership' => 'Ownerships',
       'License' => 'Licenses',
       'Claim' => 'Claims',
       _ => null,
     };
-    if (section != null) {
-      _showCatalogueSection(section, addToHistory: addToHistory);
+    if (page != null) {
+      _showCataloguePage(page, addToHistory: addToHistory);
     }
   }
 
-  void _showCatalogueSection(String section, {bool addToHistory = true}) {
-    if (!_catalogueTabNames.contains(section)) return;
-    if (addToHistory && section == _activeTabName) return;
-    _searchController.text = section == 'Catalog'
+  void _showCataloguePage(String page, {bool addToHistory = true}) {
+    if (!_catalogueTabNames.contains(page)) return;
+    if (addToHistory && page == _activeTabName) return;
+    _searchController.text = page == 'Catalog'
         ? _searchQuery
-        : (_tabSearchQueries[section] ?? '');
+        : (_tabSearchQueries[page] ?? '');
 
     void navigate() {
       if (!mounted) return;
-      final navigator = _sectionNavigatorKey.currentState;
+      final navigator = _pageNavigatorKey.currentState;
       if (navigator == null) return;
       final route = MaterialPageRoute<void>(
-        settings: RouteSettings(name: 'catalogue:$section'),
-        builder: (_) => _sectionPage(section),
+        settings: RouteSettings(name: 'catalogue:$page'),
+        builder: (_) => _page(page),
       );
       if (addToHistory) {
         navigator.push<void>(route);
@@ -243,7 +243,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       }
     }
 
-    if (_sectionNavigatorKey.currentState == null) {
+    if (_pageNavigatorKey.currentState == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => navigate());
     } else {
       navigate();
@@ -1406,7 +1406,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         onAddPayment: _recordRoyaltyPayment,
       ),
     );
-    final navigator = _sectionNavigatorKey.currentState;
+    final navigator = _pageNavigatorKey.currentState;
     if (navigator == null) return;
     if (replaceSectionStack) {
       await navigator.pushAndRemoveUntil<void>(route, (existing) => false);
@@ -2207,7 +2207,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   }
 
   Future<void> openSearchResult(Map<String, Object?> result) async {
-    _resetSectionStack(_activeTabName);
+    _resetPageStack(_activeTabName);
     final row = result['row'] as Map<String, Object?>;
     final kind = result['kind']?.toString() ?? '';
     switch (kind) {
@@ -2229,7 +2229,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => RightsManagementScreen(
-        onOpenSection: (kind) => openRightsSection(kind),
+        onOpenPage: (kind) => openRightsPage(kind),
       ),
     ));
   }
@@ -2306,12 +2306,12 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   }
 
 
-  static const _catalogueSectionNamesByKey = CatalogDataScreen._sectionNamesByKey;
+  static const _cataloguePageNamesByKey = CatalogDataScreen._pageNamesByKey;
 
-  void _openCatalogueSection(String sectionKey) {
-    final section = _catalogueSectionNamesByKey[sectionKey];
-    if (section == null || !_catalogueTabNames.contains(section)) return;
-    _showCatalogueSection(section);
+  void _openCataloguePage(String pageKey) {
+    final page = _cataloguePageNamesByKey[pageKey];
+    if (page == null || !_catalogueTabNames.contains(page)) return;
+    _showCataloguePage(page);
   }
 
   String _formatActivityTimestamp(Object? rawValue) {
@@ -2338,11 +2338,11 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     final withoutTracks = _releases.where((row) => ((row['track_count'] as num?)?.toInt() ?? 0) == 0).length;
     final healthIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
 
-    final sections = <({String title, int count, IconData icon, String sectionKey})>[
-      (title: 'Artists', count: _artists.length, icon: Icons.person_outline, sectionKey: 'artists'),
-      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, sectionKey: 'releases'),
-      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, sectionKey: 'compositions'),
-      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, sectionKey: 'royalties'),
+    final pages = <({String title, int count, IconData icon, String pageKey})>[
+      (title: 'Artists', count: _artists.length, icon: Icons.person_outline, pageKey: 'artists'),
+      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, pageKey: 'releases'),
+      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, pageKey: 'compositions'),
+      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, pageKey: 'royalties'),
     ];
 
     Widget heading(String title, {String? subtitle, String? inlineSubtitle, Widget? trailing, double bottomGap = 10}) => Padding(
@@ -2376,11 +2376,11 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       ]),
     );
 
-    Widget metricCard(({String title, int count, IconData icon, String sectionKey}) item) => Card(
+    Widget metricCard(({String title, int count, IconData icon, String pageKey}) item) => Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _openCatalogueSection(item.sectionKey),
+        onTap: () => _openCataloguePage(item.pageKey),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -2434,14 +2434,14 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: sections.length,
+            itemCount: pages.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 9,
               mainAxisSpacing: 9,
               mainAxisExtent: 58,
             ),
-            itemBuilder: (context, index) => metricCard(sections[index]),
+            itemBuilder: (context, index) => metricCard(pages[index]),
           ),
           const SizedBox(height: 12),
           heading(
@@ -2683,12 +2683,12 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         ],
       ) : null,
       body: Navigator(
-        key: _sectionNavigatorKey,
-        observers: [_sectionNavigatorObserver],
+        key: _pageNavigatorKey,
+        observers: [_pageNavigatorObserver],
         onGenerateInitialRoutes: (navigator, initialRoute) => [
           MaterialPageRoute<void>(
-            settings: RouteSettings(name: 'catalogue:${widget.initialSection}'),
-            builder: (_) => _sectionPage(widget.initialSection),
+            settings: RouteSettings(name: 'catalogue:${widget.initialPage}'),
+            builder: (_) => _page(widget.initialPage),
           ),
         ],
       ),
@@ -2922,7 +2922,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     await _refreshRecords();
   }
 
-  Widget _catalogueSectionPageFor(String section) {
+  Widget _cataloguePageFor(String page) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return Center(child: Padding(
@@ -2935,16 +2935,16 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         ]),
       ));
     }
-    return _catalogManagementPage(section) ??
-        _industryPartnersPage(section) ??
-        _rightsManagementPage(section) ??
+    return _catalogManagementPage(page) ??
+        _industryPartnersPage(page) ??
+        _rightsManagementPage(page) ??
         _overviewPage();
   }
 
 }
 
-class _CatalogSectionNavigatorObserver extends NavigatorObserver {
-  _CatalogSectionNavigatorObserver(this.onChanged);
+class _CatalogPageNavigatorObserver extends NavigatorObserver {
+  _CatalogPageNavigatorObserver(this.onChanged);
 
   final ValueChanged<String?> onChanged;
 

@@ -6,20 +6,20 @@ import 'catalog_reports_screen.dart';
 class CatalogManagementScreen extends StatelessWidget {
   const CatalogManagementScreen({
     super.key,
-    required this.onOpenSection,
+    required this.onOpenPage,
     required this.onOpenRoyaltyReport,
   });
 
-  final ValueChanged<String> onOpenSection;
+  final ValueChanged<String> onOpenPage;
   final VoidCallback onOpenRoyaltyReport;
 
-  static const _entries = <({String title, String subtitle, String sectionKey, IconData icon})>[
-    (title: 'Artists', subtitle: 'Manage existing artist profiles', sectionKey: 'artists', icon: Icons.person_outline_rounded),
-    (title: 'Compositions', subtitle: 'Manage compositions and credits', sectionKey: 'compositions', icon: Icons.library_music_outlined),
-    (title: 'Contributors', subtitle: 'Manage contributor profiles and credits', sectionKey: 'contributors', icon: Icons.groups_outlined),
-    (title: 'Releases', subtitle: 'Manage releases and their details', sectionKey: 'releases', icon: Icons.album_outlined),
-    (title: 'Tracks', subtitle: 'Manage tracks within releases', sectionKey: 'tracks', icon: Icons.audiotrack_outlined),
-    (title: 'Stores / Platforms', subtitle: 'Manage music, video and download platforms', sectionKey: 'stores_platforms', icon: Icons.public_outlined),
+  static const _entries = <({String title, String subtitle, String pageKey, IconData icon})>[
+    (title: 'Artists', subtitle: 'Manage existing artist profiles', pageKey: 'artists', icon: Icons.person_outline_rounded),
+    (title: 'Compositions', subtitle: 'Manage compositions and credits', pageKey: 'compositions', icon: Icons.library_music_outlined),
+    (title: 'Contributors', subtitle: 'Manage contributor profiles and credits', pageKey: 'contributors', icon: Icons.groups_outlined),
+    (title: 'Releases', subtitle: 'Manage releases and their details', pageKey: 'releases', icon: Icons.album_outlined),
+    (title: 'Tracks', subtitle: 'Manage tracks within releases', pageKey: 'tracks', icon: Icons.audiotrack_outlined),
+    (title: 'Stores / Platforms', subtitle: 'Manage music, video and download platforms', pageKey: 'stores_platforms', icon: Icons.public_outlined),
   ];
 
   @override
@@ -115,7 +115,7 @@ class CatalogManagementScreen extends StatelessWidget {
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => onOpenSection(entry.sectionKey),
+              onTap: () => onOpenPage(entry.pageKey),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                 child: Row(

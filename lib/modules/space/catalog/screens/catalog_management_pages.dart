@@ -1,8 +1,8 @@
 part of 'catalog_data_screen.dart';
 
 extension _CatalogManagementPages on CatalogDataScreenState {
-  Widget? _catalogManagementPage(String section) {
-    return switch (section) {
+  Widget? _catalogManagementPage(String page) {
+    return switch (page) {
       'Artists' => _catalogueList(
         _visibleRows(_artists, 'Artists'),
         (artist) => _artistListTile(artist),

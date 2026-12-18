@@ -4,8 +4,8 @@ import '../services/composition_service.dart';
 import '../services/royalty_service.dart';
 
 class CatalogTabScreen extends StatefulWidget {
-  const CatalogTabScreen({super.key, required this.onOpenSection});
-  final ValueChanged<String> onOpenSection;
+  const CatalogTabScreen({super.key, required this.onOpenPage});
+  final ValueChanged<String> onOpenPage;
   @override
   State<CatalogTabScreen> createState() => CatalogTabScreenState();
 }
@@ -83,7 +83,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final sections = <({String title, String key, int count, IconData icon})>[
+    final pages = <({String title, String key, int count, IconData icon})>[
       (title: 'Artists', key: 'artists', count: _artists, icon: Icons.person_outline),
       (title: 'Releases', key: 'releases', count: _releases, icon: Icons.album_outlined),
       (title: 'Compositions', key: 'compositions', count: _compositionsCount, icon: Icons.library_music_outlined),
@@ -113,13 +113,13 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
       children: [
         Text('Catalog at a Glance', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: sections.length,
+        GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: pages.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2, crossAxisSpacing: 9, mainAxisSpacing: 9, mainAxisExtent: 58),
           itemBuilder: (context, index) {
-            final item = sections[index];
+            final item = pages[index];
             return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: InkWell(
-              onTap: () => widget.onOpenSection(item.key),
+              onTap: () => widget.onOpenPage(item.key),
               child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 child: Row(children: [
                   Container(width: 24, height: 24,

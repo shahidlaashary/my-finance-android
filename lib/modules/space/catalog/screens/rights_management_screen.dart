@@ -7,9 +7,9 @@ import 'rights_reports_screen.dart';
 
 /// Separate administration entry for maintaining rights records.
 class RightsManagementScreen extends StatelessWidget {
-  const RightsManagementScreen({super.key, this.onOpenSection});
+  const RightsManagementScreen({super.key, this.onOpenPage});
 
-  final ValueChanged<String>? onOpenSection;
+  final ValueChanged<String>? onOpenPage;
 
   static const _sections = <({String title, String kind, IconData icon})>[
     (title: 'Rights Holders', kind: 'Rights Holder', icon: Icons.people_outline_rounded),
@@ -26,13 +26,13 @@ class RightsManagementScreen extends StatelessWidget {
     'claims': 'Claim',
   };
 
-  static Widget? sectionPageForKey(String sectionKey, {bool embedded = false}) {
-    final kind = _sectionKindsByKey[sectionKey];
+  static Widget? pageForKey(String pageKey, {bool embedded = false}) {
+    final kind = _sectionKindsByKey[pageKey];
     if (kind == null) return null;
     return _RightsSectionScreen(kind: kind, embedded: embedded);
   }
 
-  static Widget sectionPage(String kind, {bool embedded = false}) =>
+  static Widget page(String kind, {bool embedded = false}) =>
       _RightsSectionScreen(kind: kind, embedded: embedded);
 
   static Future<void> openSectionEntry(BuildContext context, String kind) async {
@@ -71,24 +71,24 @@ class RightsManagementScreen extends StatelessWidget {
               ),
             );
           }
-          final section = _sections[index];
+          final page = _sections[index];
           return Card(
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: ListTile(
-              leading: Icon(section.icon, color: Theme.of(context).colorScheme.primary),
-              title: Text(section.title),
+              leading: Icon(page.icon, color: Theme.of(context).colorScheme.primary),
+              title: Text(page.title),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () {
-                final callback = onOpenSection;
+                final callback = onOpenPage;
                 if (callback != null) {
-                  callback(section.kind);
+                  callback(page.kind);
                 } else {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => section.kind == 'Territory'
-                          ? CatalogDataScreen.sectionPageForKey('territories')!
-                          : sectionPage(section.kind),
+                      builder: (_) => page.kind == 'Territory'
+                          ? CatalogDataScreen.pageForKey('territories')!
+                          : page(page.kind),
                     ),
                   );
                 }

@@ -1,8 +1,8 @@
 part of 'catalog_data_screen.dart';
 
 extension _RightsManagementPages on CatalogDataScreenState {
-  Widget? _rightsManagementPage(String section) {
-    return switch (section) {
+  Widget? _rightsManagementPage(String page) {
+    return switch (page) {
       'Territories' => _catalogueList(
         _visibleRows(_territories, 'Territories'),
         (row) => _namedEntityListTile(
@@ -20,10 +20,10 @@ extension _RightsManagementPages on CatalogDataScreenState {
         'Manage the same regions and countries used in Rights Management territory selection.',
         Icons.public_outlined, tabName: 'Territories', listLayout: true,
       ),
-      'Rights Holders' => RightsManagementScreen.sectionPage('Rights Holder', embedded: true),
-      'Ownerships' => RightsManagementScreen.sectionPage('Ownership', embedded: true),
-      'Licenses' => RightsManagementScreen.sectionPage('License', embedded: true),
-      'Claims' => RightsManagementScreen.sectionPage('Claim', embedded: true),
+      'Rights Holders' => RightsManagementScreen.page('Rights Holder', embedded: true),
+      'Ownerships' => RightsManagementScreen.page('Ownership', embedded: true),
+      'Licenses' => RightsManagementScreen.page('License', embedded: true),
+      'Claims' => RightsManagementScreen.page('Claim', embedded: true),
       _ => null,
     };
   }

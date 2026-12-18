@@ -141,15 +141,15 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             _selectTab(2);
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!mounted) return;
-              final section = switch (record['kind']?.toString()) {
+              final page = switch (record['kind']?.toString()) {
                 'Artist' => 'artists', 'Label' => 'labels', 'Company' => 'companies',
                 'Distributor' => 'distributors', 'Release' => 'releases',
                 'Composition' => 'compositions', 'Royalty' => 'royalties', _ => 'artists',
               };
-              final page = CatalogDataScreen.sectionPageForKey(section);
+              final page = CatalogDataScreen.pageForKey(page);
               if (page != null) _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(
                 builder: (_) => CatalogDataScreen(
-                  initialSection: switch (section) {
+                  initialPage: switch (page) {
                     'labels' => 'Labels', 'companies' => 'Companies', 'distributors' => 'Distributors',
                     'releases' => 'Releases', 'compositions' => 'Compositions', 'royalties' => 'Royalties', _ => 'Artists',
                   }, initialSearchResult: record,
@@ -171,11 +171,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     await _tabNavigatorKeys[originTab]!.currentState?.push<void>(
       MaterialPageRoute(
         builder: (_) => ManagementScreen(
-          onOpenRightsSection: (kind) {
+          onOpenRightsPage: (kind) {
             if (!mounted) return;
             final Widget destination = kind == 'Territory'
-                ? CatalogDataScreen.sectionPageForKey('territories')!
-                : RightsManagementScreen.sectionPage(kind);
+                ? CatalogDataScreen.pageForKey('territories')!
+                : RightsManagementScreen.page(kind);
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(builder: (_) => destination),
             );
@@ -185,29 +185,29 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
                 builder: (_) => const CatalogDataScreen(
-                  initialSection: 'Royalties', openRoyaltyReportsOnStart: true,
+                  initialPage: 'Royalties', openRoyaltyReportsOnStart: true,
                 ),
               ),
             );
           },
-          onOpenCatalogManagement: (section) {
+          onOpenCatalogManagement: (page) {
             if (!mounted) return;
-            final target = section;
+            final target = page;
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => CatalogDataScreen.sectionPageForKey(target)!,
+                builder: (_) => CatalogDataScreen.pageForKey(target)!,
               ),
             );
           },
           onOpenCatalogEntity: (entity) {
             if (!mounted) return;
-            final section = switch (entity) {
+            final page = switch (entity) {
               'Company' => 'companies', 'Publisher' => 'publishers',
               'Label' => 'labels', 'Distributor' => 'distributors', _ => 'artists',
             };
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => CatalogDataScreen.sectionPageForKey(section)!,
+                builder: (_) => CatalogDataScreen.pageForKey(page)!,
               ),
             );
           },
@@ -288,7 +288,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             PopupMenuButton<int>(
               tooltip: 'AI Music settings',
               icon: const Icon(Icons.settings_outlined),
-              onSelected: (section) => _aiMusicKey.currentState?.selectSection(section),
+              onSelected: (page) => _aiMusicKey.currentState?.selectSection(page),
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 5, child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.record_voice_over_outlined), title: Text('Voices'))),
                 PopupMenuItem(value: 6, child: ListTile(contentPadding: EdgeInsets.zero, leading: Icon(Icons.build_outlined), title: Text('Tools'))),
@@ -408,8 +408,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   
   Widget _buildRightsTab() {
     return _RightsTabScreen(
-      onOpenSection: (sectionKey) {
-        final page = RightsManagementScreen.sectionPageForKey(sectionKey);
+      onOpenPage: (pageKey) {
+        final page = RightsManagementScreen.pageForKey(pageKey);
         if (page == null) return;
         _tabNavigatorKeys[4]?.currentState?.push<void>(
           MaterialPageRoute<void>(builder: (_) => page),
@@ -429,8 +429,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             1 => AiMusicScreen(key: _aiMusicKey),
             2 => CatalogTabScreen(
               key: _catalogTabKey,
-              onOpenSection: (sectionKey) {
-                final page = CatalogDataScreen.sectionPageForKey(sectionKey);
+              onOpenPage: (pageKey) {
+                final page = CatalogDataScreen.pageForKey(pageKey);
                 if (page != null) _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => page));
               },
             ),
@@ -783,7 +783,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
         onTap: () => widget.onOpenCatalogueRecord(record),
       );
     }
-    if (result.section != null) {
+    if (result.page != null) {
       final record = result.record!;
       const isAgreement = true;
       final detail = [
@@ -910,11 +910,11 @@ class _SpaceSearchResult {
   final SpaceDocumentModel? document;
   final Map<String, Object?>? record;
   final Map<String, Object?>? catalogue;
-  final String? section;
-  const _SpaceSearchResult._({this.document, this.record, this.catalogue, this.section});
+  final String? page;
+  const _SpaceSearchResult._({this.document, this.record, this.catalogue, this.page});
   factory _SpaceSearchResult.document(SpaceDocumentModel document) => _SpaceSearchResult._(document: document);
-  factory _SpaceSearchResult.record(Map<String, Object?> record, String section) =>
-      _SpaceSearchResult._(record: record, section: section);
+  factory _SpaceSearchResult.record(Map<String, Object?> record, String page) =>
+      _SpaceSearchResult._(record: record, page: page);
   factory _SpaceSearchResult.catalogue(Map<String, Object?> record) =>
       _SpaceSearchResult._(catalogue: record);
   String get title => document?.title ?? catalogue?['title']?.toString() ?? record?['title']?.toString() ?? '';
@@ -923,20 +923,20 @@ class _SpaceSearchResult {
 
 
 class _RightsTabScreen extends StatefulWidget {
-  const _RightsTabScreen({super.key, this.onOpenSection});
+  const _RightsTabScreen({super.key, this.onOpenPage});
 
-  final ValueChanged<String>? onOpenSection;
+  final ValueChanged<String>? onOpenPage;
 
     @override
   State<_RightsTabScreen> createState() => _RightsTabScreenState();
 }
 
 class _RightsTabScreenState extends State<_RightsTabScreen> {
-  static const _sections = <({String title, String sectionKey, IconData icon})>[
-    (title: 'Rights Holders', sectionKey: 'rights_holders', icon: Icons.people_outline_rounded),
-    (title: 'Ownerships', sectionKey: 'ownerships', icon: Icons.verified_user_outlined),
-    (title: 'Licenses', sectionKey: 'licenses', icon: Icons.description_outlined),
-    (title: 'Claims', sectionKey: 'claims', icon: Icons.gavel_rounded),
+  static const _sections = <({String title, String pageKey, IconData icon})>[
+    (title: 'Rights Holders', pageKey: 'rights_holders', icon: Icons.people_outline_rounded),
+    (title: 'Ownerships', pageKey: 'ownerships', icon: Icons.verified_user_outlined),
+    (title: 'Licenses', pageKey: 'licenses', icon: Icons.description_outlined),
+    (title: 'Claims', pageKey: 'claims', icon: Icons.gavel_rounded),
   ];
 
   final _service = RightsManagementService();
@@ -987,13 +987,13 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
     }
   }
 
-  Future<void> _open(String sectionKey) async {
-    final callback = widget.onOpenSection;
+  Future<void> _open(String pageKey) async {
+    final callback = widget.onOpenPage;
     if (callback != null) {
-      callback(sectionKey);
+      callback(pageKey);
       return;
     }
-    final page = RightsManagementScreen.sectionPageForKey(sectionKey);
+    final page = RightsManagementScreen.pageForKey(pageKey);
     if (page == null) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     if (mounted) await _loadOverview();
@@ -1038,11 +1038,11 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
       ]),
     );
 
-    Widget metricCard(({String title, String sectionKey, IconData icon}) item, int count) => Card(
+    Widget metricCard(({String title, String pageKey, IconData icon}) item, int count) => Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _open(item.sectionKey),
+        onTap: () => _open(item.pageKey),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

@@ -171,12 +171,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     await _tabNavigatorKeys[originTab]!.currentState?.push<void>(
       MaterialPageRoute(
         builder: (_) => ManagementScreen(
-          onImportCatalog: () {
-            _tabNavigatorKeys[originTab]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => const CatalogSectionScreen(initialSection: 'Catalog', initialAction: 'import')));
-          },
-          onExportCatalog: () {
-            _tabNavigatorKeys[originTab]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => const CatalogSectionScreen(initialSection: 'Catalog', initialAction: 'export')));
-          },
           onOpenRightsSection: (kind) {
             if (!mounted) return;
             final Widget destination = kind == 'Territory'

@@ -166,116 +166,218 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final categories = CatalogImportExportService.categories.keys.toList();
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text('Choose what to export',
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+    final selectedTotal = _selectedCategories.length;
+
+    final groupDetails = <String, ({IconData icon, String subtitle})>{
+      'Catalog': (
+        icon: Icons.library_music_outlined,
+        subtitle: 'Artists, releases and catalog records',
+      ),
+      'Industry Partners': (
+        icon: Icons.business_outlined,
+        subtitle: 'Labels, companies and distribution partners',
+      ),
+      'Rights Management': (
+        icon: Icons.gavel_outlined,
+        subtitle: 'Ownership, licenses, claims and royalties',
+      ),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Export selection',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$selectedTotal of ${categories.length} categories selected',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-                TextButton(
-                  onPressed: _working ? null : () => setState(() {
-                    _selectedCategories
-                      ..clear()
-                      ..addAll(categories);
-                  }),
-                  child: const Text('Select All'),
-                ),
-                TextButton(
-                  onPressed: _working ? null : () => setState(_selectedCategories.clear),
-                  child: const Text('Deselect All'),
-                ),
-              ],
+              ),
+              TextButton(
+                onPressed: _working
+                    ? null
+                    : () => setState(() {
+                          _selectedCategories
+                            ..clear()
+                            ..addAll(categories);
+                        }),
+                child: const Text('All'),
+              ),
+              TextButton(
+                onPressed: _working
+                    ? null
+                    : () => setState(_selectedCategories.clear),
+                child: const Text('None'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        ..._categoryGroups.entries.map((group) {
+          final groupCategories = group.value;
+          final selectedCount = groupCategories
+              .where(_selectedCategories.contains)
+              .length;
+          final allSelected = selectedCount == groupCategories.length;
+          final noneSelected = selectedCount == 0;
+          final details = groupDetails[group.key]!;
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 9),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border.all(color: colors.outlineVariant),
+              borderRadius: BorderRadius.circular(14),
             ),
-            const Divider(height: 12),
-            ..._categoryGroups.entries.expand((group) {
-              final groupCategories = group.value;
-              final selectedCount = groupCategories
-                  .where(_selectedCategories.contains)
-                  .length;
-              final allSelected = selectedCount == groupCategories.length;
-              final noneSelected = selectedCount == 0;
-              return <Widget>[
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 8, bottom: 2),
+                  padding: const EdgeInsets.fromLTRB(12, 11, 12, 9),
                   child: Row(
                     children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: colors.secondaryContainer,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Icon(details.icon, color: colors.onSecondaryContainer),
+                      ),
+                      const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
-                          group.key,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              group.key,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              details.subtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Text(
-                        '$selectedCount/${groupCategories.length}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '$selectedCount/${groupCategories.length}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
+                Divider(height: 1, color: colors.outlineVariant),
                 CheckboxListTile(
                   dense: true,
-                  contentPadding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(
-                    'Select all ${group.key}',
+                    'Select entire group',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   value: allSelected ? true : (noneSelected ? false : null),
                   tristate: true,
-                  onChanged: _working ? null : (checked) => setState(() {
-                    if (checked == true) {
-                      _selectedCategories.addAll(groupCategories);
-                    } else {
-                      _selectedCategories.removeAll(groupCategories);
-                    }
-                  }),
+                  onChanged: _working
+                      ? null
+                      : (checked) => setState(() {
+                            if (checked == true) {
+                              _selectedCategories.addAll(groupCategories);
+                            } else {
+                              _selectedCategories.removeAll(groupCategories);
+                            }
+                          }),
                 ),
+                Divider(height: 1, color: colors.outlineVariant),
                 ...groupCategories.map((category) => CheckboxListTile(
-                  dense: true,
-                  contentPadding: const EdgeInsets.only(left: 16),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(category, style: theme.textTheme.bodyMedium),
-                  value: _selectedCategories.contains(category),
-                  onChanged: _working ? null : (checked) => setState(() {
-                    if (checked == true) {
-                      _selectedCategories.add(category);
-                    } else {
-                      _selectedCategories.remove(category);
-                    }
-                  }),
-                )),
-              ];
-            }),
-            const SizedBox(height: 4),
-            Text(
-              'Required linked categories may be included automatically to preserve Catalog relationships. Catalog ID and setup metadata is always included.',
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      dense: true,
+                      visualDensity: VisualDensity.compact,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: Text(
+                        category,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      value: _selectedCategories.contains(category),
+                      onChanged: _working
+                          ? null
+                          : (checked) => setState(() {
+                                if (checked == true) {
+                                  _selectedCategories.add(category);
+                                } else {
+                                  _selectedCategories.remove(category);
+                                }
+                              }),
+                    )),
+              ],
             ),
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _working || _selectedCategories.isEmpty ? null : _exportCatalog,
-                icon: const Icon(Icons.file_download_outlined),
-                label: Text('Export Selected (${_selectedCategories.length})'),
-              ),
-            ),
-          ],
+          );
+        }),
+        const SizedBox(height: 2),
+        Text(
+          'Required linked categories may be included automatically to preserve Catalog relationships. Catalog ID and setup metadata is always included.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
         ),
-      ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: _working || _selectedCategories.isEmpty
+                ? null
+                : _exportCatalog,
+            icon: const Icon(Icons.file_download_outlined),
+            label: Text('Export Selected ($selectedTotal)'),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 13),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

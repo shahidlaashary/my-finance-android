@@ -824,7 +824,7 @@ class CatalogueService {
         'media_file_id': mediaFileId?.trim().isNotEmpty == true ? mediaFileId!.trim() : null,
         'ai_generated': aiGenerated == true ? 1 : aiGenerated == false ? 0 : null,
         'artist_source': releaseType == 'compilation' && artistSource == 'other' ? 'other' : 'release',
-        'artist_id': releaseTypeForTrack(txn, owner) == 'compilation' && artistSource == 'other'
+        'artist_id': releaseType == 'compilation' && artistSource == 'other'
             ? (artistId?.trim().isNotEmpty == true ? artistId!.trim() : null)
             : null,
         'composer_artist_id': composerArtistId?.trim().isNotEmpty == true ? composerArtistId!.trim() : null,

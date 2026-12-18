@@ -18,6 +18,9 @@ import 'package:my_finance/modules/space/catalog/services/rights_management_serv
 
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import '../services/catalogue_service.dart';
+import '../services/catalog_management_data.dart';
+import '../services/industry_partners_data.dart';
+import '../services/rights_management_data.dart';
 import 'distribution_management_screen.dart';
 import 'rights_management_hub_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -72,6 +75,17 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   final _royaltyService = RoyaltyService();
   final _rightsService = RightsManagementService();
   final _mediaLibrary = MediaLibraryService();
+  late final _catalogManagementData = CatalogManagementData(
+    catalogue: _service,
+    compositions: _compositionService,
+    royalties: _royaltyService,
+    mediaLibrary: _mediaLibrary,
+  );
+  late final _industryPartnersData = IndustryPartnersData(catalogue: _service);
+  late final _rightsManagementData = RightsManagementData(
+    catalogue: _service,
+    rights: _rightsService,
+  );
   late String _activeTabName;
   final GlobalKey<NavigatorState> _pageNavigatorKey =
       GlobalKey<NavigatorState>();
@@ -277,61 +291,37 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   Future<void> _performLoadRecords() async {
     _setState(() { _loading = true; _error = null; });
     try {
-      final values = await Future.wait<dynamic>([
-        _service.releaseCatalogue(),
-        _service.releaseTrackHealthSummary(),
-        _compositionService.compositions(),
-        _service.artists(),
-        _service.labels(),
-        _service.companies(),
-        _service.publishers(),
-        _service.distributors(),
-        _royaltyService.allRecords(),
-        _service.recentCatalogueActivity(),
-        WalletService.getWallets(),
-        _rightsService.holders(),
-        _rightsService.ownerships(),
-        _rightsService.licenses(),
-        _rightsService.claims(),
+      final results = await Future.wait<Map<String, Object?>>([
+        _catalogManagementData.load(),
+        _industryPartnersData.load(),
+        _rightsManagementData.load(),
       ]);
-      final releaseRows = values[0] as List<Map<String, Object?>>;
-      final trackGroups = await Future.wait(releaseRows.map((release) =>
-        _service.releaseTracks(release['id'].toString())));
-      final allTracks = <Map<String, Object?>>[];
-      for (var i = 0; i < trackGroups.length; i++) {
-        for (final track in trackGroups[i]) {
-          allTracks.add({...track, 'release_title': releaseRows[i]['title']});
-        }
-      }
-      await _service.ensureDefaultTerritories();
-      final contributorRows = await _service.contributors();
-      final territoryRows = await _service.territories();
-      final platformRows = await _service.platforms();
-      final audioFiles = await _mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
+      final catalog = results[0];
+      final partners = results[1];
+      final rights = results[2];
       if (!mounted) return;
       _setState(() {
-        _releases = releaseRows;
-        _releaseTracks = allTracks;
-        final trackHealth = values[1] as Map<String, Object?>;
-        _releaseTrackCount = (trackHealth['total'] as num?)?.toInt() ?? 0;
-        _releaseTracksMissingIsrc = (trackHealth['missing_isrc'] as num?)?.toInt() ?? 0;
-        _compositions = values[2] as List<Map<String, Object?>>;
-        _audioFiles = audioFiles.map((file) => file.toMap()).toList();
-        _artists = values[3] as List<Map<String, Object?>>;
-        _contributors = contributorRows;
-        _territories = territoryRows;
-        _labels = values[4] as List<Map<String, Object?>>;
-        _companies = values[5] as List<Map<String, Object?>>;
-        _publishers = values[6] as List<Map<String, Object?>>;
-        _distributors = values[7] as List<Map<String, Object?>>;
-        _platforms = platformRows;
-        _royalties = values[8] as List<Map<String, Object?>>;
-        _recentActivity = values[9] as List<Map<String, Object?>>;
-        _wallets = values[10] as List<Map<String, dynamic>>;
-        _rightsHolders = values[11] as List<Map<String, Object?>>;
-        _ownerships = values[12] as List<Map<String, Object?>>;
-        _rightsLicenses = values[13] as List<Map<String, Object?>>;
-        _rightsClaims = values[14] as List<Map<String, Object?>>;
+        _releases = catalog['releases'] as List<Map<String, Object?>>;
+        _releaseTracks = catalog['releaseTracks'] as List<Map<String, Object?>>;
+        _releaseTrackCount = (catalog['releaseTrackCount'] as num?)?.toInt() ?? 0;
+        _releaseTracksMissingIsrc = (catalog['releaseTracksMissingIsrc'] as num?)?.toInt() ?? 0;
+        _compositions = catalog['compositions'] as List<Map<String, Object?>>;
+        _audioFiles = catalog['audioFiles'] as List<Map<String, Object?>>;
+        _artists = catalog['artists'] as List<Map<String, Object?>>;
+        _contributors = catalog['contributors'] as List<Map<String, Object?>>;
+        _platforms = catalog['platforms'] as List<Map<String, Object?>>;
+        _royalties = catalog['royalties'] as List<Map<String, Object?>>;
+        _recentActivity = catalog['recentActivity'] as List<Map<String, Object?>>;
+        _wallets = catalog['wallets'] as List<Map<String, dynamic>>;
+        _labels = partners['labels'] as List<Map<String, Object?>>;
+        _companies = partners['companies'] as List<Map<String, Object?>>;
+        _publishers = partners['publishers'] as List<Map<String, Object?>>;
+        _distributors = partners['distributors'] as List<Map<String, Object?>>;
+        _territories = rights['territories'] as List<Map<String, Object?>>;
+        _rightsHolders = rights['rightsHolders'] as List<Map<String, Object?>>;
+        _ownerships = rights['ownerships'] as List<Map<String, Object?>>;
+        _rightsLicenses = rights['licenses'] as List<Map<String, Object?>>;
+        _rightsClaims = rights['claims'] as List<Map<String, Object?>>;
         _loading = false;
       });
     } catch (error) {

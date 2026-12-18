@@ -47,3 +47,24 @@ extension _IndustryPartnersPages on CatalogDataScreenState {
     };
   }
 }
+
+
+/// Record page owned by the Industry Partners card.
+class IndustryPartnersRecordsScreen extends StatelessWidget {
+  const IndustryPartnersRecordsScreen({
+    super.key,
+    required this.host,
+    required this.pageName,
+  });
+
+  final CatalogDataScreenState host;
+  final String pageName;
+
+  static const pageNames = <String>{
+    'Labels', 'Companies', 'Publishers', 'Distributors',
+  };
+
+  @override
+  Widget build(BuildContext context) =>
+      host._industryPartnersPage(pageName) ?? const SizedBox.shrink();
+}

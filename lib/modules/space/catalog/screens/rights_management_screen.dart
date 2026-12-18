@@ -28,3 +28,24 @@ extension _RightsManagementPages on CatalogDataScreenState {
     };
   }
 }
+
+
+/// Record page owned by the Rights Management card.
+class RightsManagementRecordsScreen extends StatelessWidget {
+  const RightsManagementRecordsScreen({
+    super.key,
+    required this.host,
+    required this.pageName,
+  });
+
+  final CatalogDataScreenState host;
+  final String pageName;
+
+  static const pageNames = <String>{
+    'Territories', 'Rights Holders', 'Ownerships', 'Licenses', 'Claims',
+  };
+
+  @override
+  Widget build(BuildContext context) =>
+      host._rightsManagementPage(pageName) ?? const SizedBox.shrink();
+}

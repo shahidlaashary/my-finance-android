@@ -128,3 +128,25 @@ extension _CatalogManagementPages on CatalogDataScreenState {
     };
   }
 }
+
+
+/// Record page owned by the Catalog Management card.
+class CatalogManagementRecordsScreen extends StatelessWidget {
+  const CatalogManagementRecordsScreen({
+    super.key,
+    required this.host,
+    required this.pageName,
+  });
+
+  final CatalogDataScreenState host;
+  final String pageName;
+
+  static const pageNames = <String>{
+    'Artists', 'Stores / Platforms', 'Releases', 'Tracks',
+    'Contributors', 'Compositions', 'Royalties',
+  };
+
+  @override
+  Widget build(BuildContext context) =>
+      host._catalogManagementPage(pageName) ?? const SizedBox.shrink();
+}

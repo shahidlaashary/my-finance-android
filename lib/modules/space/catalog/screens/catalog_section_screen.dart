@@ -25,7 +25,7 @@ import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 
 part 'catalog_management_pages.dart';
-part 'industry_partners_sections.dart';
+part 'industry_partners_pages.dart';
 part 'rights_management_sections.dart';
 
 /// Shared Catalog section host. Each section is opened through a stable key.
@@ -2936,7 +2936,7 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
       ));
     }
     return _catalogManagementPage(section) ??
-        _industryPartnersSectionPage(section) ??
+        _industryPartnersPage(section) ??
         _rightsManagementSectionPage(section) ??
         _overviewPage();
   }

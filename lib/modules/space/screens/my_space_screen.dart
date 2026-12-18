@@ -149,7 +149,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               final destination = CatalogDataScreen.pageForKey(pageKey);
               if (destination != null) _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(
                 builder: (_) => CatalogDataScreen(
-                  initialPage: switch (page) {
+                  initialPage: switch (pageKey) {
                     'labels' => 'Labels', 'companies' => 'Companies', 'distributors' => 'Distributors',
                     'releases' => 'Releases', 'compositions' => 'Compositions', 'royalties' => 'Royalties', _ => 'Artists',
                   }, initialSearchResult: record,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
-import 'catalog_section_screen.dart';
+import 'catalog_data_screen.dart';
 import '../widgets/rights_forms.dart';
 import '../services/rights_management_service.dart';
 import 'rights_reports_screen.dart';
@@ -87,7 +87,7 @@ class RightsManagementScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => section.kind == 'Territory'
-                          ? CatalogSectionScreen.sectionPageForKey('territories')!
+                          ? CatalogDataScreen.sectionPageForKey('territories')!
                           : sectionPage(section.kind),
                     ),
                   );

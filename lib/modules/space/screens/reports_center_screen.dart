@@ -4,11 +4,9 @@ import 'package:flutter/material.dart';
 class ReportsCenterScreen extends StatelessWidget {
   const ReportsCenterScreen({
     super.key,
-    required this.onOpenRoyaltyReport,
     required this.onOpenContentIdReports,
   });
 
-  final VoidCallback onOpenRoyaltyReport;
   final VoidCallback onOpenContentIdReports;
 
   Widget _action({
@@ -72,14 +70,6 @@ class ReportsCenterScreen extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            _action(
-              context: context,
-              icon: Icons.payments_outlined,
-              title: 'Royalty Report',
-              subtitle: 'View royalty reports for your catalog',
-              onTap: onOpenRoyaltyReport,
-            ),
-            const SizedBox(height: 9),
             _action(
               context: context,
               icon: Icons.fingerprint_outlined,

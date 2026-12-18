@@ -1,6 +1,6 @@
-part of 'catalog_section_screen.dart';
+part of 'catalog_data_screen.dart';
 
-extension _IndustryPartnersPages on CatalogSectionScreenState {
+extension _IndustryPartnersPages on CatalogDataScreenState {
   Widget? _industryPartnersPage(String section) {
     return switch (section) {
       'Labels' => _catalogueList(

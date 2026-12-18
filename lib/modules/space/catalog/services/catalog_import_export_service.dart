@@ -18,7 +18,7 @@ class CatalogImportExportService {
     'Artists': ['artists'],
     'Labels': ['labels'],
     'Companies': ['companies'],
-    'Publishers': ['publishers', 'composition_publishers'],
+    'Publishers': ['publishers'],
     'Distributors': ['distributors'],
     'Releases': [
       'releases', 'release_platforms', 'release_platform_distribution',
@@ -26,7 +26,7 @@ class CatalogImportExportService {
       'release_distribution_routes', 'distribution_delivery_attempts',
     ],
     'Tracks': ['release_tracks'],
-    'Compositions': ['compositions', 'composition_credits'],
+    'Compositions': ['compositions', 'composition_publishers', 'composition_credits'],
     'Contributors': ['catalog_contributors', 'contributor_roles'],
     'Territories': ['catalog_territories'],
     'Royalties': [

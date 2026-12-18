@@ -7,13 +7,13 @@ class CatalogManagementScreen extends StatelessWidget {
 
   final ValueChanged<String> onOpenSection;
 
-  static const _entries = <({String title, String subtitle, String section, IconData icon})>[
-    (title: 'Artists', subtitle: 'Manage existing artist profiles', section: 'Artists', icon: Icons.person_outline_rounded),
-    (title: 'Compositions', subtitle: 'Manage compositions and credits', section: 'Compositions', icon: Icons.library_music_outlined),
-    (title: 'Contributors', subtitle: 'Manage contributor profiles and credits', section: 'Contributors', icon: Icons.groups_outlined),
-    (title: 'Releases', subtitle: 'Manage releases and their details', section: 'Releases', icon: Icons.album_outlined),
-    (title: 'Tracks', subtitle: 'Manage tracks within releases', section: 'Tracks', icon: Icons.audiotrack_outlined),
-    (title: 'Stores / Platforms', subtitle: 'Manage music, video and download platforms', section: 'Stores / Platforms', icon: Icons.public_outlined),
+  static const _entries = <({String title, String subtitle, String sectionKey, IconData icon})>[
+    (title: 'Artists', subtitle: 'Manage existing artist profiles', sectionKey: 'artists', icon: Icons.person_outline_rounded),
+    (title: 'Compositions', subtitle: 'Manage compositions and credits', sectionKey: 'compositions', icon: Icons.library_music_outlined),
+    (title: 'Contributors', subtitle: 'Manage contributor profiles and credits', sectionKey: 'contributors', icon: Icons.groups_outlined),
+    (title: 'Releases', subtitle: 'Manage releases and their details', sectionKey: 'releases', icon: Icons.album_outlined),
+    (title: 'Tracks', subtitle: 'Manage tracks within releases', sectionKey: 'tracks', icon: Icons.audiotrack_outlined),
+    (title: 'Stores / Platforms', subtitle: 'Manage music, video and download platforms', sectionKey: 'stores_platforms', icon: Icons.public_outlined),
   ];
 
   @override
@@ -31,7 +31,7 @@ class CatalogManagementScreen extends StatelessWidget {
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => onOpenSection(entry.section),
+              onTap: () => onOpenSection(entry.sectionKey),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                 child: Row(

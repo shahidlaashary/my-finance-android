@@ -16,7 +16,10 @@ class ImportExportScreen extends StatefulWidget {
 
 class _ImportExportScreenState extends State<ImportExportScreen> {
   final _service = CatalogImportExportService();
+  final Set<String> _selectedCategories =
+      CatalogImportExportService.categories.keys.toSet();
   bool _working = false;
+  bool _showExportOptions = true;
 
   void _message(String value) {
     if (!mounted) return;
@@ -27,9 +30,15 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
 
   Future<void> _exportCatalog() async {
     if (_working) return;
+    if (_selectedCategories.isEmpty) {
+      _message('Select at least one Catalog category to export.');
+      return;
+    }
     setState(() => _working = true);
     try {
-      final content = await _service.exportJson();
+      final content = await _service.exportJson(
+        selectedCategories: Set<String>.of(_selectedCategories),
+      );
       final path = await FilePicker.platform.saveFile(
         dialogTitle: 'Export Catalog',
         fileName: 'my_finance_catalog.json',
@@ -38,7 +47,6 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
         bytes: Uint8List.fromList(utf8.encode(content)),
       );
       if (path == null) return;
-      // On platforms that return a destination path, write the selected file.
       if (path.isNotEmpty) {
         final file = File(path);
         if (!await file.exists()) {
@@ -129,6 +137,72 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     );
   }
 
+  Widget _exportOptions() {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final categories = CatalogImportExportService.categories.keys.toList();
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Choose what to export',
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                ),
+                TextButton(
+                  onPressed: _working ? null : () => setState(() {
+                    _selectedCategories
+                      ..clear()
+                      ..addAll(categories);
+                  }),
+                  child: const Text('Select All'),
+                ),
+                TextButton(
+                  onPressed: _working ? null : () => setState(_selectedCategories.clear),
+                  child: const Text('Deselect All'),
+                ),
+              ],
+            ),
+            const Divider(height: 12),
+            ...categories.map((category) => CheckboxListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(category, style: theme.textTheme.bodyMedium),
+              value: _selectedCategories.contains(category),
+              onChanged: _working ? null : (checked) => setState(() {
+                if (checked == true) {
+                  _selectedCategories.add(category);
+                } else {
+                  _selectedCategories.remove(category);
+                }
+              }),
+            )),
+            const SizedBox(height: 4),
+            Text(
+              'Required linked categories may be included automatically to preserve Catalog relationships. Catalog ID and setup metadata is always included.',
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _working || _selectedCategories.isEmpty ? null : _exportCatalog,
+                icon: const Icon(Icons.file_download_outlined),
+                label: Text('Export Selected (${_selectedCategories.length})'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Import & Export')),
@@ -144,11 +218,28 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
               onTap: _importCatalog,
             ),
             const SizedBox(height: 9),
-            _action(
-              icon: Icons.file_download_outlined,
-              title: 'Export Catalog',
-              subtitle: 'Export all Catalog records and linked relationships to a JSON backup',
-              onTap: _exportCatalog,
+            Card(
+              margin: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.file_download_outlined),
+                    title: const Text('Export Catalog'),
+                    subtitle: const Text('Choose exactly which Catalog categories to include'),
+                    trailing: IconButton(
+                      tooltip: _showExportOptions ? 'Hide options' : 'Show options',
+                      onPressed: () => setState(() => _showExportOptions = !_showExportOptions),
+                      icon: Icon(_showExportOptions ? Icons.expand_less : Icons.expand_more),
+                    ),
+                    onTap: () => setState(() => _showExportOptions = !_showExportOptions),
+                  ),
+                  if (_showExportOptions)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: _exportOptions(),
+                    ),
+                ],
+              ),
             ),
           ],
         ),

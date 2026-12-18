@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_section_screen.dart';
 
 /// Dedicated screen for importing and exporting the My Space catalog.
-class ImportExportScreen extends StatelessWidget {
-  const ImportExportScreen({
-    super.key,
-    required this.onImport,
-    required this.onExport,
-  });
+class ImportExportScreen extends StatefulWidget {
+  const ImportExportScreen({super.key});
 
-  final VoidCallback onImport;
-  final VoidCallback onExport;
+  @override
+  State<ImportExportScreen> createState() => _ImportExportScreenState();
+}
+
+class _ImportExportScreenState extends State<ImportExportScreen> {
+  final GlobalKey<CatalogSectionScreenState> _catalogKey =
+      GlobalKey<CatalogSectionScreenState>();
 
   Widget _action({
     required BuildContext context,
@@ -69,23 +71,35 @@ class ImportExportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Import & Export')),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        body: Stack(
           children: [
-            _action(
-              context: context,
-              icon: Icons.file_upload_outlined,
-              title: 'Import Catalog',
-              subtitle: 'Import catalogue records from a CSV file',
-              onTap: onImport,
+            Offstage(
+              offstage: true,
+              child: CatalogSectionScreen(
+                key: _catalogKey,
+                showAppBar: false,
+                actionsOnly: true,
+              ),
             ),
-            const SizedBox(height: 9),
-            _action(
-              context: context,
-              icon: Icons.file_download_outlined,
-              title: 'Export Catalog',
-              subtitle: 'Export catalogue records to a CSV file',
-              onTap: onExport,
+            ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              children: [
+                _action(
+                  context: context,
+                  icon: Icons.file_upload_outlined,
+                  title: 'Import Catalog',
+                  subtitle: 'Import catalogue records from a CSV file',
+                  onTap: () => _catalogKey.currentState?.importCatalogue(),
+                ),
+                const SizedBox(height: 9),
+                _action(
+                  context: context,
+                  icon: Icons.file_download_outlined,
+                  title: 'Export Catalog',
+                  subtitle: 'Export catalogue records to a CSV file',
+                  onTap: () => _catalogKey.currentState?.exportCatalogue(),
+                ),
+              ],
             ),
           ],
         ),

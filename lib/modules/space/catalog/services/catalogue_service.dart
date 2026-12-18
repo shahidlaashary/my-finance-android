@@ -786,6 +786,12 @@ class CatalogueService {
     String? isrc,
     String? isrcSource,
     String? mediaFileId,
+    bool? aiGenerated,
+    String? artistSource,
+    String? artistId,
+    String? composerArtistId,
+    String? lyricistArtistId,
+    String? featureArtistId,
     String? notes,
   }) async {
     final name = title.trim();
@@ -805,6 +811,9 @@ class CatalogueService {
       if (ownerRows.isEmpty) {
         throw ArgumentError('Selected Release was not found.');
       }
+      final releaseRows = await txn.query('releases', columns: ['release_type'],
+        where: 'id = ?', whereArgs: [owner], limit: 1);
+      final releaseType = releaseRows.first['release_type']?.toString();
       final now = _now();
       await txn.insert('release_tracks', {
         'id': _id('release_tracks'),
@@ -813,6 +822,14 @@ class CatalogueService {
         'isrc': code == null || code.isEmpty ? null : code,
         'isrc_source': code == null || code.isEmpty ? null : (isrcSource ?? 'existing'),
         'media_file_id': mediaFileId?.trim().isNotEmpty == true ? mediaFileId!.trim() : null,
+        'ai_generated': aiGenerated == true ? 1 : aiGenerated == false ? 0 : null,
+        'artist_source': releaseType == 'compilation' && artistSource == 'other' ? 'other' : 'release',
+        'artist_id': releaseTypeForTrack(txn, owner) == 'compilation' && artistSource == 'other'
+            ? (artistId?.trim().isNotEmpty == true ? artistId!.trim() : null)
+            : null,
+        'composer_artist_id': composerArtistId?.trim().isNotEmpty == true ? composerArtistId!.trim() : null,
+        'lyricist_artist_id': lyricistArtistId?.trim().isNotEmpty == true ? lyricistArtistId!.trim() : null,
+        'feature_artist_id': featureArtistId?.trim().isNotEmpty == true ? featureArtistId!.trim() : null,
         'notes': notes,
         'created_at': now,
         'updated_at': now,

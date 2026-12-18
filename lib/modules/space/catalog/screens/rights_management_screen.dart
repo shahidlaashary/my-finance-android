@@ -20,6 +20,19 @@ class RightsManagementScreen extends StatelessWidget {
   static Widget sectionPage(String kind, {bool embedded = false}) =>
       _RightsSectionScreen(kind: kind, embedded: embedded);
 
+  static Future<void> openSectionEntry(BuildContext context, String kind) async {
+    await AppFormSheet.show<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: Colors.transparent,
+      manageKeyboardInsets: true,
+      builder: (_) => _RightsEntryScreen(kind: kind),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -263,34 +276,21 @@ class _RightsSectionScreenState extends State<_RightsSectionScreen> {
     );
     if (!widget.embedded) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.kind)),
-        floatingActionButton: Padding(
-          padding: const EdgeInsets.only(bottom: 66),
-          child: FloatingActionButton.extended(
-            onPressed: () => _openForm(),
-            icon: const Icon(Icons.add),
-            label: Text('Add ${widget.kind}'),
-          ),
+        appBar: AppBar(
+          title: Text(widget.kind),
+          actions: [
+            IconButton(
+              tooltip: 'Add ${widget.kind}',
+              icon: const Icon(Icons.add),
+              onPressed: () => _openForm(),
+            ),
+          ],
         ),
         body: content,
       );
     }
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        content,
-        Positioned(
-          right: 16,
-          bottom: 66,
-          child: FloatingActionButton.extended(
-            onPressed: () => _openForm(),
-            icon: const Icon(Icons.add),
-            label: Text('Add ${widget.kind}'),
-          ),
-        ),
-      ],
-    );
+    return content;
   }
 }
 

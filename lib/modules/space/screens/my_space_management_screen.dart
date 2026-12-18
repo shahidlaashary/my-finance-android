@@ -14,16 +14,12 @@ import 'package:my_finance/modules/space/content_id/presentation/reports_screen.
 class ManagementScreen extends StatefulWidget {
   const ManagementScreen({
     super.key,
-    this.onImportCatalog,
-    this.onExportCatalog,
     this.onOpenCatalogEntity,
     this.onOpenCatalogManagement,
     this.onOpenRightsSection,
     this.onOpenRoyaltyReport,
   });
 
-  final VoidCallback? onImportCatalog;
-  final VoidCallback? onExportCatalog;
   final ValueChanged<String>? onOpenCatalogEntity;
   final ValueChanged<String>? onOpenCatalogManagement;
   final ValueChanged<String>? onOpenRightsSection;
@@ -46,10 +42,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
         onOpenRoyaltyReport: () => widget.onOpenRoyaltyReport?.call(),
         onOpenImportExport: () => _open(
           context,
-          ImportExportScreen(
-            onImport: () => widget.onImportCatalog?.call(),
-            onExport: () => widget.onExportCatalog?.call(),
-          ),
+          const ImportExportScreen(),
         ),
       );
 

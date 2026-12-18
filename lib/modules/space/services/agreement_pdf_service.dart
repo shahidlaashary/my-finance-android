@@ -1794,15 +1794,19 @@ class AgreementPdfService {
           pageNumber++) {
         final page = await sourceDocument.getPage(pageNumber);
         try {
+          // Render onto an opaque white sheet. PNG rendering can preserve
+          // transparent page backgrounds; scan ageing/grain must operate on
+          // actual paper pixels rather than transparent pixels.
           final raster = await page.render(
             width: page.width * 2,
             height: page.height * 2,
-            format: pdfx.PdfPageImageFormat.png,
+            format: pdfx.PdfPageImageFormat.jpeg,
+            backgroundColor: '#ffffff',
           );
           if (raster == null) {
             throw StateError('Unable to render agreement page for scanning.');
           }
-          final decoded = img.decodePng(raster.bytes);
+          final decoded = img.decodeImage(raster.bytes);
           if (decoded == null) {
             throw StateError('Unable to process scanned agreement page.');
           }

@@ -324,7 +324,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: (_selectedTabIndex == 5 &&
+      bottomNavigationBar: (_selectedTabIndex == 2 &&
               !_activeTabCanPop &&
               const {
                 'Companies', 'Distributors', 'Labels', 'Publishers',
@@ -362,7 +362,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     ),
                     onSelected: (type) {
                       if (type == 'document') {
-                        _selectTab(2);
+                        _selectTab(5);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           if (!mounted) return;
                           _documentsKey.currentState?.showAddDocumentForm();
@@ -370,7 +370,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       } else if (type == 'agreement') {
                         _openAgreementForm();
                       } else if (type == 'catalogue') {
-                        _selectTab(5);
+                        _selectTab(2);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           if (!mounted) return;
                           _catalogueKey.currentState?.openAddSheet();

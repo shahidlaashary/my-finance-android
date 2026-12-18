@@ -37,13 +37,9 @@ class _ManagementScreenState extends State<ManagementScreen> {
     );
   }
 
-  Widget _catalogManagementScreen(BuildContext context) => CatalogManagementScreen(
+  Widget _catalogManagementScreen() => CatalogManagementScreen(
         onOpenSection: (section) => widget.onOpenCatalogManagement?.call(section),
         onOpenRoyaltyReport: () => widget.onOpenRoyaltyReport?.call(),
-        onOpenImportExport: () => _open(
-          context,
-          const ImportExportScreen(),
-        ),
       );
 
   Widget _industryPartnersScreen(BuildContext context) => IndustryPartnersScreen(
@@ -126,7 +122,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               icon: Icons.library_music_rounded,
               title: 'Catalog Management',
               subtitle: 'Manage catalog records and related details.',
-              onTap: () => _open(context, _catalogManagementScreen(context)),
+              onTap: () => _open(context, _catalogManagementScreen()),
             ),
             const SizedBox(height: 9),
             _entry(

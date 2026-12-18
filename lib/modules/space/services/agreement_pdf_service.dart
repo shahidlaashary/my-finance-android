@@ -1805,8 +1805,8 @@ class AgreementPdfService {
           }
 
           // Slider percentages remain unchanged (0-100 in 5% steps).
-          // Keep Scan Intensity on its existing curve while using a direct,
-          // lower linear response for the other effects so low settings stay subtle.
+          // Scan Intensity changes the paper's scanned appearance without
+          // crushing antialiased text edges or turning thin glyph strokes white.
           double effectStrength(String key, double fallback) {
             return (((config[key] as num?)?.toDouble() ?? fallback)
                     .clamp(0.0, 100.0) / 100.0)
@@ -1814,10 +1814,9 @@ class AgreementPdfService {
           }
 
           double scanIntensityStrength(String key, double fallback) {
-            final value = (((config[key] as num?)?.toDouble() ?? fallback)
+            return (((config[key] as num?)?.toDouble() ?? fallback)
                     .clamp(0.0, 100.0) / 100.0)
                 .toDouble();
-            return math.sqrt(value);
           }
 
           final intensity =
@@ -1827,9 +1826,11 @@ class AgreementPdfService {
           final grain = effectStrength('scannedPdfGrain', 20);
           final edgeShadow = effectStrength('scannedPdfEdgeShadow', 15);
 
-          final documentSeed = sourceBytes.take(1024).fold<int>(
-            0,
-            (sum, byte) => (sum + byte) & 0x7fffffff,
+          // Hash the complete agreement PDF so each agreement gets its own
+          // stable damage pattern; pages within it get separate variations.
+          final documentSeed = sourceBytes.fold<int>(
+            17,
+            (hash, byte) => (hash * 31 + byte) & 0x7fffffff,
           );
           final random = math.Random(documentSeed + pageNumber * 7919 + 17);
           final width = decoded.width;
@@ -1866,36 +1867,33 @@ class AgreementPdfService {
               var green = pixel.g.toDouble();
               var blue = pixel.b.toDouble();
 
-              // Apply scanner contrast as well as desaturation. Contrast makes
-              // Scan Intensity visible even on documents that are already B/W.
-              final gray = red * .299 + green * .587 + blue * .114;
-              final desaturation = intensity;
-              red = red * (1 - desaturation) + gray * desaturation;
-              green = green * (1 - desaturation) + gray * desaturation;
-              blue = blue * (1 - desaturation) + gray * desaturation;
-              final contrast = 1 + intensity * 0.65;
-              red = ((red - 128) * contrast + 128).clamp(0, 255).toDouble();
-              green = ((green - 128) * contrast + 128).clamp(0, 255).toDouble();
-              blue = ((blue - 128) * contrast + 128).clamp(0, 255).toDouble();
-
-              // Real scans rarely have perfectly uniform illumination. Add a
-              // subtle page-wide exposure falloff and horizontal lamp bands
-              // controlled by Scan Intensity. This remains visible on
-              // already monochrome PDFs, where desaturation/contrast alone
-              // cannot change pure black and white pixels.
+              // Preserve ink and antialiased character edges. The old strong
+              // global contrast pushed light grey glyph pixels to pure white,
+              // making thin letters look broken or partially missing.
+              final sourceLuminance = red * .299 + green * .587 + blue * .114;
+              final isPaper = sourceLuminance > 200;
               final horizontalPosition = x / math.max(1, width - 1);
               final verticalPosition = y / math.max(1, height - 1);
-              final exposureFalloff =
-                  .035 * horizontalPosition +
-                  .018 * (1 - verticalPosition);
-              final scannerBanding =
-                  .018 * (1 + math.sin(verticalPosition * math.pi * 6)) / 2;
-              final scanExposure =
-                  (exposureFalloff + scannerBanding) * intensity;
-              final exposure = 1 - scanExposure;
-              red *= exposure;
-              green *= exposure;
-              blue *= exposure;
+              if (isPaper && intensity > 0) {
+                final gray = sourceLuminance;
+                final desaturation = intensity * 0.22;
+                red = red * (1 - desaturation) + gray * desaturation;
+                green = green * (1 - desaturation) + gray * desaturation;
+                blue = blue * (1 - desaturation) + gray * desaturation;
+
+                // Gentle scanner illumination variation only on clean paper.
+                // No contrast boost: printed text and fine strokes stay intact.
+                final exposureFalloff =
+                    .025 * horizontalPosition +
+                    .012 * (1 - verticalPosition);
+                final scannerBanding =
+                    .008 * (1 + math.sin(verticalPosition * math.pi * 4)) / 2;
+                final exposure =
+                    1 - (exposureFalloff + scannerBanding) * intensity;
+                red *= exposure;
+                green *= exposure;
+                blue *= exposure;
+              }
 
               final luminance = red * .299 + green * .587 + blue * .114;
               // Age the whole paper tone, including slightly grey/off-white
@@ -1954,18 +1952,20 @@ class AgreementPdfService {
             }
           }
 
-          // Natural paper ageing: irregular, softly feathered foxing and
-          // moisture stains instead of repeated circular specks. Each stain
-          // has its own shape, tone and orientation; only paper is affected.
-          final stainCount = (width * height / 18000 * damage).round();
+          // Natural paper wear: a small number of larger, irregular,
+          // feathered moisture/age marks rather than many small dot-like spots.
+          // Their placement and shape vary per agreement and per page.
+          final stainCount = damage <= 0
+              ? 0
+              : math.max(1, (width * height / 240000 * damage).round());
           for (var i = 0; i < stainCount; i++) {
             final centerX = random.nextInt(width);
             final centerY = random.nextInt(height);
-            final radiusX = 9 + random.nextInt(25);
-            final radiusY = 7 + random.nextInt(21);
+            final radiusX = 18 + random.nextInt(43);
+            final radiusY = 14 + random.nextInt(34);
             final rotation = random.nextDouble() * math.pi;
             final phase = random.nextDouble() * math.pi * 2;
-            final stainOpacity = (.025 + damage * .045) *
+            final stainOpacity = (.012 + damage * .025) *
                 (.65 + random.nextDouble() * .35);
             final stainTone = random.nextInt(3);
             final stainColor = switch (stainTone) {
@@ -1991,7 +1991,7 @@ class AgreementPdfService {
                     .05 * math.sin(angle * 7 + phase * .7);
                 final distance = math.sqrt(
                     rotatedX * rotatedX + rotatedY * rotatedY);
-                final feather = ((contour - distance) / .32)
+                final feather = ((contour - distance) / .58)
                     .clamp(0.0, 1.0)
                     .toDouble();
                 if (feather <= 0) continue;

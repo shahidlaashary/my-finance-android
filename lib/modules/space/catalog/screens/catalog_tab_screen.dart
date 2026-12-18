@@ -7,9 +7,9 @@ class CatalogTabScreen extends StatefulWidget {
   const CatalogTabScreen({super.key, required this.onOpenSection});
   final ValueChanged<String> onOpenSection;
   @override
-  State<CatalogTabScreen> createState() => _CatalogTabScreenState();
+  State<CatalogTabScreen> createState() => CatalogTabScreenState();
 }
-class _CatalogTabScreenState extends State<CatalogTabScreen> {
+class CatalogTabScreenState extends State<CatalogTabScreen> {
   final _catalogue = CatalogueService();
   final _compositions = CompositionService();
   final _royalties = RoyaltyService();
@@ -27,7 +27,7 @@ class _CatalogTabScreenState extends State<CatalogTabScreen> {
     final results = <Map<String, Object?>>[];
     void addRows(List<Map<String, Object?>> rows, String kind, String Function(Map<String, Object?>) title,
         List<String?> Function(Map<String, Object?>) fields, String Function(Map<String, Object?>) subtitle) {
-      final terms = query.toLowerCase().split(RegExp(r'\\s+')).where((t) => t.isNotEmpty);
+      final terms = query.toLowerCase().split(RegExp(r'\s+')).where((t) => t.isNotEmpty);
       for (final row in rows) {
         final searchable = fields(row).whereType<String>().join(' ').toLowerCase();
         if (terms.every(searchable.contains)) results.add({'kind': kind, 'title': title(row), 'subtitle': subtitle(row), 'row': row});

@@ -5,7 +5,6 @@ import 'package:my_finance/modules/space/screens/manage_vendors_screen.dart';
 import 'package:my_finance/modules/space/screens/import_export_catalog_screen.dart';
 import 'package:my_finance/modules/space/screens/industry_partners_screen.dart';
 import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
-import 'package:my_finance/modules/space/catalog/catalogue_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_management_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_management_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
@@ -15,7 +14,8 @@ import 'package:my_finance/modules/space/content_id/presentation/reports_screen.
 class ManagementScreen extends StatefulWidget {
   const ManagementScreen({
     super.key,
-    this.catalogueKey,
+    this.onImportCatalog,
+    this.onExportCatalog,
     this.onOpenCatalogEntity,
     this.onOpenCatalogManagement,
     this.onOpenRightsSection,
@@ -150,8 +150,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
               onTap: () => _open(
                 context,
                 ImportExportCatalogScreen(
-                  onImport: () => widget.catalogueKey?.currentState?.importCatalogue(),
-                  onExport: () => widget.catalogueKey?.currentState?.exportCatalogue(),
+                  onImport: () => widget.onImportCatalog?.call(),
+                  onExport: () => widget.onExportCatalog?.call(),
                 ),
               ),
             ),

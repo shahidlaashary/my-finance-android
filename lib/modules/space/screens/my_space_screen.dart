@@ -13,7 +13,7 @@ import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_data_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/rights_management_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/rights_management_hub_screen.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_reports_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';

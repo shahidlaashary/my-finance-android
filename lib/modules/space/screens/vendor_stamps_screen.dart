@@ -83,6 +83,16 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
     );
   }
 
+  Future<void> _saveStampOffset(String key, double value) async {
+    final updated = <String, Object?>{
+      ..._modeConfig,
+      key: value,
+    };
+    await AgreementModeService.instance.saveMode('E-Stamp', updated);
+    if (!mounted) return;
+    setState(() => _modeConfig = updated);
+  }
+
   Widget _stampSettings(List<Map<String, Object?>> stamps) {
     final vendorStamps = stamps.where(
       (stamp) => stamp['vendor_id'] == _selectedVendorId,
@@ -140,40 +150,29 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               onChanged: _selectedVendorId == null ? null : _saveDefaultStamp,
             ),
             const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              value: const {
-                'belowQrCode',
-                'belowDetails',
-                'belowDeclaration',
-                'afterAgreement',
-              }.contains(_modeConfig['vendorStampPosition'])
-                  ? _modeConfig['vendorStampPosition'] as String
-                  : 'belowQrCode',
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Vendor Stamp Position',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
-              items: const [
-                DropdownMenuItem(value: 'belowQrCode', child: Text('Below QR Code')),
-                DropdownMenuItem(value: 'belowDetails', child: Text('Below E-Stamp Details')),
-                DropdownMenuItem(value: 'belowDeclaration', child: Text('Below Declaration')),
-                DropdownMenuItem(value: 'afterAgreement', child: Text('After Agreement Section')),
-              ],
-              onChanged: (value) async {
-                if (value == null) return;
-                final updated = <String, Object?>{
-                  ..._modeConfig,
-                  'vendorStampPosition': value,
-                };
-                await AgreementModeService.instance.saveMode('E-Stamp', updated);
-                if (!mounted) return;
-                setState(() => _modeConfig = updated);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Vendor stamp position saved.')),
-                );
-              },
+            _compactStampSlider(
+              context,
+              'Left / Right',
+              '${((_modeConfig['vendorStampHorizontalOffset'] as num?)?.toDouble() ?? 0).round()} pt',
+              ((_modeConfig['vendorStampHorizontalOffset'] as num?)?.toDouble() ?? 0).clamp(-40.0, 40.0),
+              -40,
+              40,
+              (value) => setState(() {
+                _modeConfig = {..._modeConfig, 'vendorStampHorizontalOffset': value};
+              }),
+              onChangeEnd: (value) => _saveStampOffset('vendorStampHorizontalOffset', value),
+            ),
+            _compactStampSlider(
+              context,
+              'Up / Down',
+              '${((_modeConfig['vendorStampVerticalOffset'] as num?)?.toDouble() ?? 0).round()} pt',
+              ((_modeConfig['vendorStampVerticalOffset'] as num?)?.toDouble() ?? 0).clamp(-40.0, 40.0),
+              -40,
+              40,
+              (value) => setState(() {
+                _modeConfig = {..._modeConfig, 'vendorStampVerticalOffset': value};
+              }),
+              onChangeEnd: (value) => _saveStampOffset('vendorStampVerticalOffset', value),
             ),
           ],
         ),
@@ -551,8 +550,9 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
     double value,
     double min,
     double max,
-    ValueChanged<double> onChanged,
-  ) {
+    ValueChanged<double> onChanged, {
+    ValueChanged<double>? onChangeEnd,
+  }) {
     return SizedBox(
       height: 30,
       child: Row(
@@ -569,7 +569,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                 overlayShape: const RoundSliderOverlayShape(overlayRadius: 11),
               ),
               child: Slider(
-                value: value, min: min, max: max, onChanged: onChanged,
+                value: value, min: min, max: max, onChanged: onChanged, onChangeEnd: onChangeEnd,
               ),
             ),
           ),

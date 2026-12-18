@@ -12,7 +12,7 @@ import 'package:my_finance/modules/space/screens/my_space_management_screen.dart
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_section_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_data_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_management_screen.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_reports_screen.dart';
@@ -146,9 +146,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 'Distributor' => 'distributors', 'Release' => 'releases',
                 'Composition' => 'compositions', 'Royalty' => 'royalties', _ => 'artists',
               };
-              final page = CatalogSectionScreen.sectionPageForKey(section);
+              final page = CatalogDataScreen.sectionPageForKey(section);
               if (page != null) _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(
-                builder: (_) => CatalogSectionScreen(
+                builder: (_) => CatalogDataScreen(
                   initialSection: switch (section) {
                     'labels' => 'Labels', 'companies' => 'Companies', 'distributors' => 'Distributors',
                     'releases' => 'Releases', 'compositions' => 'Compositions', 'royalties' => 'Royalties', _ => 'Artists',
@@ -174,7 +174,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           onOpenRightsSection: (kind) {
             if (!mounted) return;
             final Widget destination = kind == 'Territory'
-                ? CatalogSectionScreen.sectionPageForKey('territories')!
+                ? CatalogDataScreen.sectionPageForKey('territories')!
                 : RightsManagementScreen.sectionPage(kind);
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(builder: (_) => destination),
@@ -184,7 +184,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             if (!mounted) return;
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => const CatalogSectionScreen(
+                builder: (_) => const CatalogDataScreen(
                   initialSection: 'Royalties', openRoyaltyReportsOnStart: true,
                 ),
               ),
@@ -195,7 +195,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             final target = section;
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => CatalogSectionScreen.sectionPageForKey(target)!,
+                builder: (_) => CatalogDataScreen.sectionPageForKey(target)!,
               ),
             );
           },
@@ -207,7 +207,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             };
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => CatalogSectionScreen.sectionPageForKey(section)!,
+                builder: (_) => CatalogDataScreen.sectionPageForKey(section)!,
               ),
             );
           },
@@ -362,7 +362,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                         _selectTab(2);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           if (!mounted) return;
-                          _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => const CatalogSectionScreen(initialAction: 'add')));
+                          _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => const CatalogDataScreen(initialAction: 'add')));
                         });
                       }
                     },
@@ -430,7 +430,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             2 => CatalogTabScreen(
               key: _catalogTabKey,
               onOpenSection: (sectionKey) {
-                final page = CatalogSectionScreen.sectionPageForKey(sectionKey);
+                final page = CatalogDataScreen.sectionPageForKey(sectionKey);
                 if (page != null) _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => page));
               },
             ),

@@ -32,7 +32,6 @@ class CatalogSectionScreen extends StatefulWidget {
     this.initialSection = 'Artists',
     this.openRoyaltyReportsOnStart = false,
     this.showAppBar = true,
-    this.actionsOnly = false,
     this.initialAction,
     this.initialSearchResult,
   });
@@ -41,7 +40,6 @@ class CatalogSectionScreen extends StatefulWidget {
   final String initialSection;
   final bool openRoyaltyReportsOnStart;
   final bool showAppBar;
-  final bool actionsOnly;
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
 
@@ -1538,137 +1536,6 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
     });
   }
 
-  String _csvCell(Object? value) {
-    final text = value?.toString() ?? '';
-    return '"${text.replaceAll('"', '""')}"';
-  }
-
-  Future<void> _exportCatalogueCsv() async {
-    try {
-      final rows = <List<String>>[
-        ['type','name','legal_name','notes','release_type','release_date','upc','isrc','label','company','distributor','release_title','website','contact'],
-      ];
-      void add(String type, List<Map<String,Object?>> items, String nameKey) {
-        for (final item in items) {
-          rows.add([type, item[nameKey]?.toString() ?? '', item['legal_name']?.toString() ?? '',
-            item['notes']?.toString() ?? '', item['release_type']?.toString() ?? '',
-            item['release_date']?.toString() ?? '', item['upc']?.toString() ?? '',
-            item['isrc']?.toString() ?? '', item['label_name']?.toString() ?? '',
-            item['company_name']?.toString() ?? '', item['distributor_name']?.toString() ?? '',
-            item['release_titles']?.toString() ?? '', item['website']?.toString() ?? '',
-            item['contact']?.toString() ?? ''].map(_csvCell).toList());
-        }
-      }
-      add('Artist', _artists, 'display_name');
-      add('Label', _labels, 'name');
-      add('Company', _companies, 'name');
-      add('Distributor', _distributors, 'name');
-      add('Publisher', _publishers, 'name');
-      add('Release', _releases, 'title');
-      final csv = rows.map((row) => row.join(',')).join('\r\n');
-      final path = await FilePicker.platform.saveFile(
-        dialogTitle: 'Export Catalogue CSV', fileName: 'my_space_catalogue.csv',
-        type: FileType.custom, allowedExtensions: ['csv'],
-      );
-      if (path == null) return;
-      await File(path).writeAsString(csv, flush: true);
-      _showMessage('Catalogue exported as Excel-compatible CSV.');
-    } catch (error) { _showMessage('CSV export failed: $error'); }
-  }
-
-  List<List<String>> _parseCsv(String source) {
-    final rows = <List<String>>[];
-    var row = <String>[], cell = StringBuffer(), quoted = false;
-    for (var i = 0; i < source.length; i++) {
-      final char = source[i];
-      if (char == '"') {
-        if (quoted && i + 1 < source.length && source[i + 1] == '"') { cell.write('"'); i++; }
-        else { quoted = !quoted; }
-      } else if (char == ',' && !quoted) {
-        row.add(cell.toString()); cell = StringBuffer();
-      } else if ((char == '\n' || char == '\r') && !quoted) {
-        if (char == '\r' && i + 1 < source.length && source[i + 1] == '\n') i++;
-        row.add(cell.toString()); cell = StringBuffer();
-        if (row.any((value) => value.isNotEmpty)) rows.add(row);
-        row = <String>[];
-      } else { cell.write(char); }
-    }
-    if (cell.isNotEmpty || row.isNotEmpty) { row.add(cell.toString()); rows.add(row); }
-    return rows;
-  }
-
-  Future<void> _importCatalogueCsv() async {
-    try {
-      final picked = await FilePicker.platform.pickFiles(
-        type: FileType.custom, allowedExtensions: ['csv'], withData: true,
-      );
-      if (picked == null || picked.files.isEmpty) return;
-      final bytes = picked.files.single.bytes;
-      final path = picked.files.single.path;
-      final content = bytes != null ? utf8.decode(bytes) : (path == null ? '' : await File(path).readAsString());
-      final rows = _parseCsv(content);
-      if (rows.length < 2) { _showMessage('CSV has no catalogue rows.'); return; }
-      final headers = rows.first.map((v) => v.trim().toLowerCase()).toList();
-      String value(List<String> row, String key) {
-        final index = headers.indexOf(key);
-        return index < 0 || index >= row.length ? '' : row[index].trim();
-      }
-      var imported = 0, skipped = 0;
-      for (final row in rows.skip(1)) {
-        try {
-          final type = value(row, 'type').toLowerCase();
-          final name = value(row, 'name');
-          if (name.isEmpty) { skipped++; continue; }
-          switch (type) {
-            case 'artist':
-              if (!_artists.any((a) => a['display_name'].toString().toLowerCase() == name.toLowerCase()))
-                await _service.createArtist(name, legalName: value(row, 'legal_name').isEmpty ? null : value(row, 'legal_name'), notes: value(row, 'notes'));
-              break;
-            case 'label':
-              if (!_labels.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase())) {
-                final companyName = value(row, 'company');
-                if (companyName.isEmpty) { skipped++; continue; }
-                var companyRows = _companies;
-                if (!companyRows.any((company) => company['name'].toString().toLowerCase() == companyName.toLowerCase())) {
-                  await _service.createCompany(companyName);
-                  companyRows = await _service.companies();
-                  _companies = companyRows;
-                }
-                final company = companyRows.firstWhere((item) => item['name'].toString().toLowerCase() == companyName.toLowerCase());
-                await _service.createLabel(name, companyId: company['id'].toString(), notes: value(row, 'notes'));
-              }
-              break;
-            case 'company':
-              if (!_companies.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase()))
-                await _service.createCompany(name, notes: value(row, 'notes'));
-              break;
-            case 'distributor':
-              if (!_distributors.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase()))
-                await _service.createDistributor(name, notes: value(row, 'notes'));
-              break;
-            case 'publisher':
-              if (!_publishers.any((a) => a['name'].toString().toLowerCase() == name.toLowerCase()))
-                await _service.createPublisher(name, website: value(row, 'website').isEmpty ? null : value(row, 'website'),
-                  contact: value(row, 'contact').isEmpty ? null : value(row, 'contact'), notes: value(row, 'notes'));
-              break;
-            case 'release':
-              if (!_releases.any((a) => (a['upc'] ?? '').toString().isNotEmpty && a['upc'].toString() == value(row, 'upc') || a['title'].toString().toLowerCase() == name.toLowerCase())) skipped++;
-              else await _service.createRelease(title: name,
-                releaseType: value(row, 'release_type').isEmpty ? 'single' : value(row, 'release_type'),
-                releaseDate: value(row, 'release_date').isEmpty ? null : value(row, 'release_date'),
-                upc: value(row, 'upc').isEmpty ? null : value(row, 'upc'),
-                notes: value(row, 'notes'));
-              break;
-            default: skipped++; continue;
-          }
-          imported++;
-        } catch (_) { skipped++; }
-      }
-      await _loadRecords();
-      _showMessage('CSV import complete: $imported added, $skipped skipped. Import releases before related records.');
-    } catch (error) { _showMessage('CSV import failed: $error'); }
-  }
-
   Widget _recordCard({required Map<String, Object?> row, required String kind, required Widget leading, required String title, String? subtitle, required VoidCallback onTap}) {
     final selected = _selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
     return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: InkWell(
@@ -2072,15 +1939,6 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
 
   Future<void> openAddSheet({int initialIndex = 2}) async => _openPlusSheet(initialIndex: initialIndex);
 
-  Future<void> importCatalogue() async {
-    await _loadRecords();
-    if (mounted && !_loading && _error == null) await _importCatalogueCsv();
-  }
-
-  Future<void> exportCatalogue() async {
-    await _loadRecords();
-    if (mounted && !_loading && _error == null) await _exportCatalogueCsv();
-  }
   Future<void> openRoyaltyReports() async => _openReports();
 
   Future<void> openRightsManagement() async {
@@ -2395,7 +2253,6 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.actionsOnly) return const SizedBox.shrink();
     return Scaffold(
       appBar: widget.showAppBar ? AppBar(
         title: Text(_activeTabName),

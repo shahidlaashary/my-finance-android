@@ -19,6 +19,19 @@ class RightsManagementScreen extends StatelessWidget {
     (title: 'Territories', kind: 'Territory', icon: Icons.public_outlined),
   ];
 
+  static const _sectionKindsByKey = <String, String>{
+    'rights_holders': 'Rights Holder',
+    'ownerships': 'Ownership',
+    'licenses': 'License',
+    'claims': 'Claim',
+  };
+
+  static Widget? sectionPageForKey(String sectionKey, {bool embedded = false}) {
+    final kind = _sectionKindsByKey[sectionKey];
+    if (kind == null) return null;
+    return _RightsSectionScreen(kind: kind, embedded: embedded);
+  }
+
   static Widget sectionPage(String kind, {bool embedded = false}) =>
       _RightsSectionScreen(kind: kind, embedded: embedded);
 

@@ -786,6 +786,18 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
     );
   }
 
+  Future<void> _addTrackFromTracksScreen() async {
+    if (_releases.isEmpty) {
+      _showMessage('Add a release first, then add tracks inside its form.');
+      return;
+    }
+    final releaseId = await _chooseOne('Select Release', _releases, 'id', 'title');
+    if (releaseId == null || releaseId.isEmpty || !mounted) return;
+    final matching = _releases.where((row) => row['id']?.toString() == releaseId);
+    if (matching.isEmpty) return;
+    await _editRelease(matching.first);
+  }
+
   Future<void> _editRelease(Map<String,Object?> row) => _openForm('Release',existing:row);
   Future<void> _editNamedRecord(String kind,Map<String,Object?> row) => _openForm(kind,existing:row);
 
@@ -2302,6 +2314,14 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
                       tooltip: 'Add Release',
                       icon: const Icon(Icons.add),
                       onPressed: () => _openEmptyEntry('Release'),
+                    ),
+                  ]
+                : _activeTabName == 'Tracks'
+                ? [
+                    IconButton(
+                      tooltip: 'Add Track',
+                      icon: const Icon(Icons.add),
+                      onPressed: _addTrackFromTracksScreen,
                     ),
                   ]
                 : _activeTabName == 'Contributors'

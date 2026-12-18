@@ -2160,8 +2160,8 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final sections = <({String title, int count, IconData icon, int tab})>[
       (title: 'Artists', count: _artists.length, icon: Icons.person_outline, tab: 1),
       (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 6),
-      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 7),
-      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 8),
+      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 8),
+      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 11),
     ];
 
     Widget heading(String title, {String? subtitle, String? inlineSubtitle, Widget? trailing, double bottomGap = 10}) => Padding(

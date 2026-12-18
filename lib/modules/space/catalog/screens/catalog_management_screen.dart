@@ -75,7 +75,7 @@ class CatalogManagementScreen extends StatelessWidget {
               ),
             );
           }
-          if (index == _entries.length + 2) {
+          if (index == _entries.length + 1) {
             return Card(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
@@ -112,7 +112,7 @@ class CatalogManagementScreen extends StatelessWidget {
               ),
             );
           }
-          if (index == _entries.length + 1) {
+          if (index == _entries.length + 2) {
             return Card(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,

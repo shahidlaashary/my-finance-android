@@ -22,7 +22,8 @@ class ManagementScreen extends StatefulWidget {
     this.onOpenRoyaltyReport,
   });
 
-  final GlobalKey<CatalogueScreenState>? catalogueKey;
+  final VoidCallback? onImportCatalog;
+  final VoidCallback? onExportCatalog;
   final ValueChanged<String>? onOpenCatalogEntity;
   final ValueChanged<String>? onOpenCatalogManagement;
   final ValueChanged<String>? onOpenRightsSection;

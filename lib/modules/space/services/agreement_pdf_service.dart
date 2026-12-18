@@ -1948,10 +1948,10 @@ class AgreementPdfService {
                   (y ~/ textureCellSize) * textureColumns +
                   (x ~/ textureCellSize);
               final coarseGrain = paperPixel
-                  ? paperTexture[textureIndex] * grain * 52.5
+                  ? paperTexture[textureIndex] * grain * 26.25
                   : 0.0;
               final fineGrain = paperPixel
-                  ? (random.nextDouble() * 2 - 1) * grain * 32.5
+                  ? (random.nextDouble() * 2 - 1) * grain * 16.25
                   : 0.0;
               final noise = coarseGrain + fineGrain;
               decoded.setPixelRgb(

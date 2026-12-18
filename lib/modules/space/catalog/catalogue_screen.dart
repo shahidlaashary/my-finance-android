@@ -2128,9 +2128,9 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
 
-  void _openCatalogueSection(int index) {
-    if (index < 0 || index >= _catalogueTabNames.length) return;
-    _showCatalogueSection(_catalogueTabNames[index]);
+  void _openCatalogueSection(String section) {
+    if (!_catalogueTabNames.contains(section)) return;
+    _showCatalogueSection(section);
   }
 
   String _formatActivityTimestamp(Object? rawValue) {
@@ -2157,11 +2157,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final withoutTracks = _releases.where((row) => ((row['track_count'] as num?)?.toInt() ?? 0) == 0).length;
     final healthIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
 
-    final sections = <({String title, int count, IconData icon, int tab})>[
-      (title: 'Artists', count: _artists.length, icon: Icons.person_outline, tab: 1),
-      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, tab: 6),
-      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, tab: 8),
-      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, tab: 11),
+    final sections = <({String title, int count, IconData icon, String section})>[
+      (title: 'Artists', count: _artists.length, icon: Icons.person_outline, section: 'Artists'),
+      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, section: 'Releases'),
+      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, section: 'Compositions'),
+      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, section: 'Royalties'),
     ];
 
     Widget heading(String title, {String? subtitle, String? inlineSubtitle, Widget? trailing, double bottomGap = 10}) => Padding(
@@ -2195,11 +2195,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       ]),
     );
 
-    Widget metricCard(({String title, int count, IconData icon, int tab}) item) => Card(
+    Widget metricCard(({String title, int count, IconData icon, String section}) item) => Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _openCatalogueSection(item.tab),
+        onTap: () => _openCatalogueSection(item.section),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

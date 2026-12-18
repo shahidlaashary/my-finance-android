@@ -355,6 +355,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                             .join(' • '),
                       ].where((value) => value.isNotEmpty).toList();
                       return Card(child: ListTile(
+                        contentPadding: const EdgeInsets.only(left: 16, right: 8),
                         leading: CircleAvatar(
                           backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                           child: Icon(Icons.handshake_outlined, color: Theme.of(context).colorScheme.onPrimaryContainer)),
@@ -373,12 +374,10 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                                 )).toList(),
                               ),
                         onTap: () => _showDetails(context, row),
-                        trailing: Transform.translate(
-                          offset: const Offset(8, 0),
-                          child: PopupMenuButton<String>(
-                            useRootNavigator: true,
+                        trailing: PopupMenuButton<String>(
+                          useRootNavigator: true,
                           position: PopupMenuPosition.under,
-                          padding: EdgeInsets.zero,
+                          child: const Icon(Icons.more_vert_rounded),
                           onSelected: (value) async {
                             if (value == 'edit') {
                               await _openForm(row);
@@ -447,7 +446,6 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               ]),
                             ),
                             ],
-                          ),
                         ),
                       ));
                     },

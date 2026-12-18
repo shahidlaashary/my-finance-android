@@ -57,6 +57,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   Future<void> _load() async {
     if (mounted) setState(() { _loading = true; _error = null; });
     try {
+      await _catalogue.ensureDefaultTerritories();
       final values = await Future.wait<dynamic>([
         _catalogue.artists(), _catalogue.releaseCatalogue(), _compositions.compositions(),
         _royalties.allRecords(), _catalogue.releaseTrackHealthSummary(), _catalogue.recentCatalogueActivity(),

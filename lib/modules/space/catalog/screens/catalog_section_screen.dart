@@ -4,10 +4,6 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
-
-part 'catalog_management_sections.dart';
-part 'industry_partners_sections.dart';
-part 'rights_management_sections.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -27,6 +23,10 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+
+part 'catalog_management_sections.dart';
+part 'industry_partners_sections.dart';
+part 'rights_management_sections.dart';
 
 /// Shared Catalog section host. Each section is opened through a stable key.
 class CatalogSectionScreen extends StatefulWidget {

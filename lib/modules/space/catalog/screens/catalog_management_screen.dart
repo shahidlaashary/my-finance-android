@@ -1073,3 +1073,49 @@ Future<void> _openTrackForm(Map<String, Object?> release) async {
 Future<void> _editRoyalty(Map<String, Object?> row) =>
       _openForm('Royalty', existing: row);
 }
+
+
+extension _CatalogManagementAddActions on CatalogDataScreenState {
+Future<void> _openPlusSheet({int initialIndex = 2}) async {
+    final actions = <String, IconData>{
+      'Artist': Icons.person_outline,
+      'Composition': Icons.library_music_outlined,
+      'Release': Icons.album_outlined,
+      'Rights': Icons.verified_user_outlined,
+      'Royalty': Icons.payments_outlined,
+    };
+    await showCataloguePlusSheet(
+      context: context,
+      title: 'Add to Catalogue',
+      initialIndex: initialIndex,
+      actions: actions.entries.map((entry) => CataloguePlusAction(
+        label: entry.key,
+        title: 'Add ${entry.key}',
+        icon: entry.value,
+        formBuilder: (formContext) {
+          final save = (Map<String, Object?> values) async {
+            await _saveEntry(entry.key, values);
+            if (formContext.mounted) Navigator.pop(formContext);
+          };
+          return switch (entry.key) {
+            'Artist' => ArtistForm(artists: _artists, labels: _labels, publishers: _publishers,
+              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+            'Release' => ReleaseForm(artists: _artists, labels: _labels, publishers: _publishers,
+              companies: _companies, distributors: _distributors, releases: _releases,
+              platforms: _platforms,
+              audioFiles: _audioFiles, onSave: save),
+            'Composition' => CompositionForm(artists: _artists, labels: _labels, publishers: _publishers,
+              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
+            'Rights' => const CatalogueRightsForm(),
+            'Royalty' => RoyaltyForms(artists: _artists, labels: _labels, publishers: _publishers,
+              distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
+              wallets: _wallets, rightsHolders: _rightsHolders, ownerships: _ownerships,
+              receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
+              onSave: save),
+            _ => throw StateError('Unsupported catalogue form.'),
+          };
+        },
+      )).toList(),
+    );
+  }
+}

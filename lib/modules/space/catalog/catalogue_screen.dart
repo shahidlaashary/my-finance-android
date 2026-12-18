@@ -2128,8 +2128,16 @@ class CatalogueScreenState extends State<CatalogueScreen> {
   }
 
 
-  void _openCatalogueSection(String section) {
-    if (!_catalogueTabNames.contains(section)) return;
+  static const _catalogueSectionNamesByKey = <String, String>{
+    'artists': 'Artists',
+    'releases': 'Releases',
+    'compositions': 'Compositions',
+    'royalties': 'Royalties',
+  };
+
+  void _openCatalogueSection(String sectionKey) {
+    final section = _catalogueSectionNamesByKey[sectionKey];
+    if (section == null || !_catalogueTabNames.contains(section)) return;
     _showCatalogueSection(section);
   }
 
@@ -2157,11 +2165,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
     final withoutTracks = _releases.where((row) => ((row['track_count'] as num?)?.toInt() ?? 0) == 0).length;
     final healthIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
 
-    final sections = <({String title, int count, IconData icon, String section})>[
-      (title: 'Artists', count: _artists.length, icon: Icons.person_outline, section: 'Artists'),
-      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, section: 'Releases'),
-      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, section: 'Compositions'),
-      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, section: 'Royalties'),
+    final sections = <({String title, int count, IconData icon, String sectionKey})>[
+      (title: 'Artists', count: _artists.length, icon: Icons.person_outline, sectionKey: 'artists'),
+      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, sectionKey: 'releases'),
+      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, sectionKey: 'compositions'),
+      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, sectionKey: 'royalties'),
     ];
 
     Widget heading(String title, {String? subtitle, String? inlineSubtitle, Widget? trailing, double bottomGap = 10}) => Padding(
@@ -2195,11 +2203,11 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       ]),
     );
 
-    Widget metricCard(({String title, int count, IconData icon, String section}) item) => Card(
+    Widget metricCard(({String title, int count, IconData icon, String sectionKey}) item) => Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _openCatalogueSection(item.section),
+        onTap: () => _openCatalogueSection(item.sectionKey),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

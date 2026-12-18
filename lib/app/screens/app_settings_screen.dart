@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/app/screens/app_modules_settings_screen.dart';
 import 'package:my_finance/core/theme/appearance_settings_service.dart';
 import 'package:my_finance/features/backup_restore/screens/backup_restore_screen.dart';
 import 'package:my_finance/features/security/screens/app_lock_screen.dart';
@@ -47,6 +48,12 @@ class AppSettingsScreen extends StatelessWidget {
               context,
               const GeneralAppPreferencesScreen(),
             ),
+          ),
+          _SettingsInfoTile(
+            icon: Icons.dashboard_customize_outlined,
+            title: 'App Modules',
+            subtitle: 'Turn optional app modules on or off',
+            onTap: () => _openScreen(context, const AppModulesSettingsScreen()),
           ),
           _SettingsInfoTile(
             icon: Icons.palette_outlined,

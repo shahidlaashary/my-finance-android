@@ -38,35 +38,35 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     for (final index in const [1, 2, 3, 4, 5, 6])
       index: _SpaceTabNavigatorObserver(_onTabNavigationChanged),
   };
-  int _selectedTabIndex = 2;
+  int _selectedTabIndex = 5;
   bool _suppressNextPageHaptic = false;
   late final PageController _pageController;
-  static const List<int> _swipeOrder = [3, 5, 6, 1, 2, 4];
+  static const List<int> _swipeOrder = [1, 2, 3, 4, 5, 6];
   int? _catalogueReturnTabIndex;
   String _catalogueSectionTitle = 'Catalog';
 
   // Shared labels keep the bottom navigation and AppBar in sync.
   static const Map<int, String> _tabLabels = {
-    1: 'Rights',
-    2: 'Docs',
-    3: 'AI Music',
-    4: 'Work',
-    5: 'Catalog',
-    6: 'C-ID',
+    1: 'AI Music',
+    2: 'Catalog',
+    3: 'C-ID',
+    4: 'Rights',
+    5: 'Docs',
+    6: 'Work',
   };
 
   static const Map<int, IconData> _tabIcons = {
-    1: Icons.gavel_rounded,
-    2: Icons.description_outlined,
-    3: Icons.auto_awesome_rounded,
-    4: Icons.work_outline_rounded,
-    5: Icons.library_music_outlined,
-    6: Icons.fingerprint_rounded,
+    1: Icons.auto_awesome_rounded,
+    2: Icons.library_music_outlined,
+    3: Icons.fingerprint_rounded,
+    4: Icons.gavel_rounded,
+    5: Icons.description_outlined,
+    6: Icons.work_outline_rounded,
   };
 
-  String get _appBarTitle => _selectedTabIndex == 5
+  String get _appBarTitle => _selectedTabIndex == 2
       ? _catalogueSectionTitle
-      : (_selectedTabIndex == 6
+      : (_selectedTabIndex == 3
           ? 'Content ID'
           : (_tabLabels[_selectedTabIndex] ?? 'My Space'));
 
@@ -103,7 +103,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       _suppressNextPageHaptic = false;
       setState(() {
         _selectedTabIndex = index;
-        if (index != 5) _catalogueReturnTabIndex = null;
+        if (index != 2) _catalogueReturnTabIndex = null;
       });
     }
   }
@@ -117,7 +117,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   Future<void> _openAgreementForm() async {
     if (!mounted) return;
-    _selectTab(4);
+    _selectTab(6);
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
     await showAgreementFormSheet(context);
@@ -136,13 +136,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           catalogueKey: _catalogueKey,
           onOpenCatalogueRecord: (record) {
             final returnTab = _selectedTabIndex;
-            setState(() => _catalogueReturnTabIndex = returnTab == 5 ? null : returnTab);
-            _selectTab(5);
+            setState(() => _catalogueReturnTabIndex = returnTab == 2 ? null : returnTab);
+            _selectTab(2);
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _catalogueKey.currentState?.openSearchResult(record);
             });
           },
-          showEStampScanner: _selectedTabIndex == 4,
+          showEStampScanner: _selectedTabIndex == 6,
           onOpenAgreement: (record) async {
             await _workKey.currentState?.openAgreementDetails(record);
           },
@@ -223,14 +223,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  bool get _canHandleCatalogueBack => _selectedTabIndex == 5 &&
+  bool get _canHandleCatalogueBack => _selectedTabIndex == 2 &&
       ((_catalogueKey.currentState?.canGoBack ?? false) ||
           _catalogueReturnTabIndex != null);
 
   bool get _activeTabCanPop =>
       _tabNavigatorObservers[_selectedTabIndex]?.canPop ?? false;
   bool get _canHandleAiMusicBack =>
-      _selectedTabIndex == 3 && !(_aiMusicKey.currentState?.isHomeSection ?? true);
+      _selectedTabIndex == 1 && !(_aiMusicKey.currentState?.isHomeSection ?? true);
   bool get _canHandleBack =>
       _activeTabCanPop || _canHandleCatalogueBack || _canHandleAiMusicBack;
 
@@ -295,7 +295,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           color: Theme.of(context).colorScheme.onSurface,
         )),
         actions: [
-          if (_selectedTabIndex == 3)
+          if (_selectedTabIndex == 1)
             PopupMenuButton<int>(
               tooltip: 'AI Music settings',
               icon: const Icon(Icons.settings_outlined),
@@ -344,7 +344,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               children: [
                 Expanded(
                   child: Row(
-                    children: [3, 5, 6]
+                    children: [1, 2, 3]
                         .map((index) => Expanded(child: _navItem(index)))
                         .toList(),
                   ),
@@ -395,7 +395,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                   ),
                 Expanded(
                   child: Row(
-                    children: [1, 2, 4]
+                    children: [4, 5, 6]
                         .map((index) => Expanded(child: _navItem(index)))
                         .toList(),
                   ),
@@ -420,7 +420,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Widget _buildRightsTab() {
     return _RightsTabScreen(
       onOpenSection: (kind) {
-        _tabNavigatorKeys[1]?.currentState?.push<void>(
+        _tabNavigatorKeys[4]?.currentState?.push<void>(
           MaterialPageRoute<void>(
             builder: (_) => RightsManagementScreen.sectionPage(kind),
           ),
@@ -437,18 +437,18 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         MaterialPageRoute<void>(
           settings: RouteSettings(name: 'my-space-tab-$index'),
           builder: (_) => switch (index) {
-            1 => _buildRightsTab(),
-            2 => SpaceDocumentsScreen(key: _documentsKey),
-            3 => AiMusicScreen(key: _aiMusicKey),
-            4 => WorkScreen(key: _workKey),
-            5 => CatalogueScreen(
+            1 => AiMusicScreen(key: _aiMusicKey),
+            2 => CatalogueScreen(
               key: _catalogueKey,
               onSectionChanged: (title) {
                 if (!mounted || _catalogueSectionTitle == title) return;
                 setState(() => _catalogueSectionTitle = title);
               },
             ),
-            6 => const ContentIdScreen(embedded: true),
+            3 => const ContentIdScreen(embedded: true),
+            4 => _buildRightsTab(),
+            5 => SpaceDocumentsScreen(key: _documentsKey),
+            6 => WorkScreen(key: _workKey),
             _ => const SizedBox.shrink(),
           },
         ),

@@ -1811,15 +1811,24 @@ class AgreementPdfService {
             throw StateError('Unable to process scanned agreement page.');
           }
 
-          // Use a responsive curve so small slider movements produce a
-          // visible change. Zero remains a true off state for every effect.
+          // Slider percentages remain unchanged (0-100 in 5% steps).
+          // Keep Scan Intensity on its existing curve while using a direct,
+          // lower linear response for the other effects so low settings stay subtle.
           double effectStrength(String key, double fallback) {
-            final value = ((config[key] as num?)?.toDouble() ?? fallback)
-                .clamp(0.0, 100.0) / 100.0;
+            return (((config[key] as num?)?.toDouble() ?? fallback)
+                    .clamp(0.0, 100.0) / 100.0)
+                .toDouble();
+          }
+
+          double scanIntensityStrength(String key, double fallback) {
+            final value = (((config[key] as num?)?.toDouble() ?? fallback)
+                    .clamp(0.0, 100.0) / 100.0)
+                .toDouble();
             return math.sqrt(value);
           }
 
-          final intensity = effectStrength('scannedPdfScanIntensity', 35);
+          final intensity =
+              scanIntensityStrength('scannedPdfScanIntensity', 35);
           final age = effectStrength('scannedPdfPaperAge', 15);
           final damage = effectStrength('scannedPdfPaperDamage', 5);
           final grain = effectStrength('scannedPdfGrain', 20);

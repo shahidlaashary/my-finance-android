@@ -43,6 +43,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   Widget _catalogManagementScreen(BuildContext context) => CatalogManagementScreen(
         onOpenSection: (section) => widget.onOpenCatalogManagement?.call(section),
+        onOpenRoyaltyReport: () => widget.onOpenRoyaltyReport?.call(),
         onOpenImportExport: () => _open(
           context,
           ImportExportScreen(
@@ -154,11 +155,10 @@ class _ManagementScreenState extends State<ManagementScreen> {
               context,
               icon: Icons.assessment_rounded,
               title: 'Reports Center',
-              subtitle: 'Open royalty and Content ID reports',
+              subtitle: 'Open Content ID reports',
               onTap: () => _open(
                 context,
                 ReportsCenterScreen(
-                  onOpenRoyaltyReport: () => widget.onOpenRoyaltyReport?.call(),
                   onOpenContentIdReports: () => _open(
                     context,
                     const content_id_reports.ReportsScreen(),

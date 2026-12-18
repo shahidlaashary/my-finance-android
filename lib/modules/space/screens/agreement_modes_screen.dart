@@ -1462,9 +1462,8 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
             AgreementModeService.scannedPdfEffectDefaults[key],
     };
     try {
-      // Keep the sample and the settings used by Share in sync.
-      await _service.saveScannedPdfEffect(scanConfig);
-      if (!mounted) return;
+      // Open the sample immediately; settings are saved from the preview's
+      // Save action, so storage I/O does not delay the first display.
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) => AgreementScannedPreviewScreen(
@@ -1737,6 +1736,9 @@ class _AgreementScannedPreviewScreenState
       sample,
       pageFormat: pageFormat,
       scanConfig: widget.scanConfig,
+      // A 1x raster is sufficient for an on-screen sample and processes
+      // roughly one quarter as many pixels as the full-resolution PDF.
+      renderScale: 1.0,
     );
   }
 

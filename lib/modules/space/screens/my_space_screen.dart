@@ -159,18 +159,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           catalogueKey: _catalogueKey,
           onOpenRightsSection: (kind) {
             if (!mounted) return;
-            final section = switch (kind) {
-              'Rights Holder' => 'Rights Holders',
-              'Ownership' => 'Ownerships',
-              'License' => 'Licenses',
-              'Claim' => 'Claims',
-              _ => null,
-            };
-            if (section == null) return;
+            final Widget destination = kind == 'Territory'
+                ? const CatalogueScreen(initialSection: 'Territories', showAppBar: true)
+                : RightsManagementScreen.sectionPage(kind);
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
-              MaterialPageRoute<void>(
-                builder: (_) => CatalogueScreen(initialSection: section, showAppBar: true),
-              ),
+              MaterialPageRoute<void>(builder: (_) => destination),
             );
           },
           onOpenRoyaltyReport: () {

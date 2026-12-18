@@ -1689,7 +1689,6 @@ class AgreementPdfService {
                   width: qrSize + 50 + qrHorizontalOffset,
                   height: qrSize,
                   child: pw.Stack(
-                    clip: false,
                     children: [
                       pw.Align(
                         alignment: pw.Alignment.topCenter,

@@ -1480,23 +1480,6 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
     }
   }
 
-  Future<void> _saveScannedPdfEffectDraft() async {
-    final scanConfig = <String, Object?>{
-      for (final key in AgreementModeService.scannedPdfEffectKeys)
-        key: _config[key] ??
-            AgreementModeService.scannedPdfEffectDefaults[key],
-    };
-    try {
-      await _service.saveScannedPdfEffect(scanConfig);
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Unable to save scanned PDF settings: $error')),
-        );
-      }
-    }
-  }
-
   Widget _scanEffectSlider(String label, String key) {
     final value = ((_config[key] as num?)?.toDouble() ?? 0)
         .clamp(0.0, 100.0)
@@ -1516,7 +1499,6 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
           onChanged: (next) {
             setState(() => _config[key] = next);
           },
-          onChangeEnd: (_) => _saveScannedPdfEffectDraft(),
         ),
       ],
     );
@@ -1552,7 +1534,6 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                   setState(() {
                     _config['scannedPdfEffectEnabled'] = value;
                   });
-                  _saveScannedPdfEffectDraft();
                 },
               ),
             ]),
@@ -1746,29 +1727,7 @@ class _AgreementScannedPreviewScreenState
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Scanned PDF Sample'),
-      actions: [
-        TextButton(
-          onPressed: () async {
-            try {
-              await AgreementModeService.instance.saveScannedPdfEffect(
-                widget.scanConfig,
-              );
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Scanned PDF effect settings saved.')),
-              );
-              Navigator.pop(context);
-            } catch (error) {
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Unable to save scanned PDF settings: $error')),
-              );
-            }
-          },
-          child: const Text('Save'),
-        ),
-        const SizedBox(width: 8),
-      ],
+      actions: const [],
     ),
     body: FutureBuilder<Uint8List>(
       future: _scannedPdfFuture,

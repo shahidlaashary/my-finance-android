@@ -1045,7 +1045,7 @@ Future<void> _openTrackForm(
                     try {
                       if (editing) {
                         await _service.updateReleaseTrack(
-                          id: existing['id'].toString(),
+                          id: existing!['id'].toString(),
                           title: titleController.text.trim(),
                           isrc: isrcController.text.trim(),
                           mediaFileId: mediaFileId,

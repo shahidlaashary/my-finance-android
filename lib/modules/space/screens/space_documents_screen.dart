@@ -858,7 +858,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
       margin: const EdgeInsets.only(bottom: 9),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
         child: Row(
           children: [
             Expanded(

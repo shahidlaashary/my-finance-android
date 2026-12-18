@@ -16,8 +16,7 @@ class ImportExportScreen extends StatefulWidget {
 
 class _ImportExportScreenState extends State<ImportExportScreen> {
   final _service = CatalogImportExportService();
-  final Set<String> _selectedCategories =
-      CatalogImportExportService.categories.keys.toSet();
+  final Set<String> _selectedCategories = <String>{};
   bool _working = false;
   bool _showExportOptions = true;
 

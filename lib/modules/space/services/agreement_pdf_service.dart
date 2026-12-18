@@ -1609,8 +1609,10 @@ class AgreementPdfService {
         displayConfig['qrVerificationText']?.toString() ??
             'Scan for online verification';
     final vendorStamp = _vendorStampWidget(data);
-    final vendorStampPosition =
-        displayConfig['vendorStampPosition']?.toString() ?? 'belowQrCode';
+    final vendorStampHorizontalOffset =
+        (displayConfig['vendorStampHorizontalOffset'] as num?)?.toDouble() ?? 0.0;
+    final vendorStampVerticalOffset =
+        (displayConfig['vendorStampVerticalOffset'] as num?)?.toDouble() ?? 0.0;
     pw.Widget fieldRow(List<String> row, int index) => pw.Padding(
       padding: const pw.EdgeInsets.only(bottom: fieldBottomPadding),
       child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
@@ -1702,11 +1704,10 @@ class AgreementPdfService {
                           ),
                         ),
                       ),
-                      if (vendorStamp != null &&
-                          vendorStampPosition == 'belowQrCode')
+                      if (vendorStamp != null)
                         pw.Positioned(
-                          left: 0,
-                          top: qrSize + 22,
+                          left: vendorStampHorizontalOffset,
+                          top: qrSize + 22 + vendorStampVerticalOffset,
                           child: vendorStamp,
                         ),
                     ],
@@ -1740,24 +1741,16 @@ class AgreementPdfService {
               pw.SizedBox(height: 8),
             ...fields.skip(3).toList().asMap().entries
               .map((entry) => fieldRow(entry.value, entry.key + 3)),
-            if (vendorStamp != null &&
-                vendorStampPosition == 'belowDetails')
-              vendorStamp,
             if (declarationEnabled) ...[
               pw.SizedBox(height: 8),
               declarationWidget,
             ],
-            if (vendorStamp != null &&
-                vendorStampPosition == 'belowDeclaration')
-              vendorStamp,
           ],
         ),
         if ((data['agreement_stage'] as num?)?.toInt() == 2) ...[
           pw.SizedBox(height: 10),
           ..._buildEStampAgreementSection(data, multilingualFont: templateUrduFont),
         ],
-        if (vendorStamp != null && vendorStampPosition == 'afterAgreement')
-          vendorStamp,
       ],
     ));
     return document.save();

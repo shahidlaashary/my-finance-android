@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Entry point for the seven shared Catalog management areas.
-/// CRUD remains owned by the existing catalogue and rights forms.
+/// Entry point for the existing Catalog management areas.
+/// Each item opens its existing catalogue list and CRUD flow.
 class CatalogManagementScreen extends StatelessWidget {
   const CatalogManagementScreen({super.key, required this.onOpenSection});
 
@@ -14,7 +14,6 @@ class CatalogManagementScreen extends StatelessWidget {
     (title: 'Releases', subtitle: 'Manage releases and their details', section: 'Releases', icon: Icons.album_outlined),
     (title: 'Tracks', subtitle: 'Manage tracks within releases', section: 'Tracks', icon: Icons.audiotrack_outlined),
     (title: 'Stores / Platforms', subtitle: 'Manage music, video and download platforms', section: 'Stores / Platforms', icon: Icons.public_outlined),
-    (title: 'Territories', subtitle: 'Manage rights territories', section: 'Territories', icon: Icons.public_outlined),
   ];
 
   @override

@@ -858,7 +858,43 @@ class CatalogueService {
       throw ArgumentError('Release Track ID and title are required.');
     }
     if (code != null && code.isNotEmpty &&
-        !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}
+        !RegExp(r'^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$').hasMatch(code)) {
+      throw ArgumentError('ISRC must use the standard 12-character format.');
+    }
+    final values = <String, Object?>{
+      'title': name,
+      'isrc': code == null || code.isEmpty ? null : code,
+      'media_file_id': mediaId.isEmpty ? null : mediaId,
+      'notes': notes?.trim(),
+      'updated_at': _now(),
+    };
+    if (aiGenerated != null) {
+      values['ai_generated'] = aiGenerated ? 1 : 0;
+    }
+    if (updateCredits) {
+      values.addAll({
+        'artist_source': artistSource == 'other' ? 'other' : 'release',
+        'artist_id': artistSource == 'other' && artistId?.trim().isNotEmpty == true
+            ? artistId!.trim()
+            : null,
+        'composer_artist_id': composerArtistId?.trim().isNotEmpty == true
+            ? composerArtistId!.trim()
+            : null,
+        'lyricist_artist_id': lyricistArtistId?.trim().isNotEmpty == true
+            ? lyricistArtistId!.trim()
+            : null,
+        'feature_artist_id': featureArtistId?.trim().isNotEmpty == true
+            ? featureArtistId!.trim()
+            : null,
+      });
+    }
+    await (await _db).update(
+      'release_tracks',
+      values,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 
   Future<void> replaceReleaseTracks(String releaseId, List<Map<String, Object?>> tracks) async {
     final db = await _db;

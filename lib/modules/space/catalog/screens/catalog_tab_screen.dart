@@ -18,6 +18,40 @@ class _CatalogTabScreenState extends State<CatalogTabScreen> {
   int _artists = 0, _releases = 0, _compositionsCount = 0, _royaltiesCount = 0;
   int _missingUpc = 0, _missingArtwork = 0, _missingIsrc = 0, _releaseCount = 0, _missingTracks = 0;
   List<Map<String, Object?>> _activity = [];
+  Future<List<Map<String, Object?>>> searchCatalogueRecords(String query) async {
+    final values = await Future.wait<dynamic>([
+      _catalogue.artists(), _catalogue.labels(), _catalogue.companies(),
+      _catalogue.distributors(), _catalogue.releaseCatalogue(),
+      _compositions.compositions(), _royalties.allRecords(),
+    ]);
+    final results = <Map<String, Object?>>[];
+    void addRows(List<Map<String, Object?>> rows, String kind, String Function(Map<String, Object?>) title,
+        List<String?> Function(Map<String, Object?>) fields, String Function(Map<String, Object?>) subtitle) {
+      final terms = query.toLowerCase().split(RegExp(r'\\s+')).where((t) => t.isNotEmpty);
+      for (final row in rows) {
+        final searchable = fields(row).whereType<String>().join(' ').toLowerCase();
+        if (terms.every(searchable.contains)) results.add({'kind': kind, 'title': title(row), 'subtitle': subtitle(row), 'row': row});
+      }
+    }
+    addRows(values[0] as List<Map<String, Object?>>, 'Artist', (r) => r['display_name']?.toString() ?? '',
+      (r) => [r['display_name']?.toString(), r['legal_name']?.toString(), r['notes']?.toString()], (r) => r['legal_name']?.toString() ?? 'Artist');
+    addRows(values[1] as List<Map<String, Object?>>, 'Label', (r) => r['name']?.toString() ?? '',
+      (r) => [r['name']?.toString(), r['notes']?.toString()], (_) => 'Record label');
+    addRows(values[2] as List<Map<String, Object?>>, 'Company', (r) => r['name']?.toString() ?? '',
+      (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString(), r['notes']?.toString()], (_) => 'Company');
+    addRows(values[3] as List<Map<String, Object?>>, 'Distributor', (r) => r['name']?.toString() ?? '',
+      (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString(), r['notes']?.toString()], (_) => 'Distributor');
+    addRows(values[4] as List<Map<String, Object?>>, 'Release', (r) => r['title']?.toString() ?? '',
+      (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(), r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString(), r['notes']?.toString()],
+      (r) => [r['release_type']?.toString(), r['upc']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
+    addRows(values[5] as List<Map<String, Object?>>, 'Composition', (r) => r['title']?.toString() ?? '',
+      (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(), r['composers']?.toString(), r['lyricists']?.toString(), r['notes']?.toString()],
+      (r) => 'ISWC: ${r['iswc'] ?? 'Not assigned'}');
+    addRows(values[6] as List<Map<String, Object?>>, 'Royalty', (r) => ((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'] ?? '').toString(),
+      (r) => [r['rights_holder_name']?.toString(), r['payee_name']?.toString(), r['status']?.toString(), r['reference']?.toString()], (r) => r['status']?.toString() ?? 'Royalty');
+    return results;
+  }
+
   @override
   void initState() { super.initState(); _load(); }
   Future<void> _load() async {

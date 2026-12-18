@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'catalog_reports_screen.dart';
 
 /// Entry point for the existing Catalog management areas.
 /// Each item opens its existing catalogue list and CRUD flow.
@@ -30,10 +31,51 @@ class CatalogManagementScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Catalog Management')),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        itemCount: _entries.length + 2,
+        itemCount: _entries.length + 3,
         separatorBuilder: (_, __) => const SizedBox(height: 9),
         itemBuilder: (context, index) {
           if (index == _entries.length) {
+            return Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CatalogReportsScreen(),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(Icons.analytics_outlined, color: colors.primary),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Reports', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 2),
+                            Text('Detailed reports for your catalog', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+          if (index == _entries.length + 2) {
             return Card(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,

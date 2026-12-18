@@ -7,21 +7,21 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'widgets/catalogue_plus_sheet.dart';
-import 'widgets/catalogue_forms.dart';
-import 'widgets/royalty_report.dart';
-import 'widgets/royalty_forms.dart';
-import 'widgets/catalogue_rights_form.dart';
-import 'screens/rights_management_screen.dart';
-import 'services/royalty_service.dart';
+import '../widgets/catalogue_plus_sheet.dart';
+import '../widgets/catalogue_forms.dart';
+import '../widgets/royalty_report.dart';
+import '../widgets/royalty_forms.dart';
+import '../widgets/catalogue_rights_form.dart';
+import 'rights_management_screen.dart';
+import '../services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
-import 'services/catalogue_service.dart';
-import 'screens/distribution_management_screen.dart';
+import '../services/catalogue_service.dart';
+import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'services/composition_service.dart';
+import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 
 /// Shared Catalog section host. Each section is opened through a stable key.
@@ -71,7 +71,7 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
   final GlobalKey<NavigatorState> _sectionNavigatorKey =
       GlobalKey<NavigatorState>();
   final ValueNotifier<int> _viewRevision = ValueNotifier<int>(0);
-  late final _CatalogueSectionNavigatorObserver _sectionNavigatorObserver =
+  late final _CatalogSectionNavigatorObserver _sectionNavigatorObserver =
       _CatalogSectionNavigatorObserver(_onSectionRouteChanged);
 
   void _setState(VoidCallback callback) {

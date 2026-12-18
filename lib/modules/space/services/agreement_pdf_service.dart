@@ -1801,8 +1801,8 @@ class AgreementPdfService {
           // transparent page backgrounds; scan ageing/grain must operate on
           // actual paper pixels rather than transparent pixels.
           final raster = await page.render(
-            width: (page.width * renderScale).round().clamp(1, 10000),
-            height: (page.height * renderScale).round().clamp(1, 10000),
+            width: (page.width * renderScale).clamp(1.0, 10000.0),
+            height: (page.height * renderScale).clamp(1.0, 10000.0),
             format: pdfx.PdfPageImageFormat.jpeg,
             backgroundColor: '#ffffff',
           );

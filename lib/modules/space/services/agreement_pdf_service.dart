@@ -1904,7 +1904,7 @@ class AgreementPdfService {
                 final paperWeight = ((luminance - 100) / 155)
                     .clamp(0.0, 1.0)
                     .toDouble();
-                final ageOpacity = age * 0.28 * paperWeight;
+                final ageOpacity = age * 0.14 * paperWeight;
                 red = red * (1 - ageOpacity) + 226 * ageOpacity;
                 green = green * (1 - ageOpacity) + 211 * ageOpacity;
                 blue = blue * (1 - ageOpacity) + 181 * ageOpacity;
@@ -1926,7 +1926,7 @@ class AgreementPdfService {
                   : (1 - cornerDistance / centerDistance)
                       .clamp(0.0, 1.0)
                       .toDouble();
-              final shadowOpacity = edgeShadow * cornerFactor * 0.28;
+              final shadowOpacity = edgeShadow * cornerFactor * 0.14;
               red *= 1 - shadowOpacity;
               green *= 1 - shadowOpacity;
               blue *= 1 - shadowOpacity;
@@ -1938,10 +1938,10 @@ class AgreementPdfService {
                   (y ~/ textureCellSize) * textureColumns +
                   (x ~/ textureCellSize);
               final coarseGrain = paperPixel
-                  ? paperTexture[textureIndex] * grain * 10.0
+                  ? paperTexture[textureIndex] * grain * 5.0
                   : 0.0;
               final fineGrain = paperPixel
-                  ? (random.nextDouble() * 2 - 1) * grain * 6.0
+                  ? (random.nextDouble() * 2 - 1) * grain * 3.0
                   : 0.0;
               final noise = coarseGrain + fineGrain;
               decoded.setPixelRgb(

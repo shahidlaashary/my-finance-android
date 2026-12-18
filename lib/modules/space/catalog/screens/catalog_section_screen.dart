@@ -2155,7 +2155,7 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
   }
 
 
-  static const _catalogueSectionNamesByKey = _sectionNamesByKey;
+  static const _catalogueSectionNamesByKey = CatalogSectionScreen._sectionNamesByKey;
 
   void _openCatalogueSection(String sectionKey) {
     final section = _catalogueSectionNamesByKey[sectionKey];
@@ -2959,7 +2959,7 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
 }
 
 class _CatalogSectionNavigatorObserver extends NavigatorObserver {
-  _CatalogueSectionNavigatorObserver(this.onChanged);
+  _CatalogSectionNavigatorObserver(this.onChanged);
 
   final ValueChanged<String?> onChanged;
 

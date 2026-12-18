@@ -24,6 +24,24 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 
+/// Dashboard entry point for the Catalog tab. CatalogueScreen remains the
+/// section host used for individual catalogue lists and detail flows.
+class _CatalogTabScreen extends StatelessWidget {
+  const _CatalogTabScreen({
+    required this.catalogueKey,
+    this.onSectionChanged,
+  });
+
+  final GlobalKey<CatalogueScreenState> catalogueKey;
+  final ValueChanged<String>? onSectionChanged;
+
+  @override
+  Widget build(BuildContext context) => CatalogueScreen(
+        key: catalogueKey,
+        onSectionChanged: onSectionChanged,
+      );
+}
+
 /// My Space Business Catalog. Uses Studio media records only where needed.
 class CatalogueScreen extends StatefulWidget {
   const CatalogueScreen({

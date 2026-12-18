@@ -186,3 +186,82 @@ Future<void> _deleteContributor(Map<String, Object?> row) async {
     await _refreshRecords();
   }
 }
+
+
+extension _IndustryPartnerSaveActions on CatalogDataScreenState {
+  Future<void> _saveIndustryPartnerEntry(
+    String kind,
+    Map<String, Object?> data, {
+    Map<String, Object?>? existing,
+  }) async {
+    final name = data['name'] as String? ?? '';
+    final rawNotes = (data['notes'] as String? ?? '').trim();
+    final notes = rawNotes.isEmpty ? null : rawNotes;
+    final editing = existing != null;
+    if (kind == 'Label') {
+      final companyId = data['labelCompanyId']?.toString() ?? '';
+      final website = (data['website'] as String? ?? '').trim();
+      final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+      final email = (data['email'] as String? ?? '').trim();
+      final phone = (data['phone'] as String? ?? '').trim();
+      if (editing) await _service.updateLabel(existing['id'].toString(), name,
+        companyId: companyId, website: website.isEmpty ? null : website,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
+      else await _service.createLabel(name, companyId: companyId,
+        website: website.isEmpty ? null : website,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
+    } else if (kind == 'Publisher') {
+      final website = (data['website'] as String? ?? '').trim();
+      final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+      final email = (data['email'] as String? ?? '').trim();
+      final phone = (data['phone'] as String? ?? '').trim();
+      final address = (data['address'] as String? ?? '').trim();
+      final country = (data['country'] as String? ?? '').trim();
+      if (editing) await _service.updatePublisher(existing['id'].toString(), name,
+        website: website.isEmpty ? null : website, contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+      else await _service.createPublisher(name,
+        website: website.isEmpty ? null : website, contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+    } else if (kind == 'Distributor') {
+      final website = (data['website'] as String? ?? '').trim();
+      final portalUrl = (data['portalUrl'] as String? ?? '').trim();
+      final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+      final email = (data['email'] as String? ?? '').trim();
+      final phone = (data['phone'] as String? ?? '').trim();
+      final address = (data['address'] as String? ?? '').trim();
+      final country = (data['country'] as String? ?? '').trim();
+      if (editing) await _service.updateDistributor(existing['id'].toString(), name,
+        website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+      else await _service.createDistributor(name,
+        website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+    } else if (kind == 'Company') {
+      final website = (data['website'] as String? ?? '').trim();
+      final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+      final email = (data['email'] as String? ?? '').trim();
+      final phone = (data['phone'] as String? ?? '').trim();
+      final address = (data['address'] as String? ?? '').trim();
+      final country = (data['country'] as String? ?? '').trim();
+      if (editing) await _service.updateCompany(existing['id'].toString(), name,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
+        country: country.isEmpty ? null : country, notes: notes);
+      else await _service.createCompany(name,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
+        country: country.isEmpty ? null : country, notes: notes);
+    }
+  }
+}

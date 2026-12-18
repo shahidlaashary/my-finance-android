@@ -2363,7 +2363,7 @@ class CatalogueScreenState extends State<CatalogueScreen> {
             ? [
                 PopupMenuButton<String>(
                   tooltip: 'Manage territories',
-                  icon: const Icon(Icons.hub_outlined),
+                  icon: const Icon(Icons.add),
                   onSelected: (value) => _openTerritoryEditor(
                     initialType: value,
                   ),

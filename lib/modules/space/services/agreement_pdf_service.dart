@@ -1948,25 +1948,59 @@ class AgreementPdfService {
             }
           }
 
-          // Visible but controlled paper marks; only light paper pixels are
-          // affected, so printed text and signatures remain intact.
-          final speckCount =
-              (width * height / 360 * damage).round();
-          for (var i = 0; i < speckCount; i++) {
+          // Natural paper ageing: irregular, softly feathered foxing and
+          // moisture stains instead of repeated circular specks. Each stain
+          // has its own shape, tone and orientation; only paper is affected.
+          final stainCount = (width * height / 18000 * damage).round();
+          for (var i = 0; i < stainCount; i++) {
             final centerX = random.nextInt(width);
             final centerY = random.nextInt(height);
-            final radius = 2 + random.nextInt(6);
-            for (var dy = -radius; dy <= radius; dy++) {
-              for (var dx = -radius; dx <= radius; dx++) {
-                if (dx * dx + dy * dy > radius * radius) continue;
+            final radiusX = 9 + random.nextInt(25);
+            final radiusY = 7 + random.nextInt(21);
+            final rotation = random.nextDouble() * math.pi;
+            final phase = random.nextDouble() * math.pi * 2;
+            final stainOpacity = (.045 + damage * .075) *
+                (.65 + random.nextDouble() * .35);
+            final stainTone = random.nextInt(3);
+            final stainColor = switch (stainTone) {
+              0 => (142, 105, 70),
+              1 => (166, 132, 94),
+              _ => (126, 112, 91),
+            };
+            for (var dy = -radiusY - 2; dy <= radiusY + 2; dy++) {
+              for (var dx = -radiusX - 2; dx <= radiusX + 2; dx++) {
                 final x = centerX + dx;
                 final y = centerY + dy;
                 if (x < 0 || x >= width || y < 0 || y >= height) continue;
+                final rotatedX =
+                    (dx * math.cos(rotation) + dy * math.sin(rotation)) /
+                        radiusX;
+                final rotatedY =
+                    (-dx * math.sin(rotation) + dy * math.cos(rotation)) /
+                        radiusY;
+                final angle = math.atan2(rotatedY, rotatedX);
+                final contour = 1 +
+                    .14 * math.sin(angle * 3 + phase) +
+                    .09 * math.cos(angle * 5 - phase) +
+                    .05 * math.sin(angle * 7 + phase * .7);
+                final distance = math.sqrt(
+                    rotatedX * rotatedX + rotatedY * rotatedY);
+                final feather = ((contour - distance) / .32)
+                    .clamp(0.0, 1.0)
+                    .toDouble();
+                if (feather <= 0) continue;
                 final pixel = decoded.getPixel(x, y);
                 final luminance =
                     pixel.r * .299 + pixel.g * .587 + pixel.b * .114;
                 if (luminance > 150) {
-                  blendPixel(x, y, 75, 38, 12, .375 + damage * .125);
+                  blendPixel(
+                    x,
+                    y,
+                    stainColor.$1,
+                    stainColor.$2,
+                    stainColor.$3,
+                    stainOpacity * feather,
+                  );
                 }
               }
             }

@@ -1,6 +1,6 @@
-part of 'catalog_section_screen.dart';
+part of 'catalog_data_screen.dart';
 
-extension _CatalogManagementPages on CatalogSectionScreenState {
+extension _CatalogManagementPages on CatalogDataScreenState {
   Widget? _catalogManagementPage(String section) {
     return switch (section) {
       'Artists' => _catalogueList(

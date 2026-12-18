@@ -141,13 +141,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             _selectTab(2);
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!mounted) return;
-              final page = switch (record['kind']?.toString()) {
+              final pageKey = switch (record['kind']?.toString()) {
                 'Artist' => 'artists', 'Label' => 'labels', 'Company' => 'companies',
                 'Distributor' => 'distributors', 'Release' => 'releases',
                 'Composition' => 'compositions', 'Royalty' => 'royalties', _ => 'artists',
               };
-              final page = CatalogDataScreen.pageForKey(page);
-              if (page != null) _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(
+              final destination = CatalogDataScreen.pageForKey(pageKey);
+              if (destination != null) _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(
                 builder: (_) => CatalogDataScreen(
                   initialPage: switch (page) {
                     'labels' => 'Labels', 'companies' => 'Companies', 'distributors' => 'Distributors',

@@ -71,24 +71,24 @@ class RightsManagementScreen extends StatelessWidget {
               ),
             );
           }
-          final page = _recordTypes[index];
+          final recordType = _recordTypes[index];
           return Card(
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: ListTile(
-              leading: Icon(page.icon, color: Theme.of(context).colorScheme.primary),
-              title: Text(page.title),
+              leading: Icon(recordType.icon, color: Theme.of(context).colorScheme.primary),
+              title: Text(recordType.title),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () {
                 final callback = onOpenPage;
                 if (callback != null) {
-                  callback(page.kind);
+                  callback(recordType.kind);
                 } else {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => page.kind == 'Territory'
+                      builder: (_) => recordType.kind == 'Territory'
                           ? CatalogDataScreen.pageForKey('territories')!
-                          : page(page.kind),
+                          : RightsManagementScreen.page(recordType.kind),
                     ),
                   );
                 }

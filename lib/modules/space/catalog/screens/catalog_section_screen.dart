@@ -174,10 +174,6 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
         await _openReports(replaceSectionStack: true);
       } else if (widget.initialAction == 'add') {
         await openAddSheet();
-      } else if (widget.initialAction == 'import') {
-        await importCatalogue();
-      } else if (widget.initialAction == 'export') {
-        await exportCatalogue();
       } else if (widget.initialSearchResult != null) {
         await openSearchResult(widget.initialSearchResult!);
       }

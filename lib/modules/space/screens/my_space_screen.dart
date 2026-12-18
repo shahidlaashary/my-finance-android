@@ -431,8 +431,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           settings: RouteSettings(name: 'my-space-tab-$index'),
           builder: (_) => switch (index) {
             1 => AiMusicScreen(key: _aiMusicKey),
-            2 => CatalogueScreen(
-              key: _catalogueKey,
+            2 => _CatalogTabScreen(
+              catalogueKey: _catalogueKey,
               onSectionChanged: (title) {
                 if (!mounted || _catalogueSectionTitle == title) return;
                 setState(() => _catalogueSectionTitle = title);

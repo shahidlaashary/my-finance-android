@@ -373,8 +373,10 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                                 )).toList(),
                               ),
                         onTap: () => _showDetails(context, row),
-                        trailing: PopupMenuButton<String>(
-                          useRootNavigator: true,
+                        trailing: Transform.translate(
+                          offset: const Offset(8, 0),
+                          child: PopupMenuButton<String>(
+                            useRootNavigator: true,
                           position: PopupMenuPosition.under,
                           padding: EdgeInsets.zero,
                           onSelected: (value) async {
@@ -444,7 +446,8 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                                 Text(_agreementUiText('Delete', 'حذف کریں')),
                               ]),
                             ),
-                          ],
+                            ],
+                          ),
                         ),
                       ));
                     },

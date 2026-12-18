@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import '../catalogue_screen.dart';
 import '../widgets/rights_forms.dart';
 import '../services/rights_management_service.dart';
 import 'rights_reports_screen.dart';
@@ -15,6 +16,7 @@ class RightsManagementScreen extends StatelessWidget {
     (title: 'Ownerships', kind: 'Ownership', icon: Icons.verified_user_outlined),
     (title: 'Licenses', kind: 'License', icon: Icons.description_outlined),
     (title: 'Claims', kind: 'Claim', icon: Icons.gavel_rounded),
+    (title: 'Territories', kind: 'Territory', icon: Icons.public_outlined),
   ];
 
   static Widget sectionPage(String kind, {bool embedded = false}) =>
@@ -71,7 +73,9 @@ class RightsManagementScreen extends StatelessWidget {
                 } else {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => sectionPage(section.kind),
+                      builder: (_) => section.kind == 'Territory'
+                          ? const CatalogueScreen(initialSection: 'Territories', showAppBar: true)
+                          : sectionPage(section.kind),
                     ),
                   );
                 }

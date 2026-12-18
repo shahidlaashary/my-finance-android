@@ -335,17 +335,42 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                         applicantName,
                         reasonTitle,
                       ].where((value) => value.isNotEmpty).join(' • ');
-                      final subtitle = [
-                        row['party_two']?.toString().trim() ?? '',
-                        _localizedAgreementStatus(row['status']?.toString()) ?? '',
-                      ].where((value) => value.isNotEmpty).join(' • ');
+                      final agreementMode = _agreementModeForRow(row);
+                      final agreementStatus =
+                          _localizedAgreementStatus(row['status']?.toString()) ?? '';
+                      final secondParty = row['party_two']?.toString().trim() ?? '';
+                      final rawAgreementDate =
+                          row['agreement_date']?.toString().trim() ?? '';
+                      final parsedAgreementDate = DateTime.tryParse(rawAgreementDate);
+                      final agreementDateLabel = parsedAgreementDate == null
+                          ? rawAgreementDate
+                          : '${parsedAgreementDate.day.toString().padLeft(2, '0')} ${_agreementMonthName(parsedAgreementDate.month)} ${parsedAgreementDate.year}';
+                      final detailRows = [
+                        [agreementMode, agreementStatus]
+                            .where((value) => value.isNotEmpty)
+                            .join(' • '),
+                        [secondParty, agreementDateLabel]
+                            .where((value) => value.isNotEmpty)
+                            .join(' • '),
+                      ].where((value) => value.isNotEmpty).toList();
                       return Card(child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                           child: Icon(Icons.handshake_outlined, color: Theme.of(context).colorScheme.onPrimaryContainer)),
                         title: Text(cardTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(subtitle.isEmpty ? (row['description']?.toString() ?? '') : subtitle,
-                          maxLines: 2, overflow: TextOverflow.ellipsis),
+                        subtitle: detailRows.isEmpty
+                            ? Text(row['description']?.toString() ?? '',
+                                maxLines: 1, overflow: TextOverflow.ellipsis)
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: detailRows.map((value) => Text(
+                                  value,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                )).toList(),
+                              ),
                         onTap: () => _showDetails(context, row),
                         trailing: PopupMenuButton<String>(
                           useRootNavigator: true,
@@ -428,6 +453,11 @@ class AgreementsScreenState extends State<AgreementsScreen> {
       );
     },
   );
+
+  String _agreementMonthName(int month) => const [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ][month - 1];
 
   String? _localizedAgreementStatus(String? status) {
     if (status == null) return null;

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/screens/agreement_modes_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/screens/manage_vendors_screen.dart';
-import 'package:my_finance/modules/space/screens/import_export_catalog_screen.dart';
+import 'package:my_finance/modules/space/screens/import_export_screen.dart';
 import 'package:my_finance/modules/space/screens/industry_partners_screen.dart';
 import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_management_screen.dart';
@@ -45,7 +45,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
         onOpenSection: (section) => widget.onOpenCatalogManagement?.call(section),
         onOpenImportExport: () => _open(
           context,
-          ImportExportCatalogScreen(
+          ImportExportScreen(
             onImport: () => widget.onImportCatalog?.call(),
             onExport: () => widget.onExportCatalog?.call(),
           ),

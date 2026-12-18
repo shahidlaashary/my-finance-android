@@ -112,7 +112,6 @@ class AgreementModeService {
       'lineSpacing': 3.0,
       'barcodeEnabled': true,
       'qrCodeEnabled': true,
-      'vendorStampPosition': 'belowQrCode',
       if (format == 'E-Stamp') ...{
         'visible': true,
         'vendorStampRequired': false,

@@ -1220,7 +1220,7 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                                 ]),
                               )
-                            : Column(children: _recentActivity.asMap().entries.map((entry) {
+                            : Column(children: _recentActivity.take(6).toList().asMap().entries.map((entry) {
                                 final index = entry.key;
                                 final item = entry.value;
                                 final kind = item['kind']?.toString() ?? 'Record';
@@ -1231,7 +1231,7 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
                                   'Claim' => Icons.gavel_rounded,
                                   _ => Icons.history_rounded,
                                 };
-                                final isLast = index == _recentActivity.length - 1;
+                                final isLast = index == _recentActivity.take(6).length - 1;
                                 final activityText = '$kind • ${item['action'] ?? 'Updated'} • ${_formatActivityTimestamp(item['activity_at'])}';
                                 return Padding(
                                   padding: EdgeInsets.only(bottom: isLast ? 0 : 12),

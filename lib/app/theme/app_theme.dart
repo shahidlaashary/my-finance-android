@@ -137,7 +137,7 @@ class AppTheme {
 
     // Explicit Material 3 tonal roles keep every dark component on one
     // coherent neutral-blue surface scale instead of mixing generated tones.
-    final scheme = p.brightness == Brightness.dark
+    final presetScheme = p.brightness == Brightness.dark
         ? baseScheme.copyWith(
             primary: const Color(0xFFE6AD8D),
             onPrimary: const Color(0xFF402719),
@@ -213,6 +213,14 @@ class AppTheme {
                 surfaceTint: const Color(0xFF985B3D),
               )
             : baseScheme;
+
+    // Shared 15% primary tint for icon containers and other primary-container surfaces.
+    // Deriving it from the active preset keeps the color consistent across themes.
+    final scheme = presetScheme.copyWith(
+      primaryContainer: Color.lerp(p.surface, p.primary, 0.15)!,
+      onPrimaryContainer: p.primary,
+    );
+
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(13),

@@ -1844,7 +1844,6 @@ class AgreementPdfService {
           // Use low-frequency paper variation as well as fine grain.
           // Tiny single-pixel noise disappears when the PDF is fitted to screen,
           // so larger texture cells keep the preview and shared PDF visibly scanned.
-          final edgeBand = math.min(width, height) * .14;
           const textureCellSize = 12;
           final textureColumns = (width / textureCellSize).ceil();
           final textureRows = (height / textureCellSize).ceil();
@@ -1918,18 +1917,23 @@ class AgreementPdfService {
                 blue = blue * (1 - ageOpacity) + 88 * ageOpacity;
               }
 
-              // Edge shadow is a page-level scanner effect; apply it over
-              // both paper and printed areas for a natural edge falloff.
-              final edgeDistance = math.min(
-                math.min(x, width - 1 - x),
-                math.min(y, height - 1 - y),
-              ).toDouble();
-              final edgeFactor = edgeBand <= 0
+              // Corner-led shadow: strongest at all four page corners,
+              // fading smoothly toward zero at the page center. Using the
+              // nearest corner avoids a rectangular inner border.
+              final cornerX = math.min(x, width - 1 - x).toDouble();
+              final cornerY = math.min(y, height - 1 - y).toDouble();
+              final cornerDistance =
+                  math.sqrt(cornerX * cornerX + cornerY * cornerY);
+              final centerDistance = math.sqrt(
+                (width / 2) * (width / 2) +
+                    (height / 2) * (height / 2),
+              );
+              final cornerFactor = centerDistance <= 0
                   ? 0.0
-                  : ((edgeBand - edgeDistance) / edgeBand)
+                  : (1 - cornerDistance / centerDistance)
                       .clamp(0.0, 1.0)
                       .toDouble();
-              final shadowOpacity = edgeShadow * edgeFactor * 0.5;
+              final shadowOpacity = edgeShadow * cornerFactor * 0.5;
               red *= 1 - shadowOpacity;
               green *= 1 - shadowOpacity;
               blue *= 1 - shadowOpacity;

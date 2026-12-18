@@ -29,7 +29,6 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 
 part 'catalog_management_screen.dart';
 part 'industry_partners_screen.dart';
-import 'rights_management_hub_screen.dart';
 
 part 'rights_management_screen.dart';
 part 'catalogue_form_actions.dart';

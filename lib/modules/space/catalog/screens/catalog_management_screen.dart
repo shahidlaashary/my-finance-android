@@ -7,12 +7,10 @@ class CatalogManagementScreen extends StatelessWidget {
   const CatalogManagementScreen({
     super.key,
     required this.onOpenSection,
-    required this.onOpenImportExport,
     required this.onOpenRoyaltyReport,
   });
 
   final ValueChanged<String> onOpenSection;
-  final VoidCallback onOpenImportExport;
   final VoidCallback onOpenRoyaltyReport;
 
   static const _entries = <({String title, String subtitle, String sectionKey, IconData icon})>[
@@ -31,7 +29,7 @@ class CatalogManagementScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Catalog Management')),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        itemCount: _entries.length + 3,
+        itemCount: _entries.length + 2,
         separatorBuilder: (_, __) => const SizedBox(height: 9),
         itemBuilder: (context, index) {
           if (index == _entries.length) {
@@ -102,43 +100,6 @@ class CatalogManagementScreen extends StatelessWidget {
                             Text('Royalty Report', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                             const SizedBox(height: 2),
                             Text('View royalty reports for your catalog', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right_rounded),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }
-          if (index == _entries.length + 2) {
-            return Card(
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onOpenImportExport,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: colors.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(Icons.import_export_rounded, color: colors.primary),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Import & Export', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                            const SizedBox(height: 2),
-                            Text('Import or export a complete Catalog backup', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                           ],
                         ),
                       ),

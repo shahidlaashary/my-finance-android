@@ -20,6 +20,32 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
   bool _working = false;
   bool _showExportOptions = true;
 
+  static const _categoryGroups = <String, List<String>>{
+    'Catalog': [
+      'Artists',
+      'Releases',
+      'Tracks',
+      'Compositions',
+      'Contributors',
+      'Territories',
+      'Stores / Platforms',
+      'Distribution Setup',
+    ],
+    'Industry Partners': [
+      'Labels',
+      'Companies',
+      'Publishers',
+      'Distributors',
+    ],
+    'Rights Management': [
+      'Rights Holders',
+      'Ownerships',
+      'Licenses',
+      'Claims',
+      'Royalties',
+    ],
+  };
+
   void _message(String value) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -168,20 +194,71 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
               ],
             ),
             const Divider(height: 12),
-            ...categories.map((category) => CheckboxListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(category, style: theme.textTheme.bodyMedium),
-              value: _selectedCategories.contains(category),
-              onChanged: _working ? null : (checked) => setState(() {
-                if (checked == true) {
-                  _selectedCategories.add(category);
-                } else {
-                  _selectedCategories.remove(category);
-                }
-              }),
-            )),
+            ..._categoryGroups.entries.expand((group) {
+              final groupCategories = group.value;
+              final selectedCount = groupCategories
+                  .where(_selectedCategories.contains)
+                  .length;
+              final allSelected = selectedCount == groupCategories.length;
+              final noneSelected = selectedCount == 0;
+              return <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 2),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          group.key,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '$selectedCount/${groupCategories.length}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                CheckboxListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(
+                    'Select all ${group.key}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  value: allSelected ? true : (noneSelected ? false : null),
+                  tristate: true,
+                  onChanged: _working ? null : (checked) => setState(() {
+                    if (checked == true) {
+                      _selectedCategories.addAll(groupCategories);
+                    } else {
+                      _selectedCategories.removeAll(groupCategories);
+                    }
+                  }),
+                ),
+                ...groupCategories.map((category) => CheckboxListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.only(left: 16),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(category, style: theme.textTheme.bodyMedium),
+                  value: _selectedCategories.contains(category),
+                  onChanged: _working ? null : (checked) => setState(() {
+                    if (checked == true) {
+                      _selectedCategories.add(category);
+                    } else {
+                      _selectedCategories.remove(category);
+                    }
+                  }),
+                )),
+              ];
+            }),
             const SizedBox(height: 4),
             Text(
               'Required linked categories may be included automatically to preserve Catalog relationships. Catalog ID and setup metadata is always included.',

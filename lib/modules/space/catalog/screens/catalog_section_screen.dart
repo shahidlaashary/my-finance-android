@@ -4,6 +4,10 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
+
+part 'catalog_management_sections.dart';
+part 'industry_partners_sections.dart';
+part 'rights_management_sections.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -2931,191 +2935,10 @@ class CatalogSectionScreenState extends State<CatalogSectionScreen> {
         ]),
       ));
     }
-    return switch (section) {
-      'Artists' => _catalogueList(
-        _visibleRows(_artists, 'Artists'),
-        (artist) => _artistListTile(artist),
-        'No artists yet',
-        'Add artists once and reuse them in composition credits.',
-        Icons.people_outline,
-        tabName: 'Artists',
-        listLayout: true,
-      ),
-      'Labels' => _catalogueList(
-        _visibleRows(_labels, 'Labels'),
-        (row) => _namedEntityListTile(
-          row: row, kind: 'Label', title: row['name'].toString(),
-          subtitle: 'Company: ${row['company_name'] ?? '—'}',
-          icon: Icons.label_outline, onTap: () => _showLabel(row),
-        ),
-        'No labels yet', 'Add record labels for your releases.',
-        Icons.label_outline, tabName: 'Labels', listLayout: true,
-      ),
-      'Companies' => _catalogueList(
-        _visibleRows(_companies, 'Companies'),
-        (row) => _namedEntityListTile(
-          row: row, kind: 'Company', title: row['name'].toString(),
-          subtitle: 'Own company', icon: Icons.business_outlined,
-          onTap: () => _showNamedRecord('Company', row),
-        ),
-        'No companies yet', 'Add your own companies; labels are linked to a company.',
-        Icons.business_outlined, tabName: 'Companies', listLayout: true,
-      ),
-      'Publishers' => _catalogueList(
-        _visibleRows(_publishers, 'Publishers'),
-        (row) => _namedEntityListTile(
-          row: row, kind: 'Publisher', title: row['name'].toString(),
-          subtitle: 'Publishing company', icon: Icons.account_balance_outlined,
-          onTap: () => _showNamedRecord('Publisher', row),
-        ),
-        'No publishers yet', 'Manage independent publishing companies used by compositions.',
-        Icons.account_balance_outlined, tabName: 'Publishers', listLayout: true,
-      ),
-      'Stores / Platforms' => _catalogueList(
-        _visibleRows(_platforms, 'Stores / Platforms'),
-        (row) => _namedEntityListTile(
-          row: row, kind: 'Platform', title: row['name'].toString(),
-          subtitle: '${switch (row['platform_type']) {
-            'streaming' => 'Streaming',
-            'download_store' => 'Download Store',
-            'video_platform' => 'Video Platform',
-            _ => 'Platform',
-          }} • ${row['is_active'] == 1 ? 'Active' : 'Inactive'}',
-          icon: Icons.public_outlined,
-          onTap: () {},
-          onEdit: () => _openForm('Platform', existing: row),
-        ),
-        'No stores / platforms yet',
-        'Manage streaming services, download stores and video platforms.',
-        Icons.public_outlined, tabName: 'Stores / Platforms', listLayout: true,
-      ),
-      'Distributors' => _catalogueList(
-        _visibleRows(_distributors, 'Distributors'),
-        (row) => _namedEntityListTile(
-          row: row, kind: 'Distributor', title: row['name'].toString(),
-          subtitle: 'Distribution company', icon: Icons.local_shipping_outlined,
-          onTap: () => _showNamedRecord('Distributor', row),
-        ),
-        'No distributors yet', 'Manage distribution companies for your releases.',
-        Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true,
-      ),
-      'Releases' => _catalogueList(
-        _visibleRows(_releases, 'Releases'),
-        (release) => _namedEntityListTile(
-          row: release,
-          kind: 'Release',
-          title: release['title'].toString(),
-          subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}',
-          icon: Icons.album_outlined,
-          onTap: () => _showRelease(release),
-          onEdit: () => _editRelease(release),
-        ),
-        'No releases yet',
-        'Add a Single, EP or Album to start your music catalogue.',
-        Icons.album_outlined,
-        tabName: 'Releases',
-        listLayout: true,
-      ),
-      'Tracks' => _catalogueList(
-        _visibleRows(_releaseTracks, 'Tracks'),
-        (track) {
-          final matchingReleases = _releases.where((row) => row['id']?.toString() == track['release_id']?.toString()).toList();
-          final release = matchingReleases.isEmpty ? null : matchingReleases.first;
-          return Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              dense: true,
-              leading: const CircleAvatar(child: Icon(Icons.audiotrack_outlined)),
-              title: Text(track['title']?.toString() ?? 'Untitled track'),
-              subtitle: Text('${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}'),
-              trailing: const Icon(Icons.edit_outlined, size: 19),
-              onTap: release == null ? null : () => _editRelease(release),
-            ),
-          );
-        },
-        'No tracks yet',
-        'Tracks are created and edited inside their existing Release form.',
-        Icons.audiotrack_outlined,
-        tabName: 'Tracks',
-        listLayout: true,
-      ),
-      'Contributors' => _catalogueList(
-        _visibleRows(_contributors, 'Contributors'),
-        (row) => _namedEntityListTile(
-          row: row, kind: 'Contributor',
-          title: row['display_name']?.toString() ?? '',
-          subtitle: (row['contributor_roles']?.toString() ?? '').isEmpty ? 'No roles assigned' : row['contributor_roles'].toString(),
-          icon: Icons.groups_outlined,
-          onTap: () => _openContributorProfileEditor(existing: row),
-          onEdit: () => _openContributorProfileEditor(existing: row),
-          onDelete: () => _deleteContributor(row),
-        ),
-        'No contributors yet',
-        'Add contributor profiles, then assign their professional roles.',
-        Icons.groups_outlined,
-        tabName: 'Contributors',
-        listLayout: true,
-      ),
-      'Territories' => _catalogueList(
-        _visibleRows(_territories, 'Territories'),
-        (row) => _namedEntityListTile(
-          row: row, kind: 'Territory',
-          title: row['name']?.toString() ?? '',
-          subtitle: row['territory_type'] == 'region'
-              ? 'Region'
-              : 'Country • ${row['parent_region'] ?? '—'}',
-          icon: Icons.public_outlined,
-          onTap: () {},
-          onEdit: () => _openTerritoryEditor(existing: row),
-          onDelete: () => _deleteTerritory(row),
-        ),
-        'No territories yet',
-        'Manage the same regions and countries used in Rights Management territory selection.',
-        Icons.public_outlined, tabName: 'Territories', listLayout: true,
-      ),
-      'Compositions' => _catalogueList(
-        _visibleRows(_compositions, 'Compositions'),
-        (composition) => _namedEntityListTile(
-          row: composition,
-          kind: 'Composition',
-          title: composition['title'].toString(),
-          subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}',
-          icon: Icons.library_music_outlined,
-          onTap: () => _showComposition(composition),
-          onEdit: () => _openForm('Composition', existing: composition),
-        ),
-        'No compositions yet',
-        'Register compositions, composers, lyricists, ISWC and publishing details.',
-        Icons.library_music_outlined,
-        tabName: 'Compositions',
-        listLayout: true,
-      ),
-      'Rights Holders' => RightsManagementScreen.sectionPage('Rights Holder', embedded: true),
-      'Ownerships' => RightsManagementScreen.sectionPage('Ownership', embedded: true),
-      'Licenses' => RightsManagementScreen.sectionPage('License', embedded: true),
-      'Claims' => RightsManagementScreen.sectionPage('Claim', embedded: true),
-      'Royalties' => _catalogueList(
-        _visibleRows(_royalties, 'Royalties'),
-        (royalty) => _namedEntityListTile(
-          row: royalty,
-          kind: 'Royalty',
-          title: ((royalty['type'] == 'publisher' ? royalty['publisher'] : royalty['distributor']) ?? royalty['rights_holder_name'] ?? royalty['payee_name'] ?? 'Royalty').toString(),
-          subtitle: royalty['record_type'] == 'received'
-              ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}'
-              : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}',
-          icon: Icons.payments_outlined,
-          onTap: () => _editRoyalty(royalty),
-          onEdit: () => _editRoyalty(royalty),
-        ),
-        'No royalty records yet',
-        'Record royalty periods, gross earnings, deductions and payments.',
-        Icons.payments_outlined,
-        tabName: 'Royalties',
-        listLayout: true,
-      ),
-      _ => _overviewPage(),
-    };
+    return _catalogManagementSectionPage(section) ??
+        _industryPartnersSectionPage(section) ??
+        _rightsManagementSectionPage(section) ??
+        _overviewPage();
   }
 
 }

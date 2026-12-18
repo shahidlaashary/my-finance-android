@@ -329,16 +329,16 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
                       final row = filteredRows[index];
-                      final cardTitle = (row['template_title_snapshot']?.toString().trim().isNotEmpty ?? false)
-                          ? row['template_title_snapshot'].toString()
-                          : (row['title']?.toString() ?? '');
-                      final reason = row['category']?.toString().trim() ?? '';
+                      final applicantName = row['party_one']?.toString().trim() ?? '';
+                      final reasonTitle = row['category']?.toString().trim() ?? '';
+                      final cardTitle = [
+                        applicantName,
+                        reasonTitle,
+                      ].where((value) => value.isNotEmpty).join(' • ');
                       final subtitle = [
-                        if (reason.isNotEmpty) '${_agreementUiText('Reason', 'وجہ')}: $reason',
-                        row['party_one'],
-                        row['party_two'],
-                        _localizedAgreementStatus(row['status']?.toString()),
-                      ].where((v) => v != null && v.toString().trim().isNotEmpty).join(' • ');
+                        row['party_two']?.toString().trim() ?? '',
+                        _localizedAgreementStatus(row['status']?.toString()) ?? '',
+                      ].where((value) => value.isNotEmpty).join(' • ');
                       return Card(child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: Theme.of(context).colorScheme.primaryContainer,

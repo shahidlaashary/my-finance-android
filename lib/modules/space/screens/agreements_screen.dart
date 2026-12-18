@@ -339,6 +339,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                       final agreementStatus =
                           _localizedAgreementStatus(row['status']?.toString()) ?? '';
                       final secondParty = row['party_two']?.toString().trim() ?? '';
+                      final description = row['description']?.toString().trim() ?? '';
                       final rawAgreementDate =
                           row['agreement_date']?.toString().trim() ?? '';
                       final parsedAgreementDate = DateTime.tryParse(rawAgreementDate);
@@ -349,7 +350,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                         [agreementMode, agreementStatus]
                             .where((value) => value.isNotEmpty)
                             .join(' • '),
-                        [secondParty, agreementDateLabel]
+                        [secondParty, description, agreementDateLabel]
                             .where((value) => value.isNotEmpty)
                             .join(' • '),
                       ].where((value) => value.isNotEmpty).toList();

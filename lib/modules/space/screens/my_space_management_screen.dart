@@ -43,6 +43,13 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   Widget _catalogManagementScreen(BuildContext context) => CatalogManagementScreen(
         onOpenSection: (section) => widget.onOpenCatalogManagement?.call(section),
+        onOpenImportExport: () => _open(
+          context,
+          ImportExportCatalogScreen(
+            onImport: () => widget.onImportCatalog?.call(),
+            onExport: () => widget.onExportCatalog?.call(),
+          ),
+        ),
       );
 
   Widget _industryPartnersScreen(BuildContext context) => IndustryPartnersScreen(
@@ -139,20 +146,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
                   onOpenSection: (kind) {
                     widget.onOpenRightsSection?.call(kind);
                   },
-                ),
-              ),
-            ),
-            const SizedBox(height: 9),
-            _entry(
-              context,
-              icon: Icons.import_export_rounded,
-              title: 'Import & Export Catalog',
-              subtitle: 'Import or export catalog CSV',
-              onTap: () => _open(
-                context,
-                ImportExportCatalogScreen(
-                  onImport: () => widget.onImportCatalog?.call(),
-                  onExport: () => widget.onExportCatalog?.call(),
                 ),
               ),
             ),

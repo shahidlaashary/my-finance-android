@@ -624,7 +624,7 @@ Future<void> _saveEntry(
         }
       }
       if (editing) {
-        await _service.updateRelease(id: existing['id'].toString(), title: name,
+        await _service.updateRelease(id: existing!['id'].toString(), title: name,
           releaseType: releaseType, releaseDate: date.isEmpty ? null : date,
           upc: upc.isEmpty ? null : upc, labelId: labelId, companyId: companyId,
           distributorId: distributorId, notes: notes, artworkPath: artworkPath,

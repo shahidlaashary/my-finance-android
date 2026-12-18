@@ -2387,7 +2387,15 @@ class CatalogueScreenState extends State<CatalogueScreen> {
                   ],
                 ),
               ]
-            : _activeTabName == 'Contributors'
+            : _activeTabName == 'Artists'
+                ? [
+                    IconButton(
+                      tooltip: 'Add Artist',
+                      icon: const Icon(Icons.add),
+                      onPressed: () => _openEmptyEntry('Artist'),
+                    ),
+                  ]
+                : _activeTabName == 'Contributors'
                 ? [
                     IconButton(
                       tooltip: 'Add Contributor',
@@ -2427,7 +2435,6 @@ class CatalogueScreenState extends State<CatalogueScreen> {
       ),
       floatingActionButton: switch (_activeTabName) {
         'Contributors' => null,
-                'Artists' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Artist'), icon: const Icon(Icons.add), label: const Text('Add Artist')),
         'Releases' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Release'), icon: const Icon(Icons.add), label: const Text('Add Release')),
         'Compositions' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Composition'), icon: const Icon(Icons.add), label: const Text('Add Composition')),
         'Royalties' => FloatingActionButton.extended(onPressed: () => _openEmptyEntry('Royalty'), icon: const Icon(Icons.add), label: const Text('Add Royalty')),

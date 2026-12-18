@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:math';
-
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
@@ -38,6 +36,10 @@ class CatalogImportExportService {
     'release_platform_distribution_territories',
     'composition_publishers',
     'composition_credits',
+    'distribution_connections',
+    'release_distribution_routes',
+    'distribution_connection_platforms',
+    'distribution_delivery_attempts',
     'royalty_records',
   ];
 

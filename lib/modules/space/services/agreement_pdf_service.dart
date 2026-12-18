@@ -1883,7 +1883,7 @@ class AgreementPdfService {
               red = red * (1 - desaturation) + gray * desaturation;
               green = green * (1 - desaturation) + gray * desaturation;
               blue = blue * (1 - desaturation) + gray * desaturation;
-              final contrast = 1 + intensity * 3.2;
+              final contrast = 1 + intensity * 0.65;
               red = ((red - 128) * contrast + 128).clamp(0, 255).toDouble();
               green = ((green - 128) * contrast + 128).clamp(0, 255).toDouble();
               blue = ((blue - 128) * contrast + 128).clamp(0, 255).toDouble();
@@ -1914,10 +1914,10 @@ class AgreementPdfService {
                 final paperWeight = ((luminance - 100) / 155)
                     .clamp(0.0, 1.0)
                     .toDouble();
-                final ageOpacity = age * 0.5 * paperWeight;
-                red = red * (1 - ageOpacity) + 205 * ageOpacity;
-                green = green * (1 - ageOpacity) + 150 * ageOpacity;
-                blue = blue * (1 - ageOpacity) + 88 * ageOpacity;
+                final ageOpacity = age * 0.28 * paperWeight;
+                red = red * (1 - ageOpacity) + 226 * ageOpacity;
+                green = green * (1 - ageOpacity) + 211 * ageOpacity;
+                blue = blue * (1 - ageOpacity) + 181 * ageOpacity;
               }
 
               // Corner-led shadow: strongest at all four page corners,
@@ -1936,7 +1936,7 @@ class AgreementPdfService {
                   : (1 - cornerDistance / centerDistance)
                       .clamp(0.0, 1.0)
                       .toDouble();
-              final shadowOpacity = edgeShadow * cornerFactor * 0.5;
+              final shadowOpacity = edgeShadow * cornerFactor * 0.28;
               red *= 1 - shadowOpacity;
               green *= 1 - shadowOpacity;
               blue *= 1 - shadowOpacity;
@@ -1948,10 +1948,10 @@ class AgreementPdfService {
                   (y ~/ textureCellSize) * textureColumns +
                   (x ~/ textureCellSize);
               final coarseGrain = paperPixel
-                  ? paperTexture[textureIndex] * grain * 26.25
+                  ? paperTexture[textureIndex] * grain * 10.0
                   : 0.0;
               final fineGrain = paperPixel
-                  ? (random.nextDouble() * 2 - 1) * grain * 16.25
+                  ? (random.nextDouble() * 2 - 1) * grain * 6.0
                   : 0.0;
               final noise = coarseGrain + fineGrain;
               decoded.setPixelRgb(
@@ -1975,13 +1975,13 @@ class AgreementPdfService {
             final radiusY = 7 + random.nextInt(21);
             final rotation = random.nextDouble() * math.pi;
             final phase = random.nextDouble() * math.pi * 2;
-            final stainOpacity = (.045 + damage * .075) *
+            final stainOpacity = (.025 + damage * .045) *
                 (.65 + random.nextDouble() * .35);
             final stainTone = random.nextInt(3);
             final stainColor = switch (stainTone) {
-              0 => (142, 105, 70),
-              1 => (166, 132, 94),
-              _ => (126, 112, 91),
+              0 => (170, 145, 112),
+              1 => (188, 165, 132),
+              _ => (155, 145, 125),
             };
             for (var dy = -radiusY - 2; dy <= radiusY + 2; dy++) {
               for (var dx = -radiusX - 2; dx <= radiusX + 2; dx++) {

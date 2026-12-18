@@ -1,7 +1,7 @@
 part of 'catalog_data_screen.dart';
 
-extension _IndustryPartnersPages on CatalogDataScreenState {
-  Widget? _industryPartnersPage(String page) {
+extension _PartnersPages on CatalogDataScreenState {
+  Widget? _partnersPage(String page) {
     return switch (page) {
       'Labels' => _catalogueList(
         _visibleRows(_labels, 'Labels'),
@@ -49,9 +49,9 @@ extension _IndustryPartnersPages on CatalogDataScreenState {
 }
 
 
-/// Record page owned by the Industry Partners card.
-class IndustryPartnersRecordsScreen extends StatelessWidget {
-  const IndustryPartnersRecordsScreen({
+/// Record page owned by the Partners card.
+class PartnersRecordsScreen extends StatelessWidget {
+  const PartnersRecordsScreen({
     super.key,
     required this.host,
     required this.pageName,
@@ -66,11 +66,11 @@ class IndustryPartnersRecordsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      host._industryPartnersPage(pageName) ?? const SizedBox.shrink();
+      host._partnersPage(pageName) ?? const SizedBox.shrink();
 }
 
 
-extension _IndustryPartnerSaveActions on CatalogDataScreenState {
+extension _PartnerSaveActions on CatalogDataScreenState {
   Future<void> _saveIndustryPartnerEntry(
     String kind,
     Map<String, Object?> data, {
@@ -149,7 +149,7 @@ extension _IndustryPartnerSaveActions on CatalogDataScreenState {
 }
 
 
-extension _IndustryPartnerDetails on CatalogDataScreenState {
+extension _PartnerDetails on CatalogDataScreenState {
 Future<void> _showLabel(Map<String,Object?> label) async {
     final releases = await _service.releasesForLabel(label['id'].toString());
     if (!mounted) return;

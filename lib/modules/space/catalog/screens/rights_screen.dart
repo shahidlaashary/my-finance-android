@@ -1,7 +1,7 @@
 part of 'catalog_data_screen.dart';
 
-extension _RightsManagementPages on CatalogDataScreenState {
-  Widget? _rightsManagementPage(String page) {
+extension _RightsPages on CatalogDataScreenState {
+  Widget? _rightsPage(String page) {
     return switch (page) {
       'Territories' => _catalogueList(
         _visibleRows(_territories, 'Territories'),
@@ -30,9 +30,9 @@ extension _RightsManagementPages on CatalogDataScreenState {
 }
 
 
-/// Record page owned by the Rights Management card.
-class RightsManagementRecordsScreen extends StatelessWidget {
-  const RightsManagementRecordsScreen({
+/// Record page owned by the Rights card.
+class RightsRecordsScreen extends StatelessWidget {
+  const RightsRecordsScreen({
     super.key,
     required this.host,
     required this.pageName,
@@ -47,11 +47,11 @@ class RightsManagementRecordsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      host._rightsManagementPage(pageName) ?? const SizedBox.shrink();
+      host._rightsPage(pageName) ?? const SizedBox.shrink();
 }
 
 
-extension _RightsManagementActions on CatalogDataScreenState {
+extension _RightsActions on CatalogDataScreenState {
 Future<void> _openTerritoryEditor({Map<String, Object?>? existing, String initialType = 'region'}) async {
     final nameController = TextEditingController(text: existing?['name']?.toString() ?? '');
     String type = existing?['territory_type']?.toString() ?? initialType;

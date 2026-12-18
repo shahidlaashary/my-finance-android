@@ -1,7 +1,7 @@
 part of 'catalog_data_screen.dart';
 
-extension _CatalogManagementPages on CatalogDataScreenState {
-  Widget? _catalogManagementPage(String page) {
+extension _CatalogPages on CatalogDataScreenState {
+  Widget? _catalogPage(String page) {
     return switch (page) {
       'Artists' => _catalogueList(
         _visibleRows(_artists, 'Artists'),
@@ -130,9 +130,9 @@ extension _CatalogManagementPages on CatalogDataScreenState {
 }
 
 
-/// Record page owned by the Catalog Management card.
-class CatalogManagementRecordsScreen extends StatelessWidget {
-  const CatalogManagementRecordsScreen({
+/// Record page owned by the Catalog card.
+class CatalogRecordsScreen extends StatelessWidget {
+  const CatalogRecordsScreen({
     super.key,
     required this.host,
     required this.pageName,
@@ -148,11 +148,11 @@ class CatalogManagementRecordsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      host._catalogManagementPage(pageName) ?? const SizedBox.shrink();
+      host._catalogPage(pageName) ?? const SizedBox.shrink();
 }
 
 
-extension _CatalogManagementDetails on CatalogDataScreenState {
+extension _CatalogDetails on CatalogDataScreenState {
 Future<void> _showLinkedReleases(String name, List<Map<String,Object?>> releases, VoidCallback onEdit) async {
     if (!mounted) return;
     showModalBottomSheet<void>(
@@ -524,7 +524,7 @@ Future<void> _recordRoyaltyPayment(Map<String, Object?> record) async {
 }
 
 
-extension _CatalogManagementSaveActions on CatalogDataScreenState {
+extension _CatalogSaveActions on CatalogDataScreenState {
 Future<void> _saveEntry(
     String kind, Map<String, Object?> data, {Map<String, Object?>? existing}
   ) async {
@@ -787,7 +787,7 @@ Future<void> _saveEntry(
 }
 
 
-extension _CatalogManagementTrackActions on CatalogDataScreenState {
+extension _CatalogTrackActions on CatalogDataScreenState {
 Future<void> _addTrackFromTracksScreen() async {
     if (_releases.isEmpty) {
       _showMessage('Add a Release before adding a Track.');
@@ -1075,7 +1075,7 @@ Future<void> _editRoyalty(Map<String, Object?> row) =>
 }
 
 
-extension _CatalogManagementAddActions on CatalogDataScreenState {
+extension _CatalogAddActions on CatalogDataScreenState {
 Future<void> _openPlusSheet({int initialIndex = 2}) async {
     final actions = <String, IconData>{
       'Artist': Icons.person_outline,
@@ -1123,7 +1123,7 @@ Future<void> _openPlusSheet({int initialIndex = 2}) async {
 
 const List<String> _contributorRoleOptions = CatalogueService.contributorRoleOptions;
 
-extension _IndustryPartnerActions on CatalogDataScreenState {
+extension _ContributorActions on CatalogDataScreenState {
 Future<void> _openContributorProfileEditor({Map<String, Object?>? existing}) async {
     final name = TextEditingController(text: existing?['display_name']?.toString() ?? '');
     final legalName = TextEditingController(text: existing?['legal_name']?.toString() ?? '');

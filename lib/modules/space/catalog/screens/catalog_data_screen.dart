@@ -27,10 +27,10 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 
-part 'catalog_management_screen.dart';
-part 'industry_partners_screen.dart';
+part 'catalog_screen.dart';
+part 'partners_screen.dart';
 
-part 'rights_management_screen.dart';
+part 'rights_screen.dart';
 part 'catalogue_form_actions.dart';
 
 /// Shared Catalog page host. Each page is opened through a stable key.
@@ -1374,14 +1374,14 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         ]),
       ));
     }
-    if (CatalogManagementRecordsScreen.pageNames.contains(page)) {
-      return CatalogManagementRecordsScreen(host: this, pageName: page);
+    if (CatalogRecordsScreen.pageNames.contains(page)) {
+      return CatalogRecordsScreen(host: this, pageName: page);
     }
-    if (IndustryPartnersRecordsScreen.pageNames.contains(page)) {
-      return IndustryPartnersRecordsScreen(host: this, pageName: page);
+    if (PartnersRecordsScreen.pageNames.contains(page)) {
+      return PartnersRecordsScreen(host: this, pageName: page);
     }
-    if (RightsManagementRecordsScreen.pageNames.contains(page)) {
-      return RightsManagementRecordsScreen(host: this, pageName: page);
+    if (RightsRecordsScreen.pageNames.contains(page)) {
+      return RightsRecordsScreen(host: this, pageName: page);
     }
     return _overviewPage();
   }

@@ -172,10 +172,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       MaterialPageRoute(
         builder: (_) => ManagementScreen(
           onImportCatalog: () {
-            _tabNavigatorKeys[originTab]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => const CatalogSectionScreen(initialAction: 'import')));
+            _tabNavigatorKeys[originTab]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => const CatalogSectionScreen(initialSection: 'Catalog', initialAction: 'import')));
           },
           onExportCatalog: () {
-            _tabNavigatorKeys[originTab]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => const CatalogSectionScreen(initialAction: 'export')));
+            _tabNavigatorKeys[originTab]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => const CatalogSectionScreen(initialSection: 'Catalog', initialAction: 'export')));
           },
           onOpenRightsSection: (kind) {
             if (!mounted) return;

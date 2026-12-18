@@ -170,6 +170,14 @@ class _ManagementScreenState extends State<ManagementScreen> {
             const SizedBox(height: 9),
             _entry(
               context,
+              icon: Icons.import_export_rounded,
+              title: 'Import & Export',
+              subtitle: 'Import or export Catalog, Rights, Industry Partners and related data.',
+              onTap: () => _open(context, const ImportExportScreen()),
+            ),
+            const SizedBox(height: 9),
+            _entry(
+              context,
               icon: Icons.handshake_rounded,
               title: 'Work',
               subtitle: 'Manage formats and templates',

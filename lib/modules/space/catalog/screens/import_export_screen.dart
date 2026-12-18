@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +35,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
         fileName: 'my_finance_catalog.json',
         type: FileType.custom,
         allowedExtensions: ['json'],
-        bytes: utf8.encode(content),
+        bytes: Uint8List.fromList(utf8.encode(content)),
       );
       if (path == null) return;
       // On platforms that return a destination path, write the selected file.

@@ -11,7 +11,7 @@ class RightsManagementScreen extends StatelessWidget {
 
   final ValueChanged<String>? onOpenPage;
 
-  static const _sections = <({String title, String kind, IconData icon})>[
+  static const _recordTypes = <({String title, String kind, IconData icon})>[
     (title: 'Rights Holders', kind: 'Rights Holder', icon: Icons.people_outline_rounded),
     (title: 'Ownerships', kind: 'Ownership', icon: Icons.verified_user_outlined),
     (title: 'Licenses', kind: 'License', icon: Icons.description_outlined),
@@ -19,7 +19,7 @@ class RightsManagementScreen extends StatelessWidget {
     (title: 'Territories', kind: 'Territory', icon: Icons.public_outlined),
   ];
 
-  static const _sectionKindsByKey = <String, String>{
+  static const _recordKindsByKey = <String, String>{
     'rights_holders': 'Rights Holder',
     'ownerships': 'Ownership',
     'licenses': 'License',
@@ -27,15 +27,15 @@ class RightsManagementScreen extends StatelessWidget {
   };
 
   static Widget? pageForKey(String pageKey, {bool embedded = false}) {
-    final kind = _sectionKindsByKey[pageKey];
+    final kind = _recordKindsByKey[pageKey];
     if (kind == null) return null;
-    return _RightsSectionScreen(kind: kind, embedded: embedded);
+    return _RightsRecordScreen(kind: kind, embedded: embedded);
   }
 
   static Widget page(String kind, {bool embedded = false}) =>
-      _RightsSectionScreen(kind: kind, embedded: embedded);
+      _RightsRecordScreen(kind: kind, embedded: embedded);
 
-  static Future<void> openSectionEntry(BuildContext context, String kind) async {
+  static Future<void> openRecordEntry(BuildContext context, String kind) async {
     await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true,
@@ -54,10 +54,10 @@ class RightsManagementScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Rights Management')),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        itemCount: _sections.length + 1,
+        itemCount: _recordTypes.length + 1,
         separatorBuilder: (_, __) => const SizedBox(height: 9),
         itemBuilder: (context, index) {
-          if (index == _sections.length) {
+          if (index == _recordTypes.length) {
             return Card(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
@@ -71,7 +71,7 @@ class RightsManagementScreen extends StatelessWidget {
               ),
             );
           }
-          final page = _sections[index];
+          final page = _recordTypes[index];
           return Card(
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
@@ -101,16 +101,16 @@ class RightsManagementScreen extends StatelessWidget {
   }
 }
 
-class _RightsSectionScreen extends StatefulWidget {
-  const _RightsSectionScreen({required this.kind, this.embedded = false});
+class _RightsRecordScreen extends StatefulWidget {
+  const _RightsRecordScreen({required this.kind, this.embedded = false});
   final String kind;
   final bool embedded;
 
   @override
-  State<_RightsSectionScreen> createState() => _RightsSectionScreenState();
+  State<_RightsRecordScreen> createState() => _RightsRecordScreenState();
 }
 
-class _RightsSectionScreenState extends State<_RightsSectionScreen> {
+class _RightsRecordScreenState extends State<_RightsRecordScreen> {
   final _service = RightsManagementService();
   late Future<List<Map<String, Object?>>> _records;
   final _searchController = TextEditingController();

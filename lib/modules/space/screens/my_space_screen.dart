@@ -44,7 +44,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   late final PageController _pageController;
   static const List<int> _swipeOrder = [1, 2, 3, 4, 5, 6];
   int? _catalogReturnTabIndex;
-  String _catalogSectionTitle = 'Catalog';
+  String _catalogPageTitle = 'Catalog';
 
   // Shared labels keep the bottom navigation and AppBar in sync.
   static const Map<int, String> _tabLabels = {
@@ -66,7 +66,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   };
 
   String get _appBarTitle => _selectedTabIndex == 2
-      ? _catalogSectionTitle
+      ? _catalogPageTitle
       : (_selectedTabIndex == 3
           ? 'Content ID'
           : (_tabLabels[_selectedTabIndex] ?? 'My Space'));
@@ -318,7 +318,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               const {
                 'Companies', 'Distributors', 'Labels', 'Publishers',
                 'Rights Holders', 'Ownerships', 'Licenses', 'Claims',
-              }.contains(_catalogSectionTitle))
+              }.contains(_catalogPageTitle))
           ? null
           : Container(
         decoration: BoxDecoration(
@@ -932,7 +932,7 @@ class _RightsTabScreen extends StatefulWidget {
 }
 
 class _RightsTabScreenState extends State<_RightsTabScreen> {
-  static const _sections = <({String title, String pageKey, IconData icon})>[
+  static const _recordTypes = <({String title, String pageKey, IconData icon})>[
     (title: 'Rights Holders', pageKey: 'rights_holders', icon: Icons.people_outline_rounded),
     (title: 'Ownerships', pageKey: 'ownerships', icon: Icons.verified_user_outlined),
     (title: 'Licenses', pageKey: 'licenses', icon: Icons.description_outlined),
@@ -1121,7 +1121,7 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: _sections.length,
+              itemCount: _recordTypes.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 crossAxisSpacing: 9,
@@ -1129,7 +1129,7 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
                 mainAxisExtent: 58,
               ),
               itemBuilder: (context, index) => metricCard(
-                _sections[index],
+                _recordTypes[index],
                 _counts[index],
               ),
             ),

@@ -16,6 +16,7 @@ import '../services/catalog_service.dart';
 import '../services/catalog_management_data.dart';
 
 import '../services/royalty_service.dart';
+import '../services/royalty_receipt_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -462,7 +463,20 @@ extension RoyaltiesRead on CatalogSectionState {
                 leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
                 title: Text((p['recipient_name'] ?? 'Recipient').toString()),
                 subtitle: Text('${p['asset_name'] ?? ''} • ${p['payment_date'] ?? ''}'),
-                trailing: Text('${p['currency_code'] ?? ''} ${((p['amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text('${p['currency_code'] ?? ''} ${((p['amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
+                  IconButton(
+                    tooltip: 'Share PDF receipt',
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    onPressed: () async {
+                      try {
+                        await RoyaltyReceiptService.share(p);
+                      } catch (error) {
+                        if (context.mounted) showMessage('Could not create receipt: $error');
+                      }
+                    },
+                  ),
+                ]),
               )); },
             )),
           ]);

@@ -217,7 +217,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       if (navigator == null) return;
       final route = MaterialPageRoute<void>(
         settings: RouteSettings(name: 'catalog:$page'),
-        builder: (_) => page(page),
+        builder: (_) => buildPage(page),
       );
       if (addToHistory) {
         navigator.push<void>(route);

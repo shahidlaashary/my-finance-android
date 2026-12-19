@@ -1,11 +1,177 @@
 import 'package:flutter/material.dart';
-import '../../catalog/screens/rights_management_hub_screen.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import '../../catalog/services/rights_management_service.dart';
+import '../../catalog/widgets/rights_forms.dart';
 
-/// Dedicated entry page for Claim records.
-class ClaimsScreen extends StatelessWidget {
+class ClaimsScreen extends StatefulWidget {
   const ClaimsScreen({super.key});
+  @override
+  State<ClaimsScreen> createState() => _ClaimsScreenState();
+}
+
+class _ClaimsScreenState extends State<ClaimsScreen> {
+  final _service = RightsManagementService();
+  late Future<List<Map<String, Object?>>> _records = _loadRecords();
+  final _searchController = TextEditingController();
+  bool _searchOpen = false;
+  String _searchQuery = '';
+
+  Future<List<Map<String, Object?>>> _loadRecords() => _service.claims();
+  Future<void> _refresh() async { final next = _loadRecords(); setState(() => _records = next); await next; }
+
+  String _title(Map<String, Object?> row) => row['title']?.toString() ?? 'Rights claim';
+  String _subtitle(Map<String, Object?> row) => '${row['claim_type'] ?? 'Claim'} • ${row['status'] ?? 'draft'} • ${row['evidence_count'] ?? 0} evidence';
+
+  Future<void> _openForm({Map<String, Object?>? record}) async {
+    await AppFormSheet.show<void>(
+      context: context, useRootNavigator: true, isScrollControlled: true,
+      useSafeArea: true, showDragHandle: true, backgroundColor: Colors.transparent,
+      manageKeyboardInsets: true,
+      builder: (_) => _ClaimsScreenEntry(record: record),
+    );
+    if (mounted) await _refresh();
+  }
+
+  Future<void> _delete(Map<String, Object?> row) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete record?'),
+        content: const Text('Are you sure you want to delete this record? This cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton.tonal(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await _service.deleteClaim(row['id'].toString());
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Record deleted.')));
+      await _refresh();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not delete record: $error')));
+    }
+  }
 
   @override
-  Widget build(BuildContext context) =>
-      RightsManagementScreen.page('Claim');
+  void dispose() { _searchController.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: _searchOpen
+          ? TextField(controller: _searchController, autofocus: true,
+              onChanged: (value) => setState(() => _searchQuery = value),
+              decoration: InputDecoration(hintText: 'Search Claim', border: InputBorder.none))
+          : const Text('Claims'),
+        actions: [
+          IconButton(
+            tooltip: _searchOpen ? 'Close search' : 'Search Claim',
+            icon: Icon(_searchOpen ? Icons.close_rounded : Icons.search_rounded),
+            onPressed: () => setState(() { _searchOpen = !_searchOpen; if (!_searchOpen) { _searchQuery = ''; _searchController.clear(); } }),
+          ),
+          IconButton(tooltip: 'Add Claim', icon: const Icon(Icons.add), onPressed: () => _openForm()),
+        ],
+      ),
+      body: FutureBuilder<List<Map<String, Object?>>>(
+        future: _records,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('Records could not be loaded.'),
+            TextButton.icon(onPressed: _refresh, icon: const Icon(Icons.refresh), label: const Text('Retry')),
+          ]));
+          final rows = snapshot.data ?? const <Map<String, Object?>>[];
+          final query = _searchQuery.trim().toLowerCase();
+          final visible = rows.where((row) => query.isEmpty || ('${_title(row)} ${_subtitle(row)} ${row.values.join(' ')}').toLowerCase().contains(query)).toList();
+          if (rows.isEmpty) return RefreshIndicator(onRefresh: _refresh, child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(24, 100, 24, 120),
+            children: [
+              Icon(Icons.gavel_rounded, size: 42, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(height: 12),
+              Text('No claim records yet', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 18),
+              Center(child: FilledButton.icon(onPressed: () => _openForm(), icon: const Icon(Icons.add), label: const Text('Add Claim'))),
+            ],
+          ));
+          if (visible.isEmpty) return Center(child: Text('No matching claim records.'));
+          return RefreshIndicator(onRefresh: _refresh, child: ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+            itemCount: visible.length, separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final row = visible[index];
+              final editable = row['status'] == 'draft';
+              return Card(margin: EdgeInsets.zero, child: ListTile(
+                leading: CircleAvatar(child: Icon(Icons.gavel_rounded)),
+                title: Text(_title(row), maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(_subtitle(row), maxLines: 2, overflow: TextOverflow.ellipsis),
+                trailing: PopupMenuButton<String>(
+                  onSelected: (action) { if (action == 'edit') _openForm(record: row); if (action == 'delete') _delete(row); },
+                  itemBuilder: (_) => [
+                    if (editable) const PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
+                    if (editable) const PopupMenuItem(value: 'delete', child: ListTile(dense: true, leading: Icon(Icons.delete_outline), title: Text('Delete'))),
+                    if (!editable) const PopupMenuItem(enabled: false, child: Text('Submitted claims are locked')),
+                  ],
+                ),
+              ));
+            },
+          ));
+        },
+      ),
+    );
+  }
+}
+
+class _ClaimsScreenEntry extends StatefulWidget {
+  const _ClaimsScreenEntry({this.record});
+  final Map<String, Object?>? record;
+  @override
+  State<_ClaimsScreenEntry> createState() => _ClaimsScreenEntryState();
+}
+
+class _ClaimsScreenEntryState extends State<_ClaimsScreenEntry> {
+  final _service = RightsManagementService();
+  List<Map<String, Object?>> _holders = [];
+  bool _loading = true;
+  bool _saving = false;
+  @override
+  void initState() { super.initState(); _load(); }
+  Future<void> _load() async {
+    try { final rows = await _service.holders(); if (!mounted) return; setState(() { _holders = rows; _loading = false; }); }
+    catch (error) { if (!mounted) return; setState(() => _loading = false); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not load Rights Holders: $error'))); }
+  }
+  String? _nullable(Object? value) { final text = value?.toString().trim() ?? ''; return text.isEmpty ? null : text; }
+  Map<String, Object?> _initialValues() { final r = widget.record ?? const <String, Object?>{}; return {'claimType': r['claim_type'], 'assetType': r['asset_type'], 'assetId': r['asset_id'], 'claimant': r['claimant_name'], 'respondent': r['respondent_name'], 'title': r['title'], 'description': r['description'], 'priority': r['priority']}; }
+  Future<void> _save(Map<String, Object?> data) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    final id = widget.record?['id']?.toString();
+    try {
+      final claimType = data['claimType'] as String; final assetType = data['assetType'] as String; final assetId = data['assetId'] as String; final claimant = data['claimant'] as String; final respondent = _nullable(data['respondent']); final title = data['title'] as String; final description = data['description'] as String; final priority = data['priority'] as String;
+      if (id == null) { await _service.createClaim(claimType: claimType, assetType: assetType, assetId: assetId, claimantName: claimant, respondentName: respondent, title: title, description: description, priority: priority); } else { await _service.updateClaim(claimId: id, claimType: claimType, assetType: assetType, assetId: assetId, claimantName: claimant, respondentName: respondent, title: title, description: description, priority: priority); }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(id == null ? 'Record added successfully.' : 'Changes saved successfully.')));
+      Navigator.of(context).pop();
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Save failed: $error')));
+    } finally { if (mounted) setState(() => _saving = false); }
+  }
+  @override
+  Widget build(BuildContext context) {
+    final editing = widget.record != null;
+    return Column(children: [
+      AppFormSheetHeader(title: '${editing ? 'Edit' : 'Add'} Claim',
+        onClose: () => Navigator.of(context).pop(),
+        padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+        titleStyle: Theme.of(context).textTheme.titleLarge),
+      const Divider(height: 1),
+      Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(top: false,
+        child: RightsForms(kind: 'Claim', holders: _holders, initialValues: _initialValues(), isEditing: editing, onSave: _save))),
+    ]);
+  }
 }

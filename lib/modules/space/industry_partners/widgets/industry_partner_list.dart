@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
+import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 
 extension IndustryPartnerLists on IndustryPartnersSectionState {
   List<Map<String, Object?>> visibleRows(List<Map<String, Object?>> rows, String tab) {

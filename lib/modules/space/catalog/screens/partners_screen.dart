@@ -258,4 +258,7 @@ Future<void> _showNamedRecord(
       ),
     );
   }
+  Future<void> _deleteIndustryPartnerRecord(String kind, Map<String, Object?> row) async {
+    await _service.deleteCatalogRecord(kind, row['id'].toString());
+  }
 }

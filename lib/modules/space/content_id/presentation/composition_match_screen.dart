@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 import '../application/services/composition_match_service.dart';
 import '../domain/entities/media_file.dart';
@@ -81,7 +82,7 @@ class _CompositionMatchScreenState extends State<CompositionMatchScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
+    appBar: SpaceAppBar(
       title: const Text('Composition Match'),
       actions: [IconButton(tooltip: 'Refresh', onPressed: _busy ? null : _load, icon: const Icon(Icons.refresh_rounded))],
     ),

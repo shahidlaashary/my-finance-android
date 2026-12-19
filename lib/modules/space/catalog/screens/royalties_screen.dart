@@ -90,8 +90,6 @@ extension RoyaltyFormActions on CatalogSectionState {
         showDragHandle: true, backgroundColor: Colors.transparent,
         maxHeightFactor: .98, manageKeyboardInsets: false,
         builder: (sheet) {
-          final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
-          final height = MediaQuery.sizeOf(sheet).height;
           return Column(children: [
                   AppFormSheetHeader(
                     title: editing ? 'Edit Royalty' : 'Add Royalty',
@@ -130,14 +128,6 @@ extension RoyaltiesRead on CatalogSectionState {
       final currency = (row['currency_code'] ?? '').toString().toUpperCase();
       totals[currency] = (totals[currency] ?? 0) + ((row['net_amount'] as num?)?.toDouble() ?? 0);
     }
-    Widget heading(String title, String subtitle) => Padding(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 4),
-        Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-      ]),
-    );
     Widget royaltyRecordTile(Map<String, Object?> row) {
       final title = ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString();
       return Card(child: ListTile(
@@ -172,25 +162,7 @@ extension RoyaltiesRead on CatalogSectionState {
       ));
     }
 
-    Widget rows(List<Map<String, Object?>> data, String empty, IconData icon) {
-      if (data.isEmpty) return Center(child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          const SizedBox(height: 12), Text(empty, textAlign: TextAlign.center),
-        ]),
-      ));
-      return ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-        itemCount: data.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
-        itemBuilder: (context, i) {
-          return royaltyRecordTile(data[i]);
-        },
-      );
-    }
-    {
-        return ListView(padding: const EdgeInsets.all(16), children: [
+    return ListView(padding: const EdgeInsets.all(16), children: [
           LayoutBuilder(
             builder: (context, constraints) {
               final cardWidth = (constraints.maxWidth - 10) / 2;
@@ -491,7 +463,6 @@ extension RoyaltiesRead on CatalogSectionState {
             ),
           ],
         ]);
-    }
   }
 
   Widget _royaltyMetric(BuildContext context, String label, String value, IconData icon) =>

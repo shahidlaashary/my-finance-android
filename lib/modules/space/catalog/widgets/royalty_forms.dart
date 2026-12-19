@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
 typedef RoyaltyFormSave = Future<void> Function(Map<String, Object?> values);
 
@@ -15,8 +16,6 @@ class RoyaltyForms extends StatefulWidget {
     required this.releases,
     required this.releaseTracks,
     required this.wallets,
-    required this.rightsHolders,
-    required this.ownerships,
     required this.receivedRecords,
     required this.onSave,
     this.initialValues = const {},
@@ -30,8 +29,6 @@ class RoyaltyForms extends StatefulWidget {
   final List<Map<String, Object?>> releases;
   final List<Map<String, Object?>> releaseTracks;
   final List<Map<String, dynamic>> wallets;
-  final List<Map<String, Object?>> rightsHolders;
-  final List<Map<String, Object?>> ownerships;
   final List<Map<String, Object?>> receivedRecords;
   final RoyaltyFormSave onSave;
   final Map<String, Object?> initialValues;
@@ -43,6 +40,10 @@ class RoyaltyForms extends StatefulWidget {
 
 class _RoyaltyFormsState extends State<RoyaltyForms> {
   final _formKey = GlobalKey<FormState>();
+  final _rightsService = RightsManagementService();
+  List<Map<String, Object?>> _rightsHolders = [];
+  List<Map<String, Object?>> _ownerships = [];
+  bool _rightsLoading = true;
   final _periodStart = TextEditingController();
   final _periodEnd = TextEditingController();
   final _receivedDate = TextEditingController(text: _today());
@@ -79,6 +80,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   @override
   void initState() {
     super.initState();
+    _loadRightsData();
     final v = widget.initialValues;
     _type = v['record_type']?.toString() ?? 'received';
     final savedPartnerType = v['type']?.toString();
@@ -115,6 +117,27 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     if (_walletId == null && widget.wallets.isNotEmpty) {
       _walletId = (widget.wallets.first['id'] as num).toInt();
       _currency.text = (widget.wallets.first['currency'] ?? 'PKR').toString().toUpperCase();
+    }
+  }
+
+  Future<void> _loadRightsData() async {
+    try {
+      final values = await Future.wait([
+        _rightsService.holders(),
+        _rightsService.ownerships(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _rightsHolders = values[0];
+        _ownerships = values[1];
+        _rightsLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _rightsLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Rights holder data could not be loaded: $error')),
+      );
     }
   }
 
@@ -258,7 +281,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     final assetId = _assetId;
     final assetType = _assetType;
     if (holderId == null || assetId == null || assetType == null) return;
-    final matches = widget.ownerships.where((row) =>
+    final matches = _ownerships.where((row) =>
       row['holder_id']?.toString() == holderId &&
       row['asset_id']?.toString() == assetId &&
       row['asset_type']?.toString().toLowerCase() == assetType.toLowerCase() &&
@@ -426,9 +449,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         value: _holderId,
         isExpanded: true,
         decoration: _validationDropdownDecoration('Payable To • Rights Holder', hasError: _showValidationErrors && _holderId == null),
-        items: widget.rightsHolders.map((r) => DropdownMenuItem<String>(
+        items: _rightsHolders.map((r) => DropdownMenuItem<String>(
           value: r['id'].toString(), child: Text(r['name'].toString()))).toList(),
-        onChanged: (v) => setState(() { _holderId = v; _refreshSuggestedShare(); }),
+        onChanged: _rightsLoading ? null : (v) => setState(() { _holderId = v; _refreshSuggestedShare(); }),
         validator: (v) => v == null ? 'Select a rights holder' : null,
       ),
       DropdownButtonFormField<String>(

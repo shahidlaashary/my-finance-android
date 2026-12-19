@@ -49,7 +49,6 @@ Future<void> openContributorProfileEditor({Map<String, Object?>? existing}) asyn
                 padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
                 titleStyle: Theme.of(sheet).textTheme.titleLarge,
               ),
-              const Divider(height: 1),
               Expanded(child: Form(key: formKey, child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
                 children: [

@@ -274,6 +274,50 @@ class IndustryPartnersService {
   Future<List<Map<String, Object?>>> distributors() async =>
       (await _db).query('distributors', orderBy: 'name COLLATE NOCASE');
 
+
+  Future<void> bulkDeleteRecords(Map<String, List<String>> selections) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      for (final entry in selections.entries) {
+        final ids = entry.value.toSet().where((id) => id.trim().isNotEmpty).toList();
+        if (ids.isEmpty) continue;
+        final marks = List.filled(ids.length, '?').join(',');
+        switch (entry.key) {
+          case 'Label':
+            await txn.update('releases',
+              {'label_id': null, 'company_id': null, 'updated_at': _now()},
+              where: 'label_id IN ($marks)', whereArgs: ids);
+            await txn.delete('labels', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Company':
+            await txn.update('releases', {'company_id': null},
+              where: 'company_id IN ($marks)', whereArgs: ids);
+            await txn.delete('companies', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Distributor':
+            await txn.update('releases', {'distributor_id': null},
+              where: 'distributor_id IN ($marks)', whereArgs: ids);
+            await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          case 'Publisher':
+            await txn.rawUpdate('''
+              UPDATE compositions SET publisher_name = NULL
+              WHERE id IN (
+                SELECT composition_id FROM composition_publishers
+                WHERE publisher_id IN ($marks)
+              )
+            ''', ids);
+            await txn.update('composition_publishers', {'publisher_id': null},
+              where: 'publisher_id IN ($marks)', whereArgs: ids);
+            await txn.delete('publishers', where: 'id IN ($marks)', whereArgs: ids);
+            break;
+          default:
+            throw ArgumentError('Unsupported Industry Partner record type: ${entry.key}');
+        }
+      }
+    });
+  }
+
   Future<void> deleteRecord(String kind, String id) async {
     if (id.trim().isEmpty) throw ArgumentError('Record ID is required.');
     final db = await _db;

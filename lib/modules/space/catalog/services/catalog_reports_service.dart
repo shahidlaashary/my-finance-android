@@ -16,7 +16,9 @@ class CatalogReportSummary {
     required this.missingIsrc,
     required this.releasesWithoutTracks,
     required this.receivedRoyaltyCount,
+    required this.paidRoyaltyCount,
     required this.receivedByCurrency,
+    required this.paidByCurrency,
     required this.recentReleases,
   });
 
@@ -33,7 +35,9 @@ class CatalogReportSummary {
   final int missingIsrc;
   final int releasesWithoutTracks;
   final int receivedRoyaltyCount;
+  final int paidRoyaltyCount;
   final List<Map<String, Object?>> receivedByCurrency;
+  final List<Map<String, Object?>> paidByCurrency;
   final List<Map<String, Object?>> recentReleases;
 }
 
@@ -56,6 +60,7 @@ class CatalogReportsService {
         'catalog_contributors',
         'catalog_platforms',
         'royalty_received',
+        'royalty_payments',
       };
       if (!allowed.contains(table)) {
         throw ArgumentError('Unsupported Catalog report table');
@@ -72,6 +77,7 @@ class CatalogReportsService {
       count('catalog_contributors'),
       count('catalog_platforms'),
       count('royalty_received'),
+      count('royalty_payments'),
     ]);
 
     final quality = await db.rawQuery('''
@@ -103,6 +109,13 @@ class CatalogReportsService {
       GROUP BY currency_code
       ORDER BY currency_code
     ''');
+    final paidByCurrency = await db.rawQuery('''
+      SELECT currency_code, COUNT(*) AS record_count,
+             COALESCE(SUM(amount), 0) AS paid_total
+      FROM royalty_payments
+      GROUP BY currency_code
+      ORDER BY currency_code
+    ''');
     final recentReleases = await db.rawQuery('''
       SELECT r.id, r.title, r.release_type, r.release_date, r.upc,
              r.artwork_path, a.display_name AS artist_name,
@@ -128,11 +141,13 @@ class CatalogReportsService {
       platforms: counts[5],
       activePlatforms: value(activeRows.first, 'c'),
       receivedRoyaltyCount: counts[6],
+      paidRoyaltyCount: counts[7],
       missingUpc: value(quality.first, 'missing_upc'),
       missingArtwork: value(quality.first, 'missing_artwork'),
       missingIsrc: value(trackHealth.first, 'missing_isrc'),
       releasesWithoutTracks: value(noTrackRows.first, 'c'),
       receivedByCurrency: receivedByCurrency,
+      paidByCurrency: paidByCurrency,
       recentReleases: recentReleases,
     );
   }

@@ -500,17 +500,18 @@ extension RoyaltiesRead on CatalogSectionState {
                   _royaltyMetric(context, 'Total payable', totalPayable.toStringAsFixed(2), Icons.account_balance_outlined),
                   _royaltyMetric(context, 'Statements attached', received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString(), Icons.description_outlined),
                 ),
+                if (totals.isNotEmpty) const SizedBox(height: 12),
+                ...totals.entries.map(
+                  (e) => Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.account_balance_wallet_outlined),
+                      title: Text(e.key),
+                      trailing: Text(e.value.toStringAsFixed(2)),
+                    ),
+                  ),
+                ),
               ]);
             },
-          ),
-          ...totals.entries.map(
-            (e) => Card(
-              child: ListTile(
-                leading: const Icon(Icons.account_balance_wallet_outlined),
-                title: Text(e.key),
-                trailing: Text(e.value.toStringAsFixed(2)),
-              ),
-            ),
           ),
           const SizedBox(height: 18),
           const SizedBox(height: 10),

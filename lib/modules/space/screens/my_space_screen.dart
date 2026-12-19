@@ -253,7 +253,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       data: spaceTheme.copyWith(
         appBarTheme: spaceTheme.appBarTheme.copyWith(
           leadingWidth: 36,
-          titleSpacing: _canHandleCatalogBack ? 8 : 16,
         ),
       ),
       child: PopScope<Object?>(

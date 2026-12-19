@@ -389,7 +389,7 @@ class _ManagementScreenState extends State<ManagementScreen>
           tabs: [
             Tab(
               child: Padding(
-                padding: EdgeInsets.only(left: systemTabShift),
+                padding: EdgeInsets.only(left: (systemTabShift - 6).clamp(0.0, double.infinity)),
                 child: const Text('System'),
               ),
             ),

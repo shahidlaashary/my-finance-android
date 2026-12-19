@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 import '../application/services/processing_queue_service.dart';
@@ -25,6 +28,7 @@ class _ManagementScreenState extends State<ManagementScreen>
   bool _queueSearchOpen = false;
   String _queueSearchQuery = '';
   bool _batchRunning = false;
+  bool _exportingReport = false;
   bool _cancelBatchRequested = false;
   String? _batchProgress;
 
@@ -102,6 +106,96 @@ class _ManagementScreenState extends State<ManagementScreen>
         _batchProgress = null;
       });
     }
+  }
+
+  Future<void> _exportReport(ReportSummary report) async {
+    if (_exportingReport) return;
+    setState(() => _exportingReport = true);
+    try {
+      final comparisons = await ReportsService().loadAllComparisons();
+      final document = pw.Document();
+      final generated = report.generatedAt.toLocal().toString().split('.').first;
+      final rows = <List<String>>[
+        ['MEDIA LIBRARY', 'Audio files', report.audio.toString()],
+        ['MEDIA LIBRARY', 'Video files', report.video.toString()],
+        ['IDENTIFICATION', 'Saved comparisons', report.comparisons.toString()],
+      ];
+      document.addPage(pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        build: (_) => [
+          pw.Text('Content ID Activity Report',
+              style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 5),
+          pw.Text('Generated: $generated',
+              style: const pw.TextStyle(fontSize: 9)),
+          pw.SizedBox(height: 18),
+          pw.Table(
+            border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+            columnWidths: {
+              0: const pw.FlexColumnWidth(1.15),
+              1: const pw.FlexColumnWidth(2.5),
+              2: const pw.FlexColumnWidth(0.8),
+            },
+            children: [
+              _reportPdfRow(['SECTION', 'METRIC', 'COUNT'], header: true),
+              ...rows.map((row) => _reportPdfRow(row)),
+            ],
+          ),
+          if (comparisons.isNotEmpty) ...[
+            pw.SizedBox(height: 18),
+            pw.Text('CONTENT ID COMPARISONS — FULL HISTORY',
+                style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 6),
+            pw.Table(
+              border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+              children: [
+                _reportPdfRow(['QUERY', 'REFERENCE', 'CONFIDENCE', 'OFFSET'], header: true),
+                ...comparisons.map((item) {
+                  final score = (item['match_score'] as num?)?.toDouble();
+                  return _reportPdfRow([
+                    item['left_name']?.toString() ?? 'Unknown',
+                    item['right_name']?.toString() ?? 'Unknown',
+                    score == null ? 'N/A' : '${(score * 100).toStringAsFixed(1)}%',
+                    item['offset_ms']?.toString() ?? 'N/A',
+                  ]);
+                }),
+              ],
+            ),
+          ],
+          pw.SizedBox(height: 14),
+          pw.Text(
+            'This report contains local Content ID database totals. It does not verify ownership, legal status, or external platform claims.',
+            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
+          ),
+        ],
+      ));
+      await Printing.layoutPdf(
+        onLayout: (_) async => document.save(),
+        name: 'content-id-activity-report.pdf',
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('PDF export failed: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _exportingReport = false);
+    }
+  }
+
+  pw.TableRow _reportPdfRow(List<String> values, {bool header = false}) {
+    return pw.TableRow(
+      decoration: header ? const pw.BoxDecoration(color: PdfColors.grey300) : null,
+      children: values.map((value) => pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+        child: pw.Text(value, style: pw.TextStyle(
+          fontSize: 8,
+          fontWeight: header ? pw.FontWeight.bold : pw.FontWeight.normal,
+        )),
+      )).toList(),
+    );
   }
 
   Future<void> _refreshDiagnostics() async {
@@ -444,6 +538,66 @@ class _ManagementScreenState extends State<ManagementScreen>
               _metric(context, 'Failed processing jobs',
                   report.failedJobs.toString(),
                   Icons.error_outline_rounded),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Media library',
+                        style: Theme.of(context).textTheme.titleMedium),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: _exportingReport ? null : () => _exportReport(report),
+                    icon: _exportingReport
+                        ? const SizedBox(width: 16, height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                    label: Text(_exportingReport ? 'Preparing' : 'Export PDF'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 9),
+              _metric(context, 'Audio', report.audio.toString(),
+                  Icons.music_note_rounded),
+              const SizedBox(height: 9),
+              _metric(context, 'Video', report.video.toString(),
+                  Icons.video_library_outlined),
+              const SizedBox(height: 12),
+              Text('Identification',
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 9),
+              _metric(context, 'Comparisons', report.comparisons.toString(),
+                  Icons.compare_arrows_rounded),
+              const SizedBox(height: 12),
+              Text('Recent Content ID comparisons',
+                  style: Theme.of(context).textTheme.titleMedium),
+              if (report.recentComparisons.isNotEmpty) ...[
+                const SizedBox(height: 9),
+                ...report.recentComparisons.map((item) {
+                  final score = (item['match_score'] as num?)?.toDouble();
+                  final scoreText = score == null
+                      ? 'Score unavailable'
+                      : '${(score * 100).toStringAsFixed(1)}% confidence';
+                  final offset = item['offset_ms'] as int?;
+                  final subtitle = '${item['algorithm_key'] ?? 'Unknown algorithm'} • $scoreText • ${item['matched_landmarks'] ?? 0} matched points${offset == null ? '' : ' • ${offset}ms offset'}';
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 7),
+                    child: ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.compare_arrows_rounded),
+                      title: Text(
+                        '${item['left_name']}  ↔  ${item['right_name']}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        [subtitle, if (item['created_at'] != null) item['created_at'].toString()].join('\\n'),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  );
+                }),
+              ],
             ],
           ),
         );

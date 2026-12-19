@@ -338,7 +338,116 @@ Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
 
 
 extension RoyaltiesRead on CatalogSectionState {
-  Widget royaltiesPage() => catalogList(visibleRows(royalties, 'Royalties'), (royalty) => namedEntityListTile(row: royalty, kind: 'Royalty', title: ((royalty['type'] == 'publisher' ? royalty['publisher'] : royalty['distributor']) ?? royalty['rights_holder_name'] ?? royalty['payee_name'] ?? 'Royalty').toString(), subtitle: royalty['record_type'] == 'received' ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}' : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}', icon: Icons.payments_outlined, onTap: () => editRoyalty(royalty), onEdit: () => editRoyalty(royalty)), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined, tabName: 'Royalties', listLayout: true);
+  Widget royaltiesPage() {
+    final received = royalties.where((r) => r['record_type'] == 'received').toList();
+    final payable = royalties.where((r) => r['record_type'] == 'payable').toList();
+    final totals = <String, double>{};
+    for (final row in received) {
+      final currency = (row['currency_code'] ?? '').toString().toUpperCase();
+      totals[currency] = (totals[currency] ?? 0) + ((row['net_amount'] as num?)?.toDouble() ?? 0);
+    }
+    final totalPayable = payable.fold<double>(0, (s, r) => s + ((r['payable_amount'] as num?)?.toDouble() ?? 0));
+    final paid = payable.fold<double>(0, (s, r) => s + ((r['paid_amount'] as num?)?.toDouble() ?? 0));
+    final pending = payable.fold<double>(0, (s, r) => s + ((r['remaining_amount'] as num?)?.toDouble() ?? 0));
+    Widget heading(String title, String subtitle) => Padding(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+      ]),
+    );
+    Widget rows(List<Map<String, Object?>> data, String empty, IconData icon) {
+      if (data.isEmpty) return Center(child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          const SizedBox(height: 12), Text(empty, textAlign: TextAlign.center),
+        ]),
+      ));
+      return ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+        itemCount: data.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 8),
+        itemBuilder: (context, i) {
+          final row = data[i];
+          final receivedRow = row['record_type'] == 'received';
+          final title = receivedRow
+            ? ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString()
+            : (row['rights_holder_name'] ?? 'Rights holder').toString();
+          final amount = receivedRow ? row['net_amount'] : row['remaining_amount'];
+          final subtitle = receivedRow
+            ? 'Period: ${row['period_start'] ?? '—'} to ${row['period_end'] ?? '—'}'
+            : '${row['asset_name'] ?? 'Catalog asset'} • ${row['share_percent'] ?? 0}% share • ${row['status'] ?? 'pending'}';
+          return Card(child: ListTile(
+            leading: CircleAvatar(child: Icon(receivedRow ? Icons.call_received_rounded : Icons.call_made_rounded)),
+            title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+            trailing: Text('${row['currency_code'] ?? ''} ${(amount as num?)?.toStringAsFixed(2) ?? '0.00'}'),
+            onTap: () => editRoyalty(row),
+          ));
+        },
+      );
+    }
+    switch (royaltyActiveView) {
+      case 'records':
+        return Column(children: [heading('Royalty Records', 'All received royalties and rights-holder payables'), Expanded(child: rows(royalties, 'No royalty records yet. Add a received royalty or payable share.', Icons.receipt_long_outlined))]);
+      case 'statements':
+        final statements = received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).toList();
+        return Column(children: [heading('Royalty Statements', 'Received periods with an attached statement file'), Expanded(child: rows(statements, 'No statements attached yet.', Icons.description_outlined))]);
+      case 'splits':
+        return Column(children: [heading('Splits & Shares', 'Rights-holder percentages assigned to catalog assets'), Expanded(child: rows(payable, 'No royalty splits or shares recorded yet.', Icons.pie_chart_outline_rounded))]);
+      case 'payments':
+        return FutureBuilder<List<Map<String, Object?>>>(future: royaltyService.allPayments(), builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          if (snapshot.hasError) return Center(child: Text('Could not load payments: ${snapshot.error}'));
+          final payments = snapshot.data ?? const <Map<String, Object?>>[];
+          return Column(children: [
+            heading('Royalty Payments', 'Recorded payouts to rights holders'),
+            Expanded(child: payments.isEmpty ? const Center(child: Text('No royalty payments recorded yet.')) : ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), itemCount: payments.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemBuilder: (context, i) { final p = payments[i]; return Card(child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
+                title: Text((p['rights_holder_name'] ?? 'Rights holder').toString()),
+                subtitle: Text('${p['asset_name'] ?? ''} • ${p['payment_date'] ?? ''}'),
+                trailing: Text('${p['currency_code'] ?? ''} ${((p['amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
+              )); },
+            )),
+          ]);
+        });
+      default:
+        return ListView(padding: const EdgeInsets.all(16), children: [
+          Text('Royalties Overview', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text('Earnings, statements, shares and payouts at a glance', style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 16),
+          Wrap(spacing: 10, runSpacing: 10, children: [
+            _royaltyMetric(context, 'Received', received.length.toString(), Icons.south_west_rounded),
+            _royaltyMetric(context, 'Payable', payable.length.toString(), Icons.north_east_rounded),
+            _royaltyMetric(context, 'Paid out', paid.toStringAsFixed(2), Icons.check_circle_outline_rounded),
+            _royaltyMetric(context, 'Outstanding', pending.toStringAsFixed(2), Icons.pending_actions_rounded),
+          ]),
+          const SizedBox(height: 18), Text('Net earnings by currency', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (totals.isEmpty) const Text('No received royalty earnings recorded yet.')
+          else ...totals.entries.map((e) => Card(child: ListTile(leading: const Icon(Icons.account_balance_wallet_outlined), title: Text(e.key), trailing: Text(e.value.toStringAsFixed(2)))),
+          const SizedBox(height: 12),
+          Card(child: ListTile(leading: const Icon(Icons.account_balance_outlined), title: const Text('Total payable'), trailing: Text(totalPayable.toStringAsFixed(2)))),
+          Card(child: ListTile(leading: const Icon(Icons.description_outlined), title: const Text('Statements attached'), trailing: Text(received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString()))),
+        ]);
+    }
+  }
+
+  Widget _royaltyMetric(BuildContext context, String label, String value, IconData icon) => SizedBox(
+    width: 158, child: Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(height: 12), Text(value, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 3), Text(label, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    ))),
+  );
 }
 
 class RoyaltiesScreen extends StatefulWidget implements SpaceSectionHost {

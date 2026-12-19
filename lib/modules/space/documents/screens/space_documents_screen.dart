@@ -357,8 +357,18 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
             );
           }
 
-          return Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: Form(
-                    key: formKey,
+          return Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppFormSheetHeader(
+                  title: document == null ? 'Add Document' : 'Edit Document',
+                  onClose: () => Navigator.pop(sheetContext),
+                ),
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
                     child: SingleChildScrollView(
                       primary: false,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -366,16 +376,6 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          AppFormSheetHeader(
-                            title: document == null ? 'Add Document' : 'Edit Document',
-                            onClose: () => Navigator.pop(sheetContext),
-                            titleStyle: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                            padding: EdgeInsets.zero,
-                          ),
                           SizedBox(height: 10),
                           Row(
                             children: [
@@ -628,7 +628,11 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                         ],
                       ),
                     ),
-                  ));;
+                  ),
+                ),
+              ],
+            ),
+          );
         },
       ),
     );

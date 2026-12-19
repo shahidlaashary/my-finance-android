@@ -29,10 +29,6 @@ import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dar
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
 
 extension CatalogPages on CatalogSectionState {
   Widget? catalogPage(String page) {
@@ -44,10 +40,6 @@ extension CatalogPages on CatalogSectionState {
       'Contributors' => contributorsPage(),
       'Compositions' => compositionsPage(),
       'Royalties' => royaltiesPage(),
-      'Labels' => labelsPage(),
-      'Companies' => companiesPage(),
-      'Publishers' => publishersPage(),
-      'Distributors' => distributorsPage(),
       _ => null,
     };
   }
@@ -68,7 +60,6 @@ class CatalogRecordsScreen extends StatelessWidget {
   static const pageNames = <String>{
     'Artists', 'Stores / Platforms', 'Releases', 'Tracks',
     'Contributors', 'Compositions', 'Royalties',
-    'Labels', 'Companies', 'Publishers', 'Distributors',
   };
 
   @override
@@ -182,10 +173,6 @@ extension CatalogSearchActions on CatalogSectionState {
     final kind = result['kind']?.toString() ?? '';
     switch (kind) {
       case 'Artist': await showArtist(row); break;
-      case 'Label': await showLabel(row); break;
-      case 'Company': await showCompany(row); break;
-      case 'Distributor': await showDistributor(row); break;
-      case 'Publisher': await showPublisher(row); break;
       case 'Release': await showRelease(row); break;
       case 'Composition': await openForm('Composition', existing: row); break;
       case 'Royalty': await editRoyalty(row); break;

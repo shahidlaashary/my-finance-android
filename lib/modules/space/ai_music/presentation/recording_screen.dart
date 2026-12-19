@@ -8,7 +8,7 @@ import 'package:record/record.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_import_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
-import 'package:my_finance/modules/studio/application/services/studio_recording_service.dart';
+import 'package:my_finance/modules/space/ai_music/application/services/studio_recording_service.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
 class RecordingScreen extends StatefulWidget {

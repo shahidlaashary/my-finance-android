@@ -24,13 +24,13 @@ extension CompaniesScreenCrud on CatalogDataScreenState {
     final address = (data['address'] as String? ?? '').trim();
     final country = (data['country'] as String? ?? '').trim();
     if (existing != null) {
-      await service.updateCompany(existing['id'].toString(), name,
+      await industryPartnersService.updateCompany(existing['id'].toString(), name,
         contactPerson: contactPerson.isEmpty ? null : contactPerson,
         email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
         website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
         country: country.isEmpty ? null : country, notes: notes);
     } else {
-      await service.createCompany(name,
+      await industryPartnersService.createCompany(name,
         contactPerson: contactPerson.isEmpty ? null : contactPerson,
         email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
         website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
@@ -39,7 +39,7 @@ extension CompaniesScreenCrud on CatalogDataScreenState {
   }
 
   Future<void> deleteCompaniesRecord(Map<String, Object?> row) async {
-    await service.deleteCatalogRecord('Company', row['id'].toString());
+    await industryPartnersService.deleteRecord('Company', row['id'].toString());
   }
 }
 

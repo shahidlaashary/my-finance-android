@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -740,11 +741,140 @@ class CatalogService {
     });
   }
 
+  Future<List<Map<String, Object?>>> releasePlatforms(String releaseId) async =>
+      (await _db).rawQuery('''
+        SELECT p.id, p.name
+        FROM release_platforms rp
+        INNER JOIN catalog_platforms p ON p.id = rp.platform_id
+        WHERE rp.release_id = ?
+        ORDER BY p.name COLLATE NOCASE
+      ''', [releaseId]);
+
+  Future<String> createReleaseTakedownRequest({
+    required String releaseId,
+    required String reason,
+    String? reasonDetails,
+    required List<Map<String, Object?>> selectedPlatforms,
+  }) async {
+    final cleanReason = reason.trim();
+    if (releaseId.trim().isEmpty || cleanReason.isEmpty) {
+      throw ArgumentError('Release and takedown reason are required.');
+    }
+    final selected = <String, String>{};
+    for (final platform in selectedPlatforms) {
+      final id = platform['id']?.toString().trim() ?? '';
+      final name = platform['name']?.toString().trim() ?? '';
+      if (id.isNotEmpty && name.isNotEmpty) selected[id] = name;
+    }
+    if (selected.isEmpty) {
+      throw ArgumentError('Select at least one Store / Platform.');
+    }
+
+    final db = await _db;
+    final requestId = _id('release_takedown');
+    final now = _now();
+    await db.transaction((txn) async {
+      final release = await txn.query('releases', columns: ['id'],
+        where: 'id = ?', whereArgs: [releaseId], limit: 1);
+      if (release.isEmpty) throw ArgumentError('Release was not found.');
+      final active = await txn.query('release_takedown_requests',
+        columns: ['id'],
+        where: "release_id = ? AND status IN ('requested', 'in_progress')",
+        whereArgs: [releaseId], limit: 1);
+      if (active.isNotEmpty) {
+        throw StateError('An active takedown request already exists for this release.');
+      }
+      for (final platformId in selected.keys) {
+        final linked = await txn.query('release_platforms',
+          columns: ['platform_id'],
+          where: 'release_id = ? AND platform_id = ?',
+          whereArgs: [releaseId, platformId], limit: 1);
+        if (linked.isEmpty) {
+          throw ArgumentError('A selected Store / Platform is not assigned to this release.');
+        }
+      }
+      await txn.insert('release_takedown_requests', {
+        'id': requestId,
+        'release_id': releaseId,
+        'reason': cleanReason,
+        'reason_details': _nullableText(reasonDetails),
+        'selected_platforms_json': jsonEncode(selected.entries
+            .map((entry) => {'id': entry.key, 'name': entry.value}).toList()),
+        'status': 'requested',
+        'requested_at': now,
+        'updated_at': now,
+      });
+    });
+    return requestId;
+  }
+
+  Future<List<Map<String, Object?>>> releaseTakedownRequests(
+    String releaseId,
+  ) async {
+    final rows = await (await _db).query(
+      'release_takedown_requests',
+      where: 'release_id = ?',
+      whereArgs: [releaseId],
+      orderBy: 'requested_at DESC',
+    );
+    return rows.map((row) {
+      final result = Map<String, Object?>.from(row);
+      final raw = row['selected_platforms_json']?.toString() ?? '[]';
+      try {
+        final decoded = jsonDecode(raw);
+        result['selected_platforms'] = decoded is List
+            ? decoded.whereType<Map>().map((item) =>
+                Map<String, Object?>.from(item)).toList()
+            : <Map<String, Object?>>[];
+      } catch (_) {
+        result['selected_platforms'] = <Map<String, Object?>>[];
+      }
+      return result;
+    }).toList();
+  }
+
+  Future<void> updateReleaseTakedownStatus({
+    required String requestId,
+    required String status,
+  }) async {
+    const allowed = {'in_progress', 'completed', 'rejected'};
+    if (!allowed.contains(status)) {
+      throw ArgumentError('Invalid takedown request status.');
+    }
+    final db = await _db;
+    final rows = await db.query('release_takedown_requests',
+      columns: ['status'], where: 'id = ?', whereArgs: [requestId], limit: 1);
+    if (rows.isEmpty) throw ArgumentError('Takedown request was not found.');
+    final current = rows.first['status']?.toString();
+    if (current != 'requested' && current != 'in_progress') {
+      throw StateError('This takedown request is already closed.');
+    }
+    final now = _now();
+    await db.update('release_takedown_requests', {
+      'status': status,
+      'updated_at': now,
+      if (status == 'completed' || status == 'rejected') 'completed_at': now,
+    }, where: 'id = ?', whereArgs: [requestId]);
+  }
+
+  Future<void> cancelReleaseTakedownRequest(String requestId) async {
+    final changed = await (await _db).update('release_takedown_requests', {
+      'status': 'cancelled',
+      'updated_at': _now(),
+    }, where: "id = ? AND status = 'requested'", whereArgs: [requestId]);
+    if (changed == 0) {
+      throw StateError('Only a pending takedown request can be cancelled.');
+    }
+  }
+
   Future<List<Map<String,Object?>>> releaseCatalog() async =>
       (await _db).rawQuery('''
         SELECT r.*, l.name AS label_name, c.name AS company_name,
           d.name AS distributor_name,
-          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count,
+          (SELECT tr.status FROM release_takedown_requests tr
+            WHERE tr.release_id = r.id
+            ORDER BY tr.requested_at DESC LIMIT 1) AS takedown_status
         FROM releases r
         LEFT JOIN labels l ON l.id = r.label_id
         LEFT JOIN companies c ON c.id = r.company_id

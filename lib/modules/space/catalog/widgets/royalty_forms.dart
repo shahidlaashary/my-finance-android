@@ -65,7 +65,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   String? _labelName;
   int? _walletId;
   String? _statementPath;
-  String? _receivedId;
   String _recipientType = 'rights_holder';
   String? _recipientId;
   String? _assetType;
@@ -420,7 +419,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           DropdownMenuItem(value: 'label', child: Text('Label')),
           DropdownMenuItem(value: 'rights_holder', child: Text('Rights Holder')),
         ],
-        onChanged: (v) => setState(() => _recipientType = v ?? 'rights_holder'),
+        onChanged: (v) => setState(() { _recipientType = v ?? 'rights_holder'; _recipientId = null; }),
       ),
       DropdownButtonFormField<String>(
         value: _recipientId,
@@ -438,8 +437,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         isExpanded: true,
         decoration: _validationDropdownDecoration('Release / Track', hasError: _showValidationErrors && _assetSelection == null),
         items: [
-          ...widget.releases.map((row) => DropdownMenuItem<String>(value: 'release|\u0024{row['id']}', child: Text('Release • \u0024{row['title']}', overflow: TextOverflow.ellipsis))),
-          ...widget.releaseTracks.map((track) => DropdownMenuItem<String>(value: 'release_track|\u0024{track['id']}', child: Text('Track • \u0024{track['title']} (\u0024{track['release_title'] ?? 'Release'})', overflow: TextOverflow.ellipsis))),
+          ...widget.releases.map((row) => DropdownMenuItem<String>(value: 'release|${row['id']}', child: Text('Release • ${row['title']}', overflow: TextOverflow.ellipsis))),
+          ...widget.releaseTracks.map((track) => DropdownMenuItem<String>(value: 'release_track|${track['id']}', child: Text('Track • ${track['title']} (${track['release_title'] ?? 'Release'})', overflow: TextOverflow.ellipsis))),
         ],
         onChanged: (value) => setState(() {
           _assetSelection = value;
@@ -450,7 +449,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
             final release = widget.releases.where((row) => row['id']?.toString() == _assetId).toList();
             final track = widget.releaseTracks.where((row) => row['id']?.toString() == _assetId).toList();
             _assetName = track.isNotEmpty
-                ? '\u0024{track.first['release_title']} • \u0024{track.first['title']}'
+                ? '${track.first['release_title']} • ${track.first['title']}'
                 : release.isNotEmpty ? release.first['title']?.toString() : null;
           }
         }),
@@ -465,7 +464,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         isExpanded: true,
         decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),
         items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
-          value: (wallet['id'] as num).toInt(), child: Text('\u0024{wallet['name']} • \u0024{wallet['currency'] ?? 'PKR'}'))).toList(),
+          value: (wallet['id'] as num).toInt(), child: Text('${wallet['name']} • ${wallet['currency'] ?? 'PKR'}'))).toList(),
         onChanged: _selectWallet,
         validator: (v) => v == null ? 'Select a payment wallet' : null,
       ),

@@ -120,8 +120,9 @@ class RoyaltyService {
 
   Future<String> createPayable({
     String? receivedId,
-    String? rightsHolderId,
-    required String rightsHolderName,
+    required String recipientType,
+    required String recipientId,
+    required String recipientName,
     required String assetType,
     required String assetId,
     required String assetName,
@@ -130,12 +131,15 @@ class RoyaltyService {
     required String currencyCode,
     String? notes,
   }) async {
-    final holder = rightsHolderName.trim();
+    final recipient = recipientName.trim();
+    final type = recipientType.trim().toLowerCase();
+    final recipientKey = recipientId.trim();
     final asset = assetType.trim().toLowerCase();
     final assetKey = assetId.trim();
     final currency = currencyCode.trim().toUpperCase();
-    if (holder.isEmpty || asset.isEmpty || assetKey.isEmpty || assetName.trim().isEmpty || currency.length != 3) {
-      throw ArgumentError('Rights holder, catalog asset and currency are required.');
+    if (recipient.isEmpty || recipientKey.isEmpty || !{'artist', 'label', 'rights_holder'}.contains(type) ||
+        asset.isEmpty || assetKey.isEmpty || assetName.trim().isEmpty || currency.length != 3) {
+      throw ArgumentError('Recipient, catalog asset and currency are required.');
     }
     if (!sharePercent.isFinite || sharePercent <= 0 || sharePercent > 100 ||
         !payableAmount.isFinite || payableAmount <= 0) {
@@ -153,7 +157,7 @@ class RoyaltyService {
     final id = _id('royalty_payable');
     await db.insert('royalty_payable', {
       'id': id, 'received_id': receivedId?.isEmpty == true ? null : receivedId,
-      'rights_holder_id': rightsHolderId, 'rights_holder_name': holder,
+      'recipient_type': type, 'recipient_id': recipientKey, 'recipient_name': recipient,
       'asset_type': asset, 'asset_id': assetKey, 'asset_name': assetName.trim(),
       'share_percent': sharePercent, 'payable_amount': payableAmount,
       'paid_amount': 0.0, 'remaining_amount': payableAmount,
@@ -230,8 +234,9 @@ class RoyaltyService {
   Future<void> updatePayable({
     required String id,
     String? receivedId,
-    String? rightsHolderId,
-    required String rightsHolderName,
+    required String recipientType,
+    required String recipientId,
+    required String recipientName,
     required String assetType,
     required String assetId,
     required String assetName,
@@ -245,7 +250,11 @@ class RoyaltyService {
     if (rows.isEmpty) throw ArgumentError('Payable royalty record was not found.');
     final paid = (rows.first['paid_amount'] as num).toDouble();
     final currency = currencyCode.trim().toUpperCase();
-    if (rightsHolderName.trim().isEmpty || assetType.trim().isEmpty || assetId.trim().isEmpty ||
+    final recipient = recipientName.trim();
+    final type = recipientType.trim().toLowerCase();
+    final recipientKey = recipientId.trim();
+    if (recipient.isEmpty || recipientKey.isEmpty || !{'artist', 'label', 'rights_holder'}.contains(type) ||
+        assetType.trim().isEmpty || assetId.trim().isEmpty ||
         assetName.trim().isEmpty || currency.length != 3 || !sharePercent.isFinite ||
         sharePercent <= 0 || sharePercent > 100 || !payableAmount.isFinite || payableAmount < paid) {
       throw ArgumentError('Enter valid payable details. Total payable cannot be lower than amounts already paid.');
@@ -260,7 +269,7 @@ class RoyaltyService {
     final remaining = payableAmount - paid;
     await db.update('royalty_payable', {
       'received_id': receivedId?.isEmpty == true ? null : receivedId,
-      'rights_holder_id': rightsHolderId, 'rights_holder_name': rightsHolderName.trim(),
+      'recipient_type': type, 'recipient_id': recipientKey, 'recipient_name': recipient,
       'asset_type': assetType.trim().toLowerCase(), 'asset_id': assetId.trim(),
       'asset_name': assetName.trim(), 'share_percent': sharePercent,
       'payable_amount': payableAmount, 'remaining_amount': remaining,
@@ -292,19 +301,29 @@ class RoyaltyService {
     final transactionId = await TransactionsService.addTransaction(
       type: 'Expense', amount: amount, walletId: walletId,
       category: 'Royalty Payout',
-      note: 'Royalty payout to ${record['rights_holder_name']} • ${record['asset_name']}',
+      note: 'Royalty payout to ${record['recipient_name']} • ${record['asset_name']}',
       date: paymentDate,
     );
     try {
       await db.transaction((txn) async {
+        final paidBefore = (record['paid_amount'] as num).toDouble();
+        final totalPayable = (record['payable_amount'] as num).toDouble();
+        final paid = paidBefore + amount;
+        final left = totalPayable - paid;
+        final paymentId = _id('royalty_payment');
+        final receiptNumber = 'RCP-${DateTime.now().millisecondsSinceEpoch}';
         await txn.insert('royalty_payments', {
-          'id': _id('royalty_payment'), 'payable_id': payableId,
+          'id': paymentId, 'payable_id': payableId,
           'amount': amount, 'payment_date': paymentDate, 'wallet_id': walletId,
           'transaction_id': transactionId, 'reference': reference?.trim(),
-          'notes': notes?.trim(), 'created_at': _now(),
+          'notes': notes?.trim(), 'receipt_number': receiptNumber,
+          'recipient_type': record['recipient_type'],
+          'recipient_name': record['recipient_name'],
+          'asset_name': record['asset_name'],
+          'total_payable': totalPayable, 'paid_before': paidBefore,
+          'remaining_after': left < 0.000001 ? 0.0 : left,
+          'created_at': _now(),
         });
-        final paid = (record['paid_amount'] as num).toDouble() + amount;
-        final left = (record['payable_amount'] as num).toDouble() - paid;
         await txn.update('royalty_payable', {
           'paid_amount': paid, 'remaining_amount': left < 0.000001 ? 0.0 : left,
           'status': left < 0.000001 ? 'paid' : 'partial', 'updated_at': _now(),
@@ -322,7 +341,7 @@ class RoyaltyService {
 
   Future<List<Map<String, Object?>>> allPayments() async =>
       (await _db).rawQuery('''
-        SELECT p.*, r.rights_holder_name, r.asset_name, r.currency_code
+        SELECT p.*, r.recipient_type, r.recipient_name, r.asset_name, r.currency_code
         FROM royalty_payments p
         INNER JOIN royalty_payable r ON r.id = p.payable_id
         ORDER BY p.payment_date DESC, p.created_at DESC

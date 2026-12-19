@@ -69,7 +69,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   int? _walletId;
   String? _statementPath;
   String? _receivedId;
-  String? _holderId;
+  String _recipientType = 'rights_holder';
+  String? _recipientId;
   String? _assetType;
   String? _assetId;
   String? _assetSelection;
@@ -106,7 +107,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _reference.text = v['reference']?.toString() ?? '';
     _receivedNotes.text = v['notes']?.toString() ?? '';
     _receivedId = v['received_id']?.toString();
-    _holderId = v['rights_holder_id']?.toString();
+    _recipientType = v['recipient_type']?.toString() ?? 'rights_holder';
+    _recipientId = v['recipient_id']?.toString();
     _assetType = v['asset_type']?.toString() ?? 'release';
     _assetId = v['asset_id']?.toString();
     if (_assetId != null) _assetSelection = '$_assetType|$_assetId';
@@ -277,7 +279,8 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   }
 
   void _refreshSuggestedShare() {
-    final holderId = _holderId;
+    if (_recipientType != 'rights_holder') return;
+    final holderId = _recipientId;
     final assetId = _assetId;
     final assetType = _assetType;
     if (holderId == null || assetId == null || assetType == null) return;
@@ -446,14 +449,40 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         },
       ),
       DropdownButtonFormField<String>(
-        value: _holderId,
+        value: _recipientType,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Payable To • Rights Holder', hasError: _showValidationErrors && _holderId == null),
-        items: _rightsHolders.map((r) => DropdownMenuItem<String>(
-          value: r['id'].toString(), child: Text(r['name'].toString()))).toList(),
-        onChanged: _rightsLoading ? null : (v) => setState(() { _holderId = v; _refreshSuggestedShare(); }),
-        validator: (v) => v == null ? 'Select a rights holder' : null,
+        decoration: const InputDecoration(labelText: 'Payable To', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        items: const [
+          DropdownMenuItem(value: 'artist', child: Text('Artist')),
+          DropdownMenuItem(value: 'label', child: Text('Label')),
+          DropdownMenuItem(value: 'rights_holder', child: Text('Rights Holder')),
+        ],
+        onChanged: (v) => setState(() {
+          _recipientType = v ?? 'rights_holder';
+          _recipientId = null;
+          _share.clear();
+        }),
       ),
+      Builder(builder: (context) {
+        final rows = _recipientType == 'artist'
+            ? widget.artists
+            : _recipientType == 'label' ? widget.labels : _rightsHolders;
+        final nameKey = _recipientType == 'artist' ? 'display_name' : 'name';
+        return DropdownButtonFormField<String>(
+          value: _recipientId,
+          isExpanded: true,
+          decoration: _validationDropdownDecoration(
+            _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
+            hasError: _showValidationErrors && _recipientId == null),
+          items: rows.map((r) => DropdownMenuItem<String>(
+            value: r['id'].toString(), child: Text((r[nameKey] ?? '').toString()))).toList(),
+          onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() {
+            _recipientId = v;
+            _refreshSuggestedShare();
+          }),
+          validator: (v) => v == null ? 'Select a recipient' : null,
+        );
+      }),
       DropdownButtonFormField<String>(
         value: _assetSelection,
         isExpanded: true,
@@ -529,8 +558,14 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         'deductions': deductions, 'currency_code': _currency.text.trim().toUpperCase(),
         'wallet_id': _walletId, 'statement_path': _statementPath,
         'reference': _reference.text.trim(), 'notes': _type == 'received' ? _receivedNotes.text.trim() : _payableNotes.text.trim(),
-        'received_id': _receivedId, 'rights_holder_id': _holderId,
-        'rights_holder_name': _lookupName(_rightsHolders, _holderId, 'name'),
+        'received_id': _receivedId,
+        'recipient_type': _recipientType,
+        'recipient_id': _recipientId,
+        'recipient_name': _lookupName(
+          _recipientType == 'artist' ? widget.artists : _recipientType == 'label' ? widget.labels : _rightsHolders,
+          _recipientId,
+          _recipientType == 'artist' ? 'display_name' : 'name',
+        ),
         'asset_type': _assetType, 'asset_id': _assetId,
         'asset_name': _assetName ?? '',
         'share_percent': share, 'payable_amount': payable,

@@ -256,8 +256,9 @@ class CatalogDatabaseSchema {
       CREATE TABLE IF NOT EXISTS royalty_payable (
         id TEXT PRIMARY KEY,
         received_id TEXT,
-        rights_holder_id TEXT,
-        rights_holder_name TEXT NOT NULL,
+        recipient_type TEXT NOT NULL CHECK (recipient_type IN ('artist', 'label', 'rights_holder')),
+        recipient_id TEXT NOT NULL,
+        recipient_name TEXT NOT NULL,
         asset_type TEXT NOT NULL,
         asset_id TEXT NOT NULL,
         asset_name TEXT NOT NULL,
@@ -282,6 +283,13 @@ class CatalogDatabaseSchema {
         transaction_id INTEGER NOT NULL,
         reference TEXT,
         notes TEXT,
+        receipt_number TEXT NOT NULL UNIQUE,
+        recipient_type TEXT NOT NULL,
+        recipient_name TEXT NOT NULL,
+        asset_name TEXT NOT NULL,
+        total_payable REAL NOT NULL,
+        paid_before REAL NOT NULL,
+        remaining_after REAL NOT NULL,
         created_at TEXT NOT NULL,
         FOREIGN KEY (payable_id) REFERENCES royalty_payable(id) ON DELETE RESTRICT
       )
@@ -379,7 +387,7 @@ class CatalogDatabaseSchema {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_claim_events_claim ON claim_events(claim_id, created_at DESC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_received_date ON royalty_received(received_date DESC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_received ON royalty_payable(received_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_holder ON royalty_payable(rights_holder_id)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_recipient ON royalty_payable(recipient_type, recipient_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payments_payable ON royalty_payments(payable_id, payment_date DESC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_catalog_platforms_name ON catalog_platforms(name COLLATE NOCASE)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_release_platforms_platform ON release_platforms(platform_id)');

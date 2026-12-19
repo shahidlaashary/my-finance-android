@@ -84,8 +84,9 @@ extension RoyaltyCrud on CatalogSectionState {
           } else {
             final args = {
               'receivedId': data['received_id']?.toString(),
-              'rightsHolderId': data['rights_holder_id']?.toString(),
-              'rightsHolderName': data['rights_holder_name']?.toString() ?? '',
+              'recipientType': data['recipient_type']?.toString() ?? 'rights_holder',
+              'recipientId': data['recipient_id']?.toString() ?? '',
+              'recipientName': data['recipient_name']?.toString() ?? '',
               'assetType': data['asset_type']?.toString() ?? 'release',
               'assetId': data['asset_id']?.toString() ?? '',
               'assetName': data['asset_name']?.toString() ?? '',
@@ -98,8 +99,9 @@ extension RoyaltyCrud on CatalogSectionState {
               await royaltyService.updatePayable(
                 id: existing['id'].toString(),
                 receivedId: args['receivedId'] as String?,
-                rightsHolderId: args['rightsHolderId'] as String?,
-                rightsHolderName: args['rightsHolderName'] as String,
+                recipientType: args['recipientType'] as String,
+                recipientId: args['recipientId'] as String,
+                recipientName: args['recipientName'] as String,
                 assetType: args['assetType'] as String,
                 assetId: args['assetId'] as String,
                 assetName: args['assetName'] as String,
@@ -111,8 +113,9 @@ extension RoyaltyCrud on CatalogSectionState {
             } else {
               await royaltyService.createPayable(
                 receivedId: args['receivedId'] as String?,
-                rightsHolderId: args['rightsHolderId'] as String?,
-                rightsHolderName: args['rightsHolderName'] as String,
+                recipientType: args['recipientType'] as String,
+                recipientId: args['recipientId'] as String,
+                recipientName: args['recipientName'] as String,
                 assetType: args['assetType'] as String,
                 assetId: args['assetId'] as String,
                 assetName: args['assetName'] as String,
@@ -359,7 +362,7 @@ extension RoyaltiesRead on CatalogSectionState {
       final receivedRow = row['record_type'] == 'received';
       final title = receivedRow
           ? ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString()
-          : (row['rights_holder_name'] ?? 'Rights holder').toString();
+          : (row['recipient_name'] ?? 'Recipient').toString();
       final amount = receivedRow ? row['net_amount'] : row['remaining_amount'];
       final subtitle = receivedRow
           ? 'Period: ${row['period_start'] ?? '—'} to ${row['period_end'] ?? '—'}'
@@ -451,13 +454,13 @@ extension RoyaltiesRead on CatalogSectionState {
           if (snapshot.hasError) return Center(child: Text('Could not load payments: ${snapshot.error}'));
           final payments = snapshot.data ?? const <Map<String, Object?>>[];
           return Column(children: [
-            heading('Royalty Payments', 'Recorded payouts to rights holders'),
+            heading('Royalty Payments', 'Recorded payouts to artists, labels and rights holders'),
             Expanded(child: payments.isEmpty ? const Center(child: Text('No royalty payments recorded yet.')) : ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), itemCount: payments.length,
               separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, i) { final p = payments[i]; return Card(child: ListTile(
                 leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
-                title: Text((p['rights_holder_name'] ?? 'Rights holder').toString()),
+                title: Text((p['recipient_name'] ?? 'Recipient').toString()),
                 subtitle: Text('${p['asset_name'] ?? ''} • ${p['payment_date'] ?? ''}'),
                 trailing: Text('${p['currency_code'] ?? ''} ${((p['amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
               )); },

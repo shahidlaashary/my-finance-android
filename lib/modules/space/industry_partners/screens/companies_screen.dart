@@ -41,7 +41,25 @@ extension CompaniesScreenCrud on CatalogSectionState {
   }
 
   Future<void> deleteCompaniesRecord(Map<String, Object?> row) async {
-    await industryPartnersService.deleteRecord('Company', row['id'].toString());
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Company?'),
+        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await industryPartnersService.deleteRecord('Company', row['id'].toString());
+      await refreshRecords();
+      if (mounted) showMessage('Company deleted successfully.');
+    } catch (error) {
+      if (mounted) showMessage('Could not delete Company. $error');
+    }
   }
 }
 
@@ -101,6 +119,8 @@ extension CompaniesRead on CatalogSectionState {
           row: row, kind: 'Company', title: row['name'].toString(),
           subtitle: 'Own company', icon: Icons.business_outlined,
           onTap: () => showCompany(row),
+          onEdit: () => openForm('Company', existing: row),
+          onDelete: () => deleteCompaniesRecord(row),
         ),
         'No companies yet', 'Add your own companies; labels are linked to a company.',
         Icons.business_outlined, tabName: 'Companies', listLayout: true,

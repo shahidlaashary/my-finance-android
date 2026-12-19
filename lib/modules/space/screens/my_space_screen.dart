@@ -1158,9 +1158,9 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
 
     final issueStatusColor = issueCount == 0 ? scheme.tertiary : scheme.error;
 
-    return Scaffold(
-      appBar: null,
-      body: RefreshIndicator(
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: RefreshIndicator(
         onRefresh: _loadOverview,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

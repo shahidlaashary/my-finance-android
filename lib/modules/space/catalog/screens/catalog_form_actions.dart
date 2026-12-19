@@ -1,6 +1,32 @@
 part of 'catalog_data_screen.dart';
 
 extension _CatalogFormActions on CatalogDataScreenState {
+  Future<Map<String, Object?>> _formInitialValues(
+    String kind,
+    Map<String, Object?>? existing,
+  ) async {
+    switch (kind) {
+      case 'Artist':
+        return _artistFormValues(existing);
+      case 'Platform':
+        return _platformFormValues(existing);
+      case 'Release':
+        return _releaseFormValues(existing);
+      case 'Composition':
+        return _compositionFormValues(existing);
+      case 'Label':
+        return _labelFormValues(existing);
+      case 'Company':
+        return _companyFormValues(existing);
+      case 'Publisher':
+        return _publisherFormValues(existing);
+      case 'Distributor':
+        return _distributorFormValues(existing);
+      default:
+        return <String, Object?>{};
+    }
+  }
+
 Future<void> _saveEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     switch (kind) {
       case 'Artist':

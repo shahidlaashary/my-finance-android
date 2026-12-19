@@ -396,7 +396,7 @@ extension RoyaltiesRead on CatalogSectionState {
       case 'splits':
         return Column(children: [heading('Splits & Shares', 'Rights-holder percentages assigned to catalog assets'), Expanded(child: rows(payable, 'No royalty splits or shares recorded yet.', Icons.pie_chart_outline_rounded))]);
       case 'reports':
-        return FutureBuilder<List<MapEntry<String, List<Map<String, Object?>>>>(
+        return FutureBuilder<List<MapEntry<String, List<Map<String, Object?>>>>>(
           future: Future.wait(payable.map((row) async {
             final id = row['id'].toString();
             return MapEntry(id, await royaltyService.payments(id));

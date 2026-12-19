@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 import '../application/services/media_comparison_service.dart';
 import '../application/services/comparison_history_service.dart';
@@ -93,7 +94,7 @@ class _MediaComparisonScreenState extends State<MediaComparisonScreen> {
   Widget build(BuildContext context) {
     final choices = _choices;
     return Scaffold(
-      appBar: AppBar(title: const Text('Media Comparison'), actions: [IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded))]),
+      appBar: SpaceAppBar(title: const Text('Media Comparison'), actions: [IconButton(onPressed: _load, tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded))]),
       body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
         onRefresh: _load,
         child: ListView(padding: const EdgeInsets.all(16), children: [

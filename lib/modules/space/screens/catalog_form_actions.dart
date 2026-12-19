@@ -33,6 +33,9 @@ import 'package:my_finance/modules/space/industry_partners/screens/publishers_sc
 import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
 
 extension CatalogFormActions on CatalogSectionState {
+  Future<void> editRelease(Map<String, Object?> row) => openForm('Release', existing: row);
+  Future<void> editNamedRecord(String kind, Map<String, Object?> row) => openForm(kind, existing: row);
+
   Future<Map<String, Object?>> formInitialValues(
     String kind,
     Map<String, Object?>? existing,

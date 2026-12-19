@@ -151,9 +151,6 @@ extension CatalogOverviewPage on CatalogSectionState {
 }
 
 extension CatalogSearchActions on CatalogSectionState {
-  Future<void> editRelease(Map<String,Object?> row) => openForm('Release',existing:row);
-  Future<void> editNamedRecord(String kind,Map<String,Object?> row) => openForm(kind,existing:row);
-
   void toggleSearch() {
     final tab = activeTabName;
     final opening = !searchOpen;

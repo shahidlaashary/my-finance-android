@@ -52,7 +52,7 @@ class CatalogManagementData {
       'artists': values[3] as List<Map<String, Object?>>,
       'royalties': [
         ...(values[4] as List<Map<String, Object?>>),
-        ...(values[6] as List<Map<String, Object?>>).map((payment) => <String, Object?>{...payment, 'record_type': 'paid'}),
+        ...(values[6] as List<Map<String, Object?>>).map((payment) => <String, Object?>{...payment, 'record_type': 'paid', 'received_date': payment['payment_date']}),
       ],
       'recentActivity': values[5] as List<Map<String, Object?>>,
       'royaltyPayments': values[6] as List<Map<String, Object?>>,

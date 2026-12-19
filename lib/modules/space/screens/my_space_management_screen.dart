@@ -36,7 +36,7 @@ class ManagementScreen extends StatefulWidget {
 class _ManagementScreenState extends State<ManagementScreen> {
 
   Future<void> _open(BuildContext context, Widget screen) async {
-    await Navigator.of(context).push(
+    await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(builder: (_) => screen),
     );
   }

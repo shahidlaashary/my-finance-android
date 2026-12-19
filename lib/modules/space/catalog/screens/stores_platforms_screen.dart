@@ -19,9 +19,9 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
-import 'package:my_finance/modules/space/screens/catalog_list.dart';
-import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
+import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 
 extension PlatformCrud on CatalogSectionState {

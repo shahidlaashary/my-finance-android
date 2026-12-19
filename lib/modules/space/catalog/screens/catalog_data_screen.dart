@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
 
 export 'catalog_screen.dart';
-export 'package:my_finance/modules/space/screens/catalog_list.dart';
-export 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
+export 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
+export 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 export 'artists_screen.dart';
 export 'stores_platforms_screen.dart';
 export 'releases_screen.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
-import 'package:my_finance/modules/space/screens/catalog_list.dart';
-import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
+import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 
 extension LabelsScreenCrud on CatalogSectionState {

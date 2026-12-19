@@ -164,9 +164,9 @@ void main() {
   });
 
   test('manages Store Territories and links multiple platforms to a release', () async {
-    await catalog.saveTerritory(name: 'North America', type: 'region');
-    await catalog.saveTerritory(name: 'Canada', type: 'country', parentRegion: 'North America');
-    final territories = await catalog.territories();
+    await rights.saveTerritory(name: 'North America', type: 'region');
+    await rights.saveTerritory(name: 'Canada', type: 'country', parentRegion: 'North America');
+    final territories = await rights.territories();
     final region = territories.firstWhere((row) => row['name'] == 'North America');
     final canada = territories.firstWhere((row) => row['name'] == 'Canada');
 
@@ -214,7 +214,7 @@ void main() {
     expect(await catalog.platformTerritoryIds(spotify['id'].toString()),
       [canada['id'].toString()]);
 
-    await catalog.deleteTerritory(region['id'].toString());
+    await rights.deleteTerritory(region['id'].toString());
     expect(await catalog.platformTerritoryIds(spotify['id'].toString()), isEmpty);
 
     await catalog.deletePlatform(appleMusic['id'].toString());

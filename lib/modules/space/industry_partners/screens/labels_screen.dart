@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart' show CatalogSectionHost;
-import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
+import 'package:my_finance/modules/space/industry_partners/widgets/industry_partner_list.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
-import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 
 extension LabelsScreenCrud on IndustryPartnersSectionState {
   Map<String, Object?> labelFormValues(Map<String, Object?>? existing) => {
@@ -112,7 +111,7 @@ extension LabelDetails on IndustryPartnersSectionState {
                   leading: CircleAvatar(child: Text(release['release_number'].toString())),
                   title: Text(release['title'].toString()),
                   subtitle: Text('${release['release_type']} • ${release['track_count']} tracks'),
-                  onTap: () { Navigator.pop(sheet); showRelease(release); },
+                  onTap: () { Navigator.pop(sheet); showLinkedRelease(release); },
                 )),
               ],
             ],
@@ -124,6 +123,31 @@ extension LabelDetails on IndustryPartnersSectionState {
 }
 
 extension LabelsRead on IndustryPartnersSectionState {
+  void showLinkedRelease(Map<String, Object?> release) {
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(release['title']?.toString() ?? 'Release',
+                style: Theme.of(sheet).textTheme.titleLarge),
+              const SizedBox(height: 12),
+              Text('Release number: ${release['release_number'] ?? '—'}'),
+              Text('Type: ${release['release_type'] ?? '—'}'),
+              Text('Tracks: ${release['track_count'] ?? '0'}'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget labelsPage() => catalogList(
         visibleRows(labels, 'Labels'),
         (row) => namedEntityListTile(

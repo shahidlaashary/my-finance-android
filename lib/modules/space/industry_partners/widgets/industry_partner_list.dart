@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
+
+extension IndustryPartnerLists on IndustryPartnersSectionState {
+  List<Map<String, Object?>> visibleRows(List<Map<String, Object?>> rows, String tab) {
+    final query = (tabSearchQueries[tab] ?? '').trim().toLowerCase();
+    return rows.where((row) => query.isEmpty ||
+      row.values.any((value) => value?.toString().toLowerCase().contains(query) ?? false)
+    ).toList();
+  }
+
+  Widget namedEntityListTile({
+    required Map<String, Object?> row,
+    required String kind,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required VoidCallback onTap,
+    VoidCallback? onEdit,
+    VoidCallback? onDelete,
+  }) {
+    final selected = selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        dense: true,
+        visualDensity: const VisualDensity(vertical: -1),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        leading: CircleAvatar(
+          radius: 20,
+          backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: .16),
+          child: Icon(icon, color: Theme.of(context).colorScheme.primary),
+        ),
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        onTap: selectionMode ? () => toggleRecordSelection(kind, row) : onTap,
+        onLongPress: () => toggleRecordSelection(kind, row),
+        trailing: selectionMode
+          ? Checkbox(
+              visualDensity: VisualDensity.compact,
+              value: selected,
+              onChanged: (_) => toggleRecordSelection(kind, row),
+            )
+          : PopupMenuButton<String>(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 42, minHeight: 36),
+              iconSize: 20,
+              tooltip: 'Record actions',
+              onSelected: (action) {
+                if (action == 'edit') onEdit?.call();
+                if (action == 'delete') onDelete?.call();
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'edit', child: Text('Edit')),
+                PopupMenuItem(value: 'delete', child: Text('Delete')),
+              ],
+            ),
+      ),
+    );
+  }
+
+  void toggleRecordSelection(String kind, Map<String, Object?> row) {
+    final id = row['id'].toString();
+    updateView(() {
+      selectionMode = true;
+      final ids = selectedRecords.putIfAbsent(kind, () => <String>{});
+      if (!ids.add(id)) ids.remove(id);
+      if (selectedRecords.values.every((values) => values.isEmpty)) {
+        selectionMode = false;
+        selectedRecords.clear();
+      }
+    });
+  }
+
+  Widget catalogList(
+    List<Map<String, Object?>> rows,
+    Widget Function(Map<String, Object?>) itemBuilder,
+    String emptyTitle,
+    String emptyText,
+    IconData icon, {
+    required String tabName,
+    bool listLayout = false,
+  }) {
+    final searching = openTabSearches.contains(tabName);
+    final query = tabSearchQueries[tabName] ?? '';
+    final search = searching ? Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      child: TextField(
+        controller: searchController,
+        autofocus: true,
+        decoration: InputDecoration(
+          hintText: 'Search $tabName',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: query.isEmpty ? null : IconButton(
+            onPressed: () {
+              searchController.clear();
+              updateView(() => tabSearchQueries.remove(tabName));
+            },
+            icon: const Icon(Icons.clear),
+          ),
+          border: const OutlineInputBorder(),
+        ),
+        onChanged: (value) => updateView(() => tabSearchQueries[tabName] = value),
+      ),
+    ) : null;
+    if (rows.isEmpty) {
+      return Column(children: [
+        if (search != null) search,
+        Expanded(child: Center(child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(height: 12),
+            Text(emptyTitle, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 6),
+            Text(emptyText, textAlign: TextAlign.center,
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => openIndustryPartnerForm(switch (tabName) {
+                'Companies' => 'Company',
+                'Labels' => 'Label',
+                'Publishers' => 'Publisher',
+                _ => 'Distributor',
+              }),
+              icon: const Icon(Icons.add),
+              label: Text('Add ${switch (tabName) {
+                'Companies' => 'Company',
+                'Labels' => 'Label',
+                'Publishers' => 'Publisher',
+                _ => 'Distributor',
+              }}'),
+            ),
+          ]),
+        ))),
+      ]);
+    }
+    return Column(children: [
+      if (search != null) search,
+      Expanded(child: RefreshIndicator(
+        onRefresh: refreshRecords,
+        child: ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
+          itemCount: rows.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 6),
+          itemBuilder: (context, index) => itemBuilder(rows[index]),
+        ),
+      )),
+    ]);
+  }
+}

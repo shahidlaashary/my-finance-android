@@ -420,13 +420,6 @@ class _ManagementScreenState extends State<ManagementScreen>
               Text('Content ID activity',
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 9),
-              _metric(context, 'Total media', report.media.toString(),
-                  Icons.perm_media_rounded),
-              const SizedBox(height: 9),
-              _metric(context, 'Fingerprints', report.fingerprints.toString(),
-                  Icons.fingerprint_rounded),
-              const SizedBox(height: 8),
-
               _metric(context, 'Active processing jobs',
                   report.pendingJobs.toString(),
                   Icons.pending_actions_rounded),

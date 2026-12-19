@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/content_id/presentation/reports_screen.dart' as content_id_reports;
 
 /// Dedicated hub for My Space reports.
 class ReportsCenterScreen extends StatelessWidget {
-  const ReportsCenterScreen({
-    super.key,
-    required this.onOpenContentIdReports,
-  });
+  const ReportsCenterScreen({super.key});
 
-  final VoidCallback onOpenContentIdReports;
+  Future<void> _openContentIdReports(BuildContext context) async {
+    await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const content_id_reports.ReportsScreen(),
+      ),
+    );
+  }
 
   Widget _action({
     required BuildContext context,
@@ -75,7 +79,7 @@ class ReportsCenterScreen extends StatelessWidget {
               icon: Icons.fingerprint_outlined,
               title: 'Content ID Reports',
               subtitle: 'View Content ID activity, comparisons and export reports',
-              onTap: onOpenContentIdReports,
+              onTap: () => _openContentIdReports(context),
             ),
           ],
         ),

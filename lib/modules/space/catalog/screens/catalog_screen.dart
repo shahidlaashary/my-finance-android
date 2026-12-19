@@ -973,3 +973,154 @@ extension _CatalogOverviewPage on CatalogDataScreenState {
   }
 
 }
+
+extension _CatalogSearchActions on CatalogDataScreenState {
+  Future<void> _editRelease(Map<String,Object?> row) => _openForm('Release',existing:row);
+  Future<void> _editNamedRecord(String kind,Map<String,Object?> row) => _openForm(kind,existing:row);
+
+  String _filterModeFor(String tab) => _tabFilterModes[tab] ?? 'All';
+
+  List<Map<String, Object?>> _visibleRows(List<Map<String, Object?>> rows, String tab) {
+    final query = (_tabSearchQueries[tab] ?? '').trim().toLowerCase();
+    final filterMode = _filterModeFor(tab);
+    return rows.where((row) {
+      if (filterMode != 'All') {
+        if (tab == 'Releases' &&
+            row['release_type']?.toString().toLowerCase() != filterMode.toLowerCase()) return false;
+        if (tab == 'Royalties' && filterMode == 'Received' && row['record_type'] != 'received') return false;
+        if (tab == 'Royalties' && filterMode == 'Payable' && row['record_type'] != 'payable') return false;
+      }
+      if (query.isEmpty) return true;
+      final fields = switch (tab) {
+        'Artists' => [row['display_name'], row['legal_name']],
+        'Stores / Platforms' => [row['name'], row['platform_type'], row['website']],
+        'Labels' => [row['name']],
+        'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
+        'Compositions' => [row['title'], row['iswc'], row['publisher_name'], row['composers'], row['lyricists']],
+        'Royalties' => [row['distributor'], row['publisher'], row['rights_holder_name'], row['asset_name'], row['currency_code'], row['status'], row['reference']],
+        _ => [row['title'], row['isrc'], row['release_titles']],
+      };
+      return fields.any((value) => value?.toString().toLowerCase().contains(query) ?? false);
+    }).toList();
+  }
+
+
+  void _toggleSearch() {
+    final tab = _activeTabName;
+    final opening = !_searchOpen;
+    _setState(() {
+      if (tab == 'Catalog') {
+        _overviewSearchOpen = opening;
+        if (!opening) {
+          _searchQuery = '';
+          _searchFilter = 'All';
+        }
+      } else {
+        if (opening) {
+          _openTabSearches.add(tab);
+        } else {
+          _openTabSearches.remove(tab);
+          _tabSearchQueries.remove(tab);
+          _tabFilterModes.remove(tab);
+        }
+      }
+      _searchController.text = opening
+          ? (tab == 'Catalog' ? _searchQuery : (_tabSearchQueries[tab] ?? ''))
+          : '';
+    });
+  }
+
+  Future<List<Map<String, Object?>>> searchCatalogRecords(String query) async {
+    if (_loading || _error != null) await _loadRecords();
+    final terms = query.toLowerCase().split(RegExp(r'\\s+')).where((term) => term.isNotEmpty).toList();
+    final results = <Map<String, Object?>>[];
+    void addRows(List<Map<String, Object?>> rows, String kind, String Function(Map<String, Object?>) title,
+        List<String?> Function(Map<String, Object?>) fields, String Function(Map<String, Object?>) subtitle) {
+      for (final row in rows) {
+        final searchable = fields(row).whereType<String>().join(' ').toLowerCase();
+        if (terms.every(searchable.contains)) {
+          results.add({'kind': kind, 'title': title(row), 'subtitle': subtitle(row), 'row': row});
+        }
+      }
+    }
+    addRows(_artists, 'Artist', (r) => r['display_name']?.toString() ?? '',
+      (r) => [r['display_name']?.toString(), r['legal_name']?.toString(), r['notes']?.toString()],
+      (r) => r['legal_name']?.toString() ?? 'Artist');
+    addRows(_labels, 'Label', (r) => r['name']?.toString() ?? '',
+      (r) => [r['name']?.toString(), r['notes']?.toString()], (_) => 'Record label');
+    addRows(_companies, 'Company', (r) => r['name']?.toString() ?? '',
+      (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString(), r['notes']?.toString()],
+      (_) => 'Company');
+    addRows(_distributors, 'Distributor', (r) => r['name']?.toString() ?? '',
+      (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString(), r['notes']?.toString()],
+      (_) => 'Distributor');
+    addRows(_releases, 'Release', (r) => r['title']?.toString() ?? '',
+      (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(),
+        r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString(), r['notes']?.toString()],
+      (r) => [r['release_type']?.toString(), r['upc']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
+    addRows(_compositions, 'Composition', (r) => r['title']?.toString() ?? '',
+      (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(),
+        r['composers']?.toString(), r['lyricists']?.toString(), r['notes']?.toString()],
+      (r) => ['ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
+    addRows(_royalties, 'Royalty', (r) => ((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'] ?? '').toString(),
+      (r) => [((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'])?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
+        r['currency_code']?.toString(), r['net_amount']?.toString(), r['payable_amount']?.toString(), r['status']?.toString(),
+        r['reference']?.toString(), r['period_start']?.toString(), r['period_end']?.toString(), r['notes']?.toString()],      (r) => [r['asset_type']?.toString(), r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString()]
+          .where((v) => (v ?? '').isNotEmpty).join(' • '));
+    return results;
+  }
+
+  Future<void> openSearchResult(Map<String, Object?> result) async {
+    _resetPageStack(_activeTabName);
+    final row = result['row'] as Map<String, Object?>;
+    final kind = result['kind']?.toString() ?? '';
+    switch (kind) {
+      case 'Artist': await _showArtist(row); break;
+      case 'Label': await _showLabel(row); break;
+      case 'Company': await _showNamedRecord('Company', row); break;
+      case 'Distributor': await _showNamedRecord('Distributor', row); break;
+      case 'Release': await _showRelease(row); break;
+      case 'Composition': await _openForm('Composition', existing: row); break;
+      case 'Royalty': await _editRoyalty(row); break;
+    }
+  }
+
+  Future<void> openAddSheet({int initialIndex = 2}) async => _openPlusSheet(initialIndex: initialIndex);
+
+  List<Map<String, Object?>> _overviewSearchResults() {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return [];
+    final results = <Map<String, Object?>>[];
+    void addRows(List<Map<String, Object?>> rows, String kind, String Function(Map<String, Object?>) name, List<String?> Function(Map<String, Object?>) fields) {
+      for (final row in rows) {
+        if (fields(row).any((value) => value?.toLowerCase().contains(query) ?? false)) {
+          results.add({'kind': kind, 'name': name(row), 'row': row});
+        }
+      }
+    }
+    addRows(_artists, 'Artist', (r) => r['display_name']?.toString() ?? '', (r) => [r['display_name']?.toString(), r['legal_name']?.toString()]);
+    addRows(_labels, 'Label', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString()]);
+    addRows(_companies, 'Company', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString()]);
+    addRows(_distributors, 'Distributor', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString()]);
+    addRows(_releases, 'Release', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(), r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString()]);
+    addRows(_compositions, 'Composition', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(), r['composers']?.toString(), r['lyricists']?.toString()]);
+    return results;
+  }
+
+  List<Map<String, Object?>> _filteredOverviewSearchResults() {
+    final results = _overviewSearchResults();
+    if (_searchFilter == 'All') return results;
+    final kind = _searchFilter == 'Companies' ? 'Company' : _searchFilter == 'Distributors' ? 'Distributor' : _searchFilter.substring(0, _searchFilter.length - 1);
+    return results.where((result) => result['kind'] == kind).toList();
+  }
+
+
+  void _openCatalogPage(String pageKey) {
+    final page = _catalogPageNamesByKey[pageKey];
+    if (page == null || !_catalogTabNames.contains(page)) return;
+    _showCatalogPage(page);
+  }
+
+
+
+}

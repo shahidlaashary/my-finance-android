@@ -20,8 +20,6 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
-import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
@@ -31,11 +29,6 @@ import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dar
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 
 extension CatalogFormActions on CatalogSectionState {
-  Future<void> openIndustryPartnerForm(String kind, {Map<String, Object?>? existing}) async {
-    final partnerState = this as IndustryPartnersSectionState;
-    await partnerState.openIndustryPartnerForm(kind, existing: existing);
-  }
-
   Future<List<Map<String, Object?>>> createCompanyReference(String name) async {
     await industryPartnersService.createCompany(name);
     final updated = await industryPartnersService.companies();
@@ -148,10 +141,6 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
   }
 
 Future<void> openEmptyEntry(String kind) async {
-    if (const {'Company', 'Label', 'Publisher', 'Distributor'}.contains(kind)) {
-      await openIndustryPartnerForm(kind);
-      return;
-    }
     if (kind == 'Contributor') {
       await openContributorProfileEditor();
       return;

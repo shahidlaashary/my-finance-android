@@ -104,7 +104,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
             _entry(
               context,
               icon: Icons.library_music_rounded,
-              title: 'Catalog Management',
+              title: 'Catalog',
               subtitle: 'Manage catalog records and related details.',
               onTap: () => _open(context, _catalogManagementScreen()),
             ),
@@ -112,7 +112,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
             _entry(
               context,
               icon: Icons.payments_outlined,
-              title: 'Royalties Management',
+              title: 'Royalties',
               subtitle: 'Manage royalty records and payments',
               onTap: () => _open(context, const RoyaltiesScreen()),
             ),
@@ -120,7 +120,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
             _entry(
               context,
               icon: Icons.gavel_rounded,
-              title: 'Rights Management',
+              title: 'Rights',
               subtitle: 'Manage rights and licences',
               onTap: () => _open(context, const RightsManagementScreen()),
             ),

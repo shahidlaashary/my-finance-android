@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/rights/services/rights_reports_service.dart';
 
 class RightsReportsScreen extends StatefulWidget {
-  const RightsReportsScreen({super.key});
+  const RightsReportsScreen({super.key, required this.title});
+
+  final String title;
   @override
   State<RightsReportsScreen> createState() => _RightsReportsScreenState();
 }
@@ -39,7 +41,7 @@ class _RightsReportsScreenState extends State<RightsReportsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Rights Reports'), actions: [
+    appBar: AppBar(title: Text(widget.title), actions: [
       IconButton(tooltip: 'Refresh reports', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
     ]),
     body: FutureBuilder<RightsReportSummary>(

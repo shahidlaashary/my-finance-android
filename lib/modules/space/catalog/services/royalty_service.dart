@@ -22,17 +22,9 @@ class RoyaltyService {
   Future<List<Map<String, Object?>>> receivedRecords() async =>
       (await _db).query('royalty_received', orderBy: 'received_date DESC, created_at DESC');
 
-  Future<List<Map<String, Object?>>> payableRecords() async =>
-      (await _db).query('royalty_payable', orderBy: 'created_at DESC');
-
-  Future<List<Map<String, Object?>>> allRecords() async {
-    final received = await receivedRecords();
-    final payable = await payableRecords();
-    return [
-      ...received.map((row) => <String, Object?>{...row, 'record_type': 'received'}),
-      ...payable.map((row) => <String, Object?>{...row, 'record_type': 'payable'}),
-    ]..sort((a, b) => (b['created_at']?.toString() ?? '').compareTo(a['created_at']?.toString() ?? ''));
-  }
+  Future<List<Map<String, Object?>>> allRecords() async =>
+      (await receivedRecords()).map((row) => <String, Object?>{...row, 'record_type': 'received'}).toList()
+        ..sort((a, b) => (b['created_at']?.toString() ?? '').compareTo(a['created_at']?.toString() ?? ''));
 
   Future<String?> _copyStatement(String? sourcePath) async {
     if (sourcePath == null || sourcePath.trim().isEmpty) return null;
@@ -118,54 +110,57 @@ class RoyaltyService {
     }
   }
 
-  Future<String> createPayable({
-    String? receivedId,
+  Future<String> createPaid({
     required String recipientType,
     required String recipientId,
     required String recipientName,
-    required String assetType,
-    required String assetId,
     required String assetName,
-    required double sharePercent,
-    required double payableAmount,
+    required double amount,
+    required String paymentDate,
     required String currencyCode,
+    required int walletId,
+    String? reference,
     String? notes,
   }) async {
     final recipient = recipientName.trim();
     final type = recipientType.trim().toLowerCase();
-    final recipientKey = recipientId.trim();
-    final asset = assetType.trim().toLowerCase();
-    final assetKey = assetId.trim();
     final currency = currencyCode.trim().toUpperCase();
-    if (recipient.isEmpty || recipientKey.isEmpty || !{'artist', 'label', 'rights_holder'}.contains(type) ||
-        asset.isEmpty || assetKey.isEmpty || assetName.trim().isEmpty || currency.length != 3) {
-      throw ArgumentError('Recipient, catalog asset and currency are required.');
+    final date = DateTime.tryParse(paymentDate);
+    if (recipient.isEmpty || recipientId.trim().isEmpty ||
+        !{'artist', 'label', 'rights_holder'}.contains(type) || assetName.trim().isEmpty ||
+        currency.length != 3 || date == null || !amount.isFinite || amount <= 0) {
+      throw ArgumentError('Enter valid recipient, asset, payment date, amount and currency.');
     }
-    if (!sharePercent.isFinite || sharePercent <= 0 || sharePercent > 100 ||
-        !payableAmount.isFinite || payableAmount <= 0) {
-      throw ArgumentError('Enter a valid share percentage and payable amount.');
+    await _validateWallet(walletId, currency);
+    final walletRows = await WalletService.getWallets();
+    final wallet = walletRows.firstWhere((row) => (row['id'] as num).toInt() == walletId);
+    final walletName = (wallet['name'] ?? 'Wallet').toString();
+    final transactionId = await TransactionsService.addTransaction(
+      type: 'Expense', amount: amount, walletId: walletId,
+      category: 'Royalty Payout',
+      note: 'Royalty paid to $recipient • ${assetName.trim()}', date: paymentDate,
+    );
+    final id = _id('royalty_payment');
+    final receiptNumber = 'RCP-${DateTime.now().microsecondsSinceEpoch}';
+    try {
+      await (await _db).insert('royalty_payments', {
+        'id': id, 'amount': amount, 'payment_date': paymentDate,
+        'wallet_id': walletId, 'transaction_id': transactionId,
+        'reference': reference?.trim(), 'notes': notes?.trim(),
+        'receipt_number': receiptNumber, 'recipient_type': type,
+        'recipient_id': recipientId.trim(), 'recipient_name': recipient,
+        'asset_name': assetName.trim(), 'wallet_name': walletName,
+        'currency_code': currency, 'created_at': _now(),
+      });
+      return id;
+    } catch (_) {
+      await TransactionsService.deleteTransaction(transactionId);
+      rethrow;
     }
-    final db = await _db;
-    if (receivedId != null && receivedId.isNotEmpty) {
-      final linked = await db.query('royalty_received', columns: ['id', 'currency_code'],
-          where: 'id = ?', whereArgs: [receivedId], limit: 1);
-      if (linked.isEmpty) throw ArgumentError('The linked received royalty record was not found.');
-      if (linked.first['currency_code']?.toString().toUpperCase() != currency) {
-        throw ArgumentError('The payable currency must match the linked received royalty currency.');
-      }
-    }
-    final id = _id('royalty_payable');
-    await db.insert('royalty_payable', {
-      'id': id, 'received_id': receivedId?.isEmpty == true ? null : receivedId,
-      'recipient_type': type, 'recipient_id': recipientKey, 'recipient_name': recipient,
-      'asset_type': asset, 'asset_id': assetKey, 'asset_name': assetName.trim(),
-      'share_percent': sharePercent, 'payable_amount': payableAmount,
-      'paid_amount': 0.0, 'remaining_amount': payableAmount,
-      'currency_code': currency, 'status': 'pending', 'notes': notes?.trim(),
-      'created_at': _now(), 'updated_at': _now(),
-    });
-    return id;
   }
+
+  Future<List<Map<String, Object?>>> allPayments() async =>
+      (await _db).query('royalty_payments', orderBy: 'payment_date DESC, created_at DESC');
 
   Future<void> updateReceived({
     required String id,
@@ -231,146 +226,16 @@ class RoyaltyService {
     }
   }
 
-  Future<void> updatePayable({
-    required String id,
-    String? receivedId,
-    required String recipientType,
-    required String recipientId,
-    required String recipientName,
-    required String assetType,
-    required String assetId,
-    required String assetName,
-    required double sharePercent,
-    required double payableAmount,
-    required String currencyCode,
-    String? notes,
-  }) async {
-    final db = await _db;
-    final rows = await db.query('royalty_payable', where: 'id = ?', whereArgs: [id], limit: 1);
-    if (rows.isEmpty) throw ArgumentError('Payable royalty record was not found.');
-    final paid = (rows.first['paid_amount'] as num).toDouble();
-    final currency = currencyCode.trim().toUpperCase();
-    final recipient = recipientName.trim();
-    final type = recipientType.trim().toLowerCase();
-    final recipientKey = recipientId.trim();
-    if (recipient.isEmpty || recipientKey.isEmpty || !{'artist', 'label', 'rights_holder'}.contains(type) ||
-        assetType.trim().isEmpty || assetId.trim().isEmpty ||
-        assetName.trim().isEmpty || currency.length != 3 || !sharePercent.isFinite ||
-        sharePercent <= 0 || sharePercent > 100 || !payableAmount.isFinite || payableAmount < paid) {
-      throw ArgumentError('Enter valid payable details. Total payable cannot be lower than amounts already paid.');
-    }
-    if (receivedId != null && receivedId.isNotEmpty) {
-      final linked = await db.query('royalty_received', columns: ['id', 'currency_code'], where: 'id = ?', whereArgs: [receivedId], limit: 1);
-      if (linked.isEmpty) throw ArgumentError('The linked received royalty record was not found.');
-      if (linked.first['currency_code']?.toString().toUpperCase() != currency) {
-        throw ArgumentError('The payable currency must match the linked received royalty currency.');
-      }
-    }
-    final remaining = payableAmount - paid;
-    await db.update('royalty_payable', {
-      'received_id': receivedId?.isEmpty == true ? null : receivedId,
-      'recipient_type': type, 'recipient_id': recipientKey, 'recipient_name': recipient,
-      'asset_type': assetType.trim().toLowerCase(), 'asset_id': assetId.trim(),
-      'asset_name': assetName.trim(), 'share_percent': sharePercent,
-      'payable_amount': payableAmount, 'remaining_amount': remaining,
-      'currency_code': currency, 'status': remaining <= 0.000001 ? 'paid' : paid > 0 ? 'partial' : 'pending',
-      'notes': notes?.trim(), 'updated_at': _now(),
-    }, where: 'id = ?', whereArgs: [id]);
-  }
-
-  Future<void> addPayment({
-    required String payableId,
-    required double amount,
-    required String paymentDate,
-    required int walletId,
-    String? reference,
-    String? notes,
-  }) async {
-    if (!amount.isFinite || amount <= 0) throw ArgumentError('Enter a valid payout amount.');
-    final date = DateTime.tryParse(paymentDate);
-    if (date == null) throw ArgumentError('Enter a valid payment date.');
-    final db = await _db;
-    final rows = await db.query('royalty_payable',
-        where: 'id = ?', whereArgs: [payableId], limit: 1);
-    if (rows.isEmpty) throw ArgumentError('Payable royalty record was not found.');
-    final record = rows.first;
-    final currency = record['currency_code'].toString().toUpperCase();
-    await _validateWallet(walletId, currency);
-    final remaining = (record['remaining_amount'] as num).toDouble();
-    if (amount > remaining + 0.000001) throw ArgumentError('Payout cannot exceed the remaining payable balance.');
-    final walletRows = await WalletService.getWallets();
-    final selectedWallet = walletRows.where((row) => (row['id'] as num).toInt() == walletId).toList();
-    final walletName = selectedWallet.isEmpty ? 'Wallet' : (selectedWallet.first['name'] ?? 'Wallet').toString();
-    final transactionId = await TransactionsService.addTransaction(
-      type: 'Expense', amount: amount, walletId: walletId,
-      category: 'Royalty Payout',
-      note: 'Royalty payout to ${record['recipient_name']} • ${record['asset_name']}',
-      date: paymentDate,
-    );
-    try {
-      await db.transaction((txn) async {
-        final paidBefore = (record['paid_amount'] as num).toDouble();
-        final totalPayable = (record['payable_amount'] as num).toDouble();
-        final paid = paidBefore + amount;
-        final left = totalPayable - paid;
-        final paymentId = _id('royalty_payment');
-        final receiptNumber = 'RCP-${DateTime.now().microsecondsSinceEpoch}';
-        await txn.insert('royalty_payments', {
-          'id': paymentId, 'payable_id': payableId,
-          'amount': amount, 'payment_date': paymentDate, 'wallet_id': walletId,
-          'transaction_id': transactionId, 'reference': reference?.trim(),
-          'notes': notes?.trim(), 'receipt_number': receiptNumber,
-          'recipient_type': record['recipient_type'],
-          'recipient_name': record['recipient_name'],
-          'asset_name': record['asset_name'],
-          'wallet_name': walletName,
-          'total_payable': totalPayable, 'paid_before': paidBefore,
-          'remaining_after': left < 0.000001 ? 0.0 : left,
-          'created_at': _now(),
-        });
-        await txn.update('royalty_payable', {
-          'paid_amount': paid, 'remaining_amount': left < 0.000001 ? 0.0 : left,
-          'status': left < 0.000001 ? 'paid' : 'partial', 'updated_at': _now(),
-        }, where: 'id = ?', whereArgs: [payableId]);
-      });
-    } catch (_) {
-      await TransactionsService.deleteTransaction(transactionId);
-      rethrow;
-    }
-  }
-
-  Future<List<Map<String, Object?>>> payments(String payableId) async =>
-      (await _db).query('royalty_payments', where: 'payable_id = ?', whereArgs: [payableId],
-          orderBy: 'payment_date DESC, created_at DESC');
-
-  Future<List<Map<String, Object?>>> allPayments() async =>
-      (await _db).rawQuery('''
-        SELECT p.*, r.currency_code
-        FROM royalty_payments p
-        INNER JOIN royalty_payable r ON r.id = p.payable_id
-        ORDER BY p.payment_date DESC, p.created_at DESC
-      ''');
-
   Future<void> deleteRecord(Map<String, Object?> record) async {
     final db = await _db;
     final id = record['id'].toString();
-    if (record['record_type'] == 'received') {
-      final linked = await db.query('royalty_payable', columns: ['id'],
-          where: 'received_id = ?', whereArgs: [id], limit: 1);
-      if (linked.isNotEmpty) throw StateError('This received royalty has linked artist payables. Delete or unlink those records first.');
-      final rows = await db.query('royalty_received',
-          where: 'id = ?', whereArgs: [id], limit: 1);
-      if (rows.isNotEmpty && rows.first['transaction_id'] != null) {
-        await TransactionsService.deleteTransaction((rows.first['transaction_id'] as num).toInt());
-      }
-      if (rows.isNotEmpty && rows.first['statement_path'] != null) {
-        try { await File(rows.first['statement_path'].toString()).delete(); } catch (_) {}
-      }
-      await db.delete('royalty_received', where: 'id = ?', whereArgs: [id]);
-      return;
+    final rows = await db.query('royalty_received', where: 'id = ?', whereArgs: [id], limit: 1);
+    if (rows.isNotEmpty && rows.first['transaction_id'] != null) {
+      await TransactionsService.deleteTransaction((rows.first['transaction_id'] as num).toInt());
     }
-    final payments = await db.query('royalty_payments', where: 'payable_id = ?', whereArgs: [id]);
-    if (payments.isNotEmpty) throw StateError('This payable has payout history. Keep the record to preserve its finance transactions.');
-    await db.delete('royalty_payable', where: 'id = ?', whereArgs: [id]);
+    if (rows.isNotEmpty && rows.first['statement_path'] != null) {
+      try { await File(rows.first['statement_path'].toString()).delete(); } catch (_) {}
+    }
+    await db.delete('royalty_received', where: 'id = ?', whereArgs: [id]);
   }
 }

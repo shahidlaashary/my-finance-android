@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import '../services/rights_management_service.dart';
 import '../widgets/rights_forms.dart';
@@ -61,7 +62,7 @@ class _LicenseScreenState extends State<LicenseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpaceAppBar(
         title: _searchOpen
           ? TextField(controller: _searchController, autofocus: true,
               onChanged: (value) => setState(() => _searchQuery = value),

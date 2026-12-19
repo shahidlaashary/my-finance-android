@@ -57,11 +57,3 @@ extension _DistributorsRead on CatalogDataScreenState {
         Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true,
       );
 }
-
-class DistributorsScreen extends StatelessWidget {
-  const DistributorsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Distributors', showAppBar: true);
-}

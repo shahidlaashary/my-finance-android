@@ -31,6 +31,7 @@ part 'catalog_form_actions.dart';
 part 'artists_screen.dart';
 import 'artists_page.dart';
 part 'stores_platforms_screen.dart';
+import 'stores_platforms_page.dart';
 part 'releases_screen.dart';
 import 'releases_page.dart';
 part 'compositions_screen.dart';
@@ -44,8 +45,11 @@ import 'royalties_page.dart';
 part 'labels_screen.dart';
 import 'labels_page.dart';
 part 'companies_screen.dart';
+import 'companies_page.dart';
 part 'publishers_screen.dart';
+import 'publishers_page.dart';
 part 'distributors_screen.dart';
+import 'distributors_page.dart';
 
 /// Shared Catalog page host. Each page is opened through a stable key.
 class CatalogDataScreen extends StatefulWidget {

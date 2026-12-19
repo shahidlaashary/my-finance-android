@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
 class RoyaltyReport extends StatefulWidget {
-  const RoyaltyReport({super.key, required this.records, this.paymentsByPayable = const {}, this.onAddPayment, this.embedded = false, this.showRecords = true});
+  const RoyaltyReport({super.key, required this.records, this.embedded = false, this.showRecords = true});
   final List<Map<String, Object?>> records;
-  final Map<String, List<Map<String, Object?>>> paymentsByPayable;
-  final ValueChanged<Map<String, Object?>>? onAddPayment;
   final bool embedded;
   final bool showRecords;
 
@@ -38,7 +36,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
     final rows = widget.records.where((row) {
       final recordType = row['record_type']?.toString() ?? '';
       if (type == 'Received' && recordType != 'received') return false;
-      if (type == 'Payable' && recordType != 'payable') return false;
+      if (type == 'Paid' && recordType != 'paid') return false;
       if (currency != 'All' && row['currency_code']?.toString().toUpperCase() != currency) return false;
       if (cutoff != null) {
         final date = _date(row);
@@ -51,14 +49,12 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
     for (final row in rows) {
       final code = row['currency_code']?.toString().toUpperCase() ?? '???';
       final summary = totals.putIfAbsent(code, () => {
-        'received': 0, 'payable': 0, 'paid': 0, 'remaining': 0,
+        'received': 0, 'paid': 0,
       });
       if (row['record_type'] == 'received') {
         summary['received'] = summary['received']! + _amount(row, 'net_amount');
       } else {
-        summary['payable'] = summary['payable']! + _amount(row, 'payable_amount');
-        summary['paid'] = summary['paid']! + _amount(row, 'paid_amount');
-        summary['remaining'] = summary['remaining']! + _amount(row, 'remaining_amount');
+        summary['paid'] = summary['paid']! + _amount(row, 'amount');
       }
     }
 
@@ -79,7 +75,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
           Text('Filters', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: filter('Record type', type, const ['All', 'Received', 'Payable'],
+            Expanded(child: filter('Record type', type, const ['All', 'Received', 'Paid'],
               (v) => setState(() => type = v ?? 'All'))),
             const SizedBox(width: 8),
             Expanded(child: filter('Currency', currency, ['All', ...currencies],
@@ -100,9 +96,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                   Text(entry.key, style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: 8),
                   Text('Royalty received: ${_money(entry.value['received']!)}'),
-                  Text('Artist payable: ${_money(entry.value['payable']!)}'),
-                  Text('Paid to artists: ${_money(entry.value['paid']!)}'),
-                  Text('Outstanding: ${_money(entry.value['remaining']!)}',
+                  Text('Royalties paid: ${_money(entry.value['paid']!)}',
                     style: Theme.of(context).textTheme.titleMedium),
                 ]),
               ),
@@ -146,46 +140,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                   ),
                 );
               }
-              final remaining = _amount(row, 'remaining_amount');
-              final payments = widget.paymentsByPayable[row['id']?.toString() ?? ''] ?? const <Map<String, Object?>>[];
-              return Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      const Icon(Icons.call_made_rounded),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(row['rights_holder_name']?.toString() ?? 'Rights holder',
-                        style: Theme.of(context).textTheme.titleSmall)),
-                      Text('${_money(_amount(row, 'payable_amount'))} $code',
-                        style: Theme.of(context).textTheme.titleSmall),
-                    ]),
-                    const SizedBox(height: 4),
-                    Text('${row['asset_name'] ?? 'Catalog asset'} • ${_amount(row, 'share_percent').toStringAsFixed(2)}% share'),
-                    const SizedBox(height: 4),
-                    Text('Paid: ${_money(_amount(row, 'paid_amount'))}  •  Remaining: ${_money(remaining)} $code'),
-                    if (payments.isNotEmpty) ...[
-                      const Divider(height: 16),
-                      Text('Payout history', style: Theme.of(context).textTheme.labelLarge),
-                      ...payments.map((payment) => Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Row(children: [
-                          Expanded(child: Text('${payment['payment_date']} • ${payment['reference'] ?? 'Payout'}',
-                            style: Theme.of(context).textTheme.bodySmall)),
-                          Text('${_money(_amount(payment, 'amount'))} $code',
-                            style: Theme.of(context).textTheme.bodySmall),
-                        ]),
-                      )),
-                    ],
-                    if (remaining > 0 && widget.onAddPayment != null)
-                      Align(alignment: Alignment.centerRight, child: TextButton.icon(
-                        onPressed: () => widget.onAddPayment!(row),
-                        icon: const Icon(Icons.payments_outlined),
-                        label: const Text('Record payout'),
-                      )),
-                  ]),
-                ),
-              );
+              return const SizedBox.shrink();
             }),
           ],
         ],

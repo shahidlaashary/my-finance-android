@@ -218,7 +218,7 @@ class _ManagePartiesState extends State<ManageParties> {
 
     final saved = await AppFormSheet.show<bool>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      showDragHandle: false, backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) {

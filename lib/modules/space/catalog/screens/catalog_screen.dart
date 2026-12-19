@@ -530,7 +530,6 @@ Future<void> _openPlusSheet({int initialIndex = 2}) async {
       'Artist': Icons.person_outline,
       'Composition': Icons.library_music_outlined,
       'Release': Icons.album_outlined,
-      'Rights': Icons.verified_user_outlined,
       'Royalty': Icons.payments_outlined,
     };
     await showCatalogPlusSheet(
@@ -555,7 +554,6 @@ Future<void> _openPlusSheet({int initialIndex = 2}) async {
               audioFiles: _audioFiles, onSave: save),
             'Composition' => CompositionForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Rights' => const CatalogRightsForm(),
             'Royalty' => RoyaltyForms(artists: _artists, labels: _labels, publishers: _publishers,
               distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
               wallets: _wallets, rightsHolders: _rightsHolders, ownerships: _ownerships,

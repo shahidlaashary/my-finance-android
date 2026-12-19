@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
+import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';
@@ -11,6 +12,7 @@ void main() {
   late Database database;
   late Database catalogDatabase;
   late CatalogService catalog;
+  late IndustryPartnersService industryPartners;
   late CompositionService compositions;
   late RightsManagementService rights;
 
@@ -42,6 +44,7 @@ void main() {
           reason: '$table must be owned by Catalog');
     }
     catalog = CatalogService(databaseProvider: () async => catalogDatabase);
+    industryPartners = IndustryPartnersService(databaseProvider: () async => catalogDatabase);
     compositions = CompositionService(databaseProvider: () async => catalogDatabase);
     rights = RightsManagementService(databaseProvider: () async => catalogDatabase);
     await rights.createHolder(name: 'Rights Holder A', type: 'person');
@@ -64,8 +67,8 @@ void main() {
     final composerId = artists.firstWhere((a) => a['display_name'] == 'Composer One')['id']! as String;
     final lyricistId = artists.firstWhere((a) => a['display_name'] == 'Lyricist One')['id']! as String;
 
-    await catalog.createPublisher('Publisher One');
-    final publisherOneId = (await catalog.publishers()).single['id']! as String;
+    await industryPartners.createPublisher('Publisher One');
+    final publisherOneId = (await industryPartners.publishers()).single['id']! as String;
     final id = await compositions.createComposition(
       title: 'Composition One',
       iswc: 'T-034.524.680-1',
@@ -79,8 +82,8 @@ void main() {
     expect(record['composers'], 'Composer One');
     expect(record['lyricists'], 'Lyricist One');
 
-    await catalog.createPublisher('Publisher Two');
-    final publisherTwoId = (await catalog.publishers()).last['id']! as String;
+    await industryPartners.createPublisher('Publisher Two');
+    final publisherTwoId = (await industryPartners.publishers()).last['id']! as String;
     await compositions.updateComposition(
       id: id, title: 'Composition Updated', publisherId: publisherTwoId);
     expect((await compositions.compositions()).single['title'], 'Composition Updated');
@@ -139,21 +142,21 @@ void main() {
     await catalog.updateArtist(artist['id']! as String, 'Artist New', legalName: 'Legal Name', notes: 'Updated note');
     expect((await catalog.artists()).single['display_name'], 'Artist New');
 
-    await catalog.createCompany('Company Old');
-    final company = (await catalog.companies()).single;
-    await catalog.createLabel('Label Old', companyId: company['id']! as String);
-    final label = (await catalog.labels()).single;
-    await catalog.updateLabel(label['id']! as String, 'Label New', companyId: company['id']! as String, notes: 'Label note');
-    expect((await catalog.labels()).single['name'], 'Label New');
-    await catalog.updateCompany(company['id']! as String, 'Company New', notes: 'Company note');
-    expect((await catalog.companies()).single['name'], 'Company New');
-    expect((await catalog.labels()).single['company_name'], 'Company New');
+    await industryPartners.createCompany('Company Old');
+    final company = (await industryPartners.companies()).single;
+    await industryPartners.createLabel('Label Old', companyId: company['id']! as String);
+    final label = (await industryPartners.labels()).single;
+    await industryPartners.updateLabel(label['id']! as String, 'Label New', companyId: company['id']! as String, notes: 'Label note');
+    expect((await industryPartners.labels()).single['name'], 'Label New');
+    await industryPartners.updateCompany(company['id']! as String, 'Company New', notes: 'Company note');
+    expect((await industryPartners.companies()).single['name'], 'Company New');
+    expect((await industryPartners.labels()).single['company_name'], 'Company New');
 
-    await catalog.createDistributor('Distributor Old');
-    final distributor = (await catalog.distributors()).single;
-    await catalog.updateDistributor(distributor['id']! as String, 'Distributor New', website: 'https://example.com', contact: 'Contact', notes: 'Distributor note');
-    expect((await catalog.distributors()).single['name'], 'Distributor New');
-    expect((await catalog.distributors()).single['website'], 'https://example.com');
+    await industryPartners.createDistributor('Distributor Old');
+    final distributor = (await industryPartners.distributors()).single;
+    await industryPartners.updateDistributor(distributor['id']! as String, 'Distributor New', website: 'https://example.com', contact: 'Contact', notes: 'Distributor note');
+    expect((await industryPartners.distributors()).single['name'], 'Distributor New');
+    expect((await industryPartners.distributors()).single['website'], 'https://example.com');
   });
 
   test('does not create a release artist credits table', () async {

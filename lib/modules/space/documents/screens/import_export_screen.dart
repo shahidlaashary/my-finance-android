@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/documents/services/space_import_export_service.dart';
 
 /// Shared My Space import and export workspace.
@@ -440,7 +441,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Import & Export')),
+    appBar: SpaceAppBar(title: const Text('Import & Export')),
     body: Stack(
       children: [
         ListView(

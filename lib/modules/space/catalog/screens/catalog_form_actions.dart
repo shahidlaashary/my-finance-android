@@ -92,6 +92,9 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
     final editing = existing != null;
     final formKind = kind;
     final initialValues = await formInitialValues(kind, existing);
+    final territories = kind == 'Release'
+        ? await RightsManagementService().territories()
+        : <Map<String, Object?>>[];
     await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,

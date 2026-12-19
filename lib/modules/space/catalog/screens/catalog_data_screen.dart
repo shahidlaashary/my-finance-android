@@ -9,7 +9,6 @@ import '../widgets/catalog_plus_sheet.dart';
 import '../widgets/catalog_forms.dart';
 import '../widgets/royalty_forms.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
-import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import '../services/catalog_service.dart';
 import '../services/catalog_management_data.dart';
 import '../services/industry_partners_data.dart';
@@ -76,7 +75,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   final service = CatalogService();
   final compositionService = CompositionService();
   final royaltyService = RoyaltyService();
-  final rightsService = RightsManagementService();
   final mediaLibrary = MediaLibraryService();
   late final catalogManagementData = CatalogManagementData(
     catalog: service,
@@ -163,7 +161,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   List<Map<String, Object?>> audioFiles = [];
   List<Map<String, Object?>> artists = [];
   List<Map<String, Object?>> contributors = [];
-  List<Map<String, Object?>> territories = [];
   List<Map<String, Object?>> labels = [];
   List<Map<String, Object?>> companies = [];
   List<Map<String, Object?>> publishers = [];
@@ -265,7 +262,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       ]);
       final catalog = results[0];
       final partners = results[1];
-      final territories = await rightsService.territories();
       if (!mounted) return;
       updateView(() {
         releases = catalog['releases'] as List<Map<String, Object?>>;
@@ -284,7 +280,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         companies = partners['companies'] as List<Map<String, Object?>>;
         publishers = partners['publishers'] as List<Map<String, Object?>>;
         distributors = partners['distributors'] as List<Map<String, Object?>>;
-        territories = territories;
         loading = false;
       });
     } catch (error) {

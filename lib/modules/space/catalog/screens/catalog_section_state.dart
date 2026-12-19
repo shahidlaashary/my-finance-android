@@ -116,6 +116,8 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   String royaltyReportType = 'All';
   String royaltyReportCurrency = 'All';
   String royaltyReportPeriod = 'All time';
+  DateTime? royaltyReportStartDate;
+  DateTime? royaltyReportEndDate;
   bool overviewSearchOpen = false;
   final Set<String> openTabSearches = {};
   bool get searchOpen => activeTabName == 'Catalog'

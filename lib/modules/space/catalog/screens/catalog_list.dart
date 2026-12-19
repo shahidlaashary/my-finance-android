@@ -1,7 +1,43 @@
-part of 'catalog_data_screen.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import '../widgets/catalog_plus_sheet.dart';
+import '../widgets/catalog_forms.dart';
+import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
+import '../services/catalog_service.dart';
+import '../services/catalog_management_data.dart';
+import '../services/industry_partners_data.dart';
+import '../services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'catalog_screen.dart';
+import 'catalog_list.dart';
+import 'partners_screen.dart';
+import 'catalog_form_actions.dart';
+import 'artists_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'releases_screen.dart';
+import 'compositions_screen.dart';
+import 'tracks_screen.dart';
+import 'contributors_screen.dart';
+import 'royalties_screen.dart';
+import 'labels_screen.dart';
+import 'companies_screen.dart';
+import 'publishers_screen.dart';
+import 'distributors_screen.dart';
+import 'catalog_data_screen.dart';
 
-extension _CatalogSharedLists on CatalogDataScreenState {
-  Widget _empty(
+extension CatalogSharedLists on CatalogDataScreenState {
+  Widget empty(
     String title,
     String description,
     IconData icon, {
@@ -45,7 +81,7 @@ extension _CatalogSharedLists on CatalogDataScreenState {
     ),
   );
 
-  Widget _noSearchMatches() => Center(
+  Widget noSearchMatches() => Center(
     child: Padding(padding: const EdgeInsets.all(28), child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -59,23 +95,23 @@ extension _CatalogSharedLists on CatalogDataScreenState {
     )),
   );
 
-  List<String> _tabFilterOptions(String tab) => switch (tab) {
+  List<String> tabFilterOptions(String tab) => switch (tab) {
     'Releases' => ['All', 'Single', 'EP', 'Album', 'Compilation'],
     'Royalties' => ['All', 'Received', 'Payable'],
     _ => [],
   };
 
-  Widget _tabSearchControls(String tab) {
-    final options = _tabFilterOptions(tab);
-    final query = _tabSearchQueries[tab] ?? '';
-    final filterMode = _filterModeFor(tab);
+  Widget tabSearchControls(String tab) {
+    final options = tabFilterOptions(tab);
+    final query = tabSearchQueries[tab] ?? '';
+    final filterMode = filterModeFor(tab);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextField(
-            controller: _searchController,
+            controller: searchController,
             autofocus: true,
             decoration: InputDecoration(
               hintText: 'Search $tab',
@@ -83,14 +119,14 @@ extension _CatalogSharedLists on CatalogDataScreenState {
               suffixIcon: query.isEmpty ? null : IconButton(
                 tooltip: 'Clear search',
                 onPressed: () {
-                  _searchController.clear();
-                  _setState(() => _tabSearchQueries.remove(tab));
+                  searchController.clear();
+                  setState(() => tabSearchQueries.remove(tab));
                 },
                 icon: const Icon(Icons.clear),
               ),
               border: const OutlineInputBorder(),
             ),
-            onChanged: (value) => _setState(() => _tabSearchQueries[tab] = value),
+            onChanged: (value) => setState(() => tabSearchQueries[tab] = value),
           ),
           if (options.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -103,7 +139,7 @@ extension _CatalogSharedLists on CatalogDataScreenState {
                     label: Text(option),
                     selected: filterMode == option,
                     visualDensity: VisualDensity.compact,
-                    onSelected: (_) => _setState(() => _tabFilterModes[tab] = option),
+                    onSelected: (_) => setState(() => tabFilterModes[tab] = option),
                   ),
                 )).toList(),
               ),
@@ -114,7 +150,7 @@ extension _CatalogSharedLists on CatalogDataScreenState {
     );
   }
 
-  Widget _namedEntityListTile({
+  Widget namedEntityListTile({
     required Map<String, Object?> row,
     required String kind,
     required String title,
@@ -124,7 +160,7 @@ extension _CatalogSharedLists on CatalogDataScreenState {
     VoidCallback? onEdit,
     VoidCallback? onDelete,
   }) {
-    final selected = _selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
+    final selected = selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -139,21 +175,21 @@ extension _CatalogSharedLists on CatalogDataScreenState {
         ),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-        onTap: _selectionMode ? () => _toggleRecordSelection(kind, row) : onTap,
+        onTap: selectionMode ? () => toggleRecordSelection(kind, row) : onTap,
         onLongPress: () {
-          if (!_selectionMode) {
-            _setState(() {
-              _selectionMode = true;
-              _selectedRecords.clear();
+          if (!selectionMode) {
+            setState(() {
+              selectionMode = true;
+              selectedRecords.clear();
             });
           }
-          _toggleRecordSelection(kind, row);
+          toggleRecordSelection(kind, row);
         },
-        trailing: _selectionMode
+        trailing: selectionMode
             ? Checkbox(
                 visualDensity: VisualDensity.compact,
                 value: selected,
-                onChanged: (_) => _toggleRecordSelection(kind, row),
+                onChanged: (_) => toggleRecordSelection(kind, row),
               )
             : PopupMenuButton<String>(
                 padding: EdgeInsets.zero,
@@ -162,9 +198,9 @@ extension _CatalogSharedLists on CatalogDataScreenState {
                 tooltip: 'Record actions',
                 onSelected: (action) {
                   if (action == 'edit') {
-                    if (onEdit != null) { onEdit(); } else { _editNamedRecord(kind, row); }
+                    if (onEdit != null) { onEdit(); } else { editNamedRecord(kind, row); }
                   } else if (action == 'delete') {
-                    if (onDelete != null) { onDelete(); } else { _deleteCatalogRecord(kind, row); }
+                    if (onDelete != null) { onDelete(); } else { deleteCatalogRecord(kind, row); }
                   }
                 },
                 itemBuilder: (_) => const [
@@ -176,8 +212,8 @@ extension _CatalogSharedLists on CatalogDataScreenState {
     );
   }
 
-  Widget _artistListTile(Map<String, Object?> artist) {
-    final selected = _selectedRecords['Artist']?.contains(artist['id'].toString()) ?? false;
+  Widget artistListTile(Map<String, Object?> artist) {
+    final selected = selectedRecords['Artist']?.contains(artist['id'].toString()) ?? false;
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -194,23 +230,23 @@ extension _CatalogSharedLists on CatalogDataScreenState {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        onTap: _selectionMode
-            ? () => _toggleRecordSelection('Artist', artist)
-            : () => _showArtist(artist),
+        onTap: selectionMode
+            ? () => toggleRecordSelection('Artist', artist)
+            : () => showArtist(artist),
         onLongPress: () {
-          if (!_selectionMode) {
-            _setState(() {
-              _selectionMode = true;
-              _selectedRecords.clear();
+          if (!selectionMode) {
+            setState(() {
+              selectionMode = true;
+              selectedRecords.clear();
             });
           }
-          _toggleRecordSelection('Artist', artist);
+          toggleRecordSelection('Artist', artist);
         },
-        trailing: _selectionMode
+        trailing: selectionMode
             ? Checkbox(
                 visualDensity: VisualDensity.compact,
                 value: selected,
-                onChanged: (_) => _toggleRecordSelection('Artist', artist),
+                onChanged: (_) => toggleRecordSelection('Artist', artist),
               )
             : PopupMenuButton<String>(
                 padding: EdgeInsets.zero,
@@ -219,9 +255,9 @@ extension _CatalogSharedLists on CatalogDataScreenState {
                 tooltip: 'Record actions',
                 onSelected: (action) {
                   if (action == 'edit') {
-                    _editNamedRecord('Artist', artist);
+                    editNamedRecord('Artist', artist);
                   } else if (action == 'delete') {
-                    _deleteCatalogRecord('Artist', artist);
+                    deleteCatalogRecord('Artist', artist);
                   }
                 },
                 itemBuilder: (_) => const [
@@ -233,7 +269,7 @@ extension _CatalogSharedLists on CatalogDataScreenState {
     );
   }
 
-  Widget _catalogList(
+  Widget catalogList(
     List<Map<String, Object?>> rows,
     Widget Function(Map<String, Object?>) itemBuilder,
     String emptyTitle,
@@ -242,12 +278,12 @@ extension _CatalogSharedLists on CatalogDataScreenState {
     required String tabName,
     bool listLayout = false,
   }) {
-    final controls = _openTabSearches.contains(tabName)
-        ? _tabSearchControls(tabName)
+    final controls = openTabSearches.contains(tabName)
+        ? tabSearchControls(tabName)
         : null;
     if (rows.isEmpty) {
-      final searching = (_tabSearchQueries[tabName] ?? '').trim().isNotEmpty ||
-          _filterModeFor(tabName) != 'All';
+      final searching = (tabSearchQueries[tabName] ?? '').trim().isNotEmpty ||
+          filterModeFor(tabName) != 'All';
       if (searching) {
         final scheme = Theme.of(context).colorScheme;
         return Column(
@@ -294,12 +330,12 @@ extension _CatalogSharedLists on CatalogDataScreenState {
         children: [
           if (controls != null) controls,
           Expanded(
-            child: _empty(
+            child: empty(
               emptyTitle,
               emptyText,
               icon,
               addLabel: 'Add $addKind',
-              onAdd: () => _openEmptyEntry(addKind),
+              onAdd: () => openEmptyEntry(addKind),
             ),
           ),
         ],
@@ -311,7 +347,7 @@ extension _CatalogSharedLists on CatalogDataScreenState {
         if (controls != null) controls,
         Expanded(
           child: RefreshIndicator(
-            onRefresh: _loadRecords,
+            onRefresh: loadRecords,
             child: listLayout
                 ? ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -338,7 +374,7 @@ extension _CatalogSharedLists on CatalogDataScreenState {
     );
   }
 
-  Future<void> _deleteCatalogRecord(String kind, Map<String, Object?> row) async {
+  Future<void> deleteCatalogRecord(String kind, Map<String, Object?> row) async {
     final name = (row['display_name'] ?? row['title'] ?? row['name'] ?? row['distributor'] ?? row['publisher'] ?? row['rights_holder_name'] ?? row['payee_name'] ?? kind).toString();
     final confirmed = await showDialog<bool>(
       context: context,
@@ -355,69 +391,69 @@ extension _CatalogSharedLists on CatalogDataScreenState {
     try {
       switch (kind) {
         case 'Artist':
-          await this._deleteArtistRecord(row);
+          await this.deleteArtistRecord(row);
           break;
         case 'Release':
-          await this._deleteReleaseRecord(row);
+          await this.deleteReleaseRecord(row);
           break;
         case 'Composition':
-          await this._deleteCompositionRecord(row);
+          await this.deleteCompositionRecord(row);
           break;
         case 'Royalty':
-          await this._deleteRoyaltyRecord(row);
+          await this.deleteRoyaltyRecord(row);
           break;
         case 'Platform':
-          await this._deletePlatformRecord(row);
+          await this.deletePlatformRecord(row);
           break;
         case 'Track':
-          await this._deleteTrackRecord(row);
+          await this.deleteTrackRecord(row);
           break;
         case 'Label':
-          await this._deleteLabelsRecord(row);
+          await this.deleteLabelsRecord(row);
           break;
         case 'Company':
-          await this._deleteCompaniesRecord(row);
+          await this.deleteCompaniesRecord(row);
           break;
         case 'Publisher':
-          await this._deletePublishersRecord(row);
+          await this.deletePublishersRecord(row);
           break;
         case 'Distributor':
-          await this._deleteDistributorsRecord(row);
+          await this.deleteDistributorsRecord(row);
           break;
         default:
           throw StateError('Unsupported Catalog record type: $kind');
       }
-      await _loadRecords();
-      if (mounted) _showMessage('$kind deleted successfully.');
+      await loadRecords();
+      if (mounted) showMessage('$kind deleted successfully.');
     } catch (error) {
-      if (mounted) _showMessage('Could not delete $kind. It may be linked to other catalog records. $error');
+      if (mounted) showMessage('Could not delete $kind. It may be linked to other catalog records. $error');
     }
   }
 
-  void _toggleRecordSelection(String kind, Map<String, Object?> row) {
+  void toggleRecordSelection(String kind, Map<String, Object?> row) {
     final id = row['id'].toString();
-    _setState(() {
-      final ids = _selectedRecords.putIfAbsent(kind, () => <String>{});
+    setState(() {
+      final ids = selectedRecords.putIfAbsent(kind, () => <String>{});
       if (!ids.add(id)) ids.remove(id);
-      if (ids.isEmpty) _selectedRecords.remove(kind);
+      if (ids.isEmpty) selectedRecords.remove(kind);
     });
   }
 
-  Widget _recordCard({required Map<String, Object?> row, required String kind, required Widget leading, required String title, String? subtitle, required VoidCallback onTap}) {
-    final selected = _selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
+  Widget recordCard({required Map<String, Object?> row, required String kind, required Widget leading, required String title, String? subtitle, required VoidCallback onTap}) {
+    final selected = selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
     return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: InkWell(
-      onTap: _selectionMode ? () => _toggleRecordSelection(kind, row) : onTap,
-      onLongPress: () { if (!_selectionMode) _setState(() { _selectionMode = true; _selectedRecords.clear(); }); _toggleRecordSelection(kind, row); },
+      onTap: selectionMode ? () => toggleRecordSelection(kind, row) : onTap,
+      onLongPress: () { if (!selectionMode) setState(() { selectionMode = true; selectedRecords.clear(); }); toggleRecordSelection(kind, row); },
       child: Padding(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [SizedBox(width: 34, height: 34, child: FittedBox(child: leading)), const Spacer(),
-          if (_selectionMode) Checkbox(visualDensity: VisualDensity.compact, value: selected, onChanged: (_) => _toggleRecordSelection(kind, row))
+          if (selectionMode) Checkbox(visualDensity: VisualDensity.compact, value: selected, onChanged: (_) => toggleRecordSelection(kind, row))
           else PopupMenuButton<String>(padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 42, minHeight: 36), iconSize: 20, tooltip: 'Record actions',
             onSelected: (action) { if (action == 'edit') { switch (kind) {
-              case 'Artist': _editNamedRecord('Artist', row); break; case 'Label': _editNamedRecord('Label', row); break;
-              case 'Company': _editNamedRecord('Company', row); break; case 'Publisher': _editNamedRecord('Publisher', row); break; case 'Distributor': _editNamedRecord('Distributor', row); break;
-              case 'Release': _editRelease(row); break; case 'Royalty': _editRoyalty(row); break;
-              case 'Composition': _openForm('Composition', existing: row); break;
-            }} else if (action == 'delete') { _deleteCatalogRecord(kind, row); } },
+              case 'Artist': editNamedRecord('Artist', row); break; case 'Label': editNamedRecord('Label', row); break;
+              case 'Company': editNamedRecord('Company', row); break; case 'Publisher': editNamedRecord('Publisher', row); break; case 'Distributor': editNamedRecord('Distributor', row); break;
+              case 'Release': editRelease(row); break; case 'Royalty': editRoyalty(row); break;
+              case 'Composition': openForm('Composition', existing: row); break;
+            }} else if (action == 'delete') { deleteCatalogRecord(kind, row); } },
             itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text('Edit')), PopupMenuItem(value: 'delete', child: Text('Delete'))],
           ),
         ]), const SizedBox(height: 8),

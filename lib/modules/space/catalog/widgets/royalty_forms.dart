@@ -16,7 +16,6 @@ class RoyaltyForms extends StatefulWidget {
     required this.releases,
     required this.releaseTracks,
     required this.wallets,
-    required this.receivedRecords,
     required this.onSave,
     this.initialValues = const {},
     this.isEditing = false,
@@ -29,7 +28,6 @@ class RoyaltyForms extends StatefulWidget {
   final List<Map<String, Object?>> releases;
   final List<Map<String, Object?>> releaseTracks;
   final List<Map<String, dynamic>> wallets;
-  final List<Map<String, Object?>> receivedRecords;
   final RoyaltyFormSave onSave;
   final Map<String, Object?> initialValues;
   final bool isEditing;
@@ -42,7 +40,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   final _formKey = GlobalKey<FormState>();
   final _rightsService = RightsManagementService();
   List<Map<String, Object?>> _rightsHolders = [];
-  List<Map<String, Object?>> _ownerships = [];
   bool _rightsLoading = true;
   final _periodStart = TextEditingController();
   final _periodEnd = TextEditingController();
@@ -52,9 +49,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   final _currency = TextEditingController(text: 'USD');
   final _reference = TextEditingController();
   final _receivedNotes = TextEditingController();
-  final _share = TextEditingController();
-  final _payableAmount = TextEditingController();
-  final _payableNotes = TextEditingController();
+  final _paymentDate = TextEditingController(text: _today());
+  final _paymentAmount = TextEditingController();
+  final _paidNotes = TextEditingController();
 
   static String _today() {
     final now = DateTime.now();
@@ -106,21 +103,20 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     _statementPath = v['statement_path']?.toString();
     _reference.text = v['reference']?.toString() ?? '';
     _receivedNotes.text = v['notes']?.toString() ?? '';
-    _receivedId = v['received_id']?.toString();
     _recipientType = v['recipient_type']?.toString() ?? 'rights_holder';
     _recipientId = v['recipient_id']?.toString();
     _assetType = v['asset_type']?.toString() ?? 'release';
     _assetId = v['asset_id']?.toString();
     if (_assetId != null) _assetSelection = '$_assetType|$_assetId';
     _assetName = v['asset_name']?.toString();
-    _share.text = v['share_percent']?.toString() ?? '';
-    _payableAmount.text = v['payable_amount']?.toString() ?? '';
-    _payableNotes.text = v['notes']?.toString() ?? '';
+    _paymentDate.text = v['payment_date']?.toString() ?? _today();
+    _paymentAmount.text = v['amount']?.toString() ?? '';
+    _paidNotes.text = v['notes']?.toString() ?? '';
     if (_walletId == null && widget.wallets.isNotEmpty) {
       _walletId = (widget.wallets.first['id'] as num).toInt();
       _currency.text = (widget.wallets.first['currency'] ?? 'PKR').toString().toUpperCase();
     }
-    if (_type == 'payable' &&
+    if (_type == 'paid' &&
         !_walletCurrencies.contains(_currency.text.toUpperCase()) &&
         _walletCurrencies.isNotEmpty) {
       _currency.text = _walletCurrencies.first;
@@ -129,14 +125,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
 
   Future<void> _loadRightsData() async {
     try {
-      final values = await Future.wait([
-        _rightsService.holders(),
-        _rightsService.ownerships(),
-      ]);
+      final holders = await _rightsService.holders();
       if (!mounted) return;
       setState(() {
-        _rightsHolders = values[0];
-        _ownerships = values[1];
+        _rightsHolders = holders;
         _rightsLoading = false;
       });
     } catch (error) {
@@ -151,7 +143,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
   @override
   void dispose() {
     for (final c in [_periodStart, _periodEnd, _receivedDate, _gross, _deductions,
-      _currency, _reference, _receivedNotes, _share, _payableAmount, _payableNotes]) {
+      _currency, _reference, _receivedNotes, _paymentDate, _paymentAmount, _paidNotes]) {
       c.dispose();
     }
     super.dispose();
@@ -282,10 +274,6 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       .toList()
     ..sort();
 
-  void _selectPayableCurrency(String? value) {
-    setState(() => _currency.text = value ?? '');
-  }
-
   void _selectWallet(int? value) {
     setState(() {
       _walletId = value;
@@ -294,36 +282,9 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     });
   }
 
-  void _refreshSuggestedShare() {
-    if (_recipientType != 'rights_holder') return;
-    final holderId = _recipientId;
-    final assetId = _assetId;
-    final assetType = _assetType;
-    if (holderId == null || assetId == null || assetType == null) return;
-    final matches = _ownerships.where((row) =>
-      row['holder_id']?.toString() == holderId &&
-      row['asset_id']?.toString() == assetId &&
-      row['asset_type']?.toString().toLowerCase() == assetType.toLowerCase() &&
-      (row['territory']?.toString().toLowerCase() == 'worldwide' ||
-       row['territory']?.toString().toLowerCase() == 'global'));
-    if (matches.isNotEmpty) {
-      _share.text = (matches.first['share_percent'] as num).toString();
-      _calculatePayable();
-    }
-  }
-
   String _lookupName(List<Map<String, Object?>> rows, String? id, String key) {
     for (final row in rows) { if (row['id']?.toString() == id) return row[key]?.toString() ?? ''; }
     return '';
-  }
-
-  void _calculatePayable() {
-    final received = widget.receivedRecords.where((row) => row['id']?.toString() == _receivedId).toList();
-    final share = double.tryParse(_share.text.trim());
-    if (received.isEmpty || share == null || share <= 0 || share > 100) return;
-    final base = (received.first['net_amount'] as num?)?.toDouble() ?? 0;
-    _payableAmount.text = (base * share / 100).toStringAsFixed(2);
-    _currency.text = received.first['currency_code']?.toString().toUpperCase() ?? _currency.text;
   }
 
   List<Widget> _receivedFields() {
@@ -444,77 +405,41 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     ];
   }
 
-  List<Widget> _payableFields() {
+  List<Widget> _paidFields() {
+    final recipientRows = _recipientType == 'artist'
+        ? widget.artists
+        : _recipientType == 'label' ? widget.labels : _rightsHolders;
+    final nameKey = _recipientType == 'artist' ? 'display_name' : 'name';
     return [
-      DropdownButtonFormField<String>(
-        value: _receivedId,
-        isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Linked received royalty (optional)', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
-        items: [const DropdownMenuItem<String>(value: null, child: Text('Not linked')),
-          ...widget.receivedRecords.map((r) => DropdownMenuItem<String>(
-            value: r['id'].toString(),
-            child: Text('${r['type'] == 'publisher' ? r['publisher'] : r['distributor']} • ${r['net_amount']} ${r['currency_code']}', overflow: TextOverflow.ellipsis),
-          ))],
-        onChanged: (v) {
-          setState(() {
-            _receivedId = v;
-            final selected = widget.receivedRecords.where((r) => r['id']?.toString() == v).toList();
-            if (selected.isNotEmpty) {
-              final linkedCurrency = selected.first['currency_code'].toString().toUpperCase();
-              _currency.text = _walletCurrencies.contains(linkedCurrency)
-                  ? linkedCurrency
-                  : (_walletCurrencies.isEmpty ? '' : _walletCurrencies.first);
-            }
-            _calculatePayable();
-          });
-        },
-      ),
       DropdownButtonFormField<String>(
         value: _recipientType,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Payable To', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: const InputDecoration(labelText: 'Paid To', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
         items: const [
           DropdownMenuItem(value: 'artist', child: Text('Artist')),
           DropdownMenuItem(value: 'label', child: Text('Label')),
           DropdownMenuItem(value: 'rights_holder', child: Text('Rights Holder')),
         ],
-        onChanged: (v) => setState(() {
-          _recipientType = v ?? 'rights_holder';
-          _recipientId = null;
-          _share.clear();
-        }),
+        onChanged: (v) => setState(() => _recipientType = v ?? 'rights_holder'),
       ),
-      Builder(builder: (context) {
-        final rows = _recipientType == 'artist'
-            ? widget.artists
-            : _recipientType == 'label' ? widget.labels : _rightsHolders;
-        final nameKey = _recipientType == 'artist' ? 'display_name' : 'name';
-        return DropdownButtonFormField<String>(
-          value: _recipientId,
-          isExpanded: true,
-          decoration: _validationDropdownDecoration(
-            _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
-            hasError: _showValidationErrors && _recipientId == null),
-          items: rows.map((r) => DropdownMenuItem<String>(
-            value: r['id'].toString(), child: Text((r[nameKey] ?? '').toString()))).toList(),
-          onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() {
-            _recipientId = v;
-            _refreshSuggestedShare();
-          }),
-          validator: (v) => v == null ? 'Select a recipient' : null,
-        );
-      }),
+      DropdownButtonFormField<String>(
+        value: _recipientId,
+        isExpanded: true,
+        decoration: _validationDropdownDecoration(
+          _recipientType == 'artist' ? 'Select Artist' : _recipientType == 'label' ? 'Select Label' : 'Select Rights Holder',
+          hasError: _showValidationErrors && _recipientId == null),
+        items: recipientRows.map((row) => DropdownMenuItem<String>(
+          value: row['id'].toString(), child: Text((row[nameKey] ?? '').toString()))).toList(),
+        onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
+        validator: (v) => v == null ? 'Select a recipient' : null,
+      ),
       DropdownButtonFormField<String>(
         value: _assetSelection,
         isExpanded: true,
         decoration: _validationDropdownDecoration('Release / Track', hasError: _showValidationErrors && _assetSelection == null),
         items: [
-          ...widget.releases.map((r) => DropdownMenuItem<String>(
-            value: 'release|${r['id']}',
-            child: Text('Release • ${r['title']}', overflow: TextOverflow.ellipsis))),
-          ...widget.releaseTracks.map((track) => DropdownMenuItem<String>(
-            value: 'release_track|${track['id']}',
-            child: Text('Track • ${track['title']} (${track['release_title'] ?? 'Release'})', overflow: TextOverflow.ellipsis))),
+          ...widget.releases.map((row) => DropdownMenuItem<String>(value: 'release|\u0024{row['id']}', child: Text('Release • \u0024{row['title']}', overflow: TextOverflow.ellipsis))),
+          ...widget.releaseTracks.map((track) => DropdownMenuItem<String>(value: 'release_track|\u0024{track['id']}', child: Text('Track • \u0024{track['title']} (\u0024{track['release_title'] ?? 'Release'})', overflow: TextOverflow.ellipsis))),
         ],
         onChanged: (value) => setState(() {
           _assetSelection = value;
@@ -522,66 +447,31 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           if (parts.length == 2) {
             _assetType = parts[0];
             _assetId = parts[1];
-            final selectedRelease = widget.releases.where((r) => r['id']?.toString() == _assetId).toList();
-            final selectedTrack = widget.releaseTracks.where((r) => r['id']?.toString() == _assetId).toList();
-            _assetName = selectedTrack.isNotEmpty
-                ? '${selectedTrack.first['release_title']} • ${selectedTrack.first['title']}'
-                : selectedRelease.isNotEmpty ? selectedRelease.first['title']?.toString() : null;
-            _refreshSuggestedShare();
+            final release = widget.releases.where((row) => row['id']?.toString() == _assetId).toList();
+            final track = widget.releaseTracks.where((row) => row['id']?.toString() == _assetId).toList();
+            _assetName = track.isNotEmpty
+                ? '\u0024{track.first['release_title']} • \u0024{track.first['title']}'
+                : release.isNotEmpty ? release.first['title']?.toString() : null;
           }
         }),
         validator: (v) => v == null ? 'Select a release or track' : null,
       ),
-      _textField(
-        _share,
-        _recipientType == 'artist'
-            ? 'Artist share (%)'
-            : _recipientType == 'label'
-                ? 'Label share (%)'
-                : 'Rights holder share (%)',
-        required: true,
+      _dateField(_paymentDate, 'Payment date'),
+      _textField(_paymentAmount, 'Paid amount', required: true,
         keyboard: const TextInputType.numberWithOptions(decimal: true),
-        validator: (v) {
-          final n = double.tryParse(v?.trim() ?? '');
-          return n == null || !n.isFinite || n <= 0 || n > 100
-              ? 'Enter a share from 0 to 100%'
-              : null;
-        },
-      ),
-      Align(alignment: Alignment.centerRight, child: TextButton.icon(
-        onPressed: _calculatePayable,
-        icon: const Icon(Icons.calculate_outlined, size: 18),
-        label: const Text('Calculate from linked received amount'),
-      )),
-      _textField(_payableAmount, 'Total payable amount', required: true,
-        keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid payable amount' : null; }),
-      DropdownButtonFormField<String>(
-        value: _walletCurrencies.contains(_currency.text.toUpperCase())
-            ? _currency.text.toUpperCase()
-            : (_walletCurrencies.isEmpty ? null : _walletCurrencies.first),
+        validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid paid amount' : null; }),
+      DropdownButtonFormField<int>(
+        value: _walletId,
         isExpanded: true,
-        decoration: _validationDropdownDecoration(
-          'Currency',
-          hasError: _showValidationErrors &&
-              !_walletCurrencies.contains(_currency.text.toUpperCase()),
-        ),
-        items: _walletCurrencies.map((code) => DropdownMenuItem<String>(
-          value: code,
-          child: Text(code),
-        )).toList(),
-        onChanged: _selectPayableCurrency,
-        validator: (value) => value == null || value.isEmpty
-            ? 'Select a currency from your wallets'
-            : null,
+        decoration: _validationDropdownDecoration('Payment wallet', hasError: _showValidationErrors && _walletId == null),
+        items: widget.wallets.map((wallet) => DropdownMenuItem<int>(
+          value: (wallet['id'] as num).toInt(), child: Text('\u0024{wallet['name']} • \u0024{wallet['currency'] ?? 'PKR'}'))).toList(),
+        onChanged: _selectWallet,
+        validator: (v) => v == null ? 'Select a payment wallet' : null,
       ),
-      if (_walletCurrencies.isEmpty)
-        const Text('Add a wallet before selecting a payable currency.',
-          style: TextStyle(color: Colors.red)),
-      _textField(_payableNotes, 'Notes', lines: 2),
-      const Padding(
-        padding: EdgeInsets.zero,
-        child: Text('Payouts can be recorded in parts after this payable is saved.'),
-      ),
+      _textField(_currency, 'Currency code', required: true),
+      _textField(_reference, 'Payment reference', lines: 1),
+      _textField(_paidNotes, 'Notes', lines: 2),
     ];
   }
 
@@ -590,48 +480,52 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     if (!_formKey.currentState!.validate()) return;
     final gross = double.tryParse(_gross.text.trim());
     final deductions = double.tryParse(_deductions.text.trim());
-    final share = double.tryParse(_share.text.trim());
-    final payable = double.tryParse(_payableAmount.text.trim());
+    final amount = double.tryParse(_paymentAmount.text.trim());
     if (_type == 'received') {
-      if (gross == null || deductions == null || gross <= 0 || deductions < 0 || deductions >= gross) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid gross and deduction amounts.')));
+      if (gross == null || deductions == null || gross <= 0 || deductions < 0 || deductions >= gross || _walletId == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid gross, deduction and wallet details.')));
         return;
       }
-      if (_walletId == null) return;
-    } else if (share == null || share <= 0 || share > 100 || payable == null || payable <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid share percentage and payable amount.')));
+    } else if (amount == null || amount <= 0 || _walletId == null || _recipientId == null || _assetName == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter valid payment details.')));
       return;
     }
     setState(() => _saving = true);
     try {
-      await widget.onSave({
-        'record_type': _type,
-        'distributor': _partnerType == 'distributor' ? _partnerName : null,
-        'publisher': _partnerType == 'publisher' ? _partnerName : null,
-        'type': _partnerType,
-        'period_start': _periodStart.text.trim(), 'period_end': _periodEnd.text.trim(),
-        'received_date': _receivedDate.text.trim(), 'gross_amount': gross,
-        'deductions': deductions, 'currency_code': _currency.text.trim().toUpperCase(),
-        'wallet_id': _walletId, 'statement_path': _statementPath,
-        'reference': _reference.text.trim(), 'notes': _type == 'received' ? _receivedNotes.text.trim() : _payableNotes.text.trim(),
-        'received_id': _receivedId,
-        'recipient_type': _recipientType,
-        'recipient_id': _recipientId,
-        'recipient_name': _lookupName(
-          _recipientType == 'artist' ? widget.artists : _recipientType == 'label' ? widget.labels : _rightsHolders,
-          _recipientId,
-          _recipientType == 'artist' ? 'display_name' : 'name',
-        ),
-        'asset_type': _assetType, 'asset_id': _assetId,
-        'asset_name': _assetName ?? '',
-        'share_percent': share, 'payable_amount': payable,
-      });
+      final values = _type == 'received'
+          ? <String, Object?>{
+              'record_type': 'received',
+              'distributor': _partnerType == 'distributor' ? _partnerName : null,
+              'publisher': _partnerType == 'publisher' ? _partnerName : null,
+              'type': _partnerType, 'label_name': _labelName,
+              'period_start': _periodStart.text.trim(), 'period_end': _periodEnd.text.trim(),
+              'received_date': _receivedDate.text.trim(), 'gross_amount': gross,
+              'deductions': deductions, 'currency_code': _currency.text.trim().toUpperCase(),
+              'wallet_id': _walletId, 'statement_path': _statementPath,
+              'reference': _reference.text.trim(), 'notes': _receivedNotes.text.trim(),
+            }
+          : <String, Object?>{
+              'record_type': 'paid', 'recipient_type': _recipientType,
+              'recipient_id': _recipientId,
+              'recipient_name': _lookupName(recipientRowsForType, _recipientId,
+                  _recipientType == 'artist' ? 'display_name' : 'name'),
+              'asset_name': _assetName ?? '', 'amount': amount,
+              'payment_date': _paymentDate.text.trim(),
+              'currency_code': _currency.text.trim().toUpperCase(),
+              'wallet_id': _walletId, 'reference': _reference.text.trim(),
+              'notes': _paidNotes.text.trim(),
+            };
+      await widget.onSave(values);
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save royalty: $error')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  List<Map<String, Object?>> get recipientRowsForType => _recipientType == 'artist'
+      ? widget.artists
+      : _recipientType == 'label' ? widget.labels : _rightsHolders;
 
   @override
   Widget build(BuildContext context) => Form(
@@ -663,10 +557,10 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                     ),
                   ),
                   ButtonSegment(
-                    value: 'payable',
+                    value: 'paid',
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('Payable', maxLines: 1, softWrap: false),
+                      child: Text('Paid', maxLines: 1, softWrap: false),
                     ),
                   ),
                 ],
@@ -674,7 +568,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                 onSelectionChanged: widget.isEditing ? null : (value) {
                   setState(() {
                     _type = value.first;
-                    if (_type == 'payable' && _walletCurrencies.isNotEmpty &&
+                    if (_type == 'paid' && _walletCurrencies.isNotEmpty &&
                         !_walletCurrencies.contains(_currency.text.toUpperCase())) {
                       _currency.text = _walletCurrencies.first;
                     }
@@ -682,7 +576,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                 },
               ),
             ),
-          ...(_type == 'received' ? _receivedFields() : _payableFields()),
+          ...(_type == 'received' ? _receivedFields() : _paidFields()),
           ].asMap().entries.map((entry) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: entry.value,

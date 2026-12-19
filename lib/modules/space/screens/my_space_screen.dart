@@ -18,7 +18,6 @@ import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/royalty_reports_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
@@ -228,10 +227,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           onOpenReports: () {
             if (!mounted) return;
             _pushRootSpacePage(const ReportsScreen());
-          },
-          onOpenRoyaltyReport: () {
-            if (!mounted) return;
-            _pushRootSpacePage(const RoyaltyReportsScreen());
           },
           onOpenRoyalties: () {
             if (!mounted) return;

@@ -59,6 +59,11 @@ extension _ArtistCrud on CatalogDataScreenState {
   }
 }
 
+
+extension _ArtistsRead on CatalogDataScreenState {
+  Widget _artistsPage() => _catalogList(_visibleRows(_artists, 'Artists'), (artist) => _artistListTile(artist), 'No artists yet', 'Add artists once and reuse them in composition credits.', Icons.people_outline, tabName: 'Artists', listLayout: true);
+}
+
 /// Dedicated entry page for Artists records.
 class ArtistsScreen extends StatelessWidget {
   const ArtistsScreen({super.key});

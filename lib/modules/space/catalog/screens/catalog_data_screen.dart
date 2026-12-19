@@ -807,16 +807,16 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
           await this._deleteTrackRecord(row);
           break;
         case 'Label':
-          await this._deleteLabelsScreenRecord(row);
+          await this._deleteLabelsRecord(row);
           break;
         case 'Company':
-          await this._deleteCompaniesScreenRecord(row);
+          await this._deleteCompaniesRecord(row);
           break;
         case 'Publisher':
-          await this._deletePublishersScreenRecord(row);
+          await this._deletePublishersRecord(row);
           break;
         case 'Distributor':
-          await this._deleteDistributorsScreenRecord(row);
+          await this._deleteDistributorsRecord(row);
           break;
         default:
           throw StateError('Unsupported Catalog record type: $kind');

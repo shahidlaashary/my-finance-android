@@ -1,7 +1,43 @@
-part of 'catalog_data_screen.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import '../widgets/catalog_plus_sheet.dart';
+import '../widgets/catalog_forms.dart';
+import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
+import '../services/catalog_service.dart';
+import '../services/catalog_management_data.dart';
+import '../services/industry_partners_data.dart';
+import '../services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'catalog_screen.dart';
+import 'catalog_list.dart';
+import 'partners_screen.dart';
+import 'catalog_form_actions.dart';
+import 'artists_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'releases_screen.dart';
+import 'compositions_screen.dart';
+import 'tracks_screen.dart';
+import 'contributors_screen.dart';
+import 'royalties_screen.dart';
+import 'labels_screen.dart';
+import 'companies_screen.dart';
+import 'publishers_screen.dart';
+import 'distributors_screen.dart';
+import 'catalog_data_screen.dart';
 
-extension _ArtistCrud on CatalogDataScreenState {
-  Map<String, Object?> _artistFormValues(Map<String, Object?>? existing) => {
+extension ArtistCrud on CatalogDataScreenState {
+  Map<String, Object?> artistFormValues(Map<String, Object?>? existing) => {
     'name': existing?['display_name'] ?? existing?['name'],
     'legal': existing?['legal_name'],
     'notes': existing?['notes'],
@@ -17,7 +53,7 @@ extension _ArtistCrud on CatalogDataScreenState {
     'country': existing?['country'],
   };
 
-  Future<void> _saveArtistEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+  Future<void> saveArtistEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();
     final notes = rawNotes.isEmpty ? null : rawNotes;
@@ -48,14 +84,14 @@ extension _ArtistCrud on CatalogDataScreenState {
           final socialLinks = (data['socialMediaLinks'] as String? ?? '').trim();
           final optional = (String value) => value.isEmpty ? null : value;
           if (editing) {
-            await _service.updateArtist(existing['id'].toString(), name,
+            await service.updateArtist(existing['id'].toString(), name,
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
               email: optional(email), address: optional(address), city: optional(city),
               country: optional(country), spotifyProfile: optional(spotify),
               youtubeChannel: optional(youtube), appleMusicProfile: optional(appleMusic),
               socialMediaLinks: optional(socialLinks), notes: notes);
           } else {
-            await _service.createArtist(name,
+            await service.createArtist(name,
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),
               email: optional(email), address: optional(address), city: optional(city),
               country: optional(country), spotifyProfile: optional(spotify),
@@ -70,14 +106,14 @@ extension _ArtistCrud on CatalogDataScreenState {
             }
           }
   }
-  Future<void> _deleteArtistRecord(Map<String, Object?> row) async {
-    await _service.deleteCatalogRecord('Artist', row['id'].toString());
+  Future<void> deleteArtistRecord(Map<String, Object?> row) async {
+    await service.deleteCatalogRecord('Artist', row['id'].toString());
   }
 }
 
 
-extension _ArtistDetails on CatalogDataScreenState {
-Future<void> _showArtist(Map<String,Object?> artist) async {
+extension ArtistDetails on CatalogDataScreenState {
+Future<void> showArtist(Map<String,Object?> artist) async {
     final details = <(String, String)>[
       ('Legal / Stage Name', 'legal_name'),
       ('Phone Number', 'phone'),
@@ -108,7 +144,7 @@ Future<void> _showArtist(Map<String,Object?> artist) async {
             title: Text(artist['display_name'].toString(), style: Theme.of(sheet).textTheme.titleLarge),
             trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () {
               Navigator.pop(sheet);
-              _editNamedRecord('Artist', artist);
+              editNamedRecord('Artist', artist);
             }),
           ),
           const Divider(height: 1),
@@ -131,8 +167,8 @@ Future<void> _showArtist(Map<String,Object?> artist) async {
 }
 
 
-extension _ArtistsRead on CatalogDataScreenState {
-  Widget _artistsPage() => _catalogList(_visibleRows(_artists, 'Artists'), (artist) => _artistListTile(artist), 'No artists yet', 'Add artists once and reuse them in composition credits.', Icons.people_outline, tabName: 'Artists', listLayout: true);
+extension ArtistsRead on CatalogDataScreenState {
+  Widget artistsPage() => catalogList(visibleRows(artists, 'Artists'), (artist) => artistListTile(artist), 'No artists yet', 'Add artists once and reuse them in composition credits.', Icons.people_outline, tabName: 'Artists', listLayout: true);
 }
 
 /// Dedicated entry page for Artists records.

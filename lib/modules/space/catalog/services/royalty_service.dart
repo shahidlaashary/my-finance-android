@@ -311,7 +311,7 @@ class RoyaltyService {
         final paid = paidBefore + amount;
         final left = totalPayable - paid;
         final paymentId = _id('royalty_payment');
-        final receiptNumber = 'RCP-${DateTime.now().millisecondsSinceEpoch}';
+        final receiptNumber = 'RCP-${DateTime.now().microsecondsSinceEpoch}';
         await txn.insert('royalty_payments', {
           'id': paymentId, 'payable_id': payableId,
           'amount': amount, 'payment_date': paymentDate, 'wallet_id': walletId,
@@ -341,7 +341,7 @@ class RoyaltyService {
 
   Future<List<Map<String, Object?>>> allPayments() async =>
       (await _db).rawQuery('''
-        SELECT p.*, r.recipient_type, r.recipient_name, r.asset_name, r.currency_code
+        SELECT p.*, r.currency_code
         FROM royalty_payments p
         INNER JOIN royalty_payable r ON r.id = p.payable_id
         ORDER BY p.payment_date DESC, p.created_at DESC

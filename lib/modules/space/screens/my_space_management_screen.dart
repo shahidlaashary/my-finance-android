@@ -4,30 +4,15 @@ import 'package:my_finance/modules/space/work/screens/agreement_templates_screen
 import 'package:my_finance/modules/space/work/screens/manage_vendors_screen.dart';
 import 'package:my_finance/modules/space/documents/screens/import_export_screen.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partners_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_management_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_management_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
-import 'package:my_finance/modules/space/content_id/presentation/reports_screen.dart' as content_id_reports;
 
 /// Shared management hub for My Space tools and page-specific administration.
 class ManagementScreen extends StatefulWidget {
-  const ManagementScreen({
-    super.key,
-    this.onOpenIndustryPartnerEntity,
-    this.onOpenCatalogManagement,
-    this.onOpenRightsPage,
-    this.onOpenRightsReports,
-    this.onOpenRoyalties,
-    this.onOpenReports,
-  });
-
-  final ValueChanged<String>? onOpenIndustryPartnerEntity;
-  final ValueChanged<String>? onOpenCatalogManagement;
-  final ValueChanged<String>? onOpenRightsPage;
-  final VoidCallback? onOpenRightsReports;
-  final VoidCallback? onOpenRoyalties;
-  final VoidCallback? onOpenReports;
+  const ManagementScreen({super.key});
 
   @override
   State<ManagementScreen> createState() => _ManagementScreenState();
@@ -41,14 +26,9 @@ class _ManagementScreenState extends State<ManagementScreen> {
     );
   }
 
-  Widget _catalogManagementScreen() => CatalogManagementScreen(
-        onOpenPage: (page) => widget.onOpenCatalogManagement?.call(page),
-        onOpenReports: () => widget.onOpenReports?.call(),
-      );
+  Widget _catalogManagementScreen() => const CatalogManagementScreen();
 
-  Widget _industryPartnersScreen(BuildContext context) => IndustryPartnersScreen(
-        onOpenEntity: (entity) => widget.onOpenIndustryPartnerEntity?.call(entity),
-      );
+  Widget _industryPartnersScreen() => const IndustryPartnersScreen();
 
 
   Widget _entry(
@@ -117,7 +97,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               subtitle: 'Manage companies and labels',
               onTap: () => _open(
                 context,
-                _industryPartnersScreen(context),
+                _industryPartnersScreen(),
               ),
             ),
             const SizedBox(height: 9),
@@ -134,7 +114,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               icon: Icons.payments_outlined,
               title: 'Royalties Management',
               subtitle: 'Manage royalty records and payments',
-              onTap: () => widget.onOpenRoyalties?.call(),
+              onTap: () => _open(context, const RoyaltiesScreen()),
             ),
             const SizedBox(height: 9),
             _entry(
@@ -142,13 +122,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               icon: Icons.gavel_rounded,
               title: 'Rights Management',
               subtitle: 'Manage rights and licences',
-              onTap: () => _open(
-                context,
-                RightsManagementScreen(
-                  onOpenPage: (pageKey) => widget.onOpenRightsPage?.call(pageKey),
-                  onOpenReports: () => widget.onOpenRightsReports?.call(),
-                ),
-              ),
+              onTap: () => _open(context, const RightsManagementScreen()),
             ),
             const SizedBox(height: 9),
             _entry(
@@ -156,15 +130,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               icon: Icons.assessment_rounded,
               title: 'Reports Center',
               subtitle: 'Open Content ID reports',
-              onTap: () => _open(
-                context,
-                ReportsCenterScreen(
-                  onOpenContentIdReports: () => _open(
-                    context,
-                    const content_id_reports.ReportsScreen(),
-                  ),
-                ),
-              ),
+              onTap: () => _open(context, const ReportsCenterScreen()),
             ),
             const SizedBox(height: 9),
             _entry(

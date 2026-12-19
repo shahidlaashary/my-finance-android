@@ -10,7 +10,7 @@ class RightsTabScreen extends StatefulWidget {
   const RightsTabScreen({super.key, this.onOpenPage, required this.onOpenReports});
 
   final ValueChanged<String>? onOpenPage;
-  final VoidCallback onOpenReports;
+  final ValueChanged<String> onOpenReports;
 
   @override
   State<RightsTabScreen> createState() => _RightsTabScreenState();
@@ -339,13 +339,13 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: widget.onOpenReports,
+                onTap: () => widget.onOpenReports('Rights Reports'),
                 child: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                   child: Row(children: [
                     Icon(Icons.analytics_outlined),
                     SizedBox(width: 12),
-                    Expanded(child: Text('Reports')),
+                    Expanded(child: Text('Rights Reports')),
                     Icon(Icons.chevron_right_rounded),
                   ]),
                 ),

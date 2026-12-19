@@ -169,19 +169,10 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     final colors = theme.colorScheme;
     final selectedTotal = _selectedCategories.length;
 
-    final groupDetails = <String, ({IconData icon, String subtitle})>{
-      'Catalog': (
-        icon: Icons.library_music_outlined,
-        subtitle: 'Artists, releases and catalog records',
-      ),
-      'Industry Partners': (
-        icon: Icons.business_outlined,
-        subtitle: 'Labels and business partners',
-      ),
-      'Rights Management': (
-        icon: Icons.gavel_outlined,
-        subtitle: 'Ownership, licenses, claims and royalties',
-      ),
+    final groupIcons = <String, IconData>{
+      'Catalog': Icons.library_music_outlined,
+      'Industry Partners': Icons.business_outlined,
+      'Rights Management': Icons.gavel_outlined,
     };
 
     Widget categoryCheckbox(String category) {
@@ -254,7 +245,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
               .length;
           final allSelected = selectedCount == groupCategories.length;
           final noneSelected = selectedCount == 0;
-          final details = groupDetails[group.key]!;
+          final groupIcon = groupIcons[group.key]!;
 
           return Container(
             margin: const EdgeInsets.only(bottom: 8),
@@ -271,26 +262,14 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(details.icon, size: 28, color: colors.onSurface),
+                      Icon(groupIcon, size: 28, color: colors.onSurface),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              group.key,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              details.subtitle,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          group.key,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                       Container(
@@ -370,13 +349,6 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
             ),
           );
         }),
-        const SizedBox(height: 2),
-        Text(
-          'Required linked categories may be included automatically to preserve Catalog relationships. Catalog ID and setup metadata is always included.',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
-        ),
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,

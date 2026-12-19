@@ -296,8 +296,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             onPressed: _openSpaceSearch,
           ),
           IconButton(
-            tooltip: 'Management',
-            icon: const Icon(Icons.manage_accounts_outlined),
+            tooltip: 'Operations Center',
+            icon: const Icon(Icons.dashboard_customize_rounded),
             onPressed: _openManagement,
           ),
         ],

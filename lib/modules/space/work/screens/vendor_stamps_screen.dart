@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/modules/space/work/services/vendor_stamp_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -655,7 +656,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Manage Stamps'), actions:[IconButton(tooltip: 'Add Stamp', onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add))]),
+    appBar: SpaceAppBar(title: const Text('Manage Stamps'), actions:[IconButton(tooltip: 'Add Stamp', onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add))]),
     body: _loadingVendors
         ? const Center(child: CircularProgressIndicator())
         : _vendors.isEmpty

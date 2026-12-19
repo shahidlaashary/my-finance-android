@@ -40,6 +40,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       final sections = <List<String>>[
         ['MEDIA LIBRARY', 'Audio files', report.audio.toString()],
         ['MEDIA LIBRARY', 'Video files', report.video.toString()],
+        ['IDENTIFICATION', 'Saved comparisons', report.comparisons.toString()],
       ];
       document.addPage(
         pw.MultiPage(
@@ -321,6 +322,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 _section(context, 'Media library', [
                   ('Audio', data.audio, Icons.music_note_rounded),
                   ('Video', data.video, Icons.video_library_outlined),
+                ]),
+                _section(context, 'Identification', [
+                  ('Comparisons', data.comparisons, Icons.compare_arrows_rounded),
                 ]),
                 _detailSection(
                   context,

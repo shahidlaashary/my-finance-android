@@ -96,7 +96,7 @@ class _BudgetEntryFormState extends State<BudgetEntryForm> {
     if (_loading) return const Center(child: CircularProgressIndicator());
     return Form(key: _key, child: SingleChildScrollView(
       primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TextFormField(controller: _name, decoration: _dec('Budget Name', Icons.pie_chart_outline),
           validator: (v) => v == null || v.trim().isEmpty ? 'Enter budget name' : null),

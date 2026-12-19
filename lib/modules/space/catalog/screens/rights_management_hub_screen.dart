@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
-import 'catalog_data_screen.dart';
 import '../widgets/rights_forms.dart';
 import '../services/rights_management_service.dart';
-import 'rights_reports_screen.dart';
 
 /// Separate administration entry for maintaining rights records.
 class RightsManagementScreen extends StatelessWidget {
-  const RightsManagementScreen({super.key, this.onOpenPage});
+  const RightsManagementScreen({super.key, required this.onOpenPage, required this.onOpenReports});
 
-  final ValueChanged<String>? onOpenPage;
+  final ValueChanged<String> onOpenPage;
+  final VoidCallback onOpenReports;
 
   static const _recordTypes = <({String title, String kind, IconData icon})>[
     (title: 'Rights Holders', kind: 'Rights Holder', icon: Icons.people_outline_rounded),
@@ -65,9 +64,7 @@ class RightsManagementScreen extends StatelessWidget {
                 leading: const Icon(Icons.analytics_outlined),
                 title: const Text('Reports'),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const RightsReportsScreen()),
-                ),
+                onTap: onOpenReports,
               ),
             );
           }
@@ -79,20 +76,14 @@ class RightsManagementScreen extends StatelessWidget {
               leading: Icon(recordType.icon, color: Theme.of(context).colorScheme.primary),
               title: Text(recordType.title),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                final callback = onOpenPage;
-                if (callback != null) {
-                  callback(recordType.kind);
-                } else {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => recordType.kind == 'Territory'
-                          ? CatalogDataScreen.pageForKey('territories')!
-                          : RightsManagementScreen.page(recordType.kind),
-                    ),
-                  );
-                }
-              },
+              onTap: () => onOpenPage(switch (recordType.kind) {
+                'Rights Holder' => 'rights_holders',
+                'Ownership' => 'ownerships',
+                'License' => 'licenses',
+                'Claim' => 'claims',
+                'Territory' => 'territories',
+                _ => throw ArgumentError.value(recordType.kind, 'kind'),
+              }),
             ),
           );
         },

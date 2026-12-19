@@ -20,6 +20,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
@@ -27,10 +28,6 @@ import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dar
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
 
 extension CatalogFormActions on CatalogSectionState {
   Future<void> editRelease(Map<String, Object?> row) => openForm('Release', existing: row);
@@ -50,13 +47,10 @@ extension CatalogFormActions on CatalogSectionState {
       case 'Composition':
         return compositionFormValues(existing);
       case 'Label':
-        return labelFormValues(existing);
       case 'Company':
-        return companyFormValues(existing);
       case 'Publisher':
-        return publisherFormValues(existing);
       case 'Distributor':
-        return distributorFormValues(existing);
+        return industryPartnerFormInitialValues(kind, existing);
       default:
         throw StateError('Unsupported catalog form: $kind');
     }
@@ -71,16 +65,10 @@ Future<void> saveEntry(String kind, Map<String, Object?> data, {Map<String, Obje
         await savePlatformEntry(kind, data, existing: existing);
         break;
       case 'Label':
-        await saveLabelEntry(kind, data, existing: existing);
-        break;
       case 'Company':
-        await saveCompanyEntry(kind, data, existing: existing);
-        break;
       case 'Publisher':
-        await savePublisherEntry(kind, data, existing: existing);
-        break;
       case 'Distributor':
-        await saveDistributorEntry(kind, data, existing: existing);
+        await saveIndustryPartnerEntry(kind, data, existing: existing);
         break;
       case 'Release':
         await saveReleaseEntry(kind, data, existing: existing);
@@ -138,18 +126,8 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                     if (mounted) updateView(() => artists = updated);
                     return updated;
                   },
-                  onCreateCompany: (name) async {
-                    await industryPartnersService.createCompany(name);
-                    final updated = await industryPartnersService.companies();
-                    if (mounted) updateView(() => companies = updated);
-                    return updated;
-                  },
-                  onCreatePublisher: (name) async {
-                    await industryPartnersService.createPublisher(name);
-                    final updated = await industryPartnersService.publishers();
-                    if (mounted) updateView(() => publishers = updated);
-                    return updated;
-                  },
+                  onCreateCompany: createCompanyReference,
+                  onCreatePublisher: createPublisherReference,
                   onSave: (values) async {
                     await saveEntry(kind, values, existing: existing);
                     if (mounted) Navigator.pop(sheet);

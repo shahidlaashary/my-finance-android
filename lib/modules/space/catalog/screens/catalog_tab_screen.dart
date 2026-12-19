@@ -102,7 +102,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
         const Text('Catalog could not be loaded'), const SizedBox(height: 8),
         Text(_error!, textAlign: TextAlign.center),
         TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Retry')),
-      ])),
+      ]))),
     );
     final issues = _missingUpc + _missingArtwork + _missingIsrc + _missingTracks;
     Widget healthRow(String label, int count, int total, IconData icon) {

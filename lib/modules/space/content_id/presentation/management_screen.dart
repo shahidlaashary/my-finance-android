@@ -605,6 +605,112 @@ class _ManagementScreenState extends State<ManagementScreen>
                   );
                 }),
               ],
+              const SizedBox(height: 14),
+              Text('Content ID tools overview',
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              _managerSection(
+                context,
+                title: 'Media Library',
+                icon: Icons.perm_media_outlined,
+                subtitle: 'Imported source files and managed storage',
+                children: [
+                  _managerDetail('Total media records', report.media.toString()),
+                  _managerDetail('Audio files', report.audio.toString()),
+                  _managerDetail('Video files', report.video.toString()),
+                  _managerDetail('Healthy media files', health.healthyMediaCount.toString()),
+                  _managerDetail('Missing or corrupt media', (health.missingMediaIds.length + health.corruptMediaIds.length).toString()),
+                  const Text('Import audio, video and image sources; search, preview, inspect file metadata and remove managed media with its Content ID fingerprints.'),
+                ],
+              ),
+              _managerSection(
+                context,
+                title: 'Audio Match',
+                icon: Icons.graphic_eq_rounded,
+                subtitle: 'Audio fingerprinting and library matching',
+                children: [
+                  _managerDetail('Available audio sources', report.audio.toString()),
+                  _managerDetail('Fingerprint records (all media types)', report.fingerprints.toString()),
+                  const Text('Generate audio fingerprints, search the imported library for matching recordings, review match results and monitor or cancel processing jobs.'),
+                ],
+              ),
+              _managerSection(
+                context,
+                title: 'Composition Match',
+                icon: Icons.music_note_rounded,
+                subtitle: 'Potential composition similarities',
+                children: [
+                  _managerDetail('Available audio sources', report.audio.toString()),
+                  _managerDetail('Available video sources', report.video.toString()),
+                  const Text('Analyze imported recordings and video sources for potential composition similarities. Candidate results are indicators for review, not proof of ownership or infringement.'),
+                  const Text('Composition scan totals and history are not currently exposed by the reporting database, so no unsupported count is shown.'),
+                ],
+              ),
+              _managerSection(
+                context,
+                title: 'Visual Match',
+                icon: Icons.video_camera_back_outlined,
+                subtitle: 'Persistent video fingerprints and frame matching',
+                children: [
+                  _managerDetail('Available video sources', report.video.toString()),
+                  _managerDetail('Fingerprint records (all media types)', report.fingerprints.toString()),
+                  const Text('Generate persistent video fingerprints, scan a selected video against the imported library, and inspect confidence, matching frames and time offsets.'),
+                  const Text('Video-only fingerprint coverage and scan history are not separately reported yet.'),
+                ],
+              ),
+              _managerSection(
+                context,
+                title: 'Media Comparison',
+                icon: Icons.compare_arrows_rounded,
+                subtitle: 'One-off audio, video and image comparisons',
+                children: [
+                  _managerDetail('Saved comparison records', report.comparisons.toString()),
+                  _managerDetail('Recent results available', report.recentComparisons.length.toString()),
+                  const Text('Compare two imported files and review similarity signals, estimated offsets or image-hash distance. Comparison history is saved; comparisons do not create permanent fingerprints or Reference Library entries.'),
+                ],
+              ),
+              _managerSection(
+                context,
+                title: 'Reference Library',
+                icon: Icons.inventory_2_outlined,
+                subtitle: 'Generated fingerprint catalog and integrity',
+                children: [
+                  _managerDetail('Fingerprint records', health.registeredFingerprintCount.toString()),
+                  _managerDetail('Healthy fingerprint artifacts', health.healthyFingerprintCount.toString()),
+                  _managerDetail('Missing artifacts', health.missingFingerprintIds.length.toString()),
+                  _managerDetail('Corrupt artifacts', health.corruptFingerprintIds.length.toString()),
+                  _managerDetail('Orphaned artifact files', health.orphanedFingerprintArtifactPaths.length.toString()),
+                  const Text('Browse and search generated audio/visual references, inspect their details, or remove a fingerprint while keeping its imported source media.'),
+                ],
+              ),
+              _managerSection(
+                context,
+                title: 'System & Reports',
+                icon: Icons.analytics_outlined,
+                subtitle: 'Health checks, processing and activity reports',
+                children: [
+                  _managerDetail('Active processing jobs', report.pendingJobs.toString()),
+                  _managerDetail('Failed processing jobs', report.failedJobs.toString()),
+                  _managerDetail('Saved comparisons', report.comparisons.toString()),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilledButton.tonalIcon(
+                      onPressed: _batchRunning ? null : _runLibraryBatch,
+                      icon: const Icon(Icons.library_add_check_rounded, size: 18),
+                      label: const Text('Run library fingerprint batch'),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: _exportingReport ? null : () => _exportReport(report),
+                      icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                      label: Text(_exportingReport ? 'Preparing PDF' : 'Export activity PDF'),
+                    ),
+                  ),
+                  const Text('Use the Processing Queue tab to search jobs, inspect progress and errors, retry failed jobs or cancel queued/running work.'),
+                ],
+              ),
             ],
           ),
         );
@@ -612,6 +718,61 @@ class _ManagementScreenState extends State<ManagementScreen>
     );
   }
 
+
+  Widget _managerSection(
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+    required String subtitle,
+    required List<Widget> children,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        leading: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: colors.primary, size: 20),
+        ),
+        title: Text(title,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                )),
+        subtitle: Text(subtitle,
+            style: Theme.of(context).textTheme.bodySmall),
+        children: [
+          const Divider(height: 8),
+          ...children.expand((child) => [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: child,
+                ),
+              ]),
+        ],
+      ),
+    );
+  }
+
+  Widget _managerDetail(String label, String value) {
+    return Row(
+      children: [
+        Expanded(child: Text(label,
+            style: Theme.of(context).textTheme.bodyMedium)),
+        Text(value,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                )),
+      ],
+    );
+  }
 
   Widget _issueCard(
     BuildContext context,

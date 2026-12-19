@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/work/screens/agreement_modes_screen.dart';
 import 'package:my_finance/modules/space/work/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/work/screens/manage_vendors_screen.dart';
@@ -86,7 +87,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Management')),
+        appBar: SpaceAppBar(title: const Text('Management')),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
@@ -226,7 +227,7 @@ class WorkManagementScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Work')),
+        appBar: SpaceAppBar(title: const Text('Work')),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [

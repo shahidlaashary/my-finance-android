@@ -71,10 +71,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
         final count = (row['record_count'] as num?)?.toInt() ?? 0;
         final primary = received
             ? 'Net received: $currency ${_amount(row['net_total'])}'
-            : 'Remaining: $currency ${_amount(row['remaining_total'])}';
+            : 'Paid: $currency ${_amount(row['paid_total'])}';
         final detail = received
             ? 'Gross: $currency ${_amount(row['gross_total'])} • Deductions: $currency ${_amount(row['deductions_total'])}'
-            : 'Payable: $currency ${_amount(row['payable_total'])} • Paid: $currency ${_amount(row['paid_total'])}';
+            : 'Paid transactions recorded';
         return Card(
           margin: const EdgeInsets.only(bottom: 7),
           child: ListTile(
@@ -149,10 +149,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
               const SizedBox(height: 7),
               _currencyRows(context, data.receivedByCurrency, received: true),
               const SizedBox(height: 18),
-              _sectionTitle(context, 'Royalty payable report'),
-              _metric(context, 'Payable royalty records', data.payableRoyaltyCount, Icons.north_east_rounded),
+              _sectionTitle(context, 'Royalty paid report'),
+              _metric(context, 'Paid royalty records', data.paidRoyaltyCount, Icons.north_east_rounded),
               const SizedBox(height: 7),
-              _currencyRows(context, data.payableByCurrency, received: false),
+              _currencyRows(context, data.paidByCurrency, received: false),
               const SizedBox(height: 18),
               _sectionTitle(context, 'Recent catalog releases'),
               if (data.recentReleases.isEmpty)

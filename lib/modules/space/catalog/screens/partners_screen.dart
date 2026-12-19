@@ -1,12 +1,48 @@
-part of 'catalog_data_screen.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import '../widgets/catalog_plus_sheet.dart';
+import '../widgets/catalog_forms.dart';
+import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
+import '../services/catalog_service.dart';
+import '../services/catalog_management_data.dart';
+import '../services/industry_partners_data.dart';
+import '../services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'catalog_screen.dart';
+import 'catalog_list.dart';
+import 'partners_screen.dart';
+import 'catalog_form_actions.dart';
+import 'artists_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'releases_screen.dart';
+import 'compositions_screen.dart';
+import 'tracks_screen.dart';
+import 'contributors_screen.dart';
+import 'royalties_screen.dart';
+import 'labels_screen.dart';
+import 'companies_screen.dart';
+import 'publishers_screen.dart';
+import 'distributors_screen.dart';
+import 'catalog_data_screen.dart';
 
-extension _PartnersPages on CatalogDataScreenState {
-  Widget? _partnersPage(String page) {
+extension PartnersPages on CatalogDataScreenState {
+  Widget? partnersPage(String page) {
     return switch (page) {
-      'Labels' => _labelsPage(),
-      'Companies' => _companiesPage(),
-      'Publishers' => _publishersPage(),
-      'Distributors' => _distributorsPage(),
+      'Labels' => labelsPage(),
+      'Companies' => companiesPage(),
+      'Publishers' => publishersPage(),
+      'Distributors' => distributorsPage(),
       _ => null,
     };
   }
@@ -30,12 +66,12 @@ class PartnersRecordsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      host._partnersPage(pageName) ?? const SizedBox.shrink();
+      host.partnersPage(pageName) ?? const SizedBox.shrink();
 }
 
 
-extension _PartnerDetails on CatalogDataScreenState {
-Future<void> _showNamedRecord(
+extension PartnerDetails on CatalogDataScreenState {
+Future<void> showNamedRecord(
     String kind,
     Map<String, Object?> row, {
     List<Map<String, Object?>> linkedReleases = const [],
@@ -127,7 +163,7 @@ Future<void> _showNamedRecord(
                   ),
                   onTap: () {
                     Navigator.pop(sheet);
-                    _showRelease(release);
+                    showRelease(release);
                   },
                 )),
               ],

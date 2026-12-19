@@ -547,10 +547,17 @@ class _ManagementScreenState extends State<ManagementScreen>
                   ),
                   FilledButton.tonalIcon(
                     onPressed: _exportingReport ? null : () => _exportReport(report),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 32),
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      textStyle: Theme.of(context).textTheme.labelSmall,
+                    ),
                     icon: _exportingReport
-                        ? const SizedBox(width: 16, height: 16,
+                        ? const SizedBox(width: 14, height: 14,
                             child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                        : const Icon(Icons.picture_as_pdf_outlined, size: 16),
                     label: Text(_exportingReport ? 'Preparing' : 'Export PDF'),
                   ),
                 ],

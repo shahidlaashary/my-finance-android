@@ -5,6 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 import '../../application/services/media_import_service.dart';
 import '../../application/services/media_library_service.dart';
@@ -341,7 +342,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpaceAppBar(
         title: const Text('Media Library'),
         actions: [
           IconButton(

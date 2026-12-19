@@ -318,8 +318,6 @@ Future<void> _openTrackForm(
     notesController.dispose();
   }
 
-Future<void> _editRoyalty(Map<String, Object?> row) =>
-      _openForm('Royalty', existing: row);
 }
 
 

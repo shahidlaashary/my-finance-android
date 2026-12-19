@@ -26,13 +26,13 @@ extension DistributorsScreenCrud on CatalogDataScreenState {
     final address = (data['address'] as String? ?? '').trim();
     final country = (data['country'] as String? ?? '').trim();
     if (existing != null) {
-      await service.updateDistributor(existing['id'].toString(), name,
+      await industryPartnersService.updateDistributor(existing['id'].toString(), name,
         website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
         contactPerson: contactPerson.isEmpty ? null : contactPerson,
         email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
         address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
     } else {
-      await service.createDistributor(name,
+      await industryPartnersService.createDistributor(name,
         website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
         contactPerson: contactPerson.isEmpty ? null : contactPerson,
         email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
@@ -41,7 +41,7 @@ extension DistributorsScreenCrud on CatalogDataScreenState {
   }
 
   Future<void> deleteDistributorsRecord(Map<String, Object?> row) async {
-    await service.deleteCatalogRecord('Distributor', row['id'].toString());
+    await industryPartnersService.deleteRecord('Distributor', row['id'].toString());
   }
 }
 

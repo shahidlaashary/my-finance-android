@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:my_finance/modules/space/work/services/agreement_template_service.dart';
 import 'package:my_finance/modules/space/work/services/agreement_template_document_service.dart';
@@ -116,7 +117,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
 
   @override
   Widget build(BuildContext context) => DefaultTabController(length: 2, child: Scaffold(
-    appBar: AppBar(
+    appBar: SpaceAppBar(
       title: _searchOpen
           ? TextField(
               controller: _searchController,
@@ -271,7 +272,7 @@ class _AgreementTemplatePreviewPageState extends State<_AgreementTemplatePreview
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.title)),
+    appBar: SpaceAppBar(title: Text(widget.title)),
     body: SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: Center(

@@ -26,7 +26,7 @@ class _OperationsCenterScreenState extends State<OperationsCenterScreen> {
     );
   }
 
-  Widget _catalogScreen() => const CatalogHubScreen();
+  Widget _catalogScreen() => const CatalogScreen();
 
   Widget _industryPartnersScreen() => const IndustryPartnersScreen();
 
@@ -122,7 +122,7 @@ class _OperationsCenterScreenState extends State<OperationsCenterScreen> {
               icon: Icons.gavel_rounded,
               title: 'Rights',
               subtitle: 'Manage rights and licences',
-              onTap: () => _open(context, const RightsHubScreen()),
+              onTap: () => _open(context, const RightsScreen()),
             ),
             const SizedBox(height: 9),
             _entry(

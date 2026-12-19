@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -29,14 +30,6 @@ import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dar
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
-
-abstract interface class CatalogSectionHost {
-  String get initialPage;
-  bool get showAppBar;
-  String? get initialAction;
-  Map<String, Object?>? get initialSearchResult;
-  ValueChanged<String>? get onPageChanged;
-}
 
 abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   CatalogSectionHost get host => widget as CatalogSectionHost;

@@ -19,7 +19,6 @@ import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dar
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/territories_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalty_reports_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_management_hub_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
@@ -187,7 +186,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     'releases' => const ReleasesScreen(),
     'tracks' => const TracksScreen(),
     'stores_platforms' => const StoresPlatformsScreen(),
-    'territories' => const TerritoriesScreen(),
+    'territories' => const rights_pages.TerritoriesScreen(),
     _ => CatalogDataScreen.pageForKey(pageKey)!,
   };
 

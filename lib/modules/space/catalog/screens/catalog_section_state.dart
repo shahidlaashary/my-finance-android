@@ -160,7 +160,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
 
   static const catalogTabNames = [
     'Catalog', 'Artists', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Royalties',
-    'Stores / Platforms', 'Royalty Reports',
+    'Stores / Platforms',
   ];
 
   @override
@@ -365,6 +365,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                     IconButton(tooltip: 'Statements', icon: const Icon(Icons.description_outlined), onPressed: () => setState(() => royaltyActiveView = 'statements')),
                     IconButton(tooltip: 'Splits & Shares', icon: const Icon(Icons.pie_chart_outline_rounded), onPressed: () => setState(() => royaltyActiveView = 'splits')),
                     IconButton(tooltip: 'Payments', icon: const Icon(Icons.payments_outlined), onPressed: () => setState(() => royaltyActiveView = 'payments')),
+                    IconButton(tooltip: 'Reports', icon: const Icon(Icons.analytics_outlined), onPressed: () => setState(() => royaltyActiveView = 'reports')),
                     IconButton(tooltip: 'Add Royalty', icon: const Icon(Icons.add), onPressed: () => openEmptyEntry('Royalty')),
                   ]
                 : activeTabName == 'Contributors'

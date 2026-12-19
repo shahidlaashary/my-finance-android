@@ -905,26 +905,8 @@ class CatalogService {
           await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
           await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
           break;
-        case 'Label':
-          await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
-            where: 'label_id = ?', whereArgs: [id]);
-          await txn.delete('labels', where: 'id = ?', whereArgs: [id]);
-          break;
-        case 'Company':
-          await txn.delete('companies', where: 'id = ?', whereArgs: [id]);
-          break;
-        case 'Distributor':
-          await txn.delete('distributors', where: 'id = ?', whereArgs: [id]);
-          break;
         case 'Platform':
           await txn.delete('catalog_platforms', where: 'id = ?', whereArgs: [id]);
-          break;
-        case 'Publisher':
-          await txn.rawUpdate('''
-            UPDATE compositions SET publisher_name = NULL
-            WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id = ?)
-          ''', [id]);
-          await txn.delete('publishers', where: 'id = ?', whereArgs: [id]);
           break;
         case 'Royalty':
           await txn.delete('royalty_records', where: 'id = ?', whereArgs: [id]);
@@ -951,29 +933,8 @@ class CatalogService {
             await txn.delete('release_tracks', where: 'release_id IN ($marks)', whereArgs: ids);
             await txn.delete('releases', where: 'id IN ($marks)', whereArgs: ids);
             break;
-          case 'Label':
-            await txn.update('releases', {'label_id': null, 'company_id': null, 'updated_at': _now()},
-              where: 'label_id IN ($marks)', whereArgs: ids);
-            await txn.delete('labels', where: 'id IN ($marks)', whereArgs: ids);
-            break;
-          case 'Company':
-            await txn.update('releases', {'company_id': null}, where: 'company_id IN ($marks)', whereArgs: ids);
-            await txn.delete('companies', where: 'id IN ($marks)', whereArgs: ids);
-            break;
-          case 'Distributor':
-            await txn.update('releases', {'distributor_id': null}, where: 'distributor_id IN ($marks)', whereArgs: ids);
-            await txn.delete('distributors', where: 'id IN ($marks)', whereArgs: ids);
-            break;
           case 'Platform':
             await txn.delete('catalog_platforms', where: 'id IN ($marks)', whereArgs: ids);
-            break;
-          case 'Publisher':
-            await txn.rawUpdate('''
-              UPDATE compositions SET publisher_name = NULL
-              WHERE id IN (SELECT composition_id FROM composition_publishers WHERE publisher_id IN ($marks))
-            ''', ids);
-            await txn.update('composition_publishers', {'publisher_id': null}, where: 'publisher_id IN ($marks)', whereArgs: ids);
-            await txn.delete('publishers', where: 'id IN ($marks)', whereArgs: ids);
             break;
           case 'Royalty':
             await txn.delete('royalty_records', where: 'id IN ($marks)', whereArgs: ids);

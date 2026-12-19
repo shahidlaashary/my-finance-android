@@ -117,6 +117,11 @@ Future<void> _openContributorProfileEditor({Map<String, Object?>? existing}) asy
 
 const List<String> _contributorRoleOptions = CatalogService.contributorRoleOptions;
 
+
+extension _ContributorsRead on CatalogDataScreenState {
+  Widget _contributorsPage() => _catalogList(_visibleRows(_contributors, 'Contributors'), (row) => _namedEntityListTile(row: row, kind: 'Contributor', title: row['display_name']?.toString() ?? '', subtitle: (row['contributor_roles']?.toString() ?? '').isEmpty ? 'No roles assigned' : row['contributor_roles'].toString(), icon: Icons.groups_outlined, onTap: () => _openContributorProfileEditor(existing: row), onEdit: () => _openContributorProfileEditor(existing: row), onDelete: () => _deleteContributor(row)), 'No contributors yet', 'Add contributor profiles, then assign their professional roles.', Icons.groups_outlined, tabName: 'Contributors', listLayout: true);
+}
+
 /// Dedicated entry page for Contributors records.
 class ContributorsScreen extends StatelessWidget {
   const ContributorsScreen({super.key});

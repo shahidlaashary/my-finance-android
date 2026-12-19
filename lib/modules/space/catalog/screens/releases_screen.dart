@@ -169,7 +169,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
               TextButton.icon(
                 onPressed: () {
                   Navigator.pop(sheetContext);
-                  showReleaseTakedownHistory(release);
+                  this.showReleaseTakedownHistory(release);
                 },
                 icon: const Icon(Icons.history),
                 label: const Text('Takedown History'),
@@ -183,7 +183,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
 
 
 extension ReleasesRead on CatalogSectionState {
-  Widget releasesPage() => catalogList(visibleRows(releases, 'Releases'), (release) => namedEntityListTile(row: release, kind: 'Release', title: release['title'].toString(), subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}${(release['takedown_status']?.toString() ?? '').isEmpty ? '' : ' • Takedown: ${takedownStatusLabel(release['takedown_status'].toString())}'}', icon: Icons.album_outlined, onTap: () => showRelease(release), onEdit: () => editRelease(release), onTakedown: () => requestReleaseTakedown(release)), 'No releases yet', 'Add a Single, EP or Album to start your music catalog.', Icons.album_outlined, tabName: 'Releases', listLayout: true);
+  Widget releasesPage() => catalogList(visibleRows(releases, 'Releases'), (release) => namedEntityListTile(row: release, kind: 'Release', title: release['title'].toString(), subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}${(release['takedown_status']?.toString() ?? '').isEmpty ? '' : ' • Takedown: ${takedownStatusLabel(release['takedown_status'].toString())}'}', icon: Icons.album_outlined, onTap: () => showRelease(release), onEdit: () => editRelease(release), onTakedown: () => this.requestReleaseTakedown(release)), 'No releases yet', 'Add a Single, EP or Album to start your music catalog.', Icons.album_outlined, tabName: 'Releases', listLayout: true);
 }
 
 const Map<String, String> _takedownStatusLabels = {
@@ -207,7 +207,7 @@ extension ReleaseTakedown on CatalogSectionState {
     final active = history.where((request) =>
         request['status'] == 'requested' || request['status'] == 'in_progress');
     if (active.isNotEmpty) {
-      await showReleaseTakedownHistory(release);
+      await this.showReleaseTakedownHistory(release);
       return;
     }
 

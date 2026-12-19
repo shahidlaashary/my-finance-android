@@ -803,7 +803,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
           await this._deleteTrackRecord(row);
           break;
         default:
-          await _deleteIndustryPartnerRecord(kind, row);
+          await this._deleteIndustryPartnerRecord(kind, row);
           break;
       }
       await _loadRecords();

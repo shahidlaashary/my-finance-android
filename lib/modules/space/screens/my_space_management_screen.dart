@@ -8,9 +8,8 @@ import 'package:my_finance/modules/space/industry_partners/screens/industry_part
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_management_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_management_screen.dart';
-import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
 
-/// Shared management hub for My Space tools and page-specific administration.
+/// Main entry point for My Space operational tools.
 class OperationsCenterScreen extends StatefulWidget {
   const OperationsCenterScreen({super.key});
 
@@ -106,7 +105,7 @@ class _OperationsCenterScreenState extends State<OperationsCenterScreen> {
               icon: Icons.library_music_rounded,
               title: 'Catalog',
               subtitle: 'Manage catalog records and related details.',
-              onTap: () => _open(context, _catalogManagementScreen()),
+              onTap: () => _open(context, _catalogScreen()),
             ),
             const SizedBox(height: 9),
             _entry(

@@ -101,6 +101,25 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
+      CREATE TABLE IF NOT EXISTS release_takedown_requests (
+        id TEXT PRIMARY KEY,
+        release_id TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        reason_details TEXT,
+        selected_platforms_json TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN (
+          'requested', 'in_progress', 'completed', 'rejected', 'cancelled'
+        )),
+        requested_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        completed_at TEXT,
+        FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_release_takedown_requests_release ON release_takedown_requests(release_id, requested_at DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_release_takedown_requests_status ON release_takedown_requests(status, requested_at DESC)');
+
+    await db.execute('''
       CREATE TABLE IF NOT EXISTS catalog_seed_state (
         seed_key TEXT PRIMARY KEY,
         created_at TEXT NOT NULL

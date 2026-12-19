@@ -692,54 +692,54 @@ extension RoyaltiesRead on CatalogSectionState {
             else
               ...received.map(royaltyRecordTile),
           ] else ...[
-            if (payable.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: Text('No payable entries yet.')),
-              )
-            else
-              ...payable.map(royaltyRecordTile),
-            const SizedBox(height: 18),
-            Text('Royalty Payments', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 10),
             FutureBuilder<List<Map<String, Object?>>>(
               future: royaltyService.allPayments(),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
                 if (snapshot.hasError) {
                   return Center(child: Text('Could not load payments: ${snapshot.error}'));
                 }
                 final payments = snapshot.data ?? const <Map<String, Object?>>[];
-                if (payments.isEmpty) return const SizedBox.shrink();
-                return Column(children: [
-                  for (final payment in payments)
-                    Card(
-                      child: ListTile(
-                        leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
-                        title: Text((payment['recipient_name'] ?? 'Recipient').toString()),
-                        subtitle: Text('${payment['asset_name'] ?? ''} • ${payment['payment_date'] ?? ''}'),
-                        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Text('${payment['currency_code'] ?? ''} ${((payment['amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
-                          IconButton(
-                            tooltip: 'Share PDF receipt',
-                            icon: const Icon(Icons.picture_as_pdf_outlined),
-                            onPressed: () async {
-                              try {
-                                await RoyaltyReceiptService.share(payment);
-                              } catch (error) {
-                                if (context.mounted) showMessage('Could not create receipt: $error');
-                              }
-                            },
+                if (payable.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Center(child: Text('No payable entries yet.')),
+                  );
+                }
+                return Column(
+                  children: [
+                    for (final payableRow in payable) ...[
+                      royaltyRecordTile(payableRow),
+                      for (final payment in payments.where(
+                        (item) => item['payable_id']?.toString() == payableRow['id']?.toString(),
+                      ))
+                        Padding(
+                          padding: const EdgeInsets.only(left: 28, bottom: 6),
+                          child: Card(
+                            child: ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.payments_outlined),
+                              title: const Text('Payment'),
+                              subtitle: Text((payment['payment_date'] ?? '').toString()),
+                              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Text('${payment['currency_code'] ?? ''} ${((payment['amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
+                                IconButton(
+                                  tooltip: 'Share PDF receipt',
+                                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                                  onPressed: () async {
+                                    try {
+                                      await RoyaltyReceiptService.share(payment);
+                                    } catch (error) {
+                                      if (context.mounted) showMessage('Could not create receipt: $error');
+                                    }
+                                  },
+                                ),
+                              ]),
+                            ),
                           ),
-                        ]),
-                      ),
-                    ),
-                ]);
+                        ),
+                    ],
+                  ],
+                );
               },
             ),
           ],

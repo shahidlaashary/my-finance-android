@@ -10,7 +10,6 @@ import 'media_library_service.dart';
 
 class StorageHealthReport {
   const StorageHealthReport({
-    required this.totalManagedBytes,
     required this.registeredMediaCount,
     required this.missingMediaIds,
     required this.corruptMediaIds,
@@ -21,7 +20,6 @@ class StorageHealthReport {
     required this.orphanedFingerprintArtifactPaths,
   });
 
-  final int totalManagedBytes;
   final int registeredMediaCount;
   final List<String> missingMediaIds;
   final List<String> corruptMediaIds;
@@ -161,7 +159,6 @@ class StorageHealthService {
     orphanedArtifacts.sort();
 
     return StorageHealthReport(
-      totalManagedBytes: await _storageManager.calculateTotalBytes(),
       registeredMediaCount: mediaCount,
       missingMediaIds: List.unmodifiable(missingMedia),
       corruptMediaIds: List.unmodifiable(corruptMedia),

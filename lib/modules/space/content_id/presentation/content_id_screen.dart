@@ -102,6 +102,8 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
     _toolCard(title: 'Media Comparison', description: 'Compare two Audio, Video or Image files. Only comparison history is saved.', icon: Icons.compare_arrows_rounded, onTap: () => _open('Media Comparison')),
     const SizedBox(height: 9),
     _toolCard(title: 'Reference Library', description: 'Browse and manage generated audio and visual fingerprints.', icon: Icons.inventory_2_outlined, onTap: () => _push(const ReferenceLibraryScreen())),
+    const SizedBox(height: 9),
+    _toolCard(title: 'Content ID Manager', description: 'Manage processing, comparisons and reports.', icon: Icons.manage_accounts_outlined, onTap: () => _push(const ManagementScreen())),
   ]);
 
   @override

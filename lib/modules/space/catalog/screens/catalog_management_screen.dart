@@ -6,12 +6,10 @@ class CatalogManagementScreen extends StatelessWidget {
   const CatalogManagementScreen({
     super.key,
     required this.onOpenPage,
-    required this.onOpenRoyaltyReport,
     required this.onOpenReports,
   });
 
   final ValueChanged<String> onOpenPage;
-  final VoidCallback onOpenRoyaltyReport;
   final VoidCallback onOpenReports;
 
   static const _entries = <({String title, String subtitle, String pageKey, IconData icon})>[
@@ -30,7 +28,7 @@ class CatalogManagementScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Catalog Management')),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        itemCount: _entries.length + 2,
+        itemCount: _entries.length + 1,
         separatorBuilder: (_, __) => const SizedBox(height: 9),
         itemBuilder: (context, index) {
           if (index == _entries.length) {
@@ -60,43 +58,6 @@ class CatalogManagementScreen extends StatelessWidget {
                             Text('Reports', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                             const SizedBox(height: 2),
                             Text('Detailed reports for your catalog', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right_rounded),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }
-          if (index == _entries.length + 1) {
-            return Card(
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onOpenRoyaltyReport,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: colors.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(Icons.payments_outlined, color: colors.primary),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Royalty Reports', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                            const SizedBox(height: 2),
-                            Text('View royalty reports for your catalog', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                           ],
                         ),
                       ),

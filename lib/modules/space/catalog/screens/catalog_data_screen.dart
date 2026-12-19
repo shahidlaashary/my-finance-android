@@ -10,7 +10,6 @@ import 'package:path_provider/path_provider.dart';
 import '../widgets/catalog_plus_sheet.dart';
 import '../widgets/catalog_forms.dart';
 import '../widgets/royalty_forms.dart';
-import '../widgets/catalog_rights_form.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';

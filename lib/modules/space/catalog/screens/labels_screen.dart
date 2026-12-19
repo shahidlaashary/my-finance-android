@@ -1,0 +1,37 @@
+part of 'catalog_data_screen.dart';
+
+extension _LabelsScreenCrud on CatalogDataScreenState {
+  Future<void> _saveLabelEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+    final name = data['name'] as String? ?? '';
+    final rawNotes = (data['notes'] as String? ?? '').trim();
+    final notes = rawNotes.isEmpty ? null : rawNotes;
+    final companyId = data['labelCompanyId']?.toString() ?? '';
+    final website = (data['website'] as String? ?? '').trim();
+    final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+    final email = (data['email'] as String? ?? '').trim();
+    final phone = (data['phone'] as String? ?? '').trim();
+    if (existing != null) {
+      await _service.updateLabel(existing['id'].toString(), name, companyId: companyId,
+        website: website.isEmpty ? null : website,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
+    } else {
+      await _service.createLabel(name, companyId: companyId,
+        website: website.isEmpty ? null : website,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
+    }
+  }
+
+  Future<void> _deleteLabelsRecord(Map<String, Object?> row) async {
+    await _service.deleteCatalogRecord('Label', row['id'].toString());
+  }
+}
+
+class LabelsScreen extends StatelessWidget {
+  const LabelsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const CatalogDataScreen(initialPage: 'Labels', showAppBar: true);
+}

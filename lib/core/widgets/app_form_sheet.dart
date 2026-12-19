@@ -137,7 +137,7 @@ class AppFormSheetHeader extends StatelessWidget {
         ),
       ),
       height: 44,
-      padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+      padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

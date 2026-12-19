@@ -475,7 +475,6 @@ extension RoyaltiesRead on CatalogSectionState {
         });
       default:
         return ListView(padding: const EdgeInsets.all(16), children: [
-          Text('Royalties Overview', style: Theme.of(context).textTheme.titleLarge),
           LayoutBuilder(
             builder: (context, constraints) {
               final cardWidth = (constraints.maxWidth - 10) / 2;
@@ -500,7 +499,6 @@ extension RoyaltiesRead on CatalogSectionState {
               ]);
             },
           ),
-          const SizedBox(height: 18), Text('Net earnings by currency', style: Theme.of(context).textTheme.titleMedium),
           ...totals.entries.map(
               (e) => Card(
                 child: ListTile(

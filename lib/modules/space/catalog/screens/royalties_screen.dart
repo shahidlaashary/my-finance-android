@@ -440,38 +440,6 @@ extension RoyaltiesRead on CatalogSectionState {
     switch (royaltyActiveView) {
       case 'splits':
         return Column(children: [heading('Splits & Shares', 'Rights-holder percentages assigned to catalog assets'), Expanded(child: rows(payable, 'No royalty splits or shares recorded yet.', Icons.pie_chart_outline_rounded))]);
-      case 'payments':
-        return FutureBuilder<List<Map<String, Object?>>>(future: royaltyService.allPayments(), builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-          if (snapshot.hasError) return Center(child: Text('Could not load payments: ${snapshot.error}'));
-          final payments = snapshot.data ?? const <Map<String, Object?>>[];
-          return Column(children: [
-            heading('Royalty Payments', 'Recorded payouts to artists, labels and rights holders'),
-            Expanded(child: payments.isEmpty ? const Center(child: Text('No royalty payments recorded yet.')) : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), itemCount: payments.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
-              itemBuilder: (context, i) { final p = payments[i]; return Card(child: ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
-                title: Text((p['recipient_name'] ?? 'Recipient').toString()),
-                subtitle: Text('${p['asset_name'] ?? ''} • ${p['payment_date'] ?? ''}'),
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${p['currency_code'] ?? ''} ${((p['amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
-                  IconButton(
-                    tooltip: 'Share PDF receipt',
-                    icon: const Icon(Icons.picture_as_pdf_outlined),
-                    onPressed: () async {
-                      try {
-                        await RoyaltyReceiptService.share(p);
-                      } catch (error) {
-                        if (context.mounted) showMessage('Could not create receipt: $error');
-                      }
-                    },
-                  ),
-                ]),
-              )); },
-            )),
-          ]);
-        });
       default:
         return ListView(padding: const EdgeInsets.all(16), children: [
           LayoutBuilder(
@@ -715,20 +683,66 @@ extension RoyaltiesRead on CatalogSectionState {
             ]),
           ),
           const SizedBox(height: 8),
-          if ((royaltyRecordsTab == 'income' ? received : payable).isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: Text(
-                  royaltyRecordsTab == 'income'
-                      ? 'No income entries yet.'
-                      : 'No payable entries yet.',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            )
-          else
-            ...(royaltyRecordsTab == 'income' ? received : payable).map(royaltyRecordTile),
+          if (royaltyRecordsTab == 'income') ...[
+            if (received.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: Text('No income entries yet.')),
+              )
+            else
+              ...received.map(royaltyRecordTile),
+          ] else ...[
+            if (payable.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: Text('No payable entries yet.')),
+              )
+            else
+              ...payable.map(royaltyRecordTile),
+            const SizedBox(height: 18),
+            Text('Royalty Payments', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 10),
+            FutureBuilder<List<Map<String, Object?>>>(
+              future: royaltyService.allPayments(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return Center(child: Text('Could not load payments: ${snapshot.error}'));
+                }
+                final payments = snapshot.data ?? const <Map<String, Object?>>[];
+                if (payments.isEmpty) return const SizedBox.shrink();
+                return Column(children: [
+                  for (final payment in payments)
+                    Card(
+                      child: ListTile(
+                        leading: const CircleAvatar(child: Icon(Icons.payments_outlined)),
+                        title: Text((payment['recipient_name'] ?? 'Recipient').toString()),
+                        subtitle: Text('${payment['asset_name'] ?? ''} • ${payment['payment_date'] ?? ''}'),
+                        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text('${payment['currency_code'] ?? ''} ${((payment['amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
+                          IconButton(
+                            tooltip: 'Share PDF receipt',
+                            icon: const Icon(Icons.picture_as_pdf_outlined),
+                            onPressed: () async {
+                              try {
+                                await RoyaltyReceiptService.share(payment);
+                              } catch (error) {
+                                if (context.mounted) showMessage('Could not create receipt: $error');
+                              }
+                            },
+                          ),
+                        ]),
+                      ),
+                    ),
+                ]);
+              },
+            ),
+          ],
         ]);
     }
   }

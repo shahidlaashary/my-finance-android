@@ -19,6 +19,7 @@ class ManagementScreen extends StatefulWidget {
     this.onOpenRightsPage,
     this.onOpenRightsReports,
     this.onOpenRoyaltyReport,
+    this.onOpenRoyalties,
     this.onOpenReports,
   });
 
@@ -27,6 +28,7 @@ class ManagementScreen extends StatefulWidget {
   final ValueChanged<String>? onOpenRightsPage;
   final VoidCallback? onOpenRightsReports;
   final VoidCallback? onOpenRoyaltyReport;
+  final VoidCallback? onOpenRoyalties;
   final VoidCallback? onOpenReports;
 
   @override
@@ -128,6 +130,14 @@ class _ManagementScreenState extends State<ManagementScreen> {
               title: 'Catalog Management',
               subtitle: 'Manage catalog records and related details.',
               onTap: () => _open(context, _catalogManagementScreen()),
+            ),
+            const SizedBox(height: 9),
+            _entry(
+              context,
+              icon: Icons.payments_outlined,
+              title: 'Royalties Management',
+              subtitle: 'Manage royalty records and payments',
+              onTap: () => widget.onOpenRoyalties?.call(),
             ),
             const SizedBox(height: 9),
             _entry(

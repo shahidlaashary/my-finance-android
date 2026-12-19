@@ -20,21 +20,21 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 
-part 'catalog_screen.dart';
-part 'catalog_list.dart';
-part 'partners_screen.dart';
-part 'catalog_form_actions.dart';
-part 'artists_screen.dart';
-part 'stores_platforms_screen.dart';
-part 'releases_screen.dart';
-part 'compositions_screen.dart';
-part 'tracks_screen.dart';
-part 'contributors_screen.dart';
-part 'royalties_screen.dart';
-part 'labels_screen.dart';
-part 'companies_screen.dart';
-part 'publishers_screen.dart';
-part 'distributors_screen.dart';
+import 'catalog_screen.dart';
+import 'catalog_list.dart';
+import 'partners_screen.dart';
+import 'catalog_form_actions.dart';
+import 'artists_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'releases_screen.dart';
+import 'compositions_screen.dart';
+import 'tracks_screen.dart';
+import 'contributors_screen.dart';
+import 'royalties_screen.dart';
+import 'labels_screen.dart';
+import 'companies_screen.dart';
+import 'publishers_screen.dart';
+import 'distributors_screen.dart';
 
 /// Shared Catalog page host. Each page is opened through a stable key.
 class CatalogDataScreen extends StatefulWidget {
@@ -58,117 +58,117 @@ class CatalogDataScreen extends StatefulWidget {
 }
 
 class CatalogDataScreenState extends State<CatalogDataScreen> {
-  final _service = CatalogService();
-  final _compositionService = CompositionService();
-  final _royaltyService = RoyaltyService();
-  final _rightsService = RightsManagementService();
-  final _mediaLibrary = MediaLibraryService();
-  late final _catalogManagementData = CatalogManagementData(
-    catalog: _service,
-    compositions: _compositionService,
-    royalties: _royaltyService,
-    mediaLibrary: _mediaLibrary,
+  final service = CatalogService();
+  final compositionService = CompositionService();
+  final royaltyService = RoyaltyService();
+  final rightsService = RightsManagementService();
+  final mediaLibrary = MediaLibraryService();
+  late final catalogManagementData = CatalogManagementData(
+    catalog: service,
+    compositions: compositionService,
+    royalties: royaltyService,
+    mediaLibrary: mediaLibrary,
   );
-  late final _industryPartnersData = IndustryPartnersData(catalog: _service);
-  late String _activeTabName;
-  final GlobalKey<NavigatorState> _pageNavigatorKey =
+  late final industryPartnersData = IndustryPartnersData(catalog: service);
+  late String activeTabName;
+  final GlobalKey<NavigatorState> pageNavigatorKey =
       GlobalKey<NavigatorState>();
-  final ValueNotifier<int> _viewRevision = ValueNotifier<int>(0);
-  late final _CatalogPageNavigatorObserver _pageNavigatorObserver =
-      _CatalogPageNavigatorObserver(_onPageRouteChanged);
+  final ValueNotifier<int> viewRevision = ValueNotifier<int>(0);
+  late final CatalogPageNavigatorObserver pageNavigatorObserver =
+      CatalogPageNavigatorObserver(onPageRouteChanged);
 
-  void _setState(VoidCallback callback) {
+  void setState(VoidCallback callback) {
     if (!mounted) return;
     setState(callback);
-    _viewRevision.value++;
+    viewRevision.value++;
   }
 
-  Widget _page(String page) => ValueListenableBuilder<int>(
-        valueListenable: _viewRevision,
-        builder: (_, __, ___) => _catalogPageFor(page),
+  Widget page(String page) => ValueListenableBuilder<int>(
+        valueListenable: viewRevision,
+        builder: (_, __, ___) => catalogPageFor(page),
       );
 
   bool get canGoBack =>
-      _pageNavigatorKey.currentState?.canPop() ?? false;
+      pageNavigatorKey.currentState?.canPop() ?? false;
 
   void goBack() {
     if (!mounted || !canGoBack) return;
-    _pageNavigatorKey.currentState?.pop();
+    pageNavigatorKey.currentState?.pop();
   }
 
-  void _onPageRouteChanged(String? routeName) {
+  void onPageRouteChanged(String? routeName) {
     const prefix = 'catalog:';
     if (routeName == null || !routeName.startsWith(prefix)) return;
     final page = routeName.substring(prefix.length);
-    if (!_catalogTabNames.contains(page)) return;
+    if (!catalogTabNames.contains(page)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || page == _activeTabName) return;
-      _setState(() => _activeTabName = page);
+      if (!mounted || page == activeTabName) return;
+      setState(() => activeTabName = page);
       widget.onPageChanged?.call(page);
     });
   }
 
-  void _resetPageStack(String page) {
+  void resetPageStack(String page) {
     void reset() {
       if (!mounted) return;
-      final navigator = _pageNavigatorKey.currentState;
+      final navigator = pageNavigatorKey.currentState;
       if (navigator == null) return;
       navigator.pushAndRemoveUntil<void>(
         MaterialPageRoute<void>(
           settings: RouteSettings(name: 'catalog:$page'),
-          builder: (_) => _page(page),
+          builder: (_) => page(page),
         ),
         (route) => false,
       );
     }
 
-    if (_pageNavigatorKey.currentState == null) {
+    if (pageNavigatorKey.currentState == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => reset());
     } else {
       reset();
     }
   }
-  bool _loading = true;
-  bool _overviewSearchOpen = false;
-  final Set<String> _openTabSearches = {};
-  bool get _searchOpen => _activeTabName == 'Catalog'
-      ? _overviewSearchOpen
-      : _openTabSearches.contains(_activeTabName);
-  String _searchQuery = '';
-  String _searchFilter = 'All';
-  final Map<String, String> _tabSearchQueries = {};
-  final Map<String, String> _tabFilterModes = {};
-  final _searchController = TextEditingController();
-  String? _error;
-  List<Map<String, Object?>> _releases = [];
-  List<Map<String, Object?>> _releaseTracks = [];
-  int _releaseTrackCount = 0;
-  int _releaseTracksMissingIsrc = 0;
-  List<Map<String, Object?>> _compositions = [];
-  List<Map<String, Object?>> _audioFiles = [];
-  List<Map<String, Object?>> _artists = [];
-  List<Map<String, Object?>> _contributors = [];
-  List<Map<String, Object?>> _territories = [];
-  List<Map<String, Object?>> _labels = [];
-  List<Map<String, Object?>> _companies = [];
-  List<Map<String, Object?>> _publishers = [];
-  List<Map<String, Object?>> _distributors = [];
-  List<Map<String, Object?>> _platforms = [];
-  List<Map<String, Object?>> _royalties = [];
-  List<Map<String, dynamic>> _wallets = [];
-  List<Map<String, Object?>> _recentActivity = [];
-  bool _selectionMode = false;
-  final Map<String, Set<String>> _selectedRecords = {};
-  int get _selectedCount => _selectedRecords.values.fold(0, (sum, ids) => sum + ids.length);
+  bool loading = true;
+  bool overviewSearchOpen = false;
+  final Set<String> openTabSearches = {};
+  bool get searchOpen => activeTabName == 'Catalog'
+      ? overviewSearchOpen
+      : openTabSearches.contains(activeTabName);
+  String searchQuery = '';
+  String searchFilter = 'All';
+  final Map<String, String> tabSearchQueries = {};
+  final Map<String, String> tabFilterModes = {};
+  final searchController = TextEditingController();
+  String? error;
+  List<Map<String, Object?>> releases = [];
+  List<Map<String, Object?>> releaseTracks = [];
+  int releaseTrackCount = 0;
+  int releaseTracksMissingIsrc = 0;
+  List<Map<String, Object?>> compositions = [];
+  List<Map<String, Object?>> audioFiles = [];
+  List<Map<String, Object?>> artists = [];
+  List<Map<String, Object?>> contributors = [];
+  List<Map<String, Object?>> territories = [];
+  List<Map<String, Object?>> labels = [];
+  List<Map<String, Object?>> companies = [];
+  List<Map<String, Object?>> publishers = [];
+  List<Map<String, Object?>> distributors = [];
+  List<Map<String, Object?>> platforms = [];
+  List<Map<String, Object?>> royalties = [];
+  List<Map<String, dynamic>> wallets = [];
+  List<Map<String, Object?>> recentActivity = [];
+  bool selectionMode = false;
+  final Map<String, Set<String>> selectedRecords = {};
+  int get selectedCount => selectedRecords.values.fold(0, (sum, ids) => sum + ids.length);
 
-  Future<void>? _loadInProgress;
+  Future<void>? loadInProgress;
 
   @override
   void initState() {
     super.initState();
-    _activeTabName = widget.initialPage;
-    _loadRecords().then((_) async {
-      if (!mounted || _loading || _error != null) return;
+    activeTabName = widget.initialPage;
+    loadRecords().then((_) async {
+      if (!mounted || loading || error != null) return;
       if (widget.initialAction == 'add') {
         await openAddSheet();
       } else if (widget.initialSearchResult != null) {
@@ -177,32 +177,32 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     });
   }
 
-  static const _catalogTabNames = [
+  static const catalogTabNames = [
     'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Royalties',
     'Stores / Platforms', 'Royalty Reports',
   ];
 
   @override
   void dispose() {
-    _searchController.dispose();
-    _viewRevision.dispose();
+    searchController.dispose();
+    viewRevision.dispose();
     super.dispose();
   }
 
-  void _showCatalogPage(String page, {bool addToHistory = true}) {
-    if (!_catalogTabNames.contains(page)) return;
-    if (addToHistory && page == _activeTabName) return;
-    _searchController.text = page == 'Catalog'
-        ? _searchQuery
-        : (_tabSearchQueries[page] ?? '');
+  void showCatalogPage(String page, {bool addToHistory = true}) {
+    if (!catalogTabNames.contains(page)) return;
+    if (addToHistory && page == activeTabName) return;
+    searchController.text = page == 'Catalog'
+        ? searchQuery
+        : (tabSearchQueries[page] ?? '');
 
     void navigate() {
       if (!mounted) return;
-      final navigator = _pageNavigatorKey.currentState;
+      final navigator = pageNavigatorKey.currentState;
       if (navigator == null) return;
       final route = MaterialPageRoute<void>(
         settings: RouteSettings(name: 'catalog:$page'),
-        builder: (_) => _page(page),
+        builder: (_) => page(page),
       );
       if (addToHistory) {
         navigator.push<void>(route);
@@ -211,78 +211,78 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       }
     }
 
-    if (_pageNavigatorKey.currentState == null) {
+    if (pageNavigatorKey.currentState == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => navigate());
     } else {
       navigate();
     }
   }
 
-  Future<void> _loadRecords() {
-    final activeLoad = _loadInProgress;
+  Future<void> loadRecords() {
+    final activeLoad = loadInProgress;
     if (activeLoad != null) return activeLoad;
     late final Future<void> nextLoad;
-    nextLoad = _performLoadRecords().whenComplete(() {
-      if (identical(_loadInProgress, nextLoad)) _loadInProgress = null;
+    nextLoad = performLoadRecords().whenComplete(() {
+      if (identical(loadInProgress, nextLoad)) loadInProgress = null;
     });
-    _loadInProgress = nextLoad;
+    loadInProgress = nextLoad;
     return nextLoad;
   }
 
-  Future<void> _refreshRecords() async {
+  Future<void> refreshRecords() async {
     // If the initial/another load is still running, wait for it first.
     // Then always start a fresh read so a newly saved record cannot be
     // hidden behind an older in-flight catalog request.
-    final activeLoad = _loadInProgress;
+    final activeLoad = loadInProgress;
     if (activeLoad != null) {
       await activeLoad;
     }
     if (!mounted) return;
-    await _loadRecords();
+    await loadRecords();
   }
 
-  Future<void> _performLoadRecords() async {
-    _setState(() { _loading = true; _error = null; });
+  Future<void> performLoadRecords() async {
+    setState(() { loading = true; error = null; });
     try {
       final results = await Future.wait<Map<String, Object?>>([
-        _catalogManagementData.load(),
-        _industryPartnersData.load(),
+        catalogManagementData.load(),
+        industryPartnersData.load(),
       ]);
       final catalog = results[0];
       final partners = results[1];
-      final territories = await _rightsService.territories();
+      final territories = await rightsService.territories();
       if (!mounted) return;
-      _setState(() {
-        _releases = catalog['releases'] as List<Map<String, Object?>>;
-        _releaseTracks = catalog['releaseTracks'] as List<Map<String, Object?>>;
-        _releaseTrackCount = (catalog['releaseTrackCount'] as num?)?.toInt() ?? 0;
-        _releaseTracksMissingIsrc = (catalog['releaseTracksMissingIsrc'] as num?)?.toInt() ?? 0;
-        _compositions = catalog['compositions'] as List<Map<String, Object?>>;
-        _audioFiles = catalog['audioFiles'] as List<Map<String, Object?>>;
-        _artists = catalog['artists'] as List<Map<String, Object?>>;
-        _contributors = catalog['contributors'] as List<Map<String, Object?>>;
-        _platforms = catalog['platforms'] as List<Map<String, Object?>>;
-        _royalties = catalog['royalties'] as List<Map<String, Object?>>;
-        _recentActivity = catalog['recentActivity'] as List<Map<String, Object?>>;
-        _wallets = catalog['wallets'] as List<Map<String, dynamic>>;
-        _labels = partners['labels'] as List<Map<String, Object?>>;
-        _companies = partners['companies'] as List<Map<String, Object?>>;
-        _publishers = partners['publishers'] as List<Map<String, Object?>>;
-        _distributors = partners['distributors'] as List<Map<String, Object?>>;
-        _territories = territories;
-        _loading = false;
+      setState(() {
+        releases = catalog['releases'] as List<Map<String, Object?>>;
+        releaseTracks = catalog['releaseTracks'] as List<Map<String, Object?>>;
+        releaseTrackCount = (catalog['releaseTrackCount'] as num?)?.toInt() ?? 0;
+        releaseTracksMissingIsrc = (catalog['releaseTracksMissingIsrc'] as num?)?.toInt() ?? 0;
+        compositions = catalog['compositions'] as List<Map<String, Object?>>;
+        audioFiles = catalog['audioFiles'] as List<Map<String, Object?>>;
+        artists = catalog['artists'] as List<Map<String, Object?>>;
+        contributors = catalog['contributors'] as List<Map<String, Object?>>;
+        platforms = catalog['platforms'] as List<Map<String, Object?>>;
+        royalties = catalog['royalties'] as List<Map<String, Object?>>;
+        recentActivity = catalog['recentActivity'] as List<Map<String, Object?>>;
+        wallets = catalog['wallets'] as List<Map<String, dynamic>>;
+        labels = partners['labels'] as List<Map<String, Object?>>;
+        companies = partners['companies'] as List<Map<String, Object?>>;
+        publishers = partners['publishers'] as List<Map<String, Object?>>;
+        distributors = partners['distributors'] as List<Map<String, Object?>>;
+        territories = territories;
+        loading = false;
       });
     } catch (error) {
       if (!mounted) return;
-      _setState(() { _error = error.toString(); _loading = false; });
+      setState(() { error = error.toString(); loading = false; });
     }
   }
 
-  void _showMessage(String value) {
+  void showMessage(String value) {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
   }
 
-  Future<String?> _ask(String title, String label, {String initial = '', bool optional = false}) async {
+  Future<String?> ask(String title, String label, {String initial = '', bool optional = false}) async {
     final controller = TextEditingController(text: initial);
     final result = await showDialog<String>(
       context: context,
@@ -306,7 +306,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     return result;
   }
 
-  Future<String?> _chooseOne(
+  Future<String?> chooseOne(
     String title,
     List<Map<String, Object?>> rows,
     String idKey,
@@ -341,69 +341,69 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: widget.showAppBar ? AppBar(
-        title: Text(_activeTabName),
+        title: Text(activeTabName),
         actions: [
           IconButton(
-            tooltip: _searchOpen ? 'Close search' : 'Search $_activeTabName',
-            icon: Icon(_searchOpen ? Icons.close_rounded : Icons.search_rounded),
-            onPressed: _toggleSearch,
+            tooltip: searchOpen ? 'Close search' : 'Search $activeTabName',
+            icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
+            onPressed: toggleSearch,
           ),
-          ...(_activeTabName == 'Artists'
+          ...(activeTabName == 'Artists'
                 ? [
                     IconButton(
                       tooltip: 'Add Artist',
                       icon: const Icon(Icons.add),
-                      onPressed: () => _openEmptyEntry('Artist'),
+                      onPressed: () => openEmptyEntry('Artist'),
                     ),
                   ]
-                : _activeTabName == 'Compositions'
+                : activeTabName == 'Compositions'
                 ? [
                     IconButton(
                       tooltip: 'Add Composition',
                       icon: const Icon(Icons.add),
-                      onPressed: () => _openEmptyEntry('Composition'),
+                      onPressed: () => openEmptyEntry('Composition'),
                     ),
                   ]
-                : _activeTabName == 'Releases'
+                : activeTabName == 'Releases'
                 ? [
                     IconButton(
                       tooltip: 'Add Release',
                       icon: const Icon(Icons.add),
-                      onPressed: () => _openEmptyEntry('Release'),
+                      onPressed: () => openEmptyEntry('Release'),
                     ),
                   ]
-                : _activeTabName == 'Tracks'
+                : activeTabName == 'Tracks'
                 ? [
                     IconButton(
                       tooltip: 'Add Track',
                       icon: const Icon(Icons.add),
-                      onPressed: _addTrackFromTracksScreen,
+                      onPressed: addTrackFromTracksScreen,
                     ),
                   ]
-                : _activeTabName == 'Contributors'
+                : activeTabName == 'Contributors'
                 ? [
                     IconButton(
                       tooltip: 'Add Contributor',
                       icon: const Icon(Icons.add),
-                      onPressed: () => _openContributorProfileEditor(),
+                      onPressed: () => openContributorProfileEditor(),
                     ),
                   ]
-                : _activeTabName == 'Stores / Platforms'
+                : activeTabName == 'Stores / Platforms'
                 ? [
                     IconButton(
                       tooltip: 'Distribution Integrations',
                       icon: const Icon(Icons.tune),
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                         builder: (_) => DistributionManagementScreen(
-                          platforms: _platforms,
-                          distributors: _distributors,
+                          platforms: platforms,
+                          distributors: distributors,
                         ),
                       )),
                     ),
                     IconButton(
                       tooltip: 'Add Platform',
                       icon: const Icon(Icons.add),
-                      onPressed: () => _openEmptyEntry('Platform'),
+                      onPressed: () => openEmptyEntry('Platform'),
                     ),
                   ]
                 : const {
@@ -415,7 +415,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
                     'Ownerships': 'Ownership',
                     'Licenses': 'License',
                     'Claims': 'Claim',
-                  }.containsKey(_activeTabName)
+                  }.containsKey(activeTabName)
                     ? [
                         IconButton(
                           tooltip: 'Add ${const {
@@ -423,7 +423,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
                             'Publishers': 'Publisher',
                             'Labels': 'Label',
                             'Distributors': 'Distributor',
-                          }[_activeTabName]}',
+                          }[activeTabName]}',
                           icon: const Icon(Icons.add),
                           onPressed: () async {
                             final catalogKind = const {
@@ -431,9 +431,9 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
                               'Publishers': 'Publisher',
                               'Labels': 'Label',
                               'Distributors': 'Distributor',
-                            }[_activeTabName];
+                            }[activeTabName];
                             if (catalogKind != null) {
-                              await _openEmptyEntry(catalogKind);
+                              await openEmptyEntry(catalogKind);
                               return;
                             }
                           },
@@ -443,18 +443,18 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         ],
       ) : null,
       body: Navigator(
-        key: _pageNavigatorKey,
-        observers: [_pageNavigatorObserver],
+        key: pageNavigatorKey,
+        observers: [pageNavigatorObserver],
         onGenerateInitialRoutes: (navigator, initialRoute) => [
           MaterialPageRoute<void>(
             settings: RouteSettings(name: 'catalog:${widget.initialPage}'),
-            builder: (_) => _page(widget.initialPage),
+            builder: (_) => page(widget.initialPage),
           ),
         ],
       ),
-      floatingActionButton: _activeTabName == 'Royalties'
+      floatingActionButton: activeTabName == 'Royalties'
           ? FloatingActionButton.extended(
-              onPressed: () => _openEmptyEntry('Royalty'),
+              onPressed: () => openEmptyEntry('Royalty'),
               icon: const Icon(Icons.add),
               label: const Text('Add Royalty'),
             )
@@ -465,8 +465,8 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
 
 }
 
-class _CatalogPageNavigatorObserver extends NavigatorObserver {
-  _CatalogPageNavigatorObserver(this.onChanged);
+class CatalogPageNavigatorObserver extends NavigatorObserver {
+  CatalogPageNavigatorObserver(this.onChanged);
 
   final ValueChanged<String?> onChanged;
 

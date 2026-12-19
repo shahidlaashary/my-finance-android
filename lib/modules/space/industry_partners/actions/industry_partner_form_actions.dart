@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/modules/space/industry_partners/widgets/industry_partner_forms.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_record_actions.dart';
 
 extension IndustryPartnerFormActions on IndustryPartnersSectionState {
   Map<String, Object?> industryPartnerFormInitialValues(String kind, Map<String, Object?>? existing) => switch (kind) {

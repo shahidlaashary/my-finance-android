@@ -3,63 +3,7 @@ import 'package:my_finance/modules/space/industry_partners/screens/industry_part
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/modules/space/industry_partners/widgets/industry_partner_list.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
-
-extension LabelsScreenCrud on IndustryPartnersSectionState {
-  Map<String, Object?> labelFormValues(Map<String, Object?>? existing) => {
-    'name': existing?['name'],
-    'notes': existing?['notes'],
-    'labelCompanyId': existing?['company_id'],
-    'website': existing?['website'],
-    'contactPerson': existing?['contact_person'],
-    'email': existing?['email'],
-    'phone': existing?['phone'],
-  };
-
-  Future<void> saveLabelEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
-    final name = data['name'] as String? ?? '';
-    final rawNotes = (data['notes'] as String? ?? '').trim();
-    final notes = rawNotes.isEmpty ? null : rawNotes;
-    final companyId = data['labelCompanyId']?.toString() ?? '';
-    final website = (data['website'] as String? ?? '').trim();
-    final contactPerson = (data['contactPerson'] as String? ?? '').trim();
-    final email = (data['email'] as String? ?? '').trim();
-    final phone = (data['phone'] as String? ?? '').trim();
-    if (existing != null) {
-      await industryPartnersService.updateLabel(existing['id'].toString(), name, companyId: companyId,
-        website: website.isEmpty ? null : website,
-        contactPerson: contactPerson.isEmpty ? null : contactPerson,
-        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
-    } else {
-      await industryPartnersService.createLabel(name, companyId: companyId,
-        website: website.isEmpty ? null : website,
-        contactPerson: contactPerson.isEmpty ? null : contactPerson,
-        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
-    }
-  }
-
-  Future<void> deleteLabelsRecord(Map<String, Object?> row) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Label?'),
-        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    try {
-      await industryPartnersService.deleteRecord('Label', row['id'].toString());
-      await refreshRecords();
-      if (mounted) showMessage('Label deleted successfully.');
-    } catch (error) {
-      if (mounted) showMessage('Could not delete Label. $error');
-    }
-  }
-}
-
+import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_record_actions.dart';
 
 extension LabelDetails on IndustryPartnersSectionState {
   Future<void> showLabel(Map<String, Object?> row) async {

@@ -1,0 +1,238 @@
+import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
+
+extension CompaniesScreenCrud on IndustryPartnersSectionState {
+  Map<String, Object?> companyFormValues(Map<String, Object?>? existing) => {
+    'name': existing?['name'],
+    'notes': existing?['notes'],
+    'website': existing?['website'],
+    'contactPerson': existing?['contact_person'],
+    'email': existing?['email'],
+    'phone': existing?['phone'],
+    'address': existing?['address'],
+    'country': existing?['country'],
+  };
+
+  Future<void> saveCompanyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+    final name = data['name'] as String? ?? '';
+    final rawNotes = (data['notes'] as String? ?? '').trim();
+    final notes = rawNotes.isEmpty ? null : rawNotes;
+    final website = (data['website'] as String? ?? '').trim();
+    final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+    final email = (data['email'] as String? ?? '').trim();
+    final phone = (data['phone'] as String? ?? '').trim();
+    final address = (data['address'] as String? ?? '').trim();
+    final country = (data['country'] as String? ?? '').trim();
+    if (existing != null) {
+      await industryPartnersService.updateCompany(existing['id'].toString(), name,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
+        country: country.isEmpty ? null : country, notes: notes);
+    } else {
+      await industryPartnersService.createCompany(name,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
+        country: country.isEmpty ? null : country, notes: notes);
+    }
+  }
+
+  Future<void> deleteCompaniesRecord(Map<String, Object?> row) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Company?'),
+        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await industryPartnersService.deleteRecord('Company', row['id'].toString());
+      await refreshRecords();
+      if (mounted) showMessage('Company deleted successfully.');
+    } catch (error) {
+      if (mounted) showMessage('Could not delete Company. $error');
+    }
+  }
+}
+
+extension LabelsScreenCrud on IndustryPartnersSectionState {
+  Map<String, Object?> labelFormValues(Map<String, Object?>? existing) => {
+    'name': existing?['name'],
+    'notes': existing?['notes'],
+    'labelCompanyId': existing?['company_id'],
+    'website': existing?['website'],
+    'contactPerson': existing?['contact_person'],
+    'email': existing?['email'],
+    'phone': existing?['phone'],
+  };
+
+  Future<void> saveLabelEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+    final name = data['name'] as String? ?? '';
+    final rawNotes = (data['notes'] as String? ?? '').trim();
+    final notes = rawNotes.isEmpty ? null : rawNotes;
+    final companyId = data['labelCompanyId']?.toString() ?? '';
+    final website = (data['website'] as String? ?? '').trim();
+    final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+    final email = (data['email'] as String? ?? '').trim();
+    final phone = (data['phone'] as String? ?? '').trim();
+    if (existing != null) {
+      await industryPartnersService.updateLabel(existing['id'].toString(), name, companyId: companyId,
+        website: website.isEmpty ? null : website,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
+    } else {
+      await industryPartnersService.createLabel(name, companyId: companyId,
+        website: website.isEmpty ? null : website,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
+    }
+  }
+
+  Future<void> deleteLabelsRecord(Map<String, Object?> row) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Label?'),
+        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await industryPartnersService.deleteRecord('Label', row['id'].toString());
+      await refreshRecords();
+      if (mounted) showMessage('Label deleted successfully.');
+    } catch (error) {
+      if (mounted) showMessage('Could not delete Label. $error');
+    }
+  }
+}
+
+extension PublishersScreenCrud on IndustryPartnersSectionState {
+  Map<String, Object?> publisherFormValues(Map<String, Object?>? existing) => {
+    'name': existing?['name'],
+    'notes': existing?['notes'],
+    'website': existing?['website'],
+    'contactPerson': existing?['contact_person'],
+    'email': existing?['email'],
+    'phone': existing?['phone'],
+    'address': existing?['address'],
+    'country': existing?['country'],
+  };
+
+  Future<void> savePublisherEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+    final name = data['name'] as String? ?? '';
+    final rawNotes = (data['notes'] as String? ?? '').trim();
+    final notes = rawNotes.isEmpty ? null : rawNotes;
+    final website = (data['website'] as String? ?? '').trim();
+    final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+    final email = (data['email'] as String? ?? '').trim();
+    final phone = (data['phone'] as String? ?? '').trim();
+    final address = (data['address'] as String? ?? '').trim();
+    final country = (data['country'] as String? ?? '').trim();
+    if (existing != null) {
+      await industryPartnersService.updatePublisher(existing['id'].toString(), name,
+        website: website.isEmpty ? null : website, contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+    } else {
+      await industryPartnersService.createPublisher(name,
+        website: website.isEmpty ? null : website, contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+    }
+  }
+
+  Future<void> deletePublishersRecord(Map<String, Object?> row) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Publisher?'),
+        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await industryPartnersService.deleteRecord('Publisher', row['id'].toString());
+      await refreshRecords();
+      if (mounted) showMessage('Publisher deleted successfully.');
+    } catch (error) {
+      if (mounted) showMessage('Could not delete Publisher. $error');
+    }
+  }
+}
+
+extension DistributorsScreenCrud on IndustryPartnersSectionState {
+  Map<String, Object?> distributorFormValues(Map<String, Object?>? existing) => {
+    'name': existing?['name'],
+    'notes': existing?['notes'],
+    'website': existing?['website'],
+    'portalUrl': existing?['portal_url'],
+    'contactPerson': existing?['contact_person'],
+    'email': existing?['email'],
+    'phone': existing?['phone'],
+    'address': existing?['address'],
+    'country': existing?['country'],
+  };
+
+  Future<void> saveDistributorEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+    final name = data['name'] as String? ?? '';
+    final rawNotes = (data['notes'] as String? ?? '').trim();
+    final notes = rawNotes.isEmpty ? null : rawNotes;
+    final website = (data['website'] as String? ?? '').trim();
+    final portalUrl = (data['portalUrl'] as String? ?? '').trim();
+    final contactPerson = (data['contactPerson'] as String? ?? '').trim();
+    final email = (data['email'] as String? ?? '').trim();
+    final phone = (data['phone'] as String? ?? '').trim();
+    final address = (data['address'] as String? ?? '').trim();
+    final country = (data['country'] as String? ?? '').trim();
+    if (existing != null) {
+      await industryPartnersService.updateDistributor(existing['id'].toString(), name,
+        website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+    } else {
+      await industryPartnersService.createDistributor(name,
+        website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
+        contactPerson: contactPerson.isEmpty ? null : contactPerson,
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
+        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+    }
+  }
+
+  Future<void> deleteDistributorsRecord(Map<String, Object?> row) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Distributor?'),
+        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await industryPartnersService.deleteRecord('Distributor', row['id'].toString());
+      await refreshRecords();
+      if (mounted) showMessage('Distributor deleted successfully.');
+    } catch (error) {
+      if (mounted) showMessage('Could not delete Distributor. $error');
+    }
+  }
+}

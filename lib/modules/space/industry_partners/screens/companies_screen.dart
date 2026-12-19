@@ -3,67 +3,7 @@ import 'package:my_finance/modules/space/industry_partners/screens/industry_part
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/modules/space/industry_partners/widgets/industry_partner_list.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
-
-extension CompaniesScreenCrud on IndustryPartnersSectionState {
-  Map<String, Object?> companyFormValues(Map<String, Object?>? existing) => {
-    'name': existing?['name'],
-    'notes': existing?['notes'],
-    'website': existing?['website'],
-    'contactPerson': existing?['contact_person'],
-    'email': existing?['email'],
-    'phone': existing?['phone'],
-    'address': existing?['address'],
-    'country': existing?['country'],
-  };
-
-  Future<void> saveCompanyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
-    final name = data['name'] as String? ?? '';
-    final rawNotes = (data['notes'] as String? ?? '').trim();
-    final notes = rawNotes.isEmpty ? null : rawNotes;
-    final website = (data['website'] as String? ?? '').trim();
-    final contactPerson = (data['contactPerson'] as String? ?? '').trim();
-    final email = (data['email'] as String? ?? '').trim();
-    final phone = (data['phone'] as String? ?? '').trim();
-    final address = (data['address'] as String? ?? '').trim();
-    final country = (data['country'] as String? ?? '').trim();
-    if (existing != null) {
-      await industryPartnersService.updateCompany(existing['id'].toString(), name,
-        contactPerson: contactPerson.isEmpty ? null : contactPerson,
-        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
-        website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
-        country: country.isEmpty ? null : country, notes: notes);
-    } else {
-      await industryPartnersService.createCompany(name,
-        contactPerson: contactPerson.isEmpty ? null : contactPerson,
-        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
-        website: website.isEmpty ? null : website, address: address.isEmpty ? null : address,
-        country: country.isEmpty ? null : country, notes: notes);
-    }
-  }
-
-  Future<void> deleteCompaniesRecord(Map<String, Object?> row) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Company?'),
-        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    try {
-      await industryPartnersService.deleteRecord('Company', row['id'].toString());
-      await refreshRecords();
-      if (mounted) showMessage('Company deleted successfully.');
-    } catch (error) {
-      if (mounted) showMessage('Could not delete Company. $error');
-    }
-  }
-}
-
+import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_record_actions.dart';
 
 extension CompaniesRead on IndustryPartnersSectionState {
   Future<void> showCompany(Map<String, Object?> row) async {

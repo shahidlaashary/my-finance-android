@@ -1,6 +1,7 @@
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:image_picker/image_picker.dart';
@@ -1060,7 +1061,7 @@ class _DocumentDetailsScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpaceAppBar(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(appText(context, "Document Details", "Document Details"), style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [IconButton(onPressed: onEdit, icon: Icon(Icons.edit_outlined))],

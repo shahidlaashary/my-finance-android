@@ -24,6 +24,7 @@ import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 
 part 'catalog_screen.dart';
+part 'catalog_list.dart';
 part 'partners_screen.dart';
 
 part 'catalog_form_actions.dart';

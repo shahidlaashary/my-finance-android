@@ -247,7 +247,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             };
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => CatalogDataScreen.pageForKey(page)!,
+                builder: (_) => _catalogPageForKey(page),
               ),
             );
           },
@@ -478,8 +478,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             2 => CatalogTabScreen(
               key: _catalogTabKey,
               onOpenPage: (pageKey) {
-                final page = CatalogDataScreen.pageForKey(pageKey);
-                if (page != null) _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => page));
+                final page = _catalogPageForKey(pageKey);
+                _tabNavigatorKeys[2]?.currentState?.push<void>(
+                  MaterialPageRoute<void>(builder: (_) => page),
+                );
               },
             ),
             3 => const ContentIdScreen(embedded: true),

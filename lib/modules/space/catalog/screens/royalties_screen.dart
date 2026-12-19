@@ -223,11 +223,7 @@ extension RoyaltiesRead on CatalogSectionState {
                 ? null
                 : DateTime(royaltyReportEndDate!.year,
                     royaltyReportEndDate!.month, royaltyReportEndDate!.day + 1);
-            final reportSource = [
-              ...royalties,
-              ...royaltyPayments.map((payment) => <String, Object?>{...payment, 'record_type': 'paid', 'received_date': payment['payment_date']}),
-            ];
-            final reportRows = reportSource.where((row) {
+            final reportRows = royalties.where((row) {
               final kind = row['record_type']?.toString() ?? '';
               if (royaltyReportType == 'Received' && kind != 'received') return false;
               if (royaltyReportType == 'Paid' && kind != 'paid') return false;

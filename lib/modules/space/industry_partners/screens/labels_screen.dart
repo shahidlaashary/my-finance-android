@@ -22,12 +22,12 @@ extension LabelsScreenCrud on CatalogDataScreenState {
     final email = (data['email'] as String? ?? '').trim();
     final phone = (data['phone'] as String? ?? '').trim();
     if (existing != null) {
-      await service.updateLabel(existing['id'].toString(), name, companyId: companyId,
+      await industryPartnersService.updateLabel(existing['id'].toString(), name, companyId: companyId,
         website: website.isEmpty ? null : website,
         contactPerson: contactPerson.isEmpty ? null : contactPerson,
         email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
     } else {
-      await service.createLabel(name, companyId: companyId,
+      await industryPartnersService.createLabel(name, companyId: companyId,
         website: website.isEmpty ? null : website,
         contactPerson: contactPerson.isEmpty ? null : contactPerson,
         email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
@@ -35,7 +35,7 @@ extension LabelsScreenCrud on CatalogDataScreenState {
   }
 
   Future<void> deleteLabelsRecord(Map<String, Object?> row) async {
-    await service.deleteCatalogRecord('Label', row['id'].toString());
+    await industryPartnersService.deleteRecord('Label', row['id'].toString());
   }
 }
 

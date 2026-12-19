@@ -318,9 +318,17 @@ extension _RoyaltiesRead on CatalogDataScreenState {
 }
 
 class RoyaltiesScreen extends StatelessWidget {
-  const RoyaltiesScreen({super.key});
+  const RoyaltiesScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Royalties', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Royalties',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 
-extension LabelsScreenCrud on CatalogSectionState {
+extension LabelsScreenCrud on IndustryPartnersSectionState {
   Map<String, Object?> labelFormValues(Map<String, Object?>? existing) => {
     'name': existing?['name'],
     'notes': existing?['notes'],
@@ -61,7 +61,7 @@ extension LabelsScreenCrud on CatalogSectionState {
 }
 
 
-extension LabelDetails on CatalogSectionState {
+extension LabelDetails on IndustryPartnersSectionState {
   Future<void> showLabel(Map<String, Object?> row) async {
     final linkedReleases = await service.releasesForLabel(row['id'].toString());
     if (!mounted) return;
@@ -122,7 +122,7 @@ extension LabelDetails on CatalogSectionState {
   }
 }
 
-extension LabelsRead on CatalogSectionState {
+extension LabelsRead on IndustryPartnersSectionState {
   Widget labelsPage() => catalogList(
         visibleRows(labels, 'Labels'),
         (row) => namedEntityListTile(
@@ -150,4 +150,12 @@ class LabelsScreen extends StatefulWidget implements CatalogSectionHost {
   @override
   State<LabelsScreen> createState() => _LabelsScreenState();
 }
-class _LabelsScreenState extends CatalogSectionState<LabelsScreen> {}
+class _LabelsScreenState extends IndustryPartnersSectionState<LabelsScreen> {
+  @override
+  Widget? industryPartnerPage(String page) => labelsPage();
+
+  @override
+  Future<void> openIndustryPartnerSearchResult(String kind, Map<String, Object?> row) async {
+    if (kind == 'Label') await showLabel(row);
+  }
+}

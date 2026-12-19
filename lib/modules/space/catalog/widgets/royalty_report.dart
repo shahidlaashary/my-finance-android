@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 class RoyaltyReport extends StatefulWidget {
-  const RoyaltyReport({super.key, required this.records, this.paymentsByPayable = const {}, this.onAddPayment});
+  const RoyaltyReport({super.key, required this.records, this.paymentsByPayable = const {}, this.onAddPayment, this.embedded = false});
   final List<Map<String, Object?>> records;
   final Map<String, List<Map<String, Object?>>> paymentsByPayable;
   final ValueChanged<Map<String, Object?>>? onAddPayment;
+  final bool embedded;
 
   @override
   State<RoyaltyReport> createState() => _RoyaltyReportState();
@@ -70,7 +71,9 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
       );
 
     return ListView(
-        padding: const EdgeInsets.all(16),
+        shrinkWrap: widget.embedded,
+        physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
+        padding: widget.embedded ? EdgeInsets.zero : const EdgeInsets.all(16),
         children: [
           Text('Filters', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),

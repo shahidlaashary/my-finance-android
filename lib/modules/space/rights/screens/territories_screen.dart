@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import '../services/rights_management_service.dart';
 
 class TerritoriesScreen extends StatefulWidget {
@@ -139,7 +140,7 @@ class _TerritoriesScreenState extends State<TerritoriesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpaceAppBar(
         title: _searchOpen
             ? TextField(
                 controller: _searchController,

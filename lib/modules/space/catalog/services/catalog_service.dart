@@ -164,65 +164,6 @@ class CatalogService {
         where: 'id = ?', whereArgs: [contributorId]);
   }
 
-  Future<void> createLabel(String name, {required String companyId, String? website, String? contactPerson, String? email, String? phone, String? notes}) async {
-    final value = name.trim();
-    if (value.isEmpty || companyId.trim().isEmpty) throw ArgumentError('Label name and Company are required.');
-    final now = _now();
-    await (await _db).insert('labels', {
-      'id': _id('labels'), 'name': value, 'company_id': companyId.trim(),
-      'website': website, 'contact_person': contactPerson, 'email': email,
-      'phone': phone, 'notes': notes, 'created_at': now, 'updated_at': now,
-    });
-  }
-
-  Future<void> createPublisher(String name, {String? website, String? contactPerson, String? email, String? phone, String? address, String? country, String? contact, String? notes}) async {
-    final value = name.trim();
-    if (value.isEmpty) throw ArgumentError('Publisher name is required.');
-    final now = _now();
-    await (await _db).insert('publishers', {
-      'id': _id('publishers'), 'name': value, 'website': website,
-      'contact_person': contactPerson, 'email': email, 'phone': phone,
-      'address': address, 'country': country, 'contact': contact,
-      'notes': notes, 'created_at': now, 'updated_at': now,
-    });
-  }
-
-  Future<void> createCompany(String name, {String? contactPerson, String? email, String? phone, String? website, String? address, String? country, String? notes}) async {
-    final value = name.trim();
-    if (value.isEmpty) throw ArgumentError('Company name is required.');
-    final now = _now();
-    await (await _db).insert('companies', {
-      'id': _id('companies'), 'name': value, 'contact_person': contactPerson,
-      'email': email, 'phone': phone, 'website': website, 'address': address,
-      'country': country, 'notes': notes, 'created_at': now, 'updated_at': now,
-    });
-  }
-
-  Future<void> createDistributor(String name, {String? website, String? portalUrl, String? contactPerson, String? email, String? phone, String? address, String? country, String? contact, String? notes}) async {
-    final value = name.trim();
-    if (value.isEmpty) throw ArgumentError('Distributor name is required.');
-    final now = _now();
-    await (await _db).insert('distributors', {
-      'id': _id('distributors'), 'name': value, 'website': website,
-      'portal_url': portalUrl, 'contact_person': contactPerson, 'email': email,
-      'phone': phone, 'address': address, 'country': country, 'contact': contact,
-      'notes': notes, 'created_at': now, 'updated_at': now,
-    });
-  }
-
-  Future<List<Map<String,Object?>>> labels() async =>
-      (await _db).rawQuery('''
-        SELECT l.*, c.name AS company_name
-        FROM labels l JOIN companies c ON c.id = l.company_id
-        ORDER BY l.name COLLATE NOCASE
-      ''');
-  Future<List<Map<String,Object?>>> companies() async =>
-      (await _db).query('companies', orderBy: 'name COLLATE NOCASE');
-  Future<List<Map<String,Object?>>> distributors() async =>
-      (await _db).query('distributors', orderBy: 'name COLLATE NOCASE');
-  Future<List<Map<String,Object?>>> publishers() async =>
-      (await _db).query('publishers', orderBy: 'name COLLATE NOCASE');
-
   Future<void> updateArtist(String id, String displayName, {String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes}) async {
     final name = displayName.trim();
     if (id.trim().isEmpty || name.isEmpty) throw ArgumentError('Artist ID and name are required.');
@@ -232,53 +173,6 @@ class CatalogService {
       'city': city?.trim(), 'country': country?.trim(),
       'spotify_profile': spotifyProfile?.trim(), 'youtube_channel': youtubeChannel?.trim(),
       'apple_music_profile': appleMusicProfile?.trim(), 'social_media_links': socialMediaLinks?.trim(),
-      'notes': notes?.trim(), 'updated_at': _now(),
-    }, where: 'id = ?', whereArgs: [id]);
-  }
-
-  Future<void> updateLabel(String id, String name, {required String companyId, String? website, String? contactPerson, String? email, String? phone, String? notes}) async {
-    final value = name.trim();
-    if (id.trim().isEmpty || value.isEmpty || companyId.trim().isEmpty) throw ArgumentError('Label ID, name and Company are required.');
-    final db = await _db;
-    await db.transaction((txn) async {
-      await txn.update('labels', {
-        'name': value, 'company_id': companyId.trim(), 'website': website?.trim(),
-        'contact_person': contactPerson?.trim(), 'email': email?.trim(), 'phone': phone?.trim(),
-        'notes': notes?.trim(), 'updated_at': _now(),
-      }, where: 'id = ?', whereArgs: [id]);
-      await txn.update('releases', {'company_id': companyId.trim(), 'updated_at': _now()},
-        where: 'label_id = ?', whereArgs: [id]);
-    });
-  }
-
-  Future<void> updatePublisher(String id, String name, {String? website, String? contactPerson, String? email, String? phone, String? address, String? country, String? contact, String? notes}) async {
-    final value = name.trim();
-    if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Publisher ID and name are required.');
-    await (await _db).update('publishers', {
-      'name': value, 'website': website?.trim(), 'contact_person': contactPerson?.trim(),
-      'email': email?.trim(), 'phone': phone?.trim(), 'address': address?.trim(),
-      'country': country?.trim(), 'contact': contact?.trim(),
-      'notes': notes?.trim(), 'updated_at': _now(),
-    }, where: 'id = ?', whereArgs: [id]);
-  }
-
-  Future<void> updateCompany(String id, String name, {String? contactPerson, String? email, String? phone, String? website, String? address, String? country, String? notes}) async {
-    final value = name.trim();
-    if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Company ID and name are required.');
-    await (await _db).update('companies', {
-      'name': value, 'contact_person': contactPerson?.trim(), 'email': email?.trim(),
-      'phone': phone?.trim(), 'website': website?.trim(), 'address': address?.trim(),
-      'country': country?.trim(), 'notes': notes?.trim(), 'updated_at': _now(),
-    }, where: 'id = ?', whereArgs: [id]);
-  }
-
-  Future<void> updateDistributor(String id, String name, {String? website, String? portalUrl, String? contactPerson, String? email, String? phone, String? address, String? country, String? contact, String? notes}) async {
-    final value = name.trim();
-    if (id.trim().isEmpty || value.isEmpty) throw ArgumentError('Distributor ID and name are required.');
-    await (await _db).update('distributors', {
-      'name': value, 'website': website?.trim(), 'portal_url': portalUrl?.trim(),
-      'contact_person': contactPerson?.trim(), 'email': email?.trim(), 'phone': phone?.trim(),
-      'address': address?.trim(), 'country': country?.trim(), 'contact': contact?.trim(),
       'notes': notes?.trim(), 'updated_at': _now(),
     }, where: 'id = ?', whereArgs: [id]);
   }

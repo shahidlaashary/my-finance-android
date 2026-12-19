@@ -69,7 +69,9 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
         onChanged: onChanged,
       );
 
-    return ListView(
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text('Filters', style: Theme.of(context).textTheme.titleMedium),
@@ -183,6 +185,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
               );
             }),
         ],
-      );
+      ),
+    );
   }
 }

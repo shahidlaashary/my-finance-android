@@ -1,0 +1,61 @@
+extension _ReleaseCrud on CatalogDataScreenState {
+  Future<void> ReleaseCrudEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+    final name = data['name'] as String? ?? '';
+    final rawNotes = (data['notes'] as String? ?? '').trim();
+    final notes = rawNotes.isEmpty ? null : rawNotes;
+    final editing = existing != null;
+    String? artworkPath;
+          final selectedArtwork = data['artworkPath'] as String?;
+          final oldArtwork = existing?['artwork_path']?.toString();
+          final artworkChanged = selectedArtwork != null && selectedArtwork != oldArtwork;
+          if (artworkChanged) {
+            final directory = await getApplicationDocumentsDirectory();
+            final artworkDirectory = Directory(p.join(directory.path, 'studio', 'release_artwork'));
+            await artworkDirectory.create(recursive: true);
+            final extension = p.extension(selectedArtwork).toLowerCase();
+            final target = p.join(artworkDirectory.path, 'release_${DateTime.now().microsecondsSinceEpoch}${extension.isEmpty ? '.jpg' : extension}');
+            artworkPath = (await File(selectedArtwork).copy(target)).path;
+          }
+          final date = data['date'] as String;
+          final upc = data['upc'] as String;
+          final releaseType = data['releaseType'] as String;
+          final labelId = data['labelId'] as String?;
+          final companyId = data['companyId'] as String?;
+          final distributorId = data['distributorId'] as String?;
+          final trackValues = (data['tracks'] as List<Map<String, Object?>>? ?? const <Map<String, Object?>>[])
+              .map((track) => Map<String, Object?>.of(track)).toList();
+          final platformTerritoryConfig = <String, Map<String, Object?>>{};
+          final rawPlatformTerritories = data['releasePlatformTerritories'];
+          if (rawPlatformTerritories is Map) {
+            for (final entry in rawPlatformTerritories.entries) {
+              if (entry.value is Map) {
+                platformTerritoryConfig[entry.key.toString()] =
+                    Map<String, Object?>.from(entry.value as Map);
+              }
+            }
+          }
+          if (editing) {
+            await _service.updateRelease(id: existing!['id'].toString(), title: name,
+              releaseType: releaseType, releaseDate: date.isEmpty ? null : date,
+              upc: upc.isEmpty ? null : upc, labelId: labelId, companyId: companyId,
+              distributorId: distributorId, notes: notes, artworkPath: artworkPath,
+              mainArtistId: data['mainArtistId']?.toString(),
+              clearArtwork: data['clearArtwork'] == true);
+            await _service.replaceReleaseTracks(existing['id'].toString(),
+              trackValues);
+            await _service.replaceReleasePlatforms(existing['id'].toString(),
+              (data['platformIds'] as List?)?.map((value) => value.toString()).toList() ?? const [],
+              distribution: platformTerritoryConfig);
+          } else {
+            final releaseId = await _service.createRelease(title: name, releaseType: releaseType,
+              releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
+              labelId: labelId, companyId: companyId, distributorId: distributorId, notes: notes,
+              artworkPath: artworkPath, mainArtistId: data['mainArtistId']?.toString());
+            await _service.replaceReleaseTracks(releaseId,
+              trackValues);
+            await _service.replaceReleasePlatforms(releaseId,
+              (data['platformIds'] as List?)?.map((value) => value.toString()).toList() ?? const [],
+              distribution: platformTerritoryConfig);
+          }
+  }
+}

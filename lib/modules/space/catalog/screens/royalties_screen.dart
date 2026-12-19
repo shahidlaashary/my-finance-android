@@ -490,19 +490,19 @@ extension RoyaltiesRead on CatalogSectionState {
                   _royaltyMetric(context, 'Received', received.length.toString(), Icons.south_west_rounded),
                   _royaltyMetric(context, 'Payable', payable.length.toString(), Icons.north_east_rounded),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 metricRow(
                   _royaltyMetric(context, 'Paid out', paid.toStringAsFixed(2), Icons.check_circle_outline_rounded),
                   _royaltyMetric(context, 'Outstanding', pending.toStringAsFixed(2), Icons.pending_actions_rounded),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 metricRow(
                   _royaltyMetric(context, 'Total payable', totalPayable.toStringAsFixed(2), Icons.account_balance_outlined),
                   _royaltyMetric(context, 'Statements attached', received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString(), Icons.description_outlined),
                 ),
-                if (totals.isNotEmpty) const SizedBox(height: 12),
+                if (totals.isNotEmpty) const SizedBox(height: 8),
                 for (var i = 0; i < currencyEntries.length; i += 2) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   metricRow(
                     _royaltyMetric(context, currencyEntries[i].key,
                       currencyEntries[i].value.toStringAsFixed(2),

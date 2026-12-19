@@ -270,6 +270,17 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     setState(() => _statementPath = path);
   }
 
+  List<String> get _walletCurrencies => widget.wallets
+      .map((wallet) => (wallet['currency'] ?? 'PKR').toString().toUpperCase())
+      .where((currency) => currency.isNotEmpty)
+      .toSet()
+      .toList()
+    ..sort();
+
+  void _selectPayableCurrency(String? value) {
+    setState(() => _currency.text = value ?? '');
+  }
+
   void _selectWallet(int? value) {
     setState(() {
       _walletId = value;
@@ -511,8 +522,22 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         }),
         validator: (v) => v == null ? 'Select a release or track' : null,
       ),
-      _textField(_share, 'Royalty share (%)', required: true,
-        keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 || n > 100 ? 'Enter a share from 0 to 100%' : null; }),
+      _textField(
+        _share,
+        _recipientType == 'artist'
+            ? 'Artist share (%)'
+            : _recipientType == 'label'
+                ? 'Label share (%)'
+                : 'Rights holder share (%)',
+        required: true,
+        keyboard: const TextInputType.numberWithOptions(decimal: true),
+        validator: (v) {
+          final n = double.tryParse(v?.trim() ?? '');
+          return n == null || !n.isFinite || n <= 0 || n > 100
+              ? 'Enter a share from 0 to 100%'
+              : null;
+        },
+      ),
       Align(alignment: Alignment.centerRight, child: TextButton.icon(
         onPressed: _calculatePayable,
         icon: const Icon(Icons.calculate_outlined, size: 18),
@@ -520,7 +545,28 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       )),
       _textField(_payableAmount, 'Total payable amount', required: true,
         keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid payable amount' : null; }),
-      _textField(_currency, 'Currency code', required: true),
+      DropdownButtonFormField<String>(
+        value: _walletCurrencies.contains(_currency.text.toUpperCase())
+            ? _currency.text.toUpperCase()
+            : (_walletCurrencies.isEmpty ? null : _walletCurrencies.first),
+        isExpanded: true,
+        decoration: _validationDropdownDecoration(
+          'Currency',
+          hasError: _showValidationErrors &&
+              !_walletCurrencies.contains(_currency.text.toUpperCase()),
+        ),
+        items: _walletCurrencies.map((code) => DropdownMenuItem<String>(
+          value: code,
+          child: Text(code),
+        )).toList(),
+        onChanged: _selectPayableCurrency,
+        validator: (value) => value == null || value.isEmpty
+            ? 'Select a currency from your wallets'
+            : null,
+      ),
+      if (_walletCurrencies.isEmpty)
+        const Text('Add a wallet before selecting a payable currency.',
+          style: TextStyle(color: Colors.red)),
       _textField(_payableNotes, 'Notes', lines: 2),
       const Padding(
         padding: EdgeInsets.zero,

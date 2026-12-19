@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../widgets/catalog_plus_sheet.dart';
 import '../widgets/catalog_forms.dart';
 import '../widgets/royalty_forms.dart';
+import '../widgets/royalty_report.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import '../services/catalog_service.dart';
@@ -323,10 +324,7 @@ Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
           walletId: walletId!,
         );
         await loadRecords();
-        if (mounted) {
-          Navigator.of(context).pop();
-          showMessage('Royalty payout recorded successfully.');
-        }
+        if (mounted) showMessage('Royalty payout recorded successfully.');
       } catch (error) {
         if (mounted) showMessage('Could not record payout: $error');
       }

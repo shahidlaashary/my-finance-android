@@ -115,7 +115,6 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
                   titleStyle: Theme.of(sheet).textTheme.titleLarge,
                 ),
-                const Divider(height: 1),
                 Expanded(child: CatalogForms(
                   kind: formKind, artists: artists, labels: labels, companies: companies,
                   publishers: publishers, distributors: distributors, releases: releases,

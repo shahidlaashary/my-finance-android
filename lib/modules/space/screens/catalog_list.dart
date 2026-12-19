@@ -431,18 +431,6 @@ extension CatalogSharedLists on CatalogSectionState {
         case 'Track':
           await this.deleteTrackRecord(row);
           break;
-        case 'Label':
-          await this.deleteLabelsRecord(row);
-          break;
-        case 'Company':
-          await this.deleteCompaniesRecord(row);
-          break;
-        case 'Publisher':
-          await this.deletePublishersRecord(row);
-          break;
-        case 'Distributor':
-          await this.deleteDistributorsRecord(row);
-          break;
         default:
           throw StateError('Unsupported Catalog record type: $kind');
       }
@@ -472,8 +460,7 @@ extension CatalogSharedLists on CatalogSectionState {
           if (selectionMode) Checkbox(visualDensity: VisualDensity.compact, value: selected, onChanged: (_) => toggleRecordSelection(kind, row))
           else PopupMenuButton<String>(padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 42, minHeight: 36), iconSize: 20, tooltip: 'Record actions',
             onSelected: (action) { if (action == 'edit') { switch (kind) {
-              case 'Artist': editNamedRecord('Artist', row); break; case 'Label': editNamedRecord('Label', row); break;
-              case 'Company': editNamedRecord('Company', row); break; case 'Publisher': editNamedRecord('Publisher', row); break; case 'Distributor': editNamedRecord('Distributor', row); break;
+              case 'Artist': editNamedRecord('Artist', row); break;
               case 'Release': editRelease(row); break; case 'Royalty': editRoyalty(row); break;
               case 'Composition': openForm('Composition', existing: row); break;
             }} else if (action == 'delete') { deleteCatalogRecord(kind, row); } },

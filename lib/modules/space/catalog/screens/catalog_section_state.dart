@@ -358,6 +358,14 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                       onPressed: addTrackFromTracksScreen,
                     ),
                   ]
+                : activeTabName == 'Royalties'
+                ? [
+                    IconButton(
+                      tooltip: 'Add Royalty',
+                      icon: const Icon(Icons.add),
+                      onPressed: () => openEmptyEntry('Royalty'),
+                    ),
+                  ]
                 : activeTabName == 'Contributors'
                 ? [
                     IconButton(
@@ -397,13 +405,6 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
           ),
         ],
       ),
-      floatingActionButton: activeTabName == 'Royalties'
-          ? FloatingActionButton.extended(
-              onPressed: () => openEmptyEntry('Royalty'),
-              icon: const Icon(Icons.add),
-              label: const Text('Add Royalty'),
-            )
-          : null,
     );
   }
 

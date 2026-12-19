@@ -111,7 +111,6 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
     }
   }
   bool loading = true;
-  String royaltyActiveView = 'overview';
   String royaltyRecordsTab = 'received';
   String royaltyReportType = 'All';
   String royaltyReportCurrency = 'All';
@@ -143,6 +142,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   List<Map<String, Object?>> distributors = [];
   List<Map<String, Object?>> platforms = [];
   List<Map<String, Object?>> royalties = [];
+  List<Map<String, Object?>> royaltyPayments = [];
   List<Map<String, dynamic>> wallets = [];
   List<Map<String, Object?>> recentActivity = [];
   bool selectionMode = false;
@@ -250,6 +250,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
         contributors = catalog['contributors'] as List<Map<String, Object?>>;
         platforms = catalog['platforms'] as List<Map<String, Object?>>;
         royalties = catalog['royalties'] as List<Map<String, Object?>>;
+        royaltyPayments = catalog['royaltyPayments'] as List<Map<String, Object?>>;
         recentActivity = catalog['recentActivity'] as List<Map<String, Object?>>;
         wallets = catalog['wallets'] as List<Map<String, dynamic>>;
         labels = partners['labels'] as List<Map<String, Object?>>;

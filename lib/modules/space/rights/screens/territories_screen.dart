@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../catalog/services/catalog_service.dart';
+import '../services/rights_management_service.dart';
 
 class TerritoriesScreen extends StatefulWidget {
   const TerritoriesScreen({super.key});
@@ -9,7 +9,7 @@ class TerritoriesScreen extends StatefulWidget {
 }
 
 class _TerritoriesScreenState extends State<TerritoriesScreen> {
-  final _service = CatalogService();
+  final _service = RightsManagementService();
   late Future<List<Map<String, Object?>>> _records = _loadRecords();
   final _searchController = TextEditingController();
   bool _searchOpen = false;

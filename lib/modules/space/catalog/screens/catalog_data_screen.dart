@@ -12,6 +12,7 @@ import '../widgets/catalog_forms.dart';
 import '../widgets/royalty_forms.dart';
 
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import '../services/catalog_service.dart';
 import '../services/catalog_management_data.dart';
 import '../services/industry_partners_data.dart';
@@ -77,6 +78,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   final _service = CatalogService();
   final _compositionService = CompositionService();
   final _royaltyService = RoyaltyService();
+  final _rightsService = RightsManagementService();
   final _mediaLibrary = MediaLibraryService();
   late final _catalogManagementData = CatalogManagementData(
     catalog: _service,
@@ -277,6 +279,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       ]);
       final catalog = results[0];
       final partners = results[1];
+      final territories = await _rightsService.territories();
       if (!mounted) return;
       _setState(() {
         _releases = catalog['releases'] as List<Map<String, Object?>>;
@@ -295,6 +298,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         _companies = partners['companies'] as List<Map<String, Object?>>;
         _publishers = partners['publishers'] as List<Map<String, Object?>>;
         _distributors = partners['distributors'] as List<Map<String, Object?>>;
+        _territories = territories;
         _loading = false;
       });
     } catch (error) {

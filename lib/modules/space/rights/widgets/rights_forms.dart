@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/agreement_territory_service.dart';
-import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
 typedef RightsFormSave = Future<void> Function(Map<String, Object?> values);
 
@@ -184,7 +184,7 @@ class _RightsFormsState extends State<RightsForms> {
         ? <String>{'Worldwide'}
         : _territory.text.split(',').map((v) => v.trim()).where((v) => v.isNotEmpty).toSet();
     final searchController = TextEditingController();
-    final territoryRows = await CatalogService().territories();
+    final territoryRows = await RightsManagementService().territories();
     final regionNames = territoryRows
         .where((row) => row['territory_type'] == 'region')
         .map((row) => row['name'].toString()).toList();

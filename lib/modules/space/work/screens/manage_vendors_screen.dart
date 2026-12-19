@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/work/widgets/e_stamp_vendor_editor.dart';
 import 'vendor_stamps_screen.dart';
@@ -132,7 +133,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
+        appBar: SpaceAppBar(
           title: _searching
               ? TextField(
                   autofocus: true,

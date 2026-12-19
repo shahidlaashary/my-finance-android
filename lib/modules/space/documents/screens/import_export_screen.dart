@@ -234,73 +234,46 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.fromLTRB(12, 9, 12, 7),
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'SELECTED CATEGORIES',
-                style: theme.textTheme.labelLarge?.copyWith(
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Select categories',
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: .4,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                '$selectedTotal / ${categories.length}',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            ),
+            TextButton(
+              onPressed: _working
+                  ? null
+                  : () => setState(() {
+                        _selectedCategories
+                          ..clear()
+                          ..addAll(categories);
+                      }),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                minimumSize: const Size(0, 30),
               ),
-              const SizedBox(height: 0),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Select all categories',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: _working
-                        ? null
-                        : () => setState(() {
-                              _selectedCategories
-                                ..clear()
-                                ..addAll(categories);
-                            }),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      minimumSize: const Size(0, 30),
-                    ),
-                    child: const Text('All'),
-                  ),
-                  TextButton(
-                    onPressed: _working
-                        ? null
-                        : () => setState(_selectedCategories.clear),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      minimumSize: const Size(0, 30),
-                    ),
-                    child: const Text('None'),
-                  ),
-                ],
+              child: const Text('All'),
+            ),
+            TextButton(
+              onPressed: _working
+                  ? null
+                  : () => setState(_selectedCategories.clear),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                minimumSize: const Size(0, 30),
               ),
-            ],
-          ),
+              child: const Text('None'),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         ..._categoryGroups.entries.map((group) {

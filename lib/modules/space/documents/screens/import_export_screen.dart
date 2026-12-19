@@ -414,19 +414,72 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _action(
-                    icon: Icons.file_download_outlined,
-                    title: 'Export Catalog',
-                    subtitle: 'Choose exactly which Catalog categories to include',
-                    onTap: () => setState(() => _showExportOptions = !_showExportOptions),
-                    trailing: Icon(
-                      _showExportOptions ? Icons.expand_less : Icons.expand_more,
+                  InkWell(
+                    onTap: _working
+                        ? null
+                        : () => setState(
+                              () => _showExportOptions = !_showExportOptions,
+                            ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.file_download_outlined,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Export Catalog',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Choose exactly which Catalog categories to include',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            _showExportOptions
+                                ? Icons.expand_less
+                                : Icons.expand_more,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   if (_showExportOptions)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                       child: _exportOptions(),
                     ),
                 ],

@@ -350,7 +350,7 @@ class _ManagementScreenState extends State<ManagementScreen>
             children: [
               Text('System health',
                   style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 6),
+              const SizedBox(height: 9),
               _metric(context, 'Media records',
                   health.registeredMediaCount.toString(),
                   Icons.perm_media_outlined),

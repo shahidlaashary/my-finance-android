@@ -476,12 +476,20 @@ extension RoyaltiesRead on CatalogSectionState {
           const SizedBox(height: 4),
           Text('Earnings, statements, shares and payouts at a glance', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 16),
-          Wrap(spacing: 10, runSpacing: 10, children: [
-            _royaltyMetric(context, 'Received', received.length.toString(), Icons.south_west_rounded),
-            _royaltyMetric(context, 'Payable', payable.length.toString(), Icons.north_east_rounded),
-            _royaltyMetric(context, 'Paid out', paid.toStringAsFixed(2), Icons.check_circle_outline_rounded),
-            _royaltyMetric(context, 'Outstanding', pending.toStringAsFixed(2), Icons.pending_actions_rounded),
-          ]),
+          GridView.count(
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 8,
+            childAspectRatio: 2.8,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              _royaltyMetric(context, 'Received', received.length.toString(), Icons.south_west_rounded),
+              _royaltyMetric(context, 'Payable', payable.length.toString(), Icons.north_east_rounded),
+              _royaltyMetric(context, 'Paid out', paid.toStringAsFixed(2), Icons.check_circle_outline_rounded),
+              _royaltyMetric(context, 'Outstanding', pending.toStringAsFixed(2), Icons.pending_actions_rounded),
+            ],
+          ),
           const SizedBox(height: 18), Text('Net earnings by currency', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           if (totals.isEmpty) const Text('No received royalty earnings recorded yet.')
@@ -606,15 +614,40 @@ extension RoyaltiesRead on CatalogSectionState {
     }
   }
 
-  Widget _royaltyMetric(BuildContext context, String label, String value, IconData icon) => SizedBox(
-    width: 158, child: Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
-        const SizedBox(height: 12), Text(value, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 3), Text(label, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    ))),
-  );
+  Widget _royaltyMetric(BuildContext context, String label, String value, IconData icon) =>
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 class RoyaltiesScreen extends StatefulWidget implements SpaceSectionHost {

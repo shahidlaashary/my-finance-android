@@ -1,16 +1,32 @@
 import 'package:flutter/material.dart';
+import 'artists_screen.dart';
+import 'compositions_screen.dart';
+import 'contributors_screen.dart';
+import 'releases_screen.dart';
+import 'tracks_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'reports_screen.dart';
 
 /// Entry point for the existing Catalog management areas.
 /// Each item opens its existing catalog list and CRUD flow.
 class CatalogManagementScreen extends StatelessWidget {
-  const CatalogManagementScreen({
-    super.key,
-    required this.onOpenPage,
-    required this.onOpenReports,
-  });
+  const CatalogManagementScreen({super.key});
 
-  final ValueChanged<String> onOpenPage;
-  final VoidCallback onOpenReports;
+  Future<void> _open(BuildContext context, Widget screen) async {
+    await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
+  }
+
+  Widget _pageForKey(String key) => switch (key) {
+    'artists' => const ArtistsScreen(),
+    'compositions' => const CompositionsScreen(),
+    'contributors' => const ContributorsScreen(),
+    'releases' => const ReleasesScreen(),
+    'tracks' => const TracksScreen(),
+    'stores_platforms' => const StoresPlatformsScreen(),
+    _ => throw ArgumentError.value(key, 'key', 'Unknown catalog management page'),
+  };
 
   static const _entries = <({String title, String subtitle, String pageKey, IconData icon})>[
     (title: 'Artists', subtitle: 'Manage existing artist profiles', pageKey: 'artists', icon: Icons.person_outline_rounded),
@@ -36,7 +52,7 @@ class CatalogManagementScreen extends StatelessWidget {
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: onOpenReports,
+                onTap: () => _open(context, const ReportsScreen()),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                   child: Row(
@@ -73,7 +89,7 @@ class CatalogManagementScreen extends StatelessWidget {
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => onOpenPage(entry.pageKey),
+              onTap: () => _open(context, _pageForKey(entry.pageKey)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                 child: Row(

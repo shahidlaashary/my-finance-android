@@ -388,8 +388,8 @@ class _ManagementScreenState extends State<ManagementScreen>
           controller: _tabs,
           tabs: [
             Tab(
-              child: Transform.translate(
-                offset: Offset(systemTabShift, 0),
+              child: Padding(
+                padding: EdgeInsets.only(left: systemTabShift),
                 child: const Text('System'),
               ),
             ),

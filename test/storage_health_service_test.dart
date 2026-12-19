@@ -149,6 +149,44 @@ void main() {
     expect(report.healthyFingerprintCount, 1);
   });
 
+  test('excludes pending failed and stale fingerprints from healthy artifacts', () async {
+    final mediaFile = await storage.allocateMediaFile(
+      id: 'media-status', extension: 'wav', isVideo: false,
+    );
+    await mediaFile.writeAsBytes([1, 2, 3]);
+    await mediaLibrary.register(_media(id: 'media-status', path: mediaFile.path));
+
+    final statuses = [
+      FingerprintStatus.pending,
+      FingerprintStatus.failed,
+      FingerprintStatus.stale,
+    ];
+    for (var i = 0; i < statuses.length; i++) {
+      final artifact = await storage.allocateFingerprintFile(
+        fingerprintId: 'fp-status-$i', extension: 'bin',
+      );
+      await artifact.writeAsBytes([2]);
+      await fingerprints.register(_fingerprint(
+        id: 'fp-status-$i',
+        mediaId: 'media-status',
+        path: artifact.path,
+        status: statuses[i],
+      ));
+    }
+
+    final report = await StorageHealthService(
+      storageManager: storage,
+      mediaLibrary: mediaLibrary,
+      fingerprintCatalog: fingerprints,
+    ).inspect();
+
+    expect(report.unavailableFingerprintIds,
+        ['fp-status-0', 'fp-status-1', 'fp-status-2']);
+    expect(report.healthyFingerprintCount, 0);
+    expect(report.missingFingerprintIds, isEmpty);
+    expect(report.corruptFingerprintIds, isEmpty);
+  });
+
   test('rejects catalog paths outside managed storage', () async {
     final mediaFile = await storage.allocateMediaFile(
       id: 'media-1', extension: 'wav', isVideo: false,
@@ -203,6 +241,7 @@ Fingerprint _fingerprint({
   required String path,
   String algorithmVersion = '1.0.0',
   String? checksum,
+  FingerprintStatus status = FingerprintStatus.generated,
 }) {
   final now = DateTime.utc(2026, 11, 28);
   final artifactBytes = id == 'fp-existing' ? [4, 5, 6] : [2];
@@ -219,7 +258,7 @@ Fingerprint _fingerprint({
     channels: 1,
     durationMs: 30000,
     frameCount: 420,
-    status: FingerprintStatus.generated,
+    status: status,
     createdAt: now,
     updatedAt: now,
   );

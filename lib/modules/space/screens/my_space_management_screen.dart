@@ -6,7 +6,7 @@ import 'package:my_finance/modules/space/catalog/screens/import_export_screen.da
 import 'package:my_finance/modules/space/screens/industry_partners_hub_screen.dart';
 import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_management_hub_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/rights_management_hub_screen.dart';
+import 'package:my_finance/modules/space/rights/screens/rights_management_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
 import 'package:my_finance/modules/space/content_id/presentation/reports_screen.dart' as content_id_reports;
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import '../services/distribution_management_service.dart';
 import '../services/distribution_routing_service.dart';
 import '../models/distribution_provider_capability.dart';
@@ -551,7 +552,7 @@ class _DistributionManagementScreenState extends State<DistributionManagementScr
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Distribution Integrations')),
+    appBar: SpaceAppBar(title: const Text('Distribution Integrations')),
     body: _loading ? const Center(child: CircularProgressIndicator()) : RefreshIndicator(
       onRefresh: _load, child: ListView(padding: const EdgeInsets.all(12), children: [
         const Text('Set up how releases will be delivered. Both methods remain available for selection.'),

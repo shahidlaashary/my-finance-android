@@ -438,26 +438,6 @@ extension RoyaltiesRead on CatalogSectionState {
     switch (royaltyActiveView) {
       case 'splits':
         return Column(children: [heading('Splits & Shares', 'Rights-holder percentages assigned to catalog assets'), Expanded(child: rows(payable, 'No royalty splits or shares recorded yet.', Icons.pie_chart_outline_rounded))]);
-      case 'reports':
-        return FutureBuilder<List<MapEntry<String, List<Map<String, Object?>>>>>(
-          future: Future.wait(payable.map((row) async {
-            final id = row['id'].toString();
-            return MapEntry(id, await royaltyService.payments(id));
-          })),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return Center(child: Text('Could not load royalty reports: ${snapshot.error}'));
-            }
-            return RoyaltyReport(
-              records: royalties,
-              paymentsByPayable: Map.fromEntries(snapshot.data ?? const []),
-              onAddPayment: recordRoyaltyPayment,
-            );
-          },
-        );
       case 'payments':
         return FutureBuilder<List<Map<String, Object?>>>(future: royaltyService.allPayments(), builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
@@ -518,6 +498,33 @@ extension RoyaltiesRead on CatalogSectionState {
           const SizedBox(height: 12),
           Card(child: ListTile(leading: const Icon(Icons.account_balance_outlined), title: const Text('Total payable'), trailing: Text(totalPayable.toStringAsFixed(2)))),
           Card(child: ListTile(leading: const Icon(Icons.description_outlined), title: const Text('Statements attached'), trailing: Text(received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString()))),
+          const SizedBox(height: 8),
+          FutureBuilder<List<MapEntry<String, List<Map<String, Object?>>>>(
+            future: Future.wait(payable.map((row) async {
+              final id = row['id'].toString();
+              return MapEntry(id, await royaltyService.payments(id));
+            })),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              if (snapshot.hasError) {
+                return Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text('Could not load royalty reports: ${snapshot.error}'),
+                );
+              }
+              return RoyaltyReport(
+                records: royalties,
+                paymentsByPayable: Map.fromEntries(snapshot.data ?? const []),
+                onAddPayment: recordRoyaltyPayment,
+                embedded: true,
+              );
+            },
+          ),
           const SizedBox(height: 18),
           Text('Royalty Records', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),

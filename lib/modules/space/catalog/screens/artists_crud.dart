@@ -54,4 +54,7 @@ extension _ArtistCrud on CatalogDataScreenState {
             }
           }
   }
+  Future<void> _deleteArtistRecord(Map<String, Object?> row) async {
+    await _service.deleteCatalogRecord('Artist', row['id'].toString());
+  }
 }

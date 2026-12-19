@@ -30,6 +30,7 @@ import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dar
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/royalty_reports_screen.dart';
 
 abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   SpaceSectionHost get host => widget as SpaceSectionHost;
@@ -110,6 +111,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
     }
   }
   bool loading = true;
+  String royaltyActiveView = 'overview';
   bool overviewSearchOpen = false;
   final Set<String> openTabSearches = {};
   bool get searchOpen => activeTabName == 'Catalog'
@@ -360,11 +362,13 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                   ]
                 : activeTabName == 'Royalties'
                 ? [
-                    IconButton(
-                      tooltip: 'Add Royalty',
-                      icon: const Icon(Icons.add),
-                      onPressed: () => openEmptyEntry('Royalty'),
-                    ),
+                    IconButton(tooltip: 'Overview', icon: const Icon(Icons.dashboard_outlined), onPressed: () => setState(() => royaltyActiveView = 'overview')),
+                    IconButton(tooltip: 'Records', icon: const Icon(Icons.receipt_long_outlined), onPressed: () => setState(() => royaltyActiveView = 'records')),
+                    IconButton(tooltip: 'Statements', icon: const Icon(Icons.description_outlined), onPressed: () => setState(() => royaltyActiveView = 'statements')),
+                    IconButton(tooltip: 'Splits & Shares', icon: const Icon(Icons.pie_chart_outline_rounded), onPressed: () => setState(() => royaltyActiveView = 'splits')),
+                    IconButton(tooltip: 'Payments', icon: const Icon(Icons.payments_outlined), onPressed: () => setState(() => royaltyActiveView = 'payments')),
+                    IconButton(tooltip: 'Reports', icon: const Icon(Icons.analytics_outlined), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RoyaltyReportsScreen()))),
+                    IconButton(tooltip: 'Add Royalty', icon: const Icon(Icons.add), onPressed: () => openEmptyEntry('Royalty')),
                   ]
                 : activeTabName == 'Contributors'
                 ? [

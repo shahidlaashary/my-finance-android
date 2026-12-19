@@ -9,11 +9,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import '../widgets/catalog_plus_sheet.dart';
 import '../widgets/catalog_forms.dart';
-import '../widgets/royalty_report.dart';
 import '../widgets/royalty_forms.dart';
 import '../widgets/catalog_rights_form.dart';
-import '../services/royalty_service.dart';
-import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
@@ -39,7 +36,6 @@ class CatalogDataScreen extends StatefulWidget {
     super.key,
     this.onPageChanged,
     this.initialPage = 'Artists',
-    this.openRoyaltyReportsOnStart = false,
     this.showAppBar = true,
     this.initialAction,
     this.initialSearchResult,
@@ -47,7 +43,6 @@ class CatalogDataScreen extends StatefulWidget {
 
   final ValueChanged<String>? onPageChanged;
   final String initialPage;
-  final bool openRoyaltyReportsOnStart;
   final bool showAppBar;
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
@@ -190,9 +185,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     _activeTabName = widget.initialPage;
     _loadRecords().then((_) async {
       if (!mounted || _loading || _error != null) return;
-      if (widget.openRoyaltyReportsOnStart) {
-        await _openReports(replaceSectionStack: true);
-      } else if (widget.initialAction == 'add') {
+      if (widget.initialAction == 'add') {
         await openAddSheet();
       } else if (widget.initialSearchResult != null) {
         await openSearchResult(widget.initialSearchResult!);
@@ -419,29 +412,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     }).toList();
   }
 
-  Future<void> _openReports({bool replaceSectionStack = false}) async {
-    final paymentHistory = <String, List<Map<String, Object?>>>{};
-    for (final record in _royalties.where((row) => row['record_type'] == 'payable')) {
-      final id = record['id'].toString();
-      paymentHistory[id] = await _royaltyService.payments(id);
-    }
-    if (!mounted) return;
-    final route = MaterialPageRoute<void>(
-      settings: const RouteSettings(name: 'catalog:Royalty Reports'),
-      builder: (_) => RoyaltyReport(
-        records: _royalties,
-        paymentsByPayable: paymentHistory,
-        onAddPayment: _recordRoyaltyPayment,
-      ),
-    );
-    final navigator = _pageNavigatorKey.currentState;
-    if (navigator == null) return;
-    if (replaceSectionStack) {
-      await navigator.pushAndRemoveUntil<void>(route, (existing) => false);
-      return;
-    }
-    await navigator.push(route);
-  }
 
   void _toggleSearch() {
     final tab = _activeTabName;

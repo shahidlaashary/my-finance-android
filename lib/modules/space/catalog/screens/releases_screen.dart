@@ -9,6 +9,8 @@ extension _ReleaseCrud on CatalogDataScreenState {
     'releaseType': existing?['release_type'] ?? 'single',
     'date': existing?['release_date'],
     'upc': existing?['upc'],
+    'status': existing?['status'] ?? 'pending',
+    'isrc': existing?['isrc'],
     'labelId': existing?['label_id'],
     'companyId': existing?['company_id'],
     'distributorId': existing?['distributor_id'],

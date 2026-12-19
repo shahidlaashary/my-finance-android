@@ -23,7 +23,7 @@ extension _CatalogFormActions on CatalogDataScreenState {
       case 'Distributor':
         return _distributorFormValues(existing);
       default:
-        return <String, Object?>{};
+        throw StateError('Unsupported catalog form: $kind');
     }
   }
 
@@ -63,7 +63,7 @@ Future<void> _saveEntry(String kind, Map<String, Object?> data, {Map<String, Obj
     if (mounted) _showMessage('$kind ${existing == null ? 'added' : 'updated'} successfully.');
   }
 
-Future<void> _openForm(String kind, {Map<String,Object?>? existing}) async {
+Future<void> _openForm(String kind, {Map<String,Object?>? existing, bool emptyEntry = false}) async {
     if (kind == 'Royalty') {
       await _openRoyaltyForm(existing: existing);
       return;
@@ -75,7 +75,8 @@ Future<void> _openForm(String kind, {Map<String,Object?>? existing}) async {
       context: context,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
       showDragHandle: true, backgroundColor: Colors.transparent,
-      manageKeyboardInsets: true,
+      maxHeightFactor: emptyEntry ? .98 : .80,
+      manageKeyboardInsets: !emptyEntry,
       builder: (sheet) {
         final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
         final height = MediaQuery.sizeOf(sheet).height;
@@ -122,62 +123,15 @@ Future<void> _openForm(String kind, {Map<String,Object?>? existing}) async {
   }
 
 Future<void> _openEmptyEntry(String kind) async {
-    if (kind == 'Contributor') { await _openContributorProfileEditor(); return; }
-    if (kind == 'Royalty') { await _openRoyaltyForm(); return; }
-    await AppFormSheet.show<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      backgroundColor: Colors.transparent,
-      maxHeightFactor: .98, manageKeyboardInsets: false,
-      builder: (sheet) {
-        final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
-        final height = MediaQuery.sizeOf(sheet).height;
-        return Column(
-                children: [
-                  AppFormSheetHeader(
-                    title: 'Add $kind',
-                    onClose: () => Navigator.pop(sheet),
-                    padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
-                    titleStyle: Theme.of(sheet).textTheme.titleLarge,
-                  ),
-                  const Divider(height: 1),
-                  Expanded(
-                    child: CatalogForms(
-                      kind: kind,
-                      artists: _artists,
-                      labels: _labels,
-                      companies: _companies,
-                      publishers: _publishers,
-                      distributors: _distributors,
-                      releases: _releases,
-                      platforms: _platforms,
-                      territories: _territories,
-                      audioFiles: _audioFiles,
-                      onGenerateIsrc: _service.nextReleaseTrackIsrc,
-                      onCreateArtist: (name) async {
-                    await _service.createArtist(name);
-                    final updated = await _service.artists();
-                    if (mounted) _setState(() => _artists = updated);
-                    return updated;
-                  },
-                  onCreateCompany: (name) async {
-                    await _service.createCompany(name);
-                    final updated = await _service.companies();
-                    if (mounted) _setState(() => _companies = updated);
-                    return updated;
-                  },
-                      onSave: (values) async {
-                        await _saveEntry(kind, values);
-                        if (mounted && sheet.mounted) Navigator.pop(sheet);
-                      },
-                    ),
-                  ),
-                ],
-              );
-      },
-    );
+    if (kind == 'Contributor') {
+      await _openContributorProfileEditor();
+      return;
+    }
+    if (kind == 'Royalty') {
+      await _openRoyaltyForm();
+      return;
+    }
+    await _openForm(kind, emptyEntry: true);
   }
+
 }

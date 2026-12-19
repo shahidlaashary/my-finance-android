@@ -8,6 +8,7 @@ extension _PlatformCrud on CatalogDataScreenState {
     'platformType': existing?['platform_type'] ?? 'streaming',
     'platformActive': existing?['is_active'] != 0,
     'website': existing?['website'],
+    'portalUrl': existing?['portal_url'],
     'notes': existing?['notes'],
     if (existing != null)
       'platformTerritoryIds':

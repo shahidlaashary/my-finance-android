@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/screens/space_section_host.dart;
+import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';

@@ -138,9 +138,17 @@ extension _ArtistsRead on CatalogDataScreenState {
 /// Dedicated entry page for Artists records.
 
 class ArtistsScreen extends StatelessWidget {
-  const ArtistsScreen({super.key});
+  const ArtistsScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Artists', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Artists',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

@@ -7,7 +7,7 @@ import 'claims_screen.dart';
 import 'territories_screen.dart';
 import 'reports_screen.dart';
 
-/// Rights section hub. Record CRUD lives in each dedicated Rights screen.
+/// Rights section entry point. Record actions live in dedicated Rights screens.
 class RightsScreen extends StatelessWidget {
   const RightsScreen({super.key});
 

@@ -29,9 +29,12 @@ part 'partners_screen.dart';
 
 part 'catalog_form_actions.dart';
 part 'artists_screen.dart';
+import 'artists_page.dart';
 part 'stores_platforms_screen.dart';
 part 'releases_screen.dart';
+import 'releases_page.dart';
 part 'compositions_screen.dart';
+import 'compositions_page.dart';
 part 'tracks_screen.dart';
 part 'contributors_screen.dart';
 part 'royalties_screen.dart';

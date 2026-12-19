@@ -150,9 +150,17 @@ extension _ReleasesRead on CatalogDataScreenState {
 /// Dedicated entry page for Releases records.
 
 class ReleasesScreen extends StatelessWidget {
-  const ReleasesScreen({super.key});
+  const ReleasesScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Releases', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Releases',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

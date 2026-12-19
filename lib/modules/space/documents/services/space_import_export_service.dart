@@ -30,7 +30,7 @@ class SpaceImportExportService {
     'Contributors': ['catalog_contributors', 'contributor_roles'],
     'Territories': ['catalog_territories'],
     'Royalties': [
-      'royalty_records', 'royalty_received', 'royalty_payable', 'royalty_payments',
+      'royalty_records', 'royalty_received', 'royalty_payments',
     ],
     'Rights Holders': ['rights_holders'],
     'Ownerships': ['ownership_records'],
@@ -72,7 +72,7 @@ class SpaceImportExportService {
     'release_distribution_routes', 'distribution_delivery_attempts',
     'royalty_records', 'royalty_received', 'rights_holders',
     'ownership_records', 'licenses', 'rights_claims',
-    'claim_evidence', 'claim_events', 'royalty_payable', 'royalty_payments',
+    'claim_evidence', 'claim_events', 'royalty_payments',
   ];
 
   Future<String> exportJson({required Set<String> selectedCategories}) async {

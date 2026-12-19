@@ -1,15 +1,51 @@
-part of 'catalog_data_screen.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import '../widgets/catalog_plus_sheet.dart';
+import '../widgets/catalog_forms.dart';
+import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
+import '../services/catalog_service.dart';
+import '../services/catalog_management_data.dart';
+import '../services/industry_partners_data.dart';
+import '../services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'catalog_screen.dart';
+import 'catalog_list.dart';
+import 'partners_screen.dart';
+import 'catalog_form_actions.dart';
+import 'artists_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'releases_screen.dart';
+import 'compositions_screen.dart';
+import 'tracks_screen.dart';
+import 'contributors_screen.dart';
+import 'royalties_screen.dart';
+import 'labels_screen.dart';
+import 'companies_screen.dart';
+import 'publishers_screen.dart';
+import 'distributors_screen.dart';
+import 'catalog_data_screen.dart';
 
-extension _CatalogPages on CatalogDataScreenState {
-  Widget? _catalogPage(String page) {
+extension CatalogPages on CatalogDataScreenState {
+  Widget? catalogPage(String page) {
     return switch (page) {
-      'Artists' => _artistsPage(),
-      'Stores / Platforms' => _storesPlatformsPage(),
-      'Releases' => _releasesPage(),
-      'Tracks' => _tracksPage(),
-      'Contributors' => _contributorsPage(),
-      'Compositions' => _compositionsPage(),
-      'Royalties' => _royaltiesPage(),
+      'Artists' => artistsPage(),
+      'Stores / Platforms' => storesPlatformsPage(),
+      'Releases' => releasesPage(),
+      'Tracks' => tracksPage(),
+      'Contributors' => contributorsPage(),
+      'Compositions' => compositionsPage(),
+      'Royalties' => royaltiesPage(),
       _ => null,
     };
   }
@@ -34,12 +70,12 @@ class CatalogRecordsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      host._catalogPage(pageName) ?? const SizedBox.shrink();
+      host.catalogPage(pageName) ?? const SizedBox.shrink();
 }
 
 
-extension _CatalogAddActions on CatalogDataScreenState {
-Future<void> _openPlusSheet({int initialIndex = 2}) async {
+extension CatalogAddActions on CatalogDataScreenState {
+Future<void> openPlusSheet({int initialIndex = 2}) async {
     final actions = <String, IconData>{
       'Artist': Icons.person_outline,
       'Composition': Icons.library_music_outlined,
@@ -56,21 +92,21 @@ Future<void> _openPlusSheet({int initialIndex = 2}) async {
         icon: entry.value,
         formBuilder: (formContext) {
           final save = (Map<String, Object?> values) async {
-            await _saveEntry(entry.key, values);
+            await saveEntry(entry.key, values);
             if (formContext.mounted) Navigator.pop(formContext);
           };
           return switch (entry.key) {
-            'Artist' => ArtistForm(artists: _artists, labels: _labels, publishers: _publishers,
-              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Release' => ReleaseForm(artists: _artists, labels: _labels, publishers: _publishers,
-              companies: _companies, distributors: _distributors, releases: _releases,
-              platforms: _platforms,
-              audioFiles: _audioFiles, onSave: save),
-            'Composition' => CompositionForm(artists: _artists, labels: _labels, publishers: _publishers,
-              companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Royalty' => RoyaltyForms(artists: _artists, labels: _labels, publishers: _publishers,
-              distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
-              wallets: _wallets, receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
+            'Artist' => ArtistForm(artists: artists, labels: labels, publishers: publishers,
+              companies: companies, distributors: distributors, releases: releases, onSave: save),
+            'Release' => ReleaseForm(artists: artists, labels: labels, publishers: publishers,
+              companies: companies, distributors: distributors, releases: releases,
+              platforms: platforms,
+              audioFiles: audioFiles, onSave: save),
+            'Composition' => CompositionForm(artists: artists, labels: labels, publishers: publishers,
+              companies: companies, distributors: distributors, releases: releases, onSave: save),
+            'Royalty' => RoyaltyForms(artists: artists, labels: labels, publishers: publishers,
+              distributors: distributors, releases: releases, releaseTracks: releaseTracks,
+              wallets: wallets, receivedRecords: royalties.where((r) => r['record_type'] == 'received').toList(),
               onSave: save),
             _ => throw StateError('Unsupported catalog form.'),
           };
@@ -81,20 +117,20 @@ Future<void> _openPlusSheet({int initialIndex = 2}) async {
 
 }
 
-extension _CatalogOverviewPage on CatalogDataScreenState {
+extension CatalogOverviewPage on CatalogDataScreenState {
   void openCatalogManagement(String entity, {bool addToHistory = false}) {
     final page = switch (entity) {
       'Company' => 'Companies', 'Publisher' => 'Publishers', 'Label' => 'Labels',
       'Distributor' => 'Distributors', _ => 'Catalog',
     };
-    _showCatalogPage(page, addToHistory: addToHistory);
+    showCatalogPage(page, addToHistory: addToHistory);
   }
 
   void showCatalogOverview() {
-    _resetPageStack('Catalog');
+    resetPageStack('Catalog');
   }
 
-  String _formatActivityTimestamp(Object? rawValue) {
+  String formatActivityTimestamp(Object? rawValue) {
     final raw = rawValue?.toString() ?? '';
     if (raw.isEmpty) return '';
     final parsed = DateTime.tryParse(raw);
@@ -110,19 +146,19 @@ extension _CatalogOverviewPage on CatalogDataScreenState {
     return weekday + ', ' + date.day.toString() + ' ' + month + ' ' + date.year.toString() + ' ' + hour + ':' + minute + ':' + second;
   }
 
-  Widget _overviewPage() {
+  Widget overviewPage() {
     final scheme = Theme.of(context).colorScheme;
-    final missingUpc = _releases.where((row) => (row['upc']?.toString() ?? '').isEmpty).length;
-    final missingArtwork = _releases.where((row) => (row['artwork_path']?.toString() ?? '').isEmpty).length;
-    final missingIsrc = _releaseTracksMissingIsrc;
-    final withoutTracks = _releases.where((row) => ((row['track_count'] as num?)?.toInt() ?? 0) == 0).length;
+    final missingUpc = releases.where((row) => (row['upc']?.toString() ?? '').isEmpty).length;
+    final missingArtwork = releases.where((row) => (row['artwork_path']?.toString() ?? '').isEmpty).length;
+    final missingIsrc = releaseTracksMissingIsrc;
+    final withoutTracks = releases.where((row) => ((row['track_count'] as num?)?.toInt() ?? 0) == 0).length;
     final healthIssues = missingUpc + missingArtwork + missingIsrc + withoutTracks;
 
     final pages = <({String title, int count, IconData icon, String pageKey})>[
-      (title: 'Artists', count: _artists.length, icon: Icons.person_outline, pageKey: 'artists'),
-      (title: 'Releases', count: _releases.length, icon: Icons.album_outlined, pageKey: 'releases'),
-      (title: 'Compositions', count: _compositions.length, icon: Icons.library_music_outlined, pageKey: 'compositions'),
-      (title: 'Royalties', count: _royalties.length, icon: Icons.payments_outlined, pageKey: 'royalties'),
+      (title: 'Artists', count: artists.length, icon: Icons.person_outline, pageKey: 'artists'),
+      (title: 'Releases', count: releases.length, icon: Icons.album_outlined, pageKey: 'releases'),
+      (title: 'Compositions', count: compositions.length, icon: Icons.library_music_outlined, pageKey: 'compositions'),
+      (title: 'Royalties', count: royalties.length, icon: Icons.payments_outlined, pageKey: 'royalties'),
     ];
 
     Widget heading(String title, {String? subtitle, String? inlineSubtitle, Widget? trailing, double bottomGap = 10}) => Padding(
@@ -160,7 +196,7 @@ extension _CatalogOverviewPage on CatalogDataScreenState {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _openCatalogPage(item.pageKey),
+        onTap: () => openCatalogPage(item.pageKey),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -205,7 +241,7 @@ extension _CatalogOverviewPage on CatalogDataScreenState {
     }
 
     return RefreshIndicator(
-      onRefresh: _loadRecords,
+      onRefresh: loadRecords,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -247,22 +283,22 @@ extension _CatalogOverviewPage on CatalogDataScreenState {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 1),
               child: Column(children: [
-                healthRow('Releases missing UPC', missingUpc, _releases.length, Icons.qr_code_2),
-                healthRow('Releases missing artwork', missingArtwork, _releases.length, Icons.image_outlined),
-                healthRow('Tracks missing ISRC', missingIsrc, _releaseTrackCount, Icons.fingerprint),
-                healthRow('Releases without tracks', withoutTracks, _releases.length, Icons.queue_music_outlined),
+                healthRow('Releases missing UPC', missingUpc, releases.length, Icons.qr_code_2),
+                healthRow('Releases missing artwork', missingArtwork, releases.length, Icons.image_outlined),
+                healthRow('Tracks missing ISRC', missingIsrc, releaseTrackCount, Icons.fingerprint),
+                healthRow('Releases without tracks', withoutTracks, releases.length, Icons.queue_music_outlined),
               ]),
             ),
           ),
           const SizedBox(height: 12),
           heading('Recent Activity',
             bottomGap: 6,
-            trailing: TextButton(onPressed: _loadRecords, child: const Text('Refresh'))),
+            trailing: TextButton(onPressed: loadRecords, child: const Text('Refresh'))),
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
               padding: const EdgeInsets.all(14),
-              child: _recentActivity.isEmpty
+              child: recentActivity.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Column(children: [
@@ -272,10 +308,10 @@ extension _CatalogOverviewPage on CatalogDataScreenState {
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                     ]),
                   )
-                : Column(children: _recentActivity.take(6).toList().asMap().entries.map((entry) {
+                : Column(children: recentActivity.take(6).toList().asMap().entries.map((entry) {
                     final index = entry.key;
                     final item = entry.value;
-                    final isLast = index == _recentActivity.take(6).length - 1;
+                    final isLast = index == recentActivity.take(6).length - 1;
                     final kind = item['kind']?.toString() ?? 'Record';
                     final icon = switch (kind) {
                       'Artist' => Icons.person_outline,
@@ -289,7 +325,7 @@ extension _CatalogOverviewPage on CatalogDataScreenState {
                         : (item['updated_at'] ?? item['created_at']);
                     final activityText = kind + ' • ' +
                         (item['created_at'] == item['updated_at'] ? 'Added' : 'Updated') +
-                        ' • ' + _formatActivityTimestamp(timestamp);
+                        ' • ' + formatActivityTimestamp(timestamp);
                     return Padding(
                       padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -314,16 +350,16 @@ extension _CatalogOverviewPage on CatalogDataScreenState {
       ),
     );
   }
-  Widget _catalogPageFor(String page) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null) {
+  Widget catalogPageFor(String page) {
+    if (loading) return const Center(child: CircularProgressIndicator());
+    if (error != null) {
       return Center(child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text('Catalog could not be loaded'),
           const SizedBox(height: 8),
-          Text(_error!, textAlign: TextAlign.center),
-          TextButton.icon(onPressed: _loadRecords, icon: const Icon(Icons.refresh), label: const Text('Retry')),
+          Text(error!, textAlign: TextAlign.center),
+          TextButton.icon(onPressed: loadRecords, icon: const Icon(Icons.refresh), label: const Text('Retry')),
         ]),
       ));
     }
@@ -333,20 +369,20 @@ extension _CatalogOverviewPage on CatalogDataScreenState {
     if (PartnersRecordsScreen.pageNames.contains(page)) {
       return PartnersRecordsScreen(host: this, pageName: page);
     }
-    return _overviewPage();
+    return overviewPage();
   }
 
 }
 
-extension _CatalogSearchActions on CatalogDataScreenState {
-  Future<void> _editRelease(Map<String,Object?> row) => _openForm('Release',existing:row);
-  Future<void> _editNamedRecord(String kind,Map<String,Object?> row) => _openForm(kind,existing:row);
+extension CatalogSearchActions on CatalogDataScreenState {
+  Future<void> editRelease(Map<String,Object?> row) => openForm('Release',existing:row);
+  Future<void> editNamedRecord(String kind,Map<String,Object?> row) => openForm(kind,existing:row);
 
-  String _filterModeFor(String tab) => _tabFilterModes[tab] ?? 'All';
+  String filterModeFor(String tab) => tabFilterModes[tab] ?? 'All';
 
-  List<Map<String, Object?>> _visibleRows(List<Map<String, Object?>> rows, String tab) {
-    final query = (_tabSearchQueries[tab] ?? '').trim().toLowerCase();
-    final filterMode = _filterModeFor(tab);
+  List<Map<String, Object?>> visibleRows(List<Map<String, Object?>> rows, String tab) {
+    final query = (tabSearchQueries[tab] ?? '').trim().toLowerCase();
+    final filterMode = filterModeFor(tab);
     return rows.where((row) {
       if (filterMode != 'All') {
         if (tab == 'Releases' &&
@@ -369,33 +405,33 @@ extension _CatalogSearchActions on CatalogDataScreenState {
   }
 
 
-  void _toggleSearch() {
-    final tab = _activeTabName;
-    final opening = !_searchOpen;
-    _setState(() {
+  void toggleSearch() {
+    final tab = activeTabName;
+    final opening = !searchOpen;
+    setState(() {
       if (tab == 'Catalog') {
-        _overviewSearchOpen = opening;
+        overviewSearchOpen = opening;
         if (!opening) {
-          _searchQuery = '';
-          _searchFilter = 'All';
+          searchQuery = '';
+          searchFilter = 'All';
         }
       } else {
         if (opening) {
-          _openTabSearches.add(tab);
+          openTabSearches.add(tab);
         } else {
-          _openTabSearches.remove(tab);
-          _tabSearchQueries.remove(tab);
-          _tabFilterModes.remove(tab);
+          openTabSearches.remove(tab);
+          tabSearchQueries.remove(tab);
+          tabFilterModes.remove(tab);
         }
       }
-      _searchController.text = opening
-          ? (tab == 'Catalog' ? _searchQuery : (_tabSearchQueries[tab] ?? ''))
+      searchController.text = opening
+          ? (tab == 'Catalog' ? searchQuery : (tabSearchQueries[tab] ?? ''))
           : '';
     });
   }
 
   Future<List<Map<String, Object?>>> searchCatalogRecords(String query) async {
-    if (_loading || _error != null) await _loadRecords();
+    if (loading || error != null) await loadRecords();
     final terms = query.toLowerCase().split(RegExp(r'\\s+')).where((term) => term.isNotEmpty).toList();
     final results = <Map<String, Object?>>[];
     void addRows(List<Map<String, Object?>> rows, String kind, String Function(Map<String, Object?>) title,
@@ -407,26 +443,26 @@ extension _CatalogSearchActions on CatalogDataScreenState {
         }
       }
     }
-    addRows(_artists, 'Artist', (r) => r['display_name']?.toString() ?? '',
+    addRows(artists, 'Artist', (r) => r['display_name']?.toString() ?? '',
       (r) => [r['display_name']?.toString(), r['legal_name']?.toString(), r['notes']?.toString()],
       (r) => r['legal_name']?.toString() ?? 'Artist');
-    addRows(_labels, 'Label', (r) => r['name']?.toString() ?? '',
+    addRows(labels, 'Label', (r) => r['name']?.toString() ?? '',
       (r) => [r['name']?.toString(), r['notes']?.toString()], (_) => 'Record label');
-    addRows(_companies, 'Company', (r) => r['name']?.toString() ?? '',
+    addRows(companies, 'Company', (r) => r['name']?.toString() ?? '',
       (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString(), r['notes']?.toString()],
       (_) => 'Company');
-    addRows(_distributors, 'Distributor', (r) => r['name']?.toString() ?? '',
+    addRows(distributors, 'Distributor', (r) => r['name']?.toString() ?? '',
       (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString(), r['notes']?.toString()],
       (_) => 'Distributor');
-    addRows(_releases, 'Release', (r) => r['title']?.toString() ?? '',
+    addRows(releases, 'Release', (r) => r['title']?.toString() ?? '',
       (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(),
         r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString(), r['notes']?.toString()],
       (r) => [r['release_type']?.toString(), r['upc']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
-    addRows(_compositions, 'Composition', (r) => r['title']?.toString() ?? '',
+    addRows(compositions, 'Composition', (r) => r['title']?.toString() ?? '',
       (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(),
         r['composers']?.toString(), r['lyricists']?.toString(), r['notes']?.toString()],
       (r) => ['ISWC: ${r['iswc'] ?? 'Not assigned'}', r['publisher_name']?.toString()].where((v) => (v ?? '').isNotEmpty).join(' • '));
-    addRows(_royalties, 'Royalty', (r) => ((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'] ?? '').toString(),
+    addRows(royalties, 'Royalty', (r) => ((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'] ?? '').toString(),
       (r) => [((r['type'] == 'publisher' ? r['publisher'] : r['distributor']) ?? r['rights_holder_name'] ?? r['payee_name'])?.toString(), r['asset_type']?.toString(), r['asset_id']?.toString(),
         r['currency_code']?.toString(), r['net_amount']?.toString(), r['payable_amount']?.toString(), r['status']?.toString(),
         r['reference']?.toString(), r['period_start']?.toString(), r['period_end']?.toString(), r['notes']?.toString()],      (r) => [r['asset_type']?.toString(), r['currency_code']?.toString(), r['net_amount']?.toString(), r['status']?.toString()]
@@ -435,24 +471,24 @@ extension _CatalogSearchActions on CatalogDataScreenState {
   }
 
   Future<void> openSearchResult(Map<String, Object?> result) async {
-    _resetPageStack(_activeTabName);
+    resetPageStack(activeTabName);
     final row = result['row'] as Map<String, Object?>;
     final kind = result['kind']?.toString() ?? '';
     switch (kind) {
-      case 'Artist': await _showArtist(row); break;
-      case 'Label': await _showLabel(row); break;
-      case 'Company': await _showNamedRecord('Company', row); break;
-      case 'Distributor': await _showNamedRecord('Distributor', row); break;
-      case 'Release': await _showRelease(row); break;
-      case 'Composition': await _openForm('Composition', existing: row); break;
-      case 'Royalty': await _editRoyalty(row); break;
+      case 'Artist': await showArtist(row); break;
+      case 'Label': await showLabel(row); break;
+      case 'Company': await showNamedRecord('Company', row); break;
+      case 'Distributor': await showNamedRecord('Distributor', row); break;
+      case 'Release': await showRelease(row); break;
+      case 'Composition': await openForm('Composition', existing: row); break;
+      case 'Royalty': await editRoyalty(row); break;
     }
   }
 
-  Future<void> openAddSheet({int initialIndex = 2}) async => _openPlusSheet(initialIndex: initialIndex);
+  Future<void> openAddSheet({int initialIndex = 2}) async => openPlusSheet(initialIndex: initialIndex);
 
-  List<Map<String, Object?>> _overviewSearchResults() {
-    final query = _searchQuery.trim().toLowerCase();
+  List<Map<String, Object?>> overviewSearchResults() {
+    final query = searchQuery.trim().toLowerCase();
     if (query.isEmpty) return [];
     final results = <Map<String, Object?>>[];
     void addRows(List<Map<String, Object?>> rows, String kind, String Function(Map<String, Object?>) name, List<String?> Function(Map<String, Object?>) fields) {
@@ -462,27 +498,27 @@ extension _CatalogSearchActions on CatalogDataScreenState {
         }
       }
     }
-    addRows(_artists, 'Artist', (r) => r['display_name']?.toString() ?? '', (r) => [r['display_name']?.toString(), r['legal_name']?.toString()]);
-    addRows(_labels, 'Label', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString()]);
-    addRows(_companies, 'Company', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString()]);
-    addRows(_distributors, 'Distributor', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString()]);
-    addRows(_releases, 'Release', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(), r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString()]);
-    addRows(_compositions, 'Composition', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(), r['composers']?.toString(), r['lyricists']?.toString()]);
+    addRows(artists, 'Artist', (r) => r['display_name']?.toString() ?? '', (r) => [r['display_name']?.toString(), r['legal_name']?.toString()]);
+    addRows(labels, 'Label', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString()]);
+    addRows(companies, 'Company', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString()]);
+    addRows(distributors, 'Distributor', (r) => r['name']?.toString() ?? '', (r) => [r['name']?.toString(), r['website']?.toString(), r['contact_person']?.toString()]);
+    addRows(releases, 'Release', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['release_type']?.toString(), r['upc']?.toString(), r['label_name']?.toString(), r['company_name']?.toString(), r['distributor_name']?.toString()]);
+    addRows(compositions, 'Composition', (r) => r['title']?.toString() ?? '', (r) => [r['title']?.toString(), r['iswc']?.toString(), r['publisher_name']?.toString(), r['composers']?.toString(), r['lyricists']?.toString()]);
     return results;
   }
 
-  List<Map<String, Object?>> _filteredOverviewSearchResults() {
-    final results = _overviewSearchResults();
-    if (_searchFilter == 'All') return results;
-    final kind = _searchFilter == 'Companies' ? 'Company' : _searchFilter == 'Distributors' ? 'Distributor' : _searchFilter.substring(0, _searchFilter.length - 1);
+  List<Map<String, Object?>> filteredOverviewSearchResults() {
+    final results = overviewSearchResults();
+    if (searchFilter == 'All') return results;
+    final kind = searchFilter == 'Companies' ? 'Company' : searchFilter == 'Distributors' ? 'Distributor' : searchFilter.substring(0, searchFilter.length - 1);
     return results.where((result) => result['kind'] == kind).toList();
   }
 
 
-  void _openCatalogPage(String pageKey) {
-    final page = CatalogDataScreen._pageNamesByKey[pageKey];
-    if (page == null || !CatalogDataScreenState._catalogTabNames.contains(page)) return;
-    _showCatalogPage(page);
+  void openCatalogPage(String pageKey) {
+    final page = CatalogDataScreen.pageNamesByKey[pageKey];
+    if (page == null || !CatalogDataScreenState.catalogTabNames.contains(page)) return;
+    showCatalogPage(page);
   }
 
 

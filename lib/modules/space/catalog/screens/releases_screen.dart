@@ -1,7 +1,43 @@
-part of 'catalog_data_screen.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import '../widgets/catalog_plus_sheet.dart';
+import '../widgets/catalog_forms.dart';
+import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
+import '../services/catalog_service.dart';
+import '../services/catalog_management_data.dart';
+import '../services/industry_partners_data.dart';
+import '../services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'catalog_screen.dart';
+import 'catalog_list.dart';
+import 'partners_screen.dart';
+import 'catalog_form_actions.dart';
+import 'artists_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'releases_screen.dart';
+import 'compositions_screen.dart';
+import 'tracks_screen.dart';
+import 'contributors_screen.dart';
+import 'royalties_screen.dart';
+import 'labels_screen.dart';
+import 'companies_screen.dart';
+import 'publishers_screen.dart';
+import 'distributors_screen.dart';
+import 'catalog_data_screen.dart';
 
-extension _ReleaseCrud on CatalogDataScreenState {
-  Future<Map<String, Object?>> _releaseFormValues(
+extension ReleaseCrud on CatalogDataScreenState {
+  Future<Map<String, Object?>> releaseFormValues(
     Map<String, Object?>? existing,
   ) async => {
     'name': existing?['title'],
@@ -17,14 +53,14 @@ extension _ReleaseCrud on CatalogDataScreenState {
     'artworkPath': existing?['artwork_path'],
     'mainArtistId': existing?['main_artist_id'],
     if (existing != null) ...{
-      'tracks': await _service.releaseTracks(existing['id'].toString()),
-      'platformIds': await _service.releasePlatformIds(existing['id'].toString()),
+      'tracks': await service.releaseTracks(existing['id'].toString()),
+      'platformIds': await service.releasePlatformIds(existing['id'].toString()),
       'releasePlatformTerritories':
-          await _service.releasePlatformTerritories(existing['id'].toString()),
+          await service.releasePlatformTerritories(existing['id'].toString()),
     },
   };
 
-  Future<void> _saveReleaseEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+  Future<void> saveReleaseEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();
     final notes = rawNotes.isEmpty ? null : rawNotes;
@@ -60,43 +96,43 @@ extension _ReleaseCrud on CatalogDataScreenState {
             }
           }
           if (editing) {
-            await _service.updateRelease(id: existing!['id'].toString(), title: name,
+            await service.updateRelease(id: existing!['id'].toString(), title: name,
               releaseType: releaseType, releaseDate: date.isEmpty ? null : date,
               upc: upc.isEmpty ? null : upc, labelId: labelId, companyId: companyId,
               distributorId: distributorId, notes: notes, artworkPath: artworkPath,
               mainArtistId: data['mainArtistId']?.toString(),
               clearArtwork: data['clearArtwork'] == true);
-            await _service.replaceReleaseTracks(existing['id'].toString(),
+            await service.replaceReleaseTracks(existing['id'].toString(),
               trackValues);
-            await _service.replaceReleasePlatforms(existing['id'].toString(),
+            await service.replaceReleasePlatforms(existing['id'].toString(),
               (data['platformIds'] as List?)?.map((value) => value.toString()).toList() ?? const [],
               distribution: platformTerritoryConfig);
           } else {
-            final releaseId = await _service.createRelease(title: name, releaseType: releaseType,
+            final releaseId = await service.createRelease(title: name, releaseType: releaseType,
               releaseDate: date.isEmpty ? null : date, upc: upc.isEmpty ? null : upc,
               labelId: labelId, companyId: companyId, distributorId: distributorId, notes: notes,
               artworkPath: artworkPath, mainArtistId: data['mainArtistId']?.toString());
-            await _service.replaceReleaseTracks(releaseId,
+            await service.replaceReleaseTracks(releaseId,
               trackValues);
-            await _service.replaceReleasePlatforms(releaseId,
+            await service.replaceReleasePlatforms(releaseId,
               (data['platformIds'] as List?)?.map((value) => value.toString()).toList() ?? const [],
               distribution: platformTerritoryConfig);
           }
   }
-  Future<void> _deleteReleaseRecord(Map<String, Object?> row) async {
-    await _service.deleteCatalogRecord('Release', row['id'].toString());
+  Future<void> deleteReleaseRecord(Map<String, Object?> row) async {
+    await service.deleteCatalogRecord('Release', row['id'].toString());
   }
 }
 
 
-extension _ReleaseDetails on CatalogDataScreenState {
-Future<void> _showRelease(Map<String, Object?> release) async {
+extension ReleaseDetails on CatalogDataScreenState {
+Future<void> showRelease(Map<String, Object?> release) async {
     final id = release['id'].toString();
     final releaseType = release['release_type']?.toString() ?? '';
     final displayReleaseType = releaseType.isEmpty
         ? releaseType
         : '${releaseType[0].toUpperCase()}${releaseType.substring(1)}';
-    final tracks = await _service.releaseTracks(id);
+    final tracks = await service.releaseTracks(id);
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
@@ -143,8 +179,8 @@ Future<void> _showRelease(Map<String, Object?> release) async {
 }
 
 
-extension _ReleasesRead on CatalogDataScreenState {
-  Widget _releasesPage() => _catalogList(_visibleRows(_releases, 'Releases'), (release) => _namedEntityListTile(row: release, kind: 'Release', title: release['title'].toString(), subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}', icon: Icons.album_outlined, onTap: () => _showRelease(release), onEdit: () => _editRelease(release)), 'No releases yet', 'Add a Single, EP or Album to start your music catalog.', Icons.album_outlined, tabName: 'Releases', listLayout: true);
+extension ReleasesRead on CatalogDataScreenState {
+  Widget releasesPage() => catalogList(visibleRows(releases, 'Releases'), (release) => namedEntityListTile(row: release, kind: 'Release', title: release['title'].toString(), subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}', icon: Icons.album_outlined, onTap: () => showRelease(release), onEdit: () => editRelease(release)), 'No releases yet', 'Add a Single, EP or Album to start your music catalog.', Icons.album_outlined, tabName: 'Releases', listLayout: true);
 }
 
 /// Dedicated entry page for Releases records.

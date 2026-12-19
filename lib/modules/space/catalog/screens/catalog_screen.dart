@@ -55,6 +55,7 @@ class CatalogRecordsScreen extends StatelessWidget {
   static const pageNames = <String>{
     'Artists', 'Stores / Platforms', 'Releases', 'Tracks',
     'Contributors', 'Compositions', 'Royalties',
+    'Labels', 'Companies', 'Publishers', 'Distributors',
   };
 
   @override
@@ -201,6 +202,7 @@ extension CatalogSearchActions on CatalogDataScreenState {
       case 'Label': await showLabel(row); break;
       case 'Company': await showCompany(row); break;
       case 'Distributor': await showDistributor(row); break;
+      case 'Publisher': await showPublisher(row); break;
       case 'Release': await showRelease(row); break;
       case 'Composition': await openForm('Composition', existing: row); break;
       case 'Royalty': await editRoyalty(row); break;

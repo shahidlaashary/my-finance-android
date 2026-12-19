@@ -1,8 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
-
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
@@ -10,7 +8,6 @@ import 'package:path_provider/path_provider.dart';
 import '../widgets/catalog_plus_sheet.dart';
 import '../widgets/catalog_forms.dart';
 import '../widgets/royalty_forms.dart';
-
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import '../services/catalog_service.dart';
@@ -22,34 +19,33 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'artists_page.dart';
+import 'stores_platforms_page.dart';
+import 'releases_page.dart';
+import 'compositions_page.dart';
+import 'tracks_page.dart';
+import 'contributors_page.dart';
+import 'royalties_page.dart';
+import 'labels_page.dart';
+import 'companies_page.dart';
+import 'publishers_page.dart';
+import 'distributors_page.dart';
 
 part 'catalog_screen.dart';
 part 'catalog_list.dart';
 part 'partners_screen.dart';
-
 part 'catalog_form_actions.dart';
 part 'artists_screen.dart';
-import 'artists_page.dart';
 part 'stores_platforms_screen.dart';
-import 'stores_platforms_page.dart';
 part 'releases_screen.dart';
-import 'releases_page.dart';
 part 'compositions_screen.dart';
-import 'compositions_page.dart';
 part 'tracks_screen.dart';
-import 'tracks_page.dart';
 part 'contributors_screen.dart';
-import 'contributors_page.dart';
 part 'royalties_screen.dart';
-import 'royalties_page.dart';
 part 'labels_screen.dart';
-import 'labels_page.dart';
 part 'companies_screen.dart';
-import 'companies_page.dart';
 part 'publishers_screen.dart';
-import 'publishers_page.dart';
 part 'distributors_screen.dart';
-import 'distributors_page.dart';
 
 /// Shared Catalog page host. Each page is opened through a stable key.
 class CatalogDataScreen extends StatefulWidget {

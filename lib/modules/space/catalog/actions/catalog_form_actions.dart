@@ -20,7 +20,6 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
-import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
@@ -30,6 +29,20 @@ import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dar
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 
 extension CatalogFormActions on CatalogSectionState {
+  Future<List<Map<String, Object?>>> createCompanyReference(String name) async {
+    await industryPartnersService.createCompany(name);
+    final updated = await industryPartnersService.companies();
+    if (mounted) updateView(() => companies = updated);
+    return updated;
+  }
+
+  Future<List<Map<String, Object?>>> createPublisherReference(String name) async {
+    await industryPartnersService.createPublisher(name);
+    final updated = await industryPartnersService.publishers();
+    if (mounted) updateView(() => publishers = updated);
+    return updated;
+  }
+
   Future<void> editRelease(Map<String, Object?> row) => openForm('Release', existing: row);
   Future<void> editNamedRecord(String kind, Map<String, Object?> row) => openForm(kind, existing: row);
 
@@ -130,10 +143,6 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
 Future<void> openEmptyEntry(String kind) async {
     if (kind == 'Contributor') {
       await openContributorProfileEditor();
-      return;
-    }
-    if (const {'Company', 'Label', 'Publisher', 'Distributor'}.contains(kind)) {
-      await openIndustryPartnerForm(kind);
       return;
     }
     if (kind == 'Royalty') {

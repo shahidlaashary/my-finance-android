@@ -487,7 +487,7 @@ extension RoyaltiesRead on CatalogSectionState {
                     SizedBox(width: cardWidth, child: _royaltyMetric(context, 'Payable', payable.length.toString(), Icons.north_east_rounded)),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

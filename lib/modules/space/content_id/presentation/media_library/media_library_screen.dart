@@ -345,6 +345,52 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
       appBar: SpaceAppBar(
         title: const Text('Media Library'),
         actions: [
+          PopupMenuButton<MediaType>(
+                    tooltip: 'Import media',
+                    onSelected: _pickAndImport,
+                    padding: EdgeInsets.zero,
+                    menuPadding: const EdgeInsets.symmetric(vertical: 3),
+                    constraints: const BoxConstraints(minWidth: 148, maxWidth: 148),
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        value: MediaType.audio,
+                        height: 42,
+                        child: Row(
+                          children: [
+                            Icon(Icons.audio_file_outlined,
+                                size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            const SizedBox(width: 9),
+                            const Text('Import Audio', style: TextStyle(fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: MediaType.video,
+                        height: 42,
+                        child: Row(
+                          children: [
+                            Icon(Icons.video_file_outlined,
+                                size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            const SizedBox(width: 9),
+                            const Text('Import Video', style: TextStyle(fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: MediaType.image,
+                        height: 42,
+                        child: Row(
+                          children: [
+                            Icon(Icons.image_outlined,
+                                size: 17, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            const SizedBox(width: 9),
+                            const Text('Import Image', style: TextStyle(fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                    ],
+                    icon: const Icon(Icons.add_rounded),
+                  ),,
           IconButton(
             tooltip: 'Refresh',
             onPressed: _load,
@@ -457,47 +503,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                                     ),
                                     title: Text(
                                       file.originalName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    subtitle: Text(
-                                      '${file.mediaType.name[0].toUpperCase()}${file.mediaType.name.substring(1)} • ${_formatBytes(file.fileSizeBytes)} • ${file.importStatus.name}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    trailing: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        if (file.mediaType != MediaType.image)
-                                          IconButton(
-                                            tooltip: _playingMediaId == file.id
-                                                ? 'Pause media'
-                                                : 'Play media',
-                                            onPressed: () => _playMedia(file),
-                                            icon: Icon(
-                                              _playingMediaId == file.id
-                                                  ? Icons.pause_circle_outline_rounded
-                                                  : Icons.play_circle_outline_rounded,
-                                            ),
-                                          ),
-                                        IconButton(
-                                          tooltip: 'Delete media',
-                                          onPressed: () => _deleteMedia(file),
-                                          icon: const Icon(Icons.delete_outline_rounded),
-                                        ),
-                                      ],
-                                    ),
-                                    onTap: () => _showDetails(file),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-          ),
-        ],
-      ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 66),
+           padding: const EdgeInsets.only(bottom: 66),
         child: PopupMenuButton<MediaType>(
           tooltip: 'Import media',
           onSelected: _pickAndImport,

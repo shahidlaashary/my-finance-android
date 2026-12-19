@@ -398,7 +398,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           if (!mounted) return;
                           _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(
-                            builder: (_) => _catalogPageForKey('artists', initialAction: 'add'),
+                            builder: (_) => _catalogPageForKey('releases', initialAction: 'add'),
                           ));
                         });
                       }

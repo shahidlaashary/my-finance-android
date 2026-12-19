@@ -7,9 +7,9 @@ import 'claims_screen.dart';
 import 'territories_screen.dart';
 import 'reports_screen.dart';
 
-/// Rights Management card hub. Record CRUD lives in each dedicated Rights screen.
-class RightsManagementScreen extends StatelessWidget {
-  const RightsManagementScreen({super.key});
+/// Rights section hub. Record CRUD lives in each dedicated Rights screen.
+class RightsHubScreen extends StatelessWidget {
+  const RightsHubScreen({super.key});
 
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context, rootNavigator: true).push(
@@ -23,7 +23,7 @@ class RightsManagementScreen extends StatelessWidget {
     'licenses' => const LicenseScreen(),
     'claims' => const ClaimsScreen(),
     'territories' => const TerritoriesScreen(),
-    _ => throw ArgumentError.value(key, 'key', 'Unknown rights management page'),
+    _ => throw ArgumentError.value(key, 'key', 'Unknown rights page'),
   };
 
   static const _recordTypes = <({String title, String key, IconData icon})>[
@@ -37,7 +37,7 @@ class RightsManagementScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SpaceAppBar(title: const Text('Rights Management')),
+      appBar: SpaceAppBar(title: const Text('Rights')),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         itemCount: _recordTypes.length + 1,

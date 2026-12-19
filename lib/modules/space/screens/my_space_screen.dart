@@ -355,12 +355,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       } else if (type == 'agreement') {
                         _openAgreementForm();
                       } else if (type == 'catalog') {
-                        _selectTab(2);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           if (!mounted) return;
-                          _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(
-                            builder: (_) => _catalogPageForKey('releases', initialAction: 'add'),
-                          ));
+                          _pushRootSpacePage(
+                            _catalogPageForKey('releases', initialAction: 'add'),
+                          );
                         });
                       }
                     },

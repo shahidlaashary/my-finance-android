@@ -29,10 +29,6 @@ import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dar
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
 
 abstract interface class CatalogSectionHost {
   String get initialPage;
@@ -71,8 +67,14 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
 
   Widget buildCatalogPage(String page) => ValueListenableBuilder<int>(
         valueListenable: viewRevision,
-        builder: (_, __, ___) => catalogPageFor(page),
+        builder: (_, __, ___) => buildSectionPage(page) ?? const SizedBox.shrink(),
       );
+
+  Widget? buildSectionPage(String page) => catalogPageFor(page);
+
+  Future<void> handleInitialSearchResult(Map<String, Object?> result) async {
+    await openSearchResult(result);
+  }
 
   bool get canGoBack =>
       pageNavigatorKey.currentState?.canPop() ?? false;
@@ -157,7 +159,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
       if (host.initialAction == 'add') {
         await openAddSheet();
       } else if (host.initialSearchResult != null) {
-        await openSearchResult(host.initialSearchResult!);
+        await handleInitialSearchResult(host.initialSearchResult!);
       }
     });
   }

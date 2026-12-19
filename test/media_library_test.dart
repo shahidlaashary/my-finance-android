@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_reference_cleanup_service.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/ai_music_database_schema.dart';
+import 'package:my_finance/modules/space/ai_music/infrastructure/database/ai_music_database_schema.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/database/database_schema.dart';

@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/studio/application/services/studio_recording_service.dart';
-import 'package:my_finance/modules/studio/infrastructure/database/ai_music_database_schema.dart';
+import 'package:my_finance/modules/space/ai_music/application/services/studio_recording_service.dart';
+import 'package:my_finance/modules/space/ai_music/infrastructure/database/ai_music_database_schema.dart';
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

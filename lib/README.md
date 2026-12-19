@@ -18,8 +18,8 @@ This directory contains the Flutter application source code, organized into appl
 - `modules/committee/` — committee cycles, members, installments and payouts.
 - `modules/installments/` — installment contracts and payments.
 - `modules/partners/` — partner profiles and linked financial records.
-- `modules/space/` — My Space, including Docs, Work (Agreements), the Business Catalog and Content ID. Content ID database tables are stored in My Space's `space.db`.
-- `modules/studio/` — Studio creative tools, recording and AI Music.
+- `modules/space/` — My Space, including Docs, Work (Agreements), the Business Catalog, Content ID and AI Music. Content ID database tables are stored in My Space's `space.db`.
+- `modules/space/ai_music/` — AI Music creative tools, generation, recording and audio production.
 - `modules/space/content_id/` — Content ID domain schema, media library, audio/video fingerprinting and matching, reference library, processing queue and fingerprint management; its database connection is owned by `MySpaceService`.
 - `modules/space/catalog/` — Business Catalog and rights-management domain code. The Business Catalog UI and catalog services are owned by My Space.
 - `modules/staff/` — staff profiles, attendance and salary records.
@@ -65,7 +65,7 @@ The repository-root `test/` directory contains the centralized automated test su
 - Android is the active development and APK testing target.
 - Finance uses the shared `DatabaseManager` connection and local `finance.db`.
 - My Space owns `space.db`, including Docs, Agreements, Catalog and all Content ID tables.
-- Studio uses its own `studio.db` for recordings and AI Music data.
+- AI Music is part of My Space and uses its own `studio.db` for AI Music projects and recordings.
 - Database migrations, legacy-schema compatibility and fallback paths are not part of the current development setup unless explicitly requested.
 - Cloud synchronization is not currently a complete production feature.
 - Backup and Restore are disabled during testing; test data is disposable. Recycle Bin remains an active app feature.

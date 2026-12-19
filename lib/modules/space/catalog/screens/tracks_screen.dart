@@ -331,9 +331,17 @@ extension _TracksRead on CatalogDataScreenState {
 /// Dedicated entry page for Tracks records.
 
 class TracksScreen extends StatelessWidget {
-  const TracksScreen({super.key});
+  const TracksScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Tracks', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Tracks',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

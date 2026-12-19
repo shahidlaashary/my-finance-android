@@ -105,13 +105,13 @@ extension CatalogSharedLists on CatalogDataScreenState {
                 tooltip: 'Clear search',
                 onPressed: () {
                   searchController.clear();
-                  setState(() => tabSearchQueries.remove(tab));
+                  updateView(() => tabSearchQueries.remove(tab));
                 },
                 icon: const Icon(Icons.clear),
               ),
               border: const OutlineInputBorder(),
             ),
-            onChanged: (value) => setState(() => tabSearchQueries[tab] = value),
+            onChanged: (value) => updateView(() => tabSearchQueries[tab] = value),
           ),
           if (options.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -124,7 +124,7 @@ extension CatalogSharedLists on CatalogDataScreenState {
                     label: Text(option),
                     selected: filterMode == option,
                     visualDensity: VisualDensity.compact,
-                    onSelected: (_) => setState(() => tabFilterModes[tab] = option),
+                    onSelected: (_) => updateView(() => tabFilterModes[tab] = option),
                   ),
                 )).toList(),
               ),
@@ -163,7 +163,7 @@ extension CatalogSharedLists on CatalogDataScreenState {
         onTap: selectionMode ? () => toggleRecordSelection(kind, row) : onTap,
         onLongPress: () {
           if (!selectionMode) {
-            setState(() {
+            updateView(() {
               selectionMode = true;
               selectedRecords.clear();
             });
@@ -220,7 +220,7 @@ extension CatalogSharedLists on CatalogDataScreenState {
             : () => showArtist(artist),
         onLongPress: () {
           if (!selectionMode) {
-            setState(() {
+            updateView(() {
               selectionMode = true;
               selectedRecords.clear();
             });
@@ -417,7 +417,7 @@ extension CatalogSharedLists on CatalogDataScreenState {
 
   void toggleRecordSelection(String kind, Map<String, Object?> row) {
     final id = row['id'].toString();
-    setState(() {
+    updateView(() {
       final ids = selectedRecords.putIfAbsent(kind, () => <String>{});
       if (!ids.add(id)) ids.remove(id);
       if (ids.isEmpty) selectedRecords.remove(kind);
@@ -428,7 +428,7 @@ extension CatalogSharedLists on CatalogDataScreenState {
     final selected = selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
     return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: InkWell(
       onTap: selectionMode ? () => toggleRecordSelection(kind, row) : onTap,
-      onLongPress: () { if (!selectionMode) setState(() { selectionMode = true; selectedRecords.clear(); }); toggleRecordSelection(kind, row); },
+      onLongPress: () { if (!selectionMode) updateView(() { selectionMode = true; selectedRecords.clear(); }); toggleRecordSelection(kind, row); },
       child: Padding(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [SizedBox(width: 34, height: 34, child: FittedBox(child: leading)), const Spacer(),
           if (selectionMode) Checkbox(visualDensity: VisualDensity.compact, value: selected, onChanged: (_) => toggleRecordSelection(kind, row))

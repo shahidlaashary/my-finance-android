@@ -1,3 +1,5 @@
+part of 'catalog_data_screen.dart';
+
 extension _CatalogSharedLists on CatalogDataScreenState {
   Widget _empty(
     String title,

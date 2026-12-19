@@ -60,4 +60,7 @@ extension _ReleaseCrud on CatalogDataScreenState {
               distribution: platformTerritoryConfig);
           }
   }
+  Future<void> _deleteReleaseRecord(Map<String, Object?> row) async {
+    await _service.deleteCatalogRecord('Release', row['id'].toString());
+  }
 }

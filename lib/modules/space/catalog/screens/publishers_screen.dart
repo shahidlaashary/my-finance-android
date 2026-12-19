@@ -55,9 +55,17 @@ extension _PublishersRead on CatalogDataScreenState {
 }
 
 class PublishersScreen extends StatelessWidget {
-  const PublishersScreen({super.key});
+  const PublishersScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Publishers', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Publishers',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

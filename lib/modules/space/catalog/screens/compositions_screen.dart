@@ -1,7 +1,43 @@
-part of 'catalog_data_screen.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import '../widgets/catalog_plus_sheet.dart';
+import '../widgets/catalog_forms.dart';
+import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
+import '../services/catalog_service.dart';
+import '../services/catalog_management_data.dart';
+import '../services/industry_partners_data.dart';
+import '../services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'catalog_screen.dart';
+import 'catalog_list.dart';
+import 'partners_screen.dart';
+import 'catalog_form_actions.dart';
+import 'artists_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'releases_screen.dart';
+import 'compositions_screen.dart';
+import 'tracks_screen.dart';
+import 'contributors_screen.dart';
+import 'royalties_screen.dart';
+import 'labels_screen.dart';
+import 'companies_screen.dart';
+import 'publishers_screen.dart';
+import 'distributors_screen.dart';
+import 'catalog_data_screen.dart';
 
-extension _CompositionCrud on CatalogDataScreenState {
-  Future<Map<String, Object?>> _compositionFormValues(
+extension CompositionCrud on CatalogDataScreenState {
+  Future<Map<String, Object?>> compositionFormValues(
     Map<String, Object?>? existing,
   ) async {
     final values = <String, Object?>{
@@ -18,7 +54,7 @@ extension _CompositionCrud on CatalogDataScreenState {
       'publisherId': existing?['publisher_id'],
     };
     if (existing != null) {
-      final creditRows = await _compositionService
+      final creditRows = await compositionService
           .creditsForComposition(existing['id'].toString());
       final grouped = <String, List<String>>{};
       for (final row in creditRows) {
@@ -30,7 +66,7 @@ extension _CompositionCrud on CatalogDataScreenState {
     return values;
   }
 
-  Future<void> _saveCompositionEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+  Future<void> saveCompositionEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();
     final notes = rawNotes.isEmpty ? null : rawNotes;
@@ -46,7 +82,7 @@ extension _CompositionCrud on CatalogDataScreenState {
           final arrangementDetails = data['arrangementDetails']?.toString();
           final includedCompositionsJson = data['includedCompositions']?.toString() ?? '[]';
           if (editing) {
-            await _compositionService.updateComposition(
+            await compositionService.updateComposition(
               id: existing['id'].toString(), title: name,
               iswc: iswc.isEmpty ? null : iswc,
               publisherName: publisher.isEmpty ? null : publisher,
@@ -61,7 +97,7 @@ extension _CompositionCrud on CatalogDataScreenState {
               credits: credits,
             );
           } else {
-            await _compositionService.createComposition(
+            await compositionService.createComposition(
               title: name, iswc: iswc.isEmpty ? null : iswc,
               publisherName: publisher.isEmpty ? null : publisher,
               publisherId: publisherId,
@@ -76,15 +112,15 @@ extension _CompositionCrud on CatalogDataScreenState {
             );
           }
   }
-  Future<void> _deleteCompositionRecord(Map<String, Object?> row) async {
-    await _compositionService.deleteComposition(row['id'].toString());
+  Future<void> deleteCompositionRecord(Map<String, Object?> row) async {
+    await compositionService.deleteComposition(row['id'].toString());
   }
 }
 
 
-extension _CompositionDetails on CatalogDataScreenState {
-Future<void> _showComposition(Map<String, Object?> composition) async {
-    final credits = await _compositionService.creditsForComposition(
+extension CompositionDetails on CatalogDataScreenState {
+Future<void> showComposition(Map<String, Object?> composition) async {
+    final credits = await compositionService.creditsForComposition(
       composition['id'].toString(),
     );
     if (!mounted) return;
@@ -157,8 +193,8 @@ Future<void> _showComposition(Map<String, Object?> composition) async {
 }
 
 
-extension _CompositionsRead on CatalogDataScreenState {
-  Widget _compositionsPage() => _catalogList(_visibleRows(_compositions, 'Compositions'), (composition) => _namedEntityListTile(row: composition, kind: 'Composition', title: composition['title'].toString(), subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}', icon: Icons.library_music_outlined, onTap: () => _showComposition(composition), onEdit: () => _openForm('Composition', existing: composition)), 'No compositions yet', 'Register compositions, composers, lyricists, ISWC and publishing details.', Icons.library_music_outlined, tabName: 'Compositions', listLayout: true);
+extension CompositionsRead on CatalogDataScreenState {
+  Widget compositionsPage() => catalogList(visibleRows(compositions, 'Compositions'), (composition) => namedEntityListTile(row: composition, kind: 'Composition', title: composition['title'].toString(), subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}', icon: Icons.library_music_outlined, onTap: () => showComposition(composition), onEdit: () => openForm('Composition', existing: composition)), 'No compositions yet', 'Register compositions, composers, lyricists, ISWC and publishing details.', Icons.library_music_outlined, tabName: 'Compositions', listLayout: true);
 }
 
 /// Dedicated entry page for Compositions records.

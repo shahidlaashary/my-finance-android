@@ -24,12 +24,12 @@ extension PublishersScreenCrud on CatalogDataScreenState {
     final address = (data['address'] as String? ?? '').trim();
     final country = (data['country'] as String? ?? '').trim();
     if (existing != null) {
-      await service.updatePublisher(existing['id'].toString(), name,
+      await industryPartnersService.updatePublisher(existing['id'].toString(), name,
         website: website.isEmpty ? null : website, contactPerson: contactPerson.isEmpty ? null : contactPerson,
         email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
         address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
     } else {
-      await service.createPublisher(name,
+      await industryPartnersService.createPublisher(name,
         website: website.isEmpty ? null : website, contactPerson: contactPerson.isEmpty ? null : contactPerson,
         email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
         address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
@@ -37,7 +37,7 @@ extension PublishersScreenCrud on CatalogDataScreenState {
   }
 
   Future<void> deletePublishersRecord(Map<String, Object?> row) async {
-    await service.deleteCatalogRecord('Publisher', row['id'].toString());
+    await industryPartnersService.deleteRecord('Publisher', row['id'].toString());
   }
 }
 

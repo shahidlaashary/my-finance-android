@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'companies_screen.dart';
+import 'distributors_screen.dart';
+import 'labels_screen.dart';
+import 'publishers_screen.dart';
 
 /// Groups the four music-industry partner types under one management screen.
 class IndustryPartnersScreen extends StatelessWidget {
-  const IndustryPartnersScreen({
-    super.key,
-    required this.onOpenEntity,
-  });
+  const IndustryPartnersScreen({super.key});
 
-  final ValueChanged<String> onOpenEntity;
+  Future<void> _open(BuildContext context, Widget screen) async {
+    await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
+  }
 
   Widget _entry(
     BuildContext context, {
@@ -73,7 +78,7 @@ class IndustryPartnersScreen extends StatelessWidget {
               icon: Icons.business_outlined,
               title: 'Companies',
               subtitle: 'Manage your own companies',
-              onTap: () => onOpenEntity('Company'),
+              onTap: () => _open(context, const CompaniesScreen()),
             ),
             const SizedBox(height: 9),
             _entry(
@@ -81,7 +86,7 @@ class IndustryPartnersScreen extends StatelessWidget {
               icon: Icons.queue_music_outlined,
               title: 'Distributors',
               subtitle: 'Manage external distribution partners',
-              onTap: () => onOpenEntity('Distributor'),
+              onTap: () => _open(context, const DistributorsScreen()),
             ),
             const SizedBox(height: 9),
             _entry(
@@ -89,7 +94,7 @@ class IndustryPartnersScreen extends StatelessWidget {
               icon: Icons.library_music_outlined,
               title: 'Labels',
               subtitle: 'Manage labels linked to your companies',
-              onTap: () => onOpenEntity('Label'),
+              onTap: () => _open(context, const LabelsScreen()),
             ),
             const SizedBox(height: 9),
             _entry(
@@ -97,7 +102,7 @@ class IndustryPartnersScreen extends StatelessWidget {
               icon: Icons.account_balance_outlined,
               title: 'Publishers',
               subtitle: 'Manage independent publishing companies',
-              onTap: () => onOpenEntity('Publisher'),
+              onTap: () => _open(context, const PublishersScreen()),
             ),
           ],
         ),

@@ -519,7 +519,6 @@ extension RoyaltiesRead on CatalogSectionState {
             ],
           ),
           const SizedBox(height: 18),
-          Text('Reports', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),
           Builder(builder: (context) {
             final currencies = royalties

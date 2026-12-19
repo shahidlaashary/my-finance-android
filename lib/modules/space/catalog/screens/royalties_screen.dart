@@ -478,43 +478,39 @@ extension RoyaltiesRead on CatalogSectionState {
           LayoutBuilder(
             builder: (context, constraints) {
               final cardWidth = (constraints.maxWidth - 10) / 2;
+              Widget metricRow(Widget first, Widget second) => Row(
+                children: [
+                  SizedBox(width: cardWidth, child: first),
+                  const SizedBox(width: 10),
+                  SizedBox(width: cardWidth, child: second),
+                ],
+              );
               return Column(children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(width: cardWidth, child: _royaltyMetric(context, 'Received', received.length.toString(), Icons.south_west_rounded)),
-                    const SizedBox(width: 10),
-                    SizedBox(width: cardWidth, child: _royaltyMetric(context, 'Payable', payable.length.toString(), Icons.north_east_rounded)),
-                  ],
+                metricRow(
+                  _royaltyMetric(context, 'Received', received.length.toString(), Icons.south_west_rounded),
+                  _royaltyMetric(context, 'Payable', payable.length.toString(), Icons.north_east_rounded),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(width: cardWidth, child: _royaltyMetric(context, 'Paid out', paid.toStringAsFixed(2), Icons.check_circle_outline_rounded)),
-                    const SizedBox(width: 10),
-                    SizedBox(width: cardWidth, child: _royaltyMetric(context, 'Outstanding', pending.toStringAsFixed(2), Icons.pending_actions_rounded)),
-                  ],
+                metricRow(
+                  _royaltyMetric(context, 'Paid out', paid.toStringAsFixed(2), Icons.check_circle_outline_rounded),
+                  _royaltyMetric(context, 'Outstanding', pending.toStringAsFixed(2), Icons.pending_actions_rounded),
+                ),
+                const SizedBox(height: 12),
+                metricRow(
+                  _royaltyMetric(context, 'Total payable', totalPayable.toStringAsFixed(2), Icons.account_balance_outlined),
+                  _royaltyMetric(context, 'Statements attached', received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString(), Icons.description_outlined),
                 ),
               ]);
             },
           ),
           ...totals.entries.map(
-              (e) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.account_balance_wallet_outlined),
-                  title: Text(e.key),
-                  trailing: Text(e.value.toStringAsFixed(2)),
-                ),
+            (e) => Card(
+              child: ListTile(
+                leading: const Icon(Icons.account_balance_wallet_outlined),
+                title: Text(e.key),
+                trailing: Text(e.value.toStringAsFixed(2)),
               ),
             ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: _royaltyMetric(context, 'Total payable', totalPayable.toStringAsFixed(2), Icons.account_balance_outlined)),
-              const SizedBox(width: 10),
-              Expanded(child: _royaltyMetric(context, 'Statements attached', received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString(), Icons.description_outlined)),
-            ],
           ),
           const SizedBox(height: 18),
           const SizedBox(height: 10),

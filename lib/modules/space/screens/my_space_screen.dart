@@ -21,10 +21,15 @@ import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/territories_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalty_reports_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_reports_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_management_hub_screen.dart';
+import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/territories_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/reports_screen.dart' as rights_reports;
+import 'package:my_finance/modules/space/catalog/screens/reports_screen.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
-import 'package:my_finance/modules/space/catalog/screens/rights_reports_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 /// Independent My Space library mein files aur media browse karne ki main screen.
@@ -194,11 +199,11 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           onOpenRightsPage: (kind) {
             if (!mounted) return;
             final Widget destination = switch (kind) {
-              'territories' => const TerritoriesScreen(),
-              'rights_holders' => RightsManagementScreen.page('Rights Holder'),
-              'ownerships' => RightsManagementScreen.page('Ownership'),
-              'licenses' => RightsManagementScreen.page('License'),
-              'claims' => RightsManagementScreen.page('Claim'),
+              'territories' => const rights_pages.TerritoriesScreen(),
+              'rights_holders' => const rights_pages.RightsHolderScreen(),
+              'ownerships' => const rights_pages.OwnershipScreen(),
+              'licenses' => const rights_pages.LicenseScreen(),
+              'claims' => const rights_pages.ClaimsScreen(),
               _ => throw ArgumentError.value(kind, 'kind', 'Unknown rights page'),
             };
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
@@ -208,14 +213,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           onOpenRightsReports: () {
             if (!mounted) return;
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
-              MaterialPageRoute<void>(builder: (_) => const RightsReportsScreen()),
+              MaterialPageRoute<void>(builder: (_) => const rights_reports.RightsReportsScreen()),
             );
           },
           onOpenReports: () {
             if (!mounted) return;
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => const CatalogReportsScreen(),
+                builder: (_) => const ReportsScreen(),
               ),
             );
           },

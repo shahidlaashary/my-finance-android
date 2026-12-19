@@ -81,7 +81,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       ? _catalogPageTitle
       : (_selectedTabIndex == 3
           ? 'Content ID'
-          : (_tabLabels[_selectedTabIndex] ?? 'My Space'));
+          : (_selectedTabIndex == 5
+              ? 'Documents'
+              : (_tabLabels[_selectedTabIndex] ?? 'My Space')));
 
   @override
   void initState() {

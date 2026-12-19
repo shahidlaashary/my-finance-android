@@ -26,6 +26,7 @@ class CatalogManagementData {
       catalog.artists(),
       royalties.allRecords(),
       catalog.recentCatalogActivity(),
+      royalties.allPayments(),
       WalletService.getWallets(),
     ]);
     final releases = values[0] as List<Map<String, Object?>>;
@@ -51,6 +52,7 @@ class CatalogManagementData {
       'artists': values[3] as List<Map<String, Object?>>,
       'royalties': values[4] as List<Map<String, Object?>>,
       'recentActivity': values[5] as List<Map<String, Object?>>,
+      'royaltyPayments': values[7] as List<Map<String, Object?>>,
       'wallets': values[6] as List<Map<String, dynamic>>,
       'contributors': contributors,
       'platforms': platforms,

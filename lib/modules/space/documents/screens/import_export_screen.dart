@@ -167,7 +167,6 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
   Widget _exportOptions() {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final categories = SpaceImportExportService.categories.keys.toList();
     final selectedTotal = _selectedCategories.length;
 
     final groupDetails = <String, ({IconData icon, String subtitle})>{
@@ -244,34 +243,6 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-            ),
-            TextButton(
-              onPressed: _working
-                  ? null
-                  : () => setState(() {
-                        _selectedCategories
-                          ..clear()
-                          ..addAll(categories);
-                      }),
-              style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                minimumSize: const Size(0, 30),
-              ),
-              child: const Text('All'),
-            ),
-            TextButton(
-              onPressed: _working
-                  ? null
-                  : () => setState(_selectedCategories.clear),
-              style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                minimumSize: const Size(0, 30),
-              ),
-              child: const Text('None'),
             ),
           ],
         ),

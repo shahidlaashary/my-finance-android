@@ -10,9 +10,10 @@ import 'visual_match_screen.dart';
 import 'management_screen.dart';
 
 class ContentIdScreen extends StatefulWidget {
-  const ContentIdScreen({super.key, this.initialSection, this.embedded = false});
+  const ContentIdScreen({super.key, this.initialSection, this.embedded = false, this.onOpenPage});
   final String? initialSection;
   final bool embedded;
+  final ValueChanged<Widget>? onOpenPage;
   @override
   State<ContentIdScreen> createState() => _ContentIdScreenState();
 }
@@ -32,7 +33,14 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
     });
   }
 
-  void _push(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  void _push(Widget screen) {
+    final onOpenPage = widget.onOpenPage;
+    if (onOpenPage != null) {
+      onOpenPage(screen);
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
 
   void _open(String option) {
     switch (option) {

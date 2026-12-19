@@ -165,7 +165,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   }
 
   static const catalogTabNames = [
-    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Royalties',
+    'Catalog', 'Artists', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Royalties',
     'Stores / Platforms', 'Royalty Reports',
   ];
 
@@ -391,40 +391,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                       onPressed: () => openEmptyEntry('Platform'),
                     ),
                   ]
-                : const {
-                    'Companies': 'Company',
-                    'Publishers': 'Publisher',
-                    'Labels': 'Label',
-                    'Distributors': 'Distributor',
-                    'Rights Holders': 'Rights Holder',
-                    'Ownerships': 'Ownership',
-                    'Licenses': 'License',
-                    'Claims': 'Claim',
-                  }.containsKey(activeTabName)
-                    ? [
-                        IconButton(
-                          tooltip: 'Add ${const {
-                            'Companies': 'Company',
-                            'Publishers': 'Publisher',
-                            'Labels': 'Label',
-                            'Distributors': 'Distributor',
-                          }[activeTabName]}',
-                          icon: const Icon(Icons.add),
-                          onPressed: () async {
-                            final catalogKind = const {
-                              'Companies': 'Company',
-                              'Publishers': 'Publisher',
-                              'Labels': 'Label',
-                              'Distributors': 'Distributor',
-                            }[activeTabName];
-                            if (catalogKind != null) {
-                              await openEmptyEntry(catalogKind);
-                              return;
-                            }
-                          },
-                        ),
-                      ]
-                    : null) ?? const <Widget>[],
+                : null) ?? const <Widget>[],
         ],
       ) : null,
       body: Navigator(

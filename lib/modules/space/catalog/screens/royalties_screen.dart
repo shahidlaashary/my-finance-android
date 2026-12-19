@@ -389,7 +389,9 @@ extension RoyaltiesRead on CatalogSectionState {
           PopupMenuButton<String>(
             tooltip: 'Record actions',
             onSelected: (action) async {
-              if (action == 'edit') {
+              if (action == 'payout') {
+                await recordRoyaltyPayment(row);
+              } else if (action == 'edit') {
                 await editRoyalty(row);
               } else if (action == 'delete') {
                 final confirmed = await showDialog<bool>(
@@ -409,9 +411,11 @@ extension RoyaltiesRead on CatalogSectionState {
                 }
               }
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'edit', child: Text('Edit')),
-              PopupMenuItem(value: 'delete', child: Text('Delete')),
+            itemBuilder: (_) => [
+              if (!receivedRow && ((row['remaining_amount'] as num?)?.toDouble() ?? 0) > 0)
+                const PopupMenuItem(value: 'payout', child: Text('Record payout')),
+              const PopupMenuItem(value: 'edit', child: Text('Edit')),
+              const PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],
           ),
         ]),
@@ -517,31 +521,10 @@ extension RoyaltiesRead on CatalogSectionState {
           Card(child: ListTile(leading: const Icon(Icons.account_balance_outlined), title: const Text('Total payable'), trailing: Text(totalPayable.toStringAsFixed(2)))),
           Card(child: ListTile(leading: const Icon(Icons.description_outlined), title: const Text('Statements attached'), trailing: Text(received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString()))),
           const SizedBox(height: 8),
-          FutureBuilder<List<MapEntry<String, List<Map<String, Object?>>>>>(
-            future: Future.wait(payable.map((row) async {
-              final id = row['id'].toString();
-              return MapEntry(id, await royaltyService.payments(id));
-            })),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              if (snapshot.hasError) {
-                return Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Text('Could not load royalty reports: ${snapshot.error}'),
-                );
-              }
-              return RoyaltyReport(
-                records: royalties,
-                paymentsByPayable: Map.fromEntries(snapshot.data ?? const []),
-                onAddPayment: recordRoyaltyPayment,
-                embedded: true,
-              );
-            },
+          RoyaltyReport(
+            records: royalties,
+            embedded: true,
+            showRecords: false,
           ),
           const SizedBox(height: 18),
           Text('Royalty Records', style: Theme.of(context).textTheme.titleMedium),

@@ -112,7 +112,7 @@ class AppFormSheetHeader extends StatelessWidget {
     required this.onClose,
     this.leading,
     this.actions,
-    this.height = 40,
+    this.height = 44,
     this.padding = const EdgeInsets.fromLTRB(16, 0, 8, 0),
     this.titleStyle,
     this.closeTooltip = 'Close',
@@ -130,36 +130,40 @@ class AppFormSheetHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SizedBox(
-      height: 40,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 4)],
-            Expanded(
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: theme.dividerColor, width: 1),
+        ),
+      ),
+      height: 44,
+      padding: const EdgeInsets.fromLTRB(16, 0, 8, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 4)],
+          Expanded(
+            child: Center(
               child: Text(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: titleStyle ??
-                    theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-            if (actions != null) ...actions!,
-            IconButton(
-              tooltip: closeTooltip,
-              onPressed: onClose,
-              visualDensity: VisualDensity.compact,
-              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-              padding: EdgeInsets.zero,
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ],
-        ),
+          ),
+          if (actions != null) ...actions!,
+          IconButton(
+            tooltip: closeTooltip,
+            onPressed: onClose,
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+            padding: EdgeInsets.zero,
+            icon: const Icon(Icons.close_rounded, size: 24),
+          ),
+        ],
       ),
     );
   }

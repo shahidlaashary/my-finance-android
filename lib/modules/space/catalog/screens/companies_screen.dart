@@ -31,6 +31,20 @@ extension _CompaniesScreenCrud on CatalogDataScreenState {
   }
 }
 
+
+extension _CompaniesRead on CatalogDataScreenState {
+  Widget _companiesPage() => _catalogList(
+        _visibleRows(_companies, 'Companies'),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Company', title: row['name'].toString(),
+          subtitle: 'Own company', icon: Icons.business_outlined,
+          onTap: () => _showNamedRecord('Company', row),
+        ),
+        'No companies yet', 'Add your own companies; labels are linked to a company.',
+        Icons.business_outlined, tabName: 'Companies', listLayout: true,
+      );
+}
+
 class CompaniesScreen extends StatelessWidget {
   const CompaniesScreen({super.key});
 

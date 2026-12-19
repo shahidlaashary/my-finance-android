@@ -12,6 +12,17 @@ import 'package:my_finance/modules/space/screens/my_space_management_screen.dart
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/labels_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/companies_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/publishers_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/distributors_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalty_reports_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;

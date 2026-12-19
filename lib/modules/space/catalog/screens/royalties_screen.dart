@@ -531,16 +531,30 @@ extension RoyaltiesRead on CatalogSectionState {
                     : royaltyReportPeriod == '12 months'
                         ? DateTime(now.year - 1, now.month, now.day)
                         : null;
+            final customStart = royaltyReportStartDate == null
+                ? null
+                : DateTime(royaltyReportStartDate!.year,
+                    royaltyReportStartDate!.month, royaltyReportStartDate!.day);
+            final customEndExclusive = royaltyReportEndDate == null
+                ? null
+                : DateTime(royaltyReportEndDate!.year,
+                    royaltyReportEndDate!.month, royaltyReportEndDate!.day + 1);
             final reportRows = royalties.where((row) {
               final kind = row['record_type']?.toString() ?? '';
               if (royaltyReportType == 'Received' && kind != 'received') return false;
               if (royaltyReportType == 'Payable' && kind != 'payable') return false;
               if (royaltyReportCurrency != 'All' &&
                   row['currency_code']?.toString().toUpperCase() != royaltyReportCurrency) return false;
-              if (cutoff != null) {
-                final rawDate = (row['received_date'] ?? row['created_at'])?.toString();
-                final date = rawDate == null ? null : DateTime.tryParse(rawDate);
-                if (date == null || date.isBefore(cutoff)) return false;
+              final rawDate = (row['received_date'] ?? row['created_at'])?.toString();
+              final date = rawDate == null ? null : DateTime.tryParse(rawDate);
+              if (cutoff != null && (date == null || date.isBefore(cutoff))) {
+                return false;
+              }
+              if (royaltyReportPeriod == 'Custom' &&
+                  (date == null ||
+                      date.isBefore(customStart!) ||
+                      !date.isBefore(customEndExclusive!))) {
+                return false;
               }
               return true;
             }).toList();
@@ -587,8 +601,33 @@ extension RoyaltiesRead on CatalogSectionState {
               ]),
               const SizedBox(height: 8),
               reportFilter('Period', royaltyReportPeriod,
-                  const ['All time', '30 days', '90 days', '12 months'],
-                  (v) => setState(() => royaltyReportPeriod = v ?? 'All time')),
+                  const ['All time', '30 days', '90 days', '12 months', 'Custom'],
+                  (v) async {
+                    if (v == null) return;
+                    if (v == 'Custom') {
+                      final now = DateTime.now();
+                      final range = await showDateRangePicker(
+                        context: context,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(now.year + 1, 12, 31),
+                        initialDateRange: royaltyReportStartDate != null &&
+                                royaltyReportEndDate != null
+                            ? DateTimeRange(
+                                start: royaltyReportStartDate!,
+                                end: royaltyReportEndDate!,
+                              )
+                            : null,
+                      );
+                      if (range == null || !mounted) return;
+                      setState(() {
+                        royaltyReportPeriod = 'Custom';
+                        royaltyReportStartDate = range.start;
+                        royaltyReportEndDate = range.end;
+                      });
+                    } else {
+                      setState(() => royaltyReportPeriod = v);
+                    }
+                  }),
               const SizedBox(height: 18),
               Text('Totals by currency', style: Theme.of(context).textTheme.titleMedium),
               if (reportTotals.isEmpty)

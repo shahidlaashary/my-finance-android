@@ -786,22 +786,22 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     try {
       switch (kind) {
         case 'Artist':
-          await _deleteArtistRecord(row);
+          await this._deleteArtistRecord(row);
           break;
         case 'Release':
-          await _deleteReleaseRecord(row);
+          await this._deleteReleaseRecord(row);
           break;
         case 'Composition':
-          await _deleteCompositionRecord(row);
+          await this._deleteCompositionRecord(row);
           break;
         case 'Royalty':
-          await _deleteRoyaltyRecord(row);
+          await this._deleteRoyaltyRecord(row);
           break;
         case 'Platform':
-          await _deletePlatformRecord(row);
+          await this._deletePlatformRecord(row);
           break;
         case 'Track':
-          await _deleteTrackRecord(row);
+          await this._deleteTrackRecord(row);
           break;
         default:
           await _deleteIndustryPartnerRecord(kind, row);

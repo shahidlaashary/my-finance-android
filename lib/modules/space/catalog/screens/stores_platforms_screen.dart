@@ -43,9 +43,17 @@ extension _StoresPlatformsRead on CatalogDataScreenState {
 /// Dedicated entry page for Stores / Platforms records.
 
 class StoresPlatformsScreen extends StatelessWidget {
-  const StoresPlatformsScreen({super.key});
+  const StoresPlatformsScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Stores / Platforms', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Stores / Platforms',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

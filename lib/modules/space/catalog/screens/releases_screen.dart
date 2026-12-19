@@ -159,8 +159,22 @@ Future<void> showRelease(Map<String, Object?> release) async {
                 ]),
               )),
               const SizedBox(height: 8),
+              if ((release['takedown_status']?.toString() ?? '').isNotEmpty)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.remove_circle_outline),
+                  title: const Text('Takedown status'),
+                  subtitle: Text(takedownStatusLabel(release['takedown_status'].toString())),
+                ),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  showReleaseTakedownHistory(release);
+                },
+                icon: const Icon(Icons.history),
+                label: const Text('Takedown History'),
+              ),
             ],
-          ),
         ),
       ),
     );
@@ -169,7 +183,282 @@ Future<void> showRelease(Map<String, Object?> release) async {
 
 
 extension ReleasesRead on CatalogSectionState {
-  Widget releasesPage() => catalogList(visibleRows(releases, 'Releases'), (release) => namedEntityListTile(row: release, kind: 'Release', title: release['title'].toString(), subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}', icon: Icons.album_outlined, onTap: () => showRelease(release), onEdit: () => editRelease(release)), 'No releases yet', 'Add a Single, EP or Album to start your music catalog.', Icons.album_outlined, tabName: 'Releases', listLayout: true);
+  Widget releasesPage() => catalogList(visibleRows(releases, 'Releases'), (release) => namedEntityListTile(row: release, kind: 'Release', title: release['title'].toString(), subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}${(release['takedown_status']?.toString() ?? '').isEmpty ? '' : ' • Takedown: ${takedownStatusLabel(release['takedown_status'].toString())}'}', icon: Icons.album_outlined, onTap: () => showRelease(release), onEdit: () => editRelease(release), onTakedown: () => requestReleaseTakedown(release)), 'No releases yet', 'Add a Single, EP or Album to start your music catalog.', Icons.album_outlined, tabName: 'Releases', listLayout: true);
+}
+
+const Map<String, String> _takedownStatusLabels = {
+  'requested': 'Takedown Requested',
+  'in_progress': 'Takedown In Progress',
+  'completed': 'Takedown Completed',
+  'rejected': 'Takedown Rejected',
+  'cancelled': 'Cancelled',
+};
+
+String takedownStatusLabel(String status) =>
+    _takedownStatusLabels[status] ?? status;
+
+extension ReleaseTakedown on CatalogSectionState {
+  Future<void> requestReleaseTakedown(Map<String, Object?> release) async {
+    final releaseId = release['id']?.toString() ?? '';
+    if (releaseId.isEmpty) return;
+
+    final history = await service.releaseTakedownRequests(releaseId);
+    final active = history.where((request) =>
+        request['status'] == 'requested' || request['status'] == 'in_progress');
+    if (active.isNotEmpty) {
+      await showReleaseTakedownHistory(release);
+      return;
+    }
+
+    final availablePlatforms = await service.releasePlatforms(releaseId);
+    if (availablePlatforms.isEmpty) {
+      showMessage('Assign at least one Store / Platform to this release before requesting a takedown.');
+      return;
+    }
+
+    const reasons = [
+      'Copyright issue',
+      'Rights dispute',
+      'Duplicate release',
+      'Incorrect metadata',
+      'Other',
+    ];
+    var selectedReason = reasons.first;
+    final selectedPlatformIds =
+        availablePlatforms.map((platform) => platform['id'].toString()).toSet();
+    final detailsController = TextEditingController();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Request Release Takedown'),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Reason'),
+                  const SizedBox(height: 6),
+                  DropdownButtonFormField<String>(
+                    value: selectedReason,
+                    isExpanded: true,
+                    items: reasons.map((reason) => DropdownMenuItem(
+                      value: reason,
+                      child: Text(reason),
+                    )).toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setDialogState(() => selectedReason = value);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: detailsController,
+                    minLines: 2,
+                    maxLines: 4,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      labelText: 'Additional details',
+                      hintText: 'Optional details about this request',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('Stores / Platforms'),
+                  const SizedBox(height: 4),
+                  ...availablePlatforms.map((platform) {
+                    final id = platform['id'].toString();
+                    return CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      value: selectedPlatformIds.contains(id),
+                      title: Text(platform['name']?.toString() ?? ''),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      onChanged: (checked) => setDialogState(() {
+                        if (checked == true) {
+                          selectedPlatformIds.add(id);
+                        } else {
+                          selectedPlatformIds.remove(id);
+                        }
+                      }),
+                    );
+                  }),
+                  const SizedBox(height: 4),
+                  Text(
+                    'The release record and its tracks will remain in your Catalog.',
+                    style: Theme.of(dialogContext).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: selectedPlatformIds.isEmpty ||
+                      (selectedReason == 'Other' &&
+                          detailsController.text.trim().isEmpty)
+                  ? null
+                  : () => Navigator.pop(dialogContext, true),
+              child: const Text('Request Takedown'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final details = detailsController.text.trim();
+    detailsController.dispose();
+    if (confirmed != true || !mounted) return;
+
+    try {
+      final selected = availablePlatforms.where((platform) =>
+          selectedPlatformIds.contains(platform['id'].toString())).toList();
+      await service.createReleaseTakedownRequest(
+        releaseId: releaseId,
+        reason: selectedReason,
+        reasonDetails: details,
+        selectedPlatforms: selected,
+      );
+      await loadRecords();
+      if (mounted) showMessage('Takedown request saved. The release record has been kept.');
+    } catch (error) {
+      if (mounted) showMessage('Could not save takedown request. $error');
+    }
+  }
+
+  Future<void> showReleaseTakedownHistory(
+    Map<String, Object?> release,
+  ) async {
+    final releaseId = release['id']?.toString() ?? '';
+    if (releaseId.isEmpty) return;
+    var requests = await service.releaseTakedownRequests(releaseId);
+    if (!mounted) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .72,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            children: [
+              Text('Takedown History',
+                  style: Theme.of(sheetContext).textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text(release['title']?.toString() ?? 'Release'),
+              const SizedBox(height: 14),
+              if (requests.isEmpty)
+                const Text('No takedown requests yet.')
+              else
+                ...requests.map((request) {
+                  final status = request['status']?.toString() ?? 'requested';
+                  final platforms =
+                      request['selected_platforms'] as List<Map<String, Object?>>? ??
+                          const <Map<String, Object?>>[];
+                  final platformNames = platforms
+                      .map((platform) => platform['name']?.toString() ?? '')
+                      .where((name) => name.isNotEmpty)
+                      .join(', ');
+                  final date = DateTime.tryParse(
+                    request['requested_at']?.toString() ?? '',
+                  );
+                  final canUpdate =
+                      status == 'requested' || status == 'in_progress';
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  takedownStatusLabel(status),
+                                  style: Theme.of(sheetContext)
+                                      .textTheme.titleSmall,
+                                ),
+                              ),
+                              if (canUpdate)
+                                PopupMenuButton<String>(
+                                  tooltip: 'Update request',
+                                  onSelected: (action) async {
+                                    try {
+                                      if (action == 'cancel') {
+                                        await service
+                                            .cancelReleaseTakedownRequest(
+                                                request['id'].toString());
+                                      } else {
+                                        await service.updateReleaseTakedownStatus(
+                                          requestId: request['id'].toString(),
+                                          status: action,
+                                        );
+                                      }
+                                      requests = await service
+                                          .releaseTakedownRequests(releaseId);
+                                      if (mounted) {
+                                        await loadRecords();
+                                      }
+                                      setSheetState(() {});
+                                    } catch (error) {
+                                      if (mounted) {
+                                        showMessage('Could not update takedown request. $error');
+                                      }
+                                    }
+                                  },
+                                  itemBuilder: (_) => [
+                                    if (status == 'requested')
+                                      const PopupMenuItem(
+                                        value: 'in_progress',
+                                        child: Text('Mark In Progress'),
+                                      ),
+                                    const PopupMenuItem(
+                                      value: 'completed',
+                                      child: Text('Mark Completed'),
+                                    ),
+                                    const PopupMenuItem(
+                                      value: 'rejected',
+                                      child: Text('Mark Rejected'),
+                                    ),
+                                    if (status == 'requested')
+                                      const PopupMenuItem(
+                                        value: 'cancel',
+                                        child: Text('Cancel Request'),
+                                      ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                          Text('Reason: ${request['reason'] ?? '—'}'),
+                          if ((request['reason_details']?.toString() ?? '')
+                              .isNotEmpty)
+                            Text('Details: ${request['reason_details']}'),
+                          if (platformNames.isNotEmpty)
+                            Text('Platforms: $platformNames'),
+                          if (date != null)
+                            Text('Requested: ${date.toLocal().toString().split(' ').first}'),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Dedicated entry page for Releases records.

@@ -1673,7 +1673,7 @@ class _WalletFormDialogState extends State<WalletFormDialog> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Form(
                 key: formKey,
                 // Sheet ko scroll karne ke bajaye keyboard khulne par upar le jana.

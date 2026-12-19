@@ -1,5 +1,7 @@
+part of 'catalog_data_screen.dart';
+
 extension _RoyaltyCrud on CatalogDataScreenState {
-  Future<void> RoyaltyCrudEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+  Future<void> _saveRoyaltyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();
     final notes = rawNotes.isEmpty ? null : rawNotes;

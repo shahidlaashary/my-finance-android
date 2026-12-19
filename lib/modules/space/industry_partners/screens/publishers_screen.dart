@@ -39,7 +39,25 @@ extension PublishersScreenCrud on CatalogSectionState {
   }
 
   Future<void> deletePublishersRecord(Map<String, Object?> row) async {
-    await industryPartnersService.deleteRecord('Publisher', row['id'].toString());
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Publisher?'),
+        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await industryPartnersService.deleteRecord('Publisher', row['id'].toString());
+      await refreshRecords();
+      if (mounted) showMessage('Publisher deleted successfully.');
+    } catch (error) {
+      if (mounted) showMessage('Could not delete Publisher. $error');
+    }
   }
 }
 
@@ -99,6 +117,8 @@ extension PublishersRead on CatalogSectionState {
           row: row, kind: 'Publisher', title: row['name'].toString(),
           subtitle: 'Publishing company', icon: Icons.account_balance_outlined,
           onTap: () => showPublisher(row),
+          onEdit: () => openForm('Publisher', existing: row),
+          onDelete: () => deletePublishersRecord(row),
         ),
         'No publishers yet', 'Manage independent publishing companies used by compositions.',
         Icons.account_balance_outlined, tabName: 'Publishers', listLayout: true,

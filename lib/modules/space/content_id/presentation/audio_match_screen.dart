@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 import '../application/services/audio_match_service.dart';
 import '../application/services/processing_queue_service.dart';
@@ -200,7 +201,7 @@ class _AudioMatchScreenState extends State<AudioMatchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpaceAppBar(
         title: Text(widget.section),
         actions: [
           IconButton(

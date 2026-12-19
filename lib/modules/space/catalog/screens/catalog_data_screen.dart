@@ -282,7 +282,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      updateView(() { error = error.toString(); loading = false; });
+      updateView(() { this.error = error.toString(); loading = false; });
     }
   }
 
@@ -456,7 +456,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         onGenerateInitialRoutes: (navigator, initialRoute) => [
           MaterialPageRoute<void>(
             settings: RouteSettings(name: 'catalog:${widget.initialPage}'),
-            builder: (_) => page(widget.initialPage),
+            builder: (_) => buildPage(widget.initialPage),
           ),
         ],
       ),

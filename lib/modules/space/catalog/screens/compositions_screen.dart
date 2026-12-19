@@ -164,9 +164,17 @@ extension _CompositionsRead on CatalogDataScreenState {
 /// Dedicated entry page for Compositions records.
 
 class CompositionsScreen extends StatelessWidget {
-  const CompositionsScreen({super.key});
+  const CompositionsScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Compositions', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Compositions',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

@@ -343,7 +343,7 @@ class AssetsScreenState extends State<AssetsScreen> {
               }
             } catch (e) { _message('PDF select error: $e'); }
           }
-          return Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 12), child: Form(
+          return Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 12), child: Form(
                     key: formKey,
                     child: SingleChildScrollView(
                       primary: false,

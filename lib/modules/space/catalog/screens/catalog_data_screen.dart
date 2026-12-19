@@ -10,13 +10,11 @@ import 'package:path_provider/path_provider.dart';
 import '../widgets/catalog_plus_sheet.dart';
 import '../widgets/catalog_forms.dart';
 import '../widgets/royalty_forms.dart';
-import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import '../services/catalog_service.dart';
 import '../services/catalog_management_data.dart';
 import '../services/industry_partners_data.dart';
-import 'package:my_finance/modules/space/rights/services/rights_management_data.dart';
 import '../services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'distribution_management_screen.dart';
@@ -79,7 +77,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   final _service = CatalogService();
   final _compositionService = CompositionService();
   final _royaltyService = RoyaltyService();
-  final _rightsService = RightsManagementService();
   final _mediaLibrary = MediaLibraryService();
   late final _catalogManagementData = CatalogManagementData(
     catalog: _service,
@@ -88,10 +85,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     mediaLibrary: _mediaLibrary,
   );
   late final _industryPartnersData = IndustryPartnersData(catalog: _service);
-  late final _rightsManagementData = RightsManagementData(
-    catalog: _service,
-    rights: _rightsService,
-  );
   late String _activeTabName;
   final GlobalKey<NavigatorState> _pageNavigatorKey =
       GlobalKey<NavigatorState>();
@@ -178,10 +171,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   List<Map<String, Object?>> _platforms = [];
   List<Map<String, Object?>> _royalties = [];
   List<Map<String, dynamic>> _wallets = [];
-  List<Map<String, Object?>> _rightsHolders = [];
-  List<Map<String, Object?>> _ownerships = [];
-  List<Map<String, Object?>> _rightsLicenses = [];
-  List<Map<String, Object?>> _rightsClaims = [];
   List<Map<String, Object?>> _recentActivity = [];
   bool _selectionMode = false;
   final Map<String, Set<String>> _selectedRecords = {};
@@ -285,11 +274,9 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       final results = await Future.wait<Map<String, Object?>>([
         _catalogManagementData.load(),
         _industryPartnersData.load(),
-        _rightsManagementData.load(),
       ]);
       final catalog = results[0];
       final partners = results[1];
-      final rights = results[2];
       if (!mounted) return;
       _setState(() {
         _releases = catalog['releases'] as List<Map<String, Object?>>;
@@ -308,11 +295,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         _companies = partners['companies'] as List<Map<String, Object?>>;
         _publishers = partners['publishers'] as List<Map<String, Object?>>;
         _distributors = partners['distributors'] as List<Map<String, Object?>>;
-        _territories = rights['territories'] as List<Map<String, Object?>>;
-        _rightsHolders = rights['rightsHolders'] as List<Map<String, Object?>>;
-        _ownerships = rights['ownerships'] as List<Map<String, Object?>>;
-        _rightsLicenses = rights['licenses'] as List<Map<String, Object?>>;
-        _rightsClaims = rights['claims'] as List<Map<String, Object?>>;
         _loading = false;
       });
     } catch (error) {

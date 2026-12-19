@@ -203,7 +203,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         return Container(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
           decoration: BoxDecoration(
             color: Theme.of(sheetContext).colorScheme.surface,
             borderRadius: const BorderRadius.vertical(
@@ -756,7 +756,7 @@ class _ExpenseEntryFormState extends State<ExpenseEntryForm> {
         primary: false,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const ClampingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

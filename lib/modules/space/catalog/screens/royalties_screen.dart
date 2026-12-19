@@ -352,7 +352,7 @@ Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
 extension RoyaltiesRead on CatalogSectionState {
   Widget royaltiesPage() {
     final received = royalties.where((r) => r['record_type'] == 'received').toList();
-    final payable = royalties.where((r) => r['record_type'] == 'payable').toList();
+    final payable = royalties.where((r) => r['record_type'] == 'paid').toList();
     final totals = <String, double>{};
     for (final row in received) {
       final currency = (row['currency_code'] ?? '').toString().toUpperCase();
@@ -510,7 +510,7 @@ extension RoyaltiesRead on CatalogSectionState {
             final reportRows = royalties.where((row) {
               final kind = row['record_type']?.toString() ?? '';
               if (royaltyReportType == 'Received' && kind != 'received') return false;
-              if (royaltyReportType == 'Payable' && kind != 'payable') return false;
+              if (royaltyReportType == 'Payable' && kind != 'paid') return false;
               if (royaltyReportCurrency != 'All' &&
                   row['currency_code']?.toString().toUpperCase() != royaltyReportCurrency) return false;
               final rawDate = (row['received_date'] ?? row['created_at'])?.toString();
@@ -530,13 +530,13 @@ extension RoyaltiesRead on CatalogSectionState {
             for (final row in reportRows) {
               final code = row['currency_code']?.toString().toUpperCase() ?? '???';
               final summary = reportTotals.putIfAbsent(code, () => {
-                'received': 0, 'payable': 0, 'paid': 0, 'remaining': 0,
+                'received': 0, 'paid': 0, 'paid': 0, 'remaining': 0,
               });
               if (row['record_type'] == 'received') {
                 summary['received'] = summary['received']! +
                     ((row['net_amount'] as num?)?.toDouble() ?? 0);
               } else {
-                summary['payable'] = summary['payable']! +
+                summary['paid'] = summary['paid']! +
                     ((row['payable_amount'] as num?)?.toDouble() ?? 0);
                 summary['paid'] = summary['paid']! +
                     ((row['paid_amount'] as num?)?.toDouble() ?? 0);
@@ -611,7 +611,7 @@ extension RoyaltiesRead on CatalogSectionState {
                       Text(entry.key, style: Theme.of(context).textTheme.titleSmall),
                       const SizedBox(height: 8),
                       Text('Royalty received: ${entry.value['received']!.toStringAsFixed(2)}'),
-                      Text('Artist payable: ${entry.value['payable']!.toStringAsFixed(2)}'),
+                      Text('Artist payable: ${entry.value['paid']!.toStringAsFixed(2)}'),
                       Text('Paid to artists: ${entry.value['paid']!.toStringAsFixed(2)}'),
                       Text('Outstanding: ${entry.value['remaining']!.toStringAsFixed(2)}',
                         style: Theme.of(context).textTheme.titleMedium),
@@ -633,21 +633,21 @@ extension RoyaltiesRead on CatalogSectionState {
               Expanded(
                 child: InkWell(
                   borderRadius: BorderRadius.circular(9),
-                  onTap: () => setState(() => royaltyRecordsTab = 'income'),
+                  onTap: () => setState(() => royaltyRecordsTab = 'received'),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                     decoration: BoxDecoration(
-                      color: royaltyRecordsTab == 'income'
+                      color: royaltyRecordsTab == 'received'
                           ? Theme.of(context).colorScheme.surface
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(
-                      'Income Entries',
+                      'Royalties Received',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: royaltyRecordsTab == 'income' ? FontWeight.w600 : FontWeight.w400,
-                        color: royaltyRecordsTab == 'income'
+                        fontWeight: royaltyRecordsTab == 'received' ? FontWeight.w600 : FontWeight.w400,
+                        color: royaltyRecordsTab == 'received'
                             ? Theme.of(context).colorScheme.onSurface
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -658,21 +658,21 @@ extension RoyaltiesRead on CatalogSectionState {
               Expanded(
                 child: InkWell(
                   borderRadius: BorderRadius.circular(9),
-                  onTap: () => setState(() => royaltyRecordsTab = 'payable'),
+                  onTap: () => setState(() => royaltyRecordsTab = 'paid'),
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                     decoration: BoxDecoration(
-                      color: royaltyRecordsTab == 'payable'
+                      color: royaltyRecordsTab == 'paid'
                           ? Theme.of(context).colorScheme.surface
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(
-                      'Payable Entries',
+                      'Royalties Paid',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: royaltyRecordsTab == 'payable' ? FontWeight.w600 : FontWeight.w400,
-                        color: royaltyRecordsTab == 'payable'
+                        fontWeight: royaltyRecordsTab == 'paid' ? FontWeight.w600 : FontWeight.w400,
+                        color: royaltyRecordsTab == 'paid'
                             ? Theme.of(context).colorScheme.onSurface
                             : Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -683,11 +683,11 @@ extension RoyaltiesRead on CatalogSectionState {
             ]),
           ),
           const SizedBox(height: 8),
-          if (royaltyRecordsTab == 'income') ...[
+          if (royaltyRecordsTab == 'received') ...[
             if (received.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: Text('No income entries yet.')),
+                child: Center(child: Text('No royalties received yet.')),
               )
             else
               ...received.map(royaltyRecordTile),
@@ -696,49 +696,55 @@ extension RoyaltiesRead on CatalogSectionState {
               future: royaltyService.allPayments(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return Center(child: Text('Could not load payments: ${snapshot.error}'));
+                  return Center(child: Text('Could not load paid royalties: ${snapshot.error}'));
                 }
-                final payments = snapshot.data ?? const <Map<String, Object?>>[];
-                if (payable.isEmpty) {
+                if (!snapshot.hasData) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                final payments = snapshot.data!;
+                if (payments.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Center(child: Text('No payable entries yet.')),
+                    child: Center(child: Text('No royalties paid yet.')),
                   );
                 }
                 return Column(
-                  children: [
-                    for (final payableRow in payable) ...[
-                      royaltyRecordTile(payableRow),
-                      for (final payment in payments.where(
-                        (item) => item['payable_id']?.toString() == payableRow['id']?.toString(),
-                      ))
-                        Padding(
-                          padding: const EdgeInsets.only(left: 28, bottom: 6),
-                          child: Card(
-                            child: ListTile(
-                              dense: true,
-                              leading: const Icon(Icons.payments_outlined),
-                              title: const Text('Payment'),
-                              subtitle: Text((payment['payment_date'] ?? '').toString()),
-                              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                                Text('${payment['currency_code'] ?? ''} ${((payment['amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
-                                IconButton(
-                                  tooltip: 'Share PDF receipt',
-                                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                                  onPressed: () async {
-                                    try {
-                                      await RoyaltyReceiptService.share(payment);
-                                    } catch (error) {
-                                      if (context.mounted) showMessage('Could not create receipt: $error');
-                                    }
-                                  },
-                                ),
-                              ]),
-                            ),
-                          ),
+                  children: payments.map((payment) {
+                    final recipient = payment['recipient_name']?.toString() ?? 'Recipient';
+                    final asset = payment['asset_name']?.toString() ?? 'Catalog asset';
+                    final date = payment['payment_date']?.toString() ?? '—';
+                    final amount = (payment['amount'] as num?)?.toDouble() ?? 0;
+                    return Card(
+                      child: ListTile(
+                        leading: const CircleAvatar(
+                          child: Icon(Icons.payments_outlined),
                         ),
-                    ],
-                  ],
+                        title: Text(recipient, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        subtitle: Text(
+                          '$asset • $date • Receipt: ${payment['receipt_number'] ?? '—'}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text('${payment['currency_code'] ?? ''} ${amount.toStringAsFixed(2)}'),
+                          IconButton(
+                            tooltip: 'Share PDF receipt',
+                            icon: const Icon(Icons.picture_as_pdf_outlined),
+                            onPressed: () async {
+                              try {
+                                await RoyaltyReceiptService.share(payment);
+                              } catch (error) {
+                                if (context.mounted) showMessage('Could not create receipt: $error');
+                              }
+                            },
+                          ),
+                        ]),
+                      ),
+                    );
+                  }).toList(),
                 );
               },
             ),

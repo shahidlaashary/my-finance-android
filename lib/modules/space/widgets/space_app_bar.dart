@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 ///
 /// Spacing is resolved here for every My Space route:
 /// - 16 px when there is no leading/back control.
-/// - 10 px when an explicit or automatically implied back control is present.
+/// - 6 px when an explicit or automatically implied back control is present.
 ///
 /// Screens continue to own their titles, leading widgets, actions and callbacks.
 class SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -101,7 +101,7 @@ class SpaceAppBar extends StatelessWidget implements PreferredSizeWidget {
       primary: primary ?? true,
       centerTitle: centerTitle,
       excludeHeaderSemantics: excludeHeaderSemantics ?? false,
-      titleSpacing: titleSpacing ?? (hasBackControl ? 10 : 16),
+      titleSpacing: titleSpacing ?? (hasBackControl ? 6 : 16),
       toolbarOpacity: toolbarOpacity ?? 1.0,
       bottomOpacity: bottomOpacity ?? 1.0,
       toolbarHeight: toolbarHeight,

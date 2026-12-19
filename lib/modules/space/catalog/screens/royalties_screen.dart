@@ -478,6 +478,7 @@ extension RoyaltiesRead on CatalogSectionState {
           LayoutBuilder(
             builder: (context, constraints) {
               final cardWidth = (constraints.maxWidth - 10) / 2;
+              final currencyEntries = totals.entries.toList();
               Widget metricRow(Widget first, Widget second) => Row(
                 children: [
                   SizedBox(width: cardWidth, child: first),
@@ -501,15 +502,19 @@ extension RoyaltiesRead on CatalogSectionState {
                   _royaltyMetric(context, 'Statements attached', received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString(), Icons.description_outlined),
                 ),
                 if (totals.isNotEmpty) const SizedBox(height: 12),
-                ...totals.entries.map(
-                  (e) => Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.account_balance_wallet_outlined),
-                      title: Text(e.key),
-                      trailing: Text(e.value.toStringAsFixed(2)),
-                    ),
+                for (var i = 0; i < currencyEntries.length; i += 2) ...[
+                  const SizedBox(height: 12),
+                  metricRow(
+                    _royaltyMetric(context, currencyEntries[i].key,
+                      currencyEntries[i].value.toStringAsFixed(2),
+                      Icons.account_balance_wallet_outlined),
+                    i + 1 < currencyEntries.length
+                      ? _royaltyMetric(context, currencyEntries[i + 1].key,
+                          currencyEntries[i + 1].value.toStringAsFixed(2),
+                          Icons.account_balance_wallet_outlined)
+                      : const SizedBox.shrink(),
                   ),
-                ),
+                ],
               ]);
             },
           ),

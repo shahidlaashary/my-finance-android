@@ -369,7 +369,6 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                   ]
                 : activeTabName == 'Royalties'
                 ? [
-                    IconButton(tooltip: 'Splits & Shares', icon: const Icon(Icons.pie_chart_outline_rounded), onPressed: () => setState(() => royaltyActiveView = 'splits')),
                     IconButton(tooltip: 'Add Royalty', icon: const Icon(Icons.add), onPressed: () => openEmptyEntry('Royalty')),
                   ]
                 : activeTabName == 'Contributors'

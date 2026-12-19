@@ -24,6 +24,7 @@ Future<void> showCatalogPlusSheet({
   await AppFormSheet.show<void>(
     context: context,
     useRootNavigator: true,
+    showDragHandle: true,
     builder: (sheetContext) => _CatalogPlusSheet(
       title: title,
       actions: actions,
@@ -66,6 +67,7 @@ class _CatalogPlusSheetState extends State<_CatalogPlusSheet> {
           title: selected.title ?? widget.title,
           onClose: () => Navigator.pop(context),
         ),
+        const SizedBox(height: 8),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: SingleChildScrollView(

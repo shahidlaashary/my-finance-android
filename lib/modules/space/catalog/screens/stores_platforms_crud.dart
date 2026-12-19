@@ -1,0 +1,17 @@
+extension _PlatformCrud on CatalogDataScreenState {
+  Future<void> PlatformCrudEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+    final name = data['name'] as String? ?? '';
+    final rawNotes = (data['notes'] as String? ?? '').trim();
+    final notes = rawNotes.isEmpty ? null : rawNotes;
+    final editing = existing != null;
+    await _service.savePlatform(
+            id: editing ? existing['id'].toString() : null,
+            name: name,
+            type: data['platformType']?.toString() ?? 'streaming',
+            website: (data['website'] as String? ?? '').trim(),
+            active: data['platformActive'] == true,
+            territoryIds: (data['platformTerritoryIds'] as List?)
+                ?.map((value) => value.toString()).toList() ?? const [],
+          );
+  }
+}

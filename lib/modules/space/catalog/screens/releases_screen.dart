@@ -174,7 +174,7 @@ extension ReleasesRead on CatalogSectionState {
 
 /// Dedicated entry page for Releases records.
 
-class ReleasesScreen extends StatefulWidget implements CatalogSectionHost {
+class ReleasesScreen extends StatefulWidget implements SpaceSectionHost {
   const ReleasesScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

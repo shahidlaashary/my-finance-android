@@ -126,7 +126,7 @@ extension PublishersRead on IndustryPartnersSectionState {
       );
 }
 
-class PublishersScreen extends StatefulWidget implements CatalogSectionHost {
+class PublishersScreen extends StatefulWidget implements SpaceSectionHost {
   const PublishersScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

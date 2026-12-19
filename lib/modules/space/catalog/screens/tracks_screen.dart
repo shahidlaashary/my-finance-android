@@ -354,7 +354,7 @@ extension TracksRead on CatalogSectionState {
 
 /// Dedicated entry page for Tracks records.
 
-class TracksScreen extends StatefulWidget implements CatalogSectionHost {
+class TracksScreen extends StatefulWidget implements SpaceSectionHost {
   const TracksScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

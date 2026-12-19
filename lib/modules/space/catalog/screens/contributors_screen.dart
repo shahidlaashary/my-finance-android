@@ -148,7 +148,7 @@ extension ContributorsRead on CatalogSectionState {
 
 /// Dedicated entry page for Contributors records.
 
-class ContributorsScreen extends StatefulWidget implements CatalogSectionHost {
+class ContributorsScreen extends StatefulWidget implements SpaceSectionHost {
   const ContributorsScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

@@ -188,7 +188,7 @@ extension CompositionsRead on CatalogSectionState {
 
 /// Dedicated entry page for Compositions records.
 
-class CompositionsScreen extends StatefulWidget implements CatalogSectionHost {
+class CompositionsScreen extends StatefulWidget implements SpaceSectionHost {
   const CompositionsScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

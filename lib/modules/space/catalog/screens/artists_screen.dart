@@ -162,7 +162,7 @@ extension ArtistsRead on CatalogSectionState {
 
 /// Dedicated entry page for Artists records.
 
-class ArtistsScreen extends StatefulWidget implements CatalogSectionHost {
+class ArtistsScreen extends StatefulWidget implements SpaceSectionHost {
   const ArtistsScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

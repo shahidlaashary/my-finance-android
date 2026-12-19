@@ -341,7 +341,7 @@ extension RoyaltiesRead on CatalogSectionState {
   Widget royaltiesPage() => catalogList(visibleRows(royalties, 'Royalties'), (royalty) => namedEntityListTile(row: royalty, kind: 'Royalty', title: ((royalty['type'] == 'publisher' ? royalty['publisher'] : royalty['distributor']) ?? royalty['rights_holder_name'] ?? royalty['payee_name'] ?? 'Royalty').toString(), subtitle: royalty['record_type'] == 'received' ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}' : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}', icon: Icons.payments_outlined, onTap: () => editRoyalty(royalty), onEdit: () => editRoyalty(royalty)), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined, tabName: 'Royalties', listLayout: true);
 }
 
-class RoyaltiesScreen extends StatefulWidget implements CatalogSectionHost {
+class RoyaltiesScreen extends StatefulWidget implements SpaceSectionHost {
   const RoyaltiesScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

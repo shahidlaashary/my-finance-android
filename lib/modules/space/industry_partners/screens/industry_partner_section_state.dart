@@ -5,7 +5,7 @@ import 'package:my_finance/modules/space/industry_partners/services/industry_par
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 
 abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends State<T> {
-  CatalogSectionHost get host => widget as CatalogSectionHost;
+  SpaceSectionHost get host => widget as SpaceSectionHost;
   final industryPartnersService = IndustryPartnersService();
   late final industryPartnersData = IndustryPartnersData(service: industryPartnersService);
 

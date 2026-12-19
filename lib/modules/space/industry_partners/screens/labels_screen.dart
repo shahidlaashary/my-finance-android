@@ -162,7 +162,7 @@ extension LabelsRead on IndustryPartnersSectionState {
       );
 }
 
-class LabelsScreen extends StatefulWidget implements CatalogSectionHost {
+class LabelsScreen extends StatefulWidget implements SpaceSectionHost {
   const LabelsScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

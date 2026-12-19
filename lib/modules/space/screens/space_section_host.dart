@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-abstract interface class CatalogSectionHost {
+abstract interface class SpaceSectionHost {
   String get initialPage;
   bool get showAppBar;
   String? get initialAction;

@@ -131,7 +131,7 @@ extension DistributorsRead on IndustryPartnersSectionState {
       );
 }
 
-class DistributorsScreen extends StatefulWidget implements CatalogSectionHost {
+class DistributorsScreen extends StatefulWidget implements SpaceSectionHost {
   const DistributorsScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

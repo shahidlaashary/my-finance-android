@@ -32,7 +32,7 @@ import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dar
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 
 abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
-  CatalogSectionHost get host => widget as CatalogSectionHost;
+  SpaceSectionHost get host => widget as SpaceSectionHost;
   final service = CatalogService();
   final compositionService = CompositionService();
   final royaltyService = RoyaltyService();

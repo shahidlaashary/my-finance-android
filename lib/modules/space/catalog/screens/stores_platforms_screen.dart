@@ -67,7 +67,7 @@ extension StoresPlatformsRead on CatalogSectionState {
 
 /// Dedicated entry page for Stores / Platforms records.
 
-class StoresPlatformsScreen extends StatefulWidget implements CatalogSectionHost {
+class StoresPlatformsScreen extends StatefulWidget implements SpaceSectionHost {
   const StoresPlatformsScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

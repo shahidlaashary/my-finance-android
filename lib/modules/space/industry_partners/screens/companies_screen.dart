@@ -128,7 +128,7 @@ extension CompaniesRead on IndustryPartnersSectionState {
       );
 }
 
-class CompaniesScreen extends StatefulWidget implements CatalogSectionHost {
+class CompaniesScreen extends StatefulWidget implements SpaceSectionHost {
   const CompaniesScreen({super.key, this.initialAction, this.initialSearchResult});
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;

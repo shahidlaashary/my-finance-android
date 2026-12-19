@@ -103,4 +103,7 @@ extension _RoyaltyCrud on CatalogDataScreenState {
 
 extension _RoyaltyEditActions on CatalogDataScreenState {
   Future<void> _editRoyalty(Map<String, Object?> row) => _openForm('Royalty', existing: row);
+  Future<void> _deleteRoyaltyRecord(Map<String, Object?> row) async {
+    await _royaltyService.deleteRecord(row);
+  }
 }

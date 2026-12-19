@@ -439,7 +439,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 _pushRootSpacePage(page);
               },
             ),
-            3 => const ContentIdScreen(embedded: true),
+            3 => ContentIdScreen(embedded: true, onOpenPage: _pushRootSpacePage),
             4 => _buildRightsTab(),
             5 => SpaceDocumentsScreen(key: _documentsKey),
             6 => WorkScreen(key: _workKey),

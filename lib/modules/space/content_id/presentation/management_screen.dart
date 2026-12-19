@@ -359,7 +359,7 @@ class _ManagementScreenState extends State<ManagementScreen>
                         ),
                 ),
               )
-            : const Text('Content ID Management'),
+            : const Text('Content ID Manager'),
         actions: [
           IconButton(
             tooltip: _queueSearchOpen ? 'Close queue search' : 'Search processing queue',

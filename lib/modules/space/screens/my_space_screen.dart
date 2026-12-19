@@ -207,45 +207,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Future<void> _openManagement() async {
     await Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => ManagementScreen(
-          onOpenRightsPage: (kind) {
-            if (!mounted) return;
-            final Widget destination = switch (kind) {
-              'territories' => const rights_pages.TerritoriesScreen(),
-              'rights_holders' => const rights_pages.RightsHolderScreen(),
-              'ownerships' => const rights_pages.OwnershipScreen(),
-              'licenses' => const rights_pages.LicenseScreen(),
-              'claims' => const rights_pages.ClaimsScreen(),
-              _ => throw ArgumentError.value(kind, 'kind', 'Unknown rights page'),
-            };
-            _pushRootSpacePage(destination);
-          },
-          onOpenRightsReports: () {
-            if (!mounted) return;
-            _pushRootSpacePage(const rights_reports.RightsReportsScreen());
-          },
-          onOpenReports: () {
-            if (!mounted) return;
-            _pushRootSpacePage(const ReportsScreen());
-          },
-          onOpenRoyalties: () {
-            if (!mounted) return;
-            _pushRootSpacePage(_catalogPageForKey('royalties'));
-          },
-          onOpenCatalogManagement: (page) {
-            if (!mounted) return;
-            final target = page;
-            _pushRootSpacePage(_catalogPageForKey(target));
-          },
-          onOpenIndustryPartnerEntity: (entity) {
-            if (!mounted) return;
-            final page = switch (entity) {
-              'Company' => 'companies', 'Publisher' => 'publishers',
-              'Label' => 'labels', 'Distributor' => 'distributors', _ => 'artists',
-            };
-            _pushRootSpacePage(_catalogPageForKey(page));
-          },
-        ),
+        builder: (_) => const ManagementScreen(),
       ),
     );
   }

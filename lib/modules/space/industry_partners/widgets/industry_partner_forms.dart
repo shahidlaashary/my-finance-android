@@ -45,20 +45,6 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
     key:_formKey,
     child:Column(children:[
       Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(18,16,18,20),children:[
-        if(widget.kind=='Label') ...[
-          DropdownButtonFormField<String?>(
-            initialValue:_companyId,
-            isExpanded:true,
-            decoration:const InputDecoration(labelText:'Company',border:OutlineInputBorder()),
-            items:[
-              const DropdownMenuItem<String?>(value:null,child:Text('Select Company')),
-              ...widget.companies.map((c)=>DropdownMenuItem<String?>(value:c['id'].toString(),child:Text(c['name'].toString()))),
-            ],
-            onChanged:(value)=>setState(()=>_companyId=value),
-            validator:(value)=>value==null?'Required':null,
-          ),
-          const SizedBox(height:12),
-        ],
         for(final spec in _specs) ...[
           TextFormField(
             controller:_fields[spec.$1],
@@ -69,6 +55,20 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
             validator:spec.$1=='name'?(v)=>v==null||v.trim().isEmpty?'Required':null:null,
           ),
           const SizedBox(height:12),
+          if(widget.kind=='Label' && spec.$1=='name') ...[
+            DropdownButtonFormField<String?>(
+              initialValue:_companyId,
+              isExpanded:true,
+              decoration:const InputDecoration(labelText:'Company',border:OutlineInputBorder()),
+              items:[
+                const DropdownMenuItem<String?>(value:null,child:Text('Select Company')),
+                ...widget.companies.map((c)=>DropdownMenuItem<String?>(value:c['id'].toString(),child:Text(c['name'].toString()))),
+              ],
+              onChanged:(value)=>setState(()=>_companyId=value),
+              validator:(value)=>value==null?'Required':null,
+            ),
+            const SizedBox(height:12),
+          ],
         ],
       ])),
       const Divider(height:1),

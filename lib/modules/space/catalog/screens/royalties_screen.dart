@@ -476,7 +476,6 @@ extension RoyaltiesRead on CatalogSectionState {
       default:
         return ListView(padding: const EdgeInsets.all(16), children: [
           Text('Royalties Overview', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 16),
           LayoutBuilder(
             builder: (context, constraints) {
               final cardWidth = (constraints.maxWidth - 10) / 2;

@@ -87,17 +87,35 @@ class _OwnershipScreenState extends State<OwnershipScreen> {
           final rows = snapshot.data ?? const <Map<String, Object?>>[];
           final query = _searchQuery.trim().toLowerCase();
           final visible = rows.where((row) => query.isEmpty || ('${_title(row)} ${_subtitle(row)} ${row.values.join(' ')}').toLowerCase().contains(query)).toList();
-          if (rows.isEmpty) return RefreshIndicator(onRefresh: _refresh, child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(24, 100, 24, 120),
-            children: [
-              Icon(Icons.verified_user_outlined, size: 42, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 12),
-              Text('No ownership records yet', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 18),
-              Center(child: FilledButton.icon(onPressed: () => _openForm(), icon: const Icon(Icons.add), label: const Text('Add Ownership'))),
-            ],
-          ));
+          if (rows.isEmpty) return LayoutBuilder(
+            builder: (context, constraints) => RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                children: [
+                  SizedBox(
+                    height: constraints.maxHeight,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.verified_user_outlined, size: 42, color: Theme.of(context).colorScheme.primary),
+                            const SizedBox(height: 12),
+                            Text('No ownership records yet', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 18),
+                            FilledButton.icon(onPressed: () => _openForm(), icon: const Icon(Icons.add), label: const Text('Add Ownership')),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
           if (visible.isEmpty) return Center(child: Text('No matching ownership records.'));
           return RefreshIndicator(onRefresh: _refresh, child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),

@@ -8,8 +8,7 @@ import 'tracks_screen.dart';
 import 'stores_platforms_screen.dart';
 import 'reports_screen.dart';
 
-/// Entry point for the Catalog sections.
-/// Each item opens its existing catalog list and CRUD flow.
+/// Catalog section entry point. Each item opens its catalog list and CRUD flow.
 class CatalogScreen extends StatelessWidget {
   const CatalogScreen({super.key});
 

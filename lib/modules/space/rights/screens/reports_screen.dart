@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/catalog/services/rights_reports_service.dart';
+import 'package:my_finance/modules/space/rights/services/rights_reports_service.dart';
 
 class RightsReportsScreen extends StatefulWidget {
   const RightsReportsScreen({super.key});

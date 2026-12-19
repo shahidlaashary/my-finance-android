@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/content_id/presentation/reports_screen.dart' as content_id_reports;
 
 /// Dedicated hub for My Space reports.
@@ -70,7 +71,7 @@ class ReportsCenterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Reports Center')),
+        appBar: SpaceAppBar(title: const Text('Reports Center')),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [

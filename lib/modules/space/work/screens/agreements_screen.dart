@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:pdf/pdf.dart';
@@ -3107,7 +3108,7 @@ class AgreementDocumentPreviewScreen extends StatelessWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Agreement Preview')),
+      appBar: SpaceAppBar(title: const Text('Agreement Preview')),
       body: PdfPreview(
         build: (pageFormat) => AgreementPdfService.instance.build(
           agreement,

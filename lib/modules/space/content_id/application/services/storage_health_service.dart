@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../../domain/entities/media_file.dart';
+import '../../domain/entities/fingerprint.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 import 'fingerprint_catalog_service.dart';
 import 'media_library_service.dart';
@@ -17,6 +18,7 @@ class StorageHealthReport {
     required this.registeredFingerprintCount,
     required this.missingFingerprintIds,
     required this.corruptFingerprintIds,
+    required this.unavailableFingerprintIds,
     required this.orphanedFingerprintArtifactPaths,
   });
 
@@ -27,6 +29,7 @@ class StorageHealthReport {
   final int registeredFingerprintCount;
   final List<String> missingFingerprintIds;
   final List<String> corruptFingerprintIds;
+  final List<String> unavailableFingerprintIds;
   final List<String> orphanedFingerprintArtifactPaths;
 
   int get healthyMediaCount => registeredMediaCount -
@@ -36,7 +39,8 @@ class StorageHealthReport {
 
   int get healthyFingerprintCount => registeredFingerprintCount -
       missingFingerprintIds.length -
-      corruptFingerprintIds.length;
+      corruptFingerprintIds.length -
+      unavailableFingerprintIds.length;
 }
 
 /// Streams a bounded-page integrity audit of Content ID's managed storage.
@@ -62,6 +66,7 @@ class StorageHealthService {
     final unavailable = <String>[];
     final missingFingerprints = <String>[];
     final corruptFingerprints = <String>[];
+    final unavailableFingerprints = <String>[];
     final registeredArtifactPaths = <String>{};
     var mediaCount = 0;
     var fingerprintCount = 0;
@@ -128,6 +133,11 @@ class StorageHealthService {
             corruptFingerprints.add(fingerprint.id);
             continue;
           }
+          if (fingerprint.status != FingerprintStatus.generated &&
+              fingerprint.status != FingerprintStatus.indexed) {
+            unavailableFingerprints.add(fingerprint.id);
+            continue;
+          }
           final checksum = fingerprint.checksumSha256?.trim().toLowerCase();
           if (checksum == null || checksum.isEmpty ||
               !await _matchesChecksum(path, checksum)) {
@@ -166,6 +176,7 @@ class StorageHealthService {
       registeredFingerprintCount: fingerprintCount,
       missingFingerprintIds: List.unmodifiable(missingFingerprints),
       corruptFingerprintIds: List.unmodifiable(corruptFingerprints),
+      unavailableFingerprintIds: List.unmodifiable(unavailableFingerprints),
       orphanedFingerprintArtifactPaths:
           List.unmodifiable(orphanedArtifacts),
     );

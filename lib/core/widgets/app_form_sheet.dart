@@ -29,7 +29,7 @@ class AppFormSheet extends StatelessWidget {
     bool manageKeyboardInsets = true,
     bool isScrollControlled = true,
     bool useSafeArea = true,
-    bool showDragHandle = false,
+    bool showDragHandle = true,
     bool isDismissible = true,
     bool enableDrag = true,
     double? elevation,
@@ -113,7 +113,7 @@ class AppFormSheetHeader extends StatelessWidget {
     this.leading,
     this.actions,
     this.height = 44,
-    this.padding = const EdgeInsets.fromLTRB(16, 0, 8, 0),
+    this.padding = const EdgeInsets.fromLTRB(20, 0, 8, 0),
     this.titleStyle,
     this.closeTooltip = 'Close',
   });

@@ -13,7 +13,6 @@ import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_data_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalty_reports_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
@@ -175,6 +174,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
 
   Widget _catalogPageForKey(String pageKey) => switch (pageKey) {
     'artists' => const ArtistsScreen(),
+    'labels' => const LabelsScreen(),
+    'companies' => const CompaniesScreen(),
+    'publishers' => const PublishersScreen(),
+    'distributors' => const DistributorsScreen(),
     'compositions' => const CompositionsScreen(),
     'contributors' => const ContributorsScreen(),
     'releases' => const ReleasesScreen(),

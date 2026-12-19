@@ -530,7 +530,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         'wallet_id': _walletId, 'statement_path': _statementPath,
         'reference': _reference.text.trim(), 'notes': _type == 'received' ? _receivedNotes.text.trim() : _payableNotes.text.trim(),
         'received_id': _receivedId, 'rights_holder_id': _holderId,
-        'rights_holder_name': _lookupName(widget.rightsHolders, _holderId, 'name'),
+        'rights_holder_name': _lookupName(_rightsHolders, _holderId, 'name'),
         'asset_type': _assetType, 'asset_id': _assetId,
         'asset_name': _assetName ?? '',
         'share_percent': share, 'payable_amount': payable,

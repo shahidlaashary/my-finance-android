@@ -1300,7 +1300,7 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => RightsReportsScreen(),
+                  builder: (_) => rights_reports.RightsReportsScreen(),
                 )),
                 child: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),

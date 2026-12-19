@@ -1,6 +1,27 @@
 part of 'catalog_data_screen.dart';
 
 extension _ReleaseCrud on CatalogDataScreenState {
+  Future<Map<String, Object?>> _releaseFormValues(
+    Map<String, Object?>? existing,
+  ) async => {
+    'name': existing?['title'],
+    'notes': existing?['notes'],
+    'releaseType': existing?['release_type'] ?? 'single',
+    'date': existing?['release_date'],
+    'upc': existing?['upc'],
+    'labelId': existing?['label_id'],
+    'companyId': existing?['company_id'],
+    'distributorId': existing?['distributor_id'],
+    'artworkPath': existing?['artwork_path'],
+    'mainArtistId': existing?['main_artist_id'],
+    if (existing != null) ...{
+      'tracks': await _service.releaseTracks(existing['id'].toString()),
+      'platformIds': await _service.releasePlatformIds(existing['id'].toString()),
+      'releasePlatformTerritories':
+          await _service.releasePlatformTerritories(existing['id'].toString()),
+    },
+  };
+
   Future<void> _saveReleaseEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();

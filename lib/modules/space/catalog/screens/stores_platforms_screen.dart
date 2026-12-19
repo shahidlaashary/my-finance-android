@@ -1,6 +1,19 @@
 part of 'catalog_data_screen.dart';
 
 extension _PlatformCrud on CatalogDataScreenState {
+  Future<Map<String, Object?>> _platformFormValues(
+    Map<String, Object?>? existing,
+  ) async => {
+    'name': existing?['name'],
+    'platformType': existing?['platform_type'] ?? 'streaming',
+    'platformActive': existing?['is_active'] != 0,
+    'website': existing?['website'],
+    'notes': existing?['notes'],
+    if (existing != null)
+      'platformTerritoryIds':
+          await _service.platformTerritoryIds(existing['id'].toString()),
+  };
+
   Future<void> _savePlatformEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();

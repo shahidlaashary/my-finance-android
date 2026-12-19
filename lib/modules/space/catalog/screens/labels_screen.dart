@@ -1,6 +1,16 @@
 part of 'catalog_data_screen.dart';
 
 extension _LabelsScreenCrud on CatalogDataScreenState {
+  Map<String, Object?> _labelFormValues(Map<String, Object?>? existing) => {
+    'name': existing?['name'],
+    'notes': existing?['notes'],
+    'labelCompanyId': existing?['company_id'],
+    'website': existing?['website'],
+    'contactPerson': existing?['contact_person'],
+    'email': existing?['email'],
+    'phone': existing?['phone'],
+  };
+
   Future<void> _saveLabelEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();

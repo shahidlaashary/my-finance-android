@@ -44,58 +44,7 @@ Future<void> _openForm(String kind, {Map<String,Object?>? existing}) async {
     }
     final editing = existing != null;
     final formKind = kind;
-    final initialValues = <String, Object?>{
-      'name': existing?[kind == 'Artist' ? 'display_name' : 'title'] ?? existing?['name'],
-    'platformType': existing?['platform_type'] ?? 'streaming',
-    'platformActive': existing?['is_active'] != 0,
-      'legal': existing?['legal_name'], 'notes': existing?['notes'],
-      'artistPhotoPath': existing?['photo_path'], 'city': existing?['city'],
-      'spotifyProfile': existing?['spotify_profile'], 'youtubeChannel': existing?['youtube_channel'],
-      'appleMusicProfile': existing?['apple_music_profile'], 'socialMediaLinks': existing?['social_media_links'],
-      'website': existing?['website'], 'contact': existing?['contact'],
-      'contactPerson': existing?['contact_person'], 'email': existing?['email'],
-      'phone': existing?['phone'], 'address': existing?['address'],
-      'country': existing?['country'], 'portalUrl': existing?['portal_url'],
-      'releaseType': existing?['release_type'] ?? 'single',
-      'date': existing?['release_date'], 'upc': existing?['upc'],
-      'labelId': existing?['label_id'], 'companyId': existing?['company_id'],
-       'distributorId': existing?['distributor_id'], 'artworkPath': existing?['artwork_path'],
-      'releaseId': existing?['release_id'], 'mediaFileId': existing?['media_file_id'],
-      'mainArtistId': existing?['main_artist_id'],
-      'isrc': existing?['isrc'],
-      'iswc': existing?['iswc'], 'publisher': existing?['publisher_name'],
-      'compositionType': existing?['composition_type'] ?? 'original',
-      'originalWorkTitle': existing?['original_work_title'],
-      'originalComposer': existing?['original_composer'],
-      'adaptationDetails': existing?['adaptation_details'],
-      'arrangementDetails': existing?['arrangement_details'],
-      'includedCompositions': existing?['included_compositions_json'] ?? '[]',
-      'publisherId': existing?['publisher_id'],
-      'labelCompanyId': existing?['company_id'],
-      'assetType': existing?['asset_type'], 'assetId': existing?['asset_id'],
-      'payee': existing?['payee_name'], 'periodStart': existing?['period_start'],
-      'periodEnd': existing?['period_end'], 'gross': existing?['gross_amount']?.toString(),
-      'deductions': existing?['deductions']?.toString() ?? '0',
-      'currency': existing?['currency_code'], 'status': existing?['status'] ?? 'pending',
-      'paidAt': existing?['paid_at'], 'reference': existing?['reference'],
-    };
-    if (editing && kind == 'Platform') {
-      initialValues['platformTerritoryIds'] =
-          await _service.platformTerritoryIds(existing['id'].toString());
-    } else if (editing && kind == 'Release') {
-      initialValues['tracks'] = await _service.releaseTracks(existing['id'].toString());
-      initialValues['platformIds'] = await _service.releasePlatformIds(existing['id'].toString());
-      initialValues['releasePlatformTerritories'] =
-          await _service.releasePlatformTerritories(existing['id'].toString());
-    } else if (editing && kind == 'Composition') {
-      final creditRows = await _compositionService.creditsForComposition(existing['id'].toString());
-      final grouped = <String, List<String>>{};
-      for (final row in creditRows) {
-        grouped.putIfAbsent(row['credit_role'].toString(), () => <String>[])
-          .add(row['artist_id'].toString());
-      }
-      initialValues['credits'] = grouped;
-    }
+    final initialValues = await _formInitialValues(kind, existing);
     await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,

@@ -1,6 +1,35 @@
 part of 'catalog_data_screen.dart';
 
 extension _CompositionCrud on CatalogDataScreenState {
+  Future<Map<String, Object?>> _compositionFormValues(
+    Map<String, Object?>? existing,
+  ) async {
+    final values = <String, Object?>{
+      'name': existing?['title'],
+      'notes': existing?['notes'],
+      'iswc': existing?['iswc'],
+      'publisher': existing?['publisher_name'],
+      'compositionType': existing?['composition_type'] ?? 'original',
+      'originalWorkTitle': existing?['original_work_title'],
+      'originalComposer': existing?['original_composer'],
+      'adaptationDetails': existing?['adaptation_details'],
+      'arrangementDetails': existing?['arrangement_details'],
+      'includedCompositions': existing?['included_compositions_json'] ?? '[]',
+      'publisherId': existing?['publisher_id'],
+    };
+    if (existing != null) {
+      final creditRows = await _compositionService
+          .creditsForComposition(existing['id'].toString());
+      final grouped = <String, List<String>>{};
+      for (final row in creditRows) {
+        grouped.putIfAbsent(row['credit_role'].toString(), () => <String>[])
+            .add(row['artist_id'].toString());
+      }
+      values['credits'] = grouped;
+    }
+    return values;
+  }
+
   Future<void> _saveCompositionEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();

@@ -1,6 +1,17 @@
 part of 'catalog_data_screen.dart';
 
 extension _PublishersScreenCrud on CatalogDataScreenState {
+  Map<String, Object?> _publisherFormValues(Map<String, Object?>? existing) => {
+    'name': existing?['name'],
+    'notes': existing?['notes'],
+    'website': existing?['website'],
+    'contactPerson': existing?['contact_person'],
+    'email': existing?['email'],
+    'phone': existing?['phone'],
+    'address': existing?['address'],
+    'country': existing?['country'],
+  };
+
   Future<void> _savePublisherEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();

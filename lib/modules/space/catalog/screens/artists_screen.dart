@@ -1,6 +1,22 @@
 part of 'catalog_data_screen.dart';
 
 extension _ArtistCrud on CatalogDataScreenState {
+  Map<String, Object?> _artistFormValues(Map<String, Object?>? existing) => {
+    'name': existing?['display_name'] ?? existing?['name'],
+    'legal': existing?['legal_name'],
+    'notes': existing?['notes'],
+    'artistPhotoPath': existing?['photo_path'],
+    'city': existing?['city'],
+    'spotifyProfile': existing?['spotify_profile'],
+    'youtubeChannel': existing?['youtube_channel'],
+    'appleMusicProfile': existing?['apple_music_profile'],
+    'socialMediaLinks': existing?['social_media_links'],
+    'phone': existing?['phone'],
+    'email': existing?['email'],
+    'address': existing?['address'],
+    'country': existing?['country'],
+  };
+
   Future<void> _saveArtistEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();

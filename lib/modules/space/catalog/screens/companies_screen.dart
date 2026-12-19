@@ -1,6 +1,17 @@
 part of 'catalog_data_screen.dart';
 
 extension _CompaniesScreenCrud on CatalogDataScreenState {
+  Map<String, Object?> _companyFormValues(Map<String, Object?>? existing) => {
+    'name': existing?['name'],
+    'notes': existing?['notes'],
+    'website': existing?['website'],
+    'contactPerson': existing?['contact_person'],
+    'email': existing?['email'],
+    'phone': existing?['phone'],
+    'address': existing?['address'],
+    'country': existing?['country'],
+  };
+
   Future<void> _saveCompanyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();

@@ -451,7 +451,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   Widget _buildRightsTab() {
     return _RightsTabScreen(
       onOpenPage: (pageKey) {
-        final page = RightsManagementScreen.pageForKey(pageKey);
+        final Widget? page = switch (pageKey) {
+          'rights_holders' => const rights_pages.RightsHolderScreen(),
+          'ownerships' => const rights_pages.OwnershipScreen(),
+          'licenses' => const rights_pages.LicenseScreen(),
+          'claims' => const rights_pages.ClaimsScreen(),
+          _ => null,
+        };
         if (page == null) return;
         _tabNavigatorKeys[4]?.currentState?.push<void>(
           MaterialPageRoute<void>(builder: (_) => page),

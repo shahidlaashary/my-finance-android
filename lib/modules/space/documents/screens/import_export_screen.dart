@@ -119,6 +119,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    Widget? trailing,
   }) {
     final colors = Theme.of(context).colorScheme;
     return Card(
@@ -154,7 +155,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded),
+              trailing ?? const Icon(Icons.chevron_right_rounded),
             ],
           ),
         ),
@@ -454,18 +455,17 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
             const SizedBox(height: 9),
             Card(
               margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  ListTile(
-                    leading: const Icon(Icons.file_download_outlined),
-                    title: const Text('Export Catalog'),
-                    subtitle: const Text('Choose exactly which Catalog categories to include'),
-                    trailing: IconButton(
-                      tooltip: _showExportOptions ? 'Hide options' : 'Show options',
-                      onPressed: () => setState(() => _showExportOptions = !_showExportOptions),
-                      icon: Icon(_showExportOptions ? Icons.expand_less : Icons.expand_more),
-                    ),
+                  _action(
+                    icon: Icons.file_download_outlined,
+                    title: 'Export Catalog',
+                    subtitle: 'Choose exactly which Catalog categories to include',
                     onTap: () => setState(() => _showExportOptions = !_showExportOptions),
+                    trailing: Icon(
+                      _showExportOptions ? Icons.expand_less : Icons.expand_more,
+                    ),
                   ),
                   if (_showExportOptions)
                     Padding(

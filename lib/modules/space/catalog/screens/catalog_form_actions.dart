@@ -118,19 +118,19 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   onCreateArtist: (name) async {
                     await service.createArtist(name);
                     final updated = await service.artists();
-                    if (mounted) setState(() => artists = updated);
+                    if (mounted) updateView(() => artists = updated);
                     return updated;
                   },
                   onCreateCompany: (name) async {
                     await service.createCompany(name);
                     final updated = await service.companies();
-                    if (mounted) setState(() => companies = updated);
+                    if (mounted) updateView(() => companies = updated);
                     return updated;
                   },
                   onCreatePublisher: (name) async {
                     await service.createPublisher(name);
                     final updated = await service.publishers();
-                    if (mounted) setState(() => publishers = updated);
+                    if (mounted) updateView(() => publishers = updated);
                     return updated;
                   },
                   onSave: (values) async {

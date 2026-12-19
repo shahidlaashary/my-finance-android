@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 import '../application/services/processing_queue_service.dart';
 import '../application/services/fingerprint_catalog_service.dart';
@@ -238,7 +239,7 @@ class _ManagementScreenState extends State<ManagementScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpaceAppBar(
         title: _queueSearchOpen
             ? TextField(
                 controller: _queueSearchController,

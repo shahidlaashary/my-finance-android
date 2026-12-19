@@ -476,8 +476,6 @@ extension RoyaltiesRead on CatalogSectionState {
       default:
         return ListView(padding: const EdgeInsets.all(16), children: [
           Text('Royalties Overview', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 4),
-          Text('Earnings, statements, shares and payouts at a glance', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 16),
           LayoutBuilder(
             builder: (context, constraints) {

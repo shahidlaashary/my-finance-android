@@ -388,8 +388,6 @@ extension RoyaltiesRead on CatalogSectionState {
       );
     }
     switch (royaltyActiveView) {
-      case 'records':
-        return Column(children: [heading('Royalty Records', 'All received royalties and rights-holder payables'), Expanded(child: rows(royalties, 'No royalty records yet. Add a received royalty or payable share.', Icons.receipt_long_outlined))]);
       case 'statements':
         final statements = received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).toList();
         return Column(children: [heading('Royalty Statements', 'Received periods with an attached statement file'), Expanded(child: rows(statements, 'No statements attached yet.', Icons.description_outlined))]);
@@ -462,6 +460,34 @@ extension RoyaltiesRead on CatalogSectionState {
           const SizedBox(height: 12),
           Card(child: ListTile(leading: const Icon(Icons.account_balance_outlined), title: const Text('Total payable'), trailing: Text(totalPayable.toStringAsFixed(2)))),
           Card(child: ListTile(leading: const Icon(Icons.description_outlined), title: const Text('Statements attached'), trailing: Text(received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString()))),
+          const SizedBox(height: 18),
+          Text('Royalty Records', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (royalties.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: Text('No royalty records yet. Add a received royalty or payable share.')),
+            )
+          else
+            ...royalties.map((row) {
+              final receivedRow = row['record_type'] == 'received';
+              final title = receivedRow
+                  ? ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString()
+                  : (row['rights_holder_name'] ?? 'Rights holder').toString();
+              final amount = receivedRow ? row['net_amount'] : row['remaining_amount'];
+              final subtitle = receivedRow
+                  ? 'Period: ${row['period_start'] ?? '—'} to ${row['period_end'] ?? '—'}'
+                  : '${row['asset_name'] ?? 'Catalog asset'} • ${row['share_percent'] ?? 0}% share • ${row['status'] ?? 'pending'}';
+              return Card(
+                child: ListTile(
+                  leading: CircleAvatar(child: Icon(receivedRow ? Icons.call_received_rounded : Icons.call_made_rounded)),
+                  title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  trailing: Text('${row['currency_code'] ?? ''} ${(amount as num?)?.toStringAsFixed(2) ?? '0.00'}'),
+                  onTap: () => editRoyalty(row),
+                ),
+              );
+            }),
         ]);
     }
   }

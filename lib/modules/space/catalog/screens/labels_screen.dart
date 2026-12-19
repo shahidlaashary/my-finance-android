@@ -28,6 +28,20 @@ extension _LabelsScreenCrud on CatalogDataScreenState {
   }
 }
 
+
+extension _LabelsRead on CatalogDataScreenState {
+  Widget _labelsPage() => _catalogList(
+        _visibleRows(_labels, 'Labels'),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Label', title: row['name'].toString(),
+          subtitle: 'Company: ${row['company_name'] ?? '—'}',
+          icon: Icons.label_outline, onTap: () => _showLabel(row),
+        ),
+        'No labels yet', 'Add record labels for your releases.',
+        Icons.label_outline, tabName: 'Labels', listLayout: true,
+      );
+}
+
 class LabelsScreen extends StatelessWidget {
   const LabelsScreen({super.key});
 

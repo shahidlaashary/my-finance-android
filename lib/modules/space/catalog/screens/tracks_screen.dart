@@ -1,19 +1,55 @@
-part of 'catalog_data_screen.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import '../widgets/catalog_plus_sheet.dart';
+import '../widgets/catalog_forms.dart';
+import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
+import '../services/catalog_service.dart';
+import '../services/catalog_management_data.dart';
+import '../services/industry_partners_data.dart';
+import '../services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'catalog_screen.dart';
+import 'catalog_list.dart';
+import 'partners_screen.dart';
+import 'catalog_form_actions.dart';
+import 'artists_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'releases_screen.dart';
+import 'compositions_screen.dart';
+import 'tracks_screen.dart';
+import 'contributors_screen.dart';
+import 'royalties_screen.dart';
+import 'labels_screen.dart';
+import 'companies_screen.dart';
+import 'publishers_screen.dart';
+import 'distributors_screen.dart';
+import 'catalog_data_screen.dart';
 
-extension _CatalogTrackActions on CatalogDataScreenState {
-Future<void> _addTrackFromTracksScreen() async {
-    if (_releases.isEmpty) {
-      _showMessage('Add a Release before adding a Track.');
+extension CatalogTrackActions on CatalogDataScreenState {
+Future<void> addTrackFromTracksScreen() async {
+    if (releases.isEmpty) {
+      showMessage('Add a Release before adding a Track.');
       return;
     }
-    final releaseId = await _chooseOne('Select Release', _releases, 'id', 'title');
+    final releaseId = await chooseOne('Select Release', releases, 'id', 'title');
     if (releaseId == null || releaseId.isEmpty || !mounted) return;
-    final matching = _releases.where((row) => row['id']?.toString() == releaseId);
+    final matching = releases.where((row) => row['id']?.toString() == releaseId);
     if (matching.isEmpty) return;
-    await _openTrackForm(matching.first);
+    await openTrackForm(matching.first);
   }
 
-Future<void> _openTrackForm(
+Future<void> openTrackForm(
     Map<String, Object?> release, {
     Map<String, Object?>? existing,
   }) async {
@@ -97,13 +133,13 @@ Future<void> _openTrackForm(
                           icon: const Icon(Icons.auto_awesome),
                           onPressed: () async {
                             try {
-                              final code = await _service.nextReleaseTrackIsrc();
+                              final code = await service.nextReleaseTrackIsrc();
                               if (sheet.mounted) {
                                 setSheetState(() => isrcController.text = code);
                               }
                             } catch (error) {
                               if (sheet.mounted) {
-                                _showMessage('Could not generate ISRC: $error');
+                                showMessage('Could not generate ISRC: $error');
                               }
                             }
                           },
@@ -123,7 +159,7 @@ Future<void> _openTrackForm(
                           value: null,
                           child: Text('No audio linked'),
                         ),
-                        ..._audioFiles.map((file) => DropdownMenuItem<String?>(
+                        ...audioFiles.map((file) => DropdownMenuItem<String?>(
                           value: file['id']?.toString(),
                           child: Text(
                             file['original_name']?.toString() ?? 'Audio file',
@@ -172,7 +208,7 @@ Future<void> _openTrackForm(
                               value: null,
                               child: Text('Select artist'),
                             ),
-                            ..._artists.map((artist) => DropdownMenuItem<String?>(
+                            ...artists.map((artist) => DropdownMenuItem<String?>(
                               value: artist['id']?.toString(),
                               child: Text(artist['display_name']?.toString() ?? ''),
                             )),
@@ -191,7 +227,7 @@ Future<void> _openTrackForm(
                       ),
                       items: [
                         const DropdownMenuItem<String?>(value: null, child: Text('Not selected')),
-                        ..._artists.map((artist) => DropdownMenuItem<String?>(
+                        ...artists.map((artist) => DropdownMenuItem<String?>(
                           value: artist['id']?.toString(),
                           child: Text(artist['display_name']?.toString() ?? ''),
                         )),
@@ -208,7 +244,7 @@ Future<void> _openTrackForm(
                       ),
                       items: [
                         const DropdownMenuItem<String?>(value: null, child: Text('Not selected')),
-                        ..._artists.map((artist) => DropdownMenuItem<String?>(
+                        ...artists.map((artist) => DropdownMenuItem<String?>(
                           value: artist['id']?.toString(),
                           child: Text(artist['display_name']?.toString() ?? ''),
                         )),
@@ -225,7 +261,7 @@ Future<void> _openTrackForm(
                       ),
                       items: [
                         const DropdownMenuItem<String?>(value: null, child: Text('Not selected')),
-                        ..._artists.map((artist) => DropdownMenuItem<String?>(
+                        ...artists.map((artist) => DropdownMenuItem<String?>(
                           value: artist['id']?.toString(),
                           child: Text(artist['display_name']?.toString() ?? ''),
                         )),
@@ -257,7 +293,7 @@ Future<void> _openTrackForm(
                     setSheetState(() => saving = true);
                     try {
                       if (editing) {
-                        await _service.updateReleaseTrack(
+                        await service.updateReleaseTrack(
                           id: existing!['id'].toString(),
                           title: titleController.text.trim(),
                           isrc: isrcController.text.trim(),
@@ -272,7 +308,7 @@ Future<void> _openTrackForm(
                           updateCredits: true,
                         );
                       } else {
-                        await _service.createReleaseTrack(
+                        await service.createReleaseTrack(
                           title: titleController.text.trim(),
                           releaseId: release['id'].toString(),
                           isrc: isrcController.text.trim(),
@@ -287,16 +323,16 @@ Future<void> _openTrackForm(
                         );
                       }
                       if (sheet.mounted) Navigator.pop(sheet);
-                      await _refreshRecords();
+                      await refreshRecords();
                       if (mounted) {
-                        _showMessage(editing
+                        showMessage(editing
                             ? 'Track updated successfully.'
                             : 'Track added successfully.');
                       }
                     } catch (error) {
                       if (sheet.mounted) {
                         setSheetState(() => saving = false);
-                        _showMessage('Could not add Track: $error');
+                        showMessage('Could not add Track: $error');
                       }
                     }
                   },
@@ -318,14 +354,14 @@ Future<void> _openTrackForm(
     notesController.dispose();
   }
 
-  Future<void> _deleteTrackRecord(Map<String, Object?> row) async {
-    await _service.deleteCatalogRecord('Track', row['id'].toString());
+  Future<void> deleteTrackRecord(Map<String, Object?> row) async {
+    await service.deleteCatalogRecord('Track', row['id'].toString());
   }
 }
 
 
-extension _TracksRead on CatalogDataScreenState {
-  Widget _tracksPage() => _catalogList(_visibleRows(_releaseTracks, 'Tracks'), (track) { final matchingReleases = _releases.where((row) => row['id']?.toString() == track['release_id']?.toString()).toList(); final release = matchingReleases.isEmpty ? null : matchingReleases.first; return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: ListTile(dense: true, leading: const CircleAvatar(child: Icon(Icons.audiotrack_outlined)), title: Text(track['title']?.toString() ?? 'Untitled track'), subtitle: Text('${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}'), trailing: const Icon(Icons.edit_outlined, size: 19), onTap: release == null ? null : () => _openTrackForm(release, existing: track))); }, 'No tracks yet', 'Manage each track independently, including its ISRC, audio file and credits.', Icons.audiotrack_outlined, tabName: 'Tracks', listLayout: true);
+extension TracksRead on CatalogDataScreenState {
+  Widget tracksPage() => catalogList(visibleRows(releaseTracks, 'Tracks'), (track) { final matchingReleases = releases.where((row) => row['id']?.toString() == track['release_id']?.toString()).toList(); final release = matchingReleases.isEmpty ? null : matchingReleases.first; return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: ListTile(dense: true, leading: const CircleAvatar(child: Icon(Icons.audiotrack_outlined)), title: Text(track['title']?.toString() ?? 'Untitled track'), subtitle: Text('${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}'), trailing: const Icon(Icons.edit_outlined, size: 19), onTap: release == null ? null : () => openTrackForm(release, existing: track))); }, 'No tracks yet', 'Manage each track independently, including its ISRC, audio file and credits.', Icons.audiotrack_outlined, tabName: 'Tracks', listLayout: true);
 }
 
 /// Dedicated entry page for Tracks records.

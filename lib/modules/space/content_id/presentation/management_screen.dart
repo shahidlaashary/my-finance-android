@@ -193,19 +193,19 @@ class _ManagementScreenState extends State<ManagementScreen>
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
           children: [
             Container(
-              width: 42,
-              height: 42,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
                 color: colors.primaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: colors.primary),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 label,
@@ -346,11 +346,11 @@ class _ManagementScreenState extends State<ManagementScreen>
         return RefreshIndicator(
           onRefresh: _refreshDiagnostics,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
             children: [
               Text('System health',
                   style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 9),
+              const SizedBox(height: 6),
               _metric(context, 'Media records',
                   health.registeredMediaCount.toString(),
                   Icons.perm_media_outlined),
@@ -416,7 +416,7 @@ class _ManagementScreenState extends State<ManagementScreen>
                 _issueCard(context, 'Orphaned fingerprint files',
                     health.orphanedFingerprintArtifactPaths),
               ],
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
               Text('Content ID activity',
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 9),
@@ -458,7 +458,8 @@ class _ManagementScreenState extends State<ManagementScreen>
             Text(title, style: TextStyle(
               color: colors.onErrorContainer,
               fontWeight: FontWeight.w700,
-            )),            const SizedBox(height: 5),
+            )),
+            const SizedBox(height: 4),
             Text(
               '${values.take(10).join(', ')}${values.length > 10 ? '…' : ''}',
               style: TextStyle(color: colors.onErrorContainer),

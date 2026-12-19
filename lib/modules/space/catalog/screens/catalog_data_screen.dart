@@ -21,7 +21,6 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 
 import 'catalog_screen.dart';
 import 'catalog_list.dart';
-import 'partners_screen.dart';
 import 'catalog_form_actions.dart';
 import 'artists_screen.dart';
 import 'stores_platforms_screen.dart';
@@ -36,7 +35,6 @@ import 'publishers_screen.dart';
 import 'distributors_screen.dart';
 export 'catalog_screen.dart';
 export 'catalog_list.dart';
-export 'partners_screen.dart';
 export 'catalog_form_actions.dart';
 export 'artists_screen.dart';
 export 'stores_platforms_screen.dart';

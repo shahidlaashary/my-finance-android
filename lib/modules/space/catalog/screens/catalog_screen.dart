@@ -31,6 +31,10 @@ extension CatalogPages on CatalogDataScreenState {
       'Contributors' => contributorsPage(),
       'Compositions' => compositionsPage(),
       'Royalties' => royaltiesPage(),
+      'Labels' => labelsPage(),
+      'Companies' => companiesPage(),
+      'Publishers' => publishersPage(),
+      'Distributors' => distributorsPage(),
       _ => null,
     };
   }
@@ -128,9 +132,6 @@ extension CatalogOverviewPage on CatalogDataScreenState {
     if (CatalogRecordsScreen.pageNames.contains(page)) {
       return CatalogRecordsScreen(host: this, pageName: page);
     }
-    if (PartnersRecordsScreen.pageNames.contains(page)) {
-      return PartnersRecordsScreen(host: this, pageName: page);
-    }
     return const SizedBox.shrink();
   }
 }
@@ -198,8 +199,8 @@ extension CatalogSearchActions on CatalogDataScreenState {
     switch (kind) {
       case 'Artist': await showArtist(row); break;
       case 'Label': await showLabel(row); break;
-      case 'Company': await showNamedRecord('Company', row); break;
-      case 'Distributor': await showNamedRecord('Distributor', row); break;
+      case 'Company': await showCompany(row); break;
+      case 'Distributor': await showDistributor(row); break;
       case 'Release': await showRelease(row); break;
       case 'Composition': await openForm('Composition', existing: row); break;
       case 'Royalty': await editRoyalty(row); break;

@@ -61,13 +61,65 @@ extension LabelsScreenCrud on CatalogDataScreenState {
 
 
 extension LabelDetails on CatalogDataScreenState {
-Future<void> showLabel(Map<String,Object?> label) async {
-    final releases = await service.releasesForLabel(label['id'].toString());
+  Future<void> showLabel(Map<String, Object?> row) async {
+    final linkedReleases = await service.releasesForLabel(row['id'].toString());
     if (!mounted) return;
-    showNamedRecord('Label', label, linkedReleases: releases);
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(sheet).height * .72,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            children: [
+              Text(row['name']?.toString() ?? 'Label',
+                style: Theme.of(sheet).textTheme.titleLarge),
+              const SizedBox(height: 14),
+              ...< (String, String)>[
+                ('Company', 'company_name'),
+                ('Contact Person', 'contact_person'),
+                ('Email', 'email'),
+                ('Phone', 'phone'),
+                ('Website', 'website'),
+                ('Notes', 'notes'),
+              ].where((field) =>
+                (row[field.$2]?.toString().trim() ?? '').isNotEmpty
+              ).map((field) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(field.$1,
+                      style: Theme.of(sheet).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(sheet).colorScheme.onSurfaceVariant,
+                      )),
+                    const SizedBox(height: 3),
+                    SelectableText(row[field.$2].toString(),
+                      style: Theme.of(sheet).textTheme.bodyLarge),
+                  ],
+                ),
+              )),
+              if (linkedReleases.isNotEmpty) ...[
+                const Divider(height: 24),
+                Text('Linked Releases', style: Theme.of(sheet).textTheme.titleMedium),
+                ...linkedReleases.map((release) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(child: Text(release['release_number'].toString())),
+                  title: Text(release['title'].toString()),
+                  subtitle: Text('${release['release_type']} • ${release['track_count']} tracks'),
+                  onTap: () { Navigator.pop(sheet); showRelease(release); },
+                )),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
-
 
 extension LabelsRead on CatalogDataScreenState {
   Widget labelsPage() => catalogList(

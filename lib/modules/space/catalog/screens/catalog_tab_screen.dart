@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../services/catalog_service.dart';
 import '../services/composition_service.dart';
 import '../services/royalty_service.dart';
-import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
 class CatalogTabScreen extends StatefulWidget {
   const CatalogTabScreen({super.key, required this.onOpenPage});
@@ -14,7 +13,6 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   final _catalog = CatalogService();
   final _compositions = CompositionService();
   final _royalties = RoyaltyService();
-  final _rightsService = RightsManagementService();
   bool _loading = true;
   String? _error;
   int _artists = 0, _releases = 0, _compositionsCount = 0, _royaltiesCount = 0;
@@ -59,7 +57,6 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   Future<void> _load() async {
     if (mounted) setState(() { _loading = true; _error = null; });
     try {
-      await _rightsService.ensureDefaultTerritories();
       final values = await Future.wait<dynamic>([
         _catalog.artists(), _catalog.releaseCatalog(), _compositions.compositions(),
         _royalties.allRecords(), _catalog.releaseTrackHealthSummary(), _catalog.recentCatalogActivity(),

@@ -159,6 +159,30 @@ void main() {
     expect((await industryPartners.distributors()).single['website'], 'https://example.com');
   });
 
+
+  test('bulk deletes Industry Partner records through their own service', () async {
+    await industryPartners.createCompany('Bulk Company');
+    final companyId = (await industryPartners.companies()).single['id']! as String;
+    await industryPartners.createLabel('Bulk Label', companyId: companyId);
+    final labelId = (await industryPartners.labels()).single['id']! as String;
+    await industryPartners.createDistributor('Bulk Distributor');
+    final distributorId = (await industryPartners.distributors()).single['id']! as String;
+    await industryPartners.createPublisher('Bulk Publisher');
+    final publisherId = (await industryPartners.publishers()).single['id']! as String;
+
+    await industryPartners.bulkDeleteRecords({
+      'Label': [labelId],
+      'Company': [companyId],
+      'Distributor': [distributorId],
+      'Publisher': [publisherId],
+    });
+
+    expect(await industryPartners.labels(), isEmpty);
+    expect(await industryPartners.companies(), isEmpty);
+    expect(await industryPartners.distributors(), isEmpty);
+    expect(await industryPartners.publishers(), isEmpty);
+  });
+
   test('does not create a release artist credits table', () async {
     final rows = await catalogDatabase.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'release_artists'",

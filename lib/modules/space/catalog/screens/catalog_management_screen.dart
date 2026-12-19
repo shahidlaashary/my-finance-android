@@ -8,10 +8,10 @@ import 'tracks_screen.dart';
 import 'stores_platforms_screen.dart';
 import 'reports_screen.dart';
 
-/// Entry point for the existing Catalog management areas.
+/// Entry point for the Catalog sections.
 /// Each item opens its existing catalog list and CRUD flow.
-class CatalogManagementScreen extends StatelessWidget {
-  const CatalogManagementScreen({super.key});
+class CatalogHubScreen extends StatelessWidget {
+  const CatalogHubScreen({super.key});
 
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context, rootNavigator: true).push(
@@ -26,7 +26,7 @@ class CatalogManagementScreen extends StatelessWidget {
     'releases' => const ReleasesScreen(),
     'tracks' => const TracksScreen(),
     'stores_platforms' => const StoresPlatformsScreen(),
-    _ => throw ArgumentError.value(key, 'key', 'Unknown catalog management page'),
+    _ => throw ArgumentError.value(key, 'key', 'Unknown catalog page'),
   };
 
   static const _entries = <({String title, String subtitle, String pageKey, IconData icon})>[
@@ -42,7 +42,7 @@ class CatalogManagementScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: SpaceAppBar(title: const Text('Catalog Management')),
+      appBar: SpaceAppBar(title: const Text('Catalog')),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         itemCount: _entries.length + 1,

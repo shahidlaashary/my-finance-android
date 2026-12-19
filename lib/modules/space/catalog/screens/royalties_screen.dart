@@ -316,3 +316,11 @@ Future<void> _recordRoyaltyPayment(Map<String, Object?> record) async {
 extension _RoyaltiesRead on CatalogDataScreenState {
   Widget _royaltiesPage() => _catalogList(_visibleRows(_royalties, 'Royalties'), (royalty) => _namedEntityListTile(row: royalty, kind: 'Royalty', title: ((royalty['type'] == 'publisher' ? royalty['publisher'] : royalty['distributor']) ?? royalty['rights_holder_name'] ?? royalty['payee_name'] ?? 'Royalty').toString(), subtitle: royalty['record_type'] == 'received' ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}' : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}', icon: Icons.payments_outlined, onTap: () => _editRoyalty(royalty), onEdit: () => _editRoyalty(royalty)), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined, tabName: 'Royalties', listLayout: true);
 }
+
+class RoyaltiesScreen extends StatelessWidget {
+  const RoyaltiesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const CatalogDataScreen(initialPage: 'Royalties', showAppBar: true);
+}

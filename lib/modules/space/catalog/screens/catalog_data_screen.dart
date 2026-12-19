@@ -19,17 +19,6 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'artists_page.dart';
-import 'stores_platforms_page.dart';
-import 'releases_page.dart';
-import 'compositions_page.dart';
-import 'tracks_page.dart';
-import 'contributors_page.dart';
-import 'royalties_page.dart';
-import 'labels_page.dart';
-import 'companies_page.dart';
-import 'publishers_page.dart';
-import 'distributors_page.dart';
 
 part 'catalog_screen.dart';
 part 'catalog_list.dart';

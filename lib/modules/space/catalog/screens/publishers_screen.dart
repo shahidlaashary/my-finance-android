@@ -53,3 +53,11 @@ extension _PublishersRead on CatalogDataScreenState {
         Icons.account_balance_outlined, tabName: 'Publishers', listLayout: true,
       );
 }
+
+class PublishersScreen extends StatelessWidget {
+  const PublishersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const CatalogDataScreen(initialPage: 'Publishers', showAppBar: true);
+}

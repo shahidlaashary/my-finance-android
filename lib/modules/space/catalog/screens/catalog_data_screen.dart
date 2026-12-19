@@ -92,9 +92,9 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   late final CatalogPageNavigatorObserver pageNavigatorObserver =
       CatalogPageNavigatorObserver(onPageRouteChanged);
 
-  void setState(VoidCallback callback) {
+  void updateView(VoidCallback callback) {
     if (!mounted) return;
-    setState(callback);
+    super.setState(callback);
     viewRevision.value++;
   }
 
@@ -118,7 +118,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     if (!catalogTabNames.contains(page)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || page == activeTabName) return;
-      setState(() => activeTabName = page);
+      updateView(() => activeTabName = page);
       widget.onPageChanged?.call(page);
     });
   }
@@ -257,7 +257,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   }
 
   Future<void> performLoadRecords() async {
-    setState(() { loading = true; error = null; });
+    updateView(() { loading = true; error = null; });
     try {
       final results = await Future.wait<Map<String, Object?>>([
         catalogManagementData.load(),
@@ -267,7 +267,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       final partners = results[1];
       final territories = await rightsService.territories();
       if (!mounted) return;
-      setState(() {
+      updateView(() {
         releases = catalog['releases'] as List<Map<String, Object?>>;
         releaseTracks = catalog['releaseTracks'] as List<Map<String, Object?>>;
         releaseTrackCount = (catalog['releaseTrackCount'] as num?)?.toInt() ?? 0;
@@ -289,7 +289,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() { error = error.toString(); loading = false; });
+      updateView(() { error = error.toString(); loading = false; });
     }
   }
 

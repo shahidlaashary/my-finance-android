@@ -120,6 +120,11 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       _walletId = (widget.wallets.first['id'] as num).toInt();
       _currency.text = (widget.wallets.first['currency'] ?? 'PKR').toString().toUpperCase();
     }
+    if (_type == 'payable' &&
+        !_walletCurrencies.contains(_currency.text.toUpperCase()) &&
+        _walletCurrencies.isNotEmpty) {
+      _currency.text = _walletCurrencies.first;
+    }
   }
 
   Future<void> _loadRightsData() async {
@@ -454,7 +459,12 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           setState(() {
             _receivedId = v;
             final selected = widget.receivedRecords.where((r) => r['id']?.toString() == v).toList();
-            if (selected.isNotEmpty) _currency.text = selected.first['currency_code'].toString();
+            if (selected.isNotEmpty) {
+              final linkedCurrency = selected.first['currency_code'].toString().toUpperCase();
+              _currency.text = _walletCurrencies.contains(linkedCurrency)
+                  ? linkedCurrency
+                  : (_walletCurrencies.isEmpty ? '' : _walletCurrencies.first);
+            }
             _calculatePayable();
           });
         },
@@ -662,7 +672,13 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                 ],
                 selected: {_type},
                 onSelectionChanged: widget.isEditing ? null : (value) {
-                  setState(() => _type = value.first);
+                  setState(() {
+                    _type = value.first;
+                    if (_type == 'payable' && _walletCurrencies.isNotEmpty &&
+                        !_walletCurrencies.contains(_currency.text.toUpperCase())) {
+                      _currency.text = _walletCurrencies.first;
+                    }
+                  });
                 },
               ),
             ),

@@ -361,7 +361,6 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                   ]
                 : activeTabName == 'Royalties'
                 ? [
-                    IconButton(tooltip: 'Records', icon: const Icon(Icons.receipt_long_outlined), onPressed: () => setState(() => royaltyActiveView = 'records')),
                     IconButton(tooltip: 'Statements', icon: const Icon(Icons.description_outlined), onPressed: () => setState(() => royaltyActiveView = 'statements')),
                     IconButton(tooltip: 'Splits & Shares', icon: const Icon(Icons.pie_chart_outline_rounded), onPressed: () => setState(() => royaltyActiveView = 'splits')),
                     IconButton(tooltip: 'Payments', icon: const Icon(Icons.payments_outlined), onPressed: () => setState(() => royaltyActiveView = 'payments')),

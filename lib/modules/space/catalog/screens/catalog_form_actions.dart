@@ -126,13 +126,13 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   },
                   onCreateCompany: (name) async {
                     await industryPartnersService.createCompany(name);
-                    final updated = await service.companies();
+                    final updated = await industryPartnersService.companies();
                     if (mounted) updateView(() => companies = updated);
                     return updated;
                   },
                   onCreatePublisher: (name) async {
                     await industryPartnersService.createPublisher(name);
-                    final updated = await service.publishers();
+                    final updated = await industryPartnersService.publishers();
                     if (mounted) updateView(() => publishers = updated);
                     return updated;
                   },

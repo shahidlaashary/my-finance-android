@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class EStampScanResult {
@@ -54,7 +55,7 @@ class _EStampScannerScreenState extends State<EStampScannerScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Scan E-Stamp')),
+      appBar: SpaceAppBar(title: const Text('Scan E-Stamp')),
       body: Column(
         children: [
           Expanded(

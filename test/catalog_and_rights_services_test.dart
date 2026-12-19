@@ -277,6 +277,71 @@ void main() {
 
   });
 
+  test('records release takedown requests without deleting the release', () async {
+    await catalog.savePlatform(
+      name: 'Takedown Store',
+      type: 'streaming',
+      active: true,
+    );
+    final platform = (await catalog.platforms())
+        .firstWhere((row) => row['name'] == 'Takedown Store');
+    final releaseId = await catalog.createRelease(
+      title: 'Release With Takedown',
+      releaseType: 'single',
+    );
+    await catalog.replaceReleasePlatforms(
+      releaseId,
+      [platform['id'].toString()],
+    );
+
+    final requestId = await catalog.createReleaseTakedownRequest(
+      releaseId: releaseId,
+      reason: 'Copyright issue',
+      reasonDetails: 'Rights owner request',
+      selectedPlatforms: [
+        {'id': platform['id'], 'name': platform['name']},
+      ],
+    );
+    var history = await catalog.releaseTakedownRequests(releaseId);
+    expect(history, hasLength(1));
+    expect(history.single['status'], 'requested');
+    expect(history.single['reason_details'], 'Rights owner request');
+    expect(history.single['selected_platforms'], [
+      {'id': platform['id'], 'name': 'Takedown Store'},
+    ]);
+    expect((await catalog.releaseCatalog()).single['takedown_status'], 'requested');
+    expect((await catalog.releaseCatalog()).single['id'], releaseId);
+
+    await catalog.updateReleaseTakedownStatus(
+      requestId: requestId,
+      status: 'in_progress',
+    );
+    await expectLater(
+      catalog.cancelReleaseTakedownRequest(requestId),
+      throwsA(isA<StateError>()),
+    );
+    await catalog.updateReleaseTakedownStatus(
+      requestId: requestId,
+      status: 'completed',
+    );
+    expect((await catalog.releaseTakedownRequests(releaseId)).single['status'],
+        'completed');
+
+    final secondRequestId = await catalog.createReleaseTakedownRequest(
+      releaseId: releaseId,
+      reason: 'Incorrect metadata',
+      selectedPlatforms: [
+        {'id': platform['id'], 'name': platform['name']},
+      ],
+    );
+    await catalog.cancelReleaseTakedownRequest(secondRequestId);
+    history = await catalog.releaseTakedownRequests(releaseId);
+    expect(history, hasLength(2));
+    expect(history.first['status'], 'cancelled');
+    expect(history.last['status'], 'completed');
+    expect((await catalog.releaseCatalog()).single['id'], releaseId);
+  });
+
   test('cleans dependent credits when catalog records are deleted', () async {
     await catalog.createArtist('Linked Composer');
     final artistId = (await catalog.artists()).single['id']! as String;

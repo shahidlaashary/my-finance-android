@@ -5,12 +5,12 @@ import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' a
 import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/territories_screen.dart' as rights_pages;
-import 'package:my_finance/modules/space/rights/screens/reports_screen.dart' as rights_reports;
 
 class RightsTabScreen extends StatefulWidget {
-  const RightsTabScreen({super.key, this.onOpenPage});
+  const RightsTabScreen({super.key, this.onOpenPage, required this.onOpenReports});
 
   final ValueChanged<String>? onOpenPage;
+  final VoidCallback onOpenReports;
 
   @override
   State<RightsTabScreen> createState() => _RightsTabScreenState();
@@ -339,9 +339,7 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => rights_reports.RightsReportsScreen(),
-                )),
+                onTap: widget.onOpenReports,
                 child: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                   child: Row(children: [

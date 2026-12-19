@@ -44,7 +44,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
   Widget build(BuildContext context) => Form(
     key:_formKey,
     child:Column(children:[
-      Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(18,16,18,20),children:[
+      Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(16,16,16,20),children:[
         for(final spec in _specs) ...[
           TextFormField(
             controller:_fields[spec.$1],
@@ -72,7 +72,7 @@ class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
         ],
       ])),
       const Divider(height:1),
-      Padding(padding:const EdgeInsets.fromLTRB(18,12,18,16),child:SizedBox(width:double.infinity,child:FilledButton.icon(
+      Padding(padding:const EdgeInsets.fromLTRB(16,12,16,16),child:SizedBox(width:double.infinity,child:FilledButton.icon(
         onPressed:_saving?null:_submit,
         icon:_saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save_outlined),
         label:Text(_saving?'Saving…':'Save ${widget.kind}'),

@@ -226,7 +226,7 @@ class LoansScreenState extends State<LoansScreen> {
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
           child: SingleChildScrollView(
             child: AttachmentSection(
               ownerType: AttachmentOwnerTypes.repayment,
@@ -272,7 +272,7 @@ class LoansScreenState extends State<LoansScreen> {
         backgroundColor: Colors.transparent,
         manageKeyboardInsets: true,
       builder: (sheetContext) => StatefulBuilder(
-          builder: (context, setSheetState) => Padding(padding: const EdgeInsets.fromLTRB(18, 18, 18, 20), child: SingleChildScrollView(
+          builder: (context, setSheetState) => Padding(padding: const EdgeInsets.fromLTRB(16, 18, 16, 20), child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,

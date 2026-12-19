@@ -24,6 +24,7 @@ import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' a
 import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/rights_tab_screen.dart';
+import 'package:my_finance/modules/space/rights/screens/reports_screen.dart' as rights_reports;
 import 'package:my_finance/modules/space/screens/space_search_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/territories_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/catalog/screens/reports_screen.dart';

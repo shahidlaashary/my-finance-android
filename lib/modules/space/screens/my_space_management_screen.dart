@@ -122,7 +122,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
               icon: Icons.gavel_rounded,
               title: 'Rights',
               subtitle: 'Manage rights and licences',
-              onTap: () => _open(context, const RightsManagementScreen()),
+              onTap: () => _open(context, const RightsHubScreen()),
             ),
             const SizedBox(height: 9),
             _entry(

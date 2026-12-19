@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'companies_screen.dart';
 import 'distributors_screen.dart';
 import 'labels_screen.dart';
@@ -69,7 +70,7 @@ class IndustryPartnersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Industry Partners')),
+        appBar: SpaceAppBar(title: const Text('Industry Partners')),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [

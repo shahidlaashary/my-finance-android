@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'artists_screen.dart';
 import 'compositions_screen.dart';
 import 'contributors_screen.dart';
@@ -41,7 +42,7 @@ class CatalogManagementScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Catalog Management')),
+      appBar: SpaceAppBar(title: const Text('Catalog Management')),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         itemCount: _entries.length + 1,

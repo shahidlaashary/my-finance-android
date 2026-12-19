@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart' show CatalogSectionHost;
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';

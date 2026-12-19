@@ -1,6 +1,36 @@
 part of 'catalog_data_screen.dart';
 
 extension _CatalogFormActions on CatalogDataScreenState {
+Future<void> _saveEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+    switch (kind) {
+      case 'Artist':
+        await _saveArtistEntry(kind, data, existing: existing);
+        break;
+      case 'Platform':
+        await _savePlatformEntry(kind, data, existing: existing);
+        break;
+      case 'Label':
+      case 'Publisher':
+      case 'Distributor':
+      case 'Company':
+        await _saveIndustryPartnerEntry(kind, data, existing: existing);
+        break;
+      case 'Release':
+        await _saveReleaseEntry(kind, data, existing: existing);
+        break;
+      case 'Composition':
+        await _saveCompositionEntry(kind, data, existing: existing);
+        break;
+      case 'Royalty':
+        await _saveRoyaltyEntry(kind, data, existing: existing);
+        break;
+      default:
+        throw StateError('Unsupported catalog record type: $kind');
+    }
+    await _refreshRecords();
+    if (mounted) _showMessage('$kind ${existing == null ? 'added' : 'updated'} successfully.');
+  }
+
 Future<void> _openForm(String kind, {Map<String,Object?>? existing}) async {
     if (kind == 'Royalty') {
       await _openRoyaltyForm(existing: existing);

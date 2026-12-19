@@ -476,19 +476,29 @@ extension RoyaltiesRead on CatalogSectionState {
           const SizedBox(height: 4),
           Text('Earnings, statements, shares and payouts at a glance', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 16),
-          GridView.count(
-            crossAxisCount: 2,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 8,
-            childAspectRatio: 2.8,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              _royaltyMetric(context, 'Received', received.length.toString(), Icons.south_west_rounded),
-              _royaltyMetric(context, 'Payable', payable.length.toString(), Icons.north_east_rounded),
-              _royaltyMetric(context, 'Paid out', paid.toStringAsFixed(2), Icons.check_circle_outline_rounded),
-              _royaltyMetric(context, 'Outstanding', pending.toStringAsFixed(2), Icons.pending_actions_rounded),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final cardWidth = (constraints.maxWidth - 10) / 2;
+              return Column(children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(width: cardWidth, child: _royaltyMetric(context, 'Received', received.length.toString(), Icons.south_west_rounded)),
+                    const SizedBox(width: 10),
+                    SizedBox(width: cardWidth, child: _royaltyMetric(context, 'Payable', payable.length.toString(), Icons.north_east_rounded)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(width: cardWidth, child: _royaltyMetric(context, 'Paid out', paid.toStringAsFixed(2), Icons.check_circle_outline_rounded)),
+                    const SizedBox(width: 10),
+                    SizedBox(width: cardWidth, child: _royaltyMetric(context, 'Outstanding', pending.toStringAsFixed(2), Icons.pending_actions_rounded)),
+                  ],
+                ),
+              ]);
+            },
           ),
           const SizedBox(height: 18), Text('Net earnings by currency', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
@@ -619,7 +629,7 @@ extension RoyaltiesRead on CatalogSectionState {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 8),

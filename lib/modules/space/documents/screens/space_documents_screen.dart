@@ -368,7 +368,7 @@ class SpaceDocumentsScreenState extends State<SpaceDocumentsScreen> {
                 ),
                 Flexible(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                     child: SingleChildScrollView(
                       primary: false,
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

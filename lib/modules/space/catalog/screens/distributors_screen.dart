@@ -32,6 +32,20 @@ extension _DistributorsScreenCrud on CatalogDataScreenState {
   }
 }
 
+
+extension _DistributorsRead on CatalogDataScreenState {
+  Widget _distributorsPage() => _catalogList(
+        _visibleRows(_distributors, 'Distributors'),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Distributor', title: row['name'].toString(),
+          subtitle: 'Distribution company', icon: Icons.local_shipping_outlined,
+          onTap: () => _showNamedRecord('Distributor', row),
+        ),
+        'No distributors yet', 'Manage distribution companies for your releases.',
+        Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true,
+      );
+}
+
 class DistributorsScreen extends StatelessWidget {
   const DistributorsScreen({super.key});
 

@@ -233,6 +233,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             if (!mounted) return;
             _pushRootSpacePage(const RoyaltyReportsScreen());
           },
+          onOpenRoyalties: () {
+            if (!mounted) return;
+            _pushRootSpacePage(_catalogPageForKey('royalties'));
+          },
           onOpenCatalogManagement: (page) {
             if (!mounted) return;
             final target = page;

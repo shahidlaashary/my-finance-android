@@ -17,6 +17,7 @@ class ManagementScreen extends StatefulWidget {
     this.onOpenCatalogEntity,
     this.onOpenCatalogManagement,
     this.onOpenRightsPage,
+    this.onOpenRightsReports,
     this.onOpenRoyaltyReport,
     this.onOpenReports,
   });
@@ -24,6 +25,7 @@ class ManagementScreen extends StatefulWidget {
   final ValueChanged<String>? onOpenCatalogEntity;
   final ValueChanged<String>? onOpenCatalogManagement;
   final ValueChanged<String>? onOpenRightsPage;
+  final VoidCallback? onOpenRightsReports;
   final VoidCallback? onOpenRoyaltyReport;
   final VoidCallback? onOpenReports;
 
@@ -136,9 +138,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
               onTap: () => _open(
                 context,
                 RightsManagementScreen(
-                  onOpenPage: (kind) {
-                    widget.onOpenRightsPage?.call(kind);
-                  },
+                  onOpenPage: (pageKey) => widget.onOpenRightsPage?.call(pageKey),
+                  onOpenReports: () => widget.onOpenRightsReports?.call(),
                 ),
               ),
             ),

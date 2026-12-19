@@ -18,6 +18,8 @@ import '../services/catalog_service.dart';
 import '../services/catalog_management_data.dart';
 import '../services/industry_partners_data.dart';
 import '../services/rights_management_data.dart';
+import '../services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'distribution_management_screen.dart';
 import 'rights_management_hub_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
@@ -895,8 +897,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   }
 
   Future<void> openAddSheet({int initialIndex = 2}) async => _openPlusSheet(initialIndex: initialIndex);
-
-  Future<void> openRoyaltyReports() async => _openReports();
 
   Future<void> openRightsManagement() async {
     if (!mounted) return;

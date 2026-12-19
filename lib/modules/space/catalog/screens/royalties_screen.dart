@@ -355,6 +355,53 @@ extension RoyaltiesRead on CatalogSectionState {
         Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
       ]),
     );
+    Widget royaltyRecordTile(Map<String, Object?> row) {
+      final receivedRow = row['record_type'] == 'received';
+      final title = receivedRow
+          ? ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString()
+          : (row['rights_holder_name'] ?? 'Rights holder').toString();
+      final amount = receivedRow ? row['net_amount'] : row['remaining_amount'];
+      final subtitle = receivedRow
+          ? 'Period: ${row['period_start'] ?? '—'} to ${row['period_end'] ?? '—'}'
+          : '${row['asset_name'] ?? 'Catalog asset'} • ${row['share_percent'] ?? 0}% share • ${row['status'] ?? 'pending'}';
+      return Card(child: ListTile(
+        leading: CircleAvatar(child: Icon(receivedRow ? Icons.call_received_rounded : Icons.call_made_rounded)),
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text('${row['currency_code'] ?? ''} ${(amount as num?)?.toStringAsFixed(2) ?? '0.00'}'),
+          PopupMenuButton<String>(
+            tooltip: 'Record actions',
+            onSelected: (action) async {
+              if (action == 'edit') {
+                await editRoyalty(row);
+              } else if (action == 'delete') {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('Delete royalty record?'),
+                    content: const Text('This record will be permanently deleted.'),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+                      FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+                    ],
+                  ),
+                );
+                if (confirmed == true) {
+                  await deleteRoyaltyRecord(row);
+                  await loadRecords();
+                }
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'edit', child: Text('Edit')),
+              PopupMenuItem(value: 'delete', child: Text('Delete')),
+            ],
+          ),
+        ]),
+      ));
+    }
+
     Widget rows(List<Map<String, Object?>> data, String empty, IconData icon) {
       if (data.isEmpty) return Center(child: Padding(
         padding: const EdgeInsets.all(28),
@@ -368,22 +415,7 @@ extension RoyaltiesRead on CatalogSectionState {
         itemCount: data.length,
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (context, i) {
-          final row = data[i];
-          final receivedRow = row['record_type'] == 'received';
-          final title = receivedRow
-            ? ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString()
-            : (row['rights_holder_name'] ?? 'Rights holder').toString();
-          final amount = receivedRow ? row['net_amount'] : row['remaining_amount'];
-          final subtitle = receivedRow
-            ? 'Period: ${row['period_start'] ?? '—'} to ${row['period_end'] ?? '—'}'
-            : '${row['asset_name'] ?? 'Catalog asset'} • ${row['share_percent'] ?? 0}% share • ${row['status'] ?? 'pending'}';
-          return Card(child: ListTile(
-            leading: CircleAvatar(child: Icon(receivedRow ? Icons.call_received_rounded : Icons.call_made_rounded)),
-            title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-            trailing: Text('${row['currency_code'] ?? ''} ${(amount as num?)?.toStringAsFixed(2) ?? '0.00'}'),
-            onTap: () => editRoyalty(row),
-          ));
+          return royaltyRecordTile(data[i]);
         },
       );
     }
@@ -469,25 +501,7 @@ extension RoyaltiesRead on CatalogSectionState {
               child: Center(child: Text('No royalty records yet. Add a received royalty or payable share.')),
             )
           else
-            ...royalties.map((row) {
-              final receivedRow = row['record_type'] == 'received';
-              final title = receivedRow
-                  ? ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString()
-                  : (row['rights_holder_name'] ?? 'Rights holder').toString();
-              final amount = receivedRow ? row['net_amount'] : row['remaining_amount'];
-              final subtitle = receivedRow
-                  ? 'Period: ${row['period_start'] ?? '—'} to ${row['period_end'] ?? '—'}'
-                  : '${row['asset_name'] ?? 'Catalog asset'} • ${row['share_percent'] ?? 0}% share • ${row['status'] ?? 'pending'}';
-              return Card(
-                child: ListTile(
-                  leading: CircleAvatar(child: Icon(receivedRow ? Icons.call_received_rounded : Icons.call_made_rounded)),
-                  title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  trailing: Text('${row['currency_code'] ?? ''} ${(amount as num?)?.toStringAsFixed(2) ?? '0.00'}'),
-                  onTap: () => editRoyalty(row),
-                ),
-              );
-            }),
+            ...royalties.map(royaltyRecordTile),
         ]);
     }
   }

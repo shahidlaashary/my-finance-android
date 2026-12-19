@@ -527,7 +527,7 @@ class _ManagementScreenState extends State<ManagementScreen>
         return RefreshIndicator(
           onRefresh: _refreshJobs,
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             itemCount: visibleJobs.length,
             separatorBuilder: (_, __) => const SizedBox(height: 9),
             itemBuilder: (context, index) {

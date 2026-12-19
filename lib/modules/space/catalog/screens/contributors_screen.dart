@@ -125,9 +125,17 @@ extension _ContributorsRead on CatalogDataScreenState {
 /// Dedicated entry page for Contributors records.
 
 class ContributorsScreen extends StatelessWidget {
-  const ContributorsScreen({super.key});
+  const ContributorsScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Contributors', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Contributors',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

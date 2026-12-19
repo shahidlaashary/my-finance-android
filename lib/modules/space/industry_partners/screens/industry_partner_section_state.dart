@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
@@ -107,7 +108,7 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: host.showAppBar ? AppBar(
+      appBar: host.showAppBar ? SpaceAppBar(
         title: Text(activeTabName),
         actions: [
           IconButton(

@@ -6,8 +6,8 @@ import 'package:my_finance/modules/space/work/screens/manage_vendors_screen.dart
 import 'package:my_finance/modules/space/documents/screens/import_export_screen.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partners_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_sections_screen.dart';
-import 'package:my_finance/modules/space/rights/screens/rights_sections_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_overview_screen.dart';
+import 'package:my_finance/modules/space/rights/screens/rights_overview_screen.dart';
 
 /// Main entry point for My Space operational tools.
 class OperationsCenterScreen extends StatefulWidget {

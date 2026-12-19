@@ -10,8 +10,8 @@ import 'reports_screen.dart';
 
 /// Entry point for the Catalog sections.
 /// Each item opens its existing catalog list and CRUD flow.
-class CatalogHubScreen extends StatelessWidget {
-  const CatalogHubScreen({super.key});
+class CatalogScreen extends StatelessWidget {
+  const CatalogScreen({super.key});
 
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context, rootNavigator: true).push(

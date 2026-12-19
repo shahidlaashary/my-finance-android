@@ -41,6 +41,7 @@ Future<void> showAgreementFormSheet(
   await AppFormSheet.show<void>(
     context: context,
     builder: (_) => AgreementFormScreen(record: record),
+    showDragHandle: true,
     maxHeightFactor: .80,
     cornerRadius: 24,
   );

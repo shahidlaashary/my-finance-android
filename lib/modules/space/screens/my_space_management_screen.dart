@@ -3,7 +3,7 @@ import 'package:my_finance/modules/space/screens/agreement_modes_screen.dart';
 import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/screens/manage_vendors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/import_export_screen.dart';
-import 'package:my_finance/modules/space/screens/industry_partners_hub_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/industry_partners_screen.dart';
 import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_management_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_management_screen.dart';
@@ -14,7 +14,7 @@ import 'package:my_finance/modules/space/content_id/presentation/reports_screen.
 class ManagementScreen extends StatefulWidget {
   const ManagementScreen({
     super.key,
-    this.onOpenCatalogEntity,
+    this.onOpenIndustryPartnerEntity,
     this.onOpenCatalogManagement,
     this.onOpenRightsPage,
     this.onOpenRightsReports,
@@ -22,7 +22,7 @@ class ManagementScreen extends StatefulWidget {
     this.onOpenReports,
   });
 
-  final ValueChanged<String>? onOpenCatalogEntity;
+  final ValueChanged<String>? onOpenIndustryPartnerEntity;
   final ValueChanged<String>? onOpenCatalogManagement;
   final ValueChanged<String>? onOpenRightsPage;
   final VoidCallback? onOpenRightsReports;
@@ -48,7 +48,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
       );
 
   Widget _industryPartnersScreen(BuildContext context) => IndustryPartnersScreen(
-        onOpenEntity: (entity) => widget.onOpenCatalogEntity?.call(entity),
+        onOpenEntity: (entity) => widget.onOpenIndustryPartnerEntity?.call(entity),
       );
 
 

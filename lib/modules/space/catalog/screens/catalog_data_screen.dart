@@ -29,10 +29,10 @@ import 'compositions_screen.dart';
 import 'tracks_screen.dart';
 import 'contributors_screen.dart';
 import 'royalties_screen.dart';
-import 'labels_screen.dart';
-import 'companies_screen.dart';
-import 'publishers_screen.dart';
-import 'distributors_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
 export 'catalog_screen.dart';
 export 'catalog_list.dart';
 export 'catalog_form_actions.dart';
@@ -43,10 +43,10 @@ export 'compositions_screen.dart';
 export 'tracks_screen.dart';
 export 'contributors_screen.dart';
 export 'royalties_screen.dart';
-export 'labels_screen.dart';
-export 'companies_screen.dart';
-export 'publishers_screen.dart';
-export 'distributors_screen.dart';
+export 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
+export 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
+export 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
+export 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
 
 /// Shared Catalog page host. Each page is opened through a stable key.
 class CatalogDataScreen extends StatefulWidget {

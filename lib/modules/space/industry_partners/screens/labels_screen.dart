@@ -5,69 +5,64 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import '../widgets/catalog_plus_sheet.dart';
-import '../widgets/catalog_forms.dart';
-import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/catalog/widgets/catalog_plus_sheet.dart';
+import 'package:my_finance/modules/space/catalog/widgets/catalog_forms.dart';
+import 'package:my_finance/modules/space/catalog/widgets/royalty_forms.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
-import '../services/catalog_service.dart';
-import '../services/catalog_management_data.dart';
-import '../services/industry_partners_data.dart';
-import '../services/royalty_service.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
+import 'package:my_finance/modules/space/catalog/services/industry_partners_data.dart';
+import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
-import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'catalog_data_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_data_screen.dart';
 
-extension DistributorsScreenCrud on CatalogDataScreenState {
-  Map<String, Object?> distributorFormValues(Map<String, Object?>? existing) => {
+extension LabelsScreenCrud on CatalogDataScreenState {
+  Map<String, Object?> labelFormValues(Map<String, Object?>? existing) => {
     'name': existing?['name'],
     'notes': existing?['notes'],
+    'labelCompanyId': existing?['company_id'],
     'website': existing?['website'],
-    'portalUrl': existing?['portal_url'],
     'contactPerson': existing?['contact_person'],
     'email': existing?['email'],
     'phone': existing?['phone'],
-    'address': existing?['address'],
-    'country': existing?['country'],
   };
 
-  Future<void> saveDistributorEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+  Future<void> saveLabelEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();
     final notes = rawNotes.isEmpty ? null : rawNotes;
+    final companyId = data['labelCompanyId']?.toString() ?? '';
     final website = (data['website'] as String? ?? '').trim();
-    final portalUrl = (data['portalUrl'] as String? ?? '').trim();
     final contactPerson = (data['contactPerson'] as String? ?? '').trim();
     final email = (data['email'] as String? ?? '').trim();
     final phone = (data['phone'] as String? ?? '').trim();
-    final address = (data['address'] as String? ?? '').trim();
-    final country = (data['country'] as String? ?? '').trim();
     if (existing != null) {
-      await service.updateDistributor(existing['id'].toString(), name,
-        website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
+      await service.updateLabel(existing['id'].toString(), name, companyId: companyId,
+        website: website.isEmpty ? null : website,
         contactPerson: contactPerson.isEmpty ? null : contactPerson,
-        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
-        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
     } else {
-      await service.createDistributor(name,
-        website: website.isEmpty ? null : website, portalUrl: portalUrl.isEmpty ? null : portalUrl,
+      await service.createLabel(name, companyId: companyId,
+        website: website.isEmpty ? null : website,
         contactPerson: contactPerson.isEmpty ? null : contactPerson,
-        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone,
-        address: address.isEmpty ? null : address, country: country.isEmpty ? null : country, notes: notes);
+        email: email.isEmpty ? null : email, phone: phone.isEmpty ? null : phone, notes: notes);
     }
   }
 
-  Future<void> deleteDistributorsRecord(Map<String, Object?> row) async {
-    await service.deleteCatalogRecord('Distributor', row['id'].toString());
+  Future<void> deleteLabelsRecord(Map<String, Object?> row) async {
+    await service.deleteCatalogRecord('Label', row['id'].toString());
   }
 }
 
 
-extension DistributorsRead on CatalogDataScreenState {
-  Future<void> showDistributor(Map<String, Object?> row) async {
+extension LabelDetails on CatalogDataScreenState {
+  Future<void> showLabel(Map<String, Object?> row) async {
+    final linkedReleases = await service.releasesForLabel(row['id'].toString());
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
@@ -80,17 +75,15 @@ extension DistributorsRead on CatalogDataScreenState {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              Text(row['name']?.toString() ?? 'Distributor',
+              Text(row['name']?.toString() ?? 'Label',
                 style: Theme.of(sheet).textTheme.titleLarge),
               const SizedBox(height: 14),
               ...< (String, String)>[
+                ('Company', 'company_name'),
                 ('Contact Person', 'contact_person'),
                 ('Email', 'email'),
                 ('Phone', 'phone'),
                 ('Website', 'website'),
-                ('Distribution Portal', 'portal_url'),
-                ('Address', 'address'),
-                ('Country', 'country'),
                 ('Notes', 'notes'),
               ].where((field) =>
                 (row[field.$2]?.toString().trim() ?? '').isNotEmpty
@@ -109,27 +102,40 @@ extension DistributorsRead on CatalogDataScreenState {
                   ],
                 ),
               )),
+              if (linkedReleases.isNotEmpty) ...[
+                const Divider(height: 24),
+                Text('Linked Releases', style: Theme.of(sheet).textTheme.titleMedium),
+                ...linkedReleases.map((release) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(child: Text(release['release_number'].toString())),
+                  title: Text(release['title'].toString()),
+                  subtitle: Text('${release['release_type']} • ${release['track_count']} tracks'),
+                  onTap: () { Navigator.pop(sheet); showRelease(release); },
+                )),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  Widget distributorsPage() => catalogList(
-        visibleRows(distributors, 'Distributors'),
+extension LabelsRead on CatalogDataScreenState {
+  Widget labelsPage() => catalogList(
+        visibleRows(labels, 'Labels'),
         (row) => namedEntityListTile(
-          row: row, kind: 'Distributor', title: row['name'].toString(),
-          subtitle: 'Distribution company', icon: Icons.local_shipping_outlined,
-          onTap: () => showDistributor(row),
+          row: row, kind: 'Label', title: row['name'].toString(),
+          subtitle: 'Company: ${row['company_name'] ?? '—'}',
+          icon: Icons.label_outline, onTap: () => showLabel(row),
         ),
-        'No distributors yet', 'Manage distribution companies for your releases.',
-        Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true,
+        'No labels yet', 'Add record labels for your releases.',
+        Icons.label_outline, tabName: 'Labels', listLayout: true,
       );
 }
 
-class DistributorsScreen extends StatelessWidget {
-  const DistributorsScreen({super.key, this.initialAction, this.initialSearchResult});
+class LabelsScreen extends StatelessWidget {
+  const LabelsScreen({super.key, this.initialAction, this.initialSearchResult});
 
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
@@ -137,7 +143,7 @@ class DistributorsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       CatalogDataScreen(
-        initialPage: 'Distributors',
+        initialPage: 'Labels',
         showAppBar: true,
         initialAction: initialAction,
         initialSearchResult: initialSearchResult,

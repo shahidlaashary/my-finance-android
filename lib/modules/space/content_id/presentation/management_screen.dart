@@ -269,19 +269,11 @@ class _ManagementScreenState extends State<ManagementScreen>
             },
           ),
           IconButton(
-            tooltip: 'Fingerprint entire media library',
+            tooltip: 'Fingerprint Library',
             onPressed: _batchRunning ? null : _runLibraryBatch,
             icon: _batchRunning
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.library_add_check_rounded),
-          ),
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed: () {
-              _refreshDiagnostics();
-              _refreshJobs();
-            },
-            icon: const Icon(Icons.refresh_rounded),
           ),
         ],
         bottom: TabBar(

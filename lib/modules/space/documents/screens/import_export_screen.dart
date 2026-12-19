@@ -18,7 +18,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
   final _service = SpaceImportExportService();
   final Set<String> _selectedCategories = <String>{};
   bool _working = false;
-  bool _showExportOptions = true;
+  bool _showExportOptions = false;
 
   static const _categoryGroups = <String, List<String>>{
     'Catalog': [

@@ -196,12 +196,12 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                 }),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 2),
           child: Row(
             children: [
               SizedBox(
-                width: 34,
-                height: 34,
+                width: 30,
+                height: 30,
                 child: Checkbox(
                   value: _selectedCategories.contains(category),
                   onChanged: _working
@@ -235,7 +235,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
+          padding: const EdgeInsets.fromLTRB(12, 9, 12, 7),
           decoration: BoxDecoration(
             color: colors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(16),
@@ -254,11 +254,11 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
               const SizedBox(height: 4),
               Text(
                 '$selectedTotal / ${categories.length}',
-                style: theme.textTheme.headlineLarge?.copyWith(
+                style: theme.textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 0),
               Row(
                 children: [
                   Expanded(
@@ -277,12 +277,24 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                                 ..clear()
                                 ..addAll(categories);
                             }),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      minimumSize: const Size(0, 30),
+                    ),
                     child: const Text('All'),
                   ),
                   TextButton(
                     onPressed: _working
                         ? null
                         : () => setState(_selectedCategories.clear),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      minimumSize: const Size(0, 30),
+                    ),
                     child: const Text('None'),
                   ),
                 ],
@@ -290,7 +302,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         ..._categoryGroups.entries.map((group) {
           final groupCategories = group.value;
           final selectedCount = groupCategories
@@ -301,7 +313,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           final details = groupDetails[group.key]!;
 
           return Container(
-            margin: const EdgeInsets.only(bottom: 12),
+            margin: const EdgeInsets.only(bottom: 8),
             decoration: BoxDecoration(
               color: colors.surface,
               border: Border.all(color: colors.outlineVariant),
@@ -309,7 +321,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
             ),
             clipBehavior: Clip.antiAlias,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -355,7 +367,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 8),
                   Divider(height: 1, color: colors.outlineVariant),
                   CheckboxListTile(
                     dense: true,
@@ -381,7 +393,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                             }),
                   ),
                   Divider(height: 1, color: colors.outlineVariant),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 2),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final half = (constraints.maxWidth - 12) / 2;
@@ -470,7 +482,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                   ),
                   if (_showExportOptions)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
                       child: _exportOptions(),
                     ),
                 ],

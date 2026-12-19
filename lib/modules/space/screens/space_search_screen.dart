@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
-import 'package:my_finance/modules/space/services/documents_service.dart';
-import 'package:my_finance/modules/space/screens/e_stamp_scanner_screen.dart';
+import 'package:my_finance/modules/space/documents/services/documents_service.dart';
+import 'package:my_finance/modules/space/documents/services/documents_service.dart';
+import 'package:my_finance/modules/space/work/screens/e_stamp_scanner_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 

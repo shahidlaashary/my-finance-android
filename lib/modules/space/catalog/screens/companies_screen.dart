@@ -57,9 +57,17 @@ extension _CompaniesRead on CatalogDataScreenState {
 }
 
 class CompaniesScreen extends StatelessWidget {
-  const CompaniesScreen({super.key});
+  const CompaniesScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Companies', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Companies',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

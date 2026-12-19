@@ -26,7 +26,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
     );
   }
 
-  Widget _catalogManagementScreen() => const CatalogManagementScreen();
+  Widget _catalogScreen() => const CatalogHubScreen();
 
   Widget _industryPartnersScreen() => const IndustryPartnersScreen();
 

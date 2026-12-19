@@ -175,6 +175,7 @@ Future<void> showRelease(Map<String, Object?> release) async {
                 label: const Text('Takedown History'),
               ),
             ],
+          ),
         ),
       ),
     );

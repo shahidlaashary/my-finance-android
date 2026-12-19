@@ -85,7 +85,7 @@ Future<void> openTrackForm(
               child: Form(
                 key: formKey,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                   children: [
                     InputDecorator(
                       decoration: const InputDecoration(
@@ -271,7 +271,7 @@ Future<void> openTrackForm(
             ),
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(

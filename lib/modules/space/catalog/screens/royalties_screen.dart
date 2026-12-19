@@ -27,105 +27,57 @@ import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.da
 
 extension RoyaltyCrud on CatalogSectionState {
   Future<void> saveRoyaltyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
-    final name = data['name'] as String? ?? '';
-    final rawNotes = (data['notes'] as String? ?? '').trim();
-    final notes = rawNotes.isEmpty ? null : rawNotes;
-    final editing = existing != null;
-    final recordType = data['record_type']?.toString() ?? 'received';
-          if (recordType == 'received') {
-            final args = {
-              'sourceName': (data['type']?.toString() == 'publisher' ? data['publisher'] : data['distributor'])?.toString() ?? '',
-              'sourceType': data['type']?.toString() ?? 'company',
-              'labelName': data['label_name']?.toString(),
-              'periodStart': data['period_start']?.toString() ?? '',
-              'periodEnd': data['period_end']?.toString() ?? '',
-              'receivedDate': data['received_date']?.toString() ?? '',
-              'grossAmount': (data['gross_amount'] as num?)?.toDouble() ?? 0,
-              'deductions': (data['deductions'] as num?)?.toDouble() ?? 0,
-              'currencyCode': data['currency_code']?.toString() ?? '',
-              'walletId': (data['wallet_id'] as num?)?.toInt() ?? 0,
-              'statementPath': data['statement_path']?.toString(),
-              'reference': data['reference']?.toString(),
-              'notes': data['notes']?.toString(),
-            };
-            if (editing) {
-              await royaltyService.updateReceived(
-                id: existing['id'].toString(),
-                sourceName: args['sourceName'] as String,
-                sourceType: args['sourceType'] as String,
-                labelName: args['labelName'] as String?,
-                periodStart: args['periodStart'] as String,
-                periodEnd: args['periodEnd'] as String,
-                receivedDate: args['receivedDate'] as String,
-                grossAmount: args['grossAmount'] as double,
-                deductions: args['deductions'] as double,
-                currencyCode: args['currencyCode'] as String,
-                walletId: args['walletId'] as int,
-                statementPath: args['statementPath'] as String?,
-                reference: args['reference'] as String?,
-                notes: args['notes'] as String?,
-              );
-            } else {
-              await royaltyService.createReceived(
-                sourceName: args['sourceName'] as String,
-                sourceType: args['sourceType'] as String,
-                labelName: args['labelName'] as String?,
-                periodStart: args['periodStart'] as String,
-                periodEnd: args['periodEnd'] as String,
-                receivedDate: args['receivedDate'] as String,
-                grossAmount: args['grossAmount'] as double,
-                deductions: args['deductions'] as double,
-                currencyCode: args['currencyCode'] as String,            walletId: args['walletId'] as int,
-                statementPath: args['statementPath'] as String?,
-                reference: args['reference'] as String?,
-                notes: args['notes'] as String?,
-              );
-            }
-          } else {
-            final args = {
-              'receivedId': data['received_id']?.toString(),
-              'recipientType': data['recipient_type']?.toString() ?? 'rights_holder',
-              'recipientId': data['recipient_id']?.toString() ?? '',
-              'recipientName': data['recipient_name']?.toString() ?? '',
-              'assetType': data['asset_type']?.toString() ?? 'release',
-              'assetId': data['asset_id']?.toString() ?? '',
-              'assetName': data['asset_name']?.toString() ?? '',
-              'sharePercent': (data['share_percent'] as num?)?.toDouble() ?? 0,
-              'payableAmount': (data['payable_amount'] as num?)?.toDouble() ?? 0,
-              'currencyCode': data['currency_code']?.toString() ?? '',
-              'notes': data['notes']?.toString(),
-            };
-            if (editing) {
-              await royaltyService.updatePayable(
-                id: existing['id'].toString(),
-                receivedId: args['receivedId'] as String?,
-                recipientType: args['recipientType'] as String,
-                recipientId: args['recipientId'] as String,
-                recipientName: args['recipientName'] as String,
-                assetType: args['assetType'] as String,
-                assetId: args['assetId'] as String,
-                assetName: args['assetName'] as String,
-                sharePercent: args['sharePercent'] as double,
-                payableAmount: args['payableAmount'] as double,
-                currencyCode: args['currencyCode'] as String,
-                notes: args['notes'] as String?,
-              );
-            } else {
-              await royaltyService.createPayable(
-                receivedId: args['receivedId'] as String?,
-                recipientType: args['recipientType'] as String,
-                recipientId: args['recipientId'] as String,
-                recipientName: args['recipientName'] as String,
-                assetType: args['assetType'] as String,
-                assetId: args['assetId'] as String,
-                assetName: args['assetName'] as String,
-                sharePercent: args['sharePercent'] as double,
-                payableAmount: args['payableAmount'] as double,
-                currencyCode: args['currencyCode'] as String,
-                notes: args['notes'] as String?,
-              );
-            }
-          }
+    if (data['record_type'] == 'paid') {
+      await royaltyService.createPaid(
+        recipientType: data['recipient_type']?.toString() ?? 'rights_holder',
+        recipientId: data['recipient_id']?.toString() ?? '',
+        recipientName: data['recipient_name']?.toString() ?? '',
+        assetName: data['asset_name']?.toString() ?? '',
+        amount: (data['amount'] as num?)?.toDouble() ?? 0,
+        paymentDate: data['payment_date']?.toString() ?? '',
+        currencyCode: data['currency_code']?.toString() ?? '',
+        walletId: (data['wallet_id'] as num?)?.toInt() ?? 0,
+        reference: data['reference']?.toString(),
+        notes: data['notes']?.toString(),
+      );
+      return;
+    }
+    final args = {
+      'sourceName': (data['type']?.toString() == 'publisher' ? data['publisher'] : data['distributor'])?.toString() ?? '',
+      'sourceType': data['type']?.toString() ?? 'distributor',
+      'labelName': data['label_name']?.toString(),
+      'periodStart': data['period_start']?.toString() ?? '',
+      'periodEnd': data['period_end']?.toString() ?? '',
+      'receivedDate': data['received_date']?.toString() ?? '',
+      'grossAmount': (data['gross_amount'] as num?)?.toDouble() ?? 0,
+      'deductions': (data['deductions'] as num?)?.toDouble() ?? 0,
+      'currencyCode': data['currency_code']?.toString() ?? '',
+      'walletId': (data['wallet_id'] as num?)?.toInt() ?? 0,
+      'statementPath': data['statement_path']?.toString(),
+      'reference': data['reference']?.toString(),
+      'notes': data['notes']?.toString(),
+    };
+    if (existing != null) {
+      await royaltyService.updateReceived(
+        id: existing['id'].toString(), sourceName: args['sourceName'] as String,
+        sourceType: args['sourceType'] as String, labelName: args['labelName'] as String?,
+        periodStart: args['periodStart'] as String, periodEnd: args['periodEnd'] as String,
+        receivedDate: args['receivedDate'] as String, grossAmount: args['grossAmount'] as double,
+        deductions: args['deductions'] as double, currencyCode: args['currencyCode'] as String,
+        walletId: args['walletId'] as int, statementPath: args['statementPath'] as String?,
+        reference: args['reference'] as String?, notes: args['notes'] as String?,
+      );
+    } else {
+      await royaltyService.createReceived(
+        sourceName: args['sourceName'] as String, sourceType: args['sourceType'] as String,
+        labelName: args['labelName'] as String?, periodStart: args['periodStart'] as String,
+        periodEnd: args['periodEnd'] as String, receivedDate: args['receivedDate'] as String,
+        grossAmount: args['grossAmount'] as double, deductions: args['deductions'] as double,
+        currencyCode: args['currencyCode'] as String, walletId: args['walletId'] as int,
+        statementPath: args['statementPath'] as String?, reference: args['reference'] as String?,
+        notes: args['notes'] as String?,
+      );
+    }
   }
 }
 
@@ -170,197 +122,14 @@ extension RoyaltyEditActions on CatalogSectionState {
   }
 }
 
-extension RoyaltyPaymentActions on CatalogSectionState {
-Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
-    final amountController = TextEditingController();
-    final dateController = TextEditingController(text: DateTime.now().toIso8601String().split('T').first);
-    final referenceController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    bool showValidationErrors = false;
-    final remainingAmount = (record['remaining_amount'] as num?)?.toDouble() ?? 0;
-    final currency = record['currency_code']?.toString().toUpperCase() ?? '';
-    final matchingWallets = wallets.where((wallet) =>
-      (wallet['currency'] ?? 'PKR').toString().toUpperCase() == currency).toList();
-    int? walletId = matchingWallets.isEmpty ? null : (matchingWallets.first['id'] as num).toInt();
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Record Royalty Payout'),
-          content: Form(
-            key: formKey,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('Remaining: ${remainingAmount.toStringAsFixed(2)} $currency'),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: showValidationErrors && amountController.text.trim().isEmpty ? 'Required' :
-                      showValidationErrors && (double.tryParse(amountController.text.trim()) == null ||
-                        (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
-                        (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
-                        ? 'Invalid amount' : 'Payment amount',
-                  labelStyle: showValidationErrors && (amountController.text.trim().isEmpty ||
-                    double.tryParse(amountController.text.trim()) == null ||
-                    (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
-                    (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
-                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-                  floatingLabelStyle: showValidationErrors && (amountController.text.trim().isEmpty ||
-                    double.tryParse(amountController.text.trim()) == null ||
-                    (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
-                    (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
-                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-                  border: OutlineInputBorder(borderSide: BorderSide(color:
-                    showValidationErrors && (amountController.text.trim().isEmpty ||
-                      double.tryParse(amountController.text.trim()) == null ||
-                      (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
-                      (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
-                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color:
-                    showValidationErrors && (amountController.text.trim().isEmpty ||
-                      double.tryParse(amountController.text.trim()) == null ||
-                      (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
-                      (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
-                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color:
-                    showValidationErrors && (amountController.text.trim().isEmpty ||
-                      double.tryParse(amountController.text.trim()) == null ||
-                      (double.tryParse(amountController.text.trim()) ?? 0) <= 0 ||
-                      (double.tryParse(amountController.text.trim()) ?? 0) > remainingAmount)
-                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
-                  errorStyle: const TextStyle(height: 0, fontSize: 0),
-                  constraints: const BoxConstraints.tightFor(height: 52),
-                ),
-                onChanged: (_) { if (showValidationErrors) setDialogState(() {}); },
-                validator: (value) {
-                  final amount = double.tryParse(value?.trim() ?? '');
-                  if (amount == null || !amount.isFinite || amount <= 0) return 'Enter a valid payment amount.';
-                  if (amount > remainingAmount) return 'Payment exceeds remaining amount.';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 10),
-              TextFormField(
-                controller: dateController,
-                decoration: InputDecoration(
-                  labelText: showValidationErrors && dateController.text.trim().isEmpty ? 'Required' :
-                      showValidationErrors && DateTime.tryParse(dateController.text.trim()) == null ? 'Invalid date' :
-                      'Payment date (YYYY-MM-DD)',
-                  labelStyle: showValidationErrors && (dateController.text.trim().isEmpty ||
-                    DateTime.tryParse(dateController.text.trim()) == null)
-                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-                  floatingLabelStyle: showValidationErrors && (dateController.text.trim().isEmpty ||
-                    DateTime.tryParse(dateController.text.trim()) == null)
-                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-                  border: OutlineInputBorder(borderSide: BorderSide(color:
-                    showValidationErrors && (dateController.text.trim().isEmpty ||
-                      DateTime.tryParse(dateController.text.trim()) == null)
-                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color:
-                    showValidationErrors && (dateController.text.trim().isEmpty ||
-                      DateTime.tryParse(dateController.text.trim()) == null)
-                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color:
-                    showValidationErrors && (dateController.text.trim().isEmpty ||
-                      DateTime.tryParse(dateController.text.trim()) == null)
-                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
-                  errorStyle: const TextStyle(height: 0, fontSize: 0),
-                  constraints: const BoxConstraints.tightFor(height: 52),
-                ),
-                onChanged: (_) { if (showValidationErrors) setDialogState(() {}); },
-                validator: (value) => DateTime.tryParse(value?.trim() ?? '') == null
-                    ? 'Enter a valid payment date.' : null,
-              ),
-              const SizedBox(height: 10),
-              TextFormField(
-                controller: referenceController,
-                decoration: const InputDecoration(
-                  labelText: 'Payment reference (optional)',
-                  border: OutlineInputBorder(),
-                  constraints: BoxConstraints.tightFor(height: 52),
-                ),
-              ),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<int>(
-                value: walletId, isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: showValidationErrors && walletId == null ? 'Required' : 'Payment wallet',
-                  labelStyle: showValidationErrors && walletId == null
-                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-                  floatingLabelStyle: showValidationErrors && walletId == null
-                    ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-                  border: OutlineInputBorder(borderSide: BorderSide(color:
-                    showValidationErrors && walletId == null
-                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color:
-                    showValidationErrors && walletId == null
-                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline)),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color:
-                    showValidationErrors && walletId == null
-                      ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
-                  errorStyle: const TextStyle(height: 0, fontSize: 0),
-                  constraints: const BoxConstraints.tightFor(height: 52),
-                ),
-                items: matchingWallets.map((wallet) => DropdownMenuItem<int>(
-                  value: (wallet['id'] as num).toInt(),
-                  child: Text(wallet['name']?.toString() ?? 'Wallet'),
-                )).toList(),
-                onChanged: (value) => setDialogState(() => walletId = value),
-                validator: (value) => value == null ? 'Select a payment wallet.' : null,
-              ),
-              if (matchingWallets.isEmpty)
-                const Padding(padding: EdgeInsets.only(top: 8),
-                  child: Text('No wallet with matching currency is available.')),
-            ]),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () {
-                setDialogState(() => showValidationErrors = true);
-                if (!formKey.currentState!.validate()) return;
-                Navigator.pop(dialogContext, true);
-              },
-              child: const Text('Save payout'),            ),
-          ],
-        ),
-      ),
-    );
-    if (result == true) {
-      try {
-        await royaltyService.addPayment(
-          payableId: record['id'].toString(),
-          amount: double.parse(amountController.text.trim()),
-          paymentDate: dateController.text.trim(),
-          walletId: walletId!,
-          reference: referenceController.text.trim(),
-        );
-        await loadRecords();
-        if (mounted) showMessage('Royalty payout recorded successfully.');
-      } catch (error) {
-        if (mounted) showMessage('Could not record payout: $error');
-      }
-    }
-    amountController.dispose();
-    dateController.dispose();
-    referenceController.dispose();
-  }
-}
-
-
 extension RoyaltiesRead on CatalogSectionState {
   Widget royaltiesPage() {
     final received = royalties.where((r) => r['record_type'] == 'received').toList();
-    final payable = royalties.where((r) => r['record_type'] == 'payable').toList();
     final totals = <String, double>{};
     for (final row in received) {
       final currency = (row['currency_code'] ?? '').toString().toUpperCase();
       totals[currency] = (totals[currency] ?? 0) + ((row['net_amount'] as num?)?.toDouble() ?? 0);
     }
-    final totalPayable = payable.fold<double>(0, (s, r) => s + ((r['payable_amount'] as num?)?.toDouble() ?? 0));
-    final paid = payable.fold<double>(0, (s, r) => s + ((r['paid_amount'] as num?)?.toDouble() ?? 0));
-    final pending = payable.fold<double>(0, (s, r) => s + ((r['remaining_amount'] as num?)?.toDouble() ?? 0));
     Widget heading(String title, String subtitle) => Padding(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -370,50 +139,33 @@ extension RoyaltiesRead on CatalogSectionState {
       ]),
     );
     Widget royaltyRecordTile(Map<String, Object?> row) {
-      final receivedRow = row['record_type'] == 'received';
-      final title = receivedRow
-          ? ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString()
-          : (row['recipient_name'] ?? 'Recipient').toString();
-      final amount = receivedRow ? row['net_amount'] : row['remaining_amount'];
-      final subtitle = receivedRow
-          ? 'Period: ${row['period_start'] ?? '—'} to ${row['period_end'] ?? '—'}'
-          : '${row['asset_name'] ?? 'Catalog asset'} • ${row['share_percent'] ?? 0}% share • ${row['status'] ?? 'pending'}';
+      final title = ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString();
       return Card(child: ListTile(
-        leading: CircleAvatar(child: Icon(receivedRow ? Icons.call_received_rounded : Icons.call_made_rounded)),
+        leading: const CircleAvatar(child: Icon(Icons.call_received_rounded)),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+        subtitle: Text('Period: ${row['period_start'] ?? '—'} to ${row['period_end'] ?? '—'}', maxLines: 2, overflow: TextOverflow.ellipsis),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text('${row['currency_code'] ?? ''} ${(amount as num?)?.toStringAsFixed(2) ?? '0.00'}'),
+          Text('${row['currency_code'] ?? ''} ${((row['net_amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
           PopupMenuButton<String>(
             tooltip: 'Record actions',
             onSelected: (action) async {
-              if (action == 'payout') {
-                await recordRoyaltyPayment(row);
-              } else if (action == 'edit') {
+              if (action == 'edit') {
                 await editRoyalty(row);
               } else if (action == 'delete') {
-                final confirmed = await showDialog<bool>(
-                  context: context,
-                  builder: (dialogContext) => AlertDialog(
-                    title: const Text('Delete royalty record?'),
-                    content: const Text('This record will be permanently deleted.'),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-                      FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
-                    ],
-                  ),
-                );
-                if (confirmed == true) {
-                  await deleteRoyaltyRecord(row);
-                  await loadRecords();
-                }
+                final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+                  title: const Text('Delete royalty record?'),
+                  content: const Text('This record will be permanently deleted.'),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+                    FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+                  ],
+                ));
+                if (confirmed == true) { await deleteRoyaltyRecord(row); await loadRecords(); }
               }
             },
-            itemBuilder: (_) => [
-              if (!receivedRow && ((row['remaining_amount'] as num?)?.toDouble() ?? 0) > 0)
-                const PopupMenuItem(value: 'payout', child: Text('Record payout')),
-              const PopupMenuItem(value: 'edit', child: Text('Edit')),
-              const PopupMenuItem(value: 'delete', child: Text('Delete')),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'edit', child: Text('Edit')),
+              PopupMenuItem(value: 'delete', child: Text('Delete')),
             ],
           ),
         ]),
@@ -437,10 +189,7 @@ extension RoyaltiesRead on CatalogSectionState {
         },
       );
     }
-    switch (royaltyActiveView) {
-      case 'splits':
-        return Column(children: [heading('Splits & Shares', 'Rights-holder percentages assigned to catalog assets'), Expanded(child: rows(payable, 'No royalty splits or shares recorded yet.', Icons.pie_chart_outline_rounded))]);
-      default:
+    {
         return ListView(padding: const EdgeInsets.all(16), children: [
           LayoutBuilder(
             builder: (context, constraints) {
@@ -456,16 +205,11 @@ extension RoyaltiesRead on CatalogSectionState {
               return Column(children: [
                 metricRow(
                   _royaltyMetric(context, 'Received', received.length.toString(), Icons.south_west_rounded),
-                  _royaltyMetric(context, 'Payable', payable.length.toString(), Icons.north_east_rounded),
+                  _royaltyMetric(context, 'Paid', royaltyPayments.length.toString(), Icons.north_east_rounded),
                 ),
                 const SizedBox(height: 8),
                 metricRow(
-                  _royaltyMetric(context, 'Paid out', paid.toStringAsFixed(2), Icons.check_circle_outline_rounded),
-                  _royaltyMetric(context, 'Outstanding', pending.toStringAsFixed(2), Icons.pending_actions_rounded),
-                ),
-                const SizedBox(height: 8),
-                metricRow(
-                  _royaltyMetric(context, 'Total payable', totalPayable.toStringAsFixed(2), Icons.account_balance_outlined),
+                  _royaltyMetric(context, 'Paid out', royaltyPayments.fold<double>(0, (sum, row) => sum + ((row['amount'] as num?)?.toDouble() ?? 0)).toStringAsFixed(2), Icons.check_circle_outline_rounded),
                   _royaltyMetric(context, 'Statements attached', received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString(), Icons.description_outlined),
                 ),
                 if (totals.isNotEmpty) const SizedBox(height: 8),
@@ -488,7 +232,7 @@ extension RoyaltiesRead on CatalogSectionState {
           const SizedBox(height: 18),
           const SizedBox(height: 10),
           Builder(builder: (context) {
-            final currencies = royalties
+            final currencies = [...royalties, ...royaltyPayments]
                 .map((r) => r['currency_code']?.toString().toUpperCase() ?? '')
                 .where((v) => v.isNotEmpty).toSet().toList()..sort();
             final now = DateTime.now();
@@ -507,10 +251,14 @@ extension RoyaltiesRead on CatalogSectionState {
                 ? null
                 : DateTime(royaltyReportEndDate!.year,
                     royaltyReportEndDate!.month, royaltyReportEndDate!.day + 1);
-            final reportRows = royalties.where((row) {
+            final reportSource = [
+              ...royalties,
+              ...royaltyPayments.map((payment) => <String, Object?>{...payment, 'record_type': 'paid', 'received_date': payment['payment_date']}),
+            ];
+            final reportRows = reportSource.where((row) {
               final kind = row['record_type']?.toString() ?? '';
               if (royaltyReportType == 'Received' && kind != 'received') return false;
-              if (royaltyReportType == 'Payable' && kind != 'payable') return false;
+              if (royaltyReportType == 'Paid' && kind != 'paid') return false;
               if (royaltyReportCurrency != 'All' &&
                   row['currency_code']?.toString().toUpperCase() != royaltyReportCurrency) return false;
               final rawDate = (row['received_date'] ?? row['created_at'])?.toString();
@@ -530,18 +278,13 @@ extension RoyaltiesRead on CatalogSectionState {
             for (final row in reportRows) {
               final code = row['currency_code']?.toString().toUpperCase() ?? '???';
               final summary = reportTotals.putIfAbsent(code, () => {
-                'received': 0, 'payable': 0, 'paid': 0, 'remaining': 0,
+                'received': 0, 'paid': 0,
               });
               if (row['record_type'] == 'received') {
                 summary['received'] = summary['received']! +
                     ((row['net_amount'] as num?)?.toDouble() ?? 0);
               } else {
-                summary['payable'] = summary['payable']! +
-                    ((row['payable_amount'] as num?)?.toDouble() ?? 0);
-                summary['paid'] = summary['paid']! +
-                    ((row['paid_amount'] as num?)?.toDouble() ?? 0);
-                summary['remaining'] = summary['remaining']! +
-                    ((row['remaining_amount'] as num?)?.toDouble() ?? 0);
+                summary['paid'] = summary['paid']! + ((row['amount'] as num?)?.toDouble() ?? 0);
               }
             }
             Widget reportFilter(String label, String value, List<String> options,
@@ -560,7 +303,7 @@ extension RoyaltiesRead on CatalogSectionState {
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: reportFilter('Record type', royaltyReportType,
-                    const ['All', 'Received', 'Payable'],
+                    const ['All', 'Received', 'Paid'],
                     (v) => setState(() => royaltyReportType = v ?? 'All'))),
                 const SizedBox(width: 8),
                 Expanded(child: reportFilter('Currency', royaltyReportCurrency,
@@ -611,9 +354,7 @@ extension RoyaltiesRead on CatalogSectionState {
                       Text(entry.key, style: Theme.of(context).textTheme.titleSmall),
                       const SizedBox(height: 8),
                       Text('Royalty received: ${entry.value['received']!.toStringAsFixed(2)}'),
-                      Text('Artist payable: ${entry.value['payable']!.toStringAsFixed(2)}'),
-                      Text('Paid to artists: ${entry.value['paid']!.toStringAsFixed(2)}'),
-                      Text('Outstanding: ${entry.value['remaining']!.toStringAsFixed(2)}',
+                      Text('Royalties paid: ${entry.value['paid']!.toStringAsFixed(2)}',
                         style: Theme.of(context).textTheme.titleMedium),
                     ]),
                   ),
@@ -693,7 +434,7 @@ extension RoyaltiesRead on CatalogSectionState {
               ...received.map(royaltyRecordTile),
           ] else ...[
             FutureBuilder<List<Map<String, Object?>>>(
-              future: royaltyService.allPayments(),
+              future: Future.value(royaltyPayments),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return Center(child: Text('Could not load paid royalties: ${snapshot.error}'));

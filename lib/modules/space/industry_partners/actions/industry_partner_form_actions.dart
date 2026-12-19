@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_forms.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
 
-extension IndustryPartnerFormActions on CatalogSectionState {
+extension IndustryPartnerFormActions on IndustryPartnersSectionState {
   Map<String, Object?> industryPartnerFormInitialValues(
     String kind,
     Map<String, Object?>? existing,

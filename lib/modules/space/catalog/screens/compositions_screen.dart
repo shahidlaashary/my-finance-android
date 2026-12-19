@@ -52,6 +52,11 @@ extension _CompositionCrud on CatalogDataScreenState {
   }
 }
 
+
+extension _CompositionsRead on CatalogDataScreenState {
+  Widget _compositionsPage() => _catalogList(_visibleRows(_compositions, 'Compositions'), (composition) => _namedEntityListTile(row: composition, kind: 'Composition', title: composition['title'].toString(), subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}', icon: Icons.library_music_outlined, onTap: () => _showComposition(composition), onEdit: () => _openForm('Composition', existing: composition)), 'No compositions yet', 'Register compositions, composers, lyricists, ISWC and publishing details.', Icons.library_music_outlined, tabName: 'Compositions', listLayout: true);
+}
+
 /// Dedicated entry page for Compositions records.
 class CompositionsScreen extends StatelessWidget {
   const CompositionsScreen({super.key});

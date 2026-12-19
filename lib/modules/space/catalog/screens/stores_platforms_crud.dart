@@ -16,4 +16,7 @@ extension _PlatformCrud on CatalogDataScreenState {
                 ?.map((value) => value.toString()).toList() ?? const [],
           );
   }
+  Future<void> _deletePlatformRecord(Map<String, Object?> row) async {
+    await _service.deletePlatform(row['id'].toString());
+  }
 }

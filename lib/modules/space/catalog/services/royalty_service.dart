@@ -320,6 +320,14 @@ class RoyaltyService {
       (await _db).query('royalty_payments', where: 'payable_id = ?', whereArgs: [payableId],
           orderBy: 'payment_date DESC, created_at DESC');
 
+  Future<List<Map<String, Object?>>> allPayments() async =>
+      (await _db).rawQuery('''
+        SELECT p.*, r.rights_holder_name, r.asset_name, r.currency_code
+        FROM royalty_payments p
+        INNER JOIN royalty_payable r ON r.id = p.payable_id
+        ORDER BY p.payment_date DESC, p.created_at DESC
+      ''');
+
   Future<void> deleteRecord(Map<String, Object?> record) async {
     final db = await _db;
     final id = record['id'].toString();

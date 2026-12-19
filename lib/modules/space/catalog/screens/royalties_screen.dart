@@ -101,6 +101,41 @@ extension _RoyaltyCrud on CatalogDataScreenState {
   }
 }
 
+extension _RoyaltyFormActions on CatalogDataScreenState {
+  Future<void> _openRoyaltyForm({Map<String, Object?>? existing}) async {
+      final editing = existing != null;
+      await AppFormSheet.show<void>(
+        context: context,
+        useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
+        showDragHandle: true, backgroundColor: Colors.transparent,
+        maxHeightFactor: .98, manageKeyboardInsets: false,
+        builder: (sheet) {
+          final keyboard = MediaQuery.viewInsetsOf(sheet).bottom;
+          final height = MediaQuery.sizeOf(sheet).height;
+          return Column(children: [
+                  AppFormSheetHeader(
+                    title: editing ? 'Edit Royalty' : 'Add Royalty',
+                    onClose: () => Navigator.pop(sheet),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
+                    titleStyle: Theme.of(sheet).textTheme.titleLarge,
+                  ),
+                  const Divider(height: 1),
+                  Expanded(child: RoyaltyForms(
+                    artists: _artists, labels: _labels, publishers: _publishers,
+                    distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
+                    wallets: _wallets, receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
+                    initialValues: existing ?? const {}, isEditing: editing,
+                    onSave: (values) async {
+                      await _saveEntry('Royalty', values, existing: existing);
+                      if (sheet.mounted) Navigator.pop(sheet);
+                    },
+                  )),
+                ]);
+        },
+      );
+    }
+}
+
 extension _RoyaltyEditActions on CatalogDataScreenState {
   Future<void> _editRoyalty(Map<String, Object?> row) => _openForm('Royalty', existing: row);
   Future<void> _deleteRoyaltyRecord(Map<String, Object?> row) async {

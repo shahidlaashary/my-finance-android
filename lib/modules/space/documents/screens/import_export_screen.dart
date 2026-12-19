@@ -175,7 +175,7 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       ),
       'Industry Partners': (
         icon: Icons.business_outlined,
-        subtitle: 'Labels, companies and distribution partners',
+        subtitle: 'Labels and business partners',
       ),
       'Rights Management': (
         icon: Icons.gavel_outlined,
@@ -183,57 +183,112 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
       ),
     };
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(12),
-          ),
+    Widget categoryCheckbox(String category) {
+      return InkWell(
+        onTap: _working
+            ? null
+            : () => setState(() {
+                  if (!_selectedCategories.add(category)) {
+                    _selectedCategories.remove(category);
+                  }
+                }),
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
           child: Row(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Export selection',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$selectedTotal of ${categories.length} categories selected',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+              SizedBox(
+                width: 34,
+                height: 34,
+                child: Checkbox(
+                  value: _selectedCategories.contains(category),
+                  onChanged: _working
+                      ? null
+                      : (checked) => setState(() {
+                            if (checked == true) {
+                              _selectedCategories.add(category);
+                            } else {
+                              _selectedCategories.remove(category);
+                            }
+                          }),
+                  visualDensity: VisualDensity.compact,
                 ),
               ),
-              TextButton(
-                onPressed: _working
-                    ? null
-                    : () => setState(() {
-                          _selectedCategories
-                            ..clear()
-                            ..addAll(categories);
-                        }),
-                child: const Text('All'),
-              ),
-              TextButton(
-                onPressed: _working
-                    ? null
-                    : () => setState(_selectedCategories.clear),
-                child: const Text('None'),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  category,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 10),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'SELECTED CATEGORIES',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: .4,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '$selectedTotal / ${categories.length}',
+                style: theme.textTheme.headlineLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Select all categories',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _working
+                        ? null
+                        : () => setState(() {
+                              _selectedCategories
+                                ..clear()
+                                ..addAll(categories);
+                            }),
+                    child: const Text('All'),
+                  ),
+                  TextButton(
+                    onPressed: _working
+                        ? null
+                        : () => setState(_selectedCategories.clear),
+                    child: const Text('None'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
         ..._categoryGroups.entries.map((group) {
           final groupCategories = group.value;
           final selectedCount = groupCategories
@@ -244,28 +299,21 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
           final details = groupDetails[group.key]!;
 
           return Container(
-            margin: const EdgeInsets.only(bottom: 9),
+            margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
               color: colors.surface,
               border: Border.all(color: colors.outlineVariant),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
             ),
             clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 11, 12, 9),
-                  child: Row(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
                     children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: colors.secondaryContainer,
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        child: Icon(details.icon, color: colors.onSecondaryContainer),
-                      ),
+                      Icon(details.icon, size: 28, color: colors.onSurface),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -273,8 +321,8 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                           children: [
                             Text(
                               group.key,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -289,8 +337,8 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
+                          horizontal: 10,
+                          vertical: 5,
                         ),
                         decoration: BoxDecoration(
                           color: colors.surfaceContainerHighest,
@@ -298,61 +346,69 @@ class _ImportExportScreenState extends State<ImportExportScreen> {
                         ),
                         child: Text(
                           '$selectedCount/${groupCategories.length}',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: colors.onSurfaceVariant,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
                     ],
                   ),
-                ),
-                Divider(height: 1, color: colors.outlineVariant),
-                CheckboxListTile(
-                  dense: true,
-                  visualDensity: VisualDensity.compact,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(
-                    'Select entire group',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  value: allSelected ? true : (noneSelected ? false : null),
-                  tristate: true,
-                  onChanged: _working
-                      ? null
-                      : (checked) => setState(() {
-                            if (checked == true) {
-                              _selectedCategories.addAll(groupCategories);
-                            } else {
-                              _selectedCategories.removeAll(groupCategories);
-                            }
-                          }),
-                ),
-                Divider(height: 1, color: colors.outlineVariant),
-                ...groupCategories.map((category) => CheckboxListTile(
-                      dense: true,
-                      visualDensity: VisualDensity.compact,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: Text(
-                        category,
-                        style: theme.textTheme.bodyMedium,
+                  const SizedBox(height: 14),
+                  Divider(height: 1, color: colors.outlineVariant),
+                  CheckboxListTile(
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(
+                      'Select entire group',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                      value: _selectedCategories.contains(category),
-                      onChanged: _working
-                          ? null
-                          : (checked) => setState(() {
-                                if (checked == true) {
-                                  _selectedCategories.add(category);
-                                } else {
-                                  _selectedCategories.remove(category);
-                                }
-                              }),
-                    )),
-              ],
+                    ),
+                    value: allSelected ? true : (noneSelected ? false : null),
+                    tristate: true,
+                    onChanged: _working
+                        ? null
+                        : (checked) => setState(() {
+                              if (checked == true) {
+                                _selectedCategories.addAll(groupCategories);
+                              } else {
+                                _selectedCategories.removeAll(groupCategories);
+                              }
+                            }),
+                  ),
+                  Divider(height: 1, color: colors.outlineVariant),
+                  const SizedBox(height: 5),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final half = (constraints.maxWidth - 12) / 2;
+                      final rows = <Widget>[];
+                      for (var i = 0; i < groupCategories.length; i += 2) {
+                        rows.add(
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: half,
+                                child: categoryCheckbox(groupCategories[i]),
+                              ),
+                              const SizedBox(width: 12),
+                              SizedBox(
+                                width: half,
+                                child: i + 1 < groupCategories.length
+                                    ? categoryCheckbox(groupCategories[i + 1])
+                                    : const SizedBox.shrink(),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                      return Column(children: rows);
+                    },
+                  ),
+                ],
+              ),
             ),
           );
         }),

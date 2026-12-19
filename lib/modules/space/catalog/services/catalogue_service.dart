@@ -1201,6 +1201,10 @@ class CatalogueService {
           default:
             throw ArgumentError('Unsupported catalogue record type: ${entry.key}');
         }
+      }
+    });
+  }
+
   Future<void> replaceReleaseTracks(String releaseId, List<Map<String, Object?>> tracks) async {
     final db = await _db;
     await db.transaction((txn) async {

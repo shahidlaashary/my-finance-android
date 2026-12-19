@@ -127,14 +127,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
             const SizedBox(height: 9),
             _entry(
               context,
-              icon: Icons.fingerprint_rounded,
-              title: 'Content ID Manager',
-              subtitle: 'Manage content IDs, processing and reports',
-              onTap: () => _open(context, const content_id.ManagementScreen()),
-            ),
-            const SizedBox(height: 9),
-            _entry(
-              context,
               icon: Icons.import_export_rounded,
               title: 'Import & Export',
               subtitle: 'Import or export your data.',

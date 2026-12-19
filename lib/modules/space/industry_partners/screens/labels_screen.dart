@@ -12,7 +12,7 @@ import 'package:my_finance/modules/space/content_id/domain/entities/media_file.d
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
-import 'package:my_finance/modules/space/catalog/services/industry_partners_data.dart';
+import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/distribution_management_screen.dart';

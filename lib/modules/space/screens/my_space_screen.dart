@@ -13,6 +13,13 @@ import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_data_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/territories_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalty_reports_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_reports_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_management_hub_screen.dart';
@@ -168,6 +175,17 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
+  Widget _catalogPageForKey(String pageKey) => switch (pageKey) {
+    'artists' => const ArtistsScreen(),
+    'compositions' => const CompositionsScreen(),
+    'contributors' => const ContributorsScreen(),
+    'releases' => const ReleasesScreen(),
+    'tracks' => const TracksScreen(),
+    'stores_platforms' => const StoresPlatformsScreen(),
+    'territories' => const TerritoriesScreen(),
+    _ => CatalogDataScreen.pageForKey(pageKey)!,
+  };
+
   Future<void> _openManagement() async {
     final originTab = _selectedTabIndex;
     await _tabNavigatorKeys[originTab]!.currentState?.push<void>(
@@ -175,11 +193,22 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         builder: (_) => ManagementScreen(
           onOpenRightsPage: (kind) {
             if (!mounted) return;
-            final Widget destination = kind == 'Territory'
-                ? CatalogDataScreen.pageForKey('territories')!
-                : RightsManagementScreen.page(kind);
+            final Widget destination = switch (kind) {
+              'territories' => const TerritoriesScreen(),
+              'rights_holders' => RightsManagementScreen.page('Rights Holder'),
+              'ownerships' => RightsManagementScreen.page('Ownership'),
+              'licenses' => RightsManagementScreen.page('License'),
+              'claims' => RightsManagementScreen.page('Claim'),
+              _ => throw ArgumentError.value(kind, 'kind', 'Unknown rights page'),
+            };
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(builder: (_) => destination),
+            );
+          },
+          onOpenRightsReports: () {
+            if (!mounted) return;
+            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
+              MaterialPageRoute<void>(builder: (_) => const RightsReportsScreen()),
             );
           },
           onOpenReports: () {
@@ -203,7 +232,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
             final target = page;
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(
-                builder: (_) => CatalogDataScreen.pageForKey(target)!,
+                builder: (_) => _catalogPageForKey(target),
               ),
             );
           },

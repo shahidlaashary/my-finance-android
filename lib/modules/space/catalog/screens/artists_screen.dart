@@ -76,6 +76,61 @@ extension _ArtistCrud on CatalogDataScreenState {
 }
 
 
+extension _ArtistDetails on CatalogDataScreenState {
+Future<void> _showArtist(Map<String,Object?> artist) async {
+    final details = <(String, String)>[
+      ('Legal / Stage Name', 'legal_name'),
+      ('Phone Number', 'phone'),
+      ('Email', 'email'),
+      ('Address', 'address'),
+      ('City', 'city'),
+      ('Country', 'country'),
+      ('Spotify Profile', 'spotify_profile'),
+      ('YouTube Channel', 'youtube_channel'),
+      ('Apple Music Profile', 'apple_music_profile'),
+      ('Social Media Links', 'social_media_links'),
+      ('Notes / Biography', 'notes'),
+    ].where((field) => (artist[field.$2]?.toString().trim() ?? '').isNotEmpty)
+      .toList(growable: false);
+    final photoPath = artist['photo_path']?.toString();
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true, isScrollControlled: true, showDragHandle: true,
+      builder: (sheet) => SafeArea(child: SizedBox(
+        height: MediaQuery.sizeOf(sheet).height * .82,
+        child: Column(children: [
+          ListTile(
+            leading: CircleAvatar(
+              radius: 26,
+              backgroundImage: photoPath == null || photoPath.isEmpty ? null : FileImage(File(photoPath)),
+              child: photoPath == null || photoPath.isEmpty ? const Icon(Icons.person_outline) : null,
+            ),
+            title: Text(artist['display_name'].toString(), style: Theme.of(sheet).textTheme.titleLarge),
+            trailing: IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () {
+              Navigator.pop(sheet);
+              _editNamedRecord('Artist', artist);
+            }),
+          ),
+          const Divider(height: 1),
+          Expanded(child: ListView(children: [
+            if (details.isEmpty)
+              const Padding(padding: EdgeInsets.all(18), child: Text('No additional artist details'))
+            else ...[
+              const Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
+                child: Text('Artist Details', style: TextStyle(fontWeight: FontWeight.w700))),
+              ...details.map((field) => ListTile(
+                dense: true, title: Text(field.$1),
+                subtitle: Text(artist[field.$2].toString()),
+              )),
+            ],
+          ])),
+        ]),
+      )),
+    );
+  }
+}
+
+
 extension _ArtistsRead on CatalogDataScreenState {
   Widget _artistsPage() => _catalogList(_visibleRows(_artists, 'Artists'), (artist) => _artistListTile(artist), 'No artists yet', 'Add artists once and reuse them in composition credits.', Icons.people_outline, tabName: 'Artists', listLayout: true);
 }

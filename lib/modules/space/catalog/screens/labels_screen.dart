@@ -39,6 +39,15 @@ extension _LabelsScreenCrud on CatalogDataScreenState {
 }
 
 
+extension _LabelDetails on CatalogDataScreenState {
+Future<void> _showLabel(Map<String,Object?> label) async {
+    final releases = await _service.releasesForLabel(label['id'].toString());
+    if (!mounted) return;
+    _showNamedRecord('Label', label, linkedReleases: releases);
+  }
+}
+
+
 extension _LabelsRead on CatalogDataScreenState {
   Widget _labelsPage() => _catalogList(
         _visibleRows(_labels, 'Labels'),

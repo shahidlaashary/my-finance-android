@@ -89,6 +89,60 @@ extension _ReleaseCrud on CatalogDataScreenState {
 }
 
 
+extension _ReleaseDetails on CatalogDataScreenState {
+Future<void> _showRelease(Map<String, Object?> release) async {
+    final id = release['id'].toString();
+    final releaseType = release['release_type']?.toString() ?? '';
+    final displayReleaseType = releaseType.isEmpty
+        ? releaseType
+        : '${releaseType[0].toUpperCase()}${releaseType.substring(1)}';
+    final tracks = await _service.releaseTracks(id);
+    if (!mounted) return;
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * .78,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            children: [
+              if ((release['artwork_path']?.toString() ?? '').isNotEmpty)
+                ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.file(File(release['artwork_path'].toString()), height: 220, width: double.infinity, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+              const SizedBox(height: 10),
+              Text(release['title'].toString(), style: Theme.of(sheetContext).textTheme.titleLarge),
+              const SizedBox(height: 6),
+              Text('$displayReleaseType • Release No. ${release['release_number']}'),
+              if ((release['upc']?.toString() ?? '').isNotEmpty) Text('UPC/EAN: ${release['upc']}'),
+              Text('Label: ${release['label_name'] ?? '—'}'),
+              Text('Company: ${release['company_name'] ?? '—'}'),
+              Text('Distributor: ${release['distributor_name'] ?? '—'}'),
+              const SizedBox(height: 12),
+              Text('Tracks', style: Theme.of(sheetContext).textTheme.titleMedium),
+              ...tracks.map((track) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.music_note_outlined),
+                    title: Text(track['title'].toString()),
+                    subtitle: Text('ISRC: ${track['isrc'] ?? 'Not assigned'}'),
+                  ),
+                ]),
+              )),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
 extension _ReleasesRead on CatalogDataScreenState {
   Widget _releasesPage() => _catalogList(_visibleRows(_releases, 'Releases'), (release) => _namedEntityListTile(row: release, kind: 'Release', title: release['title'].toString(), subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}', icon: Icons.album_outlined, onTap: () => _showRelease(release), onEdit: () => _editRelease(release)), 'No releases yet', 'Add a Single, EP or Album to start your music catalog.', Icons.album_outlined, tabName: 'Releases', listLayout: true);
 }

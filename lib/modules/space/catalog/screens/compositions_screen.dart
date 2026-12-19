@@ -82,6 +82,81 @@ extension _CompositionCrud on CatalogDataScreenState {
 }
 
 
+extension _CompositionDetails on CatalogDataScreenState {
+Future<void> _showComposition(Map<String, Object?> composition) async {
+    final credits = await _compositionService.creditsForComposition(
+      composition['id'].toString(),
+    );
+    if (!mounted) return;
+
+    final details = <(String, String)>[
+      ('Composition Type', composition['composition_type']?.toString() ?? ''),
+      ('ISWC', composition['iswc']?.toString() ?? ''),
+      ('Publisher', composition['publisher_name']?.toString() ?? ''),
+      ('Original Work Title', composition['original_work_title']?.toString() ?? ''),
+      ('Original Composer', composition['original_composer']?.toString() ?? ''),
+      ('Adaptation Details', composition['adaptation_details']?.toString() ?? ''),
+      ('Arrangement Details', composition['arrangement_details']?.toString() ?? ''),
+      ('Notes', composition['notes']?.toString() ?? ''),
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (sheetContext) => SizedBox(
+        height: MediaQuery.of(sheetContext).size.height * .78,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          children: [
+            Text(
+              composition['title']?.toString() ?? 'Composition',
+              style: Theme.of(sheetContext).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 16),
+            ...details.where((field) => field.$2.trim().isNotEmpty).map((field) =>
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      field.$1,
+                      style: Theme.of(sheetContext).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    SelectableText(
+                      field.$2,
+                      style: Theme.of(sheetContext).textTheme.bodyLarge,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (credits.isNotEmpty) ...[
+              const Divider(height: 24),
+              Text('Credits', style: Theme.of(sheetContext).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              ...credits.map((credit) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                leading: const Icon(Icons.person_outline),
+                title: Text(credit['display_name']?.toString() ?? 'Artist'),
+                subtitle: Text(credit['credit_role']?.toString() ?? 'Credit'),
+              )),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
 extension _CompositionsRead on CatalogDataScreenState {
   Widget _compositionsPage() => _catalogList(_visibleRows(_compositions, 'Compositions'), (composition) => _namedEntityListTile(row: composition, kind: 'Composition', title: composition['title'].toString(), subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}', icon: Icons.library_music_outlined, onTap: () => _showComposition(composition), onEdit: () => _openForm('Composition', existing: composition)), 'No compositions yet', 'Register compositions, composers, lyricists, ISWC and publishing details.', Icons.library_music_outlined, tabName: 'Compositions', listLayout: true);
 }

@@ -35,12 +35,6 @@ class PartnersRecordsScreen extends StatelessWidget {
 
 
 extension _PartnerDetails on CatalogDataScreenState {
-Future<void> _showLabel(Map<String,Object?> label) async {
-    final releases = await _service.releasesForLabel(label['id'].toString());
-    if (!mounted) return;
-    _showNamedRecord('Label', label, linkedReleases: releases);
-  }
-
 Future<void> _showNamedRecord(
     String kind,
     Map<String, Object?> row, {

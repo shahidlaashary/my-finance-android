@@ -53,20 +53,6 @@ class CatalogDataScreen extends StatefulWidget {
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
 
-  static const Map<String, String> _pageNamesByKey = {
-    'artists': 'Artists', 'labels': 'Labels', 'companies': 'Companies',
-    'publishers': 'Publishers', 'distributors': 'Distributors',
-    'releases': 'Releases', 'tracks': 'Tracks', 'compositions': 'Compositions',
-    'contributors': 'Contributors',
-    'royalties': 'Royalties', 'stores_platforms': 'Stores / Platforms',
-  };
-
-  static Widget? pageForKey(String pageKey) {
-    final page = _pageNamesByKey[pageKey];
-    if (page == null) return null;
-    return CatalogDataScreen(initialPage: page, showAppBar: true);
-  }
-
   @override
   State<CatalogDataScreen> createState() => CatalogDataScreenState();
 }
@@ -350,8 +336,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       ),
     );
   }
-
-  static const _catalogPageNamesByKey = CatalogDataScreen._pageNamesByKey;
 
   @override
   Widget build(BuildContext context) {

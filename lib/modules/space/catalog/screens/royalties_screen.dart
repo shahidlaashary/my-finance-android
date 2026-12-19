@@ -19,9 +19,11 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'catalog_data_screen.dart';
+import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/screens/catalog_list.dart';
+import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
 
-extension RoyaltyCrud on CatalogDataScreenState {
+extension RoyaltyCrud on CatalogSectionState {
   Future<void> saveRoyaltyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();
@@ -122,7 +124,7 @@ extension RoyaltyCrud on CatalogDataScreenState {
   }
 }
 
-extension RoyaltyFormActions on CatalogDataScreenState {
+extension RoyaltyFormActions on CatalogSectionState {
   Future<void> openRoyaltyForm({Map<String, Object?>? existing}) async {
       final editing = existing != null;
       await AppFormSheet.show<void>(
@@ -157,14 +159,14 @@ extension RoyaltyFormActions on CatalogDataScreenState {
     }
 }
 
-extension RoyaltyEditActions on CatalogDataScreenState {
+extension RoyaltyEditActions on CatalogSectionState {
   Future<void> editRoyalty(Map<String, Object?> row) => openForm('Royalty', existing: row);
   Future<void> deleteRoyaltyRecord(Map<String, Object?> row) async {
     await royaltyService.deleteRecord(row);
   }
 }
 
-extension RoyaltyPaymentActions on CatalogDataScreenState {
+extension RoyaltyPaymentActions on CatalogSectionState {
 Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
     final amountController = TextEditingController();
     final dateController = TextEditingController(text: DateTime.now().toIso8601String().split('T').first);
@@ -334,22 +336,21 @@ Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
 }
 
 
-extension RoyaltiesRead on CatalogDataScreenState {
+extension RoyaltiesRead on CatalogSectionState {
   Widget royaltiesPage() => catalogList(visibleRows(royalties, 'Royalties'), (royalty) => namedEntityListTile(row: royalty, kind: 'Royalty', title: ((royalty['type'] == 'publisher' ? royalty['publisher'] : royalty['distributor']) ?? royalty['rights_holder_name'] ?? royalty['payee_name'] ?? 'Royalty').toString(), subtitle: royalty['record_type'] == 'received' ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}' : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}', icon: Icons.payments_outlined, onTap: () => editRoyalty(royalty), onEdit: () => editRoyalty(royalty)), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined, tabName: 'Royalties', listLayout: true);
 }
 
-class RoyaltiesScreen extends StatelessWidget {
+class RoyaltiesScreen extends StatefulWidget implements CatalogSectionHost {
   const RoyaltiesScreen({super.key, this.initialAction, this.initialSearchResult});
-
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
-
   @override
-  Widget build(BuildContext context) =>
-      CatalogDataScreen(
-        initialPage: 'Royalties',
-        showAppBar: true,
-        initialAction: initialAction,
-        initialSearchResult: initialSearchResult,
-      );
+  String get initialPage => 'Royalties';
+  @override
+  bool get showAppBar => true;
+  @override
+  ValueChanged<String>? get onPageChanged => null;
+  @override
+  State<RoyaltiesScreen> createState() => _RoyaltiesScreenState();
 }
+class _RoyaltiesScreenState extends CatalogSectionState<RoyaltiesScreen> {}

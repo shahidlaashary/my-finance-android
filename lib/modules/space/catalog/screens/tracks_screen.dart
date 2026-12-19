@@ -19,9 +19,11 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'catalog_data_screen.dart';
+import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/screens/catalog_list.dart';
+import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
 
-extension CatalogTrackActions on CatalogDataScreenState {
+extension CatalogTrackActions on CatalogSectionState {
 Future<void> addTrackFromTracksScreen() async {
     if (releases.isEmpty) {
       showMessage('Add a Release before adding a Track.');
@@ -345,24 +347,23 @@ Future<void> openTrackForm(
 }
 
 
-extension TracksRead on CatalogDataScreenState {
+extension TracksRead on CatalogSectionState {
   Widget tracksPage() => catalogList(visibleRows(releaseTracks, 'Tracks'), (track) { final matchingReleases = releases.where((row) => row['id']?.toString() == track['release_id']?.toString()).toList(); final release = matchingReleases.isEmpty ? null : matchingReleases.first; return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: ListTile(dense: true, leading: const CircleAvatar(child: Icon(Icons.audiotrack_outlined)), title: Text(track['title']?.toString() ?? 'Untitled track'), subtitle: Text('${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}'), trailing: const Icon(Icons.edit_outlined, size: 19), onTap: release == null ? null : () => openTrackForm(release, existing: track))); }, 'No tracks yet', 'Manage each track independently, including its ISRC, audio file and credits.', Icons.audiotrack_outlined, tabName: 'Tracks', listLayout: true);
 }
 
 /// Dedicated entry page for Tracks records.
 
-class TracksScreen extends StatelessWidget {
+class TracksScreen extends StatefulWidget implements CatalogSectionHost {
   const TracksScreen({super.key, this.initialAction, this.initialSearchResult});
-
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
-
   @override
-  Widget build(BuildContext context) =>
-      CatalogDataScreen(
-        initialPage: 'Tracks',
-        showAppBar: true,
-        initialAction: initialAction,
-        initialSearchResult: initialSearchResult,
-      );
+  String get initialPage => 'Tracks';
+  @override
+  bool get showAppBar => true;
+  @override
+  ValueChanged<String>? get onPageChanged => null;
+  @override
+  State<TracksScreen> createState() => _TracksScreenState();
 }
+class _TracksScreenState extends CatalogSectionState<TracksScreen> {}

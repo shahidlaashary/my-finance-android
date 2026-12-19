@@ -19,9 +19,12 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'catalog_data_screen.dart';
+import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/screens/catalog_list.dart';
+import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 
-extension ArtistCrud on CatalogDataScreenState {
+extension ArtistCrud on CatalogSectionState {
   Map<String, Object?> artistFormValues(Map<String, Object?>? existing) => {
     'name': existing?['display_name'] ?? existing?['name'],
     'legal': existing?['legal_name'],
@@ -97,7 +100,7 @@ extension ArtistCrud on CatalogDataScreenState {
 }
 
 
-extension ArtistDetails on CatalogDataScreenState {
+extension ArtistDetails on CatalogSectionState {
 Future<void> showArtist(Map<String,Object?> artist) async {
     final details = <(String, String)>[
       ('Legal / Stage Name', 'legal_name'),
@@ -152,24 +155,23 @@ Future<void> showArtist(Map<String,Object?> artist) async {
 }
 
 
-extension ArtistsRead on CatalogDataScreenState {
+extension ArtistsRead on CatalogSectionState {
   Widget artistsPage() => catalogList(visibleRows(artists, 'Artists'), (artist) => artistListTile(artist), 'No artists yet', 'Add artists once and reuse them in composition credits.', Icons.people_outline, tabName: 'Artists', listLayout: true);
 }
 
 /// Dedicated entry page for Artists records.
 
-class ArtistsScreen extends StatelessWidget {
+class ArtistsScreen extends StatefulWidget implements CatalogSectionHost {
   const ArtistsScreen({super.key, this.initialAction, this.initialSearchResult});
-
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
-
   @override
-  Widget build(BuildContext context) =>
-      CatalogDataScreen(
-        initialPage: 'Artists',
-        showAppBar: true,
-        initialAction: initialAction,
-        initialSearchResult: initialSearchResult,
-      );
+  String get initialPage => 'Artists';
+  @override
+  bool get showAppBar => true;
+  @override
+  ValueChanged<String>? get onPageChanged => null;
+  @override
+  State<ArtistsScreen> createState() => _ArtistsScreenState();
 }
+class _ArtistsScreenState extends CatalogSectionState<ArtistsScreen> {}

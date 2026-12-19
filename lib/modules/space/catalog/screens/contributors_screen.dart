@@ -19,9 +19,11 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'catalog_data_screen.dart';
+import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/screens/catalog_list.dart';
+import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
 
-extension ContributorCrud on CatalogDataScreenState {
+extension ContributorCrud on CatalogSectionState {
 Future<void> openContributorProfileEditor({Map<String, Object?>? existing}) async {
       final name = TextEditingController(text: existing?['display_name']?.toString() ?? '');
       final legalName = TextEditingController(text: existing?['legal_name']?.toString() ?? '');
@@ -139,24 +141,23 @@ Future<void> openContributorProfileEditor({Map<String, Object?>? existing}) asyn
 const List<String> contributorRoleOptions = CatalogService.contributorRoleOptions;
 
 
-extension ContributorsRead on CatalogDataScreenState {
+extension ContributorsRead on CatalogSectionState {
   Widget contributorsPage() => catalogList(visibleRows(contributors, 'Contributors'), (row) => namedEntityListTile(row: row, kind: 'Contributor', title: row['display_name']?.toString() ?? '', subtitle: (row['contributor_roles']?.toString() ?? '').isEmpty ? 'No roles assigned' : row['contributor_roles'].toString(), icon: Icons.groups_outlined, onTap: () => openContributorProfileEditor(existing: row), onEdit: () => openContributorProfileEditor(existing: row), onDelete: () => deleteContributor(row)), 'No contributors yet', 'Add contributor profiles, then assign their professional roles.', Icons.groups_outlined, tabName: 'Contributors', listLayout: true);
 }
 
 /// Dedicated entry page for Contributors records.
 
-class ContributorsScreen extends StatelessWidget {
+class ContributorsScreen extends StatefulWidget implements CatalogSectionHost {
   const ContributorsScreen({super.key, this.initialAction, this.initialSearchResult});
-
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
-
   @override
-  Widget build(BuildContext context) =>
-      CatalogDataScreen(
-        initialPage: 'Contributors',
-        showAppBar: true,
-        initialAction: initialAction,
-        initialSearchResult: initialSearchResult,
-      );
+  String get initialPage => 'Contributors';
+  @override
+  bool get showAppBar => true;
+  @override
+  ValueChanged<String>? get onPageChanged => null;
+  @override
+  State<ContributorsScreen> createState() => _ContributorsScreenState();
 }
+class _ContributorsScreenState extends CatalogSectionState<ContributorsScreen> {}

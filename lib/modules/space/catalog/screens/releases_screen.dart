@@ -19,9 +19,12 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'catalog_data_screen.dart';
+import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/screens/catalog_list.dart';
+import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 
-extension ReleaseCrud on CatalogDataScreenState {
+extension ReleaseCrud on CatalogSectionState {
   Future<Map<String, Object?>> releaseFormValues(
     Map<String, Object?>? existing,
   ) async => {
@@ -110,7 +113,7 @@ extension ReleaseCrud on CatalogDataScreenState {
 }
 
 
-extension ReleaseDetails on CatalogDataScreenState {
+extension ReleaseDetails on CatalogSectionState {
 Future<void> showRelease(Map<String, Object?> release) async {
     final id = release['id'].toString();
     final releaseType = release['release_type']?.toString() ?? '';
@@ -164,24 +167,23 @@ Future<void> showRelease(Map<String, Object?> release) async {
 }
 
 
-extension ReleasesRead on CatalogDataScreenState {
+extension ReleasesRead on CatalogSectionState {
   Widget releasesPage() => catalogList(visibleRows(releases, 'Releases'), (release) => namedEntityListTile(row: release, kind: 'Release', title: release['title'].toString(), subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}', icon: Icons.album_outlined, onTap: () => showRelease(release), onEdit: () => editRelease(release)), 'No releases yet', 'Add a Single, EP or Album to start your music catalog.', Icons.album_outlined, tabName: 'Releases', listLayout: true);
 }
 
 /// Dedicated entry page for Releases records.
 
-class ReleasesScreen extends StatelessWidget {
+class ReleasesScreen extends StatefulWidget implements CatalogSectionHost {
   const ReleasesScreen({super.key, this.initialAction, this.initialSearchResult});
-
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
-
   @override
-  Widget build(BuildContext context) =>
-      CatalogDataScreen(
-        initialPage: 'Releases',
-        showAppBar: true,
-        initialAction: initialAction,
-        initialSearchResult: initialSearchResult,
-      );
+  String get initialPage => 'Releases';
+  @override
+  bool get showAppBar => true;
+  @override
+  ValueChanged<String>? get onPageChanged => null;
+  @override
+  State<ReleasesScreen> createState() => _ReleasesScreenState();
 }
+class _ReleasesScreenState extends CatalogSectionState<ReleasesScreen> {}

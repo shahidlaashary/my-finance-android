@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_data_screen.dart';
+import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/screens/catalog_list.dart';
+import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
 
-extension CompaniesScreenCrud on CatalogDataScreenState {
+extension CompaniesScreenCrud on CatalogSectionState {
   Map<String, Object?> companyFormValues(Map<String, Object?>? existing) => {
     'name': existing?['name'],
     'notes': existing?['notes'],
@@ -44,7 +46,7 @@ extension CompaniesScreenCrud on CatalogDataScreenState {
 }
 
 
-extension CompaniesRead on CatalogDataScreenState {
+extension CompaniesRead on CatalogSectionState {
   Future<void> showCompany(Map<String, Object?> row) async {
     if (!mounted) return;
     showModalBottomSheet<void>(
@@ -105,18 +107,17 @@ extension CompaniesRead on CatalogDataScreenState {
       );
 }
 
-class CompaniesScreen extends StatelessWidget {
+class CompaniesScreen extends StatefulWidget implements CatalogSectionHost {
   const CompaniesScreen({super.key, this.initialAction, this.initialSearchResult});
-
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
-
   @override
-  Widget build(BuildContext context) =>
-      CatalogDataScreen(
-        initialPage: 'Companies',
-        showAppBar: true,
-        initialAction: initialAction,
-        initialSearchResult: initialSearchResult,
-      );
+  String get initialPage => 'Companies';
+  @override
+  bool get showAppBar => true;
+  @override
+  ValueChanged<String>? get onPageChanged => null;
+  @override
+  State<CompaniesScreen> createState() => _CompaniesScreenState();
 }
+class _CompaniesScreenState extends CatalogSectionState<CompaniesScreen> {}

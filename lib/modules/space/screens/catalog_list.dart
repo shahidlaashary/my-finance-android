@@ -5,23 +5,34 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import '../widgets/catalog_plus_sheet.dart';
-import '../widgets/catalog_forms.dart';
-import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/catalog/widgets/catalog_plus_sheet.dart';
+import 'package:my_finance/modules/space/catalog/widgets/catalog_forms.dart';
+import 'package:my_finance/modules/space/catalog/widgets/royalty_forms.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
-import '../services/catalog_service.dart';
-import '../services/catalog_management_data.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
 
-import '../services/royalty_service.dart';
+import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
-import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'catalog_data_screen.dart';
+import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
 
-extension CatalogSharedLists on CatalogDataScreenState {
+extension CatalogSharedLists on CatalogSectionState {
   Widget empty(
     String title,
     String description,
@@ -85,6 +96,32 @@ extension CatalogSharedLists on CatalogDataScreenState {
     'Royalties' => ['All', 'Received', 'Payable'],
     _ => [],
   };
+
+  String filterModeFor(String tab) => tabFilterModes[tab] ?? 'All';
+
+  List<Map<String, Object?>> visibleRows(List<Map<String, Object?>> rows, String tab) {
+    final query = (tabSearchQueries[tab] ?? '').trim().toLowerCase();
+    final filterMode = filterModeFor(tab);
+    return rows.where((row) {
+      if (filterMode != 'All') {
+        if (tab == 'Releases' &&
+            row['release_type']?.toString().toLowerCase() != filterMode.toLowerCase()) return false;
+        if (tab == 'Royalties' && filterMode == 'Received' && row['record_type'] != 'received') return false;
+        if (tab == 'Royalties' && filterMode == 'Payable' && row['record_type'] != 'payable') return false;
+      }
+      if (query.isEmpty) return true;
+      final fields = switch (tab) {
+        'Artists' => [row['display_name'], row['legal_name']],
+        'Stores / Platforms' => [row['name'], row['platform_type'], row['website']],
+        'Labels' => [row['name']],
+        'Releases' => [row['title'], row['release_type'], row['upc'], row['label_name'], row['company_name'], row['distributor_name']],
+        'Compositions' => [row['title'], row['iswc'], row['publisher_name'], row['composers'], row['lyricists']],
+        'Royalties' => [row['distributor'], row['publisher'], row['rights_holder_name'], row['asset_name'], row['currency_code'], row['status'], row['reference']],
+        _ => [row['title'], row['isrc'], row['release_titles']],
+      };
+      return fields.any((value) => value?.toString().toLowerCase().contains(query) ?? false);
+    }).toList();
+  }
 
   Widget tabSearchControls(String tab) {
     final options = tabFilterOptions(tab);

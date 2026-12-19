@@ -19,9 +19,12 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'catalog_data_screen.dart';
+import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/screens/catalog_list.dart';
+import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 
-extension CompositionCrud on CatalogDataScreenState {
+extension CompositionCrud on CatalogSectionState {
   Future<Map<String, Object?>> compositionFormValues(
     Map<String, Object?>? existing,
   ) async {
@@ -103,7 +106,7 @@ extension CompositionCrud on CatalogDataScreenState {
 }
 
 
-extension CompositionDetails on CatalogDataScreenState {
+extension CompositionDetails on CatalogSectionState {
 Future<void> showComposition(Map<String, Object?> composition) async {
     final credits = await compositionService.creditsForComposition(
       composition['id'].toString(),
@@ -178,24 +181,23 @@ Future<void> showComposition(Map<String, Object?> composition) async {
 }
 
 
-extension CompositionsRead on CatalogDataScreenState {
+extension CompositionsRead on CatalogSectionState {
   Widget compositionsPage() => catalogList(visibleRows(compositions, 'Compositions'), (composition) => namedEntityListTile(row: composition, kind: 'Composition', title: composition['title'].toString(), subtitle: 'ISWC: ${composition['iswc'] ?? 'Not assigned'} • Publisher: ${composition['publisher_name'] ?? '—'}', icon: Icons.library_music_outlined, onTap: () => showComposition(composition), onEdit: () => openForm('Composition', existing: composition)), 'No compositions yet', 'Register compositions, composers, lyricists, ISWC and publishing details.', Icons.library_music_outlined, tabName: 'Compositions', listLayout: true);
 }
 
 /// Dedicated entry page for Compositions records.
 
-class CompositionsScreen extends StatelessWidget {
+class CompositionsScreen extends StatefulWidget implements CatalogSectionHost {
   const CompositionsScreen({super.key, this.initialAction, this.initialSearchResult});
-
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
-
   @override
-  Widget build(BuildContext context) =>
-      CatalogDataScreen(
-        initialPage: 'Compositions',
-        showAppBar: true,
-        initialAction: initialAction,
-        initialSearchResult: initialSearchResult,
-      );
+  String get initialPage => 'Compositions';
+  @override
+  bool get showAppBar => true;
+  @override
+  ValueChanged<String>? get onPageChanged => null;
+  @override
+  State<CompositionsScreen> createState() => _CompositionsScreenState();
 }
+class _CompositionsScreenState extends CatalogSectionState<CompositionsScreen> {}

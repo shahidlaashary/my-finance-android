@@ -19,9 +19,12 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'catalog_data_screen.dart';
+import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/screens/catalog_list.dart';
+import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 
-extension PlatformCrud on CatalogDataScreenState {
+extension PlatformCrud on CatalogSectionState {
   Future<Map<String, Object?>> platformFormValues(
     Map<String, Object?>? existing,
   ) async => {
@@ -57,24 +60,23 @@ extension PlatformCrud on CatalogDataScreenState {
 }
 
 
-extension StoresPlatformsRead on CatalogDataScreenState {
+extension StoresPlatformsRead on CatalogSectionState {
   Widget storesPlatformsPage() => catalogList(visibleRows(platforms, 'Stores / Platforms'), (row) => namedEntityListTile(row: row, kind: 'Platform', title: row['name'].toString(), subtitle: '${switch (row['platform_type']) { 'streaming' => 'Streaming', 'download_store' => 'Download Store', 'video_platform' => 'Video Platform', _ => 'Platform' }} • ${row['is_active'] == 1 ? 'Active' : 'Inactive'}', icon: Icons.public_outlined, onTap: () {}, onEdit: () => openForm('Platform', existing: row)), 'No stores / platforms yet', 'Manage streaming services, download stores and video platforms.', Icons.public_outlined, tabName: 'Stores / Platforms', listLayout: true);
 }
 
 /// Dedicated entry page for Stores / Platforms records.
 
-class StoresPlatformsScreen extends StatelessWidget {
+class StoresPlatformsScreen extends StatefulWidget implements CatalogSectionHost {
   const StoresPlatformsScreen({super.key, this.initialAction, this.initialSearchResult});
-
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
-
   @override
-  Widget build(BuildContext context) =>
-      CatalogDataScreen(
-        initialPage: 'Stores / Platforms',
-        showAppBar: true,
-        initialAction: initialAction,
-        initialSearchResult: initialSearchResult,
-      );
+  String get initialPage => 'Stores / Platforms';
+  @override
+  bool get showAppBar => true;
+  @override
+  ValueChanged<String>? get onPageChanged => null;
+  @override
+  State<StoresPlatformsScreen> createState() => _StoresPlatformsScreenState();
 }
+class _StoresPlatformsScreenState extends CatalogSectionState<StoresPlatformsScreen> {}

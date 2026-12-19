@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_data_screen.dart';
+import 'package:my_finance/modules/space/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/screens/catalog_list.dart';
+import 'package:my_finance/modules/space/screens/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 
-extension LabelsScreenCrud on CatalogDataScreenState {
+extension LabelsScreenCrud on CatalogSectionState {
   Map<String, Object?> labelFormValues(Map<String, Object?>? existing) => {
     'name': existing?['name'],
     'notes': existing?['notes'],
@@ -40,7 +43,7 @@ extension LabelsScreenCrud on CatalogDataScreenState {
 }
 
 
-extension LabelDetails on CatalogDataScreenState {
+extension LabelDetails on CatalogSectionState {
   Future<void> showLabel(Map<String, Object?> row) async {
     final linkedReleases = await service.releasesForLabel(row['id'].toString());
     if (!mounted) return;
@@ -101,7 +104,7 @@ extension LabelDetails on CatalogDataScreenState {
   }
 }
 
-extension LabelsRead on CatalogDataScreenState {
+extension LabelsRead on CatalogSectionState {
   Widget labelsPage() => catalogList(
         visibleRows(labels, 'Labels'),
         (row) => namedEntityListTile(
@@ -114,18 +117,17 @@ extension LabelsRead on CatalogDataScreenState {
       );
 }
 
-class LabelsScreen extends StatelessWidget {
+class LabelsScreen extends StatefulWidget implements CatalogSectionHost {
   const LabelsScreen({super.key, this.initialAction, this.initialSearchResult});
-
   final String? initialAction;
   final Map<String, Object?>? initialSearchResult;
-
   @override
-  Widget build(BuildContext context) =>
-      CatalogDataScreen(
-        initialPage: 'Labels',
-        showAppBar: true,
-        initialAction: initialAction,
-        initialSearchResult: initialSearchResult,
-      );
+  String get initialPage => 'Labels';
+  @override
+  bool get showAppBar => true;
+  @override
+  ValueChanged<String>? get onPageChanged => null;
+  @override
+  State<LabelsScreen> createState() => _LabelsScreenState();
 }
+class _LabelsScreenState extends CatalogSectionState<LabelsScreen> {}

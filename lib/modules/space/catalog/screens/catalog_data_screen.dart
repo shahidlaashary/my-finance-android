@@ -29,6 +29,13 @@ part 'catalog_screen.dart';
 part 'partners_screen.dart';
 
 part 'catalog_form_actions.dart';
+part 'artists_crud.dart';
+part 'stores_platforms_crud.dart';
+part 'releases_crud.dart';
+part 'compositions_crud.dart';
+part 'royalty_crud.dart';
+part 'tracks_crud.dart';
+part 'contributors_crud.dart';
 
 /// Shared Catalog page host. Each page is opened through a stable key.
 class CatalogDataScreen extends StatefulWidget {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'rights_holder_screen.dart';
 import 'ownership_screen.dart';
 import 'license_screen.dart';
@@ -36,7 +37,7 @@ class RightsManagementScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Rights Management')),
+      appBar: SpaceAppBar(title: const Text('Rights Management')),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         itemCount: _recordTypes.length + 1,

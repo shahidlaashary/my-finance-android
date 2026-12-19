@@ -21,7 +21,6 @@ import '../services/rights_management_data.dart';
 import '../services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'distribution_management_screen.dart';
-import 'rights_management_hub_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
@@ -197,7 +196,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
 
   static const _catalogTabNames = [
     'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Territories', 'Royalties',
-    'Rights Holders', 'Ownerships', 'Licenses', 'Claims', 'Stores / Platforms', 'Royalty Reports',
+    'Stores / Platforms', 'Royalty Reports',
   ];
 
   @override
@@ -217,19 +216,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
 
   void showCatalogOverview() {
     _resetPageStack('Catalog');
-  }
-
-  void openRightsPage(String kind, {bool addToHistory = true}) {
-    final page = switch (kind) {
-      'Rights Holder' => 'Rights Holders',
-      'Ownership' => 'Ownerships',
-      'License' => 'Licenses',
-      'Claim' => 'Claims',
-      _ => null,
-    };
-    if (page != null) {
-      _showCatalogPage(page, addToHistory: addToHistory);
-    }
   }
 
   void _showCatalogPage(String page, {bool addToHistory = true}) {
@@ -898,15 +884,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
 
   Future<void> openAddSheet({int initialIndex = 2}) async => _openPlusSheet(initialIndex: initialIndex);
 
-  Future<void> openRightsManagement() async {
-    if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => RightsManagementScreen(
-        onOpenPage: (kind) => openRightsPage(kind),
-      ),
-    ));
-  }
-
   List<Map<String, Object?>> _overviewSearchResults() {
     final query = _searchQuery.trim().toLowerCase();
     if (query.isEmpty) return [];
@@ -1278,10 +1255,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
                             'Publishers': 'Publisher',
                             'Labels': 'Label',
                             'Distributors': 'Distributor',
-                            'Rights Holders': 'Rights Holder',
-                            'Ownerships': 'Ownership',
-                            'Licenses': 'License',
-                            'Claims': 'Claim',
                           }[_activeTabName]}',
                           icon: const Icon(Icons.add),
                           onPressed: () async {
@@ -1294,16 +1267,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
                             if (catalogKind != null) {
                               await _openEmptyEntry(catalogKind);
                               return;
-                            }
-                            final rightsKind = const {
-                              'Rights Holders': 'Rights Holder',
-                              'Ownerships': 'Ownership',
-                              'Licenses': 'License',
-                              'Claims': 'Claim',
-                            }[_activeTabName];
-                            if (rightsKind != null) {
-                              await RightsManagementScreen.openRecordEntry(context, rightsKind);
-                              await _loadRecords();
                             }
                           },
                         ),
@@ -1349,9 +1312,6 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     }
     if (PartnersRecordsScreen.pageNames.contains(page)) {
       return PartnersRecordsScreen(host: this, pageName: page);
-    }
-    if (RightsRecordsScreen.pageNames.contains(page)) {
-      return RightsRecordsScreen(host: this, pageName: page);
     }
     return _overviewPage();
   }

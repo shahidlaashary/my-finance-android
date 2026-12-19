@@ -94,7 +94,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     viewRevision.value++;
   }
 
-  Widget buildPage(String page) => ValueListenableBuilder<int>(
+  Widget buildCatalogPage(String page) => ValueListenableBuilder<int>(
         valueListenable: viewRevision,
         builder: (_, __, ___) => catalogPageFor(page),
       );
@@ -127,7 +127,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       navigator.pushAndRemoveUntil<void>(
         MaterialPageRoute<void>(
           settings: RouteSettings(name: 'catalog:$page'),
-          builder: (_) => buildPage(page),
+          builder: (_) => buildCatalogPage(page),
         ),
         (route) => false,
       );
@@ -212,7 +212,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       if (navigator == null) return;
       final route = MaterialPageRoute<void>(
         settings: RouteSettings(name: 'catalog:$page'),
-        builder: (_) => buildPage(page),
+        builder: (_) => buildCatalogPage(page),
       );
       if (addToHistory) {
         navigator.push<void>(route);
@@ -280,9 +280,9 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         distributors = partners['distributors'] as List<Map<String, Object?>>;
         loading = false;
       });
-    } catch (error) {
+    } catch (exception) {
       if (!mounted) return;
-      updateView(() { this.error = error.toString(); loading = false; });
+      updateView(() { error = exception.toString(); loading = false; });
     }
   }
 
@@ -456,7 +456,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         onGenerateInitialRoutes: (navigator, initialRoute) => [
           MaterialPageRoute<void>(
             settings: RouteSettings(name: 'catalog:${widget.initialPage}'),
-            builder: (_) => buildPage(widget.initialPage),
+            builder: (_) => buildCatalogPage(widget.initialPage),
           ),
         ],
       ),

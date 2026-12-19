@@ -21,7 +21,7 @@ import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as r
 import 'package:my_finance/modules/space/rights/screens/territories_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/reports_screen.dart' as rights_reports;
 import 'package:my_finance/modules/space/catalog/screens/reports_screen.dart';
-import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 /// Independent My Space library mein files aur media browse karne ki main screen.

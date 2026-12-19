@@ -12,6 +12,7 @@ import 'package:my_finance/modules/space/content_id/domain/entities/media_file.d
 import '../services/catalog_service.dart';
 import '../services/catalog_management_data.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
+import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
 import '../services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'distribution_management_screen.dart';
@@ -80,7 +81,8 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     royalties: royaltyService,
     mediaLibrary: mediaLibrary,
   );
-  late final industryPartnersData = IndustryPartnersData(catalog: service);
+  final industryPartnersService = IndustryPartnersService();
+  late final industryPartnersData = IndustryPartnersData(service: industryPartnersService);
   late String activeTabName;
   final GlobalKey<NavigatorState> pageNavigatorKey =
       GlobalKey<NavigatorState>();

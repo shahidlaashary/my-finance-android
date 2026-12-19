@@ -436,9 +436,6 @@ extension RoyaltiesRead on CatalogSectionState {
       );
     }
     switch (royaltyActiveView) {
-      case 'statements':
-        final statements = received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).toList();
-        return Column(children: [heading('Royalty Statements', 'Received periods with an attached statement file'), Expanded(child: rows(statements, 'No statements attached yet.', Icons.description_outlined))]);
       case 'splits':
         return Column(children: [heading('Splits & Shares', 'Rights-holder percentages assigned to catalog assets'), Expanded(child: rows(payable, 'No royalty splits or shares recorded yet.', Icons.pie_chart_outline_rounded))]);
       case 'reports':
@@ -523,14 +520,81 @@ extension RoyaltiesRead on CatalogSectionState {
           Card(child: ListTile(leading: const Icon(Icons.description_outlined), title: const Text('Statements attached'), trailing: Text(received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString()))),
           const SizedBox(height: 18),
           Text('Royalty Records', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(children: [
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(9),
+                  onTap: () => setState(() => royaltyRecordsTab = 'income'),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: royaltyRecordsTab == 'income'
+                          ? Theme.of(context).colorScheme.surface
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Text(
+                      'Income Entries',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: royaltyRecordsTab == 'income' ? FontWeight.w600 : FontWeight.w400,
+                        color: royaltyRecordsTab == 'income'
+                            ? Theme.of(context).colorScheme.onSurface
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(9),
+                  onTap: () => setState(() => royaltyRecordsTab = 'payable'),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: royaltyRecordsTab == 'payable'
+                          ? Theme.of(context).colorScheme.surface
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Text(
+                      'Payable Entries',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: royaltyRecordsTab == 'payable' ? FontWeight.w600 : FontWeight.w400,
+                        color: royaltyRecordsTab == 'payable'
+                            ? Theme.of(context).colorScheme.onSurface
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+          ),
           const SizedBox(height: 8),
-          if (royalties.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: Text('No royalty records yet. Add a received royalty or payable share.')),
+          if ((royaltyRecordsTab == 'income' ? received : payable).isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: Text(
+                  royaltyRecordsTab == 'income'
+                      ? 'No income entries yet.'
+                      : 'No payable entries yet.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
             )
           else
-            ...royalties.map(royaltyRecordTile),
+            ...(royaltyRecordsTab == 'income' ? received : payable).map(royaltyRecordTile),
         ]);
     }
   }

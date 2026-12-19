@@ -395,6 +395,26 @@ extension RoyaltiesRead on CatalogSectionState {
         return Column(children: [heading('Royalty Statements', 'Received periods with an attached statement file'), Expanded(child: rows(statements, 'No statements attached yet.', Icons.description_outlined))]);
       case 'splits':
         return Column(children: [heading('Splits & Shares', 'Rights-holder percentages assigned to catalog assets'), Expanded(child: rows(payable, 'No royalty splits or shares recorded yet.', Icons.pie_chart_outline_rounded))]);
+      case 'reports':
+        return FutureBuilder<List<MapEntry<String, List<Map<String, Object?>>>>(
+          future: Future.wait(payable.map((row) async {
+            final id = row['id'].toString();
+            return MapEntry(id, await royaltyService.payments(id));
+          })),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return Center(child: Text('Could not load royalty reports: ${snapshot.error}'));
+            }
+            return RoyaltyReport(
+              records: royalties,
+              paymentsByPayable: Map.fromEntries(snapshot.data ?? const []),
+              onAddPayment: recordRoyaltyPayment,
+            );
+          },
+        );
       case 'payments':
         return FutureBuilder<List<Map<String, Object?>>>(future: royaltyService.allPayments(), builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());

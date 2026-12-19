@@ -480,8 +480,8 @@ extension _CatalogSearchActions on CatalogDataScreenState {
 
 
   void _openCatalogPage(String pageKey) {
-    final page = _catalogPageNamesByKey[pageKey];
-    if (page == null || !_catalogTabNames.contains(page)) return;
+    final page = CatalogDataScreen._pageNamesByKey[pageKey];
+    if (page == null || !CatalogDataScreenState._catalogTabNames.contains(page)) return;
     _showCatalogPage(page);
   }
 

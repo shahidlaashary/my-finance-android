@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:my_finance/modules/space/documents/screens/space_documents_screen.dart';
 import 'package:my_finance/modules/space/work/screens/work_screen.dart';
@@ -261,7 +262,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
         if (!didPop && _canHandleBack) _handleBack();
       },
       child: Scaffold(
-      appBar: _activeTabCanPop ? null : AppBar(
+      appBar: _activeTabCanPop ? null : SpaceAppBar(
         automaticallyImplyLeading: false,
         leading: (_canHandleCatalogBack || _canHandleAiMusicBack)
             ? IconButton(

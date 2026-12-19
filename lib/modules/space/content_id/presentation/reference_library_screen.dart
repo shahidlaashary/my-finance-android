@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:intl/intl.dart';
 
 import '../application/services/fingerprint_catalog_service.dart';
@@ -277,7 +278,7 @@ class _ReferenceLibraryScreenState
         .fold<int>(0, (sum, count) => sum + count);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpaceAppBar(
         title: const Text('Reference Library'),
         actions: [
           IconButton(

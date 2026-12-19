@@ -148,7 +148,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               if (!mounted) return;
               final pageKey = switch (record['kind']?.toString()) {
                 'Artist' => 'artists', 'Label' => 'labels', 'Company' => 'companies',
-                'Distributor' => 'distributors', 'Release' => 'releases',
+                'Distributor' => 'distributors', 'Publisher' => 'publishers', 'Release' => 'releases',
                 'Composition' => 'compositions', 'Royalty' => 'royalties', _ => 'artists',
               };
               final destination = _catalogPageForKey(

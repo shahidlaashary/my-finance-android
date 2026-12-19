@@ -706,8 +706,7 @@ Future<void> _openPlusSheet({int initialIndex = 2}) async {
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
             'Royalty' => RoyaltyForms(artists: _artists, labels: _labels, publishers: _publishers,
               distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
-              wallets: _wallets, rightsHolders: _rightsHolders, ownerships: _ownerships,
-              receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
+              wallets: _wallets, receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
               onSave: save),
             _ => throw StateError('Unsupported catalog form.'),
           };

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
-import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 
 extension CompaniesScreenCrud on CatalogSectionState {
   Map<String, Object?> companyFormValues(Map<String, Object?>? existing) => {
@@ -119,7 +119,7 @@ extension CompaniesRead on CatalogSectionState {
           row: row, kind: 'Company', title: row['name'].toString(),
           subtitle: 'Own company', icon: Icons.business_outlined,
           onTap: () => showCompany(row),
-          onEdit: () => openForm('Company', existing: row),
+          onEdit: () => openIndustryPartnerForm('Company', existing: row),
           onDelete: () => deleteCompaniesRecord(row),
         ),
         'No companies yet', 'Add your own companies; labels are linked to a company.',

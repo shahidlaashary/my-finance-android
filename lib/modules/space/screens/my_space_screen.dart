@@ -406,8 +406,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
   
   Widget _buildRightsTab() {
     return RightsTabScreen(
-      onOpenReports: () {
-        _pushRootSpacePage(const rights_reports.RightsReportsScreen());
+      onOpenReports: (title) {
+        _pushRootSpacePage(rights_reports.RightsReportsScreen(title: title));
       },
       onOpenPage: (pageKey) {
         final Widget? page = switch (pageKey) {

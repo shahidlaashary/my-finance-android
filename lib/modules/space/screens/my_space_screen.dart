@@ -12,7 +12,6 @@ import 'package:my_finance/modules/space/screens/my_space_management_screen.dart
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_data_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalty_reports_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
@@ -152,15 +151,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 'Distributor' => 'distributors', 'Release' => 'releases',
                 'Composition' => 'compositions', 'Royalty' => 'royalties', _ => 'artists',
               };
-              final destination = CatalogDataScreen.pageForKey(pageKey);
-              if (destination != null) _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(
-                builder: (_) => CatalogDataScreen(
-                  initialPage: switch (pageKey) {
-                    'labels' => 'Labels', 'companies' => 'Companies', 'distributors' => 'Distributors',
-                    'releases' => 'Releases', 'compositions' => 'Compositions', 'royalties' => 'Royalties', _ => 'Artists',
-                  }, initialSearchResult: record,
-                ),
-              ));
+              final destination = _catalogPageForKey(
+                pageKey,
+                initialSearchResult: record,
+              );
+              _tabNavigatorKeys[2]?.currentState?.push<void>(
+                MaterialPageRoute<void>(builder: (_) => destination),
+              );
             });
           },
           showEStampScanner: _selectedTabIndex == 6,
@@ -172,20 +169,24 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  Widget _catalogPageForKey(String pageKey) => switch (pageKey) {
-    'artists' => const ArtistsScreen(),
-    'labels' => const LabelsScreen(),
-    'companies' => const CompaniesScreen(),
-    'publishers' => const PublishersScreen(),
-    'distributors' => const DistributorsScreen(),
-    'compositions' => const CompositionsScreen(),
-    'contributors' => const ContributorsScreen(),
-    'releases' => const ReleasesScreen(),
-    'tracks' => const TracksScreen(),
-    'stores_platforms' => const StoresPlatformsScreen(),
-    'royalties' => const RoyaltiesScreen(),
+  Widget _catalogPageForKey(
+    String pageKey, {
+    String? initialAction,
+    Map<String, Object?>? initialSearchResult,
+  }) => switch (pageKey) {
+    'artists' => ArtistsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
+    'labels' => LabelsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
+    'companies' => CompaniesScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
+    'publishers' => PublishersScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
+    'distributors' => DistributorsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
+    'compositions' => CompositionsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
+    'contributors' => ContributorsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
+    'releases' => ReleasesScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
+    'tracks' => TracksScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
+    'stores_platforms' => StoresPlatformsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
+    'royalties' => RoyaltiesScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
     'territories' => const rights_pages.TerritoriesScreen(),
-    _ => CatalogDataScreen.pageForKey(pageKey)!,
+    _ => throw ArgumentError.value(pageKey, 'pageKey', 'Unknown Catalog section'),
   };
 
   Future<void> _openManagement() async {
@@ -401,7 +402,9 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                         _selectTab(2);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           if (!mounted) return;
-                          _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(builder: (_) => const CatalogDataScreen(initialAction: 'add')));
+                          _tabNavigatorKeys[2]?.currentState?.push<void>(MaterialPageRoute<void>(
+                            builder: (_) => _catalogPageForKey('artists', initialAction: 'add'),
+                          ));
                         });
                       }
                     },

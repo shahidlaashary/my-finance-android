@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/industry_partner_section_state.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 
-extension PublishersScreenCrud on CatalogSectionState {
+extension PublishersScreenCrud on IndustryPartnersSectionState {
   Map<String, Object?> publisherFormValues(Map<String, Object?>? existing) => {
     'name': existing?['name'],
     'notes': existing?['notes'],
@@ -62,7 +62,7 @@ extension PublishersScreenCrud on CatalogSectionState {
 }
 
 
-extension PublishersRead on CatalogSectionState {
+extension PublishersRead on IndustryPartnersSectionState {
   Future<void> showPublisher(Map<String, Object?> row) async {
     if (!mounted) return;
     showModalBottomSheet<void>(
@@ -138,4 +138,12 @@ class PublishersScreen extends StatefulWidget implements CatalogSectionHost {
   @override
   State<PublishersScreen> createState() => _PublishersScreenState();
 }
-class _PublishersScreenState extends CatalogSectionState<PublishersScreen> {}
+class _PublishersScreenState extends IndustryPartnersSectionState<PublishersScreen> {
+  @override
+  Widget? industryPartnerPage(String page) => publishersPage();
+
+  @override
+  Future<void> openIndustryPartnerSearchResult(String kind, Map<String, Object?> row) async {
+    if (kind == 'Publisher') await showPublisher(row);
+  }
+}

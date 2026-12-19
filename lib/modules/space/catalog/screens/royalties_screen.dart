@@ -176,6 +176,7 @@ extension RoyaltyPaymentActions on CatalogSectionState {
 Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
     final amountController = TextEditingController();
     final dateController = TextEditingController(text: DateTime.now().toIso8601String().split('T').first);
+    final referenceController = TextEditingController();
     final formKey = GlobalKey<FormState>();
     bool showValidationErrors = false;
     final remainingAmount = (record['remaining_amount'] as num?)?.toDouble() ?? 0;
@@ -274,6 +275,15 @@ Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
                     ? 'Enter a valid payment date.' : null,
               ),
               const SizedBox(height: 10),
+              TextFormField(
+                controller: referenceController,
+                decoration: const InputDecoration(
+                  labelText: 'Payment reference (optional)',
+                  border: OutlineInputBorder(),
+                  constraints: BoxConstraints.tightFor(height: 52),
+                ),
+              ),
+              const SizedBox(height: 10),
               DropdownButtonFormField<int>(
                 value: walletId, isExpanded: true,
                 decoration: InputDecoration(
@@ -326,6 +336,7 @@ Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
           amount: double.parse(amountController.text.trim()),
           paymentDate: dateController.text.trim(),
           walletId: walletId!,
+          reference: referenceController.text.trim(),
         );
         await loadRecords();
         if (mounted) showMessage('Royalty payout recorded successfully.');
@@ -335,6 +346,7 @@ Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
     }
     amountController.dispose();
     dateController.dispose();
+    referenceController.dispose();
   }
 }
 

@@ -287,6 +287,7 @@ class CatalogDatabaseSchema {
         recipient_type TEXT NOT NULL,
         recipient_name TEXT NOT NULL,
         asset_name TEXT NOT NULL,
+        wallet_name TEXT NOT NULL,
         total_payable REAL NOT NULL,
         paid_before REAL NOT NULL,
         remaining_after REAL NOT NULL,

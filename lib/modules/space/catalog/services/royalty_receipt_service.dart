@@ -19,6 +19,8 @@ class RoyaltyReceiptService {
       build: (context) => pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
+          pw.Text('MY FINANCE', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+          pw.SizedBox(height: 5),
           pw.Text('ROYALTY PAYMENT RECEIPT',
               style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 8),
@@ -39,7 +41,7 @@ class RoyaltyReceiptService {
           _line('This payment', '$currency ${amount.toStringAsFixed(2)}'),
           _line('Remaining balance', '$currency ${remaining.toStringAsFixed(2)}'),
           _line('Payment reference', (payment['reference'] ?? '—').toString()),
-          _line('Payment wallet ID', (payment['wallet_id'] ?? '—').toString()),
+          _line('Payment wallet', (payment['wallet_name'] ?? '—').toString()),
           pw.Spacer(),
           pw.Divider(),
           pw.SizedBox(height: 24),

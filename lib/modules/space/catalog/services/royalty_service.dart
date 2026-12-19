@@ -298,6 +298,9 @@ class RoyaltyService {
     await _validateWallet(walletId, currency);
     final remaining = (record['remaining_amount'] as num).toDouble();
     if (amount > remaining + 0.000001) throw ArgumentError('Payout cannot exceed the remaining payable balance.');
+    final walletRows = await WalletService.getWallets();
+    final selectedWallet = walletRows.where((row) => (row['id'] as num).toInt() == walletId).toList();
+    final walletName = selectedWallet.isEmpty ? 'Wallet' : (selectedWallet.first['name'] ?? 'Wallet').toString();
     final transactionId = await TransactionsService.addTransaction(
       type: 'Expense', amount: amount, walletId: walletId,
       category: 'Royalty Payout',
@@ -320,6 +323,7 @@ class RoyaltyService {
           'recipient_type': record['recipient_type'],
           'recipient_name': record['recipient_name'],
           'asset_name': record['asset_name'],
+          'wallet_name': walletName,
           'total_payable': totalPayable, 'paid_before': paidBefore,
           'remaining_after': left < 0.000001 ? 0.0 : left,
           'created_at': _now(),

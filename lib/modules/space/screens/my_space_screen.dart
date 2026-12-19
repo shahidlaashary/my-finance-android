@@ -12,6 +12,7 @@ import 'package:my_finance/modules/space/screens/my_space_management_screen.dart
 import 'package:my_finance/modules/studio/presentation/ai_music/ai_music_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_data_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/labels_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/companies_screen.dart';
@@ -184,21 +185,33 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     String pageKey, {
     String? initialAction,
     Map<String, Object?>? initialSearchResult,
-  }) => switch (pageKey) {
-    'artists' => ArtistsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'labels' => LabelsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'companies' => CompaniesScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'publishers' => PublishersScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'distributors' => DistributorsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'compositions' => CompositionsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'contributors' => ContributorsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'releases' => ReleasesScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'tracks' => TracksScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'stores_platforms' => StoresPlatformsScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'royalties' => RoyaltiesScreen(initialAction: initialAction, initialSearchResult: initialSearchResult),
-    'territories' => const rights_pages.TerritoriesScreen(),
-    _ => throw ArgumentError.value(pageKey, 'pageKey', 'Unknown Catalog section'),
-  };
+  }) {
+    const pages = <String, String>{
+      'artists': 'Artists',
+      'labels': 'Labels',
+      'companies': 'Companies',
+      'publishers': 'Publishers',
+      'distributors': 'Distributors',
+      'compositions': 'Compositions',
+      'contributors': 'Contributors',
+      'releases': 'Releases',
+      'tracks': 'Tracks',
+      'stores_platforms': 'Stores / Platforms',
+      'royalties': 'Royalties',
+    };
+    if (pageKey == 'territories') {
+      return const rights_pages.TerritoriesScreen();
+    }
+    final page = pages[pageKey];
+    if (page == null) {
+      throw ArgumentError.value(pageKey, 'pageKey', 'Unknown Catalog section');
+    }
+    return CatalogDataScreen(
+      initialPage: page,
+      initialAction: initialAction,
+      initialSearchResult: initialSearchResult,
+    );
+  }
 
   Future<void> _openManagement() async {
     final originTab = _selectedTabIndex;

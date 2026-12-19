@@ -511,8 +511,13 @@ extension RoyaltiesRead on CatalogSectionState {
               ),
             ),
           const SizedBox(height: 12),
-          Card(child: ListTile(leading: const Icon(Icons.account_balance_outlined), title: const Text('Total payable'), trailing: Text(totalPayable.toStringAsFixed(2)))),
-          Card(child: ListTile(leading: const Icon(Icons.description_outlined), title: const Text('Statements attached'), trailing: Text(received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString()))),
+          Row(
+            children: [
+              Expanded(child: _royaltyMetric(context, 'Total payable', totalPayable.toStringAsFixed(2), Icons.account_balance_outlined)),
+              const SizedBox(width: 10),
+              Expanded(child: _royaltyMetric(context, 'Statements attached', received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString(), Icons.description_outlined)),
+            ],
+          ),
           const SizedBox(height: 18),
           Text('Reports', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),

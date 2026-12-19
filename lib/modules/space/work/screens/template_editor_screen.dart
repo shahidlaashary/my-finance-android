@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/features/settings/services/font_library_service.dart';
@@ -1034,7 +1035,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      appBar: AppBar(
+      appBar: SpaceAppBar(
         title: const Text('Template Editor'),
         actions: [
           PopupMenuButton<bool>(

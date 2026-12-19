@@ -1,15 +1,29 @@
 import 'package:flutter/material.dart';
+import 'rights_holder_screen.dart';
+import 'ownership_screen.dart';
+import 'license_screen.dart';
+import 'claims_screen.dart';
+import 'territories_screen.dart';
+import 'reports_screen.dart';
 
 /// Rights Management card hub. Record CRUD lives in each dedicated Rights screen.
 class RightsManagementScreen extends StatelessWidget {
-  const RightsManagementScreen({
-    super.key,
-    required this.onOpenPage,
-    required this.onOpenReports,
-  });
+  const RightsManagementScreen({super.key});
 
-  final ValueChanged<String> onOpenPage;
-  final VoidCallback onOpenReports;
+  Future<void> _open(BuildContext context, Widget screen) async {
+    await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => screen),
+    );
+  }
+
+  Widget _pageForKey(String key) => switch (key) {
+    'rights_holders' => const RightsHolderScreen(),
+    'ownerships' => const OwnershipScreen(),
+    'licenses' => const LicenseScreen(),
+    'claims' => const ClaimsScreen(),
+    'territories' => const TerritoriesScreen(),
+    _ => throw ArgumentError.value(key, 'key', 'Unknown rights management page'),
+  };
 
   static const _recordTypes = <({String title, String key, IconData icon})>[
     (title: 'Rights Holders', key: 'rights_holders', icon: Icons.people_outline_rounded),
@@ -36,7 +50,7 @@ class RightsManagementScreen extends StatelessWidget {
                 leading: const Icon(Icons.analytics_outlined),
                 title: const Text('Reports'),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: onOpenReports,
+                onTap: () => _open(context, const RightsReportsScreen()),
               ),
             );
           }
@@ -48,7 +62,7 @@ class RightsManagementScreen extends StatelessWidget {
               leading: Icon(record.icon, color: Theme.of(context).colorScheme.primary),
               title: Text(record.title),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => onOpenPage(record.key),
+              onTap: () => _open(context, _pageForKey(record.key)),
             ),
           );
         },

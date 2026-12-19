@@ -392,6 +392,12 @@ class _ManagementScreenState extends State<ManagementScreen>
                     health.unavailableMediaIds.length.toString(),
                     Icons.warning_amber_rounded),
               ],
+              if (health.unavailableFingerprintIds.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _metric(context, 'Unavailable fingerprint artifacts',
+                    health.unavailableFingerprintIds.length.toString(),
+                    Icons.pending_outlined),
+              ],
               if (health.missingMediaIds.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 _issueCard(context, 'Missing media IDs', health.missingMediaIds),

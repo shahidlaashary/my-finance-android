@@ -6,7 +6,6 @@ import 'package:my_finance/modules/space/work/screens/manage_vendors_screen.dart
 import 'package:my_finance/modules/space/documents/screens/import_export_screen.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partners_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
-import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_management_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_management_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
@@ -124,14 +123,6 @@ class _ManagementScreenState extends State<ManagementScreen> {
               title: 'Rights Management',
               subtitle: 'Manage rights and licences',
               onTap: () => _open(context, const RightsManagementScreen()),
-            ),
-            const SizedBox(height: 9),
-            _entry(
-              context,
-              icon: Icons.assessment_rounded,
-              title: 'Reports Center',
-              subtitle: 'Open Content ID reports',
-              onTap: () => _open(context, const ReportsCenterScreen()),
             ),
             const SizedBox(height: 9),
             _entry(

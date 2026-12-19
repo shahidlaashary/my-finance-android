@@ -29,6 +29,20 @@ extension _PublishersScreenCrud on CatalogDataScreenState {
   }
 }
 
+
+extension _PublishersRead on CatalogDataScreenState {
+  Widget _publishersPage() => _catalogList(
+        _visibleRows(_publishers, 'Publishers'),
+        (row) => _namedEntityListTile(
+          row: row, kind: 'Publisher', title: row['name'].toString(),
+          subtitle: 'Publishing company', icon: Icons.account_balance_outlined,
+          onTap: () => _showNamedRecord('Publisher', row),
+        ),
+        'No publishers yet', 'Manage independent publishing companies used by compositions.',
+        Icons.account_balance_outlined, tabName: 'Publishers', listLayout: true,
+      );
+}
+
 class PublishersScreen extends StatelessWidget {
   const PublishersScreen({super.key});
 

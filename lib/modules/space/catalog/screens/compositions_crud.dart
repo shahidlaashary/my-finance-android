@@ -47,4 +47,7 @@ extension _CompositionCrud on CatalogDataScreenState {
             );
           }
   }
+  Future<void> _deleteCompositionRecord(Map<String, Object?> row) async {
+    await _compositionService.deleteComposition(row['id'].toString());
+  }
 }

@@ -1,25 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/screens/space_section_host.dart';
-import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
-import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
-import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
-import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
-import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
 import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 
 abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends State<T> {
   CatalogSectionHost get host => widget as CatalogSectionHost;
-  final service = CatalogService();
   final industryPartnersService = IndustryPartnersService();
   late final industryPartnersData = IndustryPartnersData(service: industryPartnersService);
-  late final catalogManagementData = CatalogManagementData(
-    catalog: service,
-    compositions: CompositionService(),
-    royalties: RoyaltyService(),
-    mediaLibrary: MediaLibraryService(),
-  );
+
 
   String activeTabName = 'Companies';
   bool loading = true;
@@ -32,14 +21,10 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
   final Map<String, Set<String>> selectedRecords = {};
   final searchController = TextEditingController();
 
-  List<Map<String, Object?>> artists = [];
   List<Map<String, Object?>> labels = [];
   List<Map<String, Object?>> companies = [];
   List<Map<String, Object?>> publishers = [];
   List<Map<String, Object?>> distributors = [];
-  List<Map<String, Object?>> releases = [];
-  List<Map<String, Object?>> platforms = [];
-  List<Map<String, Object?>> audioFiles = [];
 
   bool get searchOpen => openTabSearches.contains(activeTabName);
 
@@ -74,22 +59,13 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
     if (!mounted) return;
     updateView(() { loading = true; error = null; });
     try {
-      final results = await Future.wait<Map<String, Object?>>([
-        industryPartnersData.load(),
-        catalogManagementData.load(),
-      ]);
+      final partners = await industryPartnersData.load();
       if (!mounted) return;
-      final partners = results[0];
-      final catalog = results[1];
       updateView(() {
         labels = partners['labels'] as List<Map<String, Object?>>;
         companies = partners['companies'] as List<Map<String, Object?>>;
         publishers = partners['publishers'] as List<Map<String, Object?>>;
         distributors = partners['distributors'] as List<Map<String, Object?>>;
-        artists = catalog['artists'] as List<Map<String, Object?>>;
-        releases = catalog['releases'] as List<Map<String, Object?>>;
-        platforms = catalog['platforms'] as List<Map<String, Object?>>;
-        audioFiles = catalog['audioFiles'] as List<Map<String, Object?>>;
         loading = false;
       });
     } catch (exception) {
@@ -127,19 +103,6 @@ abstract class IndustryPartnersSectionState<T extends StatefulWidget> extends St
     });
   }
 
-  Future<List<Map<String, Object?>>> createCompanyReference(String name) async {
-    await industryPartnersService.createCompany(name);
-    final updated = await industryPartnersService.companies();
-    if (mounted) updateView(() => companies = updated);
-    return updated;
-  }
-
-  Future<List<Map<String, Object?>>> createPublisherReference(String name) async {
-    await industryPartnersService.createPublisher(name);
-    final updated = await industryPartnersService.publishers();
-    if (mounted) updateView(() => publishers = updated);
-    return updated;
-  }
 
   @override
   Widget build(BuildContext context) {

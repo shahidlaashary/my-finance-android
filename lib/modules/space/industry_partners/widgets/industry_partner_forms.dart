@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+
+class IndustryPartnerForms extends StatefulWidget {
+  const IndustryPartnerForms({super.key, required this.kind, required this.companies, required this.initialValues, required this.onSave});
+  final String kind;
+  final List<Map<String, Object?>> companies;
+  final Map<String, Object?> initialValues;
+  final Future<void> Function(Map<String, Object?> values) onSave;
+  @override
+  State<IndustryPartnerForms> createState() => _IndustryPartnerFormsState();
+}
+class _IndustryPartnerFormsState extends State<IndustryPartnerForms> {
+  final _formKey = GlobalKey<FormState>();
+  late final Map<String, TextEditingController> _fields;
+  String? _companyId;
+  bool _saving = false;
+  @override
+  void initState() {
+    super.initState();
+    _fields = {for (final key in const ['name','website','portalUrl','contactPerson','email','phone','address','country','notes']) key: TextEditingController(text: widget.initialValues[key]?.toString() ?? '')};
+    _companyId = widget.initialValues['labelCompanyId']?.toString();
+    if (!widget.companies.any((row) => row['id']?.toString() == _companyId)) _companyId = null;
+  }
+  @override
+  void dispose() { for (final controller in _fields.values) { controller.dispose(); } super.dispose(); }
+  List<(String,String,TextInputType?)> get _specs => switch(widget.kind) {
+    'Company' => [('name','Company name',null),('contactPerson','Contact Person',null),('email','Email',TextInputType.emailAddress),('phone','Phone',TextInputType.phone),('website','Website',TextInputType.url),('address','Address',null),('country','Country',null),('notes','Notes',null)],
+    'Label' => [('name','Label name',null),('website','Website',TextInputType.url),('contactPerson','Contact Person',null),('email','Email',TextInputType.emailAddress),('phone','Phone',TextInputType.phone),('notes','Notes',null)],
+    'Publisher' => [('name','Publisher name',null),('contactPerson','Contact Person',null),('email','Email',TextInputType.emailAddress),('phone','Phone',TextInputType.phone),('website','Website',TextInputType.url),('address','Address',null),('country','Country',null),('notes','Notes',null)],
+    'Distributor' => [('name','Distributor name',null),('contactPerson','Contact Person',null),('email','Email',TextInputType.emailAddress),('phone','Phone',TextInputType.phone),('website','Website',TextInputType.url),('portalUrl','Distribution Portal / Account URL',TextInputType.url),('address','Address',null),('country','Country',null),('notes','Notes',null)],
+    _ => throw StateError('Unsupported Industry Partner form: ${widget.kind}'),
+  };
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (widget.kind == 'Label' && (_companyId == null || _companyId!.isEmpty)) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select a Company for this Label.'))); return; }
+    setState(() => _saving = true);
+    try {
+      await widget.onSave({...{for(final e in _fields.entries) e.key:e.value.text.trim()}, 'labelCompanyId':_companyId});
+    } catch(error) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Could not save ${widget.kind}. $error')));
+    } finally { if(mounted) setState(()=>_saving=false); }
+  }
+  @override
+  Widget build(BuildContext context) => Form(
+    key:_formKey,
+    child:Column(children:[
+      Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(18,16,18,20),children:[
+        if(widget.kind=='Label') ...[
+          DropdownButtonFormField<String?>(
+            initialValue:_companyId,
+            isExpanded:true,
+            decoration:const InputDecoration(labelText:'Company',border:OutlineInputBorder()),
+            items:[
+              const DropdownMenuItem<String?>(value:null,child:Text('Select Company')),
+              ...widget.companies.map((c)=>DropdownMenuItem<String?>(value:c['id'].toString(),child:Text(c['name'].toString()))),
+            ],
+            onChanged:(value)=>setState(()=>_companyId=value),
+            validator:(value)=>value==null?'Required':null,
+          ),
+          const SizedBox(height:12),
+        ],
+        for(final spec in _specs) ...[
+          TextFormField(
+            controller:_fields[spec.$1],
+            keyboardType:spec.$3,
+            textCapitalization:spec.$3==TextInputType.emailAddress||spec.$3==TextInputType.url?TextCapitalization.none:TextCapitalization.sentences,
+            maxLines:spec.$1=='notes'||spec.$1=='address'?2:1,
+            decoration:InputDecoration(labelText:spec.$2,border:const OutlineInputBorder()),
+            validator:spec.$1=='name'?(v)=>v==null||v.trim().isEmpty?'Required':null:null,
+          ),
+          const SizedBox(height:12),
+        ],
+      ])),
+      const Divider(height:1),
+      Padding(padding:const EdgeInsets.fromLTRB(18,12,18,16),child:SizedBox(width:double.infinity,child:FilledButton.icon(
+        onPressed:_saving?null:_submit,
+        icon:_saving?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.save_outlined),
+        label:Text(_saving?'Saving…':'Save ${widget.kind}'),
+      ))),
+    ]),
+  );
+}

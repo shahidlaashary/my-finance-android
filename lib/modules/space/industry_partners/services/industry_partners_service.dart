@@ -353,4 +353,16 @@ class IndustryPartnersService {
       }
     });
   }
+  Future<List<Map<String, Object?>>> releasesForLabel(String labelId) async =>
+      (await _db).rawQuery('''
+        SELECT r.*, l.name AS label_name, c.name AS company_name,
+          d.name AS distributor_name,
+          (SELECT COUNT(*) FROM release_tracks rt WHERE rt.release_id = r.id) AS track_count
+        FROM releases r
+        LEFT JOIN labels l ON l.id = r.label_id
+        LEFT JOIN companies c ON c.id = r.company_id
+        LEFT JOIN distributors d ON d.id = r.distributor_id
+        WHERE r.label_id = ? ORDER BY r.release_number DESC
+      ''', [labelId]);
+
 }

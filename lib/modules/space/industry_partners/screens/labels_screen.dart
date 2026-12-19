@@ -63,7 +63,7 @@ extension LabelsScreenCrud on IndustryPartnersSectionState {
 
 extension LabelDetails on IndustryPartnersSectionState {
   Future<void> showLabel(Map<String, Object?> row) async {
-    final linkedReleases = await service.releasesForLabel(row['id'].toString());
+    final linkedReleases = await industryPartnersService.releasesForLabel(row['id'].toString());
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,

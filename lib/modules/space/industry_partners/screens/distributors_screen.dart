@@ -43,7 +43,25 @@ extension DistributorsScreenCrud on CatalogSectionState {
   }
 
   Future<void> deleteDistributorsRecord(Map<String, Object?> row) async {
-    await industryPartnersService.deleteRecord('Distributor', row['id'].toString());
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Distributor?'),
+        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await industryPartnersService.deleteRecord('Distributor', row['id'].toString());
+      await refreshRecords();
+      if (mounted) showMessage('Distributor deleted successfully.');
+    } catch (error) {
+      if (mounted) showMessage('Could not delete Distributor. $error');
+    }
   }
 }
 
@@ -104,6 +122,8 @@ extension DistributorsRead on CatalogSectionState {
           row: row, kind: 'Distributor', title: row['name'].toString(),
           subtitle: 'Distribution company', icon: Icons.local_shipping_outlined,
           onTap: () => showDistributor(row),
+          onEdit: () => openForm('Distributor', existing: row),
+          onDelete: () => deleteDistributorsRecord(row),
         ),
         'No distributors yet', 'Manage distribution companies for your releases.',
         Icons.local_shipping_outlined, tabName: 'Distributors', listLayout: true,

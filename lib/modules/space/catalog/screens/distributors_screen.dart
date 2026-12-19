@@ -59,9 +59,17 @@ extension _DistributorsRead on CatalogDataScreenState {
 }
 
 class DistributorsScreen extends StatelessWidget {
-  const DistributorsScreen({super.key});
+  const DistributorsScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Distributors', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Distributors',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

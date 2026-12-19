@@ -1,7 +1,43 @@
-part of 'catalog_data_screen.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import '../widgets/catalog_plus_sheet.dart';
+import '../widgets/catalog_forms.dart';
+import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
+import '../services/catalog_service.dart';
+import '../services/catalog_management_data.dart';
+import '../services/industry_partners_data.dart';
+import '../services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'catalog_screen.dart';
+import 'catalog_list.dart';
+import 'partners_screen.dart';
+import 'catalog_form_actions.dart';
+import 'artists_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'releases_screen.dart';
+import 'compositions_screen.dart';
+import 'tracks_screen.dart';
+import 'contributors_screen.dart';
+import 'royalties_screen.dart';
+import 'labels_screen.dart';
+import 'companies_screen.dart';
+import 'publishers_screen.dart';
+import 'distributors_screen.dart';
+import 'catalog_data_screen.dart';
 
-extension _RoyaltyCrud on CatalogDataScreenState {
-  Future<void> _saveRoyaltyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+extension RoyaltyCrud on CatalogDataScreenState {
+  Future<void> saveRoyaltyEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     final name = data['name'] as String? ?? '';
     final rawNotes = (data['notes'] as String? ?? '').trim();
     final notes = rawNotes.isEmpty ? null : rawNotes;
@@ -24,7 +60,7 @@ extension _RoyaltyCrud on CatalogDataScreenState {
               'notes': data['notes']?.toString(),
             };
             if (editing) {
-              await _royaltyService.updateReceived(
+              await royaltyService.updateReceived(
                 id: existing['id'].toString(),
                 sourceName: args['sourceName'] as String,
                 sourceType: args['sourceType'] as String,
@@ -41,7 +77,7 @@ extension _RoyaltyCrud on CatalogDataScreenState {
                 notes: args['notes'] as String?,
               );
             } else {
-              await _royaltyService.createReceived(
+              await royaltyService.createReceived(
                 sourceName: args['sourceName'] as String,
                 sourceType: args['sourceType'] as String,
                 labelName: args['labelName'] as String?,
@@ -70,7 +106,7 @@ extension _RoyaltyCrud on CatalogDataScreenState {
               'notes': data['notes']?.toString(),
             };
             if (editing) {
-              await _royaltyService.updatePayable(
+              await royaltyService.updatePayable(
                 id: existing['id'].toString(),
                 receivedId: args['receivedId'] as String?,
                 rightsHolderId: args['rightsHolderId'] as String?,
@@ -84,7 +120,7 @@ extension _RoyaltyCrud on CatalogDataScreenState {
                 notes: args['notes'] as String?,
               );
             } else {
-              await _royaltyService.createPayable(
+              await royaltyService.createPayable(
                 receivedId: args['receivedId'] as String?,
                 rightsHolderId: args['rightsHolderId'] as String?,
                 rightsHolderName: args['rightsHolderName'] as String,
@@ -101,8 +137,8 @@ extension _RoyaltyCrud on CatalogDataScreenState {
   }
 }
 
-extension _RoyaltyFormActions on CatalogDataScreenState {
-  Future<void> _openRoyaltyForm({Map<String, Object?>? existing}) async {
+extension RoyaltyFormActions on CatalogDataScreenState {
+  Future<void> openRoyaltyForm({Map<String, Object?>? existing}) async {
       final editing = existing != null;
       await AppFormSheet.show<void>(
         context: context,
@@ -121,12 +157,12 @@ extension _RoyaltyFormActions on CatalogDataScreenState {
                   ),
                   const Divider(height: 1),
                   Expanded(child: RoyaltyForms(
-                    artists: _artists, labels: _labels, publishers: _publishers,
-                    distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
-                    wallets: _wallets, receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
+                    artists: artists, labels: labels, publishers: publishers,
+                    distributors: distributors, releases: releases, releaseTracks: releaseTracks,
+                    wallets: wallets, receivedRecords: royalties.where((r) => r['record_type'] == 'received').toList(),
                     initialValues: existing ?? const {}, isEditing: editing,
                     onSave: (values) async {
-                      await _saveEntry('Royalty', values, existing: existing);
+                      await saveEntry('Royalty', values, existing: existing);
                       if (sheet.mounted) Navigator.pop(sheet);
                     },
                   )),
@@ -136,22 +172,22 @@ extension _RoyaltyFormActions on CatalogDataScreenState {
     }
 }
 
-extension _RoyaltyEditActions on CatalogDataScreenState {
-  Future<void> _editRoyalty(Map<String, Object?> row) => _openForm('Royalty', existing: row);
-  Future<void> _deleteRoyaltyRecord(Map<String, Object?> row) async {
-    await _royaltyService.deleteRecord(row);
+extension RoyaltyEditActions on CatalogDataScreenState {
+  Future<void> editRoyalty(Map<String, Object?> row) => openForm('Royalty', existing: row);
+  Future<void> deleteRoyaltyRecord(Map<String, Object?> row) async {
+    await royaltyService.deleteRecord(row);
   }
 }
 
-extension _RoyaltyPaymentActions on CatalogDataScreenState {
-Future<void> _recordRoyaltyPayment(Map<String, Object?> record) async {
+extension RoyaltyPaymentActions on CatalogDataScreenState {
+Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
     final amountController = TextEditingController();
     final dateController = TextEditingController(text: DateTime.now().toIso8601String().split('T').first);
     final formKey = GlobalKey<FormState>();
     bool showValidationErrors = false;
     final remainingAmount = (record['remaining_amount'] as num?)?.toDouble() ?? 0;
     final currency = record['currency_code']?.toString().toUpperCase() ?? '';
-    final wallets = _wallets.where((wallet) =>
+    final wallets = wallets.where((wallet) =>
       (wallet['currency'] ?? 'PKR').toString().toUpperCase() == currency).toList();
     int? walletId = wallets.isEmpty ? null : (wallets.first['id'] as num).toInt();
     final result = await showDialog<bool>(
@@ -292,19 +328,19 @@ Future<void> _recordRoyaltyPayment(Map<String, Object?> record) async {
     );
     if (result == true) {
       try {
-        await _royaltyService.addPayment(
+        await royaltyService.addPayment(
           payableId: record['id'].toString(),
           amount: double.parse(amountController.text.trim()),
           paymentDate: dateController.text.trim(),
           walletId: walletId!,
         );
-        await _loadRecords();
+        await loadRecords();
         if (mounted) {
           Navigator.of(context).pop();
-          _showMessage('Royalty payout recorded successfully.');
+          showMessage('Royalty payout recorded successfully.');
         }
       } catch (error) {
-        if (mounted) _showMessage('Could not record payout: $error');
+        if (mounted) showMessage('Could not record payout: $error');
       }
     }
     amountController.dispose();
@@ -313,8 +349,8 @@ Future<void> _recordRoyaltyPayment(Map<String, Object?> record) async {
 }
 
 
-extension _RoyaltiesRead on CatalogDataScreenState {
-  Widget _royaltiesPage() => _catalogList(_visibleRows(_royalties, 'Royalties'), (royalty) => _namedEntityListTile(row: royalty, kind: 'Royalty', title: ((royalty['type'] == 'publisher' ? royalty['publisher'] : royalty['distributor']) ?? royalty['rights_holder_name'] ?? royalty['payee_name'] ?? 'Royalty').toString(), subtitle: royalty['record_type'] == 'received' ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}' : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}', icon: Icons.payments_outlined, onTap: () => _editRoyalty(royalty), onEdit: () => _editRoyalty(royalty)), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined, tabName: 'Royalties', listLayout: true);
+extension RoyaltiesRead on CatalogDataScreenState {
+  Widget royaltiesPage() => catalogList(visibleRows(royalties, 'Royalties'), (royalty) => namedEntityListTile(row: royalty, kind: 'Royalty', title: ((royalty['type'] == 'publisher' ? royalty['publisher'] : royalty['distributor']) ?? royalty['rights_holder_name'] ?? royalty['payee_name'] ?? 'Royalty').toString(), subtitle: royalty['record_type'] == 'received' ? 'Received • ${royalty['currency_code']} ${royalty['net_amount']} • ${royalty['received_date']}' : '${royalty['asset_name']} • ${royalty['currency_code']} ${royalty['remaining_amount']} remaining • ${royalty['status']}', icon: Icons.payments_outlined, onTap: () => editRoyalty(royalty), onEdit: () => editRoyalty(royalty)), 'No royalty records yet', 'Record royalty periods, gross earnings, deductions and payments.', Icons.payments_outlined, tabName: 'Royalties', listLayout: true);
 }
 
 class RoyaltiesScreen extends StatelessWidget {

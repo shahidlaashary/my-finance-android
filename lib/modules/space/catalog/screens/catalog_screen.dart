@@ -524,7 +524,6 @@ Future<void> _recordRoyaltyPayment(Map<String, Object?> record) async {
 }
 
 
-extension _CatalogSaveActions on CatalogDataScreenState {
 extension _CatalogAddActions on CatalogDataScreenState {
 Future<void> _openPlusSheet({int initialIndex = 2}) async {
     final actions = <String, IconData>{

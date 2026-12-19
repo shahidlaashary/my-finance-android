@@ -102,7 +102,7 @@ extension RoyaltyFormActions on CatalogSectionState {
                   Expanded(child: RoyaltyForms(
                     artists: artists, labels: labels, publishers: publishers,
                     distributors: distributors, releases: releases, releaseTracks: releaseTracks,
-                    wallets: wallets, receivedRecords: royalties.where((r) => r['record_type'] == 'received').toList(),
+                    wallets: wallets,
                     initialValues: existing ?? const {}, isEditing: editing,
                     onSave: (values) async {
                       await saveEntry('Royalty', values, existing: existing);

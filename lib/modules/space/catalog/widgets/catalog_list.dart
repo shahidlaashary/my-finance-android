@@ -90,7 +90,7 @@ extension CatalogSharedLists on CatalogSectionState {
 
   List<String> tabFilterOptions(String tab) => switch (tab) {
     'Releases' => ['All', 'Single', 'EP', 'Album', 'Compilation'],
-    'Royalties' => ['All', 'Received', 'Payable'],
+    'Royalties' => ['All', 'Received', 'Paid'],
     _ => [],
   };
 
@@ -104,7 +104,7 @@ extension CatalogSharedLists on CatalogSectionState {
         if (tab == 'Releases' &&
             row['release_type']?.toString().toLowerCase() != filterMode.toLowerCase()) return false;
         if (tab == 'Royalties' && filterMode == 'Received' && row['record_type'] != 'received') return false;
-        if (tab == 'Royalties' && filterMode == 'Payable' && row['record_type'] != 'payable') return false;
+        if (tab == 'Royalties' && filterMode == 'Paid' && row['record_type'] != 'paid') return false;
       }
       if (query.isEmpty) return true;
       final fields = switch (tab) {

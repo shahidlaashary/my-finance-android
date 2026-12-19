@@ -8,15 +8,15 @@ import 'package:my_finance/modules/space/rights/screens/territories_screen.dart'
 import 'package:my_finance/modules/space/rights/screens/reports_screen.dart' as rights_reports;
 
 class RightsTabScreen extends StatefulWidget {
-  const _RightsTabScreen({super.key, this.onOpenPage});
+  const RightsTabScreen({super.key, this.onOpenPage});
 
   final ValueChanged<String>? onOpenPage;
 
-    @override
-  State<_RightsTabScreen> createState() => _RightsTabScreenState();
+  @override
+  State<RightsTabScreen> createState() => _RightsTabScreenState();
 }
 
-class _RightsTabScreenState extends State<_RightsTabScreen> {
+class _RightsTabScreenState extends State<RightsTabScreen> {
   static const _recordTypes = <({String title, String pageKey, IconData icon})>[
     (title: 'Rights Holders', pageKey: 'rights_holders', icon: Icons.people_outline_rounded),
     (title: 'Ownerships', pageKey: 'ownerships', icon: Icons.verified_user_outlined),

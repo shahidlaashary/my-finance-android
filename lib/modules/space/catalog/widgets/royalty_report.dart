@@ -140,7 +140,16 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                   ),
                 );
               }
-              return const SizedBox.shrink();
+              final amount = _amount(row, 'amount');
+              return Card(
+                child: ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: Text(row['recipient_name']?.toString() ?? 'Recipient'),
+                  subtitle: Text('${row['asset_name'] ?? 'Catalog asset'} • ${row['payment_date'] ?? '—'} • Receipt: ${row['receipt_number'] ?? '—'}'),
+                  trailing: Text('${_money(amount)} $code'),
+                ),
+              );
+
             }),
           ],
         ],

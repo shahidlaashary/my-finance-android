@@ -86,7 +86,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: SpaceAppBar(title: const Text('Management')),
+        appBar: SpaceAppBar(title: const Text('Operations Center')),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [

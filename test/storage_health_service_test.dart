@@ -170,6 +170,7 @@ void main() {
         id: 'fp-status-$i',
         mediaId: 'media-status',
         path: artifact.path,
+        algorithmVersion: '${i + 1}.0.0',
         status: statuses[i],
       ));
     }

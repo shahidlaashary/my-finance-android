@@ -11,14 +11,14 @@ import 'package:my_finance/modules/space/rights/screens/rights_management_screen
 import 'package:my_finance/modules/space/content_id/presentation/management_screen.dart' as content_id;
 
 /// Shared management hub for My Space tools and page-specific administration.
-class ManagementScreen extends StatefulWidget {
-  const ManagementScreen({super.key});
+class OperationsCenterScreen extends StatefulWidget {
+  const OperationsCenterScreen({super.key});
 
   @override
-  State<ManagementScreen> createState() => _ManagementScreenState();
+  State<OperationsCenterScreen> createState() => _OperationsCenterScreenState();
 }
 
-class _ManagementScreenState extends State<ManagementScreen> {
+class _OperationsCenterScreenState extends State<OperationsCenterScreen> {
 
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context, rootNavigator: true).push(

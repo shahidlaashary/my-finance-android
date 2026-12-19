@@ -352,7 +352,7 @@ Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
 extension RoyaltiesRead on CatalogSectionState {
   Widget royaltiesPage() {
     final received = royalties.where((r) => r['record_type'] == 'received').toList();
-    final payable = royalties.where((r) => r['record_type'] == 'paid').toList();
+    final payable = royalties.where((r) => r['record_type'] == 'payable').toList();
     final totals = <String, double>{};
     for (final row in received) {
       final currency = (row['currency_code'] ?? '').toString().toUpperCase();
@@ -510,7 +510,7 @@ extension RoyaltiesRead on CatalogSectionState {
             final reportRows = royalties.where((row) {
               final kind = row['record_type']?.toString() ?? '';
               if (royaltyReportType == 'Received' && kind != 'received') return false;
-              if (royaltyReportType == 'Payable' && kind != 'paid') return false;
+              if (royaltyReportType == 'Payable' && kind != 'payable') return false;
               if (royaltyReportCurrency != 'All' &&
                   row['currency_code']?.toString().toUpperCase() != royaltyReportCurrency) return false;
               final rawDate = (row['received_date'] ?? row['created_at'])?.toString();
@@ -530,13 +530,13 @@ extension RoyaltiesRead on CatalogSectionState {
             for (final row in reportRows) {
               final code = row['currency_code']?.toString().toUpperCase() ?? '???';
               final summary = reportTotals.putIfAbsent(code, () => {
-                'received': 0, 'paid': 0, 'paid': 0, 'remaining': 0,
+                'received': 0, 'payable': 0, 'paid': 0, 'remaining': 0,
               });
               if (row['record_type'] == 'received') {
                 summary['received'] = summary['received']! +
                     ((row['net_amount'] as num?)?.toDouble() ?? 0);
               } else {
-                summary['paid'] = summary['paid']! +
+                summary['payable'] = summary['payable']! +
                     ((row['payable_amount'] as num?)?.toDouble() ?? 0);
                 summary['paid'] = summary['paid']! +
                     ((row['paid_amount'] as num?)?.toDouble() ?? 0);
@@ -611,7 +611,7 @@ extension RoyaltiesRead on CatalogSectionState {
                       Text(entry.key, style: Theme.of(context).textTheme.titleSmall),
                       const SizedBox(height: 8),
                       Text('Royalty received: ${entry.value['received']!.toStringAsFixed(2)}'),
-                      Text('Artist payable: ${entry.value['paid']!.toStringAsFixed(2)}'),
+                      Text('Artist payable: ${entry.value['payable']!.toStringAsFixed(2)}'),
                       Text('Paid to artists: ${entry.value['paid']!.toStringAsFixed(2)}'),
                       Text('Outstanding: ${entry.value['remaining']!.toStringAsFixed(2)}',
                         style: Theme.of(context).textTheme.titleMedium),

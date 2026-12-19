@@ -38,7 +38,25 @@ extension LabelsScreenCrud on CatalogSectionState {
   }
 
   Future<void> deleteLabelsRecord(Map<String, Object?> row) async {
-    await industryPartnersService.deleteRecord('Label', row['id'].toString());
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Label?'),
+        content: Text('Delete "${row['name']}"? This action cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await industryPartnersService.deleteRecord('Label', row['id'].toString());
+      await refreshRecords();
+      if (mounted) showMessage('Label deleted successfully.');
+    } catch (error) {
+      if (mounted) showMessage('Could not delete Label. $error');
+    }
   }
 }
 
@@ -111,6 +129,8 @@ extension LabelsRead on CatalogSectionState {
           row: row, kind: 'Label', title: row['name'].toString(),
           subtitle: 'Company: ${row['company_name'] ?? '—'}',
           icon: Icons.label_outline, onTap: () => showLabel(row),
+          onEdit: () => openForm('Label', existing: row),
+          onDelete: () => deleteLabelsRecord(row),
         ),
         'No labels yet', 'Add record labels for your releases.',
         Icons.label_outline, tabName: 'Labels', listLayout: true,

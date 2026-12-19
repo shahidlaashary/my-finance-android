@@ -169,7 +169,7 @@ extension CatalogSearchActions on CatalogDataScreenState {
   void toggleSearch() {
     final tab = activeTabName;
     final opening = !searchOpen;
-    setState(() {
+    updateView(() {
       if (tab == 'Catalog') {
         overviewSearchOpen = opening;
         if (!opening) {

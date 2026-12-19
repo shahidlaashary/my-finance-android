@@ -2321,13 +2321,13 @@ class _CatalogFormsState extends State<CatalogForms> {
   Widget build(BuildContext context) => Form(
     key: _formKey,
     child: Column(children: [
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(18, 5, 18, 10),
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 5, 16, 10),
         children: _fields().asMap().entries.map((entry) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: entry.value,
         )).toList())),
       const Divider(height: 1),
-      Padding(padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
         child: SizedBox(width: double.infinity, child: FilledButton.icon(
           onPressed: _saving ? null : _submit,
           icon: _saving ? const SizedBox(width: 18, height: 18,

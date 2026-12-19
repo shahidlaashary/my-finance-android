@@ -1,3 +1,5 @@
+part of 'catalog_data_screen.dart';
+
 extension _CatalogTrackActions on CatalogDataScreenState {
 Future<void> _addTrackFromTracksScreen() async {
     if (_releases.isEmpty) {

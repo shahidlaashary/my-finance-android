@@ -229,6 +229,20 @@ class _ManagementScreenState extends State<ManagementScreen>
 
   @override
   Widget build(BuildContext context) {
+    final tabLabelStyle = Theme.of(context).textTheme.labelLarge;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final systemTabText = TextPainter(
+      text: TextSpan(text: 'System', style: tabLabelStyle),
+      textDirection: Directionality.of(context),
+      textScaler: textScaler,
+    )..layout();
+    final queueTabText = TextPainter(
+      text: TextSpan(text: 'Processing Queue', style: tabLabelStyle),
+      textDirection: Directionality.of(context),
+      textScaler: textScaler,
+    )..layout();
+    final systemTabShift = (queueTabText.width - systemTabText.width) / 2;
+
     return Scaffold(
       appBar: SpaceAppBar(
         title: _queueSearchOpen
@@ -278,9 +292,14 @@ class _ManagementScreenState extends State<ManagementScreen>
         ],
         bottom: TabBar(
           controller: _tabs,
-          tabs: const [
-            Tab(text: 'System'),
-            Tab(text: 'Processing Queue'),
+          tabs: [
+            Tab(
+              child: Transform.translate(
+                offset: Offset(systemTabShift, 0),
+                child: const Text('System'),
+              ),
+            ),
+            const Tab(text: 'Processing Queue'),
           ],
         ),
       ),

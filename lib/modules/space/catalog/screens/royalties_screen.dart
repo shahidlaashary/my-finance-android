@@ -499,7 +499,7 @@ extension RoyaltiesRead on CatalogSectionState {
           Card(child: ListTile(leading: const Icon(Icons.account_balance_outlined), title: const Text('Total payable'), trailing: Text(totalPayable.toStringAsFixed(2)))),
           Card(child: ListTile(leading: const Icon(Icons.description_outlined), title: const Text('Statements attached'), trailing: Text(received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString()))),
           const SizedBox(height: 8),
-          FutureBuilder<List<MapEntry<String, List<Map<String, Object?>>>>(
+          FutureBuilder<List<MapEntry<String, List<Map<String, Object?>>>>>(
             future: Future.wait(payable.map((row) async {
               final id = row['id'].toString();
               return MapEntry(id, await royaltyService.payments(id));

@@ -482,17 +482,42 @@ class _ManagementScreenState extends State<ManagementScreen>
                 .toLowerCase()
                 .contains(query)).toList();
         if (jobs.isEmpty) {
-          return RefreshIndicator(
-            onRefresh: _refreshJobs,
-            child: ListView(
-              children: const [
-                SizedBox(height: 130),
-                Icon(Icons.task_alt_rounded, size: 48),
-                SizedBox(height: 12),
-                Center(child: Text('No processing jobs yet')),
-                SizedBox(height: 5),
-                Center(child: Text('Content ID processing activity will appear here.')),
-              ],
+          return LayoutBuilder(
+            builder: (context, constraints) => RefreshIndicator(
+              onRefresh: _refreshJobs,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                children: [
+                  SizedBox(
+                    height: constraints.maxHeight,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.task_alt_rounded, size: 48,
+                                color: Theme.of(context).colorScheme.primary),
+                            const SizedBox(height: 12),
+                            Text('No processing jobs yet',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Content ID processing activity will appear here.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         }

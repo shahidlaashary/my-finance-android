@@ -1,76 +1,112 @@
-part of 'catalog_data_screen.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:my_finance/core/widgets/app_form_sheet.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import '../widgets/catalog_plus_sheet.dart';
+import '../widgets/catalog_forms.dart';
+import '../widgets/royalty_forms.dart';
+import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
+import '../services/catalog_service.dart';
+import '../services/catalog_management_data.dart';
+import '../services/industry_partners_data.dart';
+import '../services/royalty_service.dart';
+import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'distribution_management_screen.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import '../services/composition_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
+import 'catalog_screen.dart';
+import 'catalog_list.dart';
+import 'partners_screen.dart';
+import 'catalog_form_actions.dart';
+import 'artists_screen.dart';
+import 'stores_platforms_screen.dart';
+import 'releases_screen.dart';
+import 'compositions_screen.dart';
+import 'tracks_screen.dart';
+import 'contributors_screen.dart';
+import 'royalties_screen.dart';
+import 'labels_screen.dart';
+import 'companies_screen.dart';
+import 'publishers_screen.dart';
+import 'distributors_screen.dart';
+import 'catalog_data_screen.dart';
 
-extension _CatalogFormActions on CatalogDataScreenState {
-  Future<Map<String, Object?>> _formInitialValues(
+extension CatalogFormActions on CatalogDataScreenState {
+  Future<Map<String, Object?>> formInitialValues(
     String kind,
     Map<String, Object?>? existing,
   ) async {
     switch (kind) {
       case 'Artist':
-        return _artistFormValues(existing);
+        return artistFormValues(existing);
       case 'Platform':
-        return _platformFormValues(existing);
+        return platformFormValues(existing);
       case 'Release':
-        return _releaseFormValues(existing);
+        return releaseFormValues(existing);
       case 'Composition':
-        return _compositionFormValues(existing);
+        return compositionFormValues(existing);
       case 'Label':
-        return _labelFormValues(existing);
+        return labelFormValues(existing);
       case 'Company':
-        return _companyFormValues(existing);
+        return companyFormValues(existing);
       case 'Publisher':
-        return _publisherFormValues(existing);
+        return publisherFormValues(existing);
       case 'Distributor':
-        return _distributorFormValues(existing);
+        return distributorFormValues(existing);
       default:
         throw StateError('Unsupported catalog form: $kind');
     }
   }
 
-Future<void> _saveEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
+Future<void> saveEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
     switch (kind) {
       case 'Artist':
-        await _saveArtistEntry(kind, data, existing: existing);
+        await saveArtistEntry(kind, data, existing: existing);
         break;
       case 'Platform':
-        await _savePlatformEntry(kind, data, existing: existing);
+        await savePlatformEntry(kind, data, existing: existing);
         break;
       case 'Label':
-        await _saveLabelEntry(kind, data, existing: existing);
+        await saveLabelEntry(kind, data, existing: existing);
         break;
       case 'Company':
-        await _saveCompanyEntry(kind, data, existing: existing);
+        await saveCompanyEntry(kind, data, existing: existing);
         break;
       case 'Publisher':
-        await _savePublisherEntry(kind, data, existing: existing);
+        await savePublisherEntry(kind, data, existing: existing);
         break;
       case 'Distributor':
-        await _saveDistributorEntry(kind, data, existing: existing);
+        await saveDistributorEntry(kind, data, existing: existing);
         break;
       case 'Release':
-        await _saveReleaseEntry(kind, data, existing: existing);
+        await saveReleaseEntry(kind, data, existing: existing);
         break;
       case 'Composition':
-        await _saveCompositionEntry(kind, data, existing: existing);
+        await saveCompositionEntry(kind, data, existing: existing);
         break;
       case 'Royalty':
-        await _saveRoyaltyEntry(kind, data, existing: existing);
+        await saveRoyaltyEntry(kind, data, existing: existing);
         break;
       default:
         throw StateError('Unsupported catalog record type: $kind');
     }
-    await _refreshRecords();
-    if (mounted) _showMessage('$kind ${existing == null ? 'added' : 'updated'} successfully.');
+    await refreshRecords();
+    if (mounted) showMessage('$kind ${existing == null ? 'added' : 'updated'} successfully.');
   }
 
-Future<void> _openForm(String kind, {Map<String,Object?>? existing, bool emptyEntry = false}) async {
+Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEntry = false}) async {
     if (kind == 'Royalty') {
-      await _openRoyaltyForm(existing: existing);
+      await openRoyaltyForm(existing: existing);
       return;
     }
     final editing = existing != null;
     final formKind = kind;
-    final initialValues = await _formInitialValues(kind, existing);
+    final initialValues = await formInitialValues(kind, existing);
     await AppFormSheet.show<void>(
       context: context,
       useRootNavigator: true, isScrollControlled: true, useSafeArea: true,
@@ -89,31 +125,31 @@ Future<void> _openForm(String kind, {Map<String,Object?>? existing, bool emptyEn
                 ),
                 const Divider(height: 1),
                 Expanded(child: CatalogForms(
-                  kind: formKind, artists: _artists, labels: _labels, companies: _companies,
-                  publishers: _publishers, distributors: _distributors, releases: _releases,
-                  platforms: _platforms, territories: _territories, audioFiles: _audioFiles,
+                  kind: formKind, artists: artists, labels: labels, companies: companies,
+                  publishers: publishers, distributors: distributors, releases: releases,
+                  platforms: platforms, territories: territories, audioFiles: audioFiles,
                   initialValues: initialValues, isEditing: editing,
-                  onGenerateIsrc: _service.nextReleaseTrackIsrc,
+                  onGenerateIsrc: service.nextReleaseTrackIsrc,
                   onCreateArtist: (name) async {
-                    await _service.createArtist(name);
-                    final updated = await _service.artists();
-                    if (mounted) _setState(() => _artists = updated);
+                    await service.createArtist(name);
+                    final updated = await service.artists();
+                    if (mounted) setState(() => artists = updated);
                     return updated;
                   },
                   onCreateCompany: (name) async {
-                    await _service.createCompany(name);
-                    final updated = await _service.companies();
-                    if (mounted) _setState(() => _companies = updated);
+                    await service.createCompany(name);
+                    final updated = await service.companies();
+                    if (mounted) setState(() => companies = updated);
                     return updated;
                   },
                   onCreatePublisher: (name) async {
-                    await _service.createPublisher(name);
-                    final updated = await _service.publishers();
-                    if (mounted) _setState(() => _publishers = updated);
+                    await service.createPublisher(name);
+                    final updated = await service.publishers();
+                    if (mounted) setState(() => publishers = updated);
                     return updated;
                   },
                   onSave: (values) async {
-                    await _saveEntry(kind, values, existing: existing);
+                    await saveEntry(kind, values, existing: existing);
                     if (mounted) Navigator.pop(sheet);
                   },
                 )),
@@ -122,16 +158,16 @@ Future<void> _openForm(String kind, {Map<String,Object?>? existing, bool emptyEn
     );
   }
 
-Future<void> _openEmptyEntry(String kind) async {
+Future<void> openEmptyEntry(String kind) async {
     if (kind == 'Contributor') {
-      await _openContributorProfileEditor();
+      await openContributorProfileEditor();
       return;
     }
     if (kind == 'Royalty') {
-      await _openRoyaltyForm();
+      await openRoyaltyForm();
       return;
     }
-    await _openForm(kind, emptyEntry: true);
+    await openForm(kind, emptyEntry: true);
   }
 
 }

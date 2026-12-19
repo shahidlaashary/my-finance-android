@@ -323,6 +323,11 @@ Future<void> _openTrackForm(
   }
 }
 
+
+extension _TracksRead on CatalogDataScreenState {
+  Widget _tracksPage() => _catalogList(_visibleRows(_releaseTracks, 'Tracks'), (track) { final matchingReleases = _releases.where((row) => row['id']?.toString() == track['release_id']?.toString()).toList(); final release = matchingReleases.isEmpty ? null : matchingReleases.first; return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: ListTile(dense: true, leading: const CircleAvatar(child: Icon(Icons.audiotrack_outlined)), title: Text(track['title']?.toString() ?? 'Untitled track'), subtitle: Text('${track['release_title'] ?? 'Release'} • ISRC: ${track['isrc'] ?? 'Not assigned'}'), trailing: const Icon(Icons.edit_outlined, size: 19), onTap: release == null ? null : () => _openTrackForm(release, existing: track))); }, 'No tracks yet', 'Manage each track independently, including its ISRC, audio file and credits.', Icons.audiotrack_outlined, tabName: 'Tracks', listLayout: true);
+}
+
 /// Dedicated entry page for Tracks records.
 class TracksScreen extends StatelessWidget {
   const TracksScreen({super.key});

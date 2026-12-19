@@ -10,10 +10,16 @@ Future<void> _saveEntry(String kind, Map<String, Object?> data, {Map<String, Obj
         await _savePlatformEntry(kind, data, existing: existing);
         break;
       case 'Label':
-      case 'Publisher':
-      case 'Distributor':
+        await _saveLabelEntry(kind, data, existing: existing);
+        break;
       case 'Company':
-        await _saveIndustryPartnerEntry(kind, data, existing: existing);
+        await _saveCompanyEntry(kind, data, existing: existing);
+        break;
+      case 'Publisher':
+        await _savePublisherEntry(kind, data, existing: existing);
+        break;
+      case 'Distributor':
+        await _saveDistributorEntry(kind, data, existing: existing);
         break;
       case 'Release':
         await _saveReleaseEntry(kind, data, existing: existing);

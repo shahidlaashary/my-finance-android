@@ -16,9 +16,9 @@ class SpaceSearchScreen extends StatefulWidget {
   final bool showEStampScanner;
   final Future<void> Function(Map<String, Object?> agreement) onOpenAgreement;
   @override
-  State<SpaceSearchScreen> createState() => SpaceSearchScreenState();
+  State<SpaceSearchScreen> createState() => _SpaceSearchScreenState();
 }
-class SpaceSearchScreenState extends State<SpaceSearchScreen> {
+class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
   final _controller = TextEditingController();
   Timer? _debounce;
   List<_SpaceSearchResult> _results = [];

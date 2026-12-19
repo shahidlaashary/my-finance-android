@@ -205,10 +205,10 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  Future<void> _openManagement() async {
+  Future<void> _openOperationsCenter() async {
     await Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => const ManagementScreen(),
+        builder: (_) => const OperationsCenterScreen(),
       ),
     );
   }
@@ -298,7 +298,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           IconButton(
             tooltip: 'Operations Center',
             icon: const Icon(Icons.dashboard_customize_rounded),
-            onPressed: _openManagement,
+            onPressed: _openOperationsCenter,
           ),
         ],
         bottom: PreferredSize(

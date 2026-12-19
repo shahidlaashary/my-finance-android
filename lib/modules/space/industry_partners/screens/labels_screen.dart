@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
-import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 
 extension LabelsScreenCrud on CatalogSectionState {
@@ -129,7 +129,7 @@ extension LabelsRead on CatalogSectionState {
           row: row, kind: 'Label', title: row['name'].toString(),
           subtitle: 'Company: ${row['company_name'] ?? '—'}',
           icon: Icons.label_outline, onTap: () => showLabel(row),
-          onEdit: () => openForm('Label', existing: row),
+          onEdit: () => openIndustryPartnerForm('Label', existing: row),
           onDelete: () => deleteLabelsRecord(row),
         ),
         'No labels yet', 'Add record labels for your releases.',

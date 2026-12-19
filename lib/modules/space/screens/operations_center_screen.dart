@@ -132,7 +132,7 @@ class _OperationsCenterScreenState extends State<OperationsCenterScreen> {
               icon: Icons.handshake_rounded,
               title: 'Work',
               subtitle: 'Manage formats and templates',
-              onTap: () => _open(context, const WorkManagementScreen()),
+              onTap: () => _open(context, const WorkSectionScreen()),
             ),
           ],
         ),
@@ -140,8 +140,8 @@ class _OperationsCenterScreenState extends State<OperationsCenterScreen> {
 }
 
 /// Work section entry point for agreement modes and reusable templates.
-class WorkManagementScreen extends StatelessWidget {
-  const WorkManagementScreen({super.key});
+class WorkSectionScreen extends StatelessWidget {
+  const WorkSectionScreen({super.key});
 
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context, rootNavigator: true).push(

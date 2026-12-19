@@ -203,6 +203,7 @@ extension ReleaseTakedown on CatalogSectionState {
     if (releaseId.isEmpty) return;
 
     final history = await service.releaseTakedownRequests(releaseId);
+    if (!mounted) return;
     final active = history.where((request) =>
         request['status'] == 'requested' || request['status'] == 'in_progress');
     if (active.isNotEmpty) {
@@ -211,6 +212,7 @@ extension ReleaseTakedown on CatalogSectionState {
     }
 
     final availablePlatforms = await service.releasePlatforms(releaseId);
+    if (!mounted) return;
     if (availablePlatforms.isEmpty) {
       showMessage('Assign at least one Store / Platform to this release before requesting a takedown.');
       return;
@@ -261,6 +263,7 @@ extension ReleaseTakedown on CatalogSectionState {
                     minLines: 2,
                     maxLines: 4,
                     textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) => setDialogState(() {}),
                     decoration: const InputDecoration(
                       labelText: 'Additional details',
                       hintText: 'Optional details about this request',

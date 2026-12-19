@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
-import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
-import 'package:my_finance/modules/space/catalog/services/rights_reports_service.dart';
+import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
+import 'package:my_finance/modules/space/rights/services/rights_reports_service.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

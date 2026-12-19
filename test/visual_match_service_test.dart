@@ -158,7 +158,7 @@ void main() {
     expect(await service.videos(), isEmpty);
   });
 
-  test('uses the injected catalogue-rights service for comparison history', () async {
+  test('uses the injected catalog-rights service for comparison history', () async {
     expect(await service.history(), isEmpty);
   });
 }

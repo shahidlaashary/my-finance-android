@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalogue_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalog_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/fingerprint.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
@@ -15,7 +15,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 void main() {
   late Database database;
   late MediaLibraryService mediaLibrary;
-  late FingerprintCatalogueService fingerprints;
+  late FingerprintCatalogService fingerprints;
   late Directory temporaryRoot;
   late StorageManager storage;
 
@@ -25,7 +25,7 @@ void main() {
 
   setUp(() async {
     database = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
-    temporaryRoot = await Directory.systemTemp.createTemp('studio-fingerprint-catalogue-');
+    temporaryRoot = await Directory.systemTemp.createTemp('studio-fingerprint-catalog-');
     storage = StorageManager(rootDirectory: temporaryRoot);
     // Match DatabaseManager.onConfigure so SQLite enforces ON DELETE CASCADE.
     await database.execute('PRAGMA foreign_keys = ON');
@@ -33,7 +33,7 @@ void main() {
     mediaLibrary = MediaLibraryService(
       repository: SqliteMediaRepository(database),
     );
-    fingerprints = FingerprintCatalogueService(
+    fingerprints = FingerprintCatalogService(
       repository: SqliteFingerprintRepository(database),
       mediaLibrary: mediaLibrary,
     );

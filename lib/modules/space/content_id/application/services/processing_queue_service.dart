@@ -6,7 +6,7 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../../infrastructure/repositories/sqlite_fingerprint_repository.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 import 'audio_match_service.dart';
-import 'fingerprint_catalogue_service.dart';
+import 'fingerprint_catalog_service.dart';
 import 'visual_match_service.dart';
 import 'processing_cancelled_exception.dart';
 
@@ -147,10 +147,10 @@ class ProcessingQueueService {
         final algorithmVersion = type == 'audio'
             ? AudioMatchService.algorithmVersion
             : VisualMatchService.algorithmVersion;
-        final catalogue = FingerprintCatalogueService(
+        final catalog = FingerprintCatalogService(
           repository: SqliteFingerprintRepository(db),
         );
-        final existing = await catalogue.getForMedia(
+        final existing = await catalog.getForMedia(
           mediaFileId: id,
           algorithmKey: algorithmKey,
           algorithmVersion: algorithmVersion,
@@ -160,23 +160,23 @@ class ProcessingQueueService {
                 existing.status.name == 'indexed')) {
           var artifactIsValid = false;
           try {
-            await catalogue.readVerifiedArtifact(
+            await catalog.readVerifiedArtifact(
               existing,
               storageManager: _storageManager,
             );
             artifactIsValid = true;
           } on FileSystemException {
-            await catalogue.discardInvalidArtifact(
+            await catalog.discardInvalidArtifact(
               existing,
               storageManager: _storageManager,
             );
           } on StateError {
-            await catalogue.discardInvalidArtifact(
+            await catalog.discardInvalidArtifact(
               existing,
               storageManager: _storageManager,
             );
           } on ArgumentError {
-            await catalogue.discardInvalidArtifact(
+            await catalog.discardInvalidArtifact(
               existing,
               storageManager: _storageManager,
             );

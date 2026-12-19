@@ -702,7 +702,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
           ],
           const SizedBox(height: 14),
           Text(
-            'Recordings are stored in AI Music. Send a recording to Content ID to register a shared reference for identification, comparison and catalogue linking; the audio file is not duplicated.',
+            'Recordings are stored in AI Music. Send a recording to Content ID to register a shared reference for identification, comparison and catalog linking; the audio file is not duplicated.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                   height: 1.4,

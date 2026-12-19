@@ -4,7 +4,7 @@ import '../../domain/entities/video_fingerprint_match.dart';
 import '../../engines/video_fingerprint/video_fingerprint_engine.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 import 'comparison_history_service.dart';
-import 'fingerprint_catalogue_service.dart';
+import 'fingerprint_catalog_service.dart';
 import 'media_library_service.dart';
 import 'processing_cancelled_exception.dart';
 
@@ -30,16 +30,16 @@ class VisualMatchService {
 
   VisualMatchService({
     MediaLibraryService? mediaLibrary,
-    FingerprintCatalogueService? catalogue,
+    FingerprintCatalogService? catalog,
     StorageManager? storage,
     ComparisonHistoryService? comparisonHistory,
   })  : mediaLibrary = mediaLibrary ?? MediaLibraryService(),
-        catalogue = catalogue ?? FingerprintCatalogueService(),
+        catalog = catalog ?? FingerprintCatalogService(),
         storage = storage ?? StorageManager(),
         comparisonHistory = comparisonHistory ?? ComparisonHistoryService();
 
   final MediaLibraryService mediaLibrary;
-  final FingerprintCatalogueService catalogue;
+  final FingerprintCatalogService catalog;
   final StorageManager storage;
   final ComparisonHistoryService comparisonHistory;
 
@@ -48,7 +48,7 @@ class VisualMatchService {
   late final VideoFingerprintEngine _videoEngine = VideoFingerprintEngine(
         storage: storage,
         media: mediaLibrary,
-        catalogue: catalogue,
+        catalog: catalog,
       );
 
   VideoFingerprintEngine get _engine => _videoEngine;

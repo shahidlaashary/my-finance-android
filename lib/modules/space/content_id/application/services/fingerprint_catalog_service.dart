@@ -16,9 +16,9 @@ import '../../infrastructure/repositories/sqlite_fingerprint_repository.dart';
 /// Application boundary for fingerprint metadata and segment indexing.
 ///
 /// This service does not decode media or calculate fingerprints. Dedicated
-/// audio/video engines will produce artifacts and call this catalogue service.
-class FingerprintCatalogueService {
-  FingerprintCatalogueService({
+/// audio/video engines will produce artifacts and call this catalog service.
+class FingerprintCatalogService {
+  FingerprintCatalogService({
     FingerprintRepository? repository,
     MediaLibraryService? mediaLibrary,
   })  : _repository = repository,
@@ -97,7 +97,7 @@ class FingerprintCatalogueService {
   Future<List<Fingerprint>> getForMediaFile(String mediaFileId) async =>
       (await _readyRepository).getForMediaFile(mediaFileId);
 
-  /// Reads an artifact only when its catalogue state, managed path and
+  /// Reads an artifact only when its catalog state, managed path and
   /// SHA-256 checksum are all valid. Corrupt bytes are never passed to matchers.
   Future<Uint8List> readVerifiedArtifact(
     Fingerprint fingerprint, {
@@ -138,7 +138,7 @@ class FingerprintCatalogueService {
     return bytes;
   }
 
-  /// Removes invalid catalogue metadata and its managed artifact so engines
+  /// Removes invalid catalog metadata and its managed artifact so engines
   /// can safely regenerate it on the next request.
   Future<void> discardInvalidArtifact(
     Fingerprint fingerprint, {
@@ -169,7 +169,7 @@ class FingerprintCatalogueService {
     }
 
     // An existing index is sufficient evidence that indexing completed. Keep
-    // the catalogue lifecycle state in sync if an earlier run wrote the index
+    // the catalog lifecycle state in sync if an earlier run wrote the index
     // but did not persist the final status transition.
     if (!await repository.hasLandmarkIndex(fingerprint.id)) {
       final bytes = await readVerifiedArtifact(

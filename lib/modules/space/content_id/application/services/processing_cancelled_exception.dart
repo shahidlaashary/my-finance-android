@@ -1,6 +1,6 @@
 /// Raised when a persisted Content ID fingerprint job is cancelled while
 /// its worker is processing. Engines check this between expensive steps and
-/// before writing catalogue artifacts.
+/// before writing catalog artifacts.
 class ProcessingCancelledException implements Exception {
   const ProcessingCancelledException();
 

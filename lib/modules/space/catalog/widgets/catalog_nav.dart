@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class CatalogueNavItem {
-  const CatalogueNavItem({required this.label, required this.icon});
+class CatalogNavItem {
+  const CatalogNavItem({required this.label, required this.icon});
   final String label;
   final IconData icon;
 }
 
-class CatalogueNav extends StatelessWidget {
-  const CatalogueNav({
+class CatalogNav extends StatelessWidget {
+  const CatalogNav({
     super.key,
     required this.items,
     required this.selectedIndex,
@@ -15,7 +15,7 @@ class CatalogueNav extends StatelessWidget {
     required this.onPlus,
   });
 
-  final List<CatalogueNavItem> items;
+  final List<CatalogNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final VoidCallback onPlus;

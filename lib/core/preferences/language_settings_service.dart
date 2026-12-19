@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Selected app language save karta hai aur localization aur voice settings
-/// ke liye mushtarka language catalogue provide karta hai.
+/// ke liye mushtarka language catalog provide karta hai.
 class LanguageSettingsService {
   LanguageSettingsService._();
   static final LanguageSettingsService instance = LanguageSettingsService._();

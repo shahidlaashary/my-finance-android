@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 
-class CataloguePlusAction {
-  const CataloguePlusAction({
+class CatalogPlusAction {
+  const CatalogPlusAction({
     required this.label,
     required this.icon,
     required this.formBuilder,
@@ -15,16 +15,16 @@ class CataloguePlusAction {
   final String? title;
 }
 
-Future<void> showCataloguePlusSheet({
+Future<void> showCatalogPlusSheet({
   required BuildContext context,
   required String title,
-  required List<CataloguePlusAction> actions,
+  required List<CatalogPlusAction> actions,
   int initialIndex = 0,
 }) async {
   await AppFormSheet.show<void>(
     context: context,
     useRootNavigator: true,
-    builder: (sheetContext) => _CataloguePlusSheet(
+    builder: (sheetContext) => _CatalogPlusSheet(
       title: title,
       actions: actions,
       initialIndex: initialIndex,
@@ -32,22 +32,22 @@ Future<void> showCataloguePlusSheet({
   );
 }
 
-class _CataloguePlusSheet extends StatefulWidget {
-  const _CataloguePlusSheet({
+class _CatalogPlusSheet extends StatefulWidget {
+  const _CatalogPlusSheet({
     required this.title,
     required this.actions,
     required this.initialIndex,
   });
 
   final String title;
-  final List<CataloguePlusAction> actions;
+  final List<CatalogPlusAction> actions;
   final int initialIndex;
 
   @override
-  State<_CataloguePlusSheet> createState() => _CataloguePlusSheetState();
+  State<_CatalogPlusSheet> createState() => _CatalogPlusSheetState();
 }
 
-class _CataloguePlusSheetState extends State<_CataloguePlusSheet> {
+class _CatalogPlusSheetState extends State<_CatalogPlusSheet> {
   late int _selectedIndex;
 
   @override

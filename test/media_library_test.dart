@@ -109,7 +109,7 @@ void main() {
     expect(matchingName.map((item) => item.id), ['media-2']);
   });
 
-  test('updates import status and removes only the catalogue record', () async {
+  test('updates import status and removes only the catalog record', () async {
     await service.register(media());
 
     await service.markImportStatus(

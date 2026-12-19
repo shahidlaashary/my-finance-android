@@ -1,16 +1,16 @@
-import 'package:my_finance/modules/space/catalog/services/catalogue_service.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 
 class IndustryPartnersData {
-  const IndustryPartnersData({required this.catalogue});
+  const IndustryPartnersData({required this.catalog});
 
-  final CatalogueService catalogue;
+  final CatalogService catalog;
 
   Future<Map<String, Object?>> load() async {
     final values = await Future.wait<dynamic>([
-      catalogue.labels(),
-      catalogue.companies(),
-      catalogue.publishers(),
-      catalogue.distributors(),
+      catalog.labels(),
+      catalog.companies(),
+      catalog.publishers(),
+      catalog.distributors(),
     ]);
     return {
       'labels': values[0] as List<Map<String, Object?>>,

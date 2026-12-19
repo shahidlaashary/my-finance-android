@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'catalog_reports_screen.dart';
 
 /// Entry point for the existing Catalog management areas.
-/// Each item opens its existing catalogue list and CRUD flow.
+/// Each item opens its existing catalog list and CRUD flow.
 class CatalogManagementScreen extends StatelessWidget {
   const CatalogManagementScreen({
     super.key,

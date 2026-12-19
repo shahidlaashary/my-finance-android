@@ -268,7 +268,7 @@ class AiMusicService {
     });
     return {'id': id, 'projectId': projectId, 'model': rows.single['model_key'], 'status': 'blocked', 'reason': reason};
   }
-  /// Registers a finished AI Music master in Studio's shared media catalogue,
+  /// Registers a finished AI Music master in Studio's shared media catalog,
   /// then runs the existing Content ID audio fingerprint pipeline.
   Future<Map<String, Object?>> registerFinalAudioForContentId({
     required String projectId,

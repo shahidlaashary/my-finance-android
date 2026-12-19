@@ -1,23 +1,23 @@
-import 'package:my_finance/modules/space/catalog/services/catalogue_service.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 
 class RightsManagementData {
   const RightsManagementData({
-    required this.catalogue,
+    required this.catalog,
     required this.rights,
   });
 
-  final CatalogueService catalogue;
+  final CatalogService catalog;
   final RightsManagementService rights;
 
   Future<Map<String, Object?>> load() async {
-    await catalogue.ensureDefaultTerritories();
+    await catalog.ensureDefaultTerritories();
     final values = await Future.wait<dynamic>([
       rights.holders(),
       rights.ownerships(),
       rights.licenses(),
       rights.claims(),
-      catalogue.territories(),
+      catalog.territories(),
     ]);
     return {
       'rightsHolders': values[0] as List<Map<String, Object?>>,

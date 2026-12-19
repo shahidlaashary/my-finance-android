@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:image/image.dart' as img;
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:video_player/video_player.dart';
-import '../../application/services/fingerprint_catalogue_service.dart';
+import '../../application/services/fingerprint_catalog_service.dart';
 import '../../application/services/processing_cancelled_exception.dart';
 import '../../application/services/media_library_service.dart';
 import '../../domain/entities/fingerprint.dart';
@@ -17,9 +17,9 @@ import '../../domain/entities/video_fingerprint_match.dart';
 import 'video_fingerprint_matcher.dart';
 
 class VideoFingerprintEngine {
-  VideoFingerprintEngine({required StorageManager storage,required MediaLibraryService media,required FingerprintCatalogueService catalogue,this.sampleIntervalMs=2000,this.maxFrames=300})
-    :_storage=storage,_media=media,_catalogue=catalogue;
-  final StorageManager _storage;final MediaLibraryService _media;final FingerprintCatalogueService _catalogue;
+  VideoFingerprintEngine({required StorageManager storage,required MediaLibraryService media,required FingerprintCatalogService catalog,this.sampleIntervalMs=2000,this.maxFrames=300})
+    :_storage=storage,_media=media,_catalog=catalog;
+  final StorageManager _storage;final MediaLibraryService _media;final FingerprintCatalogService _catalog;
   final int sampleIntervalMs,maxFrames;
   static const key='studio.video.frame-dhash',version='1.0.0';
   static const int _maxCachedArtifactBytes = 8 * 1024 * 1024;
@@ -77,19 +77,19 @@ class VideoFingerprintEngine {
   }) async {
     await _throwIfCancelled(shouldCancel);
     final source=await _media.getById(mediaId);
-    if(source==null)throw StateError('Video file is missing from Studio catalogue.');
+    if(source==null)throw StateError('Video file is missing from Studio catalog.');
     if(source.importStatus!=MediaImportStatus.imported)throw ArgumentError('Video fingerprint requires an imported media source.');
     if(source.mediaType!=MediaType.video)throw ArgumentError('Video fingerprint requires a video asset.');
     if (!await File(source.storagePath).exists()) {
-      // Keep the media catalogue truthful so missing videos stop appearing in
+      // Keep the media catalog truthful so missing videos stop appearing in
       // future Visual Match scans instead of being skipped on every run.
       await _media.markImportStatus(source.id, MediaImportStatus.missing);
       throw FileSystemException('Managed video is missing.', source.storagePath);
     }
-    final prior=await _catalogue.getForMedia(mediaFileId:source.id,algorithmKey:key,algorithmVersion:version);
+    final prior=await _catalog.getForMedia(mediaFileId:source.id,algorithmKey:key,algorithmVersion:version);
     if (prior != null) {
       if (prior.sourceChecksumSha256 != source.checksumSha256) {
-        await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
+        await _catalog.discardInvalidArtifact(prior, storageManager: _storage);
       } else {
       // A prior scan may already have verified and cached this immutable
       // artifact. Reuse it before touching disk again; the cache key includes
@@ -101,16 +101,16 @@ class VideoFingerprintEngine {
         return prior;
       }
       try {
-        final verifiedBytes = await _catalogue.readVerifiedArtifact(prior, storageManager: _storage);
+        final verifiedBytes = await _catalog.readVerifiedArtifact(prior, storageManager: _storage);
         _rememberVerifiedArtifact(prior, verifiedBytes);
         await _throwIfCancelled(shouldCancel);
         return prior;
       } on FileSystemException {
-        await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
+        await _catalog.discardInvalidArtifact(prior, storageManager: _storage);
       } on StateError {
-        await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
+        await _catalog.discardInvalidArtifact(prior, storageManager: _storage);
       } on ArgumentError {
-        await _catalogue.discardInvalidArtifact(prior, storageManager: _storage);
+        await _catalog.discardInvalidArtifact(prior, storageManager: _storage);
       }
       }
     }
@@ -170,14 +170,14 @@ class VideoFingerprintEngine {
       final now=DateTime.now().toUtc();
       final fingerprint=Fingerprint(id:id,mediaFileId:source.id,mediaType:MediaType.video,algorithmKey:key,algorithmVersion:version,fingerprintFormat:'studio-video-frame-dhash-v1',dataFilePath:file.path,checksumSha256:sha256.convert(bytes).toString(),sourceChecksumSha256:source.checksumSha256,durationMs:duration>0?duration:null,frameCount:segments.length,status:FingerprintStatus.generated,createdAt:now,updatedAt:now);
       await _throwIfCancelled(shouldCancel);
-      await _catalogue.register(fingerprint);
+      await _catalog.register(fingerprint);
       registered = true;
       await _throwIfCancelled(shouldCancel);
-      await _catalogue.replaceSegments(id,segments.map((s)=>FingerprintSegment(fingerprintId:id,segmentIndex:s.segmentIndex,startMs:s.startMs,endMs:s.endMs,dataOffsetBytes:s.dataOffsetBytes,dataLengthBytes:s.dataLengthBytes,signatureHash:s.signatureHash)).toList());
+      await _catalog.replaceSegments(id,segments.map((s)=>FingerprintSegment(fingerprintId:id,segmentIndex:s.segmentIndex,startMs:s.startMs,endMs:s.endMs,dataOffsetBytes:s.dataOffsetBytes,dataLengthBytes:s.dataLengthBytes,signatureHash:s.signatureHash)).toList());
       return fingerprint;
     } catch (_) {
       if (registered) {
-        try { await _catalogue.remove(id); } catch (_) {}
+        try { await _catalog.remove(id); } catch (_) {}
       }
       if(await file.exists())await file.delete();
       rethrow;
@@ -237,10 +237,10 @@ class VideoFingerprintEngine {
       throw StateError('Video fingerprints use an incompatible algorithm.');
     }
     final queryBytes = queryArtifact ?? _cachedArtifact(query) ??
-        await _catalogue.readVerifiedArtifact(query, storageManager: _storage);
+        await _catalog.readVerifiedArtifact(query, storageManager: _storage);
     _rememberVerifiedArtifact(query, queryBytes);
     final referenceBytes = _cachedArtifact(reference) ??
-        await _catalogue.readVerifiedArtifact(reference, storageManager: _storage);
+        await _catalog.readVerifiedArtifact(reference, storageManager: _storage);
     _rememberVerifiedArtifact(reference, referenceBytes);
     await _throwIfCancelled(shouldCancel);
     final queryRecords = _records(queryBytes, query.frameCount);

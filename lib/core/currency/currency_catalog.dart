@@ -1,4 +1,4 @@
-/// Base Currency, Wallets aur Exchange Rates mein istemal hone wala shared currency catalogue.
+/// Base Currency, Wallets aur Exchange Rates mein istemal hone wala shared currency catalog.
 class CurrencyCatalog {
   CurrencyCatalog._();
 

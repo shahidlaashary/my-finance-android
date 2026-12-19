@@ -4,7 +4,7 @@ import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 
-import '../../application/services/fingerprint_catalogue_service.dart';
+import '../../application/services/fingerprint_catalog_service.dart';
 import '../../application/services/media_library_service.dart';
 import '../../domain/entities/fingerprint.dart';
 import '../../domain/entities/media_file.dart';
@@ -23,7 +23,7 @@ Future<DecodedAudio> _decodeAudioInBackground(String path) async {
 }
 
 
-/// Coordinates decoding, algorithm execution, artifact storage and catalogue
+/// Coordinates decoding, algorithm execution, artifact storage and catalog
 /// registration. It does not prescribe a codec or a fingerprint algorithm.
 class AudioFingerprintEngine {
   AudioFingerprintEngine({
@@ -31,18 +31,18 @@ class AudioFingerprintEngine {
     required AudioFingerprintAlgorithm algorithm,
     required StorageManager storageManager,
     required MediaLibraryService mediaLibrary,
-    required FingerprintCatalogueService fingerprintCatalogue,
+    required FingerprintCatalogService fingerprintCatalog,
   })  : _decoder = decoder,
         _algorithm = algorithm,
         _storageManager = storageManager,
         _mediaLibrary = mediaLibrary,
-        _fingerprintCatalogue = fingerprintCatalogue;
+        _fingerprintCatalog = fingerprintCatalog;
 
   final AudioDecoder _decoder;
   final AudioFingerprintAlgorithm _algorithm;
   final StorageManager _storageManager;
   final MediaLibraryService _mediaLibrary;
-  final FingerprintCatalogueService _fingerprintCatalogue;
+  final FingerprintCatalogService _fingerprintCatalog;
   final Random _random = Random.secure();
 
   String _newFingerprintId() {
@@ -94,37 +94,37 @@ class AudioFingerprintEngine {
       throw FileSystemException('The managed audio file is missing.', media.storagePath);
     }
 
-    final existing = await _fingerprintCatalogue.getForMedia(
+    final existing = await _fingerprintCatalog.getForMedia(
       mediaFileId: media.id,
       algorithmKey: _algorithm.algorithmKey,
       algorithmVersion: _algorithm.algorithmVersion,
     );
     if (existing != null) {
       if (existing.sourceChecksumSha256 != media.checksumSha256) {
-        await _fingerprintCatalogue.discardInvalidArtifact(
+        await _fingerprintCatalog.discardInvalidArtifact(
           existing,
           storageManager: _storageManager,
         );
       } else {
       try {
-        await _fingerprintCatalogue.readVerifiedArtifact(
+        await _fingerprintCatalog.readVerifiedArtifact(
           existing,
           storageManager: _storageManager,
         );
         await _throwIfCancelled(shouldCancel);
         return existing;
       } on FileSystemException {
-        await _fingerprintCatalogue.discardInvalidArtifact(
+        await _fingerprintCatalog.discardInvalidArtifact(
           existing,
           storageManager: _storageManager,
         );
       } on StateError {
-        await _fingerprintCatalogue.discardInvalidArtifact(
+        await _fingerprintCatalog.discardInvalidArtifact(
           existing,
           storageManager: _storageManager,
         );
       } on ArgumentError {
-        await _fingerprintCatalogue.discardInvalidArtifact(
+        await _fingerprintCatalog.discardInvalidArtifact(
           existing,
           storageManager: _storageManager,
         );
@@ -235,7 +235,7 @@ class AudioFingerprintEngine {
       extension: 'bin',
     );
 
-    var catalogueRegistered = false;
+    var catalogRegistered = false;
     try {
       await _throwIfCancelled(shouldCancel);
       await artifact.writeAsBytes(output.bytes, flush: true);
@@ -261,8 +261,8 @@ class AudioFingerprintEngine {
       );
 
       await _throwIfCancelled(shouldCancel);
-      await _fingerprintCatalogue.register(fingerprint);
-      catalogueRegistered = true;
+      await _fingerprintCatalog.register(fingerprint);
+      catalogRegistered = true;
       final segments = output.segments
           .map(
             (segment) => FingerprintSegment(
@@ -277,16 +277,16 @@ class AudioFingerprintEngine {
           )
           .toList(growable: false);
       await _throwIfCancelled(shouldCancel);
-      await _fingerprintCatalogue.replaceSegments(id, segments);
-      await _fingerprintCatalogue.ensureLandmarkIndex(
+      await _fingerprintCatalog.replaceSegments(id, segments);
+      await _fingerprintCatalog.ensureLandmarkIndex(
         fingerprint,
         storageManager: _storageManager,
       );
       return fingerprint;
     } catch (_) {
-      if (catalogueRegistered) {
+      if (catalogRegistered) {
         try {
-          await _fingerprintCatalogue.remove(id);
+          await _fingerprintCatalog.remove(id);
         } catch (_) {
           // Preserve the original processing error if rollback also fails.
         }

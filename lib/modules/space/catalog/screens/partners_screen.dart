@@ -3,7 +3,7 @@ part of 'catalog_data_screen.dart';
 extension _PartnersPages on CatalogDataScreenState {
   Widget? _partnersPage(String page) {
     return switch (page) {
-      'Labels' => _catalogueList(
+      'Labels' => _catalogList(
         _visibleRows(_labels, 'Labels'),
         (row) => _namedEntityListTile(
           row: row, kind: 'Label', title: row['name'].toString(),
@@ -13,7 +13,7 @@ extension _PartnersPages on CatalogDataScreenState {
         'No labels yet', 'Add record labels for your releases.',
         Icons.label_outline, tabName: 'Labels', listLayout: true,
       ),
-      'Companies' => _catalogueList(
+      'Companies' => _catalogList(
         _visibleRows(_companies, 'Companies'),
         (row) => _namedEntityListTile(
           row: row, kind: 'Company', title: row['name'].toString(),
@@ -23,7 +23,7 @@ extension _PartnersPages on CatalogDataScreenState {
         'No companies yet', 'Add your own companies; labels are linked to a company.',
         Icons.business_outlined, tabName: 'Companies', listLayout: true,
       ),
-      'Publishers' => _catalogueList(
+      'Publishers' => _catalogList(
         _visibleRows(_publishers, 'Publishers'),
         (row) => _namedEntityListTile(
           row: row, kind: 'Publisher', title: row['name'].toString(),
@@ -33,7 +33,7 @@ extension _PartnersPages on CatalogDataScreenState {
         'No publishers yet', 'Manage independent publishing companies used by compositions.',
         Icons.account_balance_outlined, tabName: 'Publishers', listLayout: true,
       ),
-      'Distributors' => _catalogueList(
+      'Distributors' => _catalogList(
         _visibleRows(_distributors, 'Distributors'),
         (row) => _namedEntityListTile(
           row: row, kind: 'Distributor', title: row['name'].toString(),

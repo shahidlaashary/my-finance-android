@@ -10,13 +10,13 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:my_finance/modules/space/content_id/infrastructure/storage/storage_manager.dart';
 
-typedef CatalogueFormSave = Future<void> Function(Map<String, Object?> values);
-typedef CatalogueArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
-typedef CatalogueCompanyCreate = Future<List<Map<String, Object?>>> Function(String name);
-typedef CataloguePublisherCreate = Future<List<Map<String, Object?>>> Function(String name);
+typedef CatalogFormSave = Future<void> Function(Map<String, Object?> values);
+typedef CatalogArtistCreate = Future<List<Map<String, Object?>>> Function(String name);
+typedef CatalogCompanyCreate = Future<List<Map<String, Object?>>> Function(String name);
+typedef CatalogPublisherCreate = Future<List<Map<String, Object?>>> Function(String name);
 
-class CatalogueForms extends StatefulWidget {
-  const CatalogueForms({
+class CatalogForms extends StatefulWidget {
+  const CatalogForms({
     super.key,
     required this.kind,
     required this.artists,
@@ -47,19 +47,19 @@ class CatalogueForms extends StatefulWidget {
   final List<Map<String, Object?>> audioFiles;
   final List<Map<String, Object?>> platforms;
   final List<Map<String, Object?>> territories;
-  final CatalogueFormSave onSave;
+  final CatalogFormSave onSave;
   final Map<String, Object?> initialValues;
   final bool isEditing;
-  final CatalogueArtistCreate? onCreateArtist;
-  final CatalogueCompanyCreate? onCreateCompany;
-  final CataloguePublisherCreate? onCreatePublisher;
+  final CatalogArtistCreate? onCreateArtist;
+  final CatalogCompanyCreate? onCreateCompany;
+  final CatalogPublisherCreate? onCreatePublisher;
   final Future<String> Function()? onGenerateIsrc;
 
   @override
-  State<CatalogueForms> createState() => _CatalogueFormsState();
+  State<CatalogForms> createState() => _CatalogFormsState();
 }
 
-class _CatalogueFormsState extends State<CatalogueForms> {
+class _CatalogFormsState extends State<CatalogForms> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _legal = TextEditingController();
@@ -2339,37 +2339,37 @@ class _CatalogueFormsState extends State<CatalogueForms> {
 }
 
 
-class ArtistForm extends CatalogueForms {
+class ArtistForm extends CatalogForms {
   const ArtistForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required CatalogueFormSave onSave})
+    required CatalogFormSave onSave})
       : super(key:key,kind:'Artist',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,onSave:onSave);
 }
-class LabelForm extends CatalogueForms {
+class LabelForm extends CatalogForms {
   const LabelForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required CatalogueFormSave onSave})
+    required CatalogFormSave onSave})
       : super(key:key,kind:'Label',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,onSave:onSave);
 }
-class ReleaseForm extends CatalogueForms {
+class ReleaseForm extends CatalogForms {
   const ReleaseForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
     List<Map<String,Object?>> platforms = const [],
-    List<Map<String,Object?>> audioFiles = const [], required CatalogueFormSave onSave})
+    List<Map<String,Object?>> audioFiles = const [], required CatalogFormSave onSave})
       : super(key:key,kind:'Release',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,platforms:platforms,
           audioFiles:audioFiles,onSave:onSave);
 }
-class CompositionForm extends CatalogueForms {
+class CompositionForm extends CatalogForms {
   const CompositionForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
-    required CatalogueFormSave onSave})
+    required CatalogFormSave onSave})
       : super(key:key,kind:'Composition',artists:artists,labels:labels,companies:companies,publishers:publishers,
           distributors:distributors,releases:releases,onSave:onSave);
 }

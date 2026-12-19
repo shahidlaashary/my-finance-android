@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 
 import '../../domain/entities/media_file.dart';
 import '../../infrastructure/storage/storage_manager.dart';
-import 'fingerprint_catalogue_service.dart';
+import 'fingerprint_catalog_service.dart';
 import 'media_library_service.dart';
 
 class StorageHealthReport {
@@ -46,14 +46,14 @@ class StorageHealthService {
   const StorageHealthService({
     required StorageManager storageManager,
     required MediaLibraryService mediaLibrary,
-    FingerprintCatalogueService? fingerprintCatalogue,
+    FingerprintCatalogService? fingerprintCatalog,
   })  : _storageManager = storageManager,
         _mediaLibrary = mediaLibrary,
-        _fingerprintCatalogue = fingerprintCatalogue;
+        _fingerprintCatalog = fingerprintCatalog;
 
   final StorageManager _storageManager;
   final MediaLibraryService _mediaLibrary;
-  final FingerprintCatalogueService? _fingerprintCatalogue;
+  final FingerprintCatalogService? _fingerprintCatalog;
 
   Future<StorageHealthReport> inspect() async {
     const pageSize = 500;
@@ -105,11 +105,11 @@ class StorageHealthService {
     }
 
     // Keep media-only callers independent from the fingerprint database.
-    final catalogue = _fingerprintCatalogue;
-    if (catalogue != null) {
+    final catalog = _fingerprintCatalog;
+    if (catalog != null) {
       var fingerprintOffset = 0;
       while (true) {
-        final page = await catalogue.getAll(
+        final page = await catalog.getAll(
           limit: pageSize,
           offset: fingerprintOffset,
         );

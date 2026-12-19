@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../services/catalogue_service.dart';
+import '../services/catalog_service.dart';
 import '../services/composition_service.dart';
 import '../services/royalty_service.dart';
 
@@ -10,7 +10,7 @@ class CatalogTabScreen extends StatefulWidget {
   State<CatalogTabScreen> createState() => CatalogTabScreenState();
 }
 class CatalogTabScreenState extends State<CatalogTabScreen> {
-  final _catalogue = CatalogueService();
+  final _catalog = CatalogService();
   final _compositions = CompositionService();
   final _royalties = RoyaltyService();
   bool _loading = true;
@@ -18,10 +18,10 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   int _artists = 0, _releases = 0, _compositionsCount = 0, _royaltiesCount = 0;
   int _missingUpc = 0, _missingArtwork = 0, _missingIsrc = 0, _releaseCount = 0, _missingTracks = 0;
   List<Map<String, Object?>> _activity = [];
-  Future<List<Map<String, Object?>>> searchCatalogueRecords(String query) async {
+  Future<List<Map<String, Object?>>> searchCatalogRecords(String query) async {
     final values = await Future.wait<dynamic>([
-      _catalogue.artists(), _catalogue.labels(), _catalogue.companies(),
-      _catalogue.distributors(), _catalogue.releaseCatalogue(),
+      _catalog.artists(), _catalog.labels(), _catalog.companies(),
+      _catalog.distributors(), _catalog.releaseCatalog(),
       _compositions.compositions(), _royalties.allRecords(),
     ]);
     final results = <Map<String, Object?>>[];
@@ -57,10 +57,10 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   Future<void> _load() async {
     if (mounted) setState(() { _loading = true; _error = null; });
     try {
-      await _catalogue.ensureDefaultTerritories();
+      await _catalog.ensureDefaultTerritories();
       final values = await Future.wait<dynamic>([
-        _catalogue.artists(), _catalogue.releaseCatalogue(), _compositions.compositions(),
-        _royalties.allRecords(), _catalogue.releaseTrackHealthSummary(), _catalogue.recentCatalogueActivity(),
+        _catalog.artists(), _catalog.releaseCatalog(), _compositions.compositions(),
+        _royalties.allRecords(), _catalog.releaseTrackHealthSummary(), _catalog.recentCatalogActivity(),
       ]);
       final releases = values[1] as List<Map<String, Object?>>;
       final health = values[4] as Map<String, Object?>;
@@ -153,7 +153,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
           TextButton(onPressed: _load, child: const Text('Refresh'))]),
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(14),
           child: _activity.isEmpty
-            ? const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: Text('Your latest catalogue activity will appear here.')))
+            ? const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Center(child: Text('Your latest catalog activity will appear here.')))
             : Column(children: _activity.take(6).toList().map((item) {
                 final kind = item['kind']?.toString() ?? 'Record';
                 final timestamp = item['updated_at'] ?? item['created_at'];

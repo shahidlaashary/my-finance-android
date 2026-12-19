@@ -3,7 +3,7 @@ part of 'catalog_data_screen.dart';
 extension _CatalogPages on CatalogDataScreenState {
   Widget? _catalogPage(String page) {
     return switch (page) {
-      'Artists' => _catalogueList(
+      'Artists' => _catalogList(
         _visibleRows(_artists, 'Artists'),
         (artist) => _artistListTile(artist),
         'No artists yet',
@@ -12,7 +12,7 @@ extension _CatalogPages on CatalogDataScreenState {
         tabName: 'Artists',
         listLayout: true,
       ),
-      'Stores / Platforms' => _catalogueList(
+      'Stores / Platforms' => _catalogList(
         _visibleRows(_platforms, 'Stores / Platforms'),
         (row) => _namedEntityListTile(
           row: row, kind: 'Platform', title: row['name'].toString(),
@@ -30,7 +30,7 @@ extension _CatalogPages on CatalogDataScreenState {
         'Manage streaming services, download stores and video platforms.',
         Icons.public_outlined, tabName: 'Stores / Platforms', listLayout: true,
       ),
-      'Releases' => _catalogueList(
+      'Releases' => _catalogList(
         _visibleRows(_releases, 'Releases'),
         (release) => _namedEntityListTile(
           row: release,
@@ -42,12 +42,12 @@ extension _CatalogPages on CatalogDataScreenState {
           onEdit: () => _editRelease(release),
         ),
         'No releases yet',
-        'Add a Single, EP or Album to start your music catalogue.',
+        'Add a Single, EP or Album to start your music catalog.',
         Icons.album_outlined,
         tabName: 'Releases',
         listLayout: true,
       ),
-      'Tracks' => _catalogueList(
+      'Tracks' => _catalogList(
         _visibleRows(_releaseTracks, 'Tracks'),
         (track) {
           final matchingReleases = _releases.where((row) => row['id']?.toString() == track['release_id']?.toString()).toList();
@@ -71,7 +71,7 @@ extension _CatalogPages on CatalogDataScreenState {
         tabName: 'Tracks',
         listLayout: true,
       ),
-      'Contributors' => _catalogueList(
+      'Contributors' => _catalogList(
         _visibleRows(_contributors, 'Contributors'),
         (row) => _namedEntityListTile(
           row: row, kind: 'Contributor',
@@ -88,7 +88,7 @@ extension _CatalogPages on CatalogDataScreenState {
         tabName: 'Contributors',
         listLayout: true,
       ),
-      'Compositions' => _catalogueList(
+      'Compositions' => _catalogList(
         _visibleRows(_compositions, 'Compositions'),
         (composition) => _namedEntityListTile(
           row: composition,
@@ -105,7 +105,7 @@ extension _CatalogPages on CatalogDataScreenState {
         tabName: 'Compositions',
         listLayout: true,
       ),
-      'Royalties' => _catalogueList(
+      'Royalties' => _catalogList(
         _visibleRows(_royalties, 'Royalties'),
         (royalty) => _namedEntityListTile(
           row: royalty,
@@ -1119,11 +1119,11 @@ Future<void> _openPlusSheet({int initialIndex = 2}) async {
       'Rights': Icons.verified_user_outlined,
       'Royalty': Icons.payments_outlined,
     };
-    await showCataloguePlusSheet(
+    await showCatalogPlusSheet(
       context: context,
-      title: 'Add to Catalogue',
+      title: 'Add to Catalog',
       initialIndex: initialIndex,
-      actions: actions.entries.map((entry) => CataloguePlusAction(
+      actions: actions.entries.map((entry) => CatalogPlusAction(
         label: entry.key,
         title: 'Add ${entry.key}',
         icon: entry.value,
@@ -1141,13 +1141,13 @@ Future<void> _openPlusSheet({int initialIndex = 2}) async {
               audioFiles: _audioFiles, onSave: save),
             'Composition' => CompositionForm(artists: _artists, labels: _labels, publishers: _publishers,
               companies: _companies, distributors: _distributors, releases: _releases, onSave: save),
-            'Rights' => const CatalogueRightsForm(),
+            'Rights' => const CatalogRightsForm(),
             'Royalty' => RoyaltyForms(artists: _artists, labels: _labels, publishers: _publishers,
               distributors: _distributors, releases: _releases, releaseTracks: _releaseTracks,
               wallets: _wallets, rightsHolders: _rightsHolders, ownerships: _ownerships,
               receivedRecords: _royalties.where((r) => r['record_type'] == 'received').toList(),
               onSave: save),
-            _ => throw StateError('Unsupported catalogue form.'),
+            _ => throw StateError('Unsupported catalog form.'),
           };
         },
       )).toList(),
@@ -1269,6 +1269,6 @@ Future<void> _openPlusSheet({int initialIndex = 2}) async {
 }
 
 
-const List<String> _contributorRoleOptions = CatalogueService.contributorRoleOptions;
+const List<String> _contributorRoleOptions = CatalogService.contributorRoleOptions;
 
 

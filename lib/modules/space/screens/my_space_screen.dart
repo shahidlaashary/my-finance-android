@@ -134,8 +134,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           onOpenDocument: (document) => _documentsKey.currentState?.openDocumentFromSearch(
             document, navigator: _tabNavigatorKeys[_selectedTabIndex]?.currentState,
           ),
-          catalogueKey: _catalogTabKey,
-          onOpenCatalogueRecord: (record) {
+          catalogKey: _catalogTabKey,
+          onOpenCatalogRecord: (record) {
             final returnTab = _selectedTabIndex;
             setState(() => _catalogReturnTabIndex = returnTab == 2 ? null : returnTab);
             _selectTab(2);
@@ -216,14 +216,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  bool get _canHandleCatalogueBack => _selectedTabIndex == 2 && _catalogReturnTabIndex != null;
+  bool get _canHandleCatalogBack => _selectedTabIndex == 2 && _catalogReturnTabIndex != null;
 
   bool get _activeTabCanPop =>
       _tabNavigatorObservers[_selectedTabIndex]?.canPop ?? false;
   bool get _canHandleAiMusicBack =>
       _selectedTabIndex == 1 && !(_aiMusicKey.currentState?.isHomeSection ?? true);
   bool get _canHandleBack =>
-      _activeTabCanPop || _canHandleCatalogueBack || _canHandleAiMusicBack;
+      _activeTabCanPop || _canHandleCatalogBack || _canHandleAiMusicBack;
 
   void _handleBack() {
     if (_canHandleAiMusicBack) {
@@ -235,13 +235,13 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       navigator!.pop();
       return;
     }
-    if (_canHandleCatalogueBack) {
-      _handleCatalogueBack();
+    if (_canHandleCatalogBack) {
+      _handleCatalogBack();
       return;
     }
   }
 
-  void _handleCatalogueBack() {
+  void _handleCatalogBack() {
     if (_catalogReturnTabIndex != null) {
       final target = _catalogReturnTabIndex!;
       setState(() => _catalogReturnTabIndex = null);
@@ -256,7 +256,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       data: spaceTheme.copyWith(
         appBarTheme: spaceTheme.appBarTheme.copyWith(
           leadingWidth: 36,
-          titleSpacing: _canHandleCatalogueBack ? 8 : 16,
+          titleSpacing: _canHandleCatalogBack ? 8 : 16,
         ),
       ),
       child: PopScope<Object?>(
@@ -267,7 +267,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
       child: Scaffold(
       appBar: _activeTabCanPop ? null : AppBar(
         automaticallyImplyLeading: false,
-        leading: (_canHandleCatalogueBack || _canHandleAiMusicBack)
+        leading: (_canHandleCatalogBack || _canHandleAiMusicBack)
             ? IconButton(
                 tooltip: 'Back to AI Music home',
                 icon: const Icon(Icons.arrow_back_rounded),
@@ -358,7 +358,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                         });
                       } else if (type == 'agreement') {
                         _openAgreementForm();
-                      } else if (type == 'catalogue') {
+                      } else if (type == 'catalog') {
                         _selectTab(2);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           if (!mounted) return;
@@ -379,7 +379,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                     itemBuilder: (_) => [
                       _addMenuItem('document', Icons.description_outlined, 'Document'),
                       _addMenuItem('agreement', Icons.handshake_outlined, 'Agreement'),
-                      _addMenuItem('catalogue', Icons.library_music_outlined, 'Add Record'),
+                      _addMenuItem('catalog', Icons.library_music_outlined, 'Add Record'),
                     ],
                   ),
                 Expanded(
@@ -524,11 +524,11 @@ class _SpaceTabNavigatorObserver extends NavigatorObserver {
 }
 
 class _SpaceSearchScreen extends StatefulWidget {
-  const _SpaceSearchScreen({required this.space, required this.onOpenDocument, required this.catalogueKey, required this.onOpenCatalogueRecord, required this.showEStampScanner, required this.onOpenAgreement});
+  const _SpaceSearchScreen({required this.space, required this.onOpenDocument, required this.catalogKey, required this.onOpenCatalogRecord, required this.showEStampScanner, required this.onOpenAgreement});
   final MySpaceService space;
   final void Function(SpaceDocumentModel document) onOpenDocument;
-  final GlobalKey<CatalogTabScreenState> catalogueKey;
-  final void Function(Map<String, Object?> record) onOpenCatalogueRecord;
+  final GlobalKey<CatalogTabScreenState> catalogKey;
+  final void Function(Map<String, Object?> record) onOpenCatalogRecord;
   final bool showEStampScanner;
   final Future<void> Function(Map<String, Object?> agreement) onOpenAgreement;
   @override
@@ -544,7 +544,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
   String? _error;
   int _request = 0;
   static const _types = <String, String>{
-    'All': 'All', 'document': 'Docs', 'agreements': 'Agreements', 'catalogue': 'Catalog',
+    'All': 'All', 'document': 'Docs', 'agreements': 'Agreements', 'catalog': 'Catalog',
   };
   static const _categories = [
     'All', 'Personal', 'Vehicle', 'Education', 'Property',
@@ -604,11 +604,11 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
           if (_containsAllTerms(searchable, q)) results.add(_SpaceSearchResult.record(record, 'agreements'));
         }
       }
-      if (_type == 'All' || _type == 'catalogue') {
-        final catalogueRecords = await widget.catalogueKey.currentState
-            ?.searchCatalogueRecords(q) ?? <Map<String, Object?>>[];
-        for (final record in catalogueRecords) {
-          results.add(_SpaceSearchResult.catalogue(record));
+      if (_type == 'All' || _type == 'catalog') {
+        final catalogRecords = await widget.catalogKey.currentState
+            ?.searchCatalogRecords(q) ?? <Map<String, Object?>>[];
+        for (final record in catalogRecords) {
+          results.add(_SpaceSearchResult.catalog(record));
         }
       }
       results.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
@@ -762,8 +762,8 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
         onTap: () => widget.onOpenDocument(document),
       );
     }
-    if (result.catalogue != null) {
-      final record = result.catalogue!;
+    if (result.catalog != null) {
+      final record = result.catalog!;
       final kind = record['kind']?.toString() ?? 'Catalog';
       final detail = record['subtitle']?.toString() ?? kind;
       final icon = switch (kind) {
@@ -780,7 +780,7 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
         leading: CircleAvatar(child: Icon(icon)),
         title: Text(record['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text('Catalog • $detail', maxLines: 2, overflow: TextOverflow.ellipsis),
-        onTap: () => widget.onOpenCatalogueRecord(record),
+        onTap: () => widget.onOpenCatalogRecord(record),
       );
     }
     if (result.page != null) {
@@ -909,15 +909,15 @@ class _SpaceSearchScreenState extends State<_SpaceSearchScreen> {
 class _SpaceSearchResult {
   final SpaceDocumentModel? document;
   final Map<String, Object?>? record;
-  final Map<String, Object?>? catalogue;
+  final Map<String, Object?>? catalog;
   final String? page;
-  const _SpaceSearchResult._({this.document, this.record, this.catalogue, this.page});
+  const _SpaceSearchResult._({this.document, this.record, this.catalog, this.page});
   factory _SpaceSearchResult.document(SpaceDocumentModel document) => _SpaceSearchResult._(document: document);
   factory _SpaceSearchResult.record(Map<String, Object?> record, String page) =>
       _SpaceSearchResult._(record: record, page: page);
-  factory _SpaceSearchResult.catalogue(Map<String, Object?> record) =>
-      _SpaceSearchResult._(catalogue: record);
-  String get title => document?.title ?? catalogue?['title']?.toString() ?? record?['title']?.toString() ?? '';
+  factory _SpaceSearchResult.catalog(Map<String, Object?> record) =>
+      _SpaceSearchResult._(catalog: record);
+  String get title => document?.title ?? catalog?['title']?.toString() ?? record?['title']?.toString() ?? '';
 }
 
 

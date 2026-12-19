@@ -4,8 +4,8 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
 
 /// Application service for My Space Business Catalog records.
-class CatalogueService {
-  CatalogueService({Future<Database> Function()? databaseProvider})
+class CatalogService {
+  CatalogService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??
             (() async => MySpaceService.instance.database);
 
@@ -191,7 +191,7 @@ class CatalogueService {
 
         for (final country in entry.value) {
           // Territory names are globally unique; never duplicate or re-parent
-          // a country that already exists in the user's catalogue.
+          // a country that already exists in the user's catalog.
           if (!existingNames.add(country.toLowerCase())) continue;
           await txn.insert('catalog_territories', {
             'id': _id('territory'), 'name': country,
@@ -960,7 +960,7 @@ class CatalogueService {
     });
   }
 
-  Future<List<Map<String,Object?>>> releaseCatalogue() async =>
+  Future<List<Map<String,Object?>>> releaseCatalog() async =>
       (await _db).rawQuery('''
         SELECT r.*, l.name AS label_name, c.name AS company_name,
           d.name AS distributor_name,
@@ -1112,7 +1112,7 @@ class CatalogueService {
     }, where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<void> deleteCatalogueRecord(String kind, String id) async {
+  Future<void> deleteCatalogRecord(String kind, String id) async {
     if (id.trim().isEmpty) throw ArgumentError('Record ID is required.');
     final db = await _db;
     await db.transaction((txn) async {
@@ -1150,12 +1150,12 @@ class CatalogueService {
           await txn.delete('royalty_records', where: 'id = ?', whereArgs: [id]);
           break;
         default:
-          throw ArgumentError('Unsupported catalogue record type.');
+          throw ArgumentError('Unsupported catalog record type.');
       }
     });
   }
 
-  Future<void> bulkDeleteCatalogueRecords(Map<String, List<String>> selections) async {
+  Future<void> bulkDeleteCatalogRecords(Map<String, List<String>> selections) async {
     final db = await _db;
     await db.transaction((txn) async {
       for (final entry in selections.entries) {
@@ -1199,7 +1199,7 @@ class CatalogueService {
             await txn.delete('royalty_records', where: 'id IN ($marks)', whereArgs: ids);
             break;
           default:
-            throw ArgumentError('Unsupported catalogue record type: ${entry.key}');
+            throw ArgumentError('Unsupported catalog record type: ${entry.key}');
         }
       }
     });
@@ -1222,7 +1222,7 @@ class CatalogueService {
       where: 'id IN ($marks)', whereArgs: cleanIds);
   }
 
-  Future<List<Map<String, Object?>>> recentCatalogueActivity({int limit = 12}) async =>
+  Future<List<Map<String, Object?>>> recentCatalogActivity({int limit = 12}) async =>
       (await _db).rawQuery('''
         SELECT * FROM (
           SELECT 'Artist' AS kind, id, display_name AS title, created_at, updated_at FROM artists

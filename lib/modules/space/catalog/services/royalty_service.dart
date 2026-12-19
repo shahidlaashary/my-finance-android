@@ -135,7 +135,7 @@ class RoyaltyService {
     final assetKey = assetId.trim();
     final currency = currencyCode.trim().toUpperCase();
     if (holder.isEmpty || asset.isEmpty || assetKey.isEmpty || assetName.trim().isEmpty || currency.length != 3) {
-      throw ArgumentError('Rights holder, catalogue asset and currency are required.');
+      throw ArgumentError('Rights holder, catalog asset and currency are required.');
     }
     if (!sharePercent.isFinite || sharePercent <= 0 || sharePercent > 100 ||
         !payableAmount.isFinite || payableAmount <= 0) {

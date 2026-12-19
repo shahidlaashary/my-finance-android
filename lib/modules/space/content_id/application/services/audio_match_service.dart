@@ -10,7 +10,7 @@ import '../../engines/audio_fingerprint/auto_audio_decoder.dart';
 import '../../engines/audio_fingerprint/spectral_landmark_fingerprint.dart';
 import '../../infrastructure/storage/storage_manager.dart';
 import 'media_library_service.dart';
-import 'fingerprint_catalogue_service.dart';
+import 'fingerprint_catalog_service.dart';
 import 'comparison_history_service.dart';
 import 'processing_cancelled_exception.dart';
 
@@ -34,15 +34,15 @@ class AudioScanResult {
 class AudioMatchService {
   AudioMatchService({
     MediaLibraryService? mediaLibrary,
-    FingerprintCatalogueService? fingerprints,
+    FingerprintCatalogService? fingerprints,
     StorageManager? storage,
     ComparisonHistoryService? comparisonHistory,
   }) : mediaLibrary=mediaLibrary??MediaLibraryService(),
-       fingerprints=fingerprints??FingerprintCatalogueService(),
+       fingerprints=fingerprints??FingerprintCatalogService(),
        storage=storage??StorageManager(),
        _comparisonHistory=comparisonHistory??ComparisonHistoryService();
   final MediaLibraryService mediaLibrary;
-  final FingerprintCatalogueService fingerprints;
+  final FingerprintCatalogService fingerprints;
   final StorageManager storage;
   final ComparisonHistoryService _comparisonHistory;
   static const algorithmKey = AudioFingerprintIdentity.algorithmKey;
@@ -52,11 +52,11 @@ class AudioMatchService {
     algorithm:const SpectralLandmarkFingerprint(),
     storageManager:storage,
     mediaLibrary:mediaLibrary,
-    fingerprintCatalogue:fingerprints,
+    fingerprintCatalog:fingerprints,
   );
   static const int scanPageSize = 100;
 
-  /// Reads the complete audio catalogue in bounded pages. A single-page cap
+  /// Reads the complete audio catalog in bounded pages. A single-page cap
   /// silently omitted older files from library-wide matching once the library
   /// grew beyond 100 items.
   Future<List<MediaFile>> audioFiles() async {
@@ -294,7 +294,7 @@ class AudioMatchService {
 
   /// Compares two imported media files without creating or persisting
   /// Reference Library fingerprints. Compare is an ad-hoc operation; only
-  /// Audio Match is allowed to write fingerprint artifacts and catalogue rows.
+  /// Audio Match is allowed to write fingerprint artifacts and catalog rows.
   Future<AudioFingerprintMatch> compare(
     String firstId,
     String secondId, {

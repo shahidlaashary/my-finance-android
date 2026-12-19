@@ -538,7 +538,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           _message('Content ID fingerprint created; originality scan needs attention: ' + (result['originalityError']?.toString() ?? 'unknown error'));
         }
       } else {
-        _message('Song imported into Content ID catalogue; fingerprinting needs attention: ' + (result['fingerprintError']?.toString() ?? 'unknown error'));
+        _message('Song imported into Content ID catalog; fingerprinting needs attention: ' + (result['fingerprintError']?.toString() ?? 'unknown error'));
       }
     } catch (e) {
       _message('Could not import final song: ' + e.toString());

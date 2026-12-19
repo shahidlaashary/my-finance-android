@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 import 'package:my_finance/modules/space/catalog/widgets/rights_forms.dart';
 
-class CatalogueRightsForm extends StatefulWidget {
-  const CatalogueRightsForm({super.key, this.initialKind = 'Rights Holder'});
+class CatalogRightsForm extends StatefulWidget {
+  const CatalogRightsForm({super.key, this.initialKind = 'Rights Holder'});
   final String initialKind;
   @override
-  State<CatalogueRightsForm> createState() => _CatalogueRightsFormState();
+  State<CatalogRightsForm> createState() => _CatalogRightsFormState();
 }
 
-class _CatalogueRightsFormState extends State<CatalogueRightsForm> {
+class _CatalogRightsFormState extends State<CatalogRightsForm> {
   final _service = RightsManagementService();
   static const _kinds = ['Rights Holder', 'Ownership', 'License', 'Claim'];
   late String _kind;

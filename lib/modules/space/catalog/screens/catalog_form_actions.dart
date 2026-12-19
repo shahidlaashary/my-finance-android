@@ -1,6 +1,6 @@
 part of 'catalog_data_screen.dart';
 
-extension _CatalogueFormActions on CatalogDataScreenState {
+extension _CatalogFormActions on CatalogDataScreenState {
 Future<void> _openForm(String kind, {Map<String,Object?>? existing}) async {
     if (kind == 'Royalty') {
       await _openRoyaltyForm(existing: existing);
@@ -76,7 +76,7 @@ Future<void> _openForm(String kind, {Map<String,Object?>? existing}) async {
                   titleStyle: Theme.of(sheet).textTheme.titleLarge,
                 ),
                 const Divider(height: 1),
-                Expanded(child: CatalogueForms(
+                Expanded(child: CatalogForms(
                   kind: formKind, artists: _artists, labels: _labels, companies: _companies,
                   publishers: _publishers, distributors: _distributors, releases: _releases,
                   platforms: _platforms, territories: _territories, audioFiles: _audioFiles,
@@ -169,7 +169,7 @@ Future<void> _openEmptyEntry(String kind) async {
                   ),
                   const Divider(height: 1),
                   Expanded(
-                    child: CatalogueForms(
+                    child: CatalogForms(
                       kind: kind,
                       artists: _artists,
                       labels: _labels,

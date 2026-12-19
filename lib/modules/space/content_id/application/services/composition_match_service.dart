@@ -41,7 +41,7 @@ class CompositionMatchScanResult {
 
 /// Composition Match owns its transcription model, inference bridge,
 /// analysis cache and scan-history database. Media source records are read
-/// from Content ID's existing media catalogue.
+/// from Content ID's existing media catalog.
 class CompositionMatchService {
   CompositionMatchService({
     Database? database,

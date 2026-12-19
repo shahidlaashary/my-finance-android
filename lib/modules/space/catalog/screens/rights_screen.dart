@@ -3,7 +3,7 @@ part of 'catalog_data_screen.dart';
 extension _RightsPages on CatalogDataScreenState {
   Widget? _rightsPage(String page) {
     return switch (page) {
-      'Territories' => _catalogueList(
+      'Territories' => _catalogList(
         _visibleRows(_territories, 'Territories'),
         (row) => _namedEntityListTile(
           row: row, kind: 'Territory',

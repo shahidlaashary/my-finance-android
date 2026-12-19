@@ -35,7 +35,7 @@ The model card identifies the model as MIT-licensed, states commercial use of ge
 
 1. QVAC AudioGen with ACE-Step 1.5 Turbo Q4 runs through the native Android runtime on the user's phone.
 2. Qwen3 1.7B Q4 provides on-device AI lyrics drafting; users can also write or paste their own lyrics.
-3. My Finance / Studio keeps the creation workflow, separate AI Music database, consent records, job history, media catalogue and Content ID fingerprint handoff.
+3. My Finance / Studio keeps the creation workflow, separate AI Music database, consent records, job history, media catalog and Content ID fingerprint handoff.
 4. Saraiki intelligence is developed as an on-device prompt and language layer: dialect-aware lyric drafting, Shahmukhi script, phonetic normalization, pronunciation evaluation, prosody checks and feedback from rights-cleared recordings.
 5. Additional on-device open-source tools may be added for stems, MIDI, mastering and analysis only after their code, weights, datasets and commercial terms pass the same review.
 6. No cloud generation gateway, remote inference server, hosted demo website or external browser generation flow is part of the product architecture.

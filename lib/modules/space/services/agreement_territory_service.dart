@@ -1,4 +1,4 @@
-/// Agreements ke liye built-in territory catalogue. Region membership sirf
+/// Agreements ke liye built-in territory catalog. Region membership sirf
 /// selection ke liye hai; PDF mein selected display names print hote hain.
 class AgreementTerritoryService {
   AgreementTerritoryService._();

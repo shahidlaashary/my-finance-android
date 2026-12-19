@@ -1,18 +1,18 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'catalogue_service.dart';
+import 'catalog_service.dart';
 
 class DistributionRoutingService {
-  final CatalogueService _catalogue = CatalogueService();
+  final CatalogService _catalog = CatalogService();
 
   Future<Database> get _db => MySpaceService.instance.database;
 
-  Future<List<Map<String, Object?>>> releases() => _catalogue.releaseCatalogue();
+  Future<List<Map<String, Object?>>> releases() => _catalog.releaseCatalog();
 
-  Future<List<Map<String, Object?>>> platforms() => _catalogue.platforms();
+  Future<List<Map<String, Object?>>> platforms() => _catalog.platforms();
 
   Future<List<String>> releasePlatformIds(String releaseId) =>
-      _catalogue.releasePlatformIds(releaseId);
+      _catalog.releasePlatformIds(releaseId);
 
   Future<List<Map<String, Object?>>> routes(String releaseId) async =>
       (await _db).query(

@@ -122,7 +122,7 @@ See [Cross-platform Architecture](CROSS_PLATFORM_ARCHITECTURE.md) for the archit
 
 ## Feature ownership and scope boundaries
 
-- The Business Catalog and Catalog Rights Management belong to My Space; they are not a separate Studio catalogue.
+- The Business Catalog and Catalog Rights Management belong to My Space; they are not a separate Studio catalog.
 - My Space Content ID owns media-library registration, fingerprints, matching, processing and reports. Studio owns its recording and AI Music creation workflows and hands media to Content ID through the defined integration.
 - Debt Payoff Planner and Asset Depreciation are not part of the current application scope.
 - Do not reintroduce removed or relocated feature screens under a different module without confirming the intended ownership.

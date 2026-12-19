@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalogue_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalog_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/storage_health_service.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/fingerprint.dart';
@@ -18,7 +18,7 @@ void main() {
   late Database database;
   late StorageManager storage;
   late MediaLibraryService mediaLibrary;
-  late FingerprintCatalogueService fingerprints;
+  late FingerprintCatalogService fingerprints;
 
   setUpAll(sqfliteFfiInit);
 
@@ -31,7 +31,7 @@ void main() {
     mediaLibrary = MediaLibraryService(
       repository: SqliteMediaRepository(database),
     );
-    fingerprints = FingerprintCatalogueService(
+    fingerprints = FingerprintCatalogService(
       repository: SqliteFingerprintRepository(database),
       mediaLibrary: mediaLibrary,
     );
@@ -75,7 +75,7 @@ void main() {
     final report = await StorageHealthService(
       storageManager: storage,
       mediaLibrary: mediaLibrary,
-      fingerprintCatalogue: fingerprints,
+      fingerprintCatalog: fingerprints,
     ).inspect();
 
     expect(report.registeredMediaCount, 2);
@@ -113,7 +113,7 @@ void main() {
     final report = await StorageHealthService(
       storageManager: storage,
       mediaLibrary: mediaLibrary,
-      fingerprintCatalogue: fingerprints,
+      fingerprintCatalog: fingerprints,
     ).inspect();
 
     expect(report.corruptMediaIds, ['media-corrupt']);
@@ -139,7 +139,7 @@ void main() {
     final report = await StorageHealthService(
       storageManager: storage,
       mediaLibrary: mediaLibrary,
-      fingerprintCatalogue: fingerprints,
+      fingerprintCatalog: fingerprints,
     ).inspect();
 
     expect(report.missingFingerprintIds, isEmpty);
@@ -149,7 +149,7 @@ void main() {
     expect(report.healthyFingerprintCount, 1);
   });
 
-  test('rejects catalogue paths outside managed storage', () async {
+  test('rejects catalog paths outside managed storage', () async {
     final mediaFile = await storage.allocateMediaFile(
       id: 'media-1', extension: 'wav', isVideo: false,
     );
@@ -165,7 +165,7 @@ void main() {
       final report = await StorageHealthService(
         storageManager: storage,
         mediaLibrary: mediaLibrary,
-        fingerprintCatalogue: fingerprints,
+        fingerprintCatalog: fingerprints,
       ).inspect();
       expect(report.corruptFingerprintIds, ['fp-outside']);
       expect(report.healthyFingerprintCount, 0);

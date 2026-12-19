@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/space/catalog/services/catalogue_service.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_database_schema.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
@@ -10,7 +10,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 void main() {
   late Database database;
   late Database catalogDatabase;
-  late CatalogueService catalogue;
+  late CatalogService catalog;
   late CompositionService compositions;
   late RightsManagementService rights;
 
@@ -41,7 +41,7 @@ void main() {
       expect(catalogTables.any((row) => row['name'] == table), isTrue,
           reason: '$table must be owned by Catalog');
     }
-    catalogue = CatalogueService(databaseProvider: () async => catalogDatabase);
+    catalog = CatalogService(databaseProvider: () async => catalogDatabase);
     compositions = CompositionService(databaseProvider: () async => catalogDatabase);
     rights = RightsManagementService(databaseProvider: () async => catalogDatabase);
     await rights.createHolder(name: 'Rights Holder A', type: 'person');
@@ -58,14 +58,14 @@ void main() {
   test('stores compositions independently with ISWC and composer/lyricist credits', () async {
     final compositionColumns = await catalogDatabase.rawQuery('PRAGMA table_info(compositions)');
     expect(compositionColumns.any((column) => column['name'] == 'composition_number'), isFalse);
-    await catalogue.createArtist('Composer One');
-    await catalogue.createArtist('Lyricist One');
-    final artists = await catalogue.artists();
+    await catalog.createArtist('Composer One');
+    await catalog.createArtist('Lyricist One');
+    final artists = await catalog.artists();
     final composerId = artists.firstWhere((a) => a['display_name'] == 'Composer One')['id']! as String;
     final lyricistId = artists.firstWhere((a) => a['display_name'] == 'Lyricist One')['id']! as String;
 
-    await catalogue.createPublisher('Publisher One');
-    final publisherOneId = (await catalogue.publishers()).single['id']! as String;
+    await catalog.createPublisher('Publisher One');
+    final publisherOneId = (await catalog.publishers()).single['id']! as String;
     final id = await compositions.createComposition(
       title: 'Composition One',
       iswc: 'T-034.524.680-1',
@@ -79,17 +79,17 @@ void main() {
     expect(record['composers'], 'Composer One');
     expect(record['lyricists'], 'Lyricist One');
 
-    await catalogue.createPublisher('Publisher Two');
-    final publisherTwoId = (await catalogue.publishers()).last['id']! as String;
+    await catalog.createPublisher('Publisher Two');
+    final publisherTwoId = (await catalog.publishers()).last['id']! as String;
     await compositions.updateComposition(
       id: id, title: 'Composition Updated', publisherId: publisherTwoId);
     expect((await compositions.compositions()).single['title'], 'Composition Updated');
     expect((await compositions.compositions()).single['publisher_name'], 'Publisher Two');
     expect((await compositions.creditsForComposition(id)), hasLength(2));
 
-    await catalogue.createArtist('Composer Two');
-    await catalogue.createArtist('Lyricist Two');
-    final updatedArtists = await catalogue.artists();
+    await catalog.createArtist('Composer Two');
+    await catalog.createArtist('Lyricist Two');
+    final updatedArtists = await catalog.artists();
     final composerTwoId = updatedArtists.firstWhere(
       (artist) => artist['display_name'] == 'Composer Two')['id']! as String;
     final lyricistTwoId = updatedArtists.firstWhere(
@@ -108,8 +108,8 @@ void main() {
   });
 
   test('composition updates roll back metadata when credit replacement fails', () async {
-    await catalogue.createArtist('Original Composer');
-    final artistId = (await catalogue.artists()).single['id']! as String;
+    await catalog.createArtist('Original Composer');
+    final artistId = (await catalog.artists()).single['id']! as String;
     final id = await compositions.createComposition(
       title: 'Original Composition',
       credits: {'composer': [artistId]},
@@ -133,27 +133,27 @@ void main() {
     expect(credits.single['artist_id'], artistId);
   });
 
-  test('updates Catalogue artists, labels, companies and distributors', () async {
-    await catalogue.createArtist('Artist Old');
-    final artist = (await catalogue.artists()).single;
-    await catalogue.updateArtist(artist['id']! as String, 'Artist New', legalName: 'Legal Name', notes: 'Updated note');
-    expect((await catalogue.artists()).single['display_name'], 'Artist New');
+  test('updates Catalog artists, labels, companies and distributors', () async {
+    await catalog.createArtist('Artist Old');
+    final artist = (await catalog.artists()).single;
+    await catalog.updateArtist(artist['id']! as String, 'Artist New', legalName: 'Legal Name', notes: 'Updated note');
+    expect((await catalog.artists()).single['display_name'], 'Artist New');
 
-    await catalogue.createCompany('Company Old');
-    final company = (await catalogue.companies()).single;
-    await catalogue.createLabel('Label Old', companyId: company['id']! as String);
-    final label = (await catalogue.labels()).single;
-    await catalogue.updateLabel(label['id']! as String, 'Label New', companyId: company['id']! as String, notes: 'Label note');
-    expect((await catalogue.labels()).single['name'], 'Label New');
-    await catalogue.updateCompany(company['id']! as String, 'Company New', notes: 'Company note');
-    expect((await catalogue.companies()).single['name'], 'Company New');
-    expect((await catalogue.labels()).single['company_name'], 'Company New');
+    await catalog.createCompany('Company Old');
+    final company = (await catalog.companies()).single;
+    await catalog.createLabel('Label Old', companyId: company['id']! as String);
+    final label = (await catalog.labels()).single;
+    await catalog.updateLabel(label['id']! as String, 'Label New', companyId: company['id']! as String, notes: 'Label note');
+    expect((await catalog.labels()).single['name'], 'Label New');
+    await catalog.updateCompany(company['id']! as String, 'Company New', notes: 'Company note');
+    expect((await catalog.companies()).single['name'], 'Company New');
+    expect((await catalog.labels()).single['company_name'], 'Company New');
 
-    await catalogue.createDistributor('Distributor Old');
-    final distributor = (await catalogue.distributors()).single;
-    await catalogue.updateDistributor(distributor['id']! as String, 'Distributor New', website: 'https://example.com', contact: 'Contact', notes: 'Distributor note');
-    expect((await catalogue.distributors()).single['name'], 'Distributor New');
-    expect((await catalogue.distributors()).single['website'], 'https://example.com');
+    await catalog.createDistributor('Distributor Old');
+    final distributor = (await catalog.distributors()).single;
+    await catalog.updateDistributor(distributor['id']! as String, 'Distributor New', website: 'https://example.com', contact: 'Contact', notes: 'Distributor note');
+    expect((await catalog.distributors()).single['name'], 'Distributor New');
+    expect((await catalog.distributors()).single['website'], 'https://example.com');
   });
 
   test('does not create a release artist credits table', () async {
@@ -164,28 +164,28 @@ void main() {
   });
 
   test('manages Store Territories and links multiple platforms to a release', () async {
-    await catalogue.saveTerritory(name: 'North America', type: 'region');
-    await catalogue.saveTerritory(name: 'Canada', type: 'country', parentRegion: 'North America');
-    final territories = await catalogue.territories();
+    await catalog.saveTerritory(name: 'North America', type: 'region');
+    await catalog.saveTerritory(name: 'Canada', type: 'country', parentRegion: 'North America');
+    final territories = await catalog.territories();
     final region = territories.firstWhere((row) => row['name'] == 'North America');
     final canada = territories.firstWhere((row) => row['name'] == 'Canada');
 
-    await catalogue.savePlatform(name: 'Spotify', type: 'streaming',
+    await catalog.savePlatform(name: 'Spotify', type: 'streaming',
       website: 'https://spotify.com', active: true,
       territoryIds: [region['id'].toString(), canada['id'].toString()]);
-    await catalogue.savePlatform(name: 'Apple Music', type: 'streaming', active: true);
-    final platforms = await catalogue.platforms();
+    await catalog.savePlatform(name: 'Apple Music', type: 'streaming', active: true);
+    final platforms = await catalog.platforms();
     expect(platforms.map((row) => row['name']).toSet(), containsAll({'Spotify', 'Apple Music'}));
     final spotify = platforms.firstWhere((row) => row['name'] == 'Spotify');
     final appleMusic = platforms.firstWhere((row) => row['name'] == 'Apple Music');
     expect(spotify['website'], 'https://spotify.com');
     expect(spotify['is_active'], 1);
-    expect((await catalogue.platformTerritoryIds(spotify['id'].toString())).toSet(),
+    expect((await catalog.platformTerritoryIds(spotify['id'].toString())).toSet(),
       {region['id'].toString(), canada['id'].toString()});
 
-    final releaseId = await catalogue.createRelease(
+    final releaseId = await catalog.createRelease(
       title: 'Platform-linked Release', releaseType: 'single');
-    await catalogue.replaceReleasePlatforms(releaseId, [
+    await catalog.replaceReleasePlatforms(releaseId, [
       spotify['id'].toString(), appleMusic['id'].toString(),
     ], distribution: {
       spotify['id'].toString(): {
@@ -197,52 +197,52 @@ void main() {
         'territoryIds': <String>[],
       },
     });
-    expect((await catalogue.releasePlatformIds(releaseId)).toSet(),
+    expect((await catalog.releasePlatformIds(releaseId)).toSet(),
       {spotify['id'].toString(), appleMusic['id'].toString()});
-    final savedDistribution = await catalogue.releasePlatformTerritories(releaseId);
+    final savedDistribution = await catalog.releasePlatformTerritories(releaseId);
     expect(savedDistribution[spotify['id'].toString()], {
       'scope': 'countries',
       'territoryIds': [canada['id'].toString()],
     });
     expect(savedDistribution[appleMusic['id'].toString()]?['scope'], 'worldwide');
 
-    await catalogue.savePlatform(id: spotify['id'].toString(),
+    await catalog.savePlatform(id: spotify['id'].toString(),
       name: 'Spotify', type: 'streaming', active: false,
       territoryIds: [canada['id'].toString()]);
-    expect((await catalogue.platforms()).firstWhere(
+    expect((await catalog.platforms()).firstWhere(
       (row) => row['id'] == spotify['id'])['is_active'], 0);
-    expect(await catalogue.platformTerritoryIds(spotify['id'].toString()),
+    expect(await catalog.platformTerritoryIds(spotify['id'].toString()),
       [canada['id'].toString()]);
 
-    await catalogue.deleteTerritory(region['id'].toString());
-    expect(await catalogue.platformTerritoryIds(spotify['id'].toString()), isEmpty);
+    await catalog.deleteTerritory(region['id'].toString());
+    expect(await catalog.platformTerritoryIds(spotify['id'].toString()), isEmpty);
 
-    await catalogue.deletePlatform(appleMusic['id'].toString());
-    expect((await catalogue.releasePlatformIds(releaseId)),
+    await catalog.deletePlatform(appleMusic['id'].toString());
+    expect((await catalog.releasePlatformIds(releaseId)),
       [spotify['id'].toString()]);
   });
 
-  test('updates release and track catalogue details', () async {
-    await catalogue.createRelease(title: 'Release Old', releaseType: 'single');
-    final release = (await catalogue.releaseCatalogue()).single;
-    await catalogue.updateRelease(id: release['id']! as String, title: 'Release New', releaseType: 'ep', releaseDate: '2026-01-01');
-    final updatedRelease = (await catalogue.releaseCatalogue()).single;
+  test('updates release and track catalog details', () async {
+    await catalog.createRelease(title: 'Release Old', releaseType: 'single');
+    final release = (await catalog.releaseCatalog()).single;
+    await catalog.updateRelease(id: release['id']! as String, title: 'Release New', releaseType: 'ep', releaseDate: '2026-01-01');
+    final updatedRelease = (await catalog.releaseCatalog()).single;
     expect(updatedRelease['title'], 'Release New');
     expect(updatedRelease['release_type'], 'ep');
     expect(updatedRelease['release_date'], '2026-01-01');
 
-    await catalogue.createReleaseTrack(
+    await catalog.createReleaseTrack(
       title: 'Track Old', releaseId: release['id']! as String,
     );
-    final track = (await catalogue.releaseTracks(release['id']! as String)).single;
-    await catalogue.updateReleaseTrack(id: track['id']! as String, title: 'Track New', isrc: 'USABC1234567');
-    await catalogue.replaceReleaseTracks(release['id']! as String, [
+    final track = (await catalog.releaseTracks(release['id']! as String)).single;
+    await catalog.updateReleaseTrack(id: track['id']! as String, title: 'Track New', isrc: 'USABC1234567');
+    await catalog.replaceReleaseTracks(release['id']! as String, [
       {
         'id': track['id'], 'title': 'Track Updated', 'isrc': 'USABC1234567',
         'mediaFileId': 'release_track_audio_1',
       },
     ]);
-    final updatedTrack = (await catalogue.releaseTracks(release['id']! as String)).single;
+    final updatedTrack = (await catalog.releaseTracks(release['id']! as String)).single;
     expect(updatedTrack['id'], track['id']);
     expect(updatedTrack['title'], 'Track Updated');
     expect(updatedTrack['isrc'], 'USABC1234567');
@@ -250,31 +250,31 @@ void main() {
 
   });
 
-  test('cleans dependent credits when catalogue records are deleted', () async {
-    await catalogue.createArtist('Linked Composer');
-    final artistId = (await catalogue.artists()).single['id']! as String;
+  test('cleans dependent credits when catalog records are deleted', () async {
+    await catalog.createArtist('Linked Composer');
+    final artistId = (await catalog.artists()).single['id']! as String;
     final compositionId = await compositions.createComposition(
       title: 'Linked Composition', credits: {'composer': [artistId]});
-    await catalogue.createRelease(title: 'Direct Delete Release', releaseType: 'single');
-    await catalogue.createRelease(title: 'Bulk Delete Release', releaseType: 'single');
-    final releases = await catalogue.releaseCatalogue();
+    await catalog.createRelease(title: 'Direct Delete Release', releaseType: 'single');
+    await catalog.createRelease(title: 'Bulk Delete Release', releaseType: 'single');
+    final releases = await catalog.releaseCatalog();
     final directReleaseId = releases.firstWhere(
       (row) => row['title'] == 'Direct Delete Release')['id']! as String;
     final bulkReleaseId = releases.firstWhere(
       (row) => row['title'] == 'Bulk Delete Release')['id']! as String;
-    await catalogue.createReleaseTrack(title: 'Direct Track', releaseId: directReleaseId);
-    await catalogue.createReleaseTrack(title: 'Bulk Track', releaseId: bulkReleaseId);
+    await catalog.createReleaseTrack(title: 'Direct Track', releaseId: directReleaseId);
+    await catalog.createReleaseTrack(title: 'Bulk Track', releaseId: bulkReleaseId);
 
-    await catalogue.deleteCatalogueRecord('Artist', artistId);
+    await catalog.deleteCatalogRecord('Artist', artistId);
     expect(await compositions.creditsForComposition(compositionId), isEmpty);
-    await catalogue.deleteCatalogueRecord('Release', directReleaseId);
-    await catalogue.bulkDeleteCatalogueRecords({'Release': [bulkReleaseId]});
+    await catalog.deleteCatalogRecord('Release', directReleaseId);
+    await catalog.bulkDeleteCatalogRecords({'Release': [bulkReleaseId]});
     expect(await catalogDatabase.query('release_tracks'), isEmpty);
-    expect(await catalogue.releaseCatalogue(), isEmpty);
+    expect(await catalog.releaseCatalog(), isEmpty);
   });
 
   test('creates royalty records with calculated net amounts', () async {
-    await catalogue.createRoyalty(
+    await catalog.createRoyalty(
       assetType: 'release_track',
       assetId: 'track-royalty-1',
       payeeName: 'Artist One',
@@ -286,7 +286,7 @@ void main() {
       status: 'pending',
       reference: 'STATEMENT-001',
     );
-    final rows = await catalogue.royalties();
+    final rows = await catalog.royalties();
     expect(rows, hasLength(1));
     expect(rows.single['currency_code'], 'USD');
     expect(rows.single['net_amount'], 1100);
@@ -295,7 +295,7 @@ void main() {
 
   test('rejects invalid royalty deductions and paid records without paid date', () async {
     await expectLater(
-      catalogue.createRoyalty(
+      catalog.createRoyalty(
         assetType: 'release_track',
         assetId: 'track-1',
         payeeName: 'Artist One',
@@ -306,7 +306,7 @@ void main() {
       throwsArgumentError,
     );
     await expectLater(
-      catalogue.createRoyalty(
+      catalog.createRoyalty(
         assetType: 'release_track',
         assetId: 'track-1',
         payeeName: 'Artist One',

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../application/services/processing_queue_service.dart';
-import '../application/services/fingerprint_catalogue_service.dart';
+import '../application/services/fingerprint_catalog_service.dart';
 import '../application/services/reports_service.dart';
 import '../application/services/storage_health_service.dart';
 import '../application/services/media_library_service.dart';
@@ -54,7 +54,7 @@ class _ManagementScreenState extends State<ManagementScreen>
     final health = await StorageHealthService(
       storageManager: storage,
       mediaLibrary: mediaLibrary,
-      fingerprintCatalogue: FingerprintCatalogueService(
+      fingerprintCatalog: FingerprintCatalogService(
         mediaLibrary: mediaLibrary,
       ),
     ).inspect();

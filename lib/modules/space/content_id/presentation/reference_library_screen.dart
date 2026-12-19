@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../application/services/fingerprint_catalogue_service.dart';
+import '../application/services/fingerprint_catalog_service.dart';
 import '../application/services/media_library_service.dart';
 import '../domain/entities/fingerprint.dart';
 import '../domain/entities/audio_fingerprint_identity.dart';
 import '../domain/entities/media_file.dart';
 import '../infrastructure/storage/storage_manager.dart';
 
-/// Browse generated Content ID references and manage their catalogue status.
+/// Browse generated Content ID references and manage their catalog status.
 class ReferenceLibraryScreen extends StatefulWidget {
   const ReferenceLibraryScreen({super.key});
 
@@ -19,7 +19,7 @@ class ReferenceLibraryScreen extends StatefulWidget {
 
 class _ReferenceLibraryScreenState
     extends State<ReferenceLibraryScreen> {
-  final _catalogue = FingerprintCatalogueService();
+  final _catalog = FingerprintCatalogService();
   final _mediaLibrary = MediaLibraryService();
   final _storage = StorageManager();
   final _searchController = TextEditingController();
@@ -70,7 +70,7 @@ class _ReferenceLibraryScreenState
   }
 
   Future<void> _loadNextPage() async {
-    final loadCompleteCatalogue = _search.isNotEmpty || _filter == 'Duplicates';
+    final loadCompleteCatalog = _search.isNotEmpty || _filter == 'Duplicates';
     try {
       while (true) {
         final mediaType = switch (_filter) {
@@ -79,7 +79,7 @@ class _ReferenceLibraryScreenState
           'Images' => MediaType.image,
           _ => null,
         };
-        final page = await _catalogue.getAll(
+        final page = await _catalog.getAll(
           mediaType: mediaType,
           limit: _pageSize,
           offset: _nextOffset,
@@ -104,10 +104,10 @@ class _ReferenceLibraryScreenState
           }
           _nextOffset += page.length;
           _hasMore = hasMore;
-          _loading = loadCompleteCatalogue && hasMore;
-          _loadingMore = loadCompleteCatalogue && hasMore;
+          _loading = loadCompleteCatalog && hasMore;
+          _loadingMore = loadCompleteCatalog && hasMore;
         });
-        if (!loadCompleteCatalogue || !hasMore) break;
+        if (!loadCompleteCatalog || !hasMore) break;
       }
       if (!mounted) return;
       setState(() {
@@ -164,7 +164,7 @@ class _ReferenceLibraryScreenState
 
   Future<void> _showDetails(Fingerprint fingerprint) async {
     try {
-      final segments = await _catalogue.getSegments(fingerprint.id);
+      final segments = await _catalog.getSegments(fingerprint.id);
       if (!mounted) return;
       final mediaName = _mediaById[fingerprint.mediaFileId]?.originalName ??
           fingerprint.mediaFileId;
@@ -249,7 +249,7 @@ class _ReferenceLibraryScreenState
     );
     if (confirmed != true || !mounted) return;
     try {
-      await _catalogue.remove(fingerprint.id);
+      await _catalog.remove(fingerprint.id);
       try {
         await _storage.deleteManagedFile(fingerprint.dataFilePath);
       } catch (_) {

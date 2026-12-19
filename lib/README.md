@@ -21,7 +21,7 @@ This directory contains the Flutter application source code, organized into appl
 - `modules/space/` — My Space, including Docs, Work (Agreements), the Business Catalog and Content ID. Content ID database tables are stored in My Space's `space.db`.
 - `modules/studio/` — Studio creative tools, recording and AI Music.
 - `modules/space/content_id/` — Content ID domain schema, media library, audio/video fingerprinting and matching, reference library, processing queue and fingerprint management; its database connection is owned by `MySpaceService`.
-- `modules/space/catalog/` — Business Catalog and rights-management domain code. The Business Catalog UI and catalogue services are owned by My Space.
+- `modules/space/catalog/` — Business Catalog and rights-management domain code. The Business Catalog UI and catalog services are owned by My Space.
 - `modules/staff/` — staff profiles, attendance and salary records.
 - `modules/stock/` — stock and inventory management.
 - `modules/vehicles/` — vehicle records, fuel, expenses and related reports.

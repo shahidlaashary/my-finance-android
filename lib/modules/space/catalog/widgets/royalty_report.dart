@@ -156,7 +156,7 @@ class _RoyaltyReportState extends State<RoyaltyReport> {
                         style: Theme.of(context).textTheme.titleSmall),
                     ]),
                     const SizedBox(height: 4),
-                    Text('${row['asset_name'] ?? 'Catalogue asset'} • ${_amount(row, 'share_percent').toStringAsFixed(2)}% share'),
+                    Text('${row['asset_name'] ?? 'Catalog asset'} • ${_amount(row, 'share_percent').toStringAsFixed(2)}% share'),
                     const SizedBox(height: 4),
                     Text('Paid: ${_money(_amount(row, 'paid_amount'))}  •  Remaining: ${_money(remaining)} $code'),
                     if (payments.isNotEmpty) ...[

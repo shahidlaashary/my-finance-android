@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/audio_fingerprint_identity.dart';
 import 'package:my_finance/modules/space/content_id/application/services/audio_match_service.dart';
-import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalogue_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalog_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/comparison_history_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/processing_cancelled_exception.dart';
@@ -20,7 +20,7 @@ void main() {
   late Database database;
   late AudioMatchService service;
   late MediaLibraryService mediaLibrary;
-  late FingerprintCatalogueService catalogue;
+  late FingerprintCatalogService catalog;
 
   setUpAll(sqfliteFfiInit);
 
@@ -30,13 +30,13 @@ void main() {
     mediaLibrary = MediaLibraryService(
       repository: SqliteMediaRepository(database),
     );
-    catalogue = FingerprintCatalogueService(
+    catalog = FingerprintCatalogService(
       repository: SqliteFingerprintRepository(database),
       mediaLibrary: mediaLibrary,
     );
     service = AudioMatchService(
       mediaLibrary: mediaLibrary,
-      fingerprints: catalogue,
+      fingerprints: catalog,
       comparisonHistory: ComparisonHistoryService(databaseProvider: () async => database),
     );
   });
@@ -95,7 +95,7 @@ void main() {
       createdAt: now,
       updatedAt: now,
     );
-    await catalogue.register(fingerprint);
+    await catalog.register(fingerprint);
     final repository = SqliteFingerprintRepository(database);
     await repository.replaceLandmarkBins(
       fingerprint.id,
@@ -345,8 +345,8 @@ void main() {
     final result = await service.compare('compare-first', 'compare-second');
 
     expect(result.isMatch, isTrue);
-    expect(await catalogue.getForMediaFile('compare-first'), isEmpty);
-    expect(await catalogue.getForMediaFile('compare-second'), isEmpty);
+    expect(await catalog.getForMediaFile('compare-first'), isEmpty);
+    expect(await catalog.getForMediaFile('compare-second'), isEmpty);
     expect(await database.rawQuery('SELECT id FROM fingerprints'), isEmpty);
     expect(await database.rawQuery('SELECT fingerprint_id FROM fingerprint_segments'), isEmpty);
     expect(await database.rawQuery('SELECT fingerprint_id FROM fingerprint_indexes'), isEmpty);

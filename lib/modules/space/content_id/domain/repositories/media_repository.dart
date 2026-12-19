@@ -20,6 +20,6 @@ abstract interface class MediaRepository {
     MediaImportStatus status,
   );
 
-  /// Removes the catalogue record only; it does not delete the physical file.
+  /// Removes the catalog record only; it does not delete the physical file.
   Future<void> removeRecord(String id);
 }

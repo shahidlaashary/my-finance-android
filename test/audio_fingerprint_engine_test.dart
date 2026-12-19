@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalogue_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalog_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/processing_cancelled_exception.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/fingerprint.dart';
@@ -19,7 +19,7 @@ void main() {
   late Database database;
   late Directory temporaryRoot;
   late MediaLibraryService mediaLibrary;
-  late FingerprintCatalogueService catalogue;
+  late FingerprintCatalogService catalog;
   late _FakeDecoder decoder;
   late _FakeAlgorithm algorithm;
   late AudioFingerprintEngine engine;
@@ -37,7 +37,7 @@ void main() {
     mediaLibrary = MediaLibraryService(
       repository: SqliteMediaRepository(database),
     );
-    catalogue = FingerprintCatalogueService(
+    catalog = FingerprintCatalogService(
       repository: SqliteFingerprintRepository(database),
       mediaLibrary: mediaLibrary,
     );
@@ -49,7 +49,7 @@ void main() {
       algorithm: algorithm,
       storageManager: StorageManager(rootDirectory: temporaryRoot),
       mediaLibrary: mediaLibrary,
-      fingerprintCatalogue: catalogue,
+      fingerprintCatalog: catalog,
     );
   });
 
@@ -58,13 +58,13 @@ void main() {
     await temporaryRoot.delete(recursive: true);
   });
 
-  test('decodes, generates, stores and catalogues an audio fingerprint', () async {
+  test('decodes, generates, stores and catalogs an audio fingerprint', () async {
     final fingerprint = await engine.generateForMedia('audio-source');
 
     expect(fingerprint.mediaType, MediaType.audio);
     expect(fingerprint.sampleRate, 8000);
     expect(File(fingerprint.dataFilePath).existsSync(), isTrue);
-    expect(await catalogue.getSegments(fingerprint.id), hasLength(1));
+    expect(await catalog.getSegments(fingerprint.id), hasLength(1));
     expect(decoder.decodeCount, 1);
     expect(algorithm.generateCount, 1);
   });
@@ -110,7 +110,7 @@ void main() {
     expect(decoder.decodeCount, 1);
     expect(algorithm.generateCount, 1);
     expect(
-      await catalogue.getForMedia(
+      await catalog.getForMedia(
         mediaFileId: 'audio-source',
         algorithmKey: algorithm.algorithmKey,
         algorithmVersion: algorithm.algorithmVersion,

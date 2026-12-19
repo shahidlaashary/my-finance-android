@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/agreement_territory_service.dart';
-import '../services/catalogue_service.dart';
+import '../services/catalog_service.dart';
 
 typedef RightsFormSave = Future<void> Function(Map<String, Object?> values);
 
@@ -184,7 +184,7 @@ class _RightsFormsState extends State<RightsForms> {
         ? <String>{'Worldwide'}
         : _territory.text.split(',').map((v) => v.trim()).where((v) => v.isNotEmpty).toSet();
     final searchController = TextEditingController();
-    final territoryRows = await CatalogueService().territories();
+    final territoryRows = await CatalogService().territories();
     final regionNames = territoryRows
         .where((row) => row['territory_type'] == 'region')
         .map((row) => row['name'].toString()).toList();
@@ -430,7 +430,7 @@ class _RightsFormsState extends State<RightsForms> {
             const SizedBox(width: 10),
             Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'composition'])),
           ]),
-          _field(_assetId, 'Catalogue asset ID'),
+          _field(_assetId, 'Catalog asset ID'),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _field(_share, 'Ownership share (%)', keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 || n > 100 ? 'Enter a share above 0 and up to 100%' : null; })),
             const SizedBox(width: 10),
@@ -453,7 +453,7 @@ class _RightsFormsState extends State<RightsForms> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'composition'])),
             const SizedBox(width: 10),
-            Expanded(child: _field(_assetId, 'Catalogue asset ID')),
+            Expanded(child: _field(_assetId, 'Catalog asset ID')),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _field(_licensor, 'Licensor')),
@@ -531,7 +531,7 @@ class _RightsFormsState extends State<RightsForms> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _assetTypeDropdown(const ['release_track', 'release', 'video', 'composition'])),
             const SizedBox(width: 10),
-            Expanded(child: _field(_assetId, 'Catalogue asset ID')),
+            Expanded(child: _field(_assetId, 'Catalog asset ID')),
           ]),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: _field(_claimant, 'Claimant name')),

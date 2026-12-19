@@ -1,5 +1,5 @@
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
-import 'package:my_finance/modules/space/catalog/services/catalogue_service.dart';
+import 'package:my_finance/modules/space/catalog/services/catalog_service.dart';
 import 'package:my_finance/modules/space/catalog/services/composition_service.dart';
 import 'package:my_finance/modules/space/catalog/services/royalty_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
@@ -7,31 +7,31 @@ import 'package:my_finance/modules/space/content_id/domain/entities/media_file.d
 
 class CatalogManagementData {
   const CatalogManagementData({
-    required this.catalogue,
+    required this.catalog,
     required this.compositions,
     required this.royalties,
     required this.mediaLibrary,
   });
 
-  final CatalogueService catalogue;
+  final CatalogService catalog;
   final CompositionService compositions;
   final RoyaltyService royalties;
   final MediaLibraryService mediaLibrary;
 
   Future<Map<String, Object?>> load() async {
     final values = await Future.wait<dynamic>([
-      catalogue.releaseCatalogue(),
-      catalogue.releaseTrackHealthSummary(),
+      catalog.releaseCatalog(),
+      catalog.releaseTrackHealthSummary(),
       compositions.compositions(),
-      catalogue.artists(),
+      catalog.artists(),
       royalties.allRecords(),
-      catalogue.recentCatalogueActivity(),
+      catalog.recentCatalogActivity(),
       WalletService.getWallets(),
     ]);
     final releases = values[0] as List<Map<String, Object?>>;
     final trackHealth = values[1] as Map<String, Object?>;
     final trackGroups = await Future.wait(
-      releases.map((release) => catalogue.releaseTracks(release['id'].toString())),
+      releases.map((release) => catalog.releaseTracks(release['id'].toString())),
     );
     final releaseTracks = <Map<String, Object?>>[];
     for (var i = 0; i < trackGroups.length; i++) {
@@ -39,8 +39,8 @@ class CatalogManagementData {
         releaseTracks.add({...track, 'release_title': releases[i]['title']});
       }
     }
-    final contributors = await catalogue.contributors();
-    final platforms = await catalogue.platforms();
+    final contributors = await catalog.contributors();
+    final platforms = await catalog.platforms();
     final audioFiles = await mediaLibrary.browse(mediaType: MediaType.audio, limit: 1000);
     return {
       'releases': releases,

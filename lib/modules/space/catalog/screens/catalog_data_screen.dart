@@ -7,17 +7,17 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import '../widgets/catalogue_plus_sheet.dart';
-import '../widgets/catalogue_forms.dart';
+import '../widgets/catalog_plus_sheet.dart';
+import '../widgets/catalog_forms.dart';
 import '../widgets/royalty_report.dart';
 import '../widgets/royalty_forms.dart';
-import '../widgets/catalogue_rights_form.dart';
+import '../widgets/catalog_rights_form.dart';
 import '../services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
-import '../services/catalogue_service.dart';
+import '../services/catalog_service.dart';
 import '../services/catalog_management_data.dart';
 import '../services/industry_partners_data.dart';
 import '../services/rights_management_data.dart';
@@ -31,7 +31,7 @@ part 'catalog_screen.dart';
 part 'partners_screen.dart';
 
 part 'rights_screen.dart';
-part 'catalogue_form_actions.dart';
+part 'catalog_form_actions.dart';
 
 /// Shared Catalog page host. Each page is opened through a stable key.
 class CatalogDataScreen extends StatefulWidget {
@@ -71,20 +71,20 @@ class CatalogDataScreen extends StatefulWidget {
 }
 
 class CatalogDataScreenState extends State<CatalogDataScreen> {
-  final _service = CatalogueService();
+  final _service = CatalogService();
   final _compositionService = CompositionService();
   final _royaltyService = RoyaltyService();
   final _rightsService = RightsManagementService();
   final _mediaLibrary = MediaLibraryService();
   late final _catalogManagementData = CatalogManagementData(
-    catalogue: _service,
+    catalog: _service,
     compositions: _compositionService,
     royalties: _royaltyService,
     mediaLibrary: _mediaLibrary,
   );
-  late final _industryPartnersData = IndustryPartnersData(catalogue: _service);
+  late final _industryPartnersData = IndustryPartnersData(catalog: _service);
   late final _rightsManagementData = RightsManagementData(
-    catalogue: _service,
+    catalog: _service,
     rights: _rightsService,
   );
   late String _activeTabName;
@@ -102,7 +102,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
 
   Widget _page(String page) => ValueListenableBuilder<int>(
         valueListenable: _viewRevision,
-        builder: (_, __, ___) => _cataloguePageFor(page),
+        builder: (_, __, ___) => _catalogPageFor(page),
       );
 
   bool get canGoBack =>
@@ -114,10 +114,10 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   }
 
   void _onPageRouteChanged(String? routeName) {
-    const prefix = 'catalogue:';
+    const prefix = 'catalog:';
     if (routeName == null || !routeName.startsWith(prefix)) return;
     final page = routeName.substring(prefix.length);
-    if (!_catalogueTabNames.contains(page)) return;
+    if (!_catalogTabNames.contains(page)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || page == _activeTabName) return;
       _setState(() => _activeTabName = page);
@@ -132,7 +132,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       if (navigator == null) return;
       navigator.pushAndRemoveUntil<void>(
         MaterialPageRoute<void>(
-          settings: RouteSettings(name: 'catalogue:$page'),
+          settings: RouteSettings(name: 'catalog:$page'),
           builder: (_) => _page(page),
         ),
         (route) => false,
@@ -200,7 +200,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     });
   }
 
-  static const _catalogueTabNames = [
+  static const _catalogTabNames = [
     'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Territories', 'Royalties',
     'Rights Holders', 'Ownerships', 'Licenses', 'Claims', 'Stores / Platforms', 'Royalty Reports',
   ];
@@ -217,10 +217,10 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       'Company' => 'Companies', 'Publisher' => 'Publishers', 'Label' => 'Labels',
       'Distributor' => 'Distributors', _ => 'Catalog',
     };
-    _showCataloguePage(page, addToHistory: addToHistory);
+    _showCatalogPage(page, addToHistory: addToHistory);
   }
 
-  void showCatalogueOverview() {
+  void showCatalogOverview() {
     _resetPageStack('Catalog');
   }
 
@@ -233,12 +233,12 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       _ => null,
     };
     if (page != null) {
-      _showCataloguePage(page, addToHistory: addToHistory);
+      _showCatalogPage(page, addToHistory: addToHistory);
     }
   }
 
-  void _showCataloguePage(String page, {bool addToHistory = true}) {
-    if (!_catalogueTabNames.contains(page)) return;
+  void _showCatalogPage(String page, {bool addToHistory = true}) {
+    if (!_catalogTabNames.contains(page)) return;
     if (addToHistory && page == _activeTabName) return;
     _searchController.text = page == 'Catalog'
         ? _searchQuery
@@ -249,7 +249,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       final navigator = _pageNavigatorKey.currentState;
       if (navigator == null) return;
       final route = MaterialPageRoute<void>(
-        settings: RouteSettings(name: 'catalogue:$page'),
+        settings: RouteSettings(name: 'catalog:$page'),
         builder: (_) => _page(page),
       );
       if (addToHistory) {
@@ -280,7 +280,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   Future<void> _refreshRecords() async {
     // If the initial/another load is still running, wait for it first.
     // Then always start a fresh read so a newly saved record cannot be
-    // hidden behind an older in-flight catalogue request.
+    // hidden behind an older in-flight catalog request.
     final activeLoad = _loadInProgress;
     if (activeLoad != null) {
       await activeLoad;
@@ -427,7 +427,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     }
     if (!mounted) return;
     final route = MaterialPageRoute<void>(
-      settings: const RouteSettings(name: 'catalogue:Royalty Reports'),
+      settings: const RouteSettings(name: 'catalog:Royalty Reports'),
       builder: (_) => RoyaltyReport(
         records: _royalties,
         paymentsByPayable: paymentHistory,
@@ -631,7 +631,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
                   if (action == 'edit') {
                     if (onEdit != null) { onEdit(); } else { _editNamedRecord(kind, row); }
                   } else if (action == 'delete') {
-                    if (onDelete != null) { onDelete(); } else { _deleteCatalogueRecord(kind, row); }
+                    if (onDelete != null) { onDelete(); } else { _deleteCatalogRecord(kind, row); }
                   }
                 },
                 itemBuilder: (_) => const [
@@ -688,7 +688,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
                   if (action == 'edit') {
                     _editNamedRecord('Artist', artist);
                   } else if (action == 'delete') {
-                    _deleteCatalogueRecord('Artist', artist);
+                    _deleteCatalogRecord('Artist', artist);
                   }
                 },
                 itemBuilder: (_) => const [
@@ -700,7 +700,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     );
   }
 
-  Widget _catalogueList(
+  Widget _catalogList(
     List<Map<String, Object?>> rows,
     Widget Function(Map<String, Object?>) itemBuilder,
     String emptyTitle,
@@ -805,7 +805,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     );
   }
 
-  Future<void> _deleteCatalogueRecord(String kind, Map<String, Object?> row) async {
+  Future<void> _deleteCatalogRecord(String kind, Map<String, Object?> row) async {
     final name = (row['display_name'] ?? row['title'] ?? row['name'] ?? row['distributor'] ?? row['publisher'] ?? row['rights_holder_name'] ?? row['payee_name'] ?? kind).toString();
     final confirmed = await showDialog<bool>(
       context: context,
@@ -827,12 +827,12 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       } else if (kind == 'Platform') {
         await _service.deletePlatform(row['id'].toString());
       } else {
-        await _service.deleteCatalogueRecord(kind, row['id'].toString());
+        await _service.deleteCatalogRecord(kind, row['id'].toString());
       }
       await _loadRecords();
       if (mounted) _showMessage('$kind deleted successfully.');
     } catch (error) {
-      if (mounted) _showMessage('Could not delete $kind. It may be linked to other catalogue records. $error');
+      if (mounted) _showMessage('Could not delete $kind. It may be linked to other catalog records. $error');
     }
   }
 
@@ -859,7 +859,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
               case 'Company': _editNamedRecord('Company', row); break; case 'Publisher': _editNamedRecord('Publisher', row); break; case 'Distributor': _editNamedRecord('Distributor', row); break;
               case 'Release': _editRelease(row); break; case 'Royalty': _editRoyalty(row); break;
               case 'Composition': _openForm('Composition', existing: row); break;
-            }} else if (action == 'delete') { _deleteCatalogueRecord(kind, row); } },
+            }} else if (action == 'delete') { _deleteCatalogRecord(kind, row); } },
             itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text('Edit')), PopupMenuItem(value: 'delete', child: Text('Delete'))],
           ),
         ]), const SizedBox(height: 8),
@@ -869,7 +869,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     );
   }
 
-  Future<List<Map<String, Object?>>> searchCatalogueRecords(String query) async {
+  Future<List<Map<String, Object?>>> searchCatalogRecords(String query) async {
     if (_loading || _error != null) await _loadRecords();
     final terms = query.toLowerCase().split(RegExp(r'\\s+')).where((term) => term.isNotEmpty).toList();
     final results = <Map<String, Object?>>[];
@@ -965,12 +965,12 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   }
 
 
-  static const _cataloguePageNamesByKey = CatalogDataScreen._pageNamesByKey;
+  static const _catalogPageNamesByKey = CatalogDataScreen._pageNamesByKey;
 
-  void _openCataloguePage(String pageKey) {
-    final page = _cataloguePageNamesByKey[pageKey];
-    if (page == null || !_catalogueTabNames.contains(page)) return;
-    _showCataloguePage(page);
+  void _openCatalogPage(String pageKey) {
+    final page = _catalogPageNamesByKey[pageKey];
+    if (page == null || !_catalogTabNames.contains(page)) return;
+    _showCatalogPage(page);
   }
 
   String _formatActivityTimestamp(Object? rawValue) {
@@ -1039,7 +1039,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => _openCataloguePage(item.pageKey),
+        onTap: () => _openCatalogPage(item.pageKey),
         borderRadius: BorderRadius.circular(13),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -1147,7 +1147,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
                     child: Column(children: [
                       Icon(Icons.history_rounded, size: 30, color: Theme.of(context).colorScheme.primary),
                       const SizedBox(height: 7),
-                      Text('Your latest catalogue activity will appear here.', textAlign: TextAlign.center,
+                      Text('Your latest catalog activity will appear here.', textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                     ]),
                   )
@@ -1315,14 +1315,14 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
                           }[_activeTabName]}',
                           icon: const Icon(Icons.add),
                           onPressed: () async {
-                            final catalogueKind = const {
+                            final catalogKind = const {
                               'Companies': 'Company',
                               'Publishers': 'Publisher',
                               'Labels': 'Label',
                               'Distributors': 'Distributor',
                             }[_activeTabName];
-                            if (catalogueKind != null) {
-                              await _openEmptyEntry(catalogueKind);
+                            if (catalogKind != null) {
+                              await _openEmptyEntry(catalogKind);
                               return;
                             }
                             final rightsKind = const {
@@ -1346,7 +1346,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         observers: [_pageNavigatorObserver],
         onGenerateInitialRoutes: (navigator, initialRoute) => [
           MaterialPageRoute<void>(
-            settings: RouteSettings(name: 'catalogue:${widget.initialPage}'),
+            settings: RouteSettings(name: 'catalog:${widget.initialPage}'),
             builder: (_) => _page(widget.initialPage),
           ),
         ],
@@ -1361,13 +1361,13 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     );
   }
 
-  Widget _cataloguePageFor(String page) {
+  Widget _catalogPageFor(String page) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
       return Center(child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('Catalogue could not be loaded'),
+          const Text('Catalog could not be loaded'),
           const SizedBox(height: 8),
           Text(_error!, textAlign: TextAlign.center),
           TextButton.icon(onPressed: _loadRecords, icon: const Icon(Icons.refresh), label: const Text('Retry')),

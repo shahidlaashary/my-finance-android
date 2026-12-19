@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalogue_service.dart';
+import 'package:my_finance/modules/space/content_id/application/services/fingerprint_catalog_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/fingerprint.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
@@ -50,25 +50,25 @@ void main() {
         createdAt: now,
         updatedAt: now,
       );
-      final catalogue = _ExistingVideoFingerprintCatalogue(
+      final catalog = _ExistingVideoFingerprintCatalog(
         fingerprint,
         artifact,
       );
       final engine = VideoFingerprintEngine(
         storage: StorageManager(rootDirectory: root),
         media: _MemoryVideoMediaLibrary(media),
-        catalogue: catalogue,
+        catalog: catalog,
       );
 
       expect(await engine.generate(media.id), fingerprint);
       expect(await engine.generate(media.id), fingerprint);
-      expect(catalogue.readCount, 1);
+      expect(catalog.readCount, 1);
     } finally {
       await root.delete(recursive: true);
     }
   });
 
-  test('marks a missing managed video unavailable in the media catalogue', () async {
+  test('marks a missing managed video unavailable in the media catalog', () async {
     final root = await Directory.systemTemp.createTemp('studio-video-missing-');
     try {
       final now = DateTime.utc(2026, 12, 1);
@@ -88,7 +88,7 @@ void main() {
       final engine = VideoFingerprintEngine(
         storage: StorageManager(rootDirectory: root),
         media: library,
-        catalogue: FingerprintCatalogueService(),
+        catalog: FingerprintCatalogService(),
       );
 
       await expectLater(
@@ -109,14 +109,14 @@ void main() {
       for (var i = 0; i < 12; i++)
         (3000 + i * 2000, 0x123456789abcdef0 ^ (i * 0x101010101010101)),
     ]);
-    final catalogue = _MemoryFingerprintCatalogue({
+    final catalog = _MemoryFingerprintCatalog({
       'query-fingerprint': queryBytes,
       'reference-fingerprint': referenceBytes,
     });
     final engine = VideoFingerprintEngine(
       storage: StorageManager(),
       media: MediaLibraryService(),
-      catalogue: catalogue,
+      catalog: catalog,
     );
     final now = DateTime.utc(2026, 11, 30);
     Fingerprint fingerprint(String id) => Fingerprint(
@@ -143,8 +143,8 @@ void main() {
     expect(result.isMatch, isTrue);
     expect(result.matches, 12);
     expect(result.offsetMs, 3000);
-    expect(catalogue.readCount, 1);
-    expect(catalogue.readIds, ['reference-fingerprint']);
+    expect(catalog.readCount, 1);
+    expect(catalog.readIds, ['reference-fingerprint']);
   });
 
   test('reuses checksum-verified artifacts across prepared comparisons', () async {
@@ -156,14 +156,14 @@ void main() {
       for (var i = 0; i < 12; i++)
         (3000 + i * 2000, 0x123456789abcdef0 ^ (i * 0x101010101010101)),
     ]);
-    final catalogue = _MemoryFingerprintCatalogue({
+    final catalog = _MemoryFingerprintCatalog({
       'query-cache': queryBytes,
       'reference-cache': referenceBytes,
     });
     final engine = VideoFingerprintEngine(
       storage: StorageManager(),
       media: MediaLibraryService(),
-      catalogue: catalogue,
+      catalog: catalog,
     );
     final now = DateTime.utc(2026, 11, 30);
     Fingerprint fingerprint(String id) => Fingerprint(
@@ -192,7 +192,7 @@ void main() {
 
     expect(first.matches, 12);
     expect(second.matches, 12);
-    expect(catalogue.readIds, ['query-cache', 'reference-cache']);
+    expect(catalog.readIds, ['query-cache', 'reference-cache']);
   });
 
   test('rejects artifacts with mismatched frame counts or duplicate timestamps', () async {
@@ -222,7 +222,7 @@ void main() {
     final countEngine = VideoFingerprintEngine(
       storage: StorageManager(),
       media: MediaLibraryService(),
-      catalogue: _MemoryFingerprintCatalogue(malformedArtifacts),
+      catalog: _MemoryFingerprintCatalog(malformedArtifacts),
     );
     await expectLater(
       countEngine.comparePrepared(
@@ -240,7 +240,7 @@ void main() {
     final timestampEngine = VideoFingerprintEngine(
       storage: StorageManager(),
       media: MediaLibraryService(),
-      catalogue: _MemoryFingerprintCatalogue({
+      catalog: _MemoryFingerprintCatalog({
         'query-duplicate': _videoArtifact(duplicateFrames),
         'reference-valid': _videoArtifact(validFrames),
       }),
@@ -310,8 +310,8 @@ Uint8List _videoArtifact(List<(int, int)> frames) {
   return bytes;
 }
 
-class _MemoryFingerprintCatalogue extends FingerprintCatalogueService {
-  _MemoryFingerprintCatalogue(this.artifacts);
+class _MemoryFingerprintCatalog extends FingerprintCatalogService {
+  _MemoryFingerprintCatalog(this.artifacts);
 
   final Map<String, Uint8List> artifacts;
   final List<String> readIds = [];
@@ -346,8 +346,8 @@ class _MemoryVideoMediaLibrary extends MediaLibraryService {
   }
 }
 
-class _ExistingVideoFingerprintCatalogue extends FingerprintCatalogueService {
-  _ExistingVideoFingerprintCatalogue(this.fingerprint, this.bytes);
+class _ExistingVideoFingerprintCatalog extends FingerprintCatalogService {
+  _ExistingVideoFingerprintCatalog(this.fingerprint, this.bytes);
 
   final Fingerprint fingerprint;
   final Uint8List bytes;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
-import '../../catalog/services/rights_management_service.dart';
-import '../../catalog/widgets/rights_forms.dart';
+import '../services/rights_management_service.dart';
+import '../widgets/rights_forms.dart';
 
 class ClaimsScreen extends StatefulWidget {
   const ClaimsScreen({super.key});

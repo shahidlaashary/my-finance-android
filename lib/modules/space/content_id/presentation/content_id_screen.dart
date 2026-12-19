@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
 import 'audio_match_screen.dart';
 import 'composition_match_screen.dart';
@@ -104,7 +105,7 @@ class _ContentIdScreenState extends State<ContentIdScreen> {
       );
     }
     return Scaffold(
-      appBar: AppBar(
+      appBar: SpaceAppBar(
         title: const Text('Content ID'),
         actions: [
           IconButton(

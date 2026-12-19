@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
-import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 
 extension DistributorsScreenCrud on CatalogSectionState {
   Map<String, Object?> distributorFormValues(Map<String, Object?>? existing) => {
@@ -122,7 +122,7 @@ extension DistributorsRead on CatalogSectionState {
           row: row, kind: 'Distributor', title: row['name'].toString(),
           subtitle: 'Distribution company', icon: Icons.local_shipping_outlined,
           onTap: () => showDistributor(row),
-          onEdit: () => openForm('Distributor', existing: row),
+          onEdit: () => openIndustryPartnerForm('Distributor', existing: row),
           onDelete: () => deleteDistributorsRecord(row),
         ),
         'No distributors yet', 'Manage distribution companies for your releases.',

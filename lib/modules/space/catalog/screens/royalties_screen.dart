@@ -501,10 +501,7 @@ extension RoyaltiesRead on CatalogSectionState {
             },
           ),
           const SizedBox(height: 18), Text('Net earnings by currency', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          if (totals.isEmpty) const Text('No received royalty earnings recorded yet.')
-          else
-            ...totals.entries.map(
+          ...totals.entries.map(
               (e) => Card(
                 child: ListTile(
                   leading: const Icon(Icons.account_balance_wallet_outlined),

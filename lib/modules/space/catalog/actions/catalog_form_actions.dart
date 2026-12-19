@@ -46,11 +46,6 @@ extension CatalogFormActions on CatalogSectionState {
         return releaseFormValues(existing);
       case 'Composition':
         return compositionFormValues(existing);
-      case 'Label':
-      case 'Company':
-      case 'Publisher':
-      case 'Distributor':
-        return industryPartnerFormInitialValues(kind, existing);
       default:
         throw StateError('Unsupported catalog form: $kind');
     }
@@ -63,12 +58,6 @@ Future<void> saveEntry(String kind, Map<String, Object?> data, {Map<String, Obje
         break;
       case 'Platform':
         await savePlatformEntry(kind, data, existing: existing);
-        break;
-      case 'Label':
-      case 'Company':
-      case 'Publisher':
-      case 'Distributor':
-        await saveIndustryPartnerEntry(kind, data, existing: existing);
         break;
       case 'Release':
         await saveReleaseEntry(kind, data, existing: existing);
@@ -141,6 +130,10 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
 Future<void> openEmptyEntry(String kind) async {
     if (kind == 'Contributor') {
       await openContributorProfileEditor();
+      return;
+    }
+    if (const {'Company', 'Label', 'Publisher', 'Distributor'}.contains(kind)) {
+      await openIndustryPartnerForm(kind);
       return;
     }
     if (kind == 'Royalty') {

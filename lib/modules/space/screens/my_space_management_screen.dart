@@ -128,8 +128,8 @@ class _ManagementScreenState extends State<ManagementScreen> {
             _entry(
               context,
               icon: Icons.fingerprint_rounded,
-              title: 'Content ID Management',
-              subtitle: 'Manage fingerprints and queue',
+              title: 'Content ID Manager',
+              subtitle: 'Manage content IDs, processing and reports',
               onTap: () => _open(context, const content_id.ManagementScreen()),
             ),
             const SizedBox(height: 9),

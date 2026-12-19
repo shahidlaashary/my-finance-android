@@ -318,6 +318,9 @@ Future<void> _openTrackForm(
     notesController.dispose();
   }
 
+  Future<void> _deleteTrackRecord(Map<String, Object?> row) async {
+    await _service.deleteCatalogRecord('Track', row['id'].toString());
+  }
 }
 
 

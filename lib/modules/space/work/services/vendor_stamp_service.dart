@@ -1,5 +1,5 @@
 import 'package:sqflite/sqflite.dart';
-import 'my_space_service.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 /// Vendor-owned visual stamps used only by E-Stamp agreements.
 class VendorStampService {

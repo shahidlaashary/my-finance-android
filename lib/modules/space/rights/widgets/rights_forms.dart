@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../services/agreement_territory_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_territory_service.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 
 typedef RightsFormSave = Future<void> Function(Map<String, Object?> values);

@@ -10,8 +10,8 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:image/image.dart' as img;
 import 'package:pdfx/pdfx.dart' as pdfx;
 import 'package:printing/printing.dart';
-import 'package:my_finance/modules/space/services/agreement_mode_service.dart';
-import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_mode_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_template_document_service.dart';
 
 /// Agreement-specific saved data aur latest saved Agreement Mode settings se PDF banata hai.
 

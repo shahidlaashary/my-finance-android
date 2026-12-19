@@ -7,7 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import 'package:my_finance/core/files/attachment_service.dart';
-import 'package:my_finance/modules/space/services/documents_service.dart';
+import 'package:my_finance/modules/space/documents/services/documents_service.dart';
 import 'package:my_finance/shared/widgets/attachment_section.dart';
 
 class _DocumentCategoryField {

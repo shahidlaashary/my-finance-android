@@ -18,14 +18,14 @@ import 'package:my_finance/features/settings/services/font_library_service.dart'
 import 'package:image/image.dart' as img;
 import 'package:my_finance/core/files/attachment_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/widgets/e_stamp_vendor_editor.dart';
-import 'package:my_finance/modules/space/services/agreement_template_service.dart';
-import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
-import 'package:my_finance/modules/space/screens/template_editor_screen.dart' show AgreementTemplateEmbedBuilder;
-import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
-import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
-import 'package:my_finance/modules/space/services/agreement_mode_service.dart';
-import 'package:my_finance/modules/space/services/vendor_stamp_service.dart';
+import 'package:my_finance/modules/space/work/widgets/e_stamp_vendor_editor.dart';
+import 'package:my_finance/modules/space/work/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_template_document_service.dart';
+import 'package:my_finance/modules/space/work/screens/template_editor_screen.dart' show AgreementTemplateEmbedBuilder;
+import 'package:my_finance/modules/space/work/services/agreement_pdf_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_territory_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_mode_service.dart';
+import 'package:my_finance/modules/space/work/services/vendor_stamp_service.dart';
 
 String _agreementUiText(String english, String urdu) =>
     LanguageSettingsService.instance.locale.value.languageCode == 'ur'

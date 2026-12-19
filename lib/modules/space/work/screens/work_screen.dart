@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/screens/agreements_screen.dart';
+import 'package:my_finance/modules/space/work/screens/agreements_screen.dart';
 
 /// My Space ke Work tab mein agreements workspace dikhata hai.
 class WorkScreen extends StatefulWidget {

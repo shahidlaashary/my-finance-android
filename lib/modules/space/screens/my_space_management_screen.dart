@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/screens/agreement_modes_screen.dart';
-import 'package:my_finance/modules/space/screens/agreement_templates_screen.dart';
-import 'package:my_finance/modules/space/screens/manage_vendors_screen.dart';
-import 'package:my_finance/modules/space/screens/import_export_screen.dart';
+import 'package:my_finance/modules/space/work/screens/agreement_modes_screen.dart';
+import 'package:my_finance/modules/space/work/screens/agreement_templates_screen.dart';
+import 'package:my_finance/modules/space/work/screens/manage_vendors_screen.dart';
+import 'package:my_finance/modules/space/documents/screens/import_export_screen.dart';
 import 'package:my_finance/modules/space/industry_partners/screens/industry_partners_screen.dart';
 import 'package:my_finance/modules/space/screens/reports_center_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_management_screen.dart';

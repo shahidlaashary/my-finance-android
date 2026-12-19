@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/services/agreement_territory_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_territory_service.dart';
 
 class RightsManagementService {
   RightsManagementService({Future<Database> Function()? databaseProvider})

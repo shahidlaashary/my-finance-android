@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/services/space_import_export_service.dart';
+import 'package:my_finance/modules/space/documents/services/space_import_export_service.dart';
 
 /// Shared My Space import and export workspace.
 class ImportExportScreen extends StatefulWidget {

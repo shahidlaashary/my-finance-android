@@ -3,9 +3,9 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../services/vendor_stamp_service.dart';
-import '../services/my_space_service.dart';
-import '../services/agreement_mode_service.dart';
+import 'package:my_finance/modules/space/work/services/vendor_stamp_service.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_mode_service.dart';
 
 /// Stamp library opened from My Space > Work > Agreement Mode Settings.
 class VendorStampsScreen extends StatefulWidget {

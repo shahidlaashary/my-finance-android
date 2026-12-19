@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
-import 'package:my_finance/modules/space/services/agreement_template_service.dart';
-import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
-import 'package:my_finance/modules/space/screens/template_editor_screen.dart';
+import 'package:my_finance/modules/space/work/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_template_document_service.dart';
+import 'package:my_finance/modules/space/work/screens/template_editor_screen.dart';
 
 /// Manage every agreement template. Each template title is its Agreement Reason.
 class AgreementTemplatesScreen extends StatefulWidget {

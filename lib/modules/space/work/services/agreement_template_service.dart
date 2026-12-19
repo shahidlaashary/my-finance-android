@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_template_document_service.dart';
 
 /// Manages reusable agreement template content for each Agreement Reason.
 class AgreementTemplateService {

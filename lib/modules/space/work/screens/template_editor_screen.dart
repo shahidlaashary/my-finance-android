@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/features/settings/services/font_library_service.dart';
-import 'package:my_finance/modules/space/services/agreement_template_document_service.dart';
-import 'package:my_finance/modules/space/services/agreement_template_service.dart';
-import 'package:my_finance/modules/space/services/inpage_import_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_template_document_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_template_service.dart';
+import 'package:my_finance/modules/space/work/services/inpage_import_service.dart';
 
 /// Reusable mobile-first rich document editor for Add and Edit Agreement
 /// Template. Document structure is persisted as Quill Delta JSON in the

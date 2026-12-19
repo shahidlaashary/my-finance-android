@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:my_finance/modules/space/screens/space_documents_screen.dart';
-import 'package:my_finance/modules/space/screens/work_screen.dart';
-import 'package:my_finance/modules/space/screens/agreements_screen.dart';
+import 'package:my_finance/modules/space/documents/screens/space_documents_screen.dart';
+import 'package:my_finance/modules/space/work/screens/work_screen.dart';
+import 'package:my_finance/modules/space/work/screens/agreements_screen.dart';
 import 'package:my_finance/modules/space/screens/my_space_management_screen.dart';
 import 'package:my_finance/modules/space/ai_music/presentation/screens/ai_music_screen.dart';
 import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';

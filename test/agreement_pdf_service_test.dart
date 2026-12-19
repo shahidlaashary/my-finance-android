@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:my_finance/modules/space/services/agreement_pdf_service.dart';
-import 'package:my_finance/modules/space/services/agreement_mode_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_pdf_service.dart';
+import 'package:my_finance/modules/space/work/services/agreement_mode_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

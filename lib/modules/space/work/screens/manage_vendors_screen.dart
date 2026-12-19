@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
-import 'package:my_finance/modules/space/widgets/e_stamp_vendor_editor.dart';
+import 'package:my_finance/modules/space/work/widgets/e_stamp_vendor_editor.dart';
 import 'vendor_stamps_screen.dart';
 
 class ManageVendorsScreen extends StatefulWidget {

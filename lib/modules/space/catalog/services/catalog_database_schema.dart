@@ -253,30 +253,8 @@ class CatalogDatabaseSchema {
       )
     ''');
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS royalty_payable (
-        id TEXT PRIMARY KEY,
-        received_id TEXT,
-        recipient_type TEXT NOT NULL CHECK (recipient_type IN ('artist', 'label', 'rights_holder')),
-        recipient_id TEXT NOT NULL,
-        recipient_name TEXT NOT NULL,
-        asset_type TEXT NOT NULL,
-        asset_id TEXT NOT NULL,
-        asset_name TEXT NOT NULL,
-        share_percent REAL NOT NULL CHECK (share_percent > 0 AND share_percent <= 100),
-        payable_amount REAL NOT NULL CHECK (payable_amount > 0),
-        paid_amount REAL NOT NULL DEFAULT 0 CHECK (paid_amount >= 0),
-        remaining_amount REAL NOT NULL CHECK (remaining_amount >= 0),
-        currency_code TEXT NOT NULL,
-        status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'partial', 'paid')),
-        notes TEXT,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      )
-    ''');
-    await db.execute('''
       CREATE TABLE IF NOT EXISTS royalty_payments (
         id TEXT PRIMARY KEY,
-        payable_id TEXT NOT NULL,
         amount REAL NOT NULL CHECK (amount > 0),
         payment_date TEXT NOT NULL,
         wallet_id INTEGER NOT NULL,
@@ -284,15 +262,13 @@ class CatalogDatabaseSchema {
         reference TEXT,
         notes TEXT,
         receipt_number TEXT NOT NULL UNIQUE,
-        recipient_type TEXT NOT NULL,
+        recipient_type TEXT NOT NULL CHECK (recipient_type IN ('artist', 'label', 'rights_holder')),
+        recipient_id TEXT NOT NULL,
         recipient_name TEXT NOT NULL,
         asset_name TEXT NOT NULL,
         wallet_name TEXT NOT NULL,
-        total_payable REAL NOT NULL,
-        paid_before REAL NOT NULL,
-        remaining_after REAL NOT NULL,
-        created_at TEXT NOT NULL,
-        FOREIGN KEY (payable_id) REFERENCES royalty_payable(id) ON DELETE RESTRICT
+        currency_code TEXT NOT NULL,
+        created_at TEXT NOT NULL
       )
     ''');
     await db.execute('''
@@ -387,9 +363,7 @@ class CatalogDatabaseSchema {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_claim_evidence_claim ON claim_evidence(claim_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_claim_events_claim ON claim_events(claim_id, created_at DESC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_received_date ON royalty_received(received_date DESC)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_received ON royalty_payable(received_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payable_recipient ON royalty_payable(recipient_type, recipient_id)');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payments_payable ON royalty_payments(payable_id, payment_date DESC)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_royalty_payments_date ON royalty_payments(payment_date DESC)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_catalog_platforms_name ON catalog_platforms(name COLLATE NOCASE)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_release_platforms_platform ON release_platforms(platform_id)');
     await db.execute('CREATE INDEX IF NOT EXISTS idx_releases_title ON releases(title COLLATE NOCASE)');

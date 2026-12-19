@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/catalog_service.dart';
 import '../services/composition_service.dart';
 import '../services/royalty_service.dart';
+import 'package:my_finance/modules/space/industry_partners/services/industry_partners_service.dart';
 
 class CatalogTabScreen extends StatefulWidget {
   const CatalogTabScreen({super.key, required this.onOpenPage});
@@ -11,6 +12,7 @@ class CatalogTabScreen extends StatefulWidget {
 }
 class CatalogTabScreenState extends State<CatalogTabScreen> {
   final _catalog = CatalogService();
+  final _industryPartners = IndustryPartnersService();
   final _compositions = CompositionService();
   final _royalties = RoyaltyService();
   bool _loading = true;
@@ -20,8 +22,8 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
   List<Map<String, Object?>> _activity = [];
   Future<List<Map<String, Object?>>> searchCatalogRecords(String query) async {
     final values = await Future.wait<dynamic>([
-      _catalog.artists(), _catalog.labels(), _catalog.companies(),
-      _catalog.distributors(), _catalog.releaseCatalog(),
+      _catalog.artists(), _industryPartners.labels(), _industryPartners.companies(),
+      _industryPartners.distributors(), _catalog.releaseCatalog(),
       _compositions.compositions(), _royalties.allRecords(),
     ]);
     final results = <Map<String, Object?>>[];

@@ -9,7 +9,6 @@ import 'package:path_provider/path_provider.dart';
 import '../widgets/catalog_plus_sheet.dart';
 import '../widgets/catalog_forms.dart';
 import '../widgets/royalty_forms.dart';
-import '../widgets/royalty_report.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import '../services/catalog_service.dart';
@@ -520,12 +519,105 @@ extension RoyaltiesRead on CatalogSectionState {
           const SizedBox(height: 12),
           Card(child: ListTile(leading: const Icon(Icons.account_balance_outlined), title: const Text('Total payable'), trailing: Text(totalPayable.toStringAsFixed(2)))),
           Card(child: ListTile(leading: const Icon(Icons.description_outlined), title: const Text('Statements attached'), trailing: Text(received.where((r) => (r['statement_path']?.toString().isNotEmpty ?? false)).length.toString()))),
-          const SizedBox(height: 8),
-          RoyaltyReport(
-            records: royalties,
-            embedded: true,
-            showRecords: false,
-          ),
+          const SizedBox(height: 18),
+          Text('Reports', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          Text('Filters', style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 10),
+          Builder(builder: (context) {
+            final currencies = royalties
+                .map((r) => r['currency_code']?.toString().toUpperCase() ?? '')
+                .where((v) => v.isNotEmpty).toSet().toList()..sort();
+            final now = DateTime.now();
+            final cutoff = royaltyReportPeriod == '30 days'
+                ? now.subtract(const Duration(days: 30))
+                : royaltyReportPeriod == '90 days'
+                    ? now.subtract(const Duration(days: 90))
+                    : royaltyReportPeriod == '12 months'
+                        ? DateTime(now.year - 1, now.month, now.day)
+                        : null;
+            final reportRows = royalties.where((row) {
+              final kind = row['record_type']?.toString() ?? '';
+              if (royaltyReportType == 'Received' && kind != 'received') return false;
+              if (royaltyReportType == 'Payable' && kind != 'payable') return false;
+              if (royaltyReportCurrency != 'All' &&
+                  row['currency_code']?.toString().toUpperCase() != royaltyReportCurrency) return false;
+              if (cutoff != null) {
+                final rawDate = (row['received_date'] ?? row['created_at'])?.toString();
+                final date = rawDate == null ? null : DateTime.tryParse(rawDate);
+                if (date == null || date.isBefore(cutoff)) return false;
+              }
+              return true;
+            }).toList();
+            final reportTotals = <String, Map<String, double>>{};
+            for (final row in reportRows) {
+              final code = row['currency_code']?.toString().toUpperCase() ?? '???';
+              final summary = reportTotals.putIfAbsent(code, () => {
+                'received': 0, 'payable': 0, 'paid': 0, 'remaining': 0,
+              });
+              if (row['record_type'] == 'received') {
+                summary['received'] = summary['received']! +
+                    ((row['net_amount'] as num?)?.toDouble() ?? 0);
+              } else {
+                summary['payable'] = summary['payable']! +
+                    ((row['payable_amount'] as num?)?.toDouble() ?? 0);
+                summary['paid'] = summary['paid']! +
+                    ((row['paid_amount'] as num?)?.toDouble() ?? 0);
+                summary['remaining'] = summary['remaining']! +
+                    ((row['remaining_amount'] as num?)?.toDouble() ?? 0);
+              }
+            }
+            Widget reportFilter(String label, String value, List<String> options,
+                    ValueChanged<String?> onChanged) =>
+                DropdownButtonFormField<String>(
+                  value: value,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: label,
+                    border: const OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                  items: options.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                  onChanged: onChanged,
+                );
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: reportFilter('Record type', royaltyReportType,
+                    const ['All', 'Received', 'Payable'],
+                    (v) => setState(() => royaltyReportType = v ?? 'All'))),
+                const SizedBox(width: 8),
+                Expanded(child: reportFilter('Currency', royaltyReportCurrency,
+                    ['All', ...currencies],
+                    (v) => setState(() => royaltyReportCurrency = v ?? 'All'))),
+              ]),
+              const SizedBox(height: 8),
+              reportFilter('Period', royaltyReportPeriod,
+                  const ['All time', '30 days', '90 days', '12 months'],
+                  (v) => setState(() => royaltyReportPeriod = v ?? 'All time')),
+              const SizedBox(height: 18),
+              Text('Totals by currency', style: Theme.of(context).textTheme.titleMedium),
+              if (reportTotals.isEmpty)
+                const Card(child: Padding(
+                  padding: EdgeInsets.all(14),
+                  child: Text('No royalty records match these filters.'),
+                ))
+              else
+                ...reportTotals.entries.map((entry) => Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(entry.key, style: Theme.of(context).textTheme.titleSmall),
+                      const SizedBox(height: 8),
+                      Text('Royalty received: ${entry.value['received']!.toStringAsFixed(2)}'),
+                      Text('Artist payable: ${entry.value['payable']!.toStringAsFixed(2)}'),
+                      Text('Paid to artists: ${entry.value['paid']!.toStringAsFixed(2)}'),
+                      Text('Outstanding: ${entry.value['remaining']!.toStringAsFixed(2)}',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    ]),
+                  ),
+                )),
+            ]);
+          }),
           const SizedBox(height: 18),
           Text('Royalty Records', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 10),

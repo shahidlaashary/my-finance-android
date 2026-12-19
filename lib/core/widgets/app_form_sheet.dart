@@ -143,7 +143,8 @@ class AppFormSheetHeader extends StatelessWidget {
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 4)],
           Expanded(
-            child: Center(
+            child: Align(
+              alignment: Alignment.centerLeft,
               child: Text(
                 title,
                 maxLines: 1,

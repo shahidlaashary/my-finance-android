@@ -50,7 +50,10 @@ class CatalogManagementData {
       'releaseTracksMissingIsrc': (trackHealth['missing_isrc'] as num?)?.toInt() ?? 0,
       'compositions': values[2] as List<Map<String, Object?>>,
       'artists': values[3] as List<Map<String, Object?>>,
-      'royalties': values[4] as List<Map<String, Object?>>,
+      'royalties': [
+        ...(values[4] as List<Map<String, Object?>>),
+        ...(values[6] as List<Map<String, Object?>>).map((payment) => <String, Object?>{...payment, 'record_type': 'paid'}),
+      ],
       'recentActivity': values[5] as List<Map<String, Object?>>,
       'royaltyPayments': values[6] as List<Map<String, Object?>>,
       'wallets': values[7] as List<Map<String, dynamic>>,

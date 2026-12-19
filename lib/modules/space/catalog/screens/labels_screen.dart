@@ -62,9 +62,17 @@ extension _LabelsRead on CatalogDataScreenState {
 }
 
 class LabelsScreen extends StatelessWidget {
-  const LabelsScreen({super.key});
+  const LabelsScreen({super.key, this.initialAction, this.initialSearchResult});
+
+  final String? initialAction;
+  final Map<String, Object?>? initialSearchResult;
 
   @override
   Widget build(BuildContext context) =>
-      const CatalogDataScreen(initialPage: 'Labels', showAppBar: true);
+      CatalogDataScreen(
+        initialPage: 'Labels',
+        showAppBar: true,
+        initialAction: initialAction,
+        initialSearchResult: initialSearchResult,
+      );
 }

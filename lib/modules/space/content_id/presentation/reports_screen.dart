@@ -38,13 +38,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
       final document = pw.Document();
       final generated = report.generatedAt.toLocal().toString().split('.').first;
       final sections = <List<String>>[
-        ['MEDIA LIBRARY', 'Total files', report.media.toString()],
         ['MEDIA LIBRARY', 'Audio files', report.audio.toString()],
         ['MEDIA LIBRARY', 'Video files', report.video.toString()],
-        ['IDENTIFICATION', 'Fingerprints generated', report.fingerprints.toString()],
-        ['IDENTIFICATION', 'Saved comparisons', report.comparisons.toString()],
-        ['PROCESSING', 'Active jobs', report.pendingJobs.toString()],
-        ['PROCESSING', 'Failed jobs', report.failedJobs.toString()],
       ];
       document.addPage(
         pw.MultiPage(
@@ -324,13 +319,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                 ),
                 _section(context, 'Media library', [
-                  ('Total media', data.media, Icons.perm_media_outlined),
                   ('Audio', data.audio, Icons.music_note_rounded),
                   ('Video', data.video, Icons.video_library_outlined),
-                  ('Fingerprints', data.fingerprints, Icons.fingerprint_rounded),
-                ]),
-                _section(context, 'Identification', [
-                  ('Comparisons', data.comparisons, Icons.compare_arrows_rounded),
                 ]),
                 _detailSection(
                   context,
@@ -350,10 +340,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   }).toList(),
                   emptyText: 'No Content ID comparisons have been saved yet.',
                 ),
-                _section(context, 'Processing', [
-                  ('Active jobs', data.pendingJobs, Icons.pending_actions_rounded),
-                  ('Failed jobs', data.failedJobs, Icons.error_outline_rounded),
-                ]),
                 const SizedBox(height: 14),
                 Text(
                   'Counts are read from the local Studio database. They are activity indicators, not legal verification or proof of copyright ownership.',

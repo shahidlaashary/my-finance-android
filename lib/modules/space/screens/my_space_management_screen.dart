@@ -18,12 +18,14 @@ class ManagementScreen extends StatefulWidget {
     this.onOpenCatalogManagement,
     this.onOpenRightsPage,
     this.onOpenRoyaltyReport,
+    this.onOpenReports,
   });
 
   final ValueChanged<String>? onOpenCatalogEntity;
   final ValueChanged<String>? onOpenCatalogManagement;
   final ValueChanged<String>? onOpenRightsPage;
   final VoidCallback? onOpenRoyaltyReport;
+  final VoidCallback? onOpenReports;
 
   @override
   State<ManagementScreen> createState() => _ManagementScreenState();
@@ -40,6 +42,7 @@ class _ManagementScreenState extends State<ManagementScreen> {
   Widget _catalogManagementScreen() => CatalogManagementScreen(
         onOpenPage: (page) => widget.onOpenCatalogManagement?.call(page),
         onOpenRoyaltyReport: () => widget.onOpenRoyaltyReport?.call(),
+        onOpenReports: () => widget.onOpenReports?.call(),
       );
 
   Widget _industryPartnersScreen(BuildContext context) => IndustryPartnersScreen(

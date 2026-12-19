@@ -677,7 +677,7 @@ internal class AiMusicNativeEngine(
 
     /**
      * Only explicitly supported ACE-Step profiles are permitted here.
-     * Large 22 GB-class models (including MiniMax Music 3) are not catalogd
+     * Large 22 GB-class models (including MiniMax Music 3) are not cataloged
      * by this app and cannot enter the download path.
      */
     private fun aceStepAssets(modelKey: String): List<ModelConstant> {

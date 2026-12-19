@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'catalog_reports_screen.dart';
 
 /// Entry point for the existing Catalog management areas.
 /// Each item opens its existing catalog list and CRUD flow.
@@ -8,10 +7,12 @@ class CatalogManagementScreen extends StatelessWidget {
     super.key,
     required this.onOpenPage,
     required this.onOpenRoyaltyReport,
+    required this.onOpenReports,
   });
 
   final ValueChanged<String> onOpenPage;
   final VoidCallback onOpenRoyaltyReport;
+  final VoidCallback onOpenReports;
 
   static const _entries = <({String title, String subtitle, String pageKey, IconData icon})>[
     (title: 'Artists', subtitle: 'Manage existing artist profiles', pageKey: 'artists', icon: Icons.person_outline_rounded),
@@ -37,11 +38,7 @@ class CatalogManagementScreen extends StatelessWidget {
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CatalogReportsScreen(),
-                  ),
-                ),
+                onTap: onOpenReports,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                   child: Row(

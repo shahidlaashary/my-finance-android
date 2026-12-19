@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -5,7 +7,7 @@ import 'package:printing/printing.dart';
 class RoyaltyReceiptService {
   const RoyaltyReceiptService._();
 
-  static Future<void> share(Map<String, Object?> payment) async {
+  static Future<Uint8List> buildPdf(Map<String, Object?> payment) async {
     final doc = pw.Document();
     final currency = (payment['currency_code'] ?? '').toString();
     final amount = (payment['amount'] as num?)?.toDouble() ?? 0;
@@ -55,9 +57,12 @@ class RoyaltyReceiptService {
         ],
       ),
     ));
-    final bytes = await doc.save();
+    return doc.save();
+  }
+
+  static Future<void> share(Map<String, Object?> payment) async {
     await Printing.sharePdf(
-      bytes: bytes,
+      bytes: await buildPdf(payment),
       filename: 'royalty_receipt_${payment['receipt_number'] ?? 'payment'}.pdf',
     );
   }

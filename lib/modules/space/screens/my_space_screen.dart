@@ -14,6 +14,7 @@ import 'package:my_finance/modules/space/content_id/presentation/content_id_scre
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_data_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalty_reports_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_reports_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_management_hub_screen.dart';
 import 'package:my_finance/modules/space/catalog/services/rights_management_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/rights_reports_screen.dart';
@@ -179,6 +180,14 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                 : RightsManagementScreen.page(kind);
             _tabNavigatorKeys[originTab]?.currentState?.push<void>(
               MaterialPageRoute<void>(builder: (_) => destination),
+            );
+          },
+          onOpenReports: () {
+            if (!mounted) return;
+            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const CatalogReportsScreen(),
+              ),
             );
           },
           onOpenRoyaltyReport: () {

@@ -11,7 +11,7 @@ import '../widgets/royalty_forms.dart';
 import 'package:my_finance/modules/space/content_id/domain/entities/media_file.dart';
 import '../services/catalog_service.dart';
 import '../services/catalog_management_data.dart';
-import '../services/industry_partners_data.dart';
+import 'package:my_finance/modules/space/industry_partners/services/industry_partners_data.dart';
 import '../services/royalty_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
 import 'distribution_management_screen.dart';

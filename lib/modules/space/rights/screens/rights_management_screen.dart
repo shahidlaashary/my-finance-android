@@ -8,8 +8,8 @@ import 'territories_screen.dart';
 import 'reports_screen.dart';
 
 /// Rights section hub. Record CRUD lives in each dedicated Rights screen.
-class RightsHubScreen extends StatelessWidget {
-  const RightsHubScreen({super.key});
+class RightsScreen extends StatelessWidget {
+  const RightsScreen({super.key});
 
   Future<void> _open(BuildContext context, Widget screen) async {
     await Navigator.of(context, rootNavigator: true).push(

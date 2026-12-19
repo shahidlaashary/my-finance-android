@@ -165,15 +165,6 @@ class _ManagementScreenState extends State<ManagementScreen>
     }
   }
 
-  String _size(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    }
-    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
-  }
-
   Color _statusColor(BuildContext context, String status) {
     final colors = Theme.of(context).colorScheme;
     switch (status) {
@@ -359,16 +350,6 @@ class _ManagementScreenState extends State<ManagementScreen>
             children: [
               Text('System health',
                   style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 9),
-              _metric(context, 'Content ID database',
-                  'Connected',
-                  Icons.storage_rounded),
-              const SizedBox(height: 9),
-              _metric(context, 'Database schema', 'Fresh V1',
-                  Icons.data_object_rounded),
-              const SizedBox(height: 9),
-              _metric(context, 'Managed storage', _size(health.totalManagedBytes),
-                  Icons.folder_open_rounded),
               const SizedBox(height: 9),
               _metric(context, 'Media records',
                   health.registeredMediaCount.toString(),

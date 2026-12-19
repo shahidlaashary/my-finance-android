@@ -172,9 +172,9 @@ Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
     bool showValidationErrors = false;
     final remainingAmount = (record['remaining_amount'] as num?)?.toDouble() ?? 0;
     final currency = record['currency_code']?.toString().toUpperCase() ?? '';
-    final availableWallets = wallets.where((wallet) =>
+    final matchingWallets = wallets.where((wallet) =>
       (wallet['currency'] ?? 'PKR').toString().toUpperCase() == currency).toList();
-    int? walletId = availableWallets.isEmpty ? null : (availableWallets.first['id'] as num).toInt();
+    int? walletId = matchingWallets.isEmpty ? null : (matchingWallets.first['id'] as num).toInt();
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -286,14 +286,14 @@ Future<void> recordRoyaltyPayment(Map<String, Object?> record) async {
                   errorStyle: const TextStyle(height: 0, fontSize: 0),
                   constraints: const BoxConstraints.tightFor(height: 52),
                 ),
-                items: availableWallets.map((wallet) => DropdownMenuItem<int>(
+                items: matchingWallets.map((wallet) => DropdownMenuItem<int>(
                   value: (wallet['id'] as num).toInt(),
                   child: Text(wallet['name']?.toString() ?? 'Wallet'),
                 )).toList(),
                 onChanged: (value) => setDialogState(() => walletId = value),
                 validator: (value) => value == null ? 'Select a payment wallet.' : null,
               ),
-              if (availableWallets.isEmpty)
+              if (matchingWallets.isEmpty)
                 const Padding(padding: EdgeInsets.only(top: 8),
                   child: Text('No wallet with matching currency is available.')),
             ]),

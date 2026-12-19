@@ -19,21 +19,6 @@ import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
 import 'package:my_finance/modules/space/content_id/application/services/media_library_service.dart';
-import 'catalog_screen.dart';
-import 'catalog_list.dart';
-import 'partners_screen.dart';
-import 'catalog_form_actions.dart';
-import 'artists_screen.dart';
-import 'stores_platforms_screen.dart';
-import 'releases_screen.dart';
-import 'compositions_screen.dart';
-import 'tracks_screen.dart';
-import 'contributors_screen.dart';
-import 'royalties_screen.dart';
-import 'labels_screen.dart';
-import 'companies_screen.dart';
-import 'publishers_screen.dart';
-import 'distributors_screen.dart';
 import 'catalog_data_screen.dart';
 
 extension CatalogFormActions on CatalogDataScreenState {

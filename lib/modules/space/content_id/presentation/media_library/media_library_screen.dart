@@ -390,7 +390,7 @@ class _ContentIdMediaLibraryScreenState extends State<MediaLibraryScreen> {
                       ),
                     ],
                     icon: const Icon(Icons.add_rounded),
-                  ),,
+          ),
           IconButton(
             tooltip: 'Refresh',
             onPressed: _load,

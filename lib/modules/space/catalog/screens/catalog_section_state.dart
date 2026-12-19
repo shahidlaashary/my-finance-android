@@ -112,7 +112,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   }
   bool loading = true;
   String royaltyActiveView = 'overview';
-  String royaltyRecordsTab = 'income';
+  String royaltyRecordsTab = 'received';
   String royaltyReportType = 'All';
   String royaltyReportCurrency = 'All';
   String royaltyReportPeriod = 'All time';

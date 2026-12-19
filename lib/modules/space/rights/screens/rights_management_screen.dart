@@ -51,7 +51,7 @@ class RightsManagementScreen extends StatelessWidget {
                 leading: const Icon(Icons.analytics_outlined),
                 title: const Text('Reports'),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _open(context, const RightsReportsScreen()),
+                onTap: () => _open(context, const RightsReportsScreen(title: 'Rights Reports')),
               ),
             );
           }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_section_state.dart';
 import 'package:my_finance/modules/space/catalog/widgets/catalog_list.dart';
-import 'package:my_finance/modules/space/catalog/actions/catalog_form_actions.dart';
+import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 
 extension PublishersScreenCrud on CatalogSectionState {
   Map<String, Object?> publisherFormValues(Map<String, Object?>? existing) => {
@@ -117,7 +117,7 @@ extension PublishersRead on CatalogSectionState {
           row: row, kind: 'Publisher', title: row['name'].toString(),
           subtitle: 'Publishing company', icon: Icons.account_balance_outlined,
           onTap: () => showPublisher(row),
-          onEdit: () => openForm('Publisher', existing: row),
+          onEdit: () => openIndustryPartnerForm('Publisher', existing: row),
           onDelete: () => deletePublishersRecord(row),
         ),
         'No publishers yet', 'Manage independent publishing companies used by compositions.',

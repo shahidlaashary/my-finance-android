@@ -65,6 +65,11 @@ extension _ReleaseCrud on CatalogDataScreenState {
   }
 }
 
+
+extension _ReleasesRead on CatalogDataScreenState {
+  Widget _releasesPage() => _catalogList(_visibleRows(_releases, 'Releases'), (release) => _namedEntityListTile(row: release, kind: 'Release', title: release['title'].toString(), subtitle: '${release['release_type']} • ${release['track_count']} tracks • UPC: ${release['upc']?.toString() ?? 'Not assigned'}', icon: Icons.album_outlined, onTap: () => _showRelease(release), onEdit: () => _editRelease(release)), 'No releases yet', 'Add a Single, EP or Album to start your music catalog.', Icons.album_outlined, tabName: 'Releases', listLayout: true);
+}
+
 /// Dedicated entry page for Releases records.
 class ReleasesScreen extends StatelessWidget {
   const ReleasesScreen({super.key});

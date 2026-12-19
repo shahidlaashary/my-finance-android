@@ -178,6 +178,7 @@ extension CatalogSharedLists on CatalogSectionState {
     required VoidCallback onTap,
     VoidCallback? onEdit,
     VoidCallback? onDelete,
+    VoidCallback? onTakedown,
   }) {
     final selected = selectedRecords[kind]?.contains(row['id'].toString()) ?? false;
     return Card(
@@ -218,13 +219,17 @@ extension CatalogSharedLists on CatalogSectionState {
                 onSelected: (action) {
                   if (action == 'edit') {
                     if (onEdit != null) { onEdit(); } else { editNamedRecord(kind, row); }
+                  } else if (action == 'takedown' && onTakedown != null) {
+                    onTakedown();
                   } else if (action == 'delete') {
                     if (onDelete != null) { onDelete(); } else { deleteCatalogRecord(kind, row); }
                   }
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                  if (onTakedown != null)
+                    const PopupMenuItem(value: 'takedown', child: Text('Takedown')),
+                  const PopupMenuItem(value: 'delete', child: Text('Delete')),
                 ],
               ),
       ),

@@ -98,7 +98,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     viewRevision.value++;
   }
 
-  Widget page(String page) => ValueListenableBuilder<int>(
+  Widget buildPage(String page) => ValueListenableBuilder<int>(
         valueListenable: viewRevision,
         builder: (_, __, ___) => catalogPageFor(page),
       );
@@ -131,7 +131,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
       navigator.pushAndRemoveUntil<void>(
         MaterialPageRoute<void>(
           settings: RouteSettings(name: 'catalog:$page'),
-          builder: (_) => page(page),
+          builder: (_) => buildPage(page),
         ),
         (route) => false,
       );

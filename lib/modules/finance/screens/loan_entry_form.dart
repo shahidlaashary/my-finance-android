@@ -117,7 +117,7 @@ class _LoanEntryFormState extends State<LoanEntryForm> {
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_wallets.isEmpty) return const Center(child: Text('Add a wallet first.'));
-    return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(18, 4, 18, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Form(key: _key, child: SingleChildScrollView(primary: false, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SegmentedButton<String>(
         showSelectedIcon: false,
         style: ButtonStyle(

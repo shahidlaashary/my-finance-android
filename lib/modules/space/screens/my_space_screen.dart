@@ -20,7 +20,6 @@ import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalty_reports_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/rights_management_hub_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
@@ -1040,8 +1039,14 @@ class _RightsTabScreenState extends State<_RightsTabScreen> {
       callback(pageKey);
       return;
     }
-    final page = RightsManagementScreen.pageForKey(pageKey);
-    if (page == null) return;
+    final Widget page = switch (pageKey) {
+      'rights_holders' => const rights_pages.RightsHolderScreen(),
+      'ownerships' => const rights_pages.OwnershipScreen(),
+      'licenses' => const rights_pages.LicenseScreen(),
+      'claims' => const rights_pages.ClaimsScreen(),
+      'territories' => const rights_pages.TerritoriesScreen(),
+      _ => throw ArgumentError.value(pageKey, 'pageKey', 'Unknown Rights page'),
+    };
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     if (mounted) await _loadOverview();
   }

@@ -35,6 +35,10 @@ part 'compositions_screen.dart';
 part 'tracks_screen.dart';
 part 'contributors_screen.dart';
 part 'royalties_screen.dart';
+part 'labels_screen.dart';
+part 'companies_screen.dart';
+part 'publishers_screen.dart';
+part 'distributors_screen.dart';
 
 /// Shared Catalog page host. Each page is opened through a stable key.
 class CatalogDataScreen extends StatefulWidget {
@@ -802,9 +806,20 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
         case 'Track':
           await this._deleteTrackRecord(row);
           break;
-        default:
-          await this._deleteIndustryPartnerRecord(kind, row);
+        case 'Label':
+          await this._deleteLabelsScreenRecord(row);
           break;
+        case 'Company':
+          await this._deleteCompaniesScreenRecord(row);
+          break;
+        case 'Publisher':
+          await this._deletePublishersScreenRecord(row);
+          break;
+        case 'Distributor':
+          await this._deleteDistributorsScreenRecord(row);
+          break;
+        default:
+          throw StateError('Unsupported Catalog record type: $kind');
       }
       await _loadRecords();
       if (mounted) _showMessage('$kind deleted successfully.');

@@ -111,6 +111,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
   }
   bool loading = true;
   String royaltyActiveView = 'overview';
+  String royaltyRecordsTab = 'income';
   bool overviewSearchOpen = false;
   final Set<String> openTabSearches = {};
   bool get searchOpen => activeTabName == 'Catalog'
@@ -361,7 +362,6 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                   ]
                 : activeTabName == 'Royalties'
                 ? [
-                    IconButton(tooltip: 'Statements', icon: const Icon(Icons.description_outlined), onPressed: () => setState(() => royaltyActiveView = 'statements')),
                     IconButton(tooltip: 'Splits & Shares', icon: const Icon(Icons.pie_chart_outline_rounded), onPressed: () => setState(() => royaltyActiveView = 'splits')),
                     IconButton(tooltip: 'Payments', icon: const Icon(Icons.payments_outlined), onPressed: () => setState(() => royaltyActiveView = 'payments')),
                     IconButton(tooltip: 'Reports', icon: const Icon(Icons.analytics_outlined), onPressed: () => setState(() => royaltyActiveView = 'reports')),

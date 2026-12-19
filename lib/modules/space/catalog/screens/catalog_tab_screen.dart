@@ -90,13 +90,20 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
       (title: 'Compositions', key: 'compositions', count: _compositionsCount, icon: Icons.library_music_outlined),
       (title: 'Royalties', key: 'royalties', count: _royaltiesCount, icon: Icons.payments_outlined),
     ];
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null) return Center(child: Padding(padding: const EdgeInsets.all(24),
+    final pageBackground = Theme.of(context).scaffoldBackgroundColor;
+    if (_loading) return ColoredBox(
+      color: pageBackground,
+      child: const Center(child: CircularProgressIndicator()),
+    );
+    if (_error != null) return ColoredBox(
+      color: pageBackground,
+      child: Center(child: Padding(padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         const Text('Catalog could not be loaded'), const SizedBox(height: 8),
         Text(_error!, textAlign: TextAlign.center),
         TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Retry')),
-      ])));
+      ])),
+    );
     final issues = _missingUpc + _missingArtwork + _missingIsrc + _missingTracks;
     Widget healthRow(String label, int count, int total, IconData icon) {
       final ratio = total == 0 ? 0.0 : (count / total).clamp(0.0, 1.0).toDouble();
@@ -109,7 +116,9 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
           value: ratio, minHeight: 5, backgroundColor: colors.surfaceContainerHighest, color: color)),
       ]));
     }
-    return RefreshIndicator(onRefresh: _load, child: ListView(
+    return ColoredBox(
+      color: pageBackground,
+      child: RefreshIndicator(onRefresh: _load, child: ListView(
       physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
         Text('Catalog at a Glance', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
@@ -171,6 +180,7 @@ class CatalogTabScreenState extends State<CatalogTabScreen> {
                 ]));
               }).toList()))),
       ],
-    ));
+    )),
+    );
   }
 }

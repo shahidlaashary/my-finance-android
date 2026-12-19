@@ -200,10 +200,16 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     _ => throw ArgumentError.value(pageKey, 'pageKey', 'Unknown management section'),
   };
 
+  void _pushRootSpacePage(Widget page) {
+    if (!mounted) return;
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(builder: (_) => page),
+    );
+  }
+
   Future<void> _openManagement() async {
-    final originTab = _selectedTabIndex;
-    await _tabNavigatorKeys[originTab]!.currentState?.push<void>(
-      MaterialPageRoute(
+    await Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(
         builder: (_) => ManagementScreen(
           onOpenRightsPage: (kind) {
             if (!mounted) return;
@@ -215,40 +221,24 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               'claims' => const rights_pages.ClaimsScreen(),
               _ => throw ArgumentError.value(kind, 'kind', 'Unknown rights page'),
             };
-            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
-              MaterialPageRoute<void>(builder: (_) => destination),
-            );
+            _pushRootSpacePage(destination);
           },
           onOpenRightsReports: () {
             if (!mounted) return;
-            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
-              MaterialPageRoute<void>(builder: (_) => const rights_reports.RightsReportsScreen()),
-            );
+            _pushRootSpacePage(const rights_reports.RightsReportsScreen());
           },
           onOpenReports: () {
             if (!mounted) return;
-            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
-              MaterialPageRoute<void>(
-                builder: (_) => const ReportsScreen(),
-              ),
-            );
+            _pushRootSpacePage(const ReportsScreen());
           },
           onOpenRoyaltyReport: () {
             if (!mounted) return;
-            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
-              MaterialPageRoute<void>(
-                builder: (_) => const RoyaltyReportsScreen(),
-              ),
-            );
+            _pushRootSpacePage(const RoyaltyReportsScreen());
           },
           onOpenCatalogManagement: (page) {
             if (!mounted) return;
             final target = page;
-            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
-              MaterialPageRoute<void>(
-                builder: (_) => _catalogPageForKey(target),
-              ),
-            );
+            _pushRootSpacePage(_catalogPageForKey(target));
           },
           onOpenIndustryPartnerEntity: (entity) {
             if (!mounted) return;
@@ -256,11 +246,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               'Company' => 'companies', 'Publisher' => 'publishers',
               'Label' => 'labels', 'Distributor' => 'distributors', _ => 'artists',
             };
-            _tabNavigatorKeys[originTab]?.currentState?.push<void>(
-              MaterialPageRoute<void>(
-                builder: (_) => _catalogPageForKey(page),
-              ),
-            );
+            _pushRootSpacePage(_catalogPageForKey(page));
           },
         ),
       ),
@@ -470,9 +456,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           _ => null,
         };
         if (page == null) return;
-        _tabNavigatorKeys[4]?.currentState?.push<void>(
-          MaterialPageRoute<void>(builder: (_) => page),
-        );
+        _pushRootSpacePage(page);
       },
     );
   }
@@ -490,9 +474,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
               key: _catalogTabKey,
               onOpenPage: (pageKey) {
                 final page = _catalogPageForKey(pageKey);
-                _tabNavigatorKeys[2]?.currentState?.push<void>(
-                  MaterialPageRoute<void>(builder: (_) => page),
-                );
+                _pushRootSpacePage(page);
               },
             ),
             3 => const ContentIdScreen(embedded: true),

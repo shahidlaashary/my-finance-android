@@ -28,7 +28,6 @@ import 'package:my_finance/modules/space/content_id/application/services/media_l
 part 'catalog_screen.dart';
 part 'partners_screen.dart';
 
-part 'rights_screen.dart';
 part 'catalog_form_actions.dart';
 
 /// Shared Catalog page host. Each page is opened through a stable key.
@@ -52,7 +51,7 @@ class CatalogDataScreen extends StatefulWidget {
     'artists': 'Artists', 'labels': 'Labels', 'companies': 'Companies',
     'publishers': 'Publishers', 'distributors': 'Distributors',
     'releases': 'Releases', 'tracks': 'Tracks', 'compositions': 'Compositions',
-    'contributors': 'Contributors', 'territories': 'Territories',
+    'contributors': 'Contributors',
     'royalties': 'Royalties', 'stores_platforms': 'Stores / Platforms',
   };
 
@@ -195,7 +194,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
   }
 
   static const _catalogTabNames = [
-    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Territories', 'Royalties',
+    'Catalog', 'Artists', 'Labels', 'Companies', 'Publishers', 'Distributors', 'Releases', 'Tracks', 'Compositions', 'Contributors', 'Royalties',
     'Stores / Platforms', 'Royalty Reports',
   ];
 
@@ -1152,35 +1151,7 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
             icon: Icon(_searchOpen ? Icons.close_rounded : Icons.search_rounded),
             onPressed: _toggleSearch,
           ),
-          ...(_activeTabName == 'Territories'
-            ? [
-                PopupMenuButton<String>(
-                  tooltip: 'Manage territories',
-                  icon: const Icon(Icons.add),
-                  onSelected: (value) => _openTerritoryEditor(
-                    initialType: value,
-                  ),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(
-                      value: 'region',
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.add_location_alt_outlined),
-                        title: Text('Add Region'),
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: 'country',
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.flag_outlined),
-                        title: Text('Add Country'),
-                      ),
-                    ),
-                  ],
-                ),
-              ]
-            : _activeTabName == 'Artists'
+          ...(_activeTabName == 'Artists'
                 ? [
                     IconButton(
                       tooltip: 'Add Artist',

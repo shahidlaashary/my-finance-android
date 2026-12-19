@@ -784,14 +784,28 @@ class CatalogDataScreenState extends State<CatalogDataScreen> {
     );
     if (confirmed != true || !mounted) return;
     try {
-      if (kind == 'Composition') {
-        await _compositionService.deleteComposition(row['id'].toString());
-      } else if (kind == 'Royalty') {
-        await _royaltyService.deleteRecord(row);
-      } else if (kind == 'Platform') {
-        await _service.deletePlatform(row['id'].toString());
-      } else {
-        await _service.deleteCatalogRecord(kind, row['id'].toString());
+      switch (kind) {
+        case 'Artist':
+          await _deleteArtistRecord(row);
+          break;
+        case 'Release':
+          await _deleteReleaseRecord(row);
+          break;
+        case 'Composition':
+          await _deleteCompositionRecord(row);
+          break;
+        case 'Royalty':
+          await _deleteRoyaltyRecord(row);
+          break;
+        case 'Platform':
+          await _deletePlatformRecord(row);
+          break;
+        case 'Track':
+          await _deleteTrackRecord(row);
+          break;
+        default:
+          await _deleteIndustryPartnerRecord(kind, row);
+          break;
       }
       await _loadRecords();
       if (mounted) _showMessage('$kind deleted successfully.');

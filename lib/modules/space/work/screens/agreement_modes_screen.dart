@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 import 'package:my_finance/features/settings/services/font_library_service.dart';
@@ -21,7 +22,7 @@ class AgreementModesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Agreement Modes')),
+    appBar: SpaceAppBar(title: const Text('Agreement Modes')),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: AgreementModeService.modes.map((format) => Card(
@@ -1562,7 +1563,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
+    appBar: SpaceAppBar(
       title: Text('Edit ' + widget.format + ' Format'),
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context),
@@ -1725,7 +1726,7 @@ class _AgreementScannedPreviewScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
+    appBar: SpaceAppBar(
       title: const Text('Scanned PDF Sample'),
       actions: const [],
     ),
@@ -1767,7 +1768,7 @@ class AgreementModePreviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(format + ' Preview')),
+    appBar: SpaceAppBar(title: Text(format + ' Preview')),
     body: FutureBuilder<Map<String, Object?>>(
       future: AgreementModeService.instance.sampleAgreement(format),
       builder: (context, snapshot) {

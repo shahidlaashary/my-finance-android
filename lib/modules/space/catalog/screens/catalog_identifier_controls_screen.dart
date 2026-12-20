@@ -195,7 +195,7 @@ class _CatalogIdentifierControlsScreenState
   Widget _modeDropdown({
     required String value,
     required List<String> values,
-    required ValueChanged<String?> onChanged,
+    required ValueChanged<String?>? onChanged,
   }) {
     return DropdownButtonFormField<String>(
       value: value,

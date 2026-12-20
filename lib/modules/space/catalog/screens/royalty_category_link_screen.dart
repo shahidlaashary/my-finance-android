@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
-import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/core/database/database_manager.dart';
 
 class RoyaltyCategoryLinkScreen extends StatefulWidget {
   const RoyaltyCategoryLinkScreen({
@@ -67,7 +67,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
       final income = await CategoryService.getCategoryMaps('Income');
       final expense = await CategoryService.getCategoryMaps('Expense');
       final holders = await _rights.holders();
-      final db = await MySpaceService.instance.database;
+      final db = DatabaseManager.instance.database;
       final rows = await db.query('app_settings', columns: ['setting_value'],
         where: 'setting_key = ?', whereArgs: [_settingKey], limit: 1);
       final saved = rows.isEmpty
@@ -106,7 +106,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
   }
 
   Future<void> _persist() async {
-    final db = await MySpaceService.instance.database;
+    final db = DatabaseManager.instance.database;
     await db.insert('app_settings', {
       'setting_key': _settingKey,
       'setting_value': jsonEncode({'received': _receivedLinks, 'paid': _paidLinks}),

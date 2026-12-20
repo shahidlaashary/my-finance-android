@@ -160,54 +160,6 @@ class _CatalogIdentifierControlsScreenState
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
                   _sectionCard(
-                    title: 'Official ISRC',
-                    children: [
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Enable Official ISRC'),
-                        subtitle: const Text('Automatically assigns ISRCs to tracks when a valid official prefix and sequence are configured.'),
-                        value: _isrcOfficialEnabled,
-                        onChanged: _savingIsrc
-                            ? null
-                            : (value) => setState(() => _isrcOfficialEnabled = value),
-                      ),
-                      TextField(
-                        controller: _isrcPrefix,
-                        enabled: _isrcOfficialEnabled,
-                        textCapitalization: TextCapitalization.characters,
-                        maxLength: 5,
-                        decoration: const InputDecoration(
-                          labelText: 'Assigned ISRC Registrant Prefix',
-                          helperText: 'Use only the prefix officially assigned to your organization.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      TextField(
-                        controller: _isrcNext,
-                        enabled: _isrcOfficialEnabled,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Next ISRC Sequence',
-                          helperText: 'Five-digit designation sequence for future tracks.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text('When disabled or not configured, ISRC remains optional and can be entered manually on the Release form. The app does not issue official registrant prefixes.'),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: _savingIsrc ? null : _saveIsrc,
-                          child: _savingIsrc
-                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Save Official ISRC Settings'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _sectionCard(
                     title: 'Official UPC',
                     children: [
                       SwitchListTile.adaptive(
@@ -250,6 +202,54 @@ class _CatalogIdentifierControlsScreenState
                           child: _savingUpc
                               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Text('Save Official UPC Settings'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  _sectionCard(
+                    title: 'Official ISRC',
+                    children: [
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Enable Official ISRC'),
+                        subtitle: const Text('Automatically assigns ISRCs to tracks when a valid official prefix and sequence are configured.'),
+                        value: _isrcOfficialEnabled,
+                        onChanged: _savingIsrc
+                            ? null
+                            : (value) => setState(() => _isrcOfficialEnabled = value),
+                      ),
+                      TextField(
+                        controller: _isrcPrefix,
+                        enabled: _isrcOfficialEnabled,
+                        textCapitalization: TextCapitalization.characters,
+                        maxLength: 5,
+                        decoration: const InputDecoration(
+                          labelText: 'Assigned ISRC Registrant Prefix',
+                          helperText: 'Use only the prefix officially assigned to your organization.',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      TextField(
+                        controller: _isrcNext,
+                        enabled: _isrcOfficialEnabled,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Next ISRC Sequence',
+                          helperText: 'Five-digit designation sequence for future tracks.',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text('When disabled or not configured, ISRC remains optional and can be entered manually on the Release form. The app does not issue official registrant prefixes.'),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: _savingIsrc ? null : _saveIsrc,
+                          child: _savingIsrc
+                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Text('Save Official ISRC Settings'),
                         ),
                       ),
                     ],

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:path/path.dart' as p;
 
 import '../../application/services/ai_music_service.dart';
@@ -620,12 +621,12 @@ class AiMusicScreenState extends State<AiMusicScreen> {
 
   Widget _field(String label, {String? hint, TextEditingController? controller, int minLines = 1, int maxLines = 1}) =>
     TextField(controller: controller, minLines: minLines, maxLines: maxLines,
-      decoration: InputDecoration(labelText: label, hintText: hint, alignLabelWithHint: maxLines > 1));
+      decoration: InputDecoration(labelText: appText(context, label, label), hintText: hint == null ? null : appText(context, hint, hint), alignLabelWithHint: maxLines > 1));
 
   Widget _select(String label, String value, List<String> options, ValueChanged<String?> changed) =>
     DropdownButtonFormField<String>(
-      initialValue: value, isExpanded: true, decoration: InputDecoration(labelText: label),
-      items: options.map((v) => DropdownMenuItem(value: v, child: Text(v, overflow: TextOverflow.ellipsis))).toList(),
+      initialValue: value, isExpanded: true, decoration: InputDecoration(labelText: appText(context, label, label)),
+      items: options.map((v) => DropdownMenuItem(value: v, child: Text(appText(context, v, v), overflow: TextOverflow.ellipsis))).toList(),
       onChanged: changed,
     );
 
@@ -726,7 +727,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         const SizedBox(height: 18),
         Row(children: [
           Expanded(child: _heading(context, 'Recent projects', 'Continue where you left off.')),
-          TextButton(onPressed: () => selectSection(4), child: const Text('View all')),
+          TextButton(onPressed: () => selectSection(4), child: Text(appText(context, 'View all', 'سب دیکھیں'))),
         ]),
         if (recent.isEmpty)
           Card(child: Padding(
@@ -734,7 +735,7 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             child: Row(children: [
               Icon(Icons.music_note_rounded, color: colors.onSurfaceVariant),
               const SizedBox(width: 10),
-              const Expanded(child: Text('No projects yet. Create your first song to see it here.')),
+              Expanded(child: Text(appText(context, 'No projects yet. Create your first song to see it here.', 'ابھی کوئی پروجیکٹ نہیں۔ اپنا پہلا گانا بنائیں تو یہاں نظر آئے گا۔'))),
               IconButton(onPressed: () => selectSection(1), icon: const Icon(Icons.add_circle_outline_rounded)),
             ]),
           ))
@@ -768,9 +769,9 @@ class AiMusicScreenState extends State<AiMusicScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, color: colors.primary, size: 25),
             const SizedBox(height: 8),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(appText(context, title, title), style: const TextStyle(fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
-            Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
+            Text(appText(context, subtitle, subtitle), maxLines: 1, overflow: TextOverflow.ellipsis,
               style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
           ]),
         ),
@@ -786,44 +787,44 @@ class AiMusicScreenState extends State<AiMusicScreen> {
         const SizedBox(height: 12),
         Card(child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.memory_rounded)),
-          title: const Text('AI models & downloads'),
-          subtitle: const Text('Device performance, model storage and download controls'),
+          title: Text(appText(context, 'AI models & downloads', 'اے آئی ماڈلز اور ڈاؤن لوڈز')),
+          subtitle: Text(appText(context, 'Device performance, model storage and download controls', 'ڈیوائس کی کارکردگی، ماڈل اسٹوریج اور ڈاؤن لوڈ کنٹرولز')),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: _showDeviceModelsSheet,
         )),
         Card(child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.multitrack_audio_rounded)),
-          title: const Text('Audio editor & production'),
-          subtitle: const Text('Multitrack editing, effects, mixing and MIDI workspace'),
+          title: Text(appText(context, 'Audio editor & production', 'آڈیو ایڈیٹر اور پروڈکشن')),
+          subtitle: Text(appText(context, 'Multitrack editing, effects, mixing and MIDI workspace', 'ملٹی ٹریک ایڈیٹنگ، ایفیکٹس، مکسنگ اور MIDI ورک اسپیس')),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => selectSection(2),
         )),
         Card(child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.fingerprint_rounded)),
-          title: const Text('Content ID & originality'),
+          title: Text(appText(context, 'Content ID & originality', 'کانٹینٹ آئی ڈی اور اصلیت')),
           subtitle: const Text('Import a finished master, create its fingerprint and review reports'),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => selectSection(4),
         )),
         Card(child: ListTile(
           leading: const CircleAvatar(child: Icon(Icons.record_voice_over_rounded)),
-          title: const Text('Voice profiles'),
-          subtitle: const Text('Browse built-in profiles and manage authorized voice references'),
+          title: Text(appText(context, 'Voice profiles', 'آواز کے پروفائلز')),
+          subtitle: Text(appText(context, 'Browse built-in profiles and manage authorized voice references', 'بلٹ اِن پروفائلز دیکھیں اور اجازت یافتہ آواز کے نمونے منظم کریں')),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => selectSection(5),
         )),
         const SizedBox(height: 8),
         _heading(context, 'More audio tools', 'These are not available yet and are not shown as working features.'),
         const SizedBox(height: 8),
-        Card(child: const ListTile(
-          leading: Icon(Icons.graphic_eq_rounded),
-          title: Text('AI stem separation'),
-          subtitle: Text('Vocal, drums, bass and instrument separation — pending implementation'),
+        Card(child: ListTile(
+          leading: const Icon(Icons.graphic_eq_rounded),
+          title: Text(appText(context, 'AI stem separation', 'اے آئی اسٹیم سیپریشن')),
+          subtitle: Text(appText(context, 'Vocal, drums, bass and instrument separation — pending implementation', 'آواز، ڈرمز، باس اور ساز الگ کرنا — تیاری باقی ہے')), 
         )),
-        Card(child: const ListTile(
-          leading: Icon(Icons.tune_rounded),
-          title: Text('Pitch, tempo & mastering tools'),
-          subtitle: Text('Dedicated standalone utilities — pending implementation'),
+        Card(child: ListTile(
+          leading: const Icon(Icons.tune_rounded),
+          title: Text(appText(context, 'Pitch, tempo & mastering tools', 'پچ، ٹیمپو اور ماسٹرنگ ٹولز')),
+          subtitle: Text(appText(context, 'Dedicated standalone utilities — pending implementation', 'مخصوص الگ ٹولز — تیاری باقی ہے')), 
         )),
       ],
     );
@@ -855,13 +856,13 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             Row(children: [
               const Icon(Icons.lyrics_outlined, size: 19),
               const SizedBox(width: 8),
-              const Expanded(child: Text('Lyrics', style: TextStyle(fontWeight: FontWeight.w900))),
+              Expanded(child: Text(appText(context, 'Lyrics', 'بول'), style: const TextStyle(fontWeight: FontWeight.w900))),
               SegmentedButton<bool>(
                 showSelectedIcon: false,
                 style: const ButtonStyle(visualDensity: VisualDensity.compact),
                 segments: const [
-                  ButtonSegment(value: true, label: Text('AI')),
-                  ButtonSegment(value: false, label: Text('My lyrics')),
+                  ButtonSegment(value: true, label: Text(appText(context, 'AI', 'اے آئی'))),
+                  ButtonSegment(value: false, label: Text(appText(context, 'My lyrics', 'میرے بول'))),
                 ],
                 selected: {_aiLyricsMode},
                 onSelectionChanged: _generatingLyrics || _generating
@@ -909,8 +910,8 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             side: BorderSide(color: colors.outlineVariant),
           ),
           leading: const Icon(Icons.tune_rounded),
-          title: const Text('Song settings', style: TextStyle(fontWeight: FontWeight.w800)),
-          subtitle: Text('Language, genre, mood and vocal profile', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+          title: Text(appText(context, 'Song settings', 'گانے کی ترتیبات'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text(appText(context, 'Language, genre, mood and vocal profile', 'زبان، صنف، موڈ اور آواز کا پروفائل'), style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
           children: [
             Row(children: [
               Expanded(child: _select('Language', _language, _languages, (v) => setState(() => _language = v ?? _language))),
@@ -964,8 +965,8 @@ class AiMusicScreenState extends State<AiMusicScreen> {
               contentPadding: EdgeInsets.zero,
               value: _instrumental,
               onChanged: (v) => setState(() { _instrumental = v; if (v) _lyrics.clear(); }),
-              title: const Text('Instrumental only'),
-              subtitle: const Text('Create music without lead vocals'),
+              title: Text(appText(context, 'Instrumental only', 'صرف سازینہ')),
+              subtitle: Text(appText(context, 'Create music without lead vocals', 'مرکزی آواز کے بغیر موسیقی بنائیں')),
             ),
           ],
         ),
@@ -982,8 +983,8 @@ class AiMusicScreenState extends State<AiMusicScreen> {
             side: BorderSide(color: colors.outlineVariant),
           ),
           leading: const Icon(Icons.settings_suggest_outlined),
-          title: const Text('Advanced controls', style: TextStyle(fontWeight: FontWeight.w800)),
-          subtitle: Text('Duration, creativity and excluded sounds', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+          title: Text(appText(context, 'Advanced controls', 'اعلیٰ ترتیبات'), style: const TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text(appText(context, 'Duration, creativity and excluded sounds', 'دورانیہ، تخلیقی انداز اور خارج کیے گئے ساؤنڈز'), style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
           children: [
             _slider(
                 'Song length',
@@ -1121,9 +1122,9 @@ class AiMusicScreenState extends State<AiMusicScreen> {
     ]);
 
   Widget _heading(BuildContext context, String title, String subtitle) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
+    Text(appText(context, title, title), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
     const SizedBox(height: 3),
-    Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+    Text(appText(context, subtitle, subtitle), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
   ]);
 
   Widget _studioTab(BuildContext context) {
@@ -1210,8 +1211,8 @@ class AiMusicScreenState extends State<AiMusicScreen> {
   Widget _libraryTab(BuildContext context) {
     if (_projects.isEmpty) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Icon(Icons.library_music_outlined, size: 48), const SizedBox(height: 12),
-      const Text('Your song projects will appear here.'),
-      const SizedBox(height: 10), FilledButton(onPressed: () => selectSection(1), child: const Text('Create a song')),
+      Text(appText(context, 'Your song projects will appear here.', 'آپ کے گانوں کے پروجیکٹس یہاں نظر آئیں گے۔')),
+      const SizedBox(height: 10), FilledButton(onPressed: () => selectSection(1), child: Text(appText(context, 'Create a song', 'گانا بنائیں'))),
     ])));
     return ListView(padding: const EdgeInsets.all(16), children: [
       _heading(context, 'Your music library', _projects.length.toString() + ' saved projects'),

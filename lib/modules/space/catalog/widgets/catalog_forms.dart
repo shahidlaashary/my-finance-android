@@ -3744,7 +3744,8 @@ class CompositionForm extends CatalogForms {
   const CompositionForm({Key? key, required List<Map<String,Object?>> artists,
     required List<Map<String,Object?>> labels, required List<Map<String,Object?>> companies,
     required List<Map<String,Object?>> publishers, required List<Map<String,Object?>> distributors, required List<Map<String,Object?>> releases,
+    Future<String> Function()? onGenerateIswc,
     required CatalogFormSave onSave})
       : super(key:key,kind:'Composition',artists:artists,labels:labels,companies:companies,publishers:publishers,
-          distributors:distributors,releases:releases,onSave:onSave);
+          distributors:distributors,releases:releases,onGenerateIswc:onGenerateIswc,onSave:onSave);
 }

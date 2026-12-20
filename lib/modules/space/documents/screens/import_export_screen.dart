@@ -8,7 +8,7 @@ import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/documents/services/space_import_export_service.dart';
 
-/// Shared My Space import and export workspace.
+/// Shared Workspace import and export workspace.
 class ImportExportScreen extends StatefulWidget {
   const ImportExportScreen({super.key});
 

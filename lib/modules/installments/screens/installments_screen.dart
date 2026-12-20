@@ -1,4 +1,3 @@
-import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/app/theme/app_theme.dart';
@@ -207,7 +206,6 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
           walletId: walletId, installmentAmount: double.parse(installment.text),
           frequency: frequency, startDate: _date(start), notes: notes.text,
         );
-        await SoundSettingsService.instance.play('save');
         await _load();
         _message('Installment plan created successfully.');
       } catch (e) { await SoundSettingsService.instance.play('error'); _message(e.toString().replaceFirst('Exception: ', '')); }
@@ -237,7 +235,6 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
       try {
         await InstallmentService.addPayment(contractId: c['id'] as int,
           amount: double.parse(amount.text), date: _date(date), note: note.text);
-        await SoundSettingsService.instance.play(c['direction'] == 'sell' ? 'income' : 'expense');
         await _load(); _message('Payment recorded.');
       } catch (e) { _message(e.toString().replaceFirst('Exception: ', '')); }
     }
@@ -292,9 +289,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
     ));
     if (confirmed != true) return;
     try {
-      await SoundSettingsService.instance.play('delete_warning');
       await InstallmentService.deleteContract((contract['id'] as num).toInt());
-      await SoundSettingsService.instance.play('delete_success');
       await _load();
     }
     catch (e) { _message('Could not delete installment: $e'); }

@@ -39,6 +39,7 @@ extension ArtistCrud on CatalogSectionState {
     'email': existing?['email'],
     'address': existing?['address'],
     'country': existing?['country'],
+    'artistRoles': existing?['artist_roles']?.toString().split(',').map((role) => role.trim()).toList() ?? const <String>[],
   };
 
   Future<void> saveArtistEntry(String kind, Map<String, Object?> data, {Map<String, Object?>? existing}) async {
@@ -78,6 +79,13 @@ extension ArtistCrud on CatalogSectionState {
               country: optional(country), spotifyProfile: optional(spotify),
               youtubeChannel: optional(youtube), appleMusicProfile: optional(appleMusic),
               socialMediaLinks: optional(socialLinks), notes: notes);
+            await refreshRecords();
+            final createdArtist = artists.firstWhere((row) =>
+              row['display_name']?.toString().trim() == name.trim());
+            await service.setArtistRoles(createdArtist['id'].toString(),
+              (data['artistRoles'] as List? ?? const []).map((role) => role.toString()).toList());
+            await service.setArtistRoles(existing['id'].toString(),
+              (data['artistRoles'] as List? ?? const []).map((role) => role.toString()).toList());
           } else {
             await service.createArtist(name,
               legalName: optional(legal), photoPath: photoPath, phone: optional(phone),

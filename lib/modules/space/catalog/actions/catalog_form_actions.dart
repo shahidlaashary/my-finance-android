@@ -116,11 +116,16 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   titleStyle: Theme.of(sheet).textTheme.titleLarge,
                 ),
                 Expanded(child: CatalogForms(
-                  kind: formKind, artists: artists, labels: labels, companies: companies,
+                  kind: formKind, artists: artists, contributors: contributors, labels: labels, companies: companies,
                   publishers: publishers, distributors: distributors, releases: releases,
                   platforms: platforms, territories: territories, audioFiles: audioFiles,
                   initialValues: initialValues, isEditing: editing,
                   onGenerateIsrc: service.nextReleaseTrackIsrc,
+                  onCreateContributor: (role) async {
+                    await openContributorProfileEditor(initialRole: role);
+                    await refreshRecords();
+                    return contributors;
+                  },
                   onCreateArtist: (name) async {
                     await service.createArtist(name);
                     final updated = await service.artists();

@@ -1,0 +1,216 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
+
+import 'package:my_finance/core/database/finance_database.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+
+/// Full local backup containing Finance, attachments and My Space data.
+class BackupRestoreService {
+  BackupRestoreService._();
+
+  static final instance = BackupRestoreService._();
+
+  static const _backupVersion = 1;
+  static const _databaseFileName = 'finance.db';
+  static const _attachmentsFolderName = 'my_finance_attachments';
+
+  Future<Uint8List> createBackupBytes() async {
+    final temporary = await getTemporaryDirectory();
+    final work = await Directory(
+      p.join(temporary.path, 'my_finance_backup_${DateTime.now().microsecondsSinceEpoch}'),
+    ).create(recursive: true);
+
+    var financeClosed = false;
+    try {
+      await FinanceDB.instance.close();
+      financeClosed = true;
+
+      final financePath = p.join(await getDatabasesPath(), _databaseFileName);
+      final financeFile = File(financePath);
+      if (!await financeFile.exists()) {
+        throw StateError('Finance database file was not found.');
+      }
+      await financeFile.copy(p.join(work.path, _databaseFileName));
+
+      final documents = await getApplicationDocumentsDirectory();
+      final attachments = Directory(p.join(documents.path, _attachmentsFolderName));
+      if (await attachments.exists()) {
+        await _copyDirectory(attachments, Directory(p.join(work.path, _attachmentsFolderName)));
+      }
+
+      await MySpaceService.instance.copyIntoFullBackup(work);
+
+      final manifest = {
+        'format': 'my_finance_full_backup',
+        'version': _backupVersion,
+        'created_at': DateTime.now().toIso8601String(),
+        'contents': [_databaseFileName, _attachmentsFolderName, 'my_space'],
+      };
+      await File(p.join(work.path, 'manifest.json')).writeAsString(jsonEncode(manifest));
+
+      final archive = Archive();
+      await for (final entity in work.list(recursive: true, followLinks: false)) {
+        if (entity is File) {
+          final relative = p.relative(entity.path, from: work.path).replaceAll('\\', '/');
+          final bytes = await entity.readAsBytes();
+          archive.addFile(ArchiveFile(relative, bytes.length, bytes));
+        }
+      }
+      final encoded = ZipEncoder().encode(archive);
+      if (encoded == null || encoded.isEmpty) {
+        throw StateError('Backup archive could not be created.');
+      }
+      return Uint8List.fromList(encoded);
+    } finally {
+      if (financeClosed) await FinanceDB.instance.init();
+      if (await work.exists()) await work.delete(recursive: true);
+    }
+  }
+
+  Future<String?> exportBackup() async {
+    final bytes = await createBackupBytes();
+    return FilePicker.platform.saveFile(
+      dialogTitle: 'Save My Finance Backup',
+      fileName: 'my_finance_backup_${DateTime.now().toIso8601String().replaceAll(':', '-')}.zip',
+      bytes: bytes,
+      type: FileType.custom,
+      allowedExtensions: const ['zip'],
+    );
+  }
+
+  Future<void> restoreFromPicker() async {
+    final selection = await FilePicker.platform.pickFiles(
+      dialogTitle: 'Select My Finance Backup',
+      type: FileType.custom,
+      allowedExtensions: const ['zip'],
+      withData: true,
+      allowMultiple: false,
+    );
+    if (selection == null || selection.files.isEmpty) return;
+    final bytes = selection.files.single.bytes;
+    if (bytes == null || bytes.isEmpty) {
+      throw const FormatException('The selected backup file could not be read.');
+    }
+    await restoreFromBytes(bytes);
+  }
+
+  Future<void> restoreFromBytes(List<int> bytes) async {
+    final decoded = ZipDecoder().decodeBytes(bytes);
+    final temporary = await getTemporaryDirectory();
+    final staging = await Directory(
+      p.join(temporary.path, 'my_finance_restore_${DateTime.now().microsecondsSinceEpoch}'),
+    ).create(recursive: true);
+
+    try {
+      for (final entry in decoded.files) {
+        final name = entry.name.replaceAll('\\', '/');
+        final normalized = p.normalize(name);
+        if (p.isAbsolute(normalized) || normalized == '..' || normalized.startsWith('../')) {
+          throw const FormatException('Backup contains an invalid file path.');
+        }
+        final target = File(p.join(staging.path, normalized));
+        if (entry.isFile) {
+          await target.parent.create(recursive: true);
+          final content = entry.content;
+          if (content is List<int>) {
+            await target.writeAsBytes(content, flush: true);
+          } else {
+            throw const FormatException('Backup contains an unreadable file.');
+          }
+        }
+      }
+
+      final manifestFile = File(p.join(staging.path, 'manifest.json'));
+      final financeFile = File(p.join(staging.path, _databaseFileName));
+      final spaceDirectory = Directory(p.join(staging.path, 'my_space'));
+      if (!await manifestFile.exists() || !await financeFile.exists() || !await spaceDirectory.exists()) {
+        throw const FormatException('This is not a complete My Finance backup.');
+      }
+      final manifest = jsonDecode(await manifestFile.readAsString());
+      if (manifest is! Map<String, dynamic> ||
+          manifest['format'] != 'my_finance_full_backup' ||
+          manifest['version'] != _backupVersion) {
+        throw const FormatException('This backup format is not supported.');
+      }
+
+      final databaseDirectory = Directory(await getDatabasesPath());
+      await databaseDirectory.create(recursive: true);
+      final destinationDatabase = File(p.join(databaseDirectory.path, _databaseFileName));
+      final previousDatabase = File('${destinationDatabase.path}.restore_previous');
+      final stagedDatabase = File('${staging.path}/${_databaseFileName}');
+
+      final documents = await getApplicationDocumentsDirectory();
+      final attachmentsDestination = Directory(p.join(documents.path, _attachmentsFolderName));
+      final attachmentsSource = Directory(p.join(staging.path, _attachmentsFolderName));
+      final previousAttachments = Directory('${attachmentsDestination.path}_restore_previous');
+
+      await FinanceDB.instance.close();
+      await MySpaceService.instance.closeForBackupOrRestore();
+
+      var hadDatabase = false;
+      var hadAttachments = false;
+      try {
+        if (await previousDatabase.exists()) await previousDatabase.delete();
+        if (await destinationDatabase.exists()) {
+          await destinationDatabase.rename(previousDatabase.path);
+          hadDatabase = true;
+        }
+        await stagedDatabase.copy(destinationDatabase.path);
+
+        if (await previousAttachments.exists()) {
+          await previousAttachments.delete(recursive: true);
+        }
+        if (await attachmentsDestination.exists()) {
+          await attachmentsDestination.rename(previousAttachments.path);
+          hadAttachments = true;
+        }
+        if (await attachmentsSource.exists()) {
+          await _copyDirectory(attachmentsSource, attachmentsDestination);
+        } else {
+          await attachmentsDestination.create(recursive: true);
+        }
+
+        await MySpaceService.instance.restoreFromFullBackup(staging);
+        if (await previousDatabase.exists()) await previousDatabase.delete();
+        if (await previousAttachments.exists()) await previousAttachments.delete(recursive: true);
+      } catch (_) {
+        if (await destinationDatabase.exists()) await destinationDatabase.delete();
+        if (hadDatabase && await previousDatabase.exists()) {
+          await previousDatabase.rename(destinationDatabase.path);
+        }
+        if (await attachmentsDestination.exists()) {
+          await attachmentsDestination.delete(recursive: true);
+        }
+        if (hadAttachments && await previousAttachments.exists()) {
+          await previousAttachments.rename(attachmentsDestination.path);
+        }
+        rethrow;
+      } finally {
+        await FinanceDB.instance.init();
+      }
+    } finally {
+      if (await staging.exists()) await staging.delete(recursive: true);
+    }
+  }
+
+  Future<void> _copyDirectory(Directory source, Directory destination) async {
+    await destination.create(recursive: true);
+    await for (final entity in source.list(recursive: true, followLinks: false)) {
+      final relative = p.relative(entity.path, from: source.path);
+      final target = p.join(destination.path, relative);
+      if (entity is Directory) {
+        await Directory(target).create(recursive: true);
+      } else if (entity is File) {
+        await Directory(p.dirname(target)).create(recursive: true);
+        await entity.copy(target);
+      }
+    }
+  }
+}

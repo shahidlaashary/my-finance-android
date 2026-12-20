@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
 import 'package:my_finance/modules/space/documents/screens/import_export_screen.dart';
@@ -16,49 +17,49 @@ class OperationsCenterScreen extends StatelessWidget {
   const OperationsCenterScreen({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: SpaceAppBar(title: const Text('Operations Center')),
+        appBar: SpaceAppBar(title: Text(appText(context, 'Operations Center', 'آپریشنز سینٹر'))),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             SpaceManagementCard(
               icon: Icons.business_center_rounded,
-              title: 'Industry Partners',
-              subtitle: 'Manage companies and labels',
+              title: appText(context, 'Industry Partners', 'صنعتی شراکت دار'),
+              subtitle: appText(context, 'Manage companies and labels', 'کمپنیوں اور لیبلز کا انتظام کریں'),
               onTap: () => pushSpacePage(context, const IndustryPartnersScreen()),
             ),
             const SizedBox(height: 9),
             SpaceManagementCard(
               icon: Icons.library_music_rounded,
-              title: 'Catalog',
-              subtitle: 'Manage catalog records and related details.',
+              title: appText(context, 'Catalog', 'کیٹلاگ'),
+              subtitle: appText(context, 'Manage catalog records and related details.', 'کیٹلاگ ریکارڈز اور متعلقہ تفصیلات منظم کریں۔'),
               onTap: () => pushSpacePage(context, const CatalogScreen()),
             ),
             const SizedBox(height: 9),
             SpaceManagementCard(
               icon: Icons.payments_outlined,
-              title: 'Royalties',
-              subtitle: 'Manage royalty records and payments',
+              title: appText(context, 'Royalties', 'رائلٹیز'),
+              subtitle: appText(context, 'Manage royalty records and payments', 'رائلٹی ریکارڈز اور ادائیگیوں کا انتظام کریں'),
               onTap: () => pushSpacePage(context, const RoyaltiesScreen()),
             ),
             const SizedBox(height: 9),
             SpaceManagementCard(
               icon: Icons.gavel_rounded,
-              title: 'Rights',
-              subtitle: 'Manage rights and licences',
+              title: appText(context, 'Rights', 'حقوق'),
+              subtitle: appText(context, 'Manage rights and licences', 'حقوق اور لائسنسز کا انتظام کریں'),
               onTap: () => pushSpacePage(context, const RightsScreen()),
             ),
             const SizedBox(height: 9),
             SpaceManagementCard(
               icon: Icons.import_export_rounded,
-              title: 'Import & Export',
-              subtitle: 'Import or export your data.',
+              title: appText(context, 'Import & Export', 'درآمد اور برآمد'),
+              subtitle: appText(context, 'Import or export your data.', 'اپنا ڈیٹا درآمد یا برآمد کریں۔'),
               onTap: () => pushSpacePage(context, const ImportExportScreen()),
             ),
             const SizedBox(height: 9),
             SpaceManagementCard(
               icon: Icons.handshake_rounded,
-              title: 'Work',
-              subtitle: 'Manage formats and templates',
+              title: appText(context, 'Work', 'کام'),
+              subtitle: appText(context, 'Manage formats and templates', 'فارمیٹس اور ٹیمپلیٹس منظم کریں'),
               onTap: () => pushSpacePage(context, const WorkSectionScreen()),
             ),
           ],
@@ -72,28 +73,28 @@ class WorkSectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: SpaceAppBar(title: const Text('Work')),
+        appBar: SpaceAppBar(title: Text(appText(context, 'Work', 'کام'))),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             SpaceManagementCard(
               icon: Icons.description_outlined,
-              title: 'Agreement Modes',
-              subtitle: 'Edit agreement modes',
+              title: appText(context, 'Agreement Modes', 'معاہدے کے طریقے'),
+              subtitle: appText(context, 'Edit agreement modes', 'معاہدے کے طریقوں میں ترمیم کریں'),
               onTap: () => pushSpacePage(context, const AgreementModesScreen()),
             ),
             const SizedBox(height: 9),
             SpaceManagementCard(
               icon: Icons.library_books_outlined,
-              title: 'Agreement Templates',
-              subtitle: 'Manage agreement templates',
+              title: appText(context, 'Agreement Templates', 'معاہدے کے ٹیمپلیٹس'),
+              subtitle: appText(context, 'Manage agreement templates', 'معاہدے کے ٹیمپلیٹس منظم کریں'),
               onTap: () => pushSpacePage(context, const AgreementTemplatesScreen()),
             ),
             const SizedBox(height: 9),
             SpaceManagementCard(
               icon: Icons.storefront_outlined,
-              title: 'Manage Vendors',
-              subtitle: 'Manage E-Stamp vendors',
+              title: appText(context, 'Manage Vendors', 'وینڈرز کا انتظام'),
+              subtitle: appText(context, 'Manage E-Stamp vendors', 'ای اسٹیمپ وینڈرز کا انتظام کریں'),
               onTap: () => pushSpacePage(context, const ManageVendorsScreen()),
             ),
           ],

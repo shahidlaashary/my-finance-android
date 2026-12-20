@@ -2204,7 +2204,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Edit Stock Item':'د زېرمتون توکی سمول','Add Stock Item':'د زېرمتون توکی زیاتول','Update item details':'د توکي معلومات تازه کړئ',
     'Enter the details of your inventory item':'د خپل زېرمتون توکي معلومات ولیکئ','Item Name *':'د توکي نوم *','SKU / Barcode':'SKU / بارکوډ',
     'Unit':'واحد','Current Quantity':'اوسنۍ اندازه','Opening Quantity':'لومړنۍ اندازه','Change via Stock In / Out':'د داخلولو یا ایستلو له لارې یې بدل کړئ',
-    'Low Stock Alert At':'د کم زېرمتون د خبرتیا کچه','Purchase Price / Unit':'د پېرود بیه / واحد','Sale Price per Unit':'د پلور بیه په هر واحد',
+    'Low Stock Alert At':'د کم زېرمتون د خبرتیا کچه','Purchase Price / Unit':'د پېرود بیه / واحد',
     'Notes (Optional)':'یادښتونه (اختیاري)','Save Changes':'بدلونونه خوندي کړئ','Item name is required.':'د توکي نوم اړین دی.',
     'Enter a quantity greater than zero.':'له صفر څخه زیاته اندازه ولیکئ.','Enter a valid number (0 or more).':'سمه شمېره ولیکئ (صفر یا زیاته).',
     'Could not save item:':'توکی خوندي نه شو:'

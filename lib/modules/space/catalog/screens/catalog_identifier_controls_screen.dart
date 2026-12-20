@@ -15,11 +15,15 @@ class _CatalogIdentifierControlsScreenState
   final _service = CatalogService();
   final _prefixController = TextEditingController();
   final _nextSerialController = TextEditingController();
+  final _upcPrefixController = TextEditingController();
+  final _upcNextSerialController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _loading = true;
   bool _saving = false;
   bool _autoEnabled = true;
   String _mode = 'Custom';
+  bool _upcAutoEnabled = true;
+  String _upcMode = 'Custom';
 
   @override
   void initState() {
@@ -30,11 +34,16 @@ class _CatalogIdentifierControlsScreenState
   Future<void> _load() async {
     try {
       final settings = await _service.releaseTrackIsrcSettings();
+      final upcSettings = await _service.upcGenerationSettings();
       if (!mounted) return;
       _prefixController.text = settings['prefix'].toString();
       _nextSerialController.text = settings['nextSerial'].toString();
       _autoEnabled = settings['autoEnabled'] as bool? ?? true;
       _mode = settings['mode']?.toString() ?? 'Custom';
+      _upcPrefixController.text = upcSettings['prefix']?.toString() ?? '';
+      _upcNextSerialController.text = upcSettings['nextSerial'].toString();
+      _upcMode = upcSettings['mode']?.toString() ?? 'Custom';
+      _upcAutoEnabled = upcSettings['autoEnabled'] as bool? ?? true;
       setState(() => _loading = false);
     } catch (error) {
       if (!mounted) return;
@@ -69,10 +78,35 @@ class _CatalogIdentifierControlsScreenState
     }
   }
 
+  Future<void> _saveUpc() async {
+    if (!_formKey.currentState!.validate()) return;
+    final serial = int.tryParse(_upcNextSerialController.text.trim());
+    if (serial == null || serial < 1 || serial > 99999) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a UPC sequence from 1 to 99999.')));
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await _service.saveUpcGenerationSettings(
+        prefix: _upcPrefixController.text,
+        nextSerial: serial,
+        mode: _upcMode,
+        autoEnabled: _upcAutoEnabled,
+      );
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('UPC settings saved.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save UPC settings: $error')));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   void dispose() {
     _prefixController.dispose();
     _nextSerialController.dispose();
+    _upcPrefixController.dispose();
+    _upcNextSerialController.dispose();
     super.dispose();
   }
 
@@ -171,6 +205,71 @@ class _CatalogIdentifierControlsScreenState
                             ),
                           ],
                         ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('UPC Generation', style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 10),
+                          SwitchListTile.adaptive(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Automatic UPC generation'),
+                            subtitle: const Text('Controls the Generate UPC action for future releases.'),
+                            value: _upcAutoEnabled,
+                            onChanged: _saving ? null : (value) => setState(() => _upcAutoEnabled = value),
+                          ),
+                          DropdownButtonFormField<String>(
+                            value: _upcMode,
+                            decoration: const InputDecoration(labelText: 'Generation mode', border: OutlineInputBorder()),
+                            items: const [
+                              DropdownMenuItem(value: 'Custom', child: Text('Custom')),
+                              DropdownMenuItem(value: 'Official', child: Text('Official')),
+                            ],
+                            onChanged: _saving ? null : (value) { if (value != null) setState(() => _upcMode = value); },
+                          ),
+                          const SizedBox(height: 10),
+                          TextFormField(
+                            controller: _upcPrefixController,
+                            keyboardType: TextInputType.number,
+                            maxLength: 6,
+                            decoration: const InputDecoration(
+                              labelText: 'UPC Company Prefix',
+                              helperText: 'Enter your assigned six-digit GS1 company prefix.',
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (value) => RegExp(r'^[0-9]{6}
+}
+).hasMatch(value?.trim() ?? '')
+                                ? null : 'Enter exactly 6 digits',
+                          ),
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: _upcNextSerialController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(labelText: 'Next Item Sequence', border: OutlineInputBorder()),
+                            validator: (value) {
+                              final number = int.tryParse(value?.trim() ?? '');
+                              return number != null && number >= 1 && number <= 99999
+                                  ? null : 'Enter a number from 1 to 99999';
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          Text('The app generates a UPC-A check digit and reserves each sequence once. Official mode requires a company prefix assigned to you by GS1; this app does not issue GS1 prefixes. Existing UPCs are not changed.', style: Theme.of(context).textTheme.bodySmall),
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed: _saving ? null : _saveUpc,
+                              child: const Text('Save UPC Settings'),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

@@ -333,12 +333,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                         _openAgreementForm();
                       } else if (type == 'catalog') {
                         _selectTab(2);
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (!mounted) return;
-                          pushSpacePage(context,
-                            _catalogPageForKey('releases', initialAction: 'add'),
-                          );
-                        });
                       }
                     },
                     position: PopupMenuPosition.under,

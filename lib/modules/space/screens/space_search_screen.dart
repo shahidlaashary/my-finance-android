@@ -139,7 +139,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         if (!mounted) return;
         if (agreement == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text(appText(context, 'No matching E-Stamp Agreement found in this application.', 'اس ایپ میں اس ای اسٹیمپ سے مطابقت رکھنے والا معاہدہ نہیں ملا۔'))),
+            SnackBar(content: Text(appText(context, 'No matching E-Stamp Agreement found in this application.', 'اس ایپ میں اس ای اسٹیمپ سے مطابقت رکھنے والا معاہدہ نہیں ملا۔'))),
           );
           return;
         }
@@ -152,7 +152,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       if (!mounted) return;
       if (vendor == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(appText(context, 'No matching Vendor Information found for this barcode.', 'اس بارکوڈ کے لیے وینڈر کی معلومات نہیں ملیں۔'))),
+          SnackBar(content: Text(appText(context, 'No matching Vendor Information found for this barcode.', 'اس بارکوڈ کے لیے وینڈر کی معلومات نہیں ملیں۔'))),
         );
         return;
       }
@@ -220,14 +220,14 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
               Text(appText(context, 'Category', 'زمرہ'), style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: _categories.map((value) => ChoiceChip(
-                label: Text(value), selected: _documentCategory == value,
+                label: Text(appText(context, value, value)), selected: _documentCategory == value,
                 onSelected: (_) => setSheetState(() => _documentCategory = value),
               )).toList()),
               const SizedBox(height: 16),
               Text(appText(context, 'Status', 'حیثیت'), style: Theme.of(context).textTheme.labelLarge),
               const SizedBox(height: 8),
               Wrap(spacing: 8, children: _documentStatusOptions.map((value) => ChoiceChip(
-                label: Text(value), selected: _documentStatusFilter == value,
+                label: Text(appText(context, value, value)), selected: _documentStatusFilter == value,
                 onSelected: (_) => setSheetState(() => _documentStatusFilter = value),
               )).toList()),
               const SizedBox(height: 18),
@@ -321,7 +321,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(field.key, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                            Text(appText(ctx, field.key, field.key), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 3),
                             Text(record[field.value].toString()),
                           ]),

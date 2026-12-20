@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/services/workspace_advanced_settings_service.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 
-/// Controls existing Partner, Rights and Royalty workflows.
+/// Controls existing Partner and Royalty workflows.
 class WorkspaceModuleControlsScreen extends StatefulWidget {
   const WorkspaceModuleControlsScreen({super.key, required this.section});
   final String section;
@@ -19,8 +19,6 @@ class _WorkspaceModuleControlsScreenState
   bool _saving = false;
   bool _partnerDuplicateCheck = true;
   bool _partnerRequireEmail = false;
-  bool _rightsExclusiveConflictCheck = true;
-  double _rightsOwnershipCap = 100;
   double _royaltyDefaultCommission = 0;
   bool _royaltyAutoCommission = true;
   int _royaltyRoundingDecimals = 2;
@@ -41,8 +39,6 @@ class _WorkspaceModuleControlsScreenState
       final values = await Future.wait<Object>([
         _settings.partnerDuplicateCheck,
         _settings.partnerRequireEmail,
-        _settings.rightsExclusiveConflictCheck,
-        _settings.rightsOwnershipCap,
         _settings.royaltyDefaultCommissionPercent,
         _settings.royaltyAutoCommission,
         _settings.royaltyRoundingDecimals,
@@ -55,16 +51,6 @@ class _WorkspaceModuleControlsScreenState
       setState(() {
         _partnerDuplicateCheck = values[0] as bool;
         _partnerRequireEmail = values[1] as bool;
-        _rightsExclusiveConflictCheck = values[2] as bool;
-        _rightsOwnershipCap = values[3] as double;
-        _royaltyDefaultCommission = values[4] as double;
-        _royaltyAutoCommission = values[5] as bool;
-        _royaltyRoundingDecimals = values[6] as int;
-        _royaltyMinimumPayout = values[7] as double;
-        _royaltyMinimumController.text = _royaltyMinimumPayout.toStringAsFixed(2);
-        _royaltyRequireReference = values[8] as bool;
-        _royaltyReportCurrency = values[9] as String;
-        _royaltyReportPeriod = values[10] as String;
         _loading = false;
       });
     } catch (error) {
@@ -135,7 +121,6 @@ class _WorkspaceModuleControlsScreenState
     final section = widget.section;
     final title = switch (section) {
       'Partners' => 'Partners Controls',
-      'Rights' => 'Rights Controls',
       'Royalties' => 'Royalties Controls',
       _ => 'Workspace Controls',
     };
@@ -169,38 +154,6 @@ class _WorkspaceModuleControlsScreenState
                           onPressed: _saving ? null : () => _save(() async {
                             await _settings.setPartnerDuplicateCheck(_partnerDuplicateCheck);
                             await _settings.setPartnerRequireEmail(_partnerRequireEmail);
-                          }),
-                          child: const Text('Save Changes'),
-                        ),
-                      ),
-                    ]),
-                  ),
-                ] else if (section == 'Rights') ...[
-                  _card(
-                    title: 'Ownership Limit',
-                    description: 'Maximum share allowed for a single ownership entry. Existing records are not modified.',
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Maximum ownership: ${_rightsOwnershipCap.toStringAsFixed(0)}%'),
-                      Slider(
-                        value: _rightsOwnershipCap,
-                        min: 50,
-                        max: 100,
-                        divisions: 10,
-                        label: '${_rightsOwnershipCap.toStringAsFixed(0)}%',
-                        onChanged: _saving ? null : (value) => setState(() => _rightsOwnershipCap = value),
-                      ),
-                      _switch(
-                        title: 'Block exclusive licence conflicts',
-                        subtitle: 'Prevent overlapping active exclusive licences for the same asset, usage and territory.',
-                        value: _rightsExclusiveConflictCheck,
-                        onChanged: (value) => setState(() => _rightsExclusiveConflictCheck = value),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: _saving ? null : () => _save(() async {
-                            await _settings.setRightsOwnershipCap(_rightsOwnershipCap);
-                            await _settings.setRightsExclusiveConflictCheck(_rightsExclusiveConflictCheck);
                           }),
                           child: const Text('Save Changes'),
                         ),

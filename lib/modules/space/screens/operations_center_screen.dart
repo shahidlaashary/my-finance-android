@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
+import 'package:my_finance/modules/space/widgets/space_management_card.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/work/screens/agreement_modes_screen.dart';
 import 'package:my_finance/modules/space/work/screens/agreement_templates_screen.dart';
@@ -18,107 +19,48 @@ class OperationsCenterScreen extends StatelessWidget {
     );
   }
 
-  Widget _entry(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) =>
-      Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            child: Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, color: Theme.of(context).colorScheme.primary),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right_rounded),
-              ],
-            ),
-          ),
-        ),
-      );
-
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: SpaceAppBar(title: const Text('Operations Center')),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            _entry(
-              context,
+            SpaceManagementCard(
               icon: Icons.business_center_rounded,
               title: 'Industry Partners',
               subtitle: 'Manage companies and labels',
               onTap: () => _open(context, const IndustryPartnersScreen()),
             ),
             const SizedBox(height: 9),
-            _entry(
-              context,
+            SpaceManagementCard(
               icon: Icons.library_music_rounded,
               title: 'Catalog',
               subtitle: 'Manage catalog records and related details.',
               onTap: () => _open(context, const CatalogScreen()),
             ),
             const SizedBox(height: 9),
-            _entry(
-              context,
+            SpaceManagementCard(
               icon: Icons.payments_outlined,
               title: 'Royalties',
               subtitle: 'Manage royalty records and payments',
               onTap: () => _open(context, const RoyaltiesScreen()),
             ),
             const SizedBox(height: 9),
-            _entry(
-              context,
+            SpaceManagementCard(
               icon: Icons.gavel_rounded,
               title: 'Rights',
               subtitle: 'Manage rights and licences',
               onTap: () => _open(context, const RightsScreen()),
             ),
             const SizedBox(height: 9),
-            _entry(
-              context,
+            SpaceManagementCard(
               icon: Icons.import_export_rounded,
               title: 'Import & Export',
               subtitle: 'Import or export your data.',
               onTap: () => _open(context, const ImportExportScreen()),
             ),
             const SizedBox(height: 9),
-            _entry(
-              context,
+            SpaceManagementCard(
               icon: Icons.handshake_rounded,
               title: 'Work',
               subtitle: 'Manage formats and templates',
@@ -139,83 +81,27 @@ class WorkSectionScreen extends StatelessWidget {
     );
   }
 
-  Widget _entry(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) =>
-      Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            child: Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, color: Theme.of(context).colorScheme.primary),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right_rounded),
-              ],
-            ),
-          ),
-        ),
-      );
-
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: SpaceAppBar(title: const Text('Work')),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            _entry(
-              context,
+            SpaceManagementCard(
               icon: Icons.description_outlined,
               title: 'Agreement Modes',
               subtitle: 'Edit agreement modes',
               onTap: () => _open(context, const AgreementModesScreen()),
             ),
             const SizedBox(height: 9),
-            _entry(
-              context,
+            SpaceManagementCard(
               icon: Icons.library_books_outlined,
               title: 'Agreement Templates',
               subtitle: 'Manage agreement templates',
               onTap: () => _open(context, const AgreementTemplatesScreen()),
             ),
             const SizedBox(height: 9),
-            _entry(
-              context,
+            SpaceManagementCard(
               icon: Icons.storefront_outlined,
               title: 'Manage Vendors',
               subtitle: 'Manage E-Stamp vendors',

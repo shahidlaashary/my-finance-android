@@ -358,14 +358,6 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                       onPressed: () => openEmptyEntry('Release'),
                     ),
                   ]
-                : activeTabName == 'Tracks'
-                ? [
-                    IconButton(
-                      tooltip: 'Add Track',
-                      icon: const Icon(Icons.add),
-                      onPressed: addTrackFromTracksScreen,
-                    ),
-                  ]
                 : activeTabName == 'Royalties'
                 ? [
                     IconButton(tooltip: 'Add Royalty', icon: const Icon(Icons.add), onPressed: () => openEmptyEntry('Royalty')),

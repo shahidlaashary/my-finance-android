@@ -237,7 +237,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                                 );
                               }),
                             ] else
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.symmetric(vertical: 8),
                                 child: Text(appText(context, 'No attachments selected yet.', 'ابھی کوئی منسلک فائل منتخب نہیں کی گئی۔')),
                               ),

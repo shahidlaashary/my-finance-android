@@ -2637,6 +2637,12 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Song settings": "گانے کی ترتیبات",
     "Status": "حیثیت",
 
+    "Address": "پتہ",
+    "Edit Asset": "اثاثے میں ترمیم کریں",
+    "Update Valuation": "مالیت اپ ڈیٹ کریں",
+    "Sell Asset": "اثاثہ فروخت کریں",
+    "No entries found for this asset.": "اس اثاثے کے لیے کوئی اندراج نہیں ملا۔",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -3026,6 +3032,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Lyrics": "الكلمات",
     "Song settings": "إعدادات الأغنية",
     "Status": "الحالة",
+
+    "Address": "العنوان",
+    "No entries found for this asset.": "لم يتم العثور على إدخالات لهذا الأصل.",
 
   },
   'hi': {
@@ -3417,6 +3426,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Song settings": "गीत सेटिंग्स",
     "Status": "स्थिति",
 
+    "Address": "पता",
+    "No entries found for this asset.": "इस संपत्ति के लिए कोई प्रविष्टि नहीं मिली।",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -3806,6 +3818,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Lyrics": "گانے دے بول",
     "Song settings": "گانے دیاں ترتیباں",
     "Status": "حیثیت",
+
+    "Address": "پتہ",
+    "No entries found for this asset.": "ایں اثاثے کیتے کوئی اندراج نئیں لبھیا۔",
 
   },
   'skr': {
@@ -4197,6 +4212,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Song settings": "گانے دیاں ترتیباں",
     "Status": "حیثیت",
 
+    "Address": "پتہ",
+    "No entries found for this asset.": "ایں اثاثے کیتے کوئی اندراج کائنی لبھیا۔",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -4586,6 +4604,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Lyrics": "گاني جا ٻول",
     "Song settings": "گاني جون سيٽنگون",
     "Status": "حالت",
+
+    "Address": "پتو",
+    "No entries found for this asset.": "هن اثاثي لاءِ ڪو اندراج نه مليو.",
 
   },
   'bal': {
@@ -5004,6 +5025,12 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Song settings": "گانا ءِ ترتیبات",
     "Status": "حالت",
 
+    "Address": "پتہ",
+    "Edit Asset": "اثاثہ ترمیم کن",
+    "Update Valuation": "مالیت اپ ڈیٹ کن",
+    "Sell Asset": "اثاثہ فروخت کن",
+    "No entries found for this asset.": "ایں اثاثہ ءَ اندراج نہ درکپتگ۔",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -5420,6 +5447,12 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Lyrics": "د سندرې شعر",
     "Song settings": "د سندرې امستنې",
     "Status": "حالت",
+
+    "Address": "پته",
+    "Edit Asset": "شتمني سمول",
+    "Update Valuation": "ارزښت تازه کول",
+    "Sell Asset": "شتمني پلورل",
+    "No entries found for this asset.": "د دې شتمنۍ لپاره هېڅ ثبت ونه موندل شو.",
 
   },
 };

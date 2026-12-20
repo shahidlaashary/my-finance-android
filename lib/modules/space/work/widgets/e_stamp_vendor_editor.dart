@@ -187,7 +187,6 @@ Future<bool?> showEStampVendorEditor({
                       province: values['province']!,
                       provinceCode: values['provinceCode']!,
                       CourtOfficeShop: values['CourtOfficeShop']!,
-                      nextSerial: showSerialControl ? int.tryParse(nextSerialController.text.trim()) : null,
                     );
                   } else {
                     await MySpaceService.instance.updateEStampVendorCity(
@@ -198,6 +197,7 @@ Future<bool?> showEStampVendorEditor({
                       province: values['province']!,
                       provinceCode: values['provinceCode']!,
                       CourtOfficeShop: values['CourtOfficeShop']!,
+                      nextSerial: showSerialControl ? int.tryParse(nextSerialController.text.trim()) : null,
                     );
                   }
                   if (dialogContext.mounted) {

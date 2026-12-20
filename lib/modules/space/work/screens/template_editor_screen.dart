@@ -105,7 +105,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     if (!mounted) return;
     if (fonts.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(appText(context, "No fonts assigned to the Template Editor category. Add fonts in Font Manager.", "No fonts assigned to the Template Editor category. Add fonts in Font Manager."))),
+        SnackBar(content: Text(appText(context, "No fonts assigned to the Template Editor category. Add fonts in Font Manager.", "No fonts assigned to the Template Editor category. Add fonts in Font Manager."))),
       );
       return;
     }
@@ -117,7 +117,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            const ListTile(title: Text(appText(context, "Font Library", "Font Library"), style: TextStyle(fontWeight: FontWeight.bold))),
+            ListTile(title: Text(appText(context, "Font Library", "Font Library"), style: TextStyle(fontWeight: FontWeight.bold))),
             ...fonts.map((font) => ListTile(
               title: Text(font.name, style: TextStyle(fontFamily: font.family)),
               subtitle: Text(font.path.startsWith('assets/') ? 'Built-in font' : 'Imported font'),
@@ -142,7 +142,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
               child: Text(appText(context, "Insert Field", "Insert Field"),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
@@ -296,7 +296,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
                 child: Text(appText(context, "Clause Library", "Clause Library"),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
@@ -314,7 +314,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
               }),
               if (savedClauses.isNotEmpty) ...[
                 const Divider(height: 24),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.fromLTRB(8, 0, 8, 4),
                   child: Text(appText(context, "My Reusable Clauses", "My Reusable Clauses"),
                     style: TextStyle(fontWeight: FontWeight.w700)),
@@ -473,7 +473,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final body = _selectedClauseText();
     if (body.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(appText(context, "Select some text in the document first.", "Select some text in the document first."))),
+        SnackBar(content: Text(appText(context, "Select some text in the document first.", "Select some text in the document first."))),
       );
       return;
     }
@@ -503,7 +503,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     await prefs.setStringList('space_agreement_template_clauses_v1', values);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(appText(context, "Reusable clause saved to Clause Library.", "Reusable clause saved to Clause Library."))),
+        SnackBar(content: Text(appText(context, "Reusable clause saved to Clause Library.", "Reusable clause saved to Clause Library."))),
       );
     }
   }
@@ -683,7 +683,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const ListTile(title: Text(appText(context, "Repeating Section", "Repeating Section"),
+          ListTile(title: Text(appText(context, "Repeating Section", "Repeating Section"),
             style: TextStyle(fontWeight: FontWeight.w700))),
           ...presets.keys.map((name) => ListTile(
             leading: const Icon(Icons.view_list_outlined),
@@ -831,7 +831,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     final versions = AgreementTemplateDocumentService.versionHistory(widget.initialBody);
     if (versions.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(appText(context, "No saved versions are available yet.", "No saved versions are available yet."))),
+        SnackBar(content: Text(appText(context, "No saved versions are available yet.", "No saved versions are available yet."))),
       );
       return;
     }
@@ -844,7 +844,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
               child: Text(appText(context, "Version History", "Version History"),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
@@ -997,7 +997,7 @@ class _TemplateEditorScreenState extends State<TemplateEditorScreen> {
     if (_title.text.trim().isEmpty ||
         AgreementTemplateDocumentService.toPlainText(body).trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(appText(context, "Template title and content are required.", "Template title and content are required."))),
+        SnackBar(content: Text(appText(context, "Template title and content are required.", "Template title and content are required."))),
       );
       return;
     }

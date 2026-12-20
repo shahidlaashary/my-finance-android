@@ -111,8 +111,8 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         title: Text(appText(context, 'Restore Backup?', 'بیک اپ بحال کریں؟')),
         content: Text(appText(
           context,
-          'Restoring replaces current Finance, My Space, AI Music data and managed files with the selected backup. Create a backup of current data first if you need to keep it.',
-          'بحالی سے موجودہ Finance، My Space، AI Music ڈیٹا اور فائلیں منتخب بیک اپ سے تبدیل ہو جائیں گی۔ اگر موجودہ ڈیٹا محفوظ رکھنا ہے تو پہلے اس کا بیک اپ بنائیں۔',
+          'Restoring replaces current Finance, Workspace, AI Music data and managed files with the selected backup. Create a backup of current data first if you need to keep it.',
+          'بحالی سے موجودہ Finance، Workspace، AI Music ڈیٹا اور فائلیں منتخب بیک اپ سے تبدیل ہو جائیں گی۔ اگر موجودہ ڈیٹا محفوظ رکھنا ہے تو پہلے اس کا بیک اپ بنائیں۔',
         )),
         actions: [
           TextButton(
@@ -364,8 +364,8 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
               child: Text(
                 appText(
                   context,
-                  'Restoring replaces current Finance, My Space, AI Music data and managed files with the selected backup.',
-                  'بحالی سے موجودہ Finance، My Space، AI Music ڈیٹا اور متعلقہ فائلیں منتخب بیک اپ سے تبدیل ہو جائیں گی۔',
+                  'Restoring replaces current Finance, Workspace, AI Music data and managed files with the selected backup.',
+                  'بحالی سے موجودہ Finance، Workspace، AI Music ڈیٹا اور متعلقہ فائلیں منتخب بیک اپ سے تبدیل ہو جائیں گی۔',
                 ),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: colors.onSecondaryContainer,

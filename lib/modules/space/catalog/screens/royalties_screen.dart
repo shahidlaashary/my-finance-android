@@ -156,7 +156,7 @@ extension RoyaltyEditActions on CatalogSectionState {
 extension RoyaltiesRead on CatalogSectionState {
   Widget royaltiesPage({bool recordsOnly = false}) {
     final received = royalties.where((r) => r['record_type'] == 'received').toList();
-    final recordSearchQuery = (tabSearchQueries['Royalties'] ?? '').trim().toLowerCase();
+    final recordSearchQuery = (tabSearchQueries['Royalty Records'] ?? '').trim().toLowerCase();
     final visibleReceived = recordSearchQuery.isEmpty
         ? received
         : received.where((row) => row.values.any(
@@ -269,9 +269,9 @@ extension RoyaltiesRead on CatalogSectionState {
               ),
               onChanged: (value) => updateView(() {
                 if (value.trim().isEmpty) {
-                  tabSearchQueries.remove('Royalties');
+                  tabSearchQueries.remove('Royalty Records');
                 } else {
-                  tabSearchQueries['Royalties'] = value;
+                  tabSearchQueries['Royalty Records'] = value;
                 }
               }),
             ),

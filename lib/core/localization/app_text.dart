@@ -4891,6 +4891,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Manage Parties": "فریق سنبھالو",
     "Manage your parties and contact records": "اپݨے فریقاں تے رابطہ ریکارڈ سنبھالو",
 
+    "Manage your parties and contact records": "اپݨے فریقاں تے رابطہ ریکارڈ سنبھالو",
+
   },
   'skr': {
     "Assets": "اثاثے",

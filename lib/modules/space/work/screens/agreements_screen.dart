@@ -458,7 +458,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
     },
   );
 
-  String _agreementMonthName(int month) => const [
+  String _agreementMonthName(int month) => [
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ][month - 1];
@@ -1476,7 +1476,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                           }
                         }
                       },
-                      itemBuilder: (_) => const [
+                      itemBuilder: (_) => [
                         PopupMenuItem<String>(
                           value: 'edit',
                           child: Row(
@@ -1687,7 +1687,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             if (value == 'camera') _takePhoto();
             if (value == 'gallery') _pickGallery();
           },
-          itemBuilder: (_) => const [
+          itemBuilder: (_) => [
             PopupMenuItem(value: 'files', child: Text(appText(context, 'Browse Files', 'فائلیں براؤز کریں'))),
             PopupMenuItem(value: 'camera', child: Text(appText(context, 'Scan / Camera', 'اسکین / کیمرہ'))),
             PopupMenuItem(value: 'gallery', child: Text(appText(context, 'Gallery', 'گیلری'))),
@@ -2706,7 +2706,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: _withCompactDropdownWidth((menuWidth) => CompactDropdownButtonFormField<String>(
-                  value: const ['Low Denomination', 'Medium Denomination', 'High Denomination'].contains(_stampType.text)
+                  value: ['Low Denomination', 'Medium Denomination', 'High Denomination'].contains(_stampType.text)
                       ? _stampType.text
                       : 'Low Denomination',
                   decoration: InputDecoration(labelText: appText(context, "Type", "Type"), border: OutlineInputBorder(), isDense: true),

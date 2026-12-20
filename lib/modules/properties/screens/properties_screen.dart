@@ -368,7 +368,7 @@ class _PropertiesScreenState extends State<PropertiesScreen> with SingleTickerPr
     final vacant=reportRows.length-occupied;
     return RefreshIndicator(onRefresh:load,child:ListView(padding:const EdgeInsets.all(16),children:[
       Text(tr('Portfolio Financial Report'),style:const TextStyle(fontSize:19,fontWeight:FontWeight.bold)),
-      Text(tr('Amounts are shown in the current app base currency: $reportCurrency')),
+      Text("${tr('Amounts are shown in the current app base currency:')} $reportCurrency"),
       Card(child:ListTile(leading:const Icon(Icons.date_range_outlined),title:Text(reportRange==null?tr('All dates'):'${MaterialLocalizations.of(context).formatMediumDate(reportRange!.start)} – ${MaterialLocalizations.of(context).formatMediumDate(reportRange!.end)}'),subtitle:Text(tr('Report Period')),onTap:_chooseReportRange,trailing:reportRange==null?const Icon(Icons.edit_calendar_outlined):IconButton(tooltip:tr('Clear date filter'),icon:const Icon(Icons.clear),onPressed:()async{setState(()=>reportRange=null);await load();}))),
       const SizedBox(height:12),
       GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:2,childAspectRatio:1.55,crossAxisSpacing:10,mainAxisSpacing:10,children:[

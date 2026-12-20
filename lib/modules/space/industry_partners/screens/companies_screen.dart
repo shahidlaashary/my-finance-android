@@ -6,53 +6,20 @@ import 'package:my_finance/modules/space/industry_partners/actions/industry_part
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_record_actions.dart';
 
 extension CompaniesRead on IndustryPartnersSectionState {
-  Future<void> showCompany(Map<String, Object?> row) async {
-    if (!mounted) return;
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: SizedBox(
-          height: MediaQuery.sizeOf(sheet).height * .72,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            children: [
-              Text(row['name']?.toString() ?? 'Company',
-                style: Theme.of(sheet).textTheme.titleLarge),
-              const SizedBox(height: 14),
-              ...< (String, String)>[
-                ('Contact Person', 'contact_person'),
-                ('Email', 'email'),
-                ('Phone', 'phone'),
-                ('Website', 'website'),
-                ('Address', 'address'),
-                ('Country', 'country'),
-                ('Notes', 'notes'),
-              ].where((field) =>
-                (row[field.$2]?.toString().trim() ?? '').isNotEmpty
-              ).map((field) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(field.$1,
-                      style: Theme.of(sheet).textTheme.labelMedium?.copyWith(
-                        color: Theme.of(sheet).colorScheme.onSurfaceVariant,
-                      )),
-                    const SizedBox(height: 3),
-                    SelectableText(row[field.$2].toString(),
-                      style: Theme.of(sheet).textTheme.bodyLarge),
-                  ],
-                ),
-              )),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Future<void> showCompany(Map<String, Object?> row) =>
+      showIndustryPartnerDetails(
+        row,
+        fallbackTitle: 'Company',
+        fields: const [
+          ('Contact Person', 'contact_person'),
+          ('Email', 'email'),
+          ('Phone', 'phone'),
+          ('Website', 'website'),
+          ('Address', 'address'),
+          ('Country', 'country'),
+          ('Notes', 'notes'),
+        ],
+      );
 
   Widget companiesPage() => catalogList(
         visibleRows(companies, 'Companies'),

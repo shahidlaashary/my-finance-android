@@ -3150,6 +3150,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Recent Properties": "حالیہ جائیدادیں",
     "Financial Reports": "مالی رپورٹس",
 
+    "Amounts are shown in the current app base currency:": "رقوم ایپ کی بنیادی کرنسی میں دکھائی گئی ہیں:",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -4036,6 +4038,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Recent Properties": "العقارات الأخيرة",
     "Financial Reports": "التقارير المالية",
 
+    "Amounts are shown in the current app base currency:": "تُعرض المبالغ بالعملة الأساسية الحالية للتطبيق:",
+
   },
   'hi': {
     "Assets": "संपत्तियाँ",
@@ -4921,6 +4925,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Occupied": "कब्ज़े में",
     "Recent Properties": "हाल की संपत्तियाँ",
     "Financial Reports": "वित्तीय रिपोर्ट",
+
+    "Amounts are shown in the current app base currency:": "राशियाँ ऐप की वर्तमान आधार मुद्रा में दिखाई गई हैं:",
 
   },
   'pa': {
@@ -5813,6 +5819,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Recent Properties": "حالیہ جائیداداں",
     "Financial Reports": "مالی رپورٹس",
 
+    "Amounts are shown in the current app base currency:": "رقماں ایپ دی موجودہ بنیادی کرنسی وچ دکھائیاں گئیاں ہن:",
+
   },
   'skr': {
     "Assets": "اثاثے",
@@ -6702,6 +6710,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Recent Properties": "حالیہ جائیداداں",
     "Financial Reports": "مالی رپورٹس",
 
+    "Amounts are shown in the current app base currency:": "رقماں ایپ دی موجودہ بنیادی کرنسی وچ دکھائیاں گئیاں ہن:",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -7590,6 +7600,8 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Occupied": "استعمال ۾",
     "Recent Properties": "تازيون ملڪيتون",
     "Financial Reports": "مالي رپورٽون",
+
+    "Amounts are shown in the current app base currency:": "رقمون ايپ جي موجوده بنيادي ڪرنسي ۾ ڏيکاريون ويون آهن:",
 
   },
   'bal': {
@@ -8529,6 +8541,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Recent Properties": "حالیہ جائیداد",
     "Financial Reports": "مالی رپورٹس",
 
+    "Amounts are shown in the current app base currency:": "رقم ایپ ءِ موجودہ بنیادی کرنسی ءَ دکھایتگ انت:",
+    "No end date": "اختتامی تاریخ نہ انت",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -9466,6 +9481,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Occupied": "نیول شوی",
     "Recent Properties": "وروستي ملکیتونه",
     "Financial Reports": "مالي راپورونه",
+
+    "Amounts are shown in the current app base currency:": "اندازې د اپ په اوسنۍ اساسي پیسه کې ښودل کېږي:",
+    "No end date": "د پای نېټه نشته",
 
   },
 };

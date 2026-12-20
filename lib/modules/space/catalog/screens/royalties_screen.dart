@@ -559,8 +559,7 @@ extension RoyaltiesRead on CatalogSectionState {
                 Expanded(
                   child: _RoyaltyRecordTab(
                     selected: royaltyRecordsTab == 'received',
-                    icon: Icons.south_west_rounded,
-                    label: 'Received',
+                    label: 'Royalties Received',
                     onTap: () => setState(() => royaltyRecordsTab = 'received'),
                   ),
                 ),
@@ -568,8 +567,7 @@ extension RoyaltiesRead on CatalogSectionState {
                 Expanded(
                   child: _RoyaltyRecordTab(
                     selected: royaltyRecordsTab == 'paid',
-                    icon: Icons.north_east_rounded,
-                    label: 'Paid',
+                    label: 'Royalties Paid',
                     onTap: () => setState(() => royaltyRecordsTab = 'paid'),
                   ),
                 ),
@@ -723,13 +721,11 @@ extension RoyaltiesRead on CatalogSectionState {
 class _RoyaltyRecordTab extends StatelessWidget {
   const _RoyaltyRecordTab({
     required this.selected,
-    required this.icon,
     required this.label,
     required this.onTap,
   });
 
   final bool selected;
-  final IconData icon;
   final String label;
   final VoidCallback onTap;
 
@@ -764,8 +760,6 @@ class _RoyaltyRecordTab extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 17, color: selected ? colors.primary : colors.onSurfaceVariant),
-              const SizedBox(width: 7),
               Flexible(
                 child: Text(
                   label,

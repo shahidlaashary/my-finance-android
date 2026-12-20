@@ -44,7 +44,7 @@ class RightsScreen extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: ListTile(
                 leading: const Icon(Icons.analytics_outlined),
-                title: const Text('Reports'),
+                title: const Text('Rights Reports'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => pushSpacePage(context, const rights_reports.RightsReportsScreen(title: 'Rights Reports')),
               ),

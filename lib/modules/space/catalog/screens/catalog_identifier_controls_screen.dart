@@ -64,12 +64,20 @@ class _CatalogIdentifierControlsScreenState
   Future<void> _save() async {
     final prefix = _prefixController.text.trim();
     final serial = int.tryParse(_nextSerialController.text.trim());
-    if (!RegExp(r'^[A-Za-z]{2}[A-Za-z0-9]{3}
+    if (!RegExp(r'^[A-Za-z]{2}[A-Za-z0-9]{3}$').hasMatch(prefix) ||
+        serial == null || serial < 1 || serial > 99999) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a valid five-character ISRC prefix and a sequence from 1 to 99999.'),
+        ),
+      );
+      return;
+    }
     setState(() => _saving = true);
     try {
       await _service.saveReleaseTrackIsrcSettings(
-        prefix: _prefixController.text,
-        nextSerial: int.parse(_nextSerialController.text.trim()),
+        prefix: prefix,
+        nextSerial: serial,
         mode: _mode,
         autoEnabled: _autoEnabled,
       );
@@ -89,21 +97,35 @@ class _CatalogIdentifierControlsScreenState
 
   Future<void> _saveUpc() async {
     final serial = int.tryParse(_upcNextSerialController.text.trim());
-    if (!RegExp(r'^[0-9]{6}
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a UPC sequence from 1 to 99999.')));
+    final prefix = _upcPrefixController.text.trim();
+    if (!RegExp(r'^[0-9]{6}$').hasMatch(prefix) ||
+        serial == null || serial < 1 || serial > 99999) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a six-digit UPC company prefix and a sequence from 1 to 99999.'),
+        ),
+      );
       return;
     }
     setState(() => _saving = true);
     try {
       await _service.saveUpcGenerationSettings(
-        prefix: _upcPrefixController.text,
+        prefix: prefix,
         nextSerial: serial,
         mode: _upcMode,
         autoEnabled: _upcAutoEnabled,
       );
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('UPC settings saved.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('UPC settings saved.')),
+        );
+      }
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save UPC settings: $error')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save UPC settings: $error')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }

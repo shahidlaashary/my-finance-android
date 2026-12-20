@@ -302,7 +302,9 @@ extension RoyaltiesRead on CatalogSectionState {
       ));
     }
 
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return ListView(
+        padding: EdgeInsets.fromLTRB(16, recordsOnly ? 20 : 16, 16, 16),
+        children: [
           if (recordsOnly && searchOpen) ...[
             TextField(
               controller: searchController,
@@ -601,14 +603,14 @@ extension RoyaltiesRead on CatalogSectionState {
                 ),
             ]);
           }),
-          if (recordsOnly) const SizedBox(height: 10),
+          if (recordsOnly) const SizedBox(height: 12),
           if (recordsOnly) Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(16),
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(17),
               border: Border.all(
-                color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.55),
+                color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
             ),
             child: Row(
@@ -620,7 +622,7 @@ extension RoyaltiesRead on CatalogSectionState {
                     onTap: () => setState(() => royaltyRecordsTab = 'received'),
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 5),
                 Expanded(
                   child: _RoyaltyRecordTab(
                     selected: royaltyRecordsTab == 'paid',
@@ -757,45 +759,39 @@ class _RoyaltyRecordTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Material(
-      color: selected ? colors.surface : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          constraints: const BoxConstraints(minHeight: 48),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: selected
-                ? Border.all(color: colors.outlineVariant.withValues(alpha: 0.7))
-                : null,
+            color: selected ? colors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: colors.shadow.withValues(alpha: 0.07),
-                      blurRadius: 5,
+                      color: colors.primary.withValues(alpha: 0.20),
+                      blurRadius: 7,
                       offset: const Offset(0, 2),
                     ),
                   ]
                 : null,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: selected ? colors.onSurface : colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              color: selected ? colors.onPrimary : colors.onSurfaceVariant,
+            ),
           ),
         ),
       ),

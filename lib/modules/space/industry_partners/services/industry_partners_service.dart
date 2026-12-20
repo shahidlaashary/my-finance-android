@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:sqflite/sqflite.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
 class IndustryPartnersService {
@@ -16,15 +15,6 @@ class IndustryPartnersService {
       '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
 
-  Future<void> _validateEmail(String? email) async {
-    final preferences = await SharedPreferences.getInstance();
-    if (!(preferences.getBool('workspace_partner_require_email') ?? false)) return;
-    final value = email?.trim() ?? '';
-    if (value.isEmpty || !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value)) {
-      throw ArgumentError('A valid contact email is required by Workspace Partner Controls.');
-    }
-  }
-
   Future<void> _validateUniqueName(
     DatabaseExecutor executor,
     String table,
@@ -32,8 +22,6 @@ class IndustryPartnersService {
     String? excludingId,
   }) async {
     const allowedTables = {'companies', 'labels', 'publishers', 'distributors'};
-    final preferences = await SharedPreferences.getInstance();
-    if (!(preferences.getBool('workspace_partner_duplicate_check') ?? true)) return;
     if (!allowedTables.contains(table)) {
       throw ArgumentError('Unsupported partner type.');
     }
@@ -72,7 +60,6 @@ class IndustryPartnersService {
   }) async {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Company name is required.');
-    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'companies', value);
     final now = _now();
@@ -106,7 +93,6 @@ class IndustryPartnersService {
     if (id.trim().isEmpty || value.isEmpty) {
       throw ArgumentError('Company ID and name are required.');
     }
-    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'companies', value, excludingId: id);
     await db.update('companies', {
@@ -135,7 +121,6 @@ class IndustryPartnersService {
     if (value.isEmpty || companyId.trim().isEmpty) {
       throw ArgumentError('Label name and Company are required.');
     }
-    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'labels', value);
     await _validateCompany(db, companyId);
@@ -168,7 +153,6 @@ class IndustryPartnersService {
     if (id.trim().isEmpty || value.isEmpty || companyId.trim().isEmpty) {
       throw ArgumentError('Label ID, name and Company are required.');
     }
-    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'labels', value, excludingId: id);
     await _validateCompany(db, companyId);
@@ -205,7 +189,6 @@ class IndustryPartnersService {
   }) async {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Publisher name is required.');
-    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'publishers', value);
     final now = _now();
@@ -241,7 +224,6 @@ class IndustryPartnersService {
     if (id.trim().isEmpty || value.isEmpty) {
       throw ArgumentError('Publisher ID and name are required.');
     }
-    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'publishers', value, excludingId: id);
     await db.update('publishers', {
@@ -272,7 +254,6 @@ class IndustryPartnersService {
   }) async {
     final value = name.trim();
     if (value.isEmpty) throw ArgumentError('Distributor name is required.');
-    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'distributors', value);
     final now = _now();
@@ -310,7 +291,6 @@ class IndustryPartnersService {
     if (id.trim().isEmpty || value.isEmpty) {
       throw ArgumentError('Distributor ID and name are required.');
     }
-    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'distributors', value, excludingId: id);
     await db.update('distributors', {

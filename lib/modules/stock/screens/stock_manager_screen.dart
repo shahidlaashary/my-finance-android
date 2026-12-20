@@ -16,7 +16,8 @@ class _StockManagerScreenState extends State<StockManagerScreen>{
   @override void dispose(){AppRefreshController.revision.removeListener(_onAppDataChanged);super.dispose();}
   /// Stock service se items aur current stock quantities load karta hai.
   Future<void> _load() async {try{final v=await StockService.getItems();if(mounted)setState(()=>_items=v);}catch(e){_msg('${tr('Unable to load stock:')} $e');}finally{if(mounted)setState(()=>_loading=false);}}
-  String tr(String value) => appText(context, value, value);\n  void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
+  String tr(String value) => appText(context, value, value);
+  void _msg(String s){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s)));}
   String _qty(double n)=>n==n.roundToDouble()?n.toStringAsFixed(0):n.toStringAsFixed(2);
   Future<void> _edit([StockItem? item]) async {
     final saved = await AppFormSheet.show<bool>(
@@ -110,7 +111,9 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
   late final TextEditingController _notes;
   bool _saving = false;
 
-  bool get _isEditing => widget.item != null;\n\n  String tr(String value) => appText(context, value, value);
+  bool get _isEditing => widget.item != null;
+
+  String tr(String value) => appText(context, value, value);
 
   @override
   void initState() {
@@ -343,7 +346,7 @@ class _StockItemFormScreenState extends State<StockItemFormScreen> {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(_isEditing ? tr('Save Changes') : tr(tr('Add Stock Item'))),
+                    : Text(_isEditing ? tr('Save Changes') : tr('Add Stock Item')),
               ),
             ],
           ),

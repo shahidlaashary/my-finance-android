@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Shared AppBar used throughout My Space.
+/// Shared AppBar used throughout Workspace.
 ///
-/// Spacing is resolved here for every My Space route:
+/// Spacing is resolved here for every Workspace route:
 /// - 16 px when there is no leading/back control.
 /// - 6 px when an explicit or automatically implied back control is present.
 ///

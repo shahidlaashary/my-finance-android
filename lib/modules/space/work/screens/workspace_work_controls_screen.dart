@@ -14,7 +14,6 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
   List<Map<String, Object?>> _vendors = [];
   final Map<int, TextEditingController> _serialControllers = {};
   final Map<int, TextEditingController> _barcodePrefixControllers = {};
-  final Map<int, TextEditingController> _idPrefixControllers = {};
   final Set<int> _savingIds = {};
   bool _loading = true;
   bool _barcodeEnabled = true;
@@ -34,9 +33,6 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
     for (final controller in _barcodePrefixControllers.values) {
       controller.dispose();
     }
-    for (final controller in _idPrefixControllers.values) {
-      controller.dispose();
-    }
     super.dispose();
   }
 
@@ -51,14 +47,11 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
       final serial = row['next_serial']?.toString() ?? '1';
       final barcodePrefix = row['barcode_prefix']?.toString() ??
           '${row['province_code']}-${row['city_code']}';
-      final idPrefix = row['id_prefix']?.toString() ?? '';
       _serialControllers.putIfAbsent(id, () => TextEditingController(text: serial));
       _barcodePrefixControllers.putIfAbsent(id, () => TextEditingController(text: barcodePrefix));
-      _idPrefixControllers.putIfAbsent(id, () => TextEditingController(text: idPrefix));
       if (!_savingIds.contains(id)) {
         _serialControllers[id]!.text = serial;
         _barcodePrefixControllers[id]!.text = barcodePrefix;
-        _idPrefixControllers[id]!.text = idPrefix;
       }
     }
     setState(() {
@@ -88,16 +81,13 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
     final id = (vendor['id'] as num).toInt();
     final serial = int.tryParse(_serialControllers[id]?.text.trim() ?? '');
     final barcodePrefix = _barcodePrefixControllers[id]?.text.trim() ?? '';
-    final idPrefix = _idPrefixControllers[id]?.text.trim() ?? '';
     final validBarcodePrefix =
         RegExp(r'^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$').hasMatch(barcodePrefix) &&
         barcodePrefix.length <= 24;
-    final validIdPrefix =
-        idPrefix.isEmpty || RegExp(r'^[A-Fa-f0-9]{4}$').hasMatch(idPrefix);
-    if (serial == null || serial < 1 || !validBarcodePrefix || !validIdPrefix) {
+    if (serial == null || serial < 1 || !validBarcodePrefix) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Check the next serial, barcode prefix and optional 4-character hexadecimal Agreement ID prefix.'),
+          content: Text('Check the next serial and barcode prefix.'),
         ),
       );
       return;
@@ -108,10 +98,6 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
       await MySpaceService.instance.setEStampVendorBarcodePrefix(
         id: id,
         prefix: barcodePrefix,
-      );
-      await MySpaceService.instance.setEStampVendorIdPrefix(
-        id: id,
-        prefix: idPrefix,
       );
       await MySpaceService.instance.setEStampVendorNextSerial(
         id: id,
@@ -153,17 +139,6 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 10),
-            TextField(
-              controller: _idPrefixControllers[id],
-              textCapitalization: TextCapitalization.characters,
-              maxLength: 4,
-              decoration: const InputDecoration(
-                labelText: 'Agreement ID Prefix',
-                helperText: 'Optional 4-character hexadecimal prefix; blank keeps the existing random ID format.',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
             const SizedBox(height: 9),
             TextField(
               controller: _barcodePrefixControllers[id],
@@ -230,7 +205,7 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            'Set separate Agreement ID and barcode prefixes plus each vendor next serial. Duplicate barcode values are skipped automatically. Changes apply only to future E-Stamps; issued identifiers remain unchanged.',
+                            'Set each vendor's barcode prefix and next serial. Duplicate barcode values are skipped automatically. Changes apply only to future E-Stamps; issued identifiers remain unchanged.',
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 ),

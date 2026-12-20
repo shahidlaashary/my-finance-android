@@ -150,6 +150,7 @@ Future<bool?> showEStampVendorEditor({
                                   ? 'City code is required'
                                   : null,
                         ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),

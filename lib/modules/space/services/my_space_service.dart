@@ -529,7 +529,11 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
     required String province,
     required String provinceCode,
     String CourtOfficeShop = '',
+    int? startingSerial,
   }) async {
+    if (startingSerial != null && startingSerial < 1) {
+      throw const FormatException('Starting serial must be greater than zero.');
+    }
     final cleanProvince = province.trim();
     final cleanCity = city.trim();
     final cleanVendor = vendorName.trim();
@@ -588,7 +592,7 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
         'province': cleanProvince,
         'province_code': sharedProvinceCode,
         'court_office_shop': CourtOfficeShop.trim(),
-        'next_serial': maximum + 1000,
+        'next_serial': startingSerial ?? maximum + 1000,
       });
     });
   }

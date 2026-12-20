@@ -723,7 +723,10 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   Map<String, Object?>? _vendorStampSnapshot;
   String _newStampId(Map<String, Object?> vendor) {
     final random = math.Random.secure();
-    final suffix = List.generate(16, (_) => random.nextInt(16).toRadixString(16)).join().toUpperCase();
+    final configuredPrefix = vendor['id_prefix']?.toString().trim().toUpperCase() ?? '';
+    final randomLength = configuredPrefix.isEmpty ? 16 : 12;
+    final randomSuffix = List.generate(randomLength, (_) => random.nextInt(16).toRadixString(16)).join().toUpperCase();
+    final suffix = configuredPrefix + randomSuffix;
     return '${vendor['province_code']}-${vendor['city_code']}-$suffix';
   }
 

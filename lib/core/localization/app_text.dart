@@ -2212,9 +2212,48 @@ const Map<String, Map<String, String>> _screenTranslations = {
 };
 
 
+
+/// Shared translations for module names and generic feature states.
+const Map<String, Map<String, String>> _moduleUiTranslations = {
+  'ur': {
+    'Assets':'اثاثے','Loans':'قرضے','Budgets':'بجٹ','Goals':'اہداف','Stats':'اعدادوشمار','Categories':'زمرے','Recurring Transactions':'بار بار ہونے والے لین دین','Exchange Rates':'زرِ مبادلہ کی شرحیں','Backup & Restore':'بیک اپ اور بحالی',
+    'This section is ready for its feature implementation.':'اس حصے کی خصوصیت پر کام جاری ہے۔'
+  },
+  'ar': {
+    'Assets':'الأصول','Loans':'القروض','Budgets':'الميزانيات','Goals':'الأهداف','Stats':'الإحصاءات','Categories':'الفئات','Recurring Transactions':'المعاملات المتكررة','Exchange Rates':'أسعار الصرف','Backup & Restore':'النسخ الاحتياطي والاستعادة',
+    'This section is ready for its feature implementation.':'يجري العمل على تجهيز هذه الميزة.'
+  },
+  'hi': {
+    'Assets':'संपत्तियाँ','Loans':'ऋण','Budgets':'बजट','Goals':'लक्ष्य','Stats':'आँकड़े','Categories':'श्रेणियाँ','Recurring Transactions':'आवर्ती लेन-देन','Exchange Rates':'विनिमय दरें','Backup & Restore':'बैकअप और पुनर्स्थापना',
+    'This section is ready for its feature implementation.':'इस सुविधा को तैयार करने पर काम चल रहा है।'
+  },
+  'pa': {
+    'Assets':'اثاثے','Loans':'قرضے','Budgets':'بجٹ','Goals':'مقصد','Stats':'اعدادوشمار','Categories':'اقسام','Recurring Transactions':'بار بار تھیوݨ والے لین دین','Exchange Rates':'زرِ مبادلہ دیاں شرحاں','Backup & Restore':'بیک اپ تے بحالی',
+    'This section is ready for its feature implementation.':'ایں حصے دی سہولت دی تیاری تے کم جاری اے۔'
+  },
+  'skr': {
+    'Assets':'اثاثے','Loans':'قرضے','Budgets':'بجٹ','Goals':'مقصد','Stats':'اعدادوشمار','Categories':'قسماں','Recurring Transactions':'بار بار تھیوݨ والا لین دین','Exchange Rates':'زرِ مبادلہ دیاں شرحاں','Backup & Restore':'بیک اپ تے بحالی',
+    'This section is ready for its feature implementation.':'ایں حصے دی سہولت دی تیاری تے کم جاری اے۔'
+  },
+  'sd': {
+    'Assets':'اثاثا','Loans':'قرض','Budgets':'بجيٽون','Goals':'مقصد','Stats':'انگ اکر','Categories':'قسمون','Recurring Transactions':'بار بار ٿيندڙ ڏيتي ليتي','Exchange Rates':'مٽاسٽا جا اگهه','Backup & Restore':'بيڪ اپ ۽ بحالي',
+    'This section is ready for its feature implementation.':'هن حصي جي سهولت تيار ڪرڻ جو ڪم جاري آهي۔'
+  },
+  'bal': {
+    'Assets':'اثاثہ','Loans':'قرض','Budgets':'بجٹ','Goals':'مقصد','Stats':'شماریات','Categories':'اقسام','Recurring Transactions':'بار بار لین دین','Exchange Rates':'زرِ مبادلہ شرح','Backup & Restore':'بیک اپ ءُ بحالی',
+    'This section is ready for its feature implementation.':'ایں حصے دی سہولت تیار کرن ءِ کار جاری انت۔'
+  },
+  'ps': {
+    'Assets':'شتمنۍ','Loans':'پورونه','Budgets':'بودجې','Goals':'موخې','Stats':'احصایې','Categories':'کټګورۍ','Recurring Transactions':'تکراري معاملې','Exchange Rates':'د اسعارو نرخونه','Backup & Restore':'بیک اپ او بېرته راګرځول',
+    'This section is ready for its feature implementation.':'د دې برخې د ځانګړنې چمتو کولو کار روان دی.'
+  }
+};
+
+
 String appText(BuildContext context, String english, String urdu) {
   final language = Localizations.localeOf(context).languageCode;
   return _screenTranslations[language]?[english]
+      ?? _moduleUiTranslations[language]?[english]
       ?? _staffRecycleTranslations[language]?[english]
       ?? (language == 'ur' ? _urduTranslations[english] ?? urdu : _translations[language]?[english] ?? english);
 }

@@ -71,20 +71,37 @@ Future<Map<String, Object?>?> openContributorProfileEditor({Map<String, Object?>
                   TextFormField(controller: notes, minLines: 3, maxLines: 5,
                     decoration: const InputDecoration(labelText: 'Notes / Biography', alignLabelWithHint: true, border: OutlineInputBorder())),
                   const SizedBox(height: 18),
-                  Text('Contributor Roles', style: Theme.of(sheetContext).textTheme.titleSmall),
-                  const SizedBox(height: 4),
-                  for (final role in contributorRoleOptions)
-                    CheckboxListTile(
-                      dense: true, contentPadding: EdgeInsets.zero,
-                      title: Text(role), value: selectedRoles.contains(role),
-                      onChanged: (checked) => setSheetState(() {
-                        if (checked == true) {
-                          selectedRoles.add(role);
-                        } else {
-                          selectedRoles.remove(role);
-                        }
+                  Text('Roles', style: Theme.of(sheetContext).textTheme.titleSmall),
+                  const SizedBox(height: 6),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      multiSelectionEnabled: true,
+                      emptySelectionAllowed: true,
+                      style: ButtonStyle(
+                        visualDensity: VisualDensity.compact,
+                        padding: const WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        ),
+                        textStyle: const WidgetStatePropertyAll(
+                          TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      segments: contributorRoleOptions.map((role) =>
+                        ButtonSegment<String>(
+                          value: role,
+                          label: Text(role, maxLines: 1, softWrap: false),
+                        ),
+                      ).toList(growable: false),
+                      selected: selectedRoles,
+                      onSelectionChanged: (selection) => setSheetState(() {
+                        selectedRoles
+                          ..clear()
+                          ..addAll(selection);
                       }),
                     ),
+                  ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: () async {

@@ -1,4 +1,3 @@
-import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
@@ -184,13 +183,10 @@ class _RecurringTransactionsScreenState
 
     try {
       await AttachmentService.deleteOwnerAttachments(ownerType: 'recurring', ownerId: item.id!);
-      await SoundSettingsService.instance.play('delete_warning');
       await _service.deleteRecurringTransaction(item.id!);
-      await SoundSettingsService.instance.play('delete_success');
       await _loadData();
       _showMessage('Schedule deleted successfully.');
     } catch (e) {
-      await SoundSettingsService.instance.play('error');
       _showMessage('Delete failed: $e', isError: true);
     }
   }
@@ -682,7 +678,6 @@ class _RecurringTransactionDialogState
 
       if (widget.existing == null) {
         final createdId = await RecurringTransactionService().addRecurringTransaction(model);
-        await SoundSettingsService.instance.play('save');
         try {
           for (final attachment in _pendingAttachments) {
             await AttachmentService.addAttachment(ownerType: 'recurring', ownerId: createdId, sourcePath: attachment['path']!, originalFileName: attachment['name']);
@@ -696,7 +691,6 @@ class _RecurringTransactionDialogState
         await RecurringTransactionService().updateRecurringTransaction(
           model,
         );
-        await SoundSettingsService.instance.play('update');
       }
 
       if (!mounted) return;

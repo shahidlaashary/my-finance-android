@@ -3,8 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Preferences that tune existing Workspace workflows without changing records
 /// or introducing another database schema.
 class WorkspaceAdvancedSettingsService {
-  static const _partnerDuplicateKey = 'workspace_partner_duplicate_check';
-  static const _partnerEmailKey = 'workspace_partner_require_email';
   static const _royaltyCommissionKey = 'workspace_royalty_default_commission_percent';
   static const _royaltyAutoCommissionKey = 'workspace_royalty_auto_commission';
   static const _royaltyRoundingKey = 'workspace_royalty_rounding_decimals';
@@ -12,20 +10,6 @@ class WorkspaceAdvancedSettingsService {
   static const _royaltyRequireReferenceKey = 'workspace_royalty_require_payment_reference';
   static const _royaltyReportCurrencyKey = 'workspace_royalty_report_currency';
   static const _royaltyReportPeriodKey = 'workspace_royalty_report_period';
-
-  Future<bool> get partnerDuplicateCheck async =>
-      (await SharedPreferences.getInstance()).getBool(_partnerDuplicateKey) ?? true;
-
-  Future<void> setPartnerDuplicateCheck(bool value) async {
-    await (await SharedPreferences.getInstance()).setBool(_partnerDuplicateKey, value);
-  }
-
-  Future<bool> get partnerRequireEmail async =>
-      (await SharedPreferences.getInstance()).getBool(_partnerEmailKey) ?? false;
-
-  Future<void> setPartnerRequireEmail(bool value) async {
-    await (await SharedPreferences.getInstance()).setBool(_partnerEmailKey, value);
-  }
 
   Future<double> get royaltyDefaultCommissionPercent async =>
       (await SharedPreferences.getInstance()).getDouble(_royaltyCommissionKey) ?? 0;

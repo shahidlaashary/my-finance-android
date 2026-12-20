@@ -703,7 +703,6 @@ class CatalogService {
         'main_artist_id':
             mainArtistId?.trim().isNotEmpty == true ? mainArtistId!.trim() : null,
         'notes': notes,
-        'artwork_path': artworkPath,
         'created_at': now,
         'updated_at': now,
       });

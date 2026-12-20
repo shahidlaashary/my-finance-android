@@ -210,7 +210,7 @@ class _HeroMeta extends StatelessWidget {
   Widget build(BuildContext context) => Row(children: [
     Icon(icon, size: 14, color: Theme.of(context).colorScheme.onPrimary), const SizedBox(width: 6),
     Text(value, style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 12, fontWeight: FontWeight.w800)),
-    const SizedBox(width: 4), Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
+    const SizedBox(width: 4), Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 10)),
   ]);
 }
 class _Kpi extends StatelessWidget {

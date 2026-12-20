@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
@@ -345,7 +346,7 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
                   child: Row(children: [
                     Icon(Icons.analytics_outlined),
                     SizedBox(width: 12),
-                    Expanded(child: Text('Rights Reports')),
+                    Expanded(child: Text(appText(context, 'Rights Reports', 'حقوق کی رپورٹس'))),
                     Icon(Icons.chevron_right_rounded),
                   ]),
                 ),

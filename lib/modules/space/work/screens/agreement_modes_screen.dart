@@ -1331,7 +1331,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(appText(context, "Settings restored to defaults. Save to apply them.", "Settings restored to defaults. Save to apply them."))),
+        SnackBar(content: Text(appText(context, "Settings restored to defaults. Save to apply them.", "Settings restored to defaults. Save to apply them."))),
       );
     }
   }
@@ -1406,7 +1406,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
           _enableDescriptionOnForm);
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(appText(context, "Agreement format saved. Existing and future agreements will use this format.", "Agreement format saved. Existing and future agreements will use this format."))));
       Navigator.pop(context);
     } catch (error) {
@@ -1516,7 +1516,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

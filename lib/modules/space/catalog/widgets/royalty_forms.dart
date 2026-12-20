@@ -349,7 +349,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _labelName,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Label (optional)', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: _validationDropdownDecoration('Label (optional)', hasError: false),
         items: [const DropdownMenuItem<String>(value: null, child: Text('No label')),
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),

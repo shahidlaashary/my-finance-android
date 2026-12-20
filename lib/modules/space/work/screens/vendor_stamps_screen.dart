@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:my_finance/modules/space/work/services/vendor_stamp_service.dart';
@@ -80,7 +81,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
       _selectedDefaultStampId = stampId;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Default stamp saved.')),
+      const SnackBar(content: Text(appText(context, 'Default stamp saved.', 'ڈیفالٹ اسٹیمپ محفوظ ہو گیا۔'))),
     );
   }
 
@@ -138,7 +139,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
               items: [
                 const DropdownMenuItem<int?>(
                   value: null,
-                  child: Text('No default stamp'),
+                  child: Text(appText(context, 'No default stamp', 'کوئی ڈیفالٹ اسٹیمپ نہیں')),
                 ),
                 ...vendorStamps.map((stamp) => DropdownMenuItem<int?>(
                   value: stamp['id'] as int,
@@ -343,7 +344,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                     'fontSize': 10.0, 'bold': true, 'italic': false,
                     'fontFamily': 'Sans Serif', 'align': 'Center',
                   })),
-                  icon: const Icon(Icons.add, size: 18), label: const Text('Add Text'),
+                  icon: const Icon(Icons.add, size: 18), label: const Text(appText(context, 'Add Text', 'متن شامل کریں')),
                 ),
               ]),
               ...List.generate(textBlocks.length, (index) {
@@ -505,13 +506,13 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
             ],
           )))),
           actions: [
-            TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
+            TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text(appText(context, 'Cancel', 'منسوخ کریں'))),
             FilledButton(
               onPressed: vendorId == null ||
                       (stamp == null && (stampCounts[vendorId] ?? 0) >= VendorStampService.maxStampsPerVendor)
                   ? null
                   : () => Navigator.pop(ctx, true),
-              child: const Text('Save'),
+              child: const Text(appText(context, 'Save', 'محفوظ کریں')),
             ),
           ],
         )),
@@ -641,26 +642,26 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
           ),
         ),
       ))),
-      actions: [TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close'))],
+      actions: [TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text(appText(context, 'Close', 'بند کریں')))],
     ));
   }
 
   Future<void> _deleteVendorStamp(Map<String,Object?> stamp) async {
     final yes = await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-      title:const Text('Delete Vendor Stamp?'), content:Text('Delete "${stamp['name']}" from Vendor Stamps?'),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
-        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Delete'))],
+      title:const Text(appText(context, 'Delete Vendor Stamp?', 'وینڈر اسٹیمپ حذف کریں؟')), content:Text('Delete "${stamp['name']}" from Vendor Stamps?'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text(appText(context, 'Cancel', 'منسوخ کریں'))),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text(appText(context, 'Delete', 'حذف کریں')))],
     ));
     if (yes==true) { await _vendorStampService.deleteVendorStamp(stamp['id'] as int); if(mounted)setState(_refreshVendorStamps); }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: SpaceAppBar(title: const Text('Manage Stamps'), actions:[IconButton(tooltip: 'Add Stamp', onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add))]),
+    appBar: SpaceAppBar(title: const Text(appText(context, 'Manage Stamps', 'اسٹیمپس کا انتظام')), actions:[IconButton(tooltip: 'Add Stamp', onPressed:()=>_editVendorStamp(),icon:const Icon(Icons.add))]),
     body: _loadingVendors
         ? const Center(child: CircularProgressIndicator())
         : _vendors.isEmpty
-            ? const Center(child: Text('Add an E-Stamp vendor before creating vendor stamps.'))
+            ? const Center(child: Text(appText(context, 'Add an E-Stamp vendor before creating vendor stamps.', 'وینڈر اسٹیمپس بنانے سے پہلے ای اسٹیمپ وینڈر شامل کریں۔')))
             : FutureBuilder<List<Map<String,Object?>>>(
                 future: _vendorStamps,
                 builder: (context, snapshot) {
@@ -679,7 +680,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                       _stampSettings(rows),
                       Expanded(
                         child: vendorRows.isEmpty
-                            ? const Center(child: Text('No stamps added for this vendor yet.'))
+                            ? const Center(child: Text(appText(context, 'No stamps added for this vendor yet.', 'اس وینڈر کے لیے ابھی کوئی اسٹیمپ شامل نہیں کیا گیا۔')))
                             : ListView.separated(
                                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                                 itemCount: vendorRows.length,
@@ -737,8 +738,8 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                                                   if (value == 'delete') _deleteVendorStamp(row);
                                                 },
                                                 itemBuilder: (_) => const [
-                                                  PopupMenuItem(value: 'edit', child: Text('Edit')),
-                                                  PopupMenuItem(value: 'delete', child: Text('Delete')),
+                                                  PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'ترمیم کریں'))),
+                                                  PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'حذف کریں'))),
                                                 ],
                                               ),
                                             ),

@@ -150,8 +150,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
               Icon(icon, size: 13, color: colors.primary),
               const SizedBox(width: 3),
               Expanded(
-                child: Text(
-                  '${label == 'STATUS' ? _agreementUiText('Status', 'حیثیت') : _agreementUiText('Format', 'فارمیٹ')}: $value',
+                child: Text('${label == 'STATUS' ? _agreementUiText(appText(context, "Status", "Status"), 'حیثیت') : _agreementUiText(appText(context, "Format", "Format"), 'فارمیٹ')}: $value',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700,
@@ -236,17 +235,17 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                   child: Icon(Icons.handshake_outlined, size: 26, color: colors.onPrimaryContainer),
                 ),
                 const SizedBox(height: 9),
-                Text(_agreementUiText('Agreements', 'معاہدے'), textAlign: TextAlign.center,
+                Text(_agreementUiText(appText(context, "Agreements", "Agreements"), 'معاہدے'), textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
-                Text(_agreementUiText('Manage your agreements.', 'اپنے معاہدوں کا انتظام کریں۔'),
+                Text(_agreementUiText(appText(context, "Manage your agreements.", "Manage your agreements."), 'اپنے معاہدوں کا انتظام کریں۔'),
                   maxLines: 1, softWrap: false, textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                 const SizedBox(height: 11),
                 FilledButton.icon(
                   onPressed: () => _openForm(),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text(_agreementUiText('Add Agreement', 'معاہدہ شامل کریں')),
+                  label: Text(_agreementUiText(appText(context, "Add Agreement", "Add Agreement"), 'معاہدہ شامل کریں')),
                 ),
               ],
             ),
@@ -270,14 +269,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 _agreementSummaryCard(
-                  _agreementUiText('Total Agreements', 'کل معاہدے'),
+                  _agreementUiText(appText(context, "Total Agreements", "Total Agreements"), 'کل معاہدے'),
                   rows.length,
                   Icons.handshake_outlined,
                   Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
                 _agreementSummaryCard(
-                  _agreementUiText('Active Agreements', 'فعال معاہدے'),
+                  _agreementUiText(appText(context, "Active Agreements", "Active Agreements"), 'فعال معاہدے'),
                   activeCount,
                   Icons.check_circle_outline_rounded,
                   Theme.of(context).colorScheme.tertiary,
@@ -319,7 +318,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
             child: filteredRows.isEmpty
                 ? Center(
                     child: Text(
-                      _agreementUiText('No agreements match these filters.', 'ان فلٹرز کے مطابق کوئی معاہدہ موجود نہیں۔'),
+                      _agreementUiText(appText(context, "No agreements match these filters.", "No agreements match these filters."), 'ان فلٹرز کے مطابق کوئی معاہدہ موجود نہیں۔'),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -392,11 +391,11 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               await _reinstateAgreement(row);
                             } else if (value == 'delete') {
                               final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-                                title: Text(_agreementUiText('Delete agreement?', 'معاہدہ حذف کریں؟')),
+                                title: Text(_agreementUiText(appText(context, "Delete agreement?", "Delete agreement?"), 'معاہدہ حذف کریں؟')),
                                 content: Text(_agreementUiText('“${row['title']}” will be permanently removed.', '“${row['title']}” مستقل طور پر حذف ہو جائے گا۔')),
                                 actions: [
-                                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_agreementUiText('Cancel', 'منسوخ کریں'))),
-                                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_agreementUiText('Delete', 'حذف کریں'))),
+                                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_agreementUiText(appText(context, "Cancel", "Cancel"), 'منسوخ کریں'))),
+                                  FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_agreementUiText(appText(context, "Delete", "Delete"), 'حذف کریں'))),
                                 ],
                               ));
                               if (yes == true) {
@@ -411,7 +410,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.edit_outlined, size: 18),
                                 SizedBox(width: 10),
-                                Text(_agreementUiText('Edit', 'ترمیم کریں')),
+                                Text(_agreementUiText(appText(context, "Edit", "Edit"), 'ترمیم کریں')),
                               ]),
                             ),
                             PopupMenuItem(
@@ -419,7 +418,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.share_outlined, size: 18),
                                 SizedBox(width: 10),
-                                Text(_agreementUiText('Share PDF', 'PDF شیئر کریں')),
+                                Text(_agreementUiText(appText(context, "Share PDF", "Share PDF"), 'PDF شیئر کریں')),
                               ]),
                             ),
                             if (row['status']?.toString() == 'Terminated')
@@ -428,7 +427,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(Icons.restore_rounded, size: 18),
                                   SizedBox(width: 10),
-                                  Text(_agreementUiText('Reinstate', 'بحال کریں')),
+                                  Text(_agreementUiText(appText(context, "Reinstate", "Reinstate"), 'بحال کریں')),
                                 ]),
                               )
                             else
@@ -437,7 +436,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   Icon(Icons.block_outlined, size: 18),
                                   SizedBox(width: 10),
-                                  Text(_agreementUiText('Terminate', 'ختم کریں')),
+                                  Text(_agreementUiText(appText(context, "Terminate", "Terminate"), 'ختم کریں')),
                                 ]),
                               ),
                             PopupMenuItem(
@@ -445,7 +444,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(Icons.delete_outline_rounded, size: 18),
                                 SizedBox(width: 10),
-                                Text(_agreementUiText('Delete', 'حذف کریں')),
+                                Text(_agreementUiText(appText(context, "Delete", "Delete"), 'حذف کریں')),
                               ]),
                             ),
                             ],
@@ -467,9 +466,9 @@ class AgreementsScreenState extends State<AgreementsScreen> {
   String? _localizedAgreementStatus(String? status) {
     if (status == null) return null;
     switch (status) {
-      case 'Active': return _agreementUiText('Active', 'فعال');
-      case 'Expired': return _agreementUiText('Expired', 'میعاد ختم');
-      case 'Terminated': return _agreementUiText('Terminated', 'ختم شدہ');
+      case 'Active': return _agreementUiText(appText(context, "Active", "Active"), 'فعال');
+      case 'Expired': return _agreementUiText(appText(context, "Expired", "Expired"), 'میعاد ختم');
+      case 'Terminated': return _agreementUiText(appText(context, "Terminated", "Terminated"), 'ختم شدہ');
       default: return status;
     }
   }
@@ -485,7 +484,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
-            title: Text(_agreementUiText('Terminate Agreement', 'معاہدہ ختم کریں')),
+            title: Text(_agreementUiText(appText(context, "Terminate Agreement", "Terminate Agreement"), 'معاہدہ ختم کریں')),
             content: SizedBox(
               width: 420,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -497,7 +496,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                   controller: dateController,
                   readOnly: true,
                   decoration: InputDecoration(
-                    labelText: _agreementUiText('Termination Date', 'خاتمے کی تاریخ'),
+                    labelText: _agreementUiText(appText(context, "Termination Date", "Termination Date"), 'خاتمے کی تاریخ'),
                     border: OutlineInputBorder(),
                     isDense: true,
                     suffixIcon: Icon(Icons.calendar_month_outlined),
@@ -520,7 +519,7 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 CompactDropdownButtonFormField<String>(
                   value: selectedReason,
                   decoration: InputDecoration(
-                    labelText: _agreementUiText('Termination Reason', 'خاتمے کی وجہ'),
+                    labelText: _agreementUiText(appText(context, "Termination Reason", "Termination Reason"), 'خاتمے کی وجہ'),
                     border: OutlineInputBorder(),
                   ),
                   items: const [
@@ -548,14 +547,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
             actions: [
               TextButton(
                 onPressed: saving ? null : () => Navigator.pop(dialogContext, false),
-                child: Text(_agreementUiText('Cancel', 'منسوخ کریں')),
+                child: Text(_agreementUiText(appText(context, "Cancel", "Cancel"), 'منسوخ کریں')),
               ),
               FilledButton.icon(
                 onPressed: saving || dateController.text.trim().isEmpty || selectedReason == null
                     ? null
                     : () => Navigator.pop(dialogContext, true),
                 icon: const Icon(Icons.block_outlined),
-                label: Text(_agreementUiText('Terminate Agreement', 'معاہدہ ختم کریں')),
+                label: Text(_agreementUiText(appText(context, "Terminate Agreement", "Terminate Agreement"), 'معاہدہ ختم کریں')),
               ),
             ],
           ),
@@ -579,14 +578,14 @@ class AgreementsScreenState extends State<AgreementsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(_agreementUiText('Reinstate Agreement?', 'معاہدہ بحال کریں؟')),
+        title: Text(_agreementUiText(appText(context, "Reinstate Agreement?", "Reinstate Agreement?"), 'معاہدہ بحال کریں؟')),
         content: Text(_agreementUiText('“${row['title']}” will be restored from Terminated status. Its active status will be recalculated using its Agreement Date and expiry dates.', '“${row['title']}” کو ختم شدہ حیثیت سے بحال کیا جائے گا۔ فعال حیثیت معاہدے کی تاریخ اور اختتامی تاریخوں کے مطابق دوبارہ طے ہوگی۔')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_agreementUiText('Cancel', 'منسوخ کریں'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_agreementUiText(appText(context, "Cancel", "Cancel"), 'منسوخ کریں'))),
           FilledButton.icon(
             onPressed: () => Navigator.pop(ctx, true),
             icon: const Icon(Icons.restore_rounded),
-            label: Text(_agreementUiText('Reinstate', 'بحال کریں')),
+            label: Text(_agreementUiText(appText(context, "Reinstate", "Reinstate"), 'بحال کریں')),
           ),
         ],
       ),
@@ -625,12 +624,12 @@ class AgreementsScreenState extends State<AgreementsScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      _agreementUiText('Agreement Preview', 'معاہدے کا پیش منظر'),
+                      _agreementUiText(appText(context, "Agreement Preview", "Agreement Preview"), 'معاہدے کا پیش منظر'),
                       style: Theme.of(sheetContext).textTheme.titleLarge,
                     ),
                   ),
                   IconButton(
-                    tooltip: _agreementUiText('Close', 'بند کریں'),
+                    tooltip: _agreementUiText(appText(context, "Close", "Close"), 'بند کریں'),
                     onPressed: () => Navigator.pop(sheetContext),
                     icon: const Icon(Icons.close),
                   ),
@@ -1227,9 +1226,9 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
   Widget _buildEStampTrackEditor() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Padding(
+      Padding(
         padding: EdgeInsets.only(bottom: 8),
-        child: Text('Track Details', style: TextStyle(fontWeight: FontWeight.w600)),
+        child: Text(appText(context, "Track Details", "Track Details"), style: TextStyle(fontWeight: FontWeight.w600)),
       ),
       ..._eStampTrackRows.asMap().entries.map((entry) {
         final index = entry.key;
@@ -1730,7 +1729,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           }
 
           return AlertDialog(
-            title: Text('Select Territories'),
+            title: Text(appText(context, "Select Territories", "Select Territories")),
             content: SizedBox(
               width: 420,
               height: 460,
@@ -1756,7 +1755,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       CheckboxListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: Text('Worldwide', style: TextStyle(fontWeight: FontWeight.w600)),
+                        title: Text(appText(context, "Worldwide", "Worldwide"), style: TextStyle(fontWeight: FontWeight.w600)),
                         value: selected.contains('Worldwide'),
                         onChanged: (value) => toggle('Worldwide', value),
                       ),
@@ -1820,7 +1819,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
               TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
               FilledButton(
                 onPressed: () => Navigator.pop(dialogContext, selected),
-                child: Text('Apply'),
+                child: Text(appText(context, "Apply", "Apply")),
               ),
             ],
           );
@@ -1871,8 +1870,8 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
 
   Future<void> _terminateAgreement() async {
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text('Terminate Agreement?'),
-      content: Text('This agreement will be marked Terminated. Record the termination date and an optional reason.'),
+      title: Text(appText(context, "Terminate Agreement?", "Terminate Agreement?")),
+      content: Text(appText(context, "This agreement will be marked Terminated. Record the termination date and an optional reason.", "This agreement will be marked Terminated. Record the termination date and an optional reason.")),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, 'Cancel', 'منسوخ کریں'))),
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appText(context, 'Terminate', 'ختم کریں'))),
@@ -1985,7 +1984,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
     if (!mounted) return;
     if (fonts.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No fonts available. Check Font Manager.')),
+        SnackBar(content: Text(appText(context, "No fonts available. Check Font Manager.", "No fonts available. Check Font Manager."))),
       );
       return;
     }
@@ -1998,7 +1997,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           shrinkWrap: true,
           children: [
             ListTile(
-              title: Text('Font Library', style: TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(appText(context, "Font Library", "Font Library"), style: TextStyle(fontWeight: FontWeight.bold)),
             ),
             ...fonts.map((font) => ListTile(
               title: Text(font.name, style: TextStyle(fontFamily: font.family)),
@@ -2205,13 +2204,13 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
         stampConfig['descriptionRequired'] == true &&
         _stampDescription.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Description is required.')),
+        SnackBar(content: Text(appText(context, "Description is required.", "Description is required."))),
       );
       return;
     }
     if (_isEStampFormat && _vendorStampVisible && vendorStampRequired &&
         _vendorStampSnapshot == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Vendor Stamp is required. Please select a stamp from My Stamps.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appText(context, "Vendor Stamp is required. Please select a stamp from My Stamps.", "Vendor Stamp is required. Please select a stamp from My Stamps."))));
       return;
     }
     final missingFormatField = await _missingRequiredFormatField();
@@ -2697,7 +2696,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
           Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: Column(children: [
             Icon(Icons.description_outlined, size: 42, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 10),
-            Text('Select a Format to open its form.', textAlign: TextAlign.center),
+            Text(appText(context, "Select a Format to open its form.", "Select a Format to open its form."), textAlign: TextAlign.center),
           ]))
         else ...[
         if (_isEStampFormat && !_stageTwo)
@@ -2754,7 +2753,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                       DropdownMenuItem<String>(value: value, child: Text(value))),
                     const DropdownMenuItem<String>(
                       value: '__add_e_stamp_description__',
-                      child: Text('+ Add Another'),
+                      child: Text(appText(context, "+ Add Another", "+ Add Another")),
                     ),
                   ],
                   onChanged: _saving ? null : (value) {
@@ -2856,7 +2855,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
-                      hint: Text('Choose from Vendor Stamps'),
+                      hint: Text(appText(context, "Choose from Vendor Stamps", "Choose from Vendor Stamps")),
                       items: _vendorStampOptions.map((item) => DropdownMenuItem<int>(
                         value: item['id'] as int,
                         child: Text(item['name']?.toString() ?? 'Stamp',
@@ -2939,7 +2938,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   label: Text(_firstPartySign.isEmpty ? 'First Party Sign' : 'Update First Party Sign'),
                 ),
                 if (_firstPartySign.isNotEmpty)
-                  Text('Signature captured.', style: TextStyle(fontSize: 12)),
+                  Text(appText(context, "Signature captured.", "Signature captured."), style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 8),
                 _dateField(_firstPartySignedController, 'First Party Signed', optional: true),
               ],
@@ -2965,7 +2964,7 @@ class _AgreementFormScreenState extends State<AgreementFormScreen> {
                   label: Text(_secondPartySign.isEmpty ? 'Second Party Sign' : 'Update Second Party Sign'),
                 ),
                 if (_secondPartySign.isNotEmpty)
-                  Text('Signature captured.', style: TextStyle(fontSize: 12)),
+                  Text(appText(context, "Signature captured.", "Signature captured."), style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 8),
                 _dateField(_secondPartySignedController, 'Second Party Signed', optional: true),
               ],
@@ -3330,7 +3329,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         _signatureColorButton(Colors.blue, 'Blue'),
       ],
     ),
-    Align(alignment: Alignment.centerLeft, child: Text('Handwritten fonts', style: TextStyle(fontWeight: FontWeight.w600))),
+    Align(alignment: Alignment.centerLeft, child: Text(appText(context, "Handwritten fonts", "Handwritten fonts"), style: TextStyle(fontWeight: FontWeight.w600))),
     if (!_fontsLoaded)
       SizedBox(
         height: 204,
@@ -3341,7 +3340,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
                   children: [
                     CircularProgressIndicator(),
                     SizedBox(height: 8),
-                    Text('Loading built-in fonts…'),
+                    Text(appText(context, "Loading built-in fonts…", "Loading built-in fonts…")),
                   ],
                 )
               : Text('Unable to load built-in fonts: $_fontLoadError', textAlign: TextAlign.center),
@@ -3480,7 +3479,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
 
 
   Widget _drawPanel() => Column(mainAxisSize: MainAxisSize.min, children: [
-    Text('Sign inside the box using your finger or stylus.'),
+    Text(appText(context, "Sign inside the box using your finger or stylus.", "Sign inside the box using your finger or stylus.")),
     const SizedBox(height: 10),
     Container(
       height: 170, width: double.infinity,
@@ -3540,13 +3539,13 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
       IconButton(tooltip: 'Blue', onPressed: () => setState(() { _ink = Colors.blue; _eraser = false; }), icon: const Icon(Icons.circle, color: Colors.blue, size: 17)),
     ]),
     Row(children: [
-      Text('Pen size'),
+      Text(appText(context, "Pen size", "Pen size")),
       Expanded(child: Slider(value: _width, min: 1, max: 6, onChanged: (v) => setState(() => _width = v))),
     ]),
   ]);
 
   Widget _capturePanel() => Column(mainAxisSize: MainAxisSize.min, children: [
-    Text('Capture a signature on paper. Use dark ink and plain paper for best results.'),
+    Text(appText(context, "Capture a signature on paper. Use dark ink and plain paper for best results.", "Capture a signature on paper. Use dark ink and plain paper for best results.")),
     const SizedBox(height: 10),
     Container(
       height: 170, width: double.infinity, alignment: Alignment.center,
@@ -3580,8 +3579,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
               padding: const EdgeInsets.symmetric(horizontal: 6),
             ),
             icon: const Icon(Icons.upload_file_outlined, size: 18),
-            label: Text(
-              'Upload Image',
+            label: Text(appText(context, "Upload Image", "Upload Image"),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -3589,7 +3587,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
         ),
       ],
     ),
-    if (_busy) const Padding(
+    if (_busy) Padding(
       padding: EdgeInsets.only(top: 8),
       child: SizedBox(
         width: 20,
@@ -3682,7 +3680,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text('Signature'),
+    title: Text(appText(context, "Signature", "Signature")),
     content: SizedBox(
       width: 440,
       height: MediaQuery.sizeOf(context).height * 0.62,
@@ -3710,7 +3708,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
               child: OutlinedButton(
                 onPressed: () => setState(() => _visibleFonts = (_visibleFonts + 6).clamp(0, _signatureFontCount).toInt()),
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
-                child: FittedBox(fit: BoxFit.scaleDown, child: Text('View More')),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(appText(context, "View More", "View More"))),
               ),
             ),
           if (_mode == 1 && _visibleFonts < _signatureFontCount)
@@ -3730,7 +3728,7 @@ class _AgreementSignatureDialogState extends State<_AgreementSignatureDialog> {
                   }
                 },
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 3)),
-                child: FittedBox(fit: BoxFit.scaleDown, child: Text('Use Signature')),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(appText(context, "Use Signature", "Use Signature"))),
               ),
             ),
           if (_mode == 0 || (_mode == 1 && _fontsLoaded && _typeController.text.trim().isNotEmpty) || (_mode == 2 && _captured != null))

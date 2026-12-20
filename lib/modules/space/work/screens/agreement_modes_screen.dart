@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:pdf/pdf.dart';
@@ -24,7 +25,7 @@ class AgreementModesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: SpaceAppBar(title: const Text('Agreement Modes')),
+    appBar: SpaceAppBar(title: Text(appText(context, "Agreement Modes", "Agreement Modes"))),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: AgreementModeService.modes.map((format) => Card(
@@ -33,7 +34,7 @@ class AgreementModesScreen extends StatelessWidget {
           leading: CircleAvatar(child: Icon(format == 'E-Stamp'
               ? Icons.receipt_long_outlined : Icons.description_outlined)),
           title: Text(format),
-          subtitle: const Text('Document layout and PDF appearance'),
+          subtitle: Text(appText(context, "Document layout and PDF appearance", "Document layout and PDF appearance")),
           onTap: () => _open(context, format, 'preview'),
           trailing: PopupMenuButton<String>(
             position: PopupMenuPosition.under,
@@ -43,7 +44,7 @@ class AgreementModesScreen extends StatelessWidget {
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'edit', child: ListTile(
                 dense: true, contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
+                leading: Icon(Icons.edit_outlined), title: Text(appText(context, "Edit", "Edit")))),
             ],
           ),
         ),
@@ -211,7 +212,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) => AlertDialog(
-            title: const Text('Add Field'),
+            title: Text(appText(context, "Add Field", "Add Field")),
             content: SizedBox(
               width: 420,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -239,7 +240,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancel'),
+                child: Text(appText(context, "Cancel", "Cancel")),
               ),
               FilledButton(
                 onPressed: () {
@@ -249,7 +250,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                     'stage': stage,
                   });
                 },
-                child: const Text('Add'),
+                child: Text(appText(context, "Add", "Add")),
               ),
             ],
           ),
@@ -277,14 +278,14 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Custom Field?'),
+        title: Text(appText(context, "Delete Custom Field?", "Delete Custom Field?")),
         content: Text(
           '“$label” will be permanently removed from this format and will no longer appear in the Agreement Form or PDFs. Saved values in existing agreements will be preserved.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(appText(context, "Cancel", "Cancel")),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -292,7 +293,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            child: Text(appText(context, "Delete", "Delete")),
           ),
         ],
       ),
@@ -313,7 +314,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       final value = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Add Description'),
+          title: Text(appText(context, "Add Description", "Add Description")),
           content: TextField(
             controller: controller,
             autofocus: true,
@@ -323,10 +324,10 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appText(context, "Cancel", "Cancel"))),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-              child: const Text('Add'),
+              child: Text(appText(context, "Add", "Add")),
             ),
           ],
         ),
@@ -353,7 +354,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       final result = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Edit Description'),
+          title: Text(appText(context, "Edit Description", "Edit Description")),
           content: TextField(
             controller: controller,
             autofocus: true,
@@ -363,10 +364,10 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appText(context, "Cancel", "Cancel"))),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-              child: const Text('Save'),
+              child: Text(appText(context, "Save", "Save")),
             ),
           ],
         ),
@@ -394,14 +395,14 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Description?'),
+        title: Text(appText(context, "Delete Description?", "Delete Description?")),
         content: Text('Deleting “$selected” will not affect existing agreements.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appText(context, "Cancel", "Cancel"))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
+            child: Text(appText(context, "Delete", "Delete")),
           ),
         ],
       ),
@@ -441,7 +442,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
             )),
             const Align(
               alignment: Alignment.centerLeft,
-              child: Text('Add Another'),
+              child: Text(appText(context, "Add Another", "Add Another")),
             ),
           ],
           items: [
@@ -481,7 +482,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                 child: Row(children: [
                                   Icon(Icons.edit_outlined, size: 18),
                                   SizedBox(width: 8),
-                                  Text('Edit'),
+                                  Text(appText(context, "Edit", "Edit")),
                                 ]),
                               ),
                               PopupMenuItem<String>(
@@ -490,7 +491,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                   Icon(Icons.delete_outline, size: 18,
                                     color: Theme.of(context).colorScheme.error),
                                   const SizedBox(width: 8),
-                                  const Text('Delete'),
+                                  Text(appText(context, "Delete", "Delete")),
                                 ]),
                               ),
                             ],
@@ -509,7 +510,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 children: [
                   Icon(Icons.add_circle_outline, size: 18),
                   SizedBox(width: 8),
-                  Text('Add Another'),
+                  Text(appText(context, "Add Another", "Add Another")),
                 ],
               ),
             ),
@@ -598,11 +599,11 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                 ),
                                 items: const [
                                   DropdownMenuItem(value: 'standard',
-                                    child: Text('Standard Declaration')),
+                                    child: Text(appText(context, "Standard Declaration", "Standard Declaration"))),
                                   DropdownMenuItem(value: 'accuracy',
-                                    child: Text('Information Accuracy')),
+                                    child: Text(appText(context, "Information Accuracy", "Information Accuracy"))),
                                   DropdownMenuItem(value: 'transaction',
-                                    child: Text('Transaction & Verification')),
+                                    child: Text(appText(context, "Transaction & Verification", "Transaction & Verification"))),
                                 ],
                                 onChanged: (value) {
                                   if (value == null) return;
@@ -665,8 +666,8 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                                   isDense: true,
                                 ),
                                 items: const [
-                                  DropdownMenuItem(value: 'English', child: Text('English')),
-                                  DropdownMenuItem(value: 'Urdu', child: Text('Urdu')),
+                                  DropdownMenuItem(value: 'English', child: Text(appText(context, "English", "English"))),
+                                  DropdownMenuItem(value: 'Urdu', child: Text(appText(context, "Urdu", "Urdu"))),
                                 ],
                                 onChanged: (value) => setState(() =>
                                   _config['declarationLanguage'] = value ?? 'English'),
@@ -906,7 +907,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                   children: [
                     Transform.translate(
                       offset: const Offset(0, -2),
-                      child: const Text('On / Off', style: TextStyle(fontSize: 10)),
+                      child: Text(appText(context, "On / Off", "On / Off"), style: TextStyle(fontSize: 10)),
                     ),
                     SizedBox(
                       height: 24,
@@ -935,7 +936,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Required', style: TextStyle(fontSize: 10)),
+                    Text(appText(context, "Required", "Required"), style: TextStyle(fontSize: 10)),
                     SizedBox(
                       height: 30,
                       child: Row(
@@ -1053,8 +1054,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(
-                    'QR Position',
+                  Text(appText(context, "QR Position", "QR Position"),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
@@ -1270,18 +1270,17 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Reset All Settings?'),
-        content: Text(
-          'All ${widget.format} format settings will be restored to their defaults. This will not affect the other format or existing agreements.',
+        title: Text(appText(context, "Reset All Settings?", "Reset All Settings?")),
+        content: Text('All ${widget.format} format settings will be restored to their defaults. This will not affect the other format or existing agreements.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(appText(context, "Cancel", "Cancel")),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Reset All'),
+            child: Text(appText(context, "Reset All", "Reset All")),
           ),
         ],
       ),
@@ -1332,7 +1331,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Settings restored to defaults. Save to apply them.')),
+        const SnackBar(content: Text(appText(context, "Settings restored to defaults. Save to apply them.", "Settings restored to defaults. Save to apply them."))),
       );
     }
   }
@@ -1408,11 +1407,11 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Agreement format saved. Existing and future agreements will use this format.')));
+        content: Text(appText(context, "Agreement format saved. Existing and future agreements will use this format.", "Agreement format saved. Existing and future agreements will use this format."))));
       Navigator.pop(context);
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Unable to save format: ' + error.toString())));
+        SnackBar(content: Text(appText(context, "Unable to save format: ", "Unable to save format: ") + error.toString())));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1521,11 +1520,10 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Scanned PDF Effect',
+                    Text(appText(context, "Scanned PDF Effect", "Scanned PDF Effect"),
                       style: TextStyle(fontWeight: FontWeight.w700)),
                     SizedBox(height: 2),
-                    Text(
-                      'Add a scan effect to shared PDFs.',
+                    Text(appText(context, "Add a scan effect to shared PDFs.", "Add a scan effect to shared PDFs."),
                       style: TextStyle(fontSize: 12),
                     ),
                   ],
@@ -1550,7 +1548,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
               OutlinedButton.icon(
                 onPressed: _previewScannedPdfEffect,
                 icon: const Icon(Icons.document_scanner_outlined),
-                label: const Text('Preview Sample'),
+                label: Text(appText(context, "Preview Sample", "Preview Sample")),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(40),
                 ),
@@ -1566,15 +1564,15 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: SpaceAppBar(
-      title: Text('Edit ' + widget.format + ' Format'),
+      title: Text(appText(context, "Edit ", "Edit ") + widget.format + ' Format'),
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context),
-          child: const Text('Cancel')),
+          child: Text(appText(context, "Cancel", "Cancel"))),
         TextButton(onPressed: _saving ? null : _resetAll,
-          child: const Text('Reset All')),
+          child: Text(appText(context, "Reset All", "Reset All"))),
         TextButton(onPressed: _saving ? null : _save,
           child: _saving ? const SizedBox(width: 18, height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save')),
+            child: CircularProgressIndicator(strokeWidth: 2)) : Text(appText(context, "Save", "Save"))),
         const SizedBox(width: 8),
       ],
     ),
@@ -1584,7 +1582,7 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (snapshot.hasError) return Center(child: Text('Unable to load format: ' + snapshot.error.toString()));
+        if (snapshot.hasError) return Center(child: Text(appText(context, "Unable to load format: ", "Unable to load format: ") + snapshot.error.toString()));
         final fields = _fields;
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
@@ -1644,10 +1642,10 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
                 items: [
-                  const DropdownMenuItem(value: 'Helvetica', child: Text('Helvetica')),
-                  const DropdownMenuItem(value: 'Arial', child: Text('Arial')),
-                  const DropdownMenuItem(value: 'Times', child: Text('Times Roman')),
-                  const DropdownMenuItem(value: 'Courier', child: Text('Courier')),
+                  const DropdownMenuItem(value: 'Helvetica', child: Text(appText(context, "Helvetica", "Helvetica"))),
+                  const DropdownMenuItem(value: 'Arial', child: Text(appText(context, "Arial", "Arial"))),
+                  const DropdownMenuItem(value: 'Times', child: Text(appText(context, "Times Roman", "Times Roman"))),
+                  const DropdownMenuItem(value: 'Courier', child: Text(appText(context, "Courier", "Courier"))),
                 ],
                 onChanged: (value) => setState(() => _config['fontFamily'] = value ?? 'Helvetica'),
               ),
@@ -1659,9 +1657,9 @@ class _AgreementModeEditorScreenState extends State<AgreementModeEditorScreen> {
             const SizedBox(height: 8),
             const SizedBox(height: 4),
             Row(children: [
-              Expanded(child: Text('Document Fields & Controls', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+              Expanded(child: Text(appText(context, "Document Fields & Controls", "Document Fields & Controls"), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
               TextButton.icon(onPressed: _addCustomField,
-                icon: const Icon(Icons.add), label: const Text('Add Field')),
+                icon: const Icon(Icons.add), label: Text(appText(context, "Add Field", "Add Field"))),
             ]),
             _stageSection('Stage 1', fields),
             _stageSection('Stage 2', fields),
@@ -1729,7 +1727,7 @@ class _AgreementScannedPreviewScreenState
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: SpaceAppBar(
-      title: const Text('Scanned PDF Sample'),
+      title: Text(appText(context, "Scanned PDF Sample", "Scanned PDF Sample")),
       actions: const [],
     ),
     body: FutureBuilder<Uint8List>(
@@ -1777,7 +1775,7 @@ class AgreementModePreviewScreen extends StatelessWidget {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (snapshot.hasError) return Center(child: Text('Unable to prepare preview: ' + snapshot.error.toString()));
+        if (snapshot.hasError) return Center(child: Text(appText(context, "Unable to prepare preview: ", "Unable to prepare preview: ") + snapshot.error.toString()));
         final sample = snapshot.data!;
         final config = Map<String, Object?>.from(sample['format_config'] as Map);
         final PdfPageFormat pageFormat = switch (config['pageSize']) {

@@ -14,9 +14,9 @@ My Finance is a personal and business management app. It brings financial record
 - **Wallets** — manage wallets, currencies and balances.
 - **+ Add** — quick forms for income, expense, transfer, loan, asset, budget and goal.
 
-## My Space
+## Workspace
 
-My Space is the workspace for personal files, music-business records and agreements. Its main sections are:
+Workspace is the workspace for personal files, music-business records and agreements. Its main sections are:
 
 - **Docs** — manage document records, details and attachments.
 - **Studio** — AI Music creation, lyrics, recording and music-production tools.
@@ -24,7 +24,7 @@ My Space is the workspace for personal files, music-business records and agreeme
 - **Catalog** — manage artists, labels, companies, publishers, distributors, releases, compositions and royalties. Includes distribution platforms and delivery management.
 - **Content ID** — media library, audio/video matching, composition matching, fingerprints, reference library, media comparison, processing queue and reports.
 
-My Space also provides shared search and management tools for its records and content.
+Workspace also provides shared search and management tools for its records and content.
 
 ## App Modules
 
@@ -50,7 +50,7 @@ Studio provides a music-creation workspace with:
 - Multitrack audio editing, MIDI piano roll and WAV/MIDI export.
 - Audio stem separation.
 - User-imported ONNX-based RVC voice-conversion workflows, subject to permission.
-- Handoff of generated or recorded media to My Space Content ID.
+- Handoff of generated or recorded media to Workspace Content ID.
 
 ## Shared App Features
 

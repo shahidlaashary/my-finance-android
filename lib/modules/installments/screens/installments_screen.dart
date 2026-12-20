@@ -319,7 +319,7 @@ class _InstallmentsScreenState extends State<InstallmentsScreen> {
               Text('${active.length} active plans • ${_contracts.length} total records', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .78), fontSize: 12)),
             ])),
           const SizedBox(height: 18),
-          SegmentedButton<String>(segments: const [
+          SegmentedButton<String>(segments: [
             ButtonSegment(value: 'all', label: Text(appText(context, "All", "All"))),
             ButtonSegment(value: 'sell', label: Text(appText(context, "Giving", "Giving"))),
             ButtonSegment(value: 'buy', label: Text(appText(context, "Taking", "Taking"))),

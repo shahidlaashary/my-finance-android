@@ -399,7 +399,7 @@ class _BaseCurrencyScreenState extends State<BaseCurrencyScreen> {
                 if (_rates.length < _available.length)
                   Padding(
                     padding: EdgeInsets.only(top: 12),
-                    child: Text(appText(context, "Kuch rates abhi available nahi. Internet connect karke screen dobara kholein.", "Kuch rates abhi available nahi. Internet connect karke screen dobara kholein."),
+                    child: Text(appText(context, "Some rates are not available yet. Connect to the internet and reopen the screen.", "کچھ شرحیں ابھی دستیاب نہیں۔ انٹرنیٹ سے منسلک ہو کر اسکرین دوبارہ کھولیں۔"),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12),
                     ),

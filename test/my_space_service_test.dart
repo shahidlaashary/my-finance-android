@@ -60,7 +60,14 @@ void main() {
       'court_office_shop',
       'vendor_serial',
       'vendor_city_id',
+      'language',
     ]));
+
+    final templateColumns = await db.rawQuery('PRAGMA table_info(agreement_templates)');
+    expect(
+      templateColumns.map((column) => column['name']),
+      contains('language'),
+    );
 
     expect(tables, containsAll([
       'work_agreements',

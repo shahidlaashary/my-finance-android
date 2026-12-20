@@ -2520,6 +2520,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "duet": "دو آوازیں",
     "any": "کوئی بھی",
 
+    "Performance profile is selected automatically for this phone.": "اس فون کے لیے کارکردگی کا پروفائل خودکار طور پر منتخب کیا گیا ہے۔",
+    "Compatibility performance mode": "مطابقتی کارکردگی موڈ",
+    "Balanced performance mode": "متوازن کارکردگی موڈ",
+    "Performance mode": "کارکردگی موڈ",
+    "CPU cores": "CPU کورز",
+    "GPU enabled": "GPU فعال",
+    "CPU mode": "CPU موڈ",
+    "Suggested maximum song length:": "تجویز کردہ زیادہ سے زیادہ گانے کا دورانیہ:",
+    "minutes. Longer generation may fail or take much longer.": "منٹ۔ طویل گانا بنانے میں ناکامی یا زیادہ وقت لگ سکتا ہے۔",
+
   },
   'ar': {
     "Assets": "الأصول",
@@ -2825,6 +2835,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "female": "نسائي",
     "duet": "ثنائي",
     "any": "أي",
+
+    "Performance profile is selected automatically for this phone.": "يتم اختيار ملف الأداء تلقائيًا لهذا الهاتف.",
+    "Compatibility performance mode": "وضع أداء التوافق",
+    "Balanced performance mode": "وضع الأداء المتوازن",
+    "Performance mode": "وضع الأداء",
+    "CPU cores": "أنوية المعالج",
+    "GPU enabled": "وحدة GPU مفعلة",
+    "CPU mode": "وضع CPU",
+    "Suggested maximum song length:": "الحد الأقصى المقترح لمدة الأغنية:",
+    "minutes. Longer generation may fail or take much longer.": "دقائق. قد يفشل إنشاء الأغاني الأطول أو يستغرق وقتًا أطول.",
 
   },
   'hi': {
@@ -3132,6 +3152,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "duet": "युगल",
     "any": "कोई भी",
 
+    "Performance profile is selected automatically for this phone.": "इस फ़ोन के लिए प्रदर्शन प्रोफ़ाइल अपने आप चुनी जाती है।",
+    "Compatibility performance mode": "अनुकूलता प्रदर्शन मोड",
+    "Balanced performance mode": "संतुलित प्रदर्शन मोड",
+    "Performance mode": "प्रदर्शन मोड",
+    "CPU cores": "CPU कोर",
+    "GPU enabled": "GPU सक्षम",
+    "CPU mode": "CPU मोड",
+    "Suggested maximum song length:": "सुझाई गई अधिकतम गीत अवधि:",
+    "minutes. Longer generation may fail or take much longer.": "मिनट। लंबा गीत बनाने में विफलता हो सकती है या अधिक समय लग सकता है।",
+
   },
   'pa': {
     "Assets": "اثاثے",
@@ -3437,6 +3467,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "female": "عورت",
     "duet": "دو آوازاں",
     "any": "کوئی وی",
+
+    "Performance profile is selected automatically for this phone.": "ایں فون کیتے کارکردگی دا پروفائل خودکار چݨیا ویندا اے۔",
+    "Compatibility performance mode": "مطابقتی کارکردگی موڈ",
+    "Balanced performance mode": "متوازن کارکردگی موڈ",
+    "Performance mode": "کارکردگی موڈ",
+    "CPU cores": "CPU کورز",
+    "GPU enabled": "GPU فعال",
+    "CPU mode": "CPU موڈ",
+    "Suggested maximum song length:": "تجویز کردہ گانے دا زیادہ توں زیادہ دورانیہ:",
+    "minutes. Longer generation may fail or take much longer.": "منٹ۔ لمبا گانا بݨاوݨ وچ ناکامی یا زیادہ وقت لگ سکدا اے۔",
 
   },
   'skr': {
@@ -3744,6 +3784,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "duet": "دو آوازاں",
     "any": "کوئی وی",
 
+    "Performance profile is selected automatically for this phone.": "ایں فون کیتے کارکردگی دا پروفائل خودکار چݨیا ویندا اے۔",
+    "Compatibility performance mode": "مطابقتی کارکردگی موڈ",
+    "Balanced performance mode": "متوازن کارکردگی موڈ",
+    "Performance mode": "کارکردگی موڈ",
+    "CPU cores": "CPU کورز",
+    "GPU enabled": "GPU فعال",
+    "CPU mode": "CPU موڈ",
+    "Suggested maximum song length:": "تجویز کردہ گانے دا زیادہ توں زیادہ دورانیہ:",
+    "minutes. Longer generation may fail or take much longer.": "منٹ۔ لمبا گانا بݨاوݨ وچ ناکامی یا زیادہ وقت لگ سکدا اے۔",
+
   },
   'sd': {
     "Assets": "اثاثا",
@@ -4049,6 +4099,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "female": "عورت",
     "duet": "ٻٽو آواز",
     "any": "ڪو به",
+
+    "Performance profile is selected automatically for this phone.": "هن فون لاءِ ڪارڪردگي جو پروفائل پاڻمرادو چونڊيو ويندو آهي.",
+    "Compatibility performance mode": "مطابقت وارو ڪارڪردگي موڊ",
+    "Balanced performance mode": "متوازن ڪارڪردگي موڊ",
+    "Performance mode": "ڪارڪردگي موڊ",
+    "CPU cores": "CPU ڪور",
+    "GPU enabled": "GPU فعال",
+    "CPU mode": "CPU موڊ",
+    "Suggested maximum song length:": "گاني جو تجويز ڪيل وڌ ۾ وڌ مدو:",
+    "minutes. Longer generation may fail or take much longer.": "منٽ. وڌيڪ ڊگهو گانو ٺاهڻ ناڪام ٿي سگهي ٿو يا وڌيڪ وقت وٺي سگهي ٿو.",
 
   },
   'bal': {
@@ -4356,6 +4416,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "duet": "دو آواز",
     "any": "کوئی بھی",
 
+    "Performance profile is selected automatically for this phone.": "ایں فون ءِ کارکردگی پروفائل خودکار چُنیتگ۔",
+    "Compatibility performance mode": "مطابقتی کارکردگی موڈ",
+    "Balanced performance mode": "متوازن کارکردگی موڈ",
+    "Performance mode": "کارکردگی موڈ",
+    "CPU cores": "CPU کور",
+    "GPU enabled": "GPU فعال",
+    "CPU mode": "CPU موڈ",
+    "Suggested maximum song length:": "گانا ءِ تجویز تھئے زیادہ دورانیہ:",
+    "minutes. Longer generation may fail or take much longer.": "منٹ۔ دراز گانا بݨاوگ ناکام بیتگ یا زیادہ وقت گریتگ۔",
+
   },
   'ps': {
     "Assets": "شتمنۍ",
@@ -4661,6 +4731,16 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "female": "ښځینه",
     "duet": "دوه غږونه",
     "any": "هر ډول",
+
+    "Performance profile is selected automatically for this phone.": "د دې تلیفون لپاره د فعالیت پروفایل په اتومات ډول ټاکل کېږي.",
+    "Compatibility performance mode": "د سازګارۍ فعالیت حالت",
+    "Balanced performance mode": "متوازن فعالیت حالت",
+    "Performance mode": "د فعالیت حالت",
+    "CPU cores": "د CPU هستې",
+    "GPU enabled": "GPU فعال دی",
+    "CPU mode": "د CPU حالت",
+    "Suggested maximum song length:": "د سندرې وړاندیز شوې اعظمي موده:",
+    "minutes. Longer generation may fail or take much longer.": "دقیقې. د اوږدې سندرې جوړول ښايي ناکام شي یا ډېر وخت ونیسي.",
 
   },
 };

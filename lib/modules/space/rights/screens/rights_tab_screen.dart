@@ -8,17 +8,6 @@ import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as 
 import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/territories_screen.dart' as rights_pages;
 
-
-
-
-
-
-
-
-
-
-
-
 class RightsTabScreen extends StatefulWidget {
   const RightsTabScreen({super.key, this.onOpenPage, required this.onOpenReports});
 

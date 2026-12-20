@@ -70,7 +70,6 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
       existing: existing,
       provinceCodes: _provinceCodes,
       cityCodeFor: _cityCode,
-      showSerialControl: true,
       buildProvinceField: (province, onChanged) =>
           CompactDropdownButtonFormField<String>(
         value: province,

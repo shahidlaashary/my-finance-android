@@ -267,7 +267,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
     );
   }
 
-  InputDecoration _validationDropdownDecoration(String label, {required bool hasError}) {
+  InputDecoration _validationDropdownDecoration(String label, {required bool hasError, double height = 52}) {
     final errorColor = Theme.of(context).colorScheme.error;
     final outline = OutlineInputBorder(borderSide: BorderSide(
       color: hasError ? errorColor : Theme.of(context).colorScheme.outline,
@@ -282,7 +282,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         color: hasError ? errorColor : Theme.of(context).colorScheme.primary,
       )),
       errorStyle: const TextStyle(height: 0, fontSize: 0),
-      constraints: const BoxConstraints.tightFor(height: 52),
+      constraints: BoxConstraints.tightFor(height: height),
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     );
@@ -336,7 +336,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('From • Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty)),
+        decoration: _validationDropdownDecoration('From • Distributor / Publisher', hasError: _showValidationErrors && (_partnerSelection == null || _partnerSelection!.isEmpty), height: 56),
         items: sources.map((r) => DropdownMenuItem<String>(
           value: '${r['type']}|${r['name']}', child: Text("${r['name']} (${r['type'] == 'publisher' ? 'Publisher' : 'Distributor'})"))).toList(),
         onChanged: (value) => setState(() {
@@ -349,7 +349,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _labelName,
         isExpanded: true,
-        decoration: _validationDropdownDecoration('Label (optional)', hasError: false),
+        decoration: _validationDropdownDecoration('Label (optional)', hasError: false, height: 56),
         items: [const DropdownMenuItem<String>(value: null, child: Text('No label')),
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),

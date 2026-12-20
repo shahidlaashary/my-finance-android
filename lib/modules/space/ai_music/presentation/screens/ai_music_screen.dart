@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/localization/app_text.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:path/path.dart' as p;
 
 import '../../application/services/ai_music_service.dart';

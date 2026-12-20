@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
 import 'package:intl/intl.dart';
@@ -71,7 +72,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                       ),
                       const SizedBox(height: 12),
                       AppFormSheetHeader(
-                        title: 'Create Committee',
+                        title: appText(context, "Create Committee", "Create Committee"),
                         onClose: () => Navigator.pop(sheetContext, false),
                       ),
                       const SizedBox(height: 4),
@@ -85,18 +86,18 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                               TextField(
                                 controller: name,
                                 textCapitalization: TextCapitalization.words,
-                                decoration: const InputDecoration(labelText: 'Committee name'),
+                                decoration: InputDecoration(labelText: appText(context, "Committee name", "Committee name")),
                               ),
                               const SizedBox(height: 10),
                               TextField(
                                 controller: amount,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                decoration: const InputDecoration(labelText: 'Installment amount'),
+                                decoration: InputDecoration(labelText: appText(context, "Installment amount", "Installment amount")),
                               ),
                               const SizedBox(height: 10),
                               DropdownButtonFormField<String>(
                                 value: frequency,
-                                decoration: const InputDecoration(labelText: 'Frequency'),
+                                decoration: InputDecoration(labelText: appText(context, "Frequency", "Frequency")),
                                 items: ['Daily', 'Weekly', 'Monthly']
                                     .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                                     .toList(),
@@ -110,16 +111,16 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                 minLines: 3,
                                 maxLines: 6,
                                 textCapitalization: TextCapitalization.words,
-                                decoration: const InputDecoration(
-                                  labelText: 'Members (one name per line)',
-                                  hintText: 'Ali\\nAhmed\\nUsman',
+                                decoration: InputDecoration(
+                                  labelText: appText(context, "Members (one name per line)", "Members (one name per line)"),
+                                  hintText: appText(context, "Ali\\\\nAhmed\\\\nUsman", "Ali\\\\nAhmed\\\\nUsman"),
                                   alignLabelWithHint: true,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
-                                title: const Text('Start date'),
+                                title: Text(appText(context, "Start date", "Start date")),
                                 subtitle: Text(DateFormat('dd MMM yyyy').format(start)),
                                 trailing: const Icon(Icons.calendar_month),
                                 onTap: () async {
@@ -134,7 +135,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                               ),
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
-                                title: const Text('First installment due'),
+                                title: Text(appText(context, "First installment due", "First installment due")),
                                 subtitle: Text(DateFormat('dd MMM yyyy').format(due)),
                                 trailing: const Icon(Icons.event),
                                 onTap: () async {
@@ -147,8 +148,7 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                   if (d != null) setSheetState(() => due = d);
                                 },
                               ),
-                              Text(
-                                'Turn order follows the member order entered above.',
+                              Text(appText(context, "Turn order follows the member order entered above.", "Turn order follows the member order entered above."),
                                 style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
                               ),
                               const SizedBox(height: 16),
@@ -157,14 +157,14 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
                                   Expanded(
                                     child: OutlinedButton(
                                       onPressed: () => Navigator.pop(sheetContext, false),
-                                      child: const Text('Cancel'),
+                                      child: Text(appText(context, "Cancel", "Cancel")),
                                     ),
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: FilledButton(
                                       onPressed: () => Navigator.pop(sheetContext, true),
-                                      child: const Text('Create'),
+                                      child: Text(appText(context, "Create", "Create")),
                                     ),
                                   ),
                                 ],
@@ -214,15 +214,15 @@ class _CommitteeScreenState extends State<CommitteeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Committee Management'), actions: [
-        IconButton(tooltip: 'Add committee', onPressed: _create, icon: const Icon(Icons.group_add_rounded)),
+      appBar: AppBar(title: Text(appText(context, "Committee Management", "Committee Management")), actions: [
+        IconButton(tooltip: appText(context, "Add committee", "Add committee"), onPressed: _create, icon: const Icon(Icons.group_add_rounded)),
       ]),
-      body: loading ? const Center(child:CircularProgressIndicator()) :
+      body: loading ? Center(child:CircularProgressIndicator()) :
         committees.isEmpty ? Center(child:Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisSize:MainAxisSize.min,children:[
           Icon(Icons.groups_outlined,size:56,color:Theme.of(context).hintColor), const SizedBox(height:12),
-          const Text('No committees yet',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
-          const SizedBox(height:6), const Text('Create a fixed-turn committee and add its members.',textAlign:TextAlign.center),
-          const SizedBox(height:16), FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:const Text('Create Committee')),
+          Text(appText(context, "No committees yet", "No committees yet"),style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
+          const SizedBox(height:6), Text(appText(context, "Create a fixed-turn committee and add its members.", "Create a fixed-turn committee and add its members."),textAlign:TextAlign.center),
+          const SizedBox(height:16), FilledButton.icon(onPressed:_create,icon:const Icon(Icons.add),label:Text(appText(context, "Create Committee", "Create Committee"))),
         ]))) :
         RefreshIndicator(onRefresh:_load,child:ListView(padding:const EdgeInsets.all(16),children:[
           ...committees.map((c) {
@@ -290,11 +290,11 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
 
   Future<void> _addMember() async {
     final n=TextEditingController(),p=TextEditingController();
-    final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Add member'),
+    final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text(appText(context, "Add member", "Add member")),
       content:Column(mainAxisSize:MainAxisSize.min,children:[
-        TextField(controller:n,decoration:const InputDecoration(labelText:'Member name')),
-        TextField(controller:p,decoration:const InputDecoration(labelText:'Phone (optional)'),keyboardType:TextInputType.phone),
-      ]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Add'))]));
+        TextField(controller:n,decoration:InputDecoration(labelText: appText(context, "Member name", "Member name"))),
+        TextField(controller:p,decoration:InputDecoration(labelText: appText(context, "Phone (optional)", "Phone (optional)")),keyboardType:TextInputType.phone),
+      ]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, "Cancel", "Cancel"))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(appText(context, "Add", "Add")))]));
     if(ok==true){try{await CommitteeService.addMember(id,n.text,p.text);await _load();}catch(e){_msg(e.toString());}}
   }
 
@@ -326,32 +326,32 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final ok=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setD)=>AlertDialog(
       title:Text(type=='Installment'?'Record Installment Payment':'Record Member Payout'),
       content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-        DropdownButtonFormField<int>(value:memberId,decoration:const InputDecoration(labelText:'Member'),
+        DropdownButtonFormField<int>(value:memberId,decoration:InputDecoration(labelText: appText(context, "Member", "Member")),
           items:eligibleMembers.map((m)=>DropdownMenuItem(value:(m['id'] as num).toInt(),child:Text(m['name'].toString()))).toList(),
           onChanged:(v){if(v!=null)setD(()=>memberId=v);}),
-        TextField(controller:amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText:'Amount (${committeeData['currency'] ?? 'PKR'})')),
-        DropdownButtonFormField<String>(value:paymentMethod,decoration:const InputDecoration(labelText:'Payment method'),
+        TextField(controller:amount,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:InputDecoration(labelText: 'Amount (${committeeData['currency'] ?? 'PKR'})')),
+        DropdownButtonFormField<String>(value:paymentMethod,decoration:InputDecoration(labelText: appText(context, "Payment method", "Payment method")),
           items:const [
-            DropdownMenuItem(value:'Without Wallet',child:Text('Record Without Wallet')),
-            DropdownMenuItem(value:'Existing Wallet',child:Text('Use Existing Wallet')),
+            DropdownMenuItem(value:'Without Wallet',child:Text(appText(context, "Record Without Wallet", "Record Without Wallet"))),
+            DropdownMenuItem(value:'Existing Wallet',child:Text(appText(context, "Use Existing Wallet", "Use Existing Wallet"))),
           ],
           onChanged:(v){if(v!=null)setD(()=>paymentMethod=v);}),
         if(paymentMethod=='Existing Wallet') ...[
-          if(wallets.isEmpty) const Padding(padding:EdgeInsets.all(8),child:Text('No existing wallets available.')),
+          if(wallets.isEmpty) Padding(padding:EdgeInsets.all(8),child:Text(appText(context, "No existing wallets available.", "No existing wallets available."))),
           if(wallets.isNotEmpty) DropdownButtonFormField<int>(value:walletId,decoration:InputDecoration(labelText:type=='Installment'?'Pay from Wallet':'Receive into Wallet'),
             items:wallets.map((w)=>DropdownMenuItem(value:(w['id'] as num).toInt(),child:Text('${w['name']} • ${w['currency']} ${money.format(w['balance'])}'))).toList(),
             onChanged:(v){setD(()=>walletId=v);}),
         ],
-        ListTile(contentPadding:EdgeInsets.zero,title:const Text('Date'),subtitle:Text(DateFormat('dd MMM yyyy').format(date)),
+        ListTile(contentPadding:EdgeInsets.zero,title:Text(appText(context, "Date", "Date")),subtitle:Text(DateFormat('dd MMM yyyy').format(date)),
           trailing:const Icon(Icons.calendar_today),onTap:()async{final d=await showDatePicker(context:ctx,initialDate:date,firstDate:DateTime(2000),lastDate:DateTime(2100));if(d!=null)setD(()=>date=d);}),
-        TextField(controller:note,decoration:const InputDecoration(labelText:'Note (optional)')),
+        TextField(controller:note,decoration:InputDecoration(labelText: appText(context, "Note (optional)", "Note (optional)"))),
         Text(type=='Installment'
           ? 'The committee ledger will receive this installment. A selected personal wallet is reduced only when you choose one.'
           : 'The committee ledger will pay this member. A selected personal wallet is increased only when you choose one.',
           style:TextStyle(fontSize:11,color:Theme.of(context).hintColor)),
       ])),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
-        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Save'))],
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, "Cancel", "Cancel"))),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(appText(context, "Save", "Save")))],
     )));
     if(ok==true){try{
       if(paymentMethod=='Existing Wallet'&&walletId==null){_msg('Select a wallet or choose Without Wallet.');return;}
@@ -368,24 +368,24 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
       PopupMenuButton<String>(onSelected:(v) async {
         if(v=='delete'){
           final confirmed=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
-            title:const Text('Move committee to Recycle Bin?'),
-            content:const Text('Committee members, entries and linked wallet transactions will be archived. Wallet balances will be reversed.'),
-            actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
-              FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Delete'))]));
+            title:Text(appText(context, "Move committee to Recycle Bin?", "Move committee to Recycle Bin?")),
+            content:Text(appText(context, "Committee members, entries and linked wallet transactions will be archived. Wallet balances will be reversed.", "Committee members, entries and linked wallet transactions will be archived. Wallet balances will be reversed.")),
+            actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, "Cancel", "Cancel"))),
+              FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(appText(context, "Delete", "Delete")))]));
           if(confirmed==true){try{await CommitteeService.deleteCommittee(id);if(mounted)Navigator.pop(context);}catch(e){_msg('Could not delete committee: $e');}}
         }
-      },itemBuilder:(_)=>[const PopupMenuItem(value:'delete',child:Text('Move to Recycle Bin'))]),
+      },itemBuilder:(_)=>[const PopupMenuItem(value:'delete',child:Text(appText(context, "Move to Recycle Bin", "Move to Recycle Bin")))]),
     ],bottom:TabBar(controller:tabs,isScrollable:true,tabs:const[
       Tab(text:'Overview'),Tab(text:'Members'),Tab(text:'Schedule'),Tab(text:'History'),
     ])),
-    floatingActionButton:PopupMenuButton<String>(icon:const Icon(Icons.add_circle,size:52),tooltip:'Add committee entry',
+    floatingActionButton:PopupMenuButton<String>(icon:const Icon(Icons.add_circle,size:52),tooltip: appText(context, "Add committee entry", "Add committee entry"),
       onSelected:(v){if(v=='member')_addMember();if(v=='installment')_record('Installment');if(v=='payout')_record('Payout');},
       itemBuilder:(_)=>[
-        if(entries.isEmpty) const PopupMenuItem(value:'member',child:Text('Add member')),
-        const PopupMenuItem(value:'installment',child:Text('Record installment')),
-        const PopupMenuItem(value:'payout',child:Text('Record payout')),
+        if(entries.isEmpty) const PopupMenuItem(value:'member',child:Text(appText(context, "Add member", "Add member"))),
+        const PopupMenuItem(value:'installment',child:Text(appText(context, "Record installment", "Record installment"))),
+        const PopupMenuItem(value:'payout',child:Text(appText(context, "Record payout", "Record payout"))),
       ]),
-    body:loading?const Center(child:CircularProgressIndicator()):TabBarView(controller:tabs,children:[
+    body:loading?Center(child:CircularProgressIndicator()):TabBarView(controller:tabs,children:[
       _overview(c),_members(),_schedule(c),_history(),
     ]));
   }
@@ -413,14 +413,14 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
         Expanded(child:_stat('Available balance',balance,Theme.of(context).colorScheme.primary)),const SizedBox(width:8),
         Expanded(child:_stat('Pending collection',pending,Theme.of(context).colorScheme.tertiary)),
       ]),
-      Card(child:ListTile(title:const Text('Next payout turn'),subtitle:Text(next.isEmpty?'All members have received a payout':next.first['name'].toString()),leading:const Icon(Icons.event_available))),
+      Card(child:ListTile(title:Text(appText(context, "Next payout turn", "Next payout turn")),subtitle:Text(next.isEmpty?'All members have received a payout':next.first['name'].toString()),leading:const Icon(Icons.event_available))),
       const SizedBox(height:8),
       Wrap(spacing:8,children:[
-        OutlinedButton(onPressed:()=>_record('Installment'),child:const Text('Record installment')),
-        OutlinedButton(onPressed:()=>_record('Payout'),child:const Text('Record payout')),
-        OutlinedButton(onPressed:()=>_changeStatus(),child:const Text('Change status')),
+        OutlinedButton(onPressed:()=>_record('Installment'),child:Text(appText(context, "Record installment", "Record installment"))),
+        OutlinedButton(onPressed:()=>_record('Payout'),child:Text(appText(context, "Record payout", "Record payout"))),
+        OutlinedButton(onPressed:()=>_changeStatus(),child:Text(appText(context, "Change status", "Change status"))),
       ]),
-      Padding(padding:EdgeInsets.only(top:12),child:Text('Committee funds are kept in this module and are separate from personal Wallet balances.',style:TextStyle(fontSize:12,color:Theme.of(context).hintColor))),
+      Padding(padding:EdgeInsets.only(top:12),child:Text(appText(context, "Committee funds are kept in this module and are separate from personal Wallet balances.", "Committee funds are kept in this module and are separate from personal Wallet balances."),style:TextStyle(fontSize:12,color:Theme.of(context).hintColor))),
     ]);
   }
 
@@ -435,7 +435,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final dueCount=_dueCycles(c);
     final dueAmount=(c['installment_amount'] as num).toDouble()*dueCount;
     return ListView(padding:const EdgeInsets.all(12),children:[
-      if(entries.isEmpty) Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:_addMember,icon:const Icon(Icons.person_add),label:const Text('Add member'))),
+      if(entries.isEmpty) Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:_addMember,icon:const Icon(Icons.person_add),label:Text(appText(context, "Add member", "Add member")))),
       ...members.map((m){
         final paid=(m['paid'] as num).toDouble();
         final remaining=(dueAmount-paid).clamp(0.0,pot);
@@ -467,7 +467,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
           Text('Installments: ${money.format(paid)} • Payout received: ${money.format(received)}',
             style:TextStyle(fontWeight:FontWeight.w600)),
           const Divider(height:20),
-          Expanded(child:rows.isEmpty?const Center(child:Text('No entries for this member yet.')):
+          Expanded(child:rows.isEmpty?Center(child:Text(appText(context, "No entries for this member yet.", "No entries for this member yet."))):
             ListView.builder(itemCount:rows.length,itemBuilder:(context,index){
               final e=rows[index];final deposit=e['entry_type']=='Installment';
               final date=DateTime.tryParse(e['entry_date']?.toString()??'');
@@ -507,7 +507,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     final frequency=c['frequency'].toString();final base=DateTime.parse(c['first_due_date']);
     DateTime due(int n){if(frequency=='Daily')return base.add(Duration(days:n));if(frequency=='Weekly')return base.add(Duration(days:7*n));final year=base.year+(base.month-1+n)~/12;final month=(base.month-1+n)%12+1;final day=base.day.clamp(1,DateUtils.getDaysInMonth(year,month)).toInt();return DateTime(year,month,day);}
     return ListView(padding:const EdgeInsets.all(12),children:[
-      const Padding(padding:EdgeInsets.all(8),child:Text('Fixed payout order • turn sequence follows member order')),
+      Padding(padding:EdgeInsets.all(8),child:Text(appText(context, "Fixed payout order • turn sequence follows member order", "Fixed payout order • turn sequence follows member order"))),
       ...members.map((m){final turn=(m['turn_no'] as num).toInt();return Card(child:ListTile(
         leading:CircleAvatar(child:Text('$turn')),title:Text(m['name'].toString()),
         subtitle:Text('${DateFormat('dd MMM yyyy').format(due(turn-1))} • ${(m['received'] as num).toDouble() >= (c['installment_amount'] as num).toDouble()*members.length-0.000001 ? 'Paid' : (m['received'] as num).toDouble()>0 ? 'Partial' : 'Pending'}'),
@@ -516,7 +516,7 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
     ]);
   }
 
-  Widget _history()=>entries.isEmpty?const Center(child:Text('No committee entries yet.')):ListView.builder(
+  Widget _history()=>entries.isEmpty?Center(child:Text(appText(context, "No committee entries yet.", "No committee entries yet."))):ListView.builder(
     padding:const EdgeInsets.all(12),itemCount:entries.length,itemBuilder:(context,i){
       final e=entries[i];final deposit=e['entry_type']=='Installment';
       return Card(child:ListTile(leading:CircleAvatar(child:Icon(deposit?Icons.south_west:Icons.north_east,color:deposit?Theme.of(context).colorScheme.secondary:Theme.of(context).colorScheme.tertiary)),
@@ -529,9 +529,9 @@ class _CommitteeDetailScreenState extends State<CommitteeDetailScreen> with Sing
   Future<void> _changeStatus()async{
     String status=committeeData['status'].toString();
     final ok=await showDialog<bool>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,setD)=>AlertDialog(
-      title:const Text('Committee status'),
+      title:Text(appText(context, "Committee status", "Committee status")),
       content:DropdownButtonFormField<String>(value:status,items:['Upcoming','Active','Completed'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v){if(v!=null)setD(()=>status=v);}),
-      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Save'))],
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:Text(appText(context, "Cancel", "Cancel"))),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:Text(appText(context, "Save", "Save")))],
     )));
     if(ok==true){await CommitteeService.updateStatus(id,status);committeeData['status']=status;if(mounted)setState(()=>{});_msg('Status updated.');}
   }

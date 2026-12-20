@@ -638,7 +638,7 @@ extension RoyaltiesRead on CatalogSectionState {
                         ).toList(),
                       ),
                       onTap: () {
-                        Navigator.of(context).push(MaterialPageRoute<void>(
+                        Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
                           builder: (_) => Scaffold(
                             appBar: AppBar(title: Text(name)),
                             body: ListView(
@@ -673,7 +673,7 @@ extension RoyaltiesRead on CatalogSectionState {
                                             });
                                             if (mounted) {
                                               await loadRecords();
-                                              Navigator.of(context).pop();
+                                              Navigator.of(context, rootNavigator: true).pop();
                                             }
                                           } else if (action == 'delete') {
                                             final confirmed = await showDialog<bool>(
@@ -690,7 +690,7 @@ extension RoyaltiesRead on CatalogSectionState {
                                             if (confirmed == true) {
                                               await royaltyService.deletePayment(payment);
                                               await loadRecords();
-                                              if (mounted) Navigator.of(context).pop();
+                                              if (mounted) Navigator.of(context, rootNavigator: true).pop();
                                             }
                                           }
                                         },

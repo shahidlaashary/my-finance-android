@@ -21,7 +21,7 @@ class BackupRestoreService {
 
   static const _backupVersion = 2;
   static const _databaseFileName = 'finance.db';
-  static const _aiMusicDatabaseFileName = 'ai_music.db';
+  static const _aiMusicDatabaseFileName = AiMusicDatabaseManager.databaseName;
   static const _attachmentsFolderName = 'my_finance_attachments';
 
   Future<Uint8List> createBackupBytes() async {

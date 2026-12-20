@@ -167,36 +167,7 @@ extension RoyaltiesRead on CatalogSectionState {
             builder: (context, constraints) {
               final cardWidth = (constraints.maxWidth - 10) / 2;
               final currencyEntries = totals.entries.toList();
-              Widget pairedMetrics() => Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _royaltyMetricContent(
-                          context, 'Received', received.length.toString(),
-                          Icons.south_west_rounded,
-                        ),
-                      ),
-                      Container(
-                        width: 1,
-                        height: 38,
-                        margin: const EdgeInsets.symmetric(horizontal: 12),
-                        color: Theme.of(context).colorScheme.outlineVariant,
-                      ),
-                      Expanded(
-                        child: _royaltyMetricContent(
-                          context, 'Paid', royaltyPayments.length.toString(),
-                          Icons.north_east_rounded,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
               return Column(children: [
-                pairedMetrics(),
-                const SizedBox(height: 8),
                 SizedBox(
                   width: constraints.maxWidth,
                   child: _royaltyMetric(
@@ -508,36 +479,6 @@ extension RoyaltiesRead on CatalogSectionState {
           ],
         ]);
   }
-
-  Widget _royaltyMetricContent(
-    BuildContext context, String label, String value, IconData icon,
-  ) => Row(
-        children: [
-          Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
 
   Widget _royaltyMetric(BuildContext context, String label, String value, IconData icon) =>
       Card(

@@ -366,7 +366,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               TextField(
                 controller: controller,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: appText(context, 'Balance change (+ / -)', 'بیلنس میں تبدیلی (+ / -)'),
                   helperText: 'Use + to increase and - to decrease the wallet balance',
                   border: OutlineInputBorder(),
@@ -375,7 +375,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               const SizedBox(height: 14),
               TextField(
                 controller: noteController,
-                decoration: const InputDecoration(labelText: appText(context, 'Description', 'تفصیل'), border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: appText(context, 'Description', 'تفصیل'), border: OutlineInputBorder()),
               ),
               const SizedBox(height: 8),
               ListTile(

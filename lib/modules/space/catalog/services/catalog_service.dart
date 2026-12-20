@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 
-/// Application service for My Space Business Catalog records.
+/// Application service for Workspace Business Catalog records.
 class CatalogService {
   CatalogService({Future<Database> Function()? databaseProvider})
       : _databaseProvider = databaseProvider ??

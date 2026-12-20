@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/navigation/space_navigation.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -12,12 +13,13 @@ import 'package:my_finance/modules/space/services/my_space_service.dart';
 class AgreementModesScreen extends StatelessWidget {
   const AgreementModesScreen({super.key});
 
-  Future<void> _open(BuildContext context, String format, String action) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => action == 'edit'
+  void _open(BuildContext context, String format, String action) {
+    pushSpacePage(
+      context,
+      action == 'edit'
           ? AgreementModeEditorScreen(format: format)
           : AgreementModePreviewScreen(format: format),
-    ));
+    );
   }
 
   @override

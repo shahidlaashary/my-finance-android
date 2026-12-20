@@ -17,6 +17,7 @@ import '../services/catalog_management_data.dart';
 import '../services/royalty_service.dart';
 import '../services/royalty_receipt_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
+import 'package:my_finance/modules/finance/services/currency_service.dart';
 import 'distribution_management_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import '../services/composition_service.dart';
@@ -135,6 +136,38 @@ extension RoyaltiesRead on CatalogSectionState {
       paidOutTotals[currency] = (paidOutTotals[currency] ?? 0) +
           ((row['amount'] as num?)?.toDouble() ?? 0);
     }
+    Future<Map<String, Object?>> loadBaseSummary() async {
+      final baseCurrency = await CurrencyService.getBaseCurrency();
+      final online = await CurrencyService.isOnline();
+      double receivedBase = 0;
+      double paidBase = 0;
+      final missing = <String>{};
+      for (final row in received) {
+        final currency = (row['currency_code'] ?? '').toString().toUpperCase();
+        final rate = await CurrencyService.getEffectivePairRate(currency, baseCurrency, online: online);
+        if (rate == null) {
+          missing.add(currency);
+        } else {
+          receivedBase += ((row['net_amount'] as num?)?.toDouble() ?? 0) * rate;
+        }
+      }
+      for (final row in royaltyPayments) {
+        final currency = (row['currency_code'] ?? '').toString().toUpperCase();
+        final rate = await CurrencyService.getEffectivePairRate(currency, baseCurrency, online: online);
+        if (rate == null) {
+          missing.add(currency);
+        } else {
+          paidBase += ((row['amount'] as num?)?.toDouble() ?? 0) * rate;
+        }
+      }
+      return {
+        'currency': baseCurrency,
+        'received': missing.isEmpty ? receivedBase : null,
+        'paid': missing.isEmpty ? paidBase : null,
+        'missing': missing.toList()..sort(),
+      };
+    }
+
     Widget royaltyRecordTile(Map<String, Object?> row) {
       final title = ((row['type'] == 'publisher' ? row['publisher'] : row['distributor']) ?? 'Royalty').toString();
       return Card(child: ListTile(
@@ -223,6 +256,63 @@ extension RoyaltiesRead on CatalogSectionState {
                       summaryColumn('Paid out', Icons.check_circle_outline_rounded, paidEntries),
                     ],
                   ),
+                ),
+              );
+            },
+          ),
+          FutureBuilder<Map<String, Object?>>(
+            future: loadBaseSummary(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: LinearProgressIndicator(),
+                );
+              }
+              if (snapshot.hasError || !snapshot.hasData) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: Text('Base currency totals unavailable.'),
+                );
+              }
+              final data = snapshot.data!;
+              final base = data['currency']?.toString() ?? '';
+              final missing = data['missing'] as List<String>;
+              if (missing.isNotEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: Text(
+                    'Base currency ($base): exchange rate missing for ${missing.join(', ')}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                );
+              }
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Received total ($base)',
+                          style: Theme.of(context).textTheme.labelSmall),
+                        Text((data['received'] as double).toStringAsFixed(2),
+                          style: Theme.of(context).textTheme.titleSmall),
+                      ],
+                    )),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Paid out total ($base)',
+                          style: Theme.of(context).textTheme.labelSmall),
+                        Text((data['paid'] as double).toStringAsFixed(2),
+                          style: Theme.of(context).textTheme.titleSmall),
+                      ],
+                    )),
+                  ],
                 ),
               );
             },

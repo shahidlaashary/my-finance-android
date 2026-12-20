@@ -1311,7 +1311,7 @@ class AssetDetailsScreen extends StatelessWidget {
       children: [
         Expanded(child: Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .82), fontSize: 11))),
         const SizedBox(width: 12),
-        Expanded(child: Text(value, textAlign: TextAlign.end, style: TextStyle(color: Theme.of(context).colorScheme.surface, fontSize: 11, fontWeight: FontWeight.w600))),
+        Expanded(child: Text(value, textAlign: TextAlign.end, style: TextStyle(color: Theme.of(context).colorScheme.onPrimary, fontSize: 11, fontWeight: FontWeight.w600))),
       ],
     );
   }
@@ -1506,13 +1506,13 @@ class AssetDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _metric(context, String label, String value, {Color color = Colors.white}) => Column(
+  Widget _metric(context, String label, String value, {Color? color}) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .82), fontSize: 10)),
       const SizedBox(height: 4),
       Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w800)),
+        style: TextStyle(color: color ?? Theme.of(context).colorScheme.onPrimary, fontSize: 13, fontWeight: FontWeight.w800)),
     ],
   );
 }

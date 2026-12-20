@@ -288,40 +288,38 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: colors.outlineVariant),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
-                          child: _section(
-                            title: 'Royalties Received',
-                            received: true,
-                            entities: _companies,
-                            categories: _income,
-                          ),
-                        ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: colors.outlineVariant),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
+                      child: _section(
+                        title: 'Royalties Received',
+                        received: true,
+                        entities: _companies,
+                        categories: _income,
                       ),
-                      const SizedBox(height: 8),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: colors.outlineVariant),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-                          child: _section(
-                            title: 'Royalties Paid',
-                            received: false,
-                            entities: _recipients,
-                            categories: _expense,
-                          ),
-                        ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: colors.outlineVariant),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
+                      child: _section(
+                        title: 'Royalties Paid',
+                        received: false,
+                        entities: _recipients,
+                        categories: _expense,
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ),

@@ -68,7 +68,7 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
     final prefix = _prefixControllers[id]?.text.trim() ?? '';
     final idPrefix = _idPrefixControllers[id]?.text.trim() ?? '';
     if (value == null || value < 1 || (idPrefix.isNotEmpty && !RegExp(r'^[A-Fa-f0-9]{4}(r'^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a valid positive next serial.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Check the next serial, barcode prefix and optional 4-character hexadecimal Agreement ID prefix.')));
       return;
     }
     setState(() => _savingIds.add(id));
@@ -97,10 +97,10 @@ class _WorkspaceWorkControlsScreenState extends State<WorkspaceWorkControlsScree
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Vendor Serial Numbers', style: Theme.of(context).textTheme.titleMedium),
+              Text('Vendor Identifier Controls', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 5),
               Text(
-                'Set the next serial separately for each vendor. Changes apply only to future E-Stamp barcodes; issued identifiers remain unchanged.',
+                'Set separate Agreement ID and barcode prefixes plus each vendor next serial. Duplicate barcode values are skipped automatically. Changes apply only to future E-Stamps; issued identifiers remain unchanged.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ]),

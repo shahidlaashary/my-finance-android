@@ -51,6 +51,14 @@ class _WorkspaceModuleControlsScreenState
       setState(() {
         _partnerDuplicateCheck = values[0] as bool;
         _partnerRequireEmail = values[1] as bool;
+        _royaltyDefaultCommission = values[2] as double;
+        _royaltyAutoCommission = values[3] as bool;
+        _royaltyRoundingDecimals = values[4] as int;
+        _royaltyMinimumPayout = values[5] as double;
+        _royaltyMinimumController.text = _royaltyMinimumPayout.toStringAsFixed(2);
+        _royaltyRequireReference = values[6] as bool;
+        _royaltyReportCurrency = values[7] as String;
+        _royaltyReportPeriod = values[8] as String;
         _loading = false;
       });
     } catch (error) {

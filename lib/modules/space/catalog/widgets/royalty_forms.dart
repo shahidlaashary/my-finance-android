@@ -315,7 +315,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         items: [const DropdownMenuItem<String>(value: null, child: Text('No label')),
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),
-      )
+      ),
       ),
       _fieldRow(
         _dateField(_periodStart, 'Period start'),
@@ -436,7 +436,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           value: row['id'].toString(), child: Text((row[nameKey] ?? '').toString()))).toList(),
         onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
         validator: (v) => v == null ? 'Select a recipient' : null,
-      )
+      ),
       ),
       if (widget.isEditing && (_assetName ?? '').isNotEmpty)
         InputDecorator(

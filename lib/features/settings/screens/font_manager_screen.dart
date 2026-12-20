@@ -883,7 +883,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const _FontManagerHeader(
+        _FontManagerHeader(
           icon: Icons.settings_outlined,
           title: appText(context, "Settings", "Settings"),
           subtitle: appText(context, "Font storage and library information.", "Font storage and library information."),

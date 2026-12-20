@@ -143,7 +143,7 @@ Future<bool?> showEStampVendorEditor({
                     TextFormField(
                       controller: nextSerialController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: existing == null ? 'Vendor Serial Starts From' : 'Next Vendor Serial',
                         helperText: existing == null
                             ? 'Leave blank to use the automatic starting serial.'

@@ -928,7 +928,7 @@ class _RoyaltyCommissionControlsState extends State<_RoyaltyCommissionControls> 
                     value: _defaultCommission,
                     min: 0,
                     max: 50,
-                    divisions: 100,
+                    divisions: 50,
                     label: '$commission%',
                     onChanged: _saving ? null : (value) => setState(() => _defaultCommission = value),
                   ),

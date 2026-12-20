@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:barcode/barcode.dart' as barcode;
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pdf_multilingual/pdf_multilingual.dart' as ml;
 
 import 'package:pdf/pdf.dart';
@@ -1444,11 +1443,8 @@ class AgreementPdfService {
     final templateUrduFont = await _templateUrduFont(data);
     String v(String key, String fallback) => meta[key]?.toString() ?? fallback;
     final displayConfig = _modeConfig(data);
-    final workControls = await SharedPreferences.getInstance();
-    final barcodeEnabled = displayConfig['barcodeEnabled'] != false &&
-        (workControls.getBool('workspace_work_barcode_enabled') ?? true);
-    final qrCodeEnabled = displayConfig['qrCodeEnabled'] != false &&
-        (workControls.getBool('workspace_work_qr_enabled') ?? true);
+    final barcodeEnabled = displayConfig['barcodeEnabled'] != false;
+    final qrCodeEnabled = displayConfig['qrCodeEnabled'] != false;
     final declarationEnabled = displayConfig['declarationEnabled'] != false;
     final pageNumbersEnabled = displayConfig['pageNumbersEnabled'] != false;
     final declarationLanguage =

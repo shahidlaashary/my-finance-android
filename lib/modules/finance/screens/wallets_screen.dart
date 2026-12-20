@@ -240,7 +240,7 @@ class _WalletsPageState extends State<WalletsPage> {
       floatingActionButton: FloatingActionButton(
         onPressed: () => openWalletForm(),
         tooltip: appText(context, 'Add Wallet', 'والٹ شامل کریں'),
-        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+        mini: true,
         child: const Icon(Icons.add_rounded),
       ),
             body: loading

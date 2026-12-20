@@ -372,17 +372,11 @@ class _ManagementScreenState extends State<ManagementScreen>
         ],
         bottom: TabBar(
           controller: _tabs,
-          tabs: [
-            Tab(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: const Text('System'),
-                ),
-              ),
-            ),
-            const Tab(text: 'Processing Queue'),
+          tabAlignment: TabAlignment.start,
+          isScrollable: true,
+          tabs: const [
+            Tab(text: 'System'),
+            Tab(text: 'Processing Queue'),
           ],
         ),
       ),

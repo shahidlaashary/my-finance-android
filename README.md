@@ -56,7 +56,7 @@ Studio provides a music-creation workspace with:
 
 - App-wide search and navigation.
 - Multi-currency wallets, transaction conversion details and exchange-rate management.
-- General preferences, language, appearance, fonts and sound settings.
+- General preferences, language, appearance and fonts.
 - App lock with PIN and supported biometric unlock.
 - Reminders and notifications.
 - Shared form-sheet experience for supported create/edit forms.

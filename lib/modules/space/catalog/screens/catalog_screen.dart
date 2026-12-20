@@ -159,6 +159,7 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
       if (!mounted || loading || error != null) return;
       if (host.initialPage != 'Tracks' && host.initialAction == 'add') {
         await openAddSheet();
+        if (mounted) Navigator.of(context).pop();
       } else if (host.initialSearchResult != null) {
         await handleInitialSearchResult(host.initialSearchResult!);
       }

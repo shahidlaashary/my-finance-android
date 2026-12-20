@@ -454,7 +454,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       DropdownButtonFormField<String>(
         value: _recipientType,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Paid To', border: OutlineInputBorder(), constraints: BoxConstraints.tightFor(height: 52), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+        decoration: _validationDropdownDecoration('Paid To', hasError: false),
         items: const [
           DropdownMenuItem(value: 'artist', child: Text('Artist')),
           DropdownMenuItem(value: 'label', child: Text('Label')),

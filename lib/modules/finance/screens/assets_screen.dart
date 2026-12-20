@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:my_finance/core/preferences/general_preferences.dart';
 import 'package:my_finance/core/services/app_refresh_service.dart';
@@ -165,7 +166,7 @@ class AssetsScreenState extends State<AssetsScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text('Create Party'),
+          title: Text(appText(context, 'Create Party', 'پارٹی بنائیں')),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -175,7 +176,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                   TextFormField(
                     controller: name,
                     autofocus: true,
-                    decoration: const InputDecoration(labelText: 'Party Name *'),
+                    decoration: const InputDecoration(labelText: appText(context, 'Party Name *', 'پارٹی کا نام *')),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? 'Party name is required'
                         : null,
@@ -183,17 +184,17 @@ class AssetsScreenState extends State<AssetsScreen> {
                   TextFormField(
                     controller: phone,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(labelText: 'Phone Number'),
+                    decoration: const InputDecoration(labelText: appText(context, 'Phone Number', 'فون نمبر')),
                   ),
                   TextFormField(
                     controller: address,
-                    decoration: const InputDecoration(labelText: 'Address'),
+                    decoration: const InputDecoration(labelText: appText(context, 'Address', 'پتہ')),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     value: selectedCurrency,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Party Currency *'),
+                    decoration: const InputDecoration(labelText: appText(context, 'Party Currency *', 'پارٹی کی کرنسی *')),
                     items: currencies.map((currency) => DropdownMenuItem(
                       value: currency,
                       child: Text(currency),
@@ -211,7 +212,7 @@ class AssetsScreenState extends State<AssetsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text('Cancel'),
+              child: Text(appText(context, 'Cancel', 'منسوخ کریں')),
             ),
             ElevatedButton(
               onPressed: () {
@@ -219,7 +220,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                   Navigator.pop(dialogContext, true);
                 }
               },
-              child: Text('Save'),
+              child: Text(appText(context, 'Save', 'محفوظ کریں')),
             ),
           ],
         ),
@@ -392,7 +393,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                                 )),
                                 const DropdownMenuItem<String>(
                                   value: '__new_party__',
-                                  child: Text('＋ Create Party'),
+                                  child: Text(appText(context, '＋ Create Party', '＋ پارٹی بنائیں')),
                                 ),
                               ],
                               onChanged: (value) {
@@ -930,7 +931,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                     color: asset.isSold ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary)),
               ),
               PopupMenuButton<String>(
-                tooltip: 'Manage Asset',
+                tooltip: appText(context, 'Manage Asset', 'اثاثہ منظم کریں'),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 160),
                 icon: Icon(Icons.more_vert_rounded, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -946,10 +947,10 @@ class AssetsScreenState extends State<AssetsScreen> {
                   }
                 },
                 itemBuilder: (context) => [
-                  if (!asset.isSold) const PopupMenuItem(value: 'edit', child: Text('Edit Asset')),
-                  if (!asset.isSold) const PopupMenuItem(value: 'valuation', child: Text('Update Valuation')),
-                  if (!asset.isSold) const PopupMenuItem(value: 'sell', child: Text('Sell Asset')),
-                  const PopupMenuItem(value: 'delete', child: Text('Delete Asset')),
+                  if (!asset.isSold) const PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit Asset', 'اثاثے میں ترمیم کریں'))),
+                  if (!asset.isSold) const PopupMenuItem(value: 'valuation', child: Text(appText(context, 'Update Valuation', 'مالیت اپ ڈیٹ کریں'))),
+                  if (!asset.isSold) const PopupMenuItem(value: 'sell', child: Text(appText(context, 'Sell Asset', 'اثاثہ فروخت کریں'))),
+                  const PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete Asset', 'اثاثہ حذف کریں'))),
                 ],
               ),
             ]),
@@ -1121,7 +1122,7 @@ class AssetsScreenState extends State<AssetsScreen> {
                                 style: TextStyle(color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .82), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .5)),
                             ),
                             IconButton(
-                              tooltip: 'View asset analytics',
+                              tooltip: appText(context, 'View asset analytics', 'اثاثے کا تجزیہ دیکھیں'),
                               visualDensity: VisualDensity.compact,
                               constraints: const BoxConstraints.tightFor(width: 36, height: 36),
                               padding: EdgeInsets.zero,
@@ -1452,7 +1453,7 @@ class AssetDetailsScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(16)),
-              child: Center(child: Text('No entries found for this asset.')),
+              child: Center(child: Text(appText(context, 'No entries found for this asset.', 'اس اثاثے کے لیے کوئی اندراج نہیں ملا۔'))),
             )
           else
             ...events.map((event) {

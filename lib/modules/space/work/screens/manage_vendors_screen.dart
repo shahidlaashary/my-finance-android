@@ -102,7 +102,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text(appText(context, 'Delete vendor?', 'وینڈر حذف کریں؟')),
-        content: Text('Delete ${row['vendor_name']} and its associated city details from the vendor list?'),
+        content: Text(appText(context, "Delete ${row[", "Delete ${row[")vendor_name']} and its associated city details from the vendor list?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(appText(context, 'Cancel', 'منسوخ کریں'))),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(appText(context, 'Delete', 'حذف کریں'))),
@@ -123,7 +123,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
+                child: Text(appText(context, "OK", "OK")),
               ),
             ],
           ),
@@ -229,8 +229,7 @@ class _ManageVendorsScreenState extends State<ManageVendorsScreen> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         const SizedBox(height: 2),
-                                        Text(
-                                          '${row['province_code']}-${row['city_code']} • ${row['city']}',
+                                        Text(appText(context, "${row[", "${row[")province_code']}-${row['city_code']} • ${row['city']}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),

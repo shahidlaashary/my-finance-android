@@ -12,6 +12,7 @@ import 'package:my_finance/modules/space/catalog/screens/distribution_management
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/reports_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/royalty_category_link_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
 import 'package:my_finance/modules/space/catalog/services/catalog_management_data.dart';
@@ -360,6 +361,18 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                   ]
                 : activeTabName == 'Royalties'
                 ? [
+                    IconButton(
+                      tooltip: 'Category Link',
+                      icon: const Icon(Icons.link_rounded),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => RoyaltyCategoryLinkScreen(
+                          distributors: distributors,
+                          publishers: publishers,
+                          labels: labels,
+                          artists: artists,
+                        ),
+                      )),
+                    ),
                     IconButton(tooltip: 'Add Royalty', icon: const Icon(Icons.add), onPressed: () => openEmptyEntry('Royalty')),
                   ]
                 : activeTabName == 'Contributors'

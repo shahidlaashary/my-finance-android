@@ -117,7 +117,7 @@ class _CatalogIdentifierControlsScreenState
                               controller: _prefixController,
                               textCapitalization: TextCapitalization.characters,
                               maxLength: 5,
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 labelText: 'ISRC Prefix',
                                 helperText: _mode == 'Official'
                                     ? 'Enter your assigned ISRC country and registrant code (2 + 3 characters). Official allocation is not performed by this app.'

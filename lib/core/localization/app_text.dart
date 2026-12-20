@@ -2312,7 +2312,6 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Reset": "ری سیٹ کریں",
     "Apply": "لاگو کریں",
     "Favorite": "پسندیدہ",
-    "Agreement": "معاہدہ",
     "First Party": "پہلی پارٹی",
     "Second Party": "دوسری پارٹی",
     "Start Date": "آغاز کی تاریخ",
@@ -2451,7 +2450,6 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Reset": "إعادة ضبط",
     "Apply": "تطبيق",
     "Favorite": "المفضلة",
-    "Agreement": "اتفاقية",
     "First Party": "الطرف الأول",
     "Second Party": "الطرف الثاني",
     "Start Date": "تاريخ البدء",
@@ -2590,7 +2588,6 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Reset": "रीसेट",
     "Apply": "लागू करें",
     "Favorite": "पसंदीदा",
-    "Agreement": "समझौता",
     "First Party": "पहला पक्ष",
     "Second Party": "दूसरा पक्ष",
     "Start Date": "प्रारंभ तिथि",
@@ -2729,7 +2726,6 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Reset": "ری سیٹ کرو",
     "Apply": "لاگو کرو",
     "Favorite": "پسندیدہ",
-    "Agreement": "معاہدہ",
     "First Party": "پہلی پارٹی",
     "Second Party": "دوجھی پارٹی",
     "Start Date": "شروعات دی تاریخ",
@@ -2868,7 +2864,6 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Reset": "ری سیٹ کرو",
     "Apply": "لاگو کرو",
     "Favorite": "پسندیدہ",
-    "Agreement": "معاہدہ",
     "First Party": "پہلی پارٹی",
     "Second Party": "دوجھی پارٹی",
     "Start Date": "شروعات دی تاریخ",
@@ -3007,7 +3002,6 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Reset": "ري سيٽ ڪريو",
     "Apply": "لاڳو ڪريو",
     "Favorite": "پسنديده",
-    "Agreement": "معاهدو",
     "First Party": "پهريون ڌر",
     "Second Party": "ٻيو ڌر",
     "Start Date": "شروعات جي تاريخ",
@@ -3146,7 +3140,6 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Reset": "ری سیٹ کن",
     "Apply": "لاگو کن",
     "Favorite": "پسندیدہ",
-    "Agreement": "معاہدہ",
     "First Party": "پہلا فریق",
     "Second Party": "دوسرا فریق",
     "Start Date": "شروع ءِ تاریخ",
@@ -3285,7 +3278,6 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Reset": "بیا تنظیمول",
     "Apply": "پلي کول",
     "Favorite": "خوښ شوی",
-    "Agreement": "تړون",
     "First Party": "لومړی لوری",
     "Second Party": "دوهم لوری",
     "Start Date": "د پیل نېټه",
@@ -3327,7 +3319,9 @@ const Map<String, Map<String, String>> _moduleUiTranslations = {
     "Claims": "ادعاوې",
 
   },
-};String appText(BuildContext context, String english, String urdu) {
+};
+
+String appText(BuildContext context, String english, String urdu) {
   final language = Localizations.localeOf(context).languageCode;
   return _screenTranslations[language]?[english]
       ?? _moduleUiTranslations[language]?[english]

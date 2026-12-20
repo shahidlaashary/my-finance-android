@@ -207,7 +207,10 @@ class RoyaltyService {
     final preferences = await SharedPreferences.getInstance();
     final minimumPayout = preferences.getDouble('workspace_royalty_minimum_payout') ?? 0;
     final requireReference = preferences.getBool('workspace_royalty_require_payment_reference') ?? false;
-    final netPaidForValidation = grossAmount - commissionAmount;
+    final roundingDecimals = preferences.getInt('workspace_royalty_rounding_decimals') ?? 2;
+    final roundedGross = double.parse(grossAmount.toStringAsFixed(roundingDecimals));
+    final roundedCommission = double.parse(commissionAmount.toStringAsFixed(roundingDecimals));
+    final netPaidForValidation = roundedGross - roundedCommission;
     if (minimumPayout > 0 && netPaidForValidation < minimumPayout) {
       throw ArgumentError('Net payout is below the configured minimum of $minimumPayout.');
     }
@@ -220,9 +223,6 @@ class RoyaltyService {
     if (transactionId == null) throw StateError('The linked expense transaction is missing.');
     final walletRows = await WalletService.getWallets();
     final wallet = walletRows.firstWhere((row) => (row['id'] as num).toInt() == walletId);
-    final roundingDecimals = preferences.getInt('workspace_royalty_rounding_decimals') ?? 2;
-    final roundedGross = double.parse(grossAmount.toStringAsFixed(roundingDecimals));
-    final roundedCommission = double.parse(commissionAmount.toStringAsFixed(roundingDecimals));
     final netPaid = roundedGross - roundedCommission;
     await TransactionsService.updateTransaction(
       id: transactionId, type: 'Expense', amount: netPaid, walletId: walletId,

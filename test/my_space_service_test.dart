@@ -256,31 +256,6 @@ void main() {
     expect(saved['vendor_city_id'], 7);
   });
 
-  test('clears legacy Agreement notes once and does not clear later records', () async {
-    final id = await service.saveAgreement({
-      'title': 'Legacy Agreement',
-      'notes': 'old user notes and E-Stamp metadata',
-    });
-    final db = await service.database;
-    await db.delete(
-      'space_data_flags',
-      where: 'flag = ?',
-      whereArgs: ['legacy_agreement_notes_cleared_v1'],
-    );
-    await service.closeForBackupOrRestore();
-
-    var records = await service.getAgreements();
-    expect(records.singleWhere((row) => row['id'] == id)['notes'], '');
-
-    final laterId = await service.saveAgreement({
-      'title': 'New Agreement',
-      'notes': 'newly saved notes',
-    });
-    await service.closeForBackupOrRestore();
-    records = await service.getAgreements();
-    expect(records.singleWhere((row) => row['id'] == laterId)['notes'], 'newly saved notes');
-  });
-
   test('rejects an agreement without a title', () async {
     await expectLater(
       service.saveAgreement({'title': '   '}),

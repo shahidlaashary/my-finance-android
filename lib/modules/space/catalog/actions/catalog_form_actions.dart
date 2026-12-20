@@ -122,6 +122,7 @@ Future<void> openForm(String kind, {Map<String,Object?>? existing, bool emptyEnt
                   initialValues: initialValues, isEditing: editing,
                   onGenerateIsrc: service.nextReleaseTrackIsrc,
                   onGenerateUpc: service.nextReleaseUpc,
+                  onGenerateIswc: service.nextCompositionIswc,
                   onCreateContributor: (role) async {
                     final created = await openContributorProfileEditor(initialRole: role);
                     await refreshRecords();

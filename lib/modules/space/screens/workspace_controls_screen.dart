@@ -17,11 +17,6 @@ class WorkspaceControlsScreen extends StatelessWidget {
       icon: Icons.library_music_outlined,
     ),
     (
-      title: 'Partners',
-      subtitle: 'Partner types, duplicate checks and company links',
-      icon: Icons.handshake_outlined,
-    ),
-    (
       title: 'Royalties',
       subtitle: 'Commission, payout rules and reporting defaults',
       icon: Icons.payments_outlined,
@@ -55,7 +50,6 @@ class WorkspaceControlsScreen extends StatelessWidget {
   void _openSection(BuildContext context, String section) {
     final page = switch (section) {
       'Catalog' => const CatalogIdentifierControlsScreen(),
-      'Partners' => const WorkspaceModuleControlsScreen(section: 'Partners'),
       'Royalties' => const WorkspaceModuleControlsScreen(section: 'Royalties'),
       'Work' => const WorkspaceWorkControlsScreen(),
       _ => null,

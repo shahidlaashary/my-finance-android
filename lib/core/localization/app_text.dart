@@ -2064,7 +2064,7 @@ const Map<String, Map<String, String>> _screenTranslations = {
     'Edit Stock Item':'اسٹاک آئٹم میں ترمیم','Add Stock Item':'اسٹاک آئٹم شامل کریں','Update item details':'آئٹم کی تفصیلات اپ ڈیٹ کریں',
     'Enter the details of your inventory item':'اپنے اسٹاک آئٹم کی تفصیلات درج کریں','Item Name *':'آئٹم کا نام *','SKU / Barcode':'SKU / بارکوڈ',
     'Unit':'یونٹ','Current Quantity':'موجودہ مقدار','Opening Quantity':'ابتدائی مقدار','Change via Stock In / Out':'اسٹاک وصول / جاری کے ذریعے تبدیل کریں',
-    'Low Stock Alert At':'کم اسٹاک الرٹ کی حد','Purchase Price / Unit':'فی یونٹ خریداری قیمت','Sale Price per Unit':'فی یونٹ فروخت قیمت',
+    'Low Stock Alert At':'کم اسٹاک الرٹ کی حد','Purchase Price / Unit':'فی یونٹ خریداری قیمت',
     'Notes (Optional)':'نوٹس (اختیاری)','Save Changes':'تبدیلیاں محفوظ کریں','Item name is required.':'آئٹم کا نام ضروری ہے۔',
     'Enter a quantity greater than zero.':'صفر سے زیادہ مقدار درج کریں۔','Enter a valid number (0 or more).':'درست عدد درج کریں (صفر یا اس سے زیادہ)۔',
     'Could not save item:':'آئٹم محفوظ نہیں ہو سکا:'

@@ -56,7 +56,7 @@ void main() {
     );
   }
 
-  test('creates and reads a document from the injected My Space database', () async {
+  test('creates and reads a document from the injected Workspace database', () async {
     final id = await service.addDocument(document());
     final records = await service.getDocuments();
 

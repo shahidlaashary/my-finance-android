@@ -201,25 +201,6 @@ class CatalogService {
     return value;
   }
 
-  /// Reserves the next Catalog-wide ISRC serial number.
-  /// The sequence is shared by every Release, regardless of release type.
-  Future<String> nextReleaseTrackIsrc() async {
-    final preferences = await SharedPreferences.getInstance();
-    if (!(preferences.getBool(_isrcAutoPreferenceKey) ?? true)) {
-      throw StateError('Automatic ISRC generation is turned off in Catalog Controls.');
-    }
-    final db = await _db;
-    final prefix = await _currentIsrcPrefix();
-    return db.transaction((txn) async {
-      final serial = await _nextCatalogNumber(txn, 'release_track_isrc');
-      if (serial > 99999) {
-        throw StateError('The five-digit Catalog ISRC serial range is exhausted.');
-      }
-      final year = (DateTime.now().year % 100).toString().padLeft(2, '0');
-      return '$prefix$year${serial.toString().padLeft(5, '0')}';
-    });
-  }
-
   Future<void> createArtist(String displayName, {String? legalName, String? photoPath, String? phone, String? email, String? address, String? city, String? country, String? spotifyProfile, String? youtubeChannel, String? appleMusicProfile, String? socialMediaLinks, String? notes}) async {
     final name = displayName.trim();
     if (name.isEmpty) throw ArgumentError('Artist name is required.');

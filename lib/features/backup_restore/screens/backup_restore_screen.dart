@@ -47,7 +47,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
             : appText(context, 'Automatic backup disabled.', 'خودکار بیک اپ بند کر دیا گیا ہے۔'));
       }
     } catch (error) {
-      if (mounted) _showMessage('Automatic backup failed: $error', isError: true);
+      if (mounted) _showMessage('${appText(context, 'Automatic backup failed:', 'خودکار بیک اپ ناکام:')} $error', isError: true);
       await _loadAutomaticBackupState();
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -64,7 +64,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         _showMessage(appText(context, 'Automatic backup successfully created.', 'خودکار بیک اپ کامیابی سے بنا دیا گیا ہے۔'));
       }
     } catch (error) {
-      if (mounted) _showMessage('Automatic backup failed: $error', isError: true);
+      if (mounted) _showMessage('${appText(context, 'Automatic backup failed:', 'خودکار بیک اپ ناکام:')} $error', isError: true);
       await _loadAutomaticBackupState();
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -81,7 +81,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
           ? appText(context, 'Backup save cancelled.', 'بیک اپ محفوظ کرنا منسوخ کر دیا گیا۔')
           : appText(context, 'Backup created successfully.', 'بیک اپ کامیابی سے بنا دیا گیا ہے۔'));
     } catch (error) {
-      if (mounted) _showMessage('Backup failed: $error', isError: true);
+      if (mounted) _showMessage('${appText(context, 'Backup failed:', 'بیک اپ ناکام:')} $error', isError: true);
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }
@@ -98,7 +98,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         _showMessage(appText(context, 'Backup restored successfully.', 'بیک اپ کامیابی سے بحال ہو گیا ہے۔'));
       }
     } catch (error) {
-      if (mounted) _showMessage('Restore failed: $error', isError: true);
+      if (mounted) _showMessage('${appText(context, 'Restore failed:', 'بحالی ناکام:')} $error', isError: true);
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }

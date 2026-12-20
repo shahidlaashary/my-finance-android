@@ -502,6 +502,30 @@ This agreement is valid for {{term_years}} years from the Agreement Date ({{agre
           vendors.province COLLATE NOCASE
       ''');
 
+  Future<void> setEStampVendorNextSerial({
+    required int id,
+    required int nextSerial,
+  }) async {
+    if (nextSerial < 1) {
+      throw const FormatException('Next serial must be greater than zero.');
+    }
+    final db = await database;
+    final rows = await db.query(
+      'estamp_vendors',
+      columns: ['id'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    if (rows.isEmpty) throw StateError('Vendor could not be found.');
+    await db.update(
+      'estamp_vendors',
+      {'next_serial': nextSerial},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
   Future<void> setEStampVendorActive({
     required int id,
     required bool isActive,

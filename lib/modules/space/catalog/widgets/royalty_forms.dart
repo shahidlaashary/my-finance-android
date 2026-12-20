@@ -294,6 +294,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ...widget.publishers.map((r) => {'name': r['name'].toString(), 'type': 'publisher'}),
     ];
     return [
+      _fieldRow(
       DropdownButtonFormField<String>(
         value: _partnerSelection,
         isExpanded: true,
@@ -314,6 +315,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         items: [const DropdownMenuItem<String>(value: null, child: Text('No label')),
           ...widget.labels.map((r) => DropdownMenuItem<String>(value: r['name'].toString(), child: Text(r['name'].toString())))],
         onChanged: (v) => setState(() => _labelName = v),
+      )
       ),
       _fieldRow(
         _dateField(_periodStart, 'Period start'),
@@ -412,6 +414,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         : _recipientType == 'label' ? widget.labels : _rightsHolders;
     final nameKey = _recipientType == 'artist' ? 'display_name' : 'name';
     return [
+      _fieldRow(
       DropdownButtonFormField<String>(
         value: _recipientType,
         isExpanded: true,
@@ -433,6 +436,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
           value: row['id'].toString(), child: Text((row[nameKey] ?? '').toString()))).toList(),
         onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
         validator: (v) => v == null ? 'Select a recipient' : null,
+      )
       ),
       if (widget.isEditing && (_assetName ?? '').isNotEmpty)
         InputDecorator(
@@ -472,7 +476,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       _dateField(_paymentDate, 'Payment date'),
       _fieldRow(
         _textField(_paymentAmount, 'Gross amount', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); return n == null || !n.isFinite || n <= 0 ? 'Enter a valid gross amount' : null; }),
-        _textField(_ourCommission, 'Our Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
+        _textField(_ourCommission, 'Commission / Fee', required: true, keyboard: const TextInputType.numberWithOptions(decimal: true), validator: (v) { final n = double.tryParse(v?.trim() ?? ''); final gross = double.tryParse(_paymentAmount.text.trim()); return n == null || !n.isFinite || n < 0 || (gross != null && n >= gross) ? 'Enter a valid commission' : null; }),
       ),
       Builder(builder: (context) { final gross = double.tryParse(_paymentAmount.text.trim()) ?? 0; final commission = double.tryParse(_ourCommission.text.trim()) ?? 0; return InputDecorator(decoration: const InputDecoration(labelText: 'Net Paid', border: OutlineInputBorder(), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10)), child: Text((gross - commission).toStringAsFixed(2), style: Theme.of(context).textTheme.titleMedium)); }),
       DropdownButtonFormField<int>(

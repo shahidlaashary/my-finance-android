@@ -88,8 +88,12 @@ class _CatalogIdentifierControlsScreenState
   Future<void> _saveUpc() async {
     final prefix = _upcPrefix.text.trim();
     final serial = int.tryParse(_upcNext.text.trim());
+    final maxSerial = RegExp(r'^[0-9]{6,10}$').hasMatch(prefix)
+        ? (int.parse('1' + List.filled(11 - prefix.length, '0').join()) - 1)
+        : 0;
     if (_upcOfficialEnabled &&
-        (!RegExp(r'^[0-9]{6,10})) {
+        (!RegExp(r'^[0-9]{6,10}$').hasMatch(prefix) ||
+            serial == null || serial < 1 || serial > maxSerial)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Enter your assigned 6–10 digit GS1 company prefix and a valid item sequence for that prefix length.')),
       );
@@ -220,173 +224,6 @@ class _CatalogIdentifierControlsScreenState
                         enabled: _upcOfficialEnabled,
                         keyboardType: TextInputType.number,
                         maxLength: 10,
-                        decoration: const InputDecoration(
-                          labelText: 'Assigned GS1 Company Prefix',
-                          helperText: 'Use the 6–10 digit company prefix officially assigned by GS1. The remaining UPC-A digits are reserved for the item reference and check digit.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      TextField(
-                        controller: _upcNext,
-                        enabled: _upcOfficialEnabled,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Next UPC Item Sequence',
-                          helperText: 'Five-digit item reference; the UPC-A check digit is calculated automatically.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text('When disabled or not configured, UPC remains optional and can be entered manually on the Release form. The app does not issue GS1 company prefixes.'),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: _savingUpc ? null : _saveUpc,
-                          child: _savingUpc
-                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Save Official UPC Settings'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-      );
-}
-).hasMatch(prefix) ||
-            serial == null || serial < 1 ||
-            serial > (int.parse('1' + List.filled(11 - prefix.length, '0').join()) - 1))) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter your assigned six-digit GS1 company prefix and a sequence from 1 to 99999.')),
-      );
-      return;
-    }
-    setState(() => _savingUpc = true);
-    try {
-      await _service.saveUpcGenerationSettings(
-        prefix: prefix,
-        nextSerial: serial ?? 1,
-        officialEnabled: _upcOfficialEnabled,
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Official UPC settings saved.')),
-        );
-      }
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save UPC settings: $error')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _savingUpc = false);
-    }
-  }
-
-  @override
-  void dispose() {
-    _isrcPrefix.dispose();
-    _isrcNext.dispose();
-    _upcPrefix.dispose();
-    _upcNext.dispose();
-    super.dispose();
-  }
-
-  Widget _sectionCard({
-    required String title,
-    required List<Widget> children,
-  }) {
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
-            ...children,
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: const SpaceAppBar(title: Text('Identifiers')),
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                children: [
-                  _sectionCard(
-                    title: 'Official ISRC',
-                    children: [
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Enable Official ISRC'),
-                        subtitle: const Text('Automatically assigns ISRCs to tracks when a valid official prefix and sequence are configured.'),
-                        value: _isrcOfficialEnabled,
-                        onChanged: _savingIsrc
-                            ? null
-                            : (value) => setState(() => _isrcOfficialEnabled = value),
-                      ),
-                      TextField(
-                        controller: _isrcPrefix,
-                        enabled: _isrcOfficialEnabled,
-                        textCapitalization: TextCapitalization.characters,
-                        maxLength: 5,
-                        decoration: const InputDecoration(
-                          labelText: 'Assigned ISRC Registrant Prefix',
-                          helperText: 'Use only the prefix officially assigned to your organization.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      TextField(
-                        controller: _isrcNext,
-                        enabled: _isrcOfficialEnabled,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Next ISRC Sequence',
-                          helperText: 'Five-digit designation sequence for future tracks.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text('When disabled or not configured, ISRC remains optional and can be entered manually on the Release form. The app does not issue official registrant prefixes.'),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: _savingIsrc ? null : _saveIsrc,
-                          child: _savingIsrc
-                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Save Official ISRC Settings'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _sectionCard(
-                    title: 'Official UPC',
-                    children: [
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Enable Official UPC'),
-                        subtitle: const Text('Automatically assigns a UPC-A to new releases when a valid GS1 prefix and sequence are configured.'),
-                        value: _upcOfficialEnabled,
-                        onChanged: _savingUpc
-                            ? null
-                            : (value) => setState(() => _upcOfficialEnabled = value),
-                      ),
-                      TextField(
-                        controller: _upcPrefix,
-                        enabled: _upcOfficialEnabled,
-                        keyboardType: TextInputType.number,
-                        maxLength: 6,
                         decoration: const InputDecoration(
                           labelText: 'Assigned GS1 Company Prefix',
                           helperText: 'Use the company prefix officially assigned by GS1.',

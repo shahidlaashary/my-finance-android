@@ -695,7 +695,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showGoalDialog(),
         tooltip: appText(context, 'New Goal', 'نیا ہدف'),
-        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+        mini: true,
         child: const Icon(Icons.add_rounded),
       ),
             body: _loading

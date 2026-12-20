@@ -187,9 +187,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     _upc.text = v['upc']?.toString() ?? '';
     _isrc.text = v['isrc']?.toString() ?? '';
     _iswc.text = v['iswc']?.toString() ?? '';
-    if (widget.kind == 'Composition' && _iswc.text.trim().isEmpty) {
-      _generateCompositionIswc(showMessage: false);
-    }
     _publisher.text = v['publisher']?.toString() ?? '';
     _compositionType = const {'original', 'adaptation', 'arrangement', 'medley'}
         .contains(v['compositionType']?.toString().toLowerCase())

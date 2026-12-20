@@ -22,11 +22,11 @@ class CompositionService {
           c.arrangement_details, c.included_compositions_json,
           COALESCE(pc.name, c.publisher_name) AS publisher_name,
           c.notes, c.created_at, c.updated_at,
-          (SELECT GROUP_CONCAT(a.display_name, ', ')
-           FROM composition_credits cc JOIN artists a ON a.id = cc.artist_id
+          (SELECT GROUP_CONCAT(con.display_name, ', ')
+           FROM composition_credits cc JOIN catalog_contributors con ON con.id = cc.contributor_id
            WHERE cc.composition_id = c.id AND cc.credit_role = 'composer') AS composers,
-          (SELECT GROUP_CONCAT(a.display_name, ', ')
-           FROM composition_credits cc JOIN artists a ON a.id = cc.artist_id
+          (SELECT GROUP_CONCAT(con.display_name, ', ')
+           FROM composition_credits cc JOIN catalog_contributors con ON con.id = cc.contributor_id
            WHERE cc.composition_id = c.id AND cc.credit_role = 'lyricist') AS lyricists,
           cp.publisher_id AS publisher_id
         FROM compositions c
@@ -133,8 +133,8 @@ class CompositionService {
 
   Future<List<Map<String, Object?>>> creditsForComposition(String id) async =>
       (await _db).rawQuery('''
-        SELECT a.id AS artist_id, a.display_name, cc.credit_role, cc.position
-        FROM composition_credits cc JOIN artists a ON a.id = cc.artist_id
+        SELECT con.id AS contributor_id, con.display_name, cc.credit_role, cc.position
+        FROM composition_credits cc JOIN catalog_contributors con ON con.id = cc.contributor_id
         WHERE cc.composition_id = ? ORDER BY cc.credit_role, cc.position
       ''', [id]);
 
@@ -150,9 +150,9 @@ class CompositionService {
     await txn.delete('composition_credits', where: 'composition_id = ?', whereArgs: [id]);
     for (final role in ['composer', 'lyricist']) {
       var position = 0;
-      for (final artistId in (credits[role] ?? const <String>[]).toSet()) {
+      for (final contributorId in (credits[role] ?? const <String>[]).toSet()) {
         await txn.insert('composition_credits', {
-          'composition_id': id, 'artist_id': artistId,
+          'composition_id': id, 'contributor_id': contributorId,
           'credit_role': role, 'position': position++,
         });
       }

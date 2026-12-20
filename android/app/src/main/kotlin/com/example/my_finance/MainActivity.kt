@@ -671,3 +671,4 @@ class MainActivity : FlutterFragmentActivity() {
             extractor.release()
         }
     }
+}

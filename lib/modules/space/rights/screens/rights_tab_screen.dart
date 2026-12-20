@@ -341,7 +341,7 @@ class _RightsTabScreenState extends State<RightsTabScreen> {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () => widget.onOpenReports('Rights Reports'),
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                   child: Row(children: [
                     Icon(Icons.analytics_outlined),

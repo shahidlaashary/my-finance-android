@@ -330,11 +330,12 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
       appBar: host.showAppBar ? SpaceAppBar(
         title: Text(activeTabName),
         actions: [
-          IconButton(
-            tooltip: searchOpen ? 'Close search' : 'Search $activeTabName',
-            icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
-            onPressed: toggleSearch,
-          ),
+          if (activeTabName != 'Royalties')
+            IconButton(
+              tooltip: searchOpen ? 'Close search' : 'Search $activeTabName',
+              icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
+              onPressed: toggleSearch,
+            ),
           ...(activeTabName == 'Artists'
                 ? [
                     IconButton(
@@ -373,6 +374,11 @@ abstract class CatalogSectionState<T extends StatefulWidget> extends State<T> {
                           artists: artists,
                         ),
                       )),
+                    ),
+                    IconButton(
+                      tooltip: searchOpen ? 'Close search' : 'Search $activeTabName',
+                      icon: Icon(searchOpen ? Icons.close_rounded : Icons.search_rounded),
+                      onPressed: toggleSearch,
                     ),
                     IconButton(tooltip: 'Add Royalty', icon: const Icon(Icons.add), onPressed: () => openEmptyEntry('Royalty')),
                   ]

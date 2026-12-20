@@ -3,6 +3,56 @@ import 'package:my_finance/modules/space/industry_partners/screens/industry_part
 import 'package:my_finance/modules/space/industry_partners/actions/industry_partner_form_actions.dart';
 
 extension IndustryPartnerLists on IndustryPartnersSectionState {
+  Future<void> showIndustryPartnerDetails(
+    Map<String, Object?> row, {
+    required String fallbackTitle,
+    required List<(String, String)> fields,
+  }) async {
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(sheet).height * .72,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            children: [
+              Text(
+                row['name']?.toString() ?? fallbackTitle,
+                style: Theme.of(sheet).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 14),
+              ...fields.where((field) =>
+                (row[field.$2]?.toString().trim() ?? '').isNotEmpty
+              ).map((field) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      field.$1,
+                      style: Theme.of(sheet).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(sheet).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    SelectableText(
+                      row[field.$2].toString(),
+                      style: Theme.of(sheet).textTheme.bodyLarge,
+                    ),
+                  ],
+                ),
+              )),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   List<Map<String, Object?>> visibleRows(List<Map<String, Object?>> rows, String tab) {
     final query = (tabSearchQueries[tab] ?? '').trim().toLowerCase();
     return rows.where((row) => query.isEmpty ||

@@ -332,6 +332,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
                       } else if (type == 'agreement') {
                         _openAgreementForm();
                       } else if (type == 'catalog') {
+                        _selectTab(2);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           if (!mounted) return;
                           pushSpacePage(context,

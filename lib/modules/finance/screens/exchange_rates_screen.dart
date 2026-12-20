@@ -114,7 +114,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
               DropdownButtonFormField<String>(
                 value: from,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'From currency'),
+                decoration: const InputDecoration(labelText: appText(context, 'From currency', 'کس کرنسی سے')),
                 items: CurrencyCatalog.supported.map((code) =>
                     DropdownMenuItem(value: code, child: Text(code))).toList(),
                 onChanged: (value) => setDialogState(() => from = value ?? from),
@@ -123,7 +123,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
               DropdownButtonFormField<String>(
                 value: to,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'To currency'),
+                decoration: const InputDecoration(labelText: appText(context, 'To currency', 'کس کرنسی میں')),
                 items: CurrencyCatalog.supported.map((code) =>
                     DropdownMenuItem(value: code, child: Text(code))).toList(),
                 onChanged: (value) => setDialogState(() => to = value ?? to),
@@ -132,7 +132,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
               TextField(
                 controller: rateController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Exchange rate'),
+                decoration: const InputDecoration(labelText: appText(context, 'Exchange rate', 'شرح مبادلہ')),
               ),
             ],
           ),
@@ -535,7 +535,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                 action: Transform.translate(
                   offset: const Offset(5, 0),
                   child: IconButton(
-                    tooltip: 'Add currency pair',
+                    tooltip: appText(context, 'Add currency pair', 'کرنسی جوڑا شامل کریں'),
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
                     constraints:
@@ -620,7 +620,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                           width: 28,
                           height: 28,
                           child: PopupMenuButton<String>(
-                          tooltip: 'More options',
+                          tooltip: appText(context, 'More options', 'مزید اختیارات'),
                           padding: EdgeInsets.zero,
                           iconSize: 18,
                           onSelected: (value) {
@@ -672,7 +672,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Update rates',
+            tooltip: appText(context, 'Update rates', 'شرحیں اپ ڈیٹ کریں'),
             onPressed: _updating ? null : () => _refreshAll(),
             icon: _updating
                 ? const SizedBox(
@@ -750,7 +750,7 @@ class _ExchangeRatesScreenState extends State<ExchangeRatesScreen> {
                                 Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 5),
                                   child: IconButton.filledTonal(
-                                    tooltip: 'Swap currencies',
+                                    tooltip: appText(context, 'Swap currencies', 'کرنسیاں تبدیل کریں'),
                                     visualDensity: VisualDensity.compact,
                                     constraints: const BoxConstraints(
                                         minWidth: 32, minHeight: 32),

@@ -26,6 +26,12 @@ void main() {
         updated_at TEXT NOT NULL
       )
     ''');
+    await database.execute('''
+      CREATE TABLE document_details (
+        document_id INTEGER PRIMARY KEY,
+        details_json TEXT NOT NULL
+      )
+    ''');
     service = DocumentsService.forTesting(databaseProvider: () async => database);
   });
 

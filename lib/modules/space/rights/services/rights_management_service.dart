@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:sqflite/sqflite.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/work/services/agreement_territory_service.dart';
 
@@ -11,6 +12,16 @@ class RightsManagementService {
   Future<Database> get _db => _databaseProvider();
   String _id(String prefix) => '$prefix${DateTime.now().microsecondsSinceEpoch}_${Random.secure().nextInt(99999)}';
   String _now() => DateTime.now().toUtc().toIso8601String();
+
+  Future<double> _maxOwnershipPercent() async {
+    final preferences = await SharedPreferences.getInstance();
+    return preferences.getDouble('workspace_rights_ownership_cap') ?? 100;
+  }
+
+  Future<bool> _exclusiveLicenseConflictCheck() async {
+    final preferences = await SharedPreferences.getInstance();
+    return preferences.getBool('workspace_rights_exclusive_conflicts') ?? true;
+  }
 
   Future<void> ensureDefaultTerritories() async {
     final db = await _db;
@@ -189,7 +200,7 @@ class RightsManagementService {
           final rowEnd = _ownershipDate(row['end_date'] as String?, 'end date');
           if ((rowStart == null || !point.isBefore(rowStart)) && (rowEnd == null || !point.isAfter(rowEnd))) total += (row['share_percent'] as num).toDouble();
         }
-        if (total > 100.000001) throw StateError('Ownership shares would exceed 100% for this asset, territory and date range.');
+        if (total > await _maxOwnershipPercent() + 0.000001) throw StateError('Ownership shares would exceed the configured limit for this asset, territory and date range.');
       }
       await txn.update('ownership_records', {
         'holder_id': holderId, 'asset_type': assetType.trim(), 'asset_id': assetId.trim(),
@@ -292,9 +303,9 @@ class RightsManagementService {
               total += (record['share_percent'] as num).toDouble();
             }
           }
-          if (total > 100.000001) {
+          if (total > await _maxOwnershipPercent() + 0.000001) {
             throw StateError(
-              'Ownership shares would exceed 100% for this asset, territory and date range.',
+              'Ownership shares would exceed the configured limit for this asset, territory and date range.',
             );
           }
         }
@@ -346,7 +357,7 @@ class RightsManagementService {
 
     final db = await _db;
     await db.transaction((txn) async {
-      if (exclusive && status == 'active') {
+      if (exclusive && status == 'active' && await _exclusiveLicenseConflictCheck()) {
         final existing = await txn.query('licenses',
             where: "asset_type = ? AND asset_id = ? AND usage_type = ? AND exclusive = 1 AND status = 'active'",
             whereArgs: [assetType.trim(), assetId.trim(), usage.trim()]);

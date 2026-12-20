@@ -418,13 +418,11 @@ extension RoyaltiesRead on CatalogSectionState {
                   isExpanded: true,
                   decoration: InputDecoration(
                     labelText: label,
-                    labelStyle: Theme.of(context).textTheme.labelSmall,
                     border: const OutlineInputBorder(),
                     constraints: const BoxConstraints.tightFor(height: 54),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
                   ),
-                  style: Theme.of(context).textTheme.bodySmall,
                   items: options.map((v) => DropdownMenuItem(
                     value: v,
                     child: Text(v, maxLines: 1, overflow: TextOverflow.ellipsis),

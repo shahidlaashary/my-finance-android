@@ -233,7 +233,7 @@ class _WorkspaceModuleControlsScreenState
                     title: 'Reporting Defaults',
                     description: 'Initial currency filter and reporting period for royalty reports.',
                     child: Column(children: [
-                      TextFormField(initialValue: _royaltyReportCurrency, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'Report currency', helperText: 'Use All or a three-letter currency code, e.g. PKR or USD.', border: OutlineInputBorder(), isDense: true), onChanged: (v) => _royaltyReportCurrency = v.trim().isEmpty ? 'All' : v.trim().toUpperCase()),
+                      TextFormField(key: ValueKey(_royaltyReportCurrency), initialValue: _royaltyReportCurrency, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'Report currency', helperText: 'Use All or a three-letter currency code, e.g. PKR or USD.', border: OutlineInputBorder(), isDense: true), onChanged: (v) => _royaltyReportCurrency = v.trim().isEmpty ? 'All' : v.trim().toUpperCase()),
                       const SizedBox(height: 10),
                       DropdownButtonFormField<String>(value: _royaltyReportPeriod, decoration: const InputDecoration(labelText: 'Default reporting period', border: OutlineInputBorder(), isDense: true), items: const ['All time','30 days','90 days','12 months'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(), onChanged: _saving ? null : (v) { if (v != null) setState(() => _royaltyReportPeriod = v); }),
                     ]),

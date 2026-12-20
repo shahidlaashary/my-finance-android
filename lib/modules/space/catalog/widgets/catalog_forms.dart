@@ -1825,7 +1825,6 @@ class _CatalogFormsState extends State<CatalogForms> {
     final activeIds = active.map((row) => row['id'].toString()).toSet();
     final allSelected = activeIds.isNotEmpty &&
         activeIds.every(_selectedPlatformIds.contains);
-    final selectedCount = _selectedPlatformIds.length;
     final hasActiveSelection = activeIds.any(_selectedPlatformIds.contains);
 
     return Container(
@@ -1838,11 +1837,6 @@ class _CatalogFormsState extends State<CatalogForms> {
         tilePadding: const EdgeInsets.symmetric(horizontal: 12),
         childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
         title: const Text('Stores / Platforms'),
-        subtitle: Text(
-          available.isEmpty
-              ? 'No active platforms added yet.'
-              : '$selectedCount selected',
-        ),
         children: [
           if (active.isNotEmpty) ...[
             CheckboxListTile(
@@ -1868,7 +1862,11 @@ class _CatalogFormsState extends State<CatalogForms> {
               }),
             ),
             const Divider(height: 1),
-            ...available.map((platform) {
+            LayoutBuilder(
+              builder: (context, constraints) => Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: available.map((platform) {
               final id = platform['id'].toString();
               final selected = _selectedPlatformIds.contains(id);
               final scope = _releasePlatformTerritoryScopes[id] ?? 'worldwide';
@@ -1884,28 +1882,29 @@ class _CatalogFormsState extends State<CatalogForms> {
                 'countries' => 'Specific Countries',
                 _ => 'Worldwide',
               };
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CheckboxListTile(
-                    key: ValueKey<String>('release-platform-$id'),
-                    dense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                    title: Text(platform['name']?.toString() ?? ''),
-                    subtitle: activeIds.contains(id) ? null : const Text('Inactive'),
-                    value: selected,
-                    onChanged: (checked) => setState(() {
-                      if (checked == true) {
-                        _selectedPlatformIds.add(id);
-                        _releasePlatformTerritoryScopes.putIfAbsent(
-                          id, () => 'worldwide');
-                      } else {
-                        _selectedPlatformIds.remove(id);
-                        _releasePlatformTerritoryScopes.remove(id);
-                        _releasePlatformTerritoryIds.remove(id);
-                      }
-                    }),
-                  ),
+              return SizedBox(
+                width: (constraints.maxWidth - 8) / 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CheckboxListTile(
+                      key: ValueKey<String>('release-platform-$id'),
+                      dense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                      title: Text(platform['name']?.toString() ?? ''),
+                      value: selected,
+                      onChanged: (checked) => setState(() {
+                        if (checked == true) {
+                          _selectedPlatformIds.add(id);
+                          _releasePlatformTerritoryScopes.putIfAbsent(
+                            id, () => 'worldwide');
+                        } else {
+                          _selectedPlatformIds.remove(id);
+                          _releasePlatformTerritoryScopes.remove(id);
+                          _releasePlatformTerritoryIds.remove(id);
+                        }
+                      }),
+                    ),
                   if (selected)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -1981,9 +1980,12 @@ class _CatalogFormsState extends State<CatalogForms> {
                         ],
                       ),
                     ),
-                ],
+                  ],
+                ),
               );
-            }),
+                }).toList(),
+              ),
+            ),
           ] else
             const Padding(
               padding: EdgeInsets.all(12),

@@ -72,8 +72,6 @@ class WorkspaceControlsScreen extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 dense: true,
                 title: Text(control),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => Navigator.of(dialogContext).pop(),
               ),
           ],
         ),

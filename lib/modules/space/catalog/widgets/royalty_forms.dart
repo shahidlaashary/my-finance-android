@@ -380,7 +380,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
       ),
       Container(
         height: 52,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: EdgeInsets.zero,
         decoration: BoxDecoration(
           border: Border.all(color: Theme.of(context).colorScheme.outline),
           borderRadius: BorderRadius.circular(4),
@@ -397,7 +397,7 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   isDense: true,
-                  contentPadding: EdgeInsets.zero,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
               ),
             ),

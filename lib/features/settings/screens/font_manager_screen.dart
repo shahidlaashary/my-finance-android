@@ -437,7 +437,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                             if (value == 'restore') _restoreFont(font);
                             if (value == 'delete') _permanentlyDeleteFont(font);
                           },
-                          itemBuilder: (context) => const [
+                          itemBuilder: (context) => [
                             PopupMenuItem(value: 'restore', child: Text(appText(context, "Restore", "Restore"))),
                             PopupMenuItem(value: 'delete', child: Text(appText(context, "Delete Permanently", "Delete Permanently"))),
                           ],
@@ -665,7 +665,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
               onSelected: (value) {
                 if (value == 'categories') _editBuiltInCategories(font);
               },
-              itemBuilder: (context) => const [
+              itemBuilder: (context) => [
                 PopupMenuItem(value: 'categories', child: Text(appText(context, "Assign Categories", "Assign Categories"))),
               ],
             ),
@@ -761,7 +761,7 @@ class _FontManagerScreenState extends State<FontManagerScreen> {
                 if (value == 'default') _setDefaultFont(font);
                 if (value == 'delete') _deleteFont(font);
               },
-              itemBuilder: (context) => const [
+              itemBuilder: (context) => [
                 PopupMenuItem(value: 'rename', child: Text(appText(context, "Rename Font", "Rename Font"))),
                 PopupMenuItem(value: 'replace', child: Text(appText(context, "Replace Font File", "Replace Font File"))),
                 PopupMenuItem(value: 'default', child: Text(appText(context, "Set as Default", "Set as Default"))),

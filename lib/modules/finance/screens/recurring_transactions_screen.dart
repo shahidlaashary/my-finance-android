@@ -810,9 +810,9 @@ class _RecurringTransactionDialogState
               Row(children: [Icon(Icons.attach_file), SizedBox(width: 8), Expanded(child: Text('Attachments', style: TextStyle(fontWeight: FontWeight.bold))), Text('${_pendingAttachments.length}')]),
               SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                if (PlatformInfo.current.isMobile) OutlinedButton.icon(onPressed: _saving ? null : () => _stagePhotos(camera: true), icon: Icon(Icons.camera_alt), label: Text('Camera')),
-                OutlinedButton.icon(onPressed: _saving ? null : () => _stagePhotos(), icon: Icon(Icons.photo_library), label: Text('Gallery')),
-                OutlinedButton.icon(onPressed: _saving ? null : _stagePdfs, icon: Icon(Icons.picture_as_pdf), label: Text('Add PDFs')),
+                if (PlatformInfo.current.isMobile) OutlinedButton.icon(onPressed: _saving ? null : () => _stagePhotos(camera: true), icon: Icon(Icons.camera_alt), label: Text(appText(context, 'Camera', 'کیمرہ'))),
+                OutlinedButton.icon(onPressed: _saving ? null : () => _stagePhotos(), icon: Icon(Icons.photo_library), label: Text(appText(context, 'Gallery', 'گیلری'))),
+                OutlinedButton.icon(onPressed: _saving ? null : _stagePdfs, icon: Icon(Icons.picture_as_pdf), label: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
               ]),
               if (_pendingAttachments.isNotEmpty) ...[
                 SizedBox(height: 8),

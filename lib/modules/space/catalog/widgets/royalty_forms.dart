@@ -432,29 +432,41 @@ class _RoyaltyFormsState extends State<RoyaltyForms> {
         onChanged: _recipientType == 'rights_holder' && _rightsLoading ? null : (v) => setState(() => _recipientId = v),
         validator: (v) => v == null ? 'Select a recipient' : null,
       ),
-      DropdownButtonFormField<String>(
-        value: _assetSelection,
-        isExpanded: true,
-        decoration: _validationDropdownDecoration('Release / Track', hasError: _showValidationErrors && _assetSelection == null),
-        items: [
-          ...widget.releases.map((row) => DropdownMenuItem<String>(value: 'release|${row['id']}', child: Text('Release • ${row['title']}', overflow: TextOverflow.ellipsis))),
-          ...widget.releaseTracks.map((track) => DropdownMenuItem<String>(value: 'release_track|${track['id']}', child: Text('Track • ${track['title']} (${track['release_title'] ?? 'Release'})', overflow: TextOverflow.ellipsis))),
-        ],
-        onChanged: (value) => setState(() {
-          _assetSelection = value;
-          final parts = (value ?? '').split('|');
-          if (parts.length == 2) {
-            _assetType = parts[0];
-            _assetId = parts[1];
-            final release = widget.releases.where((row) => row['id']?.toString() == _assetId).toList();
-            final track = widget.releaseTracks.where((row) => row['id']?.toString() == _assetId).toList();
-            _assetName = track.isNotEmpty
-                ? '${track.first['release_title']} • ${track.first['title']}'
-                : release.isNotEmpty ? release.first['title']?.toString() : null;
-          }
-        }),
-        validator: (v) => v == null ? 'Select a release or track' : null,
-      ),
+      if (widget.isEditing && (_assetName ?? '').isNotEmpty)
+        InputDecorator(
+          decoration: const InputDecoration(
+            labelText: 'Release / Track',
+            border: OutlineInputBorder(),
+            constraints: BoxConstraints.tightFor(height: 52),
+            isDense: true,
+            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          ),
+          child: Text(_assetName!, maxLines: 1, overflow: TextOverflow.ellipsis),
+        )
+      else
+        DropdownButtonFormField<String>(
+          value: _assetSelection,
+          isExpanded: true,
+          decoration: _validationDropdownDecoration('Release / Track', hasError: _showValidationErrors && _assetSelection == null),
+          items: [
+            ...widget.releases.map((row) => DropdownMenuItem<String>(value: 'release|${row['id']}', child: Text('Release • ${row['title']}', overflow: TextOverflow.ellipsis))),
+            ...widget.releaseTracks.map((track) => DropdownMenuItem<String>(value: 'release_track|${track['id']}', child: Text('Track • ${track['title']} (${track['release_title'] ?? 'Release'})', overflow: TextOverflow.ellipsis))),
+          ],
+          onChanged: (value) => setState(() {
+            _assetSelection = value;
+            final parts = (value ?? '').split('|');
+            if (parts.length == 2) {
+              _assetType = parts[0];
+              _assetId = parts[1];
+              final release = widget.releases.where((row) => row['id']?.toString() == _assetId).toList();
+              final track = widget.releaseTracks.where((row) => row['id']?.toString() == _assetId).toList();
+              _assetName = track.isNotEmpty
+                  ? '${track.first['release_title']} • ${track.first['title']}'
+                  : release.isNotEmpty ? release.first['title']?.toString() : null;
+            }
+          }),
+          validator: (v) => v == null ? 'Select a release or track' : null,
+        ),
       _dateField(_paymentDate, 'Payment date'),
       _textField(_paymentAmount, 'Paid amount', required: true,
         keyboard: const TextInputType.numberWithOptions(decimal: true),

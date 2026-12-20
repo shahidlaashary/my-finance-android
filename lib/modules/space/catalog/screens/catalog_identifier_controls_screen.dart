@@ -226,7 +226,7 @@ class _CatalogIdentifierControlsScreenState
                         maxLength: 10,
                         decoration: const InputDecoration(
                           labelText: 'Assigned GS1 Company Prefix',
-                          helperText: 'Use the company prefix officially assigned by GS1.',
+                          helperText: 'Use the 6–10 digit company prefix officially assigned by GS1. The remaining UPC-A digits are reserved for the item reference and check digit.',
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -236,7 +236,7 @@ class _CatalogIdentifierControlsScreenState
                         keyboardType: TextInputType.number,
                         decoration: const InputDecoration(
                           labelText: 'Next UPC Item Sequence',
-                          helperText: 'Five-digit item reference; the UPC-A check digit is calculated automatically.',
+                          helperText: 'Item-reference length is determined by your GS1 prefix; the UPC-A check digit is calculated automatically.',
                           border: OutlineInputBorder(),
                         ),
                       ),

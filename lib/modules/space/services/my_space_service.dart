@@ -101,32 +101,6 @@ class MySpaceService {
   }
 
   Future<void> _ensureSectionTables(Database db) async {
-    // The agreement field names are part of the fresh table schema. If an
-    // earlier empty table exists on this device, recreate only that empty
-    // table so the app uses the new columns without migrating any records.
-    const agreementTable = 'work_agreements';
-    final existingColumns = await db.rawQuery('PRAGMA table_info($agreementTable)');
-    if (existingColumns.isNotEmpty) {
-      final columnNames = existingColumns
-          .map((column) => column['name']?.toString())
-          .whereType<String>()
-          .toSet();
-      if (columnNames.contains('signature_data') ||
-          columnNames.contains('signature_data_two') ||
-          columnNames.contains('first_party_signed_at') ||
-          columnNames.contains('second_party_signed_at')) {
-        final rowCount = Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM $agreementTable'),
-        ) ?? 0;
-        if (rowCount == 0) {
-          await db.execute('DROP TABLE $agreementTable');
-        } else {
-          throw StateError(
-            'work_agreements still contains records using the previous field schema.',
-          );
-        }
-      }
-    }
     for (final table in ['work_agreements']) {
       await db.execute('''
         CREATE TABLE IF NOT EXISTS $table (
@@ -164,57 +138,18 @@ class MySpaceService {
           second_party_signed TEXT NOT NULL DEFAULT '',
           termination_date TEXT NOT NULL DEFAULT '',
           termination_reason TEXT NOT NULL DEFAULT '',
+          vendor_name TEXT NOT NULL DEFAULT '',
+          vendor_province TEXT NOT NULL DEFAULT '',
+          vendor_province_code TEXT NOT NULL DEFAULT '',
+          vendor_city TEXT NOT NULL DEFAULT '',
+          vendor_city_code TEXT NOT NULL DEFAULT '',
+          court_office_shop TEXT NOT NULL DEFAULT '',
+          vendor_serial INTEGER,
+          vendor_city_id INTEGER,
           created_at TEXT NOT NULL,
           updated_at TEXT NOT NULL
         )
       ''');
-    }
-
-    // Vendor details on an Agreement are immutable snapshots, not live joins
-    // to estamp_vendors. Add the columns in-place for existing installations.
-    final agreementColumns = await db.rawQuery(
-      'PRAGMA table_info(work_agreements)',
-    );
-    final agreementColumnNames = agreementColumns
-        .map((column) => column['name']?.toString())
-        .whereType<String>()
-        .toSet();
-    const vendorSnapshotColumns = <String, String>{
-      'vendor_name': "TEXT NOT NULL DEFAULT ''",
-      'vendor_province': "TEXT NOT NULL DEFAULT ''",
-      'vendor_province_code': "TEXT NOT NULL DEFAULT ''",
-      'vendor_city': "TEXT NOT NULL DEFAULT ''",
-      'vendor_city_code': "TEXT NOT NULL DEFAULT ''",
-      'court_office_shop': "TEXT NOT NULL DEFAULT ''",
-      'vendor_serial': 'INTEGER',
-      'vendor_city_id': 'INTEGER',
-      'language': "TEXT NOT NULL DEFAULT 'English'",
-    };
-    for (final entry in vendorSnapshotColumns.entries) {
-      if (!agreementColumnNames.contains(entry.key)) {
-        await db.execute(
-          'ALTER TABLE work_agreements ADD COLUMN ${entry.key} ${entry.value}',
-        );
-      }
-    }
-
-    // One-time cleanup requested for legacy Agreements: remove all old notes
-    // payloads after the structured Agreement fields are available.
-    await db.execute('CREATE TABLE IF NOT EXISTS space_data_flags (flag TEXT PRIMARY KEY)');
-    final notesCleanupDone = await db.query(
-      'space_data_flags',
-      columns: ['flag'],
-      where: 'flag = ?',
-      whereArgs: ['legacy_agreement_notes_cleared_v1'],
-      limit: 1,
-    );
-    if (notesCleanupDone.isEmpty) {
-      await db.transaction((txn) async {
-        await txn.update('work_agreements', {'notes': ''});
-        await txn.insert('space_data_flags', {
-          'flag': 'legacy_agreement_notes_cleared_v1',
-        });
-      });
     }
 
     await db.execute('CREATE TABLE IF NOT EXISTS agreement_template_exclusions (title TEXT PRIMARY KEY COLLATE NOCASE)');
@@ -223,21 +158,12 @@ class MySpaceService {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
         body TEXT NOT NULL,
+        language TEXT NOT NULL DEFAULT 'English',
         is_default INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       )
     ''');
-    final templateColumns = await db.rawQuery('PRAGMA table_info(agreement_templates)');
-    final templateColumnNames = templateColumns
-        .map((column) => column['name']?.toString())
-        .whereType<String>()
-        .toSet();
-    if (!templateColumnNames.contains('language')) {
-      await db.execute(
-        "ALTER TABLE agreement_templates ADD COLUMN language TEXT NOT NULL DEFAULT 'English'",
-      );
-    }
     await db.execute(
       "CREATE INDEX IF NOT EXISTS idx_agreement_templates_language_title ON agreement_templates(language, title COLLATE NOCASE)",
     );

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:my_finance/modules/finance/services/category_service.dart';
 import 'package:my_finance/modules/space/rights/services/rights_management_service.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';

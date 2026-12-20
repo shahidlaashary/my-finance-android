@@ -219,12 +219,12 @@ extension RoyaltiesRead on CatalogSectionState {
                           Expanded(child: Text(label, style: Theme.of(context).textTheme.titleSmall)),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 5),
                       if (entries.isEmpty)
                         Text('—', style: Theme.of(context).textTheme.bodyMedium)
                       else
                         ...entries.map((entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: 7),
+                          padding: const EdgeInsets.only(bottom: 3),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -242,9 +242,10 @@ extension RoyaltiesRead on CatalogSectionState {
               }
               return Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,9 +260,9 @@ extension RoyaltiesRead on CatalogSectionState {
                       summaryColumn('Paid out', Icons.check_circle_outline_rounded, paidEntries),
                     ],
                   ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 6),
                       const Divider(height: 1),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 4),
                                 FutureBuilder<Map<String, Object?>>(
                                   future: loadBaseSummary(),
                                   builder: (context, snapshot) {
@@ -282,7 +283,7 @@ extension RoyaltiesRead on CatalogSectionState {
                                     final missing = data['missing'] as List<String>;
                                     if (missing.isNotEmpty) {
                                       return Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                         child: Text(
                                           'Base currency ($base): exchange rate missing for ${missing.join(', ')}',
                                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -292,7 +293,7 @@ extension RoyaltiesRead on CatalogSectionState {
                                       );
                                     }
                                     return Padding(
-                                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
                                       child: Row(
                                         children: [
                                           Expanded(child: Column(

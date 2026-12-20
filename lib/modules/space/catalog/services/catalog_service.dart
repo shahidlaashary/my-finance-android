@@ -1035,6 +1035,11 @@ class CatalogService {
           await txn.delete('release_tracks', where: 'release_id = ?', whereArgs: [id]);
           await txn.delete('releases', where: 'id = ?', whereArgs: [id]);
           break;
+        case 'Track':
+          final track = await txn.query('release_tracks', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1);
+          if (track.isEmpty) throw ArgumentError('Release Track was not found.');
+          await txn.delete('release_tracks', where: 'id = ?', whereArgs: [id]);
+          break;
         case 'Platform':
           await txn.delete('catalog_platforms', where: 'id = ?', whereArgs: [id]);
           break;

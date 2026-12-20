@@ -734,7 +734,7 @@ class _VendorStampsScreenState extends State<VendorStampsScreen> {
                                                   if (value == 'edit') _editVendorStamp(row);
                                                   if (value == 'delete') _deleteVendorStamp(row);
                                                 },
-                                                itemBuilder: (_) => const [
+                                                itemBuilder: (_) => [
                                                   PopupMenuItem(value: 'edit', child: Text(appText(context, 'Edit', 'ترمیم کریں'))),
                                                   PopupMenuItem(value: 'delete', child: Text(appText(context, 'Delete', 'حذف کریں'))),
                                                 ],

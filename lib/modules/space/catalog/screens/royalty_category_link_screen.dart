@@ -223,10 +223,15 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
     final selected = received ? _company : _recipient;
     final links = received ? _receivedLinks : _paidLinks;
     final linkedCategory = selected == null ? null : links[selected]?.toString();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-      const SizedBox(height: 8),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       Row(children: [
+        Icon(received ? Icons.south_west_rounded : Icons.north_east_rounded,
+          size: 17, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(width: 7),
+        Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+      ]),
+      const SizedBox(height: 9),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _selector(
           label: received ? 'Company' : 'Recipient',
           value: selected,
@@ -246,11 +251,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
           }),
         ),
       ]),
-      if (linkedCategory != null) ...[
-        const SizedBox(height: 4),
-        Text('Linked to $linkedCategory',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
-      ],
+      const SizedBox(height: 3),
       _actions(received),
     ]);
   }
@@ -259,16 +260,15 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AlertDialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-      titlePadding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-      contentPadding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      titlePadding: const EdgeInsets.fromLTRB(16, 10, 8, 2),
+      contentPadding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
       title: Row(
         children: [
+          Icon(Icons.link_rounded, color: colors.primary, size: 21),
+          const SizedBox(width: 9),
           Expanded(
-            child: Text(
-              'Category Link',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            child: Text('Category Link', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           ),
           IconButton(
             tooltip: 'Close',
@@ -282,7 +282,7 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
         width: 520,
         child: _loading
             ? const SizedBox(
-                height: 100,
+                height: 96,
                 child: Center(child: CircularProgressIndicator()),
               )
             : Column(
@@ -291,11 +291,11 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(13),
                       border: Border.all(color: colors.outlineVariant),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
+                      padding: const EdgeInsets.fromLTRB(10, 9, 10, 2),
                       child: _section(
                         title: 'Royalties Received',
                         received: true,
@@ -304,15 +304,15 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 9),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: colors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(13),
                       border: Border.all(color: colors.outlineVariant),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
+                      padding: const EdgeInsets.fromLTRB(10, 9, 10, 2),
                       child: _section(
                         title: 'Royalties Paid',
                         received: false,

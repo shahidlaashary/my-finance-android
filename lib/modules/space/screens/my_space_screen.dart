@@ -1,33 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:flutter/services.dart';
-import 'package:my_finance/modules/space/documents/screens/space_documents_screen.dart';
-import 'package:my_finance/modules/space/work/screens/work_screen.dart';
-import 'package:my_finance/modules/space/work/screens/agreements_screen.dart';
-import 'package:my_finance/modules/space/screens/operations_center_screen.dart';
 import 'package:my_finance/modules/space/ai_music/presentation/screens/ai_music_screen.dart';
-import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/releases_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
-import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
-import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
-import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/catalog/screens/stores_platforms_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/tracks_screen.dart';
+import 'package:my_finance/modules/space/content_id/presentation/content_id_screen.dart';
+import 'package:my_finance/modules/space/documents/screens/space_documents_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/companies_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/distributors_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/labels_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/publishers_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/claims_screen.dart' as rights_pages;
-import 'package:my_finance/modules/space/rights/screens/rights_tab_screen.dart';
+import 'package:my_finance/modules/space/rights/screens/license_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/ownership_screen.dart' as rights_pages;
 import 'package:my_finance/modules/space/rights/screens/reports_screen.dart' as rights_reports;
-import 'package:my_finance/modules/space/screens/space_search_screen.dart';
+import 'package:my_finance/modules/space/rights/screens/rights_holder_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/rights/screens/rights_tab_screen.dart';
 import 'package:my_finance/modules/space/rights/screens/territories_screen.dart' as rights_pages;
+import 'package:my_finance/modules/space/screens/operations_center_screen.dart';
+import 'package:my_finance/modules/space/screens/space_search_screen.dart';
 import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
+import 'package:my_finance/modules/space/work/screens/agreements_screen.dart';
+import 'package:my_finance/modules/space/work/screens/work_screen.dart';
+
 
 /// Independent My Space library mein files aur media browse karne ki main screen.
 class MySpaceScreen extends StatefulWidget {
@@ -127,7 +128,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     });
   }
 
-
   Future<void> _openAgreementForm() async {
     if (!mounted) return;
     _selectTab(6);
@@ -200,14 +200,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     if (!mounted) return;
     Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(builder: (_) => page),
-    );
-  }
-
-  Future<void> _openOperationsCenter() async {
-    await Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => const OperationsCenterScreen(),
-      ),
     );
   }
 
@@ -296,7 +288,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
           IconButton(
             tooltip: 'Operations Center',
             icon: const Icon(Icons.dashboard_customize_rounded),
-            onPressed: _openOperationsCenter,
+            onPressed: () => _pushRootSpacePage(const OperationsCenterScreen()),
           ),
         ],
         bottom: PreferredSize(
@@ -393,7 +385,6 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     );
   }
 
-  
   Widget _buildRightsTab() {
     return RightsTabScreen(
       onOpenReports: (title) {
@@ -471,10 +462,8 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     final label = _tabLabels[index] ?? '';
     final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).hintColor;
     return InkWell(
-      onTap: () {
-          _selectTab(index);
-        },
-        child: SizedBox(
+      onTap: () => _selectTab(index),
+      child: SizedBox(
           height: 66,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

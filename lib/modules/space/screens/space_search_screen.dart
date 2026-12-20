@@ -1,14 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
-import 'package:my_finance/modules/space/documents/services/documents_service.dart';
-import 'package:my_finance/modules/space/work/screens/e_stamp_scanner_screen.dart';
-import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
+import 'package:my_finance/modules/space/documents/services/documents_service.dart';
+import 'package:my_finance/modules/space/services/my_space_service.dart';
+import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
+import 'package:my_finance/modules/space/work/screens/e_stamp_scanner_screen.dart';
 
 class SpaceSearchScreen extends StatefulWidget {
-  const SpaceSearchScreen({required this.space, required this.onOpenDocument, required this.catalogKey, required this.onOpenCatalogRecord, required this.showEStampScanner, required this.onOpenAgreement});
+  const SpaceSearchScreen({
+    super.key,
+    required this.space,
+    required this.onOpenDocument,
+    required this.catalogKey,
+    required this.onOpenCatalogRecord,
+    required this.showEStampScanner,
+    required this.onOpenAgreement,
+  });
   final MySpaceService space;
   final void Function(SpaceDocumentModel document) onOpenDocument;
   final GlobalKey<CatalogTabScreenState> catalogKey;
@@ -23,12 +31,16 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
   Timer? _debounce;
   List<_SpaceSearchResult> _results = [];
   String _type = 'All';
-  String _documentCategory = 'All';  String _documentStatusFilter = 'All';
+  String _documentCategory = 'All';
+  String _documentStatusFilter = 'All';
   bool _loading = false;
   String? _error;
   int _request = 0;
   static const _types = <String, String>{
-    'All': 'All', 'document': 'Docs', 'agreements': 'Agreements', 'catalog': 'Catalog',
+    'All': 'All',
+    'document': 'Docs',
+    'agreements': 'Agreements',
+    'catalog': 'Catalog',
   };
   static const _categories = [
     'All', 'Personal', 'Vehicle', 'Education', 'Property',
@@ -37,7 +49,11 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
   static const _documentStatusOptions = ['All', 'Favorites', 'Expiring Soon', 'Expired'];
 
   @override
-  void dispose() { _debounce?.cancel(); _controller.dispose(); super.dispose(); }
+  void dispose() {
+    _debounce?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
 
   String _normalise(String value) => value.toLowerCase()
       .replaceAll(RegExp(r'[\u200c\u200d]'), '')
@@ -141,7 +157,7 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
       }
       await showModalBottomSheet<void>(
         context: context,
-      useRootNavigator: true,
+        useRootNavigator: true,
         showDragHandle: true,
         isScrollControlled: true,
         builder: (sheetContext) {
@@ -191,7 +207,8 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
   Future<void> _showFilters() async {
     await showModalBottomSheet<void>(
       context: context,
-      useRootNavigator: true, showDragHandle: true,
+      useRootNavigator: true,
+      showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
           child: Padding(
@@ -269,20 +286,22 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
     }
     if (result.page != null) {
       final record = result.record!;
-      const isAgreement = true;
       final detail = [
         record['category'], record['status'],
-        if (isAgreement) record['party_one'], if (isAgreement) record['party_two'],
+        record['party_one'],
+        record['party_two'],
       ].whereType<Object>().where((v) => v.toString().trim().isNotEmpty).join(' • ');
       return ListTile(
         leading: const CircleAvatar(child: Icon(Icons.handshake_outlined)),
         title: Text(record['title']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('Agreement' + (detail.isEmpty ? '' : ' • ' + detail),
+        subtitle: Text('Agreement${detail.isEmpty ? '' : ' • $detail'}',
             maxLines: 2, overflow: TextOverflow.ellipsis),
         onTap: () {
           showModalBottomSheet<void>(
             context: context,
-      useRootNavigator: true, isScrollControlled: true, showDragHandle: true,
+            useRootNavigator: true,
+            isScrollControlled: true,
+            showDragHandle: true,
             builder: (ctx) => SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -329,12 +348,14 @@ class _SpaceSearchScreenState extends State<SpaceSearchScreen> {
         )],
       ),
       body: Column(children: [
-        Padding(          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
           child: TextField(
             controller: _controller, autofocus: true, onChanged: _onQueryChanged,
             textInputAction: TextInputAction.search,
             onSubmitted: (_) { _debounce?.cancel(); _runSearch(); },
-            decoration: InputDecoration(              hintText: 'Search My Space',
+            decoration: InputDecoration(
+              hintText: 'Search My Space',
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,

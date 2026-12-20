@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
+import 'package:my_finance/modules/space/documents/screens/import_export_screen.dart';
+import 'package:my_finance/modules/space/industry_partners/screens/industry_partners_screen.dart';
+import 'package:my_finance/modules/space/rights/screens/rights_screen.dart';
 import 'package:my_finance/modules/space/widgets/space_app_bar.dart';
 import 'package:my_finance/modules/space/widgets/space_management_card.dart';
-import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/work/screens/agreement_modes_screen.dart';
 import 'package:my_finance/modules/space/work/screens/agreement_templates_screen.dart';
 import 'package:my_finance/modules/space/work/screens/manage_vendors_screen.dart';
-import 'package:my_finance/modules/space/documents/screens/import_export_screen.dart';
-import 'package:my_finance/modules/space/industry_partners/screens/industry_partners_screen.dart';
-import 'package:my_finance/modules/space/catalog/screens/royalties_screen.dart';
-import 'package:my_finance/modules/space/rights/screens/rights_screen.dart';
 
 Future<void> _openSpaceScreen(BuildContext context, Widget screen) async {
   await Navigator.of(context, rootNavigator: true).push<void>(
@@ -74,12 +74,6 @@ class OperationsCenterScreen extends StatelessWidget {
 /// Work section entry point for agreement modes and reusable templates.
 class WorkSectionScreen extends StatelessWidget {
   const WorkSectionScreen({super.key});
-
-  Future<void> _open(BuildContext context, Widget screen) async {
-    await Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
-  }
 
   @override
   Widget build(BuildContext context) => Scaffold(

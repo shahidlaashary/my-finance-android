@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:my_finance/modules/space/services/my_space_service.dart';
 import 'package:my_finance/modules/finance/services/wallet_service.dart';
@@ -132,6 +133,16 @@ class RoyaltyService {
         currency.length != 3 || date == null || !grossAmount.isFinite || grossAmount <= 0 || !commissionAmount.isFinite || commissionAmount < 0 || commissionAmount >= grossAmount) {
       throw ArgumentError('Enter valid recipient, asset, payment date, amount and currency.');
     }
+    final preferences = await SharedPreferences.getInstance();
+    final minimumPayout = preferences.getDouble('workspace_royalty_minimum_payout') ?? 0;
+    final requireReference = preferences.getBool('workspace_royalty_require_payment_reference') ?? false;
+    final netPaidForValidation = grossAmount - commissionAmount;
+    if (minimumPayout > 0 && netPaidForValidation < minimumPayout) {
+      throw ArgumentError('Net payout is below the configured minimum of $minimumPayout.');
+    }
+    if (requireReference && (reference == null || reference.trim().isEmpty)) {
+      throw ArgumentError('A payment reference is required.');
+    }
     await _validateWallet(walletId, currency);
     final walletRows = await WalletService.getWallets();
     final wallet = walletRows.firstWhere((row) => (row['id'] as num).toInt() == walletId);
@@ -189,6 +200,16 @@ class RoyaltyService {
         assetName.trim().isEmpty || currency.length != 3 ||
         date == null || !grossAmount.isFinite || grossAmount <= 0 || !commissionAmount.isFinite || commissionAmount < 0 || commissionAmount >= grossAmount) {
       throw ArgumentError('Enter valid recipient, asset, payment date, amount and currency.');
+    }
+    final preferences = await SharedPreferences.getInstance();
+    final minimumPayout = preferences.getDouble('workspace_royalty_minimum_payout') ?? 0;
+    final requireReference = preferences.getBool('workspace_royalty_require_payment_reference') ?? false;
+    final netPaidForValidation = grossAmount - commissionAmount;
+    if (minimumPayout > 0 && netPaidForValidation < minimumPayout) {
+      throw ArgumentError('Net payout is below the configured minimum of $minimumPayout.');
+    }
+    if (requireReference && (reference == null || reference.trim().isEmpty)) {
+      throw ArgumentError('A payment reference is required.');
     }
     await _validateWallet(walletId, currency);
     final old = rows.first;

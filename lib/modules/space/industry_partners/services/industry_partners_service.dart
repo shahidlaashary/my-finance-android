@@ -20,7 +20,7 @@ class IndustryPartnersService {
     final preferences = await SharedPreferences.getInstance();
     if (!(preferences.getBool('workspace_partner_require_email') ?? false)) return;
     final value = email?.trim() ?? '';
-    if (value.isEmpty || !RegExp(r'^[^\\s@]+@[^\\s@]+\\.[^\\s@]+
+    if (value.isEmpty || !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value)) {
     DatabaseExecutor executor,
     String table,
     String name, {

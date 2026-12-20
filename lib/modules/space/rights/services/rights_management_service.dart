@@ -168,6 +168,8 @@ class RightsManagementService {
     String? startDate, String? endDate, String? notes,
   }) async {
     if (!share.isFinite || share <= 0 || share > await _maxOwnershipPercent()) {
+      throw ArgumentError('Share exceeds the configured ownership limit.');
+    }
     if (assetType.trim().isEmpty || assetId.trim().isEmpty || territory.trim().isEmpty) throw ArgumentError('Asset type, asset ID and territory are required.');
     final start = _ownershipDate(startDate, 'start date');
     final end = _ownershipDate(endDate, 'end date');
@@ -248,7 +250,7 @@ class RightsManagementService {
     String? notes,
   }) async {
     if (!share.isFinite || share <= 0 || share > await _maxOwnershipPercent()) {
-      throw ArgumentError('Share must be greater than 0 and at most 100.');
+      throw ArgumentError('Share exceeds the configured ownership limit.');
     }
     if (assetType.trim().isEmpty || assetId.trim().isEmpty ||
         territory.trim().isEmpty) {

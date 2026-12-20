@@ -675,6 +675,7 @@ class _CatalogFormsState extends State<CatalogForms> {
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextField(controller: searchController, onChanged: (value) => setSheetState(() => query = value.trim()), decoration: const InputDecoration(hintText: 'Search contributors', prefixIcon: Icon(Icons.search), border: OutlineInputBorder(), isDense: true))),
             Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 4), child: Align(alignment: Alignment.centerLeft, child: TextButton.icon(
               onPressed: widget.onCreateContributor == null ? null : () async {
+                setState(() { _compositionCredits[role]!..clear()..addAll(selectedIds); });
                 Navigator.pop(sheetContext);
                 final updated = await widget.onCreateContributor!(role);
                 if (!mounted) return;

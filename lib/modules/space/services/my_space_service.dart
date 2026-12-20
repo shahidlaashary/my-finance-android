@@ -91,7 +91,7 @@ class MySpaceService {
         updated_at TEXT NOT NULL
       )
     ''');
-    // Additive side table keeps existing document rows and the base schema intact.
+    // Optional document details stay separate from the core document fields.
     await db.execute('''
       CREATE TABLE IF NOT EXISTS document_details (
         document_id INTEGER PRIMARY KEY,
@@ -101,9 +101,8 @@ class MySpaceService {
   }
 
   Future<void> _ensureSectionTables(Database db) async {
-    for (final table in ['work_agreements']) {
-      await db.execute('''
-        CREATE TABLE IF NOT EXISTS $table (
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS work_agreements (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           title TEXT NOT NULL,
           category TEXT NOT NULL DEFAULT '',
@@ -150,7 +149,6 @@ class MySpaceService {
           updated_at TEXT NOT NULL
         )
       ''');
-    }
 
     await db.execute('CREATE TABLE IF NOT EXISTS agreement_template_exclusions (title TEXT PRIMARY KEY COLLATE NOCASE)');
     await db.execute('''

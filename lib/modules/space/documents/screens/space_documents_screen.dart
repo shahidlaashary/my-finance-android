@@ -673,7 +673,6 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
     super.dispose();
   }
 
-  @override
   InputDecoration decoration(String label, IconData icon) => InputDecoration(
     label: Padding(
       padding: const EdgeInsetsDirectional.only(start: 15),
@@ -697,6 +696,7 @@ class _DocumentFormSheetState extends State<_DocumentFormSheet> {
     isDense: true,
   );
 
+  @override
   Widget build(BuildContext context) {
     final document = widget.document;
           Future<void> chooseFiles() async {

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:my_finance/core/localization/app_text.dart';
 import 'package:my_finance/modules/space/ai_music/presentation/screens/ai_music_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/artists_screen.dart';
+import 'package:my_finance/modules/space/catalog/screens/catalog_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/catalog_tab_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/compositions_screen.dart';
 import 'package:my_finance/modules/space/catalog/screens/contributors_screen.dart';
@@ -148,7 +149,7 @@ class _MySpaceScreenState extends State<MySpaceScreen> {
     if (navigator == null) return;
     await navigator.push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => _catalogPageForKey('artists', initialAction: 'add'),
+        builder: (_) => const CatalogAddRecordScreen(),
       ),
     );
   }

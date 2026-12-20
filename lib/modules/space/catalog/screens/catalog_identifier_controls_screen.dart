@@ -13,16 +13,11 @@ class CatalogIdentifierControlsScreen extends StatefulWidget {
 class _CatalogIdentifierControlsScreenState
     extends State<CatalogIdentifierControlsScreen> {
   final _service = CatalogService();
-  final _isrcPrefix = TextEditingController();
-  final _isrcNext = TextEditingController(text: '1');
-  final _upcPrefix = TextEditingController();
-  final _upcNext = TextEditingController(text: '1');
-
+  List<Map<String, Object?>> _upcProfiles = [];
+  List<Map<String, Object?>> _isrcProfiles = [];
   bool _loading = true;
-  bool _savingIsrc = false;
   bool _savingUpc = false;
-  bool _isrcOfficialEnabled = false;
-  bool _upcOfficialEnabled = false;
+  bool _savingIsrc = false;
 
   @override
   void initState() {
@@ -32,119 +27,181 @@ class _CatalogIdentifierControlsScreenState
 
   Future<void> _load() async {
     try {
-      final isrc = await _service.releaseTrackIsrcSettings();
-      final upc = await _service.upcGenerationSettings();
+      final values = await Future.wait([
+        _service.identifierProfiles('upc'),
+        _service.identifierProfiles('isrc'),
+      ]);
       if (!mounted) return;
-      _isrcPrefix.text = isrc['prefix']?.toString() ?? '';
-      _isrcNext.text = isrc['nextSerial']?.toString() ?? '1';
-      _isrcOfficialEnabled = isrc['officialEnabled'] as bool? ?? false;
-      _upcPrefix.text = upc['prefix']?.toString() ?? '';
-      _upcNext.text = upc['nextSerial']?.toString() ?? '1';
-      _upcOfficialEnabled = upc['officialEnabled'] as bool? ?? false;
-      setState(() => _loading = false);
+      setState(() {
+        _upcProfiles = values[0];
+        _isrcProfiles = values[1];
+        _loading = false;
+      });
     } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not load identifier settings: $error')),
+        SnackBar(content: Text('Could not load identifier profiles: $error')),
       );
     }
   }
 
-  Future<void> _saveIsrc() async {
-    final prefix = _isrcPrefix.text.trim().toUpperCase();
-    final serial = int.tryParse(_isrcNext.text.trim());
-    if (_isrcOfficialEnabled &&
-        (!RegExp(r'^[A-Z]{2}[A-Z0-9]{3}$').hasMatch(prefix) ||
-            serial == null || serial < 1 || serial > 99999)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter your assigned five-character ISRC registrant prefix and a sequence from 1 to 99999.')),
-      );
-      return;
-    }
-    setState(() => _savingIsrc = true);
+  Map<String, Object?> _newProfile(String kind) => {
+        'id': '${kind}_${DateTime.now().microsecondsSinceEpoch}',
+        'prefix': '',
+        'nextSerial': '1',
+        'enabled': false,
+      };
+
+  void _addProfile(String kind) {
+    setState(() {
+      if (kind == 'upc') {
+        _upcProfiles = [..._upcProfiles, _newProfile(kind)];
+      } else {
+        _isrcProfiles = [..._isrcProfiles, _newProfile(kind)];
+      }
+    });
+  }
+
+  void _updateProfile(String kind, int index, String key, Object? value) {
+    setState(() {
+      final profiles = kind == 'upc' ? _upcProfiles : _isrcProfiles;
+      if (key == 'enabled' && value == true) {
+        for (final profile in profiles) {
+          profile['enabled'] = false;
+        }
+      }
+      profiles[index][key] = value;
+    });
+  }
+
+  Future<void> _save(String kind) async {
+    final isUpc = kind == 'upc';
+    setState(() {
+      if (isUpc) {
+        _savingUpc = true;
+      } else {
+        _savingIsrc = true;
+      }
+    });
     try {
-      await _service.saveReleaseTrackIsrcSettings(
-        prefix: prefix,
-        nextSerial: serial ?? 1,
-        officialEnabled: _isrcOfficialEnabled,
+      await _service.saveIdentifierProfiles(
+        kind,
+        isUpc ? _upcProfiles : _isrcProfiles,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Official ISRC settings saved.')),
+          SnackBar(content: Text(isUpc
+              ? 'UPC profiles saved.'
+              : 'ISRC profiles saved.')),
         );
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save ISRC settings: $error')),
+          SnackBar(content: Text('Could not save $kind profiles: $error')),
         );
       }
     } finally {
-      if (mounted) setState(() => _savingIsrc = false);
-    }
-  }
-
-  Future<void> _saveUpc() async {
-    final prefix = _upcPrefix.text.trim();
-    final serial = int.tryParse(_upcNext.text.trim());
-    final maxSerial = RegExp(r'^[0-9]{6,10}$').hasMatch(prefix)
-        ? (int.parse('1' + List.filled(11 - prefix.length, '0').join()) - 1)
-        : 0;
-    if (_upcOfficialEnabled &&
-        (!RegExp(r'^[0-9]{6,10}$').hasMatch(prefix) ||
-            serial == null || serial < 1 || serial > maxSerial)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter your assigned 6–10 digit GS1 company prefix and a valid item sequence for that prefix length.')),
-      );
-      return;
-    }
-    setState(() => _savingUpc = true);
-    try {
-      await _service.saveUpcGenerationSettings(
-        prefix: prefix,
-        nextSerial: serial ?? 1,
-        officialEnabled: _upcOfficialEnabled,
-      );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Official UPC settings saved.')),
-        );
+        setState(() {
+          if (isUpc) {
+            _savingUpc = false;
+          } else {
+            _savingIsrc = false;
+          }
+        });
       }
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not save UPC settings: $error')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _savingUpc = false);
     }
   }
 
-  @override
-  void dispose() {
-    _isrcPrefix.dispose();
-    _isrcNext.dispose();
-    _upcPrefix.dispose();
-    _upcNext.dispose();
-    super.dispose();
-  }
-
-  Widget _sectionCard({
-    required String title,
-    required List<Widget> children,
-  }) {
+  Widget _profileList(String kind) {
+    final isUpc = kind == 'upc';
+    final profiles = isUpc ? _upcProfiles : _isrcProfiles;
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
-            ...children,
+            for (var i = 0; i < profiles.length; i++) ...[
+              if (i > 0) const Divider(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(profiles[i]['enabled'] == true
+                          ? 'Active'
+                          : 'Enable profile'),
+                      value: profiles[i]['enabled'] == true,
+                      onChanged: (value) =>
+                          _updateProfile(kind, i, 'enabled', value),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Remove profile',
+                    onPressed: () => setState(() => profiles.removeAt(i)),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+                ],
+              ),
+              TextFormField(
+                key: ValueKey('${profiles[i]['id']}_prefix'),
+                initialValue: profiles[i]['prefix']?.toString() ?? '',
+                textCapitalization: isUpc
+                    ? TextCapitalization.none
+                    : TextCapitalization.characters,
+                keyboardType: isUpc ? TextInputType.number : TextInputType.text,
+                maxLength: isUpc ? 10 : 5,
+                onChanged: (value) =>
+                    _updateProfile(kind, i, 'prefix', value),
+                decoration: InputDecoration(
+                  labelText: isUpc
+                      ? 'GS1 Company Prefix'
+                      : 'ISRC Registrant Prefix',
+                  border: const OutlineInputBorder(),
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                key: ValueKey('${profiles[i]['id']}_sequence'),
+                initialValue: profiles[i]['nextSerial']?.toString() ?? '1',
+                keyboardType: TextInputType.number,
+                onChanged: (value) =>
+                    _updateProfile(kind, i, 'nextSerial', value),
+                decoration: InputDecoration(
+                  labelText: isUpc ? 'Next UPC Sequence' : 'Next ISRC Sequence',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+            if (profiles.isNotEmpty) const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => _addProfile(kind),
+                icon: const Icon(Icons.add),
+                label: Text(isUpc ? 'Add UPC Profile' : 'Add ISRC Profile'),
+              ),
+            ),
+            const SizedBox(height: 4),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: (isUpc ? _savingUpc : _savingIsrc)
+                    ? null
+                    : () => _save(kind),
+                child: (isUpc ? _savingUpc : _savingIsrc)
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(isUpc ? 'Save UPC Profiles' : 'Save ISRC Profiles'),
+              ),
+            ),
           ],
         ),
       ),
@@ -159,101 +216,9 @@ class _CatalogIdentifierControlsScreenState
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: [
-                  _sectionCard(
-                    title: 'Official UPC',
-                    children: [
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Enable Official UPC'),
-                        subtitle: const Text('Automatically assigns a UPC-A to new releases when a valid GS1 prefix and sequence are configured.'),
-                        value: _upcOfficialEnabled,
-                        onChanged: _savingUpc
-                            ? null
-                            : (value) => setState(() => _upcOfficialEnabled = value),
-                      ),
-                      TextField(
-                        controller: _upcPrefix,
-                        enabled: _upcOfficialEnabled,
-                        keyboardType: TextInputType.number,
-                        maxLength: 10,
-                        decoration: const InputDecoration(
-                          labelText: 'Assigned GS1 Company Prefix',
-                          helperText: 'Use the 6–10 digit company prefix officially assigned by GS1. The remaining UPC-A digits are reserved for the item reference and check digit.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      TextField(
-                        controller: _upcNext,
-                        enabled: _upcOfficialEnabled,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Next UPC Item Sequence',
-                          helperText: 'Item-reference length is determined by your GS1 prefix; the UPC-A check digit is calculated automatically.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text('When disabled or not configured, UPC remains optional and can be entered manually on the Release form. The app does not issue GS1 company prefixes.'),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: _savingUpc ? null : _saveUpc,
-                          child: _savingUpc
-                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Save Official UPC Settings'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _sectionCard(
-                    title: 'Official ISRC',
-                    children: [
-                      SwitchListTile.adaptive(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Enable Official ISRC'),
-                        subtitle: const Text('Automatically assigns ISRCs to tracks when a valid official prefix and sequence are configured.'),
-                        value: _isrcOfficialEnabled,
-                        onChanged: _savingIsrc
-                            ? null
-                            : (value) => setState(() => _isrcOfficialEnabled = value),
-                      ),
-                      TextField(
-                        controller: _isrcPrefix,
-                        enabled: _isrcOfficialEnabled,
-                        textCapitalization: TextCapitalization.characters,
-                        maxLength: 5,
-                        decoration: const InputDecoration(
-                          labelText: 'Assigned ISRC Registrant Prefix',
-                          helperText: 'Use only the prefix officially assigned to your organization.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      TextField(
-                        controller: _isrcNext,
-                        enabled: _isrcOfficialEnabled,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Next ISRC Sequence',
-                          helperText: 'Five-digit designation sequence for future tracks.',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text('When disabled or not configured, ISRC remains optional and can be entered manually on the Release form. The app does not issue official registrant prefixes.'),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: _savingIsrc ? null : _saveIsrc,
-                          child: _savingIsrc
-                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Save Official ISRC Settings'),
-                        ),
-                      ),
-                    ],
-                  ),
+                  _profileList('upc'),
+                  const SizedBox(height: 12),
+                  _profileList('isrc'),
                 ],
               ),
       );

@@ -47,7 +47,7 @@ extension CompositionCrud on CatalogSectionState {
       final grouped = <String, List<String>>{};
       for (final row in creditRows) {
         grouped.putIfAbsent(row['credit_role'].toString(), () => <String>[])
-            .add(row['artist_id'].toString());
+            .add(row['contributor_id'].toString());
       }
       values['credits'] = grouped;
     }

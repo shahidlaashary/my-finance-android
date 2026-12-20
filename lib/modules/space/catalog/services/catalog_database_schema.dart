@@ -256,6 +256,8 @@ class CatalogDatabaseSchema {
       CREATE TABLE IF NOT EXISTS royalty_payments (
         id TEXT PRIMARY KEY,
         amount REAL NOT NULL CHECK (amount > 0),
+        gross_amount REAL NOT NULL CHECK (gross_amount > 0),
+        commission_amount REAL NOT NULL DEFAULT 0 CHECK (commission_amount >= 0),
         payment_date TEXT NOT NULL,
         wallet_id INTEGER NOT NULL,
         transaction_id INTEGER NOT NULL,

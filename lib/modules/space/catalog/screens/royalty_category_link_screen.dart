@@ -276,22 +276,20 @@ class _RoyaltyCategoryLinkScreenState extends State<RoyaltyCategoryLinkScreen> {
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: _loading
               ? const Center(child: CircularProgressIndicator())
-              : SingleChildScrollView(
-                  child: Card(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _section(title: 'Royalties Received', received: true,
-                            entities: _companies, categories: _income),
-                          const Divider(height: 22),
-                          _section(title: 'Royalties Paid', received: false,
-                            entities: _recipients, categories: _expense),
-                        ],
-                      ),
+              : Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _section(title: 'Royalties Received', received: true,
+                          entities: _companies, categories: _income),
+                        const Divider(height: 22),
+                        _section(title: 'Royalties Paid', received: false,
+                          entities: _recipients, categories: _expense),
+                      ],
                     ),
                   ),
                 ),

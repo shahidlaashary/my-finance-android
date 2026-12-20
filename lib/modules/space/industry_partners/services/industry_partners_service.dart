@@ -105,8 +105,8 @@ class IndustryPartnersService {
     final value = name.trim();
     if (id.trim().isEmpty || value.isEmpty) {
       throw ArgumentError('Company ID and name are required.');
-    await _validateEmail(email);
     }
+    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'companies', value, excludingId: id);
     await db.update('companies', {
@@ -134,8 +134,8 @@ class IndustryPartnersService {
     final value = name.trim();
     if (value.isEmpty || companyId.trim().isEmpty) {
       throw ArgumentError('Label name and Company are required.');
-    await _validateEmail(email);
     }
+    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'labels', value);
     await _validateCompany(db, companyId);
@@ -167,8 +167,8 @@ class IndustryPartnersService {
     final value = name.trim();
     if (id.trim().isEmpty || value.isEmpty || companyId.trim().isEmpty) {
       throw ArgumentError('Label ID, name and Company are required.');
-    await _validateEmail(email);
     }
+    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'labels', value, excludingId: id);
     await _validateCompany(db, companyId);
@@ -240,8 +240,8 @@ class IndustryPartnersService {
     final value = name.trim();
     if (id.trim().isEmpty || value.isEmpty) {
       throw ArgumentError('Publisher ID and name are required.');
-    await _validateEmail(email);
     }
+    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'publishers', value, excludingId: id);
     await db.update('publishers', {
@@ -309,8 +309,8 @@ class IndustryPartnersService {
     final value = name.trim();
     if (id.trim().isEmpty || value.isEmpty) {
       throw ArgumentError('Distributor ID and name are required.');
-    await _validateEmail(email);
     }
+    await _validateEmail(email);
     final db = await _db;
     await _validateUniqueName(db, 'distributors', value, excludingId: id);
     await db.update('distributors', {

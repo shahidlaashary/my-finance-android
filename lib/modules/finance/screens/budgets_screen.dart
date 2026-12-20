@@ -1,4 +1,3 @@
-import 'package:my_finance/core/preferences/sound_settings_service.dart';
 import 'package:flutter/material.dart';
 import 'package:my_finance/core/widgets/app_form_sheet.dart';
 import 'package:file_picker/file_picker.dart';
@@ -92,11 +91,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         _currencies = currencies.isEmpty ? ['PKR'] : currencies;
         _loading = false;
       });
-      if (newlyExceeded.isNotEmpty) {
-        await SoundSettingsService.instance.play('budget_limit');
-      }
     } catch (e) {
-      await SoundSettingsService.instance.play('error');
       if (!mounted) return;
       setState(() => _loading = false);
       _message('Error loading budgets: $e');
@@ -272,7 +267,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             startDate: startDate, endDate: endDate, currency: currency, isActive: budget?.isActive ?? true, createdAt: budget?.createdAt ?? DateTime.now());
                           if (attachmentBudgetId == null) {
                             attachmentBudgetId = await BudgetsService.addBudget(model);
-                            await SoundSettingsService.instance.play('save');
                             var failedAttachments = 0;
                             for (final file in pendingAttachments) {
                               final path = file.path;
@@ -300,7 +294,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                             return;
                           } else {
                             await BudgetsService.updateBudget(model);
-                            await SoundSettingsService.instance.play('update');
                           }
                           if (!sheetContext.mounted) return;
                           setSheetState(() => savedInThisSession = true);
@@ -356,9 +349,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     );
     if (confirm != true) return;
     try {
-      await SoundSettingsService.instance.play('delete_warning');
       await BudgetsService.deleteBudget(budget.id!);
-      await SoundSettingsService.instance.play('delete_success');
       await _loadData();
       _message('Budget deleted.');
     } catch (e) {

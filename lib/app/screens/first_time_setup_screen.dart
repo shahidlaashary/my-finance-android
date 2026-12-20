@@ -61,7 +61,7 @@ class _FirstTimeSetupScreenState extends State<FirstTimeSetupScreen> {
     'NL': 'EUR', 'PT': 'EUR', 'SI': 'EUR', 'SK': 'EUR',
   };
 
-  static const MethodChannel _deviceInfoChannel = MethodChannel('my_finance/sound');
+  static const MethodChannel _deviceInfoChannel = MethodChannel('my_finance/device_info');
 
   static const Map<String, String> _timeZoneCountry = {
     'Asia/Karachi': 'PK', 'Asia/Riyadh': 'SA', 'Asia/Dubai': 'AE',

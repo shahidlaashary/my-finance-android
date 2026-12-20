@@ -214,6 +214,7 @@ class _WorkspaceModuleControlsScreenState
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       _switch(title: 'Auto-calculate commission', subtitle: 'Apply the default percentage to new paid royalty entries.', value: _royaltyAutoCommission, onChanged: (v) => setState(() => _royaltyAutoCommission = v)),
                       Text('Default commission: ${_royaltyDefaultCommission.toStringAsFixed(1)}%'),
+                      Text('Recipient share: ${(100 - _royaltyDefaultCommission).toStringAsFixed(1)}%'),
                       Slider(value: _royaltyDefaultCommission, min: 0, max: 30, divisions: 60, label: '${_royaltyDefaultCommission.toStringAsFixed(1)}%', onChanged: _saving ? null : (v) => setState(() => _royaltyDefaultCommission = v)),
                       DropdownButtonFormField<int>(value: _royaltyRoundingDecimals, decoration: const InputDecoration(labelText: 'Rounding precision', border: OutlineInputBorder(), isDense: true), items: [0,1,2,3,4].map((v) => DropdownMenuItem(value: v, child: Text('$v decimal places'))).toList(), onChanged: _saving ? null : (v) { if (v != null) setState(() => _royaltyRoundingDecimals = v); }),
                     ]),

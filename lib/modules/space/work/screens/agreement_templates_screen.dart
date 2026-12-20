@@ -194,7 +194,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
           return Center(child: Text('No $_selectedLanguage templates. Tap + to add one.'));
         }
         if (visibleRows.isEmpty) {
-          return const Center(child: Text(appText(context, "No matching templates.", "No matching templates.")));
+          return Center(child: Text(appText(context, "No matching templates.", "No matching templates.")));
         }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -220,7 +220,7 @@ class _AgreementTemplatesScreenState extends State<AgreementTemplatesScreen> {
                     if (value == 'edit') _edit(row);
                     if (value == 'delete') _delete(row);
                   },
-                  itemBuilder: (_) => const [
+                  itemBuilder: (_) => [
                     PopupMenuItem(value: 'edit', child: ListTile(
                       dense: true, contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.edit_outlined), title: Text(appText(context, "Edit", "Edit")),

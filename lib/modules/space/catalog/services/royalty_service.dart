@@ -115,7 +115,8 @@ class RoyaltyService {
     required String recipientId,
     required String recipientName,
     required String assetName,
-    required double amount,
+    required double grossAmount,
+    required double commissionAmount,
     required String paymentDate,
     required String currencyCode,
     required int walletId,
@@ -128,15 +129,16 @@ class RoyaltyService {
     final date = DateTime.tryParse(paymentDate);
     if (recipient.isEmpty || recipientId.trim().isEmpty ||
         !{'artist', 'label', 'rights_holder'}.contains(type) || assetName.trim().isEmpty ||
-        currency.length != 3 || date == null || !amount.isFinite || amount <= 0) {
+        currency.length != 3 || date == null || !grossAmount.isFinite || grossAmount <= 0 || !commissionAmount.isFinite || commissionAmount < 0 || commissionAmount >= grossAmount) {
       throw ArgumentError('Enter valid recipient, asset, payment date, amount and currency.');
     }
     await _validateWallet(walletId, currency);
     final walletRows = await WalletService.getWallets();
     final wallet = walletRows.firstWhere((row) => (row['id'] as num).toInt() == walletId);
     final walletName = (wallet['name'] ?? 'Wallet').toString();
+    final netPaid = grossAmount - commissionAmount;
     final transactionId = await TransactionsService.addTransaction(
-      type: 'Expense', amount: amount, walletId: walletId,
+      type: 'Expense', amount: netPaid, walletId: walletId,
       category: 'Royalty Payout',
       note: 'Royalty paid to $recipient • ${assetName.trim()}', date: paymentDate,
     );
@@ -144,7 +146,7 @@ class RoyaltyService {
     final receiptNumber = 'RCP-${DateTime.now().microsecondsSinceEpoch}';
     try {
       await (await _db).insert('royalty_payments', {
-        'id': id, 'amount': amount, 'payment_date': paymentDate,
+        'id': id, 'amount': netPaid, 'gross_amount': grossAmount, 'commission_amount': commissionAmount, 'payment_date': paymentDate,
         'wallet_id': walletId, 'transaction_id': transactionId,
         'reference': reference?.trim(), 'notes': notes?.trim(),
         'receipt_number': receiptNumber, 'recipient_type': type,
@@ -184,7 +186,7 @@ class RoyaltyService {
     if (recipientName.trim().isEmpty || recipientId.trim().isEmpty ||
         !{'artist', 'label', 'rights_holder'}.contains(type) ||
         assetName.trim().isEmpty || currency.length != 3 ||
-        date == null || !amount.isFinite || amount <= 0) {
+        date == null || !grossAmount.isFinite || grossAmount <= 0 || !commissionAmount.isFinite || commissionAmount < 0 || commissionAmount >= grossAmount) {
       throw ArgumentError('Enter valid recipient, asset, payment date, amount and currency.');
     }
     await _validateWallet(walletId, currency);
@@ -193,14 +195,15 @@ class RoyaltyService {
     if (transactionId == null) throw StateError('The linked expense transaction is missing.');
     final walletRows = await WalletService.getWallets();
     final wallet = walletRows.firstWhere((row) => (row['id'] as num).toInt() == walletId);
+    final netPaid = grossAmount - commissionAmount;
     await TransactionsService.updateTransaction(
-      id: transactionId, type: 'Expense', amount: amount, walletId: walletId,
+      id: transactionId, type: 'Expense', amount: netPaid, walletId: walletId,
       category: 'Royalty Payout',
       note: 'Royalty paid to ${recipientName.trim()} • ${assetName.trim()}',
       date: paymentDate,
     );
     await db.update('royalty_payments', {
-      'amount': amount, 'payment_date': paymentDate, 'wallet_id': walletId,
+      'amount': netPaid, 'gross_amount': grossAmount, 'commission_amount': commissionAmount, 'payment_date': paymentDate,
       'reference': reference?.trim(), 'notes': notes?.trim(),
       'recipient_type': type, 'recipient_id': recipientId.trim(),
       'recipient_name': recipientName.trim(), 'asset_name': assetName.trim(),

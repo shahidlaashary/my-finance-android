@@ -259,6 +259,25 @@ class _WalletsPageState extends State<WalletsPage> {
                       const Expanded(child: SizedBox()),
 
                       const SizedBox(width: 2),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          minimumSize: const Size(0, 32),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                          foregroundColor: Theme.of(context).colorScheme.primary,
+                        ),
+                        onPressed: () => openWalletForm(),
+                        icon: const Icon(Icons.add_rounded, size: 17),
+                        label: Text(
+                          appText(context, 'Add Wallet', 'والٹ شامل کریں'),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
                       TextButton(
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,

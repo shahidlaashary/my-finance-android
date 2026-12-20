@@ -228,11 +228,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           const SizedBox(height: 10),
                           Wrap(spacing: 8, runSpacing: 8, children: [
                             OutlinedButton.icon(onPressed: () => pickGoalPhoto(setSheetState),
-                              icon: const Icon(Icons.camera_alt_outlined), label: const Text('Camera')),
+                              icon: const Icon(Icons.camera_alt_outlined), label: Text(appText(context, 'Camera', 'کیمرہ'))),
                             OutlinedButton.icon(onPressed: () => pickGoalGallery(setSheetState),
-                              icon: const Icon(Icons.photo_library_outlined), label: const Text('Gallery')),
+                              icon: const Icon(Icons.photo_library_outlined), label: Text(appText(context, 'Gallery', 'گیلری'))),
                             OutlinedButton.icon(onPressed: () => pickGoalPdfs(setSheetState),
-                              icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('Add PDFs')),
+                              icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(appText(context, 'Add PDFs', 'PDF فائلیں شامل کریں'))),
                           ]),
                           if (pendingAttachments.isNotEmpty) ...[
                             const Divider(height: 18),

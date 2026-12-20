@@ -43,8 +43,8 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       await _loadAutomaticBackupState();
       if (mounted) {
         _showMessage(enabled
-            ? 'Automatic backup enabled. First backup created.'
-            : 'Automatic backup disabled.');
+            ? appText(context, 'Automatic backup enabled. First backup created.', 'خودکار بیک اپ فعال ہو گیا ہے اور پہلا بیک اپ بنا دیا گیا ہے۔')
+            : appText(context, 'Automatic backup disabled.', 'خودکار بیک اپ بند کر دیا گیا ہے۔'));
       }
     } catch (error) {
       if (mounted) _showMessage('Automatic backup failed: $error', isError: true);
@@ -60,7 +60,9 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     try {
       await AutomaticBackupService.createBackupNow();
       await _loadAutomaticBackupState();
-      if (mounted) _showMessage('Automatic backup successfully created.');
+      if (mounted) {
+        _showMessage(appText(context, 'Automatic backup successfully created.', 'خودکار بیک اپ کامیابی سے بنا دیا گیا ہے۔'));
+      }
     } catch (error) {
       if (mounted) _showMessage('Automatic backup failed: $error', isError: true);
       await _loadAutomaticBackupState();
@@ -76,8 +78,8 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       final savedPath = await BackupRestoreService.instance.exportBackup();
       if (!mounted) return;
       _showMessage(savedPath == null
-          ? 'Backup save cancelled.'
-          : 'Backup created successfully.');
+          ? appText(context, 'Backup save cancelled.', 'بیک اپ محفوظ کرنا منسوخ کر دیا گیا۔')
+          : appText(context, 'Backup created successfully.', 'بیک اپ کامیابی سے بنا دیا گیا ہے۔'));
     } catch (error) {
       if (mounted) _showMessage('Backup failed: $error', isError: true);
     } finally {
@@ -93,7 +95,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     try {
       final restored = await BackupRestoreService.instance.restoreFromPicker();
       if (mounted && restored) {
-        _showMessage('Backup restore successfully complete ho gaya.');
+        _showMessage(appText(context, 'Backup restored successfully.', 'بیک اپ کامیابی سے بحال ہو گیا ہے۔'));
       }
     } catch (error) {
       if (mounted) _showMessage('Restore failed: $error', isError: true);
@@ -110,7 +112,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
         content: Text(appText(
           context,
           'Restoring replaces current Finance, My Space, AI Music data and managed files with the selected backup. Create a backup of current data first if you need to keep it.',
-          'بحالی سے موجودہ Finance، My Space، AI Music ڈیٹا اور فائلیں منتخب بیک اپ سے تبدیل ہو جائیں گی۔',
+          'بحالی سے موجودہ Finance، My Space، AI Music ڈیٹا اور فائلیں منتخب بیک اپ سے تبدیل ہو جائیں گی۔ اگر موجودہ ڈیٹا محفوظ رکھنا ہے تو پہلے اس کا بیک اپ بنائیں۔',
         )),
         actions: [
           TextButton(
@@ -120,8 +122,8 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             child: Text(appText(context, 'Restore', 'بحال کریں')),
           ),
@@ -135,8 +137,161 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red : null,
+        backgroundColor: isError ? Theme.of(context).colorScheme.error : null,
         behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            colors.primary,
+            Color.lerp(colors.primary, colors.surface, 0.25)!,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.shield_outlined, color: colors.onPrimary, size: 34),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  appText(context, 'Protect Your Finance Data', 'اپنے Finance ڈیٹا کو محفوظ رکھیں'),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: colors.onPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  appText(context, 'Keep your app records safe with regular backups.', 'باقاعدہ بیک اپ کے ذریعے اپنا ڈیٹا محفوظ رکھیں۔'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onPrimary.withValues(alpha: 0.82),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIconTile(IconData icon, Color color) {
+    return Container(
+      width: 42,
+      height: 42,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, color: color, size: 23),
+    );
+  }
+
+  Widget _buildAutomaticBackupCard(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final lastBackupText = _lastAutomaticBackup == null
+        ? appText(context, 'Last backup: Not yet', 'آخری بیک اپ: ابھی نہیں')
+        : appText(
+            context,
+            'Last backup: ${DateFormat('d MMM, h:mm a').format(_lastAutomaticBackup!)}',
+            'آخری بیک اپ: ${DateFormat('d MMM, h:mm a').format(_lastAutomaticBackup!)}',
+          );
+
+    return Card(
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 13),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                _buildIconTile(Icons.autorenew_rounded, colors.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        appText(context, 'Automatic Local Backup', 'خودکار لوکل بیک اپ'),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        appText(context, 'Daily backup on this device', 'روزانہ اسی ڈیوائس پر بیک اپ'),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch.adaptive(
+                  value: _automaticEnabled,
+                  onChanged: _isProcessing ? null : _toggleAutomaticBackup,
+                ),
+              ],
+            ),
+            const Divider(height: 22),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    lastBackupText,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _isProcessing ? null : _createAutomaticBackupNow,
+                  icon: const Icon(Icons.backup_rounded, size: 18),
+                  label: Text(appText(context, 'Back Up Now', 'ابھی بیک اپ لیں')),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                ),
+              ],
+            ),
+            if (_automaticStatus == 'failed') ...[
+              const SizedBox(height: 5),
+              Text(
+                appText(context, 'Last backup failed. Try again.', 'آخری بیک اپ ناکام ہوا۔ دوبارہ کوشش کریں۔'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.error,
+                ),
+              ),
+            ],
+            const SizedBox(height: 5),
+            Text(
+              appText(
+                context,
+                'Keeps the 7 newest backups. A due backup runs when the app starts.',
+                'تازہ ترین 7 بیک اپ محفوظ رکھتا ہے۔ مقررہ بیک اپ ایپ شروع ہونے پر چلتا ہے۔',
+              ),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -149,51 +304,42 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     required Color color,
     required VoidCallback onPressed,
   }) {
+    final colors = Theme.of(context).colorScheme;
     return Card(
-      margin: EdgeInsets.zero,
       elevation: 1,
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+        padding: const EdgeInsets.all(14),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(11),
+            _buildIconTile(icon, color),
+            const SizedBox(height: 11),
+            Text(
+              title,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
-              alignment: Alignment.center,
-              child: Icon(icon, color: color, size: 21),
             ),
-            const SizedBox(height: 6),
-            Text(title,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 3),
-            Text(description,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 9.5, color: Colors.grey, height: 1.15)),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
+            Expanded(
+              child: Text(
+                description,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
-              height: 32,
               child: FilledButton(
                 onPressed: _isProcessing ? null : onPressed,
                 style: FilledButton.styleFrom(
                   backgroundColor: color,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  textStyle: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700),
                 ),
                 child: Text(buttonText, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
@@ -204,177 +350,124 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
     );
   }
 
+  Widget _buildImportantNote(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      color: colors.secondaryContainer.withValues(alpha: 0.55),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline_rounded, color: colors.onSecondaryContainer, size: 20),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                appText(
+                  context,
+                  'Restoring replaces current Finance, My Space, AI Music data and managed files with the selected backup.',
+                  'بحالی سے موجودہ Finance، My Space، AI Music ڈیٹا اور متعلقہ فائلیں منتخب بیک اپ سے تبدیل ہو جائیں گی۔',
+                ),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSecondaryContainer,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final lastBackupText = _lastAutomaticBackup == null
-        ? 'Last backup: Not yet'
-        : 'Last backup: ${DateFormat('d MMM, h:mm a').format(_lastAutomaticBackup!)}';
-
     return Scaffold(
       appBar: AppBar(
-        title: Text(appText(context, 'Backup & Restore', 'بیک اپ اور بحالی')),
+        title: Text(
+          appText(context, 'Backup & Restore', 'بیک اپ اور بحالی'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: Stack(
         children: [
-          SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      colors.primary.withOpacity(0.13),
-                      colors.primary.withOpacity(0.04),
-                    ]),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: colors.primary.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(14),
+          ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _buildHeader(context),
+              const SizedBox(height: 16),
+              _buildAutomaticBackupCard(context),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 218,
+                      child: _buildActionCard(
+                        icon: Icons.cloud_upload_rounded,
+                        title: appText(context, 'Create Backup', 'بیک اپ بنائیں'),
+                        description: appText(
+                          context,
+                          'Save all app databases and managed files as a ZIP file.',
+                          'ایپ کے تمام ڈیٹا بیس اور متعلقہ فائلیں ZIP فائل میں محفوظ کریں۔',
+                        ),
+                        buttonText: appText(context, 'Create Backup', 'بیک اپ بنائیں'),
+                        color: colorsPrimary(context),
+                        onPressed: _createBackup,
                       ),
-                      child: Icon(Icons.shield_outlined, size: 27, color: colors.primary),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(appText(context, 'Protect Your Finance Data', 'Protect Your Finance Data'),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 3),
-                        Text(appText(context, 'Keep your records safe with regular backups.', 'Keep your records safe with regular backups.'),
-                            style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant)),
-                      ],
-                    )),
-                  ]),
-                ),
-                const SizedBox(height: 9),
-                Card(
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-                    child: Column(children: [
-                      Row(children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: Colors.teal.withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(Icons.autorenew_rounded, color: Colors.teal),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SizedBox(
+                      height: 218,
+                      child: _buildActionCard(
+                        icon: Icons.settings_backup_restore_rounded,
+                        title: appText(context, 'Restore Backup', 'بیک اپ بحال کریں'),
+                        description: appText(
+                          context,
+                          'Restore your app data from an existing full backup ZIP file.',
+                          'موجودہ مکمل بیک اپ ZIP فائل سے ایپ کا ڈیٹا بحال کریں۔',
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text('Automatic Local Backup',
-                                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-                            Text('Daily backup on this device',
-                                style: TextStyle(fontSize: 11, color: Colors.grey)),
-                          ],
-                        )),
-                        Switch.adaptive(
-                          value: _automaticEnabled,
-                          onChanged: _isProcessing ? null : _toggleAutomaticBackup,
-                        ),
-                      ]),
-                      const Divider(height: 13),
-                      Row(children: [
-                        Expanded(child: Text(lastBackupText, style: const TextStyle(fontSize: 11))),
-                        TextButton.icon(
-                          onPressed: _isProcessing ? null : _createAutomaticBackupNow,
-                          icon: const Icon(Icons.backup_rounded, size: 17),
-                          label: Text(appText(context, 'Back Up Now', 'ابھی بیک اپ لیں')),
-                          style: TextButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                          ),
-                        ),
-                      ]),
-                      if (_automaticStatus == 'failed')
-                        const Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text('Last backup failed. Try again.',
-                              style: TextStyle(color: Colors.red, fontSize: 11)),
-                        ),
-                      const Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text('Keeps 7 newest backups. A due backup runs when the app starts.',
-                            style: TextStyle(fontSize: 10, color: Colors.grey)),
+                        buttonText: appText(context, 'Select ZIP File', 'ZIP فائل منتخب کریں'),
+                        color: Colors.teal,
+                        onPressed: _selectAndRestoreBackup,
                       ),
-                    ]),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 9),
-                SizedBox(
-                  height: 184,
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Expanded(child: _buildActionCard(
-                      icon: Icons.cloud_upload_rounded,
-                      title: appText(context, 'Create Backup', 'دستی بیک اپ بنائیں'),
-                      description: 'Save all app databases and managed files as a ZIP file.',
-                      buttonText: 'Create Backup',
-                      color: Colors.indigo,
-                      onPressed: _createBackup,
-                    )),
-                    const SizedBox(width: 9),
-                    Expanded(child: _buildActionCard(
-                      icon: Icons.settings_backup_restore_rounded,
-                      title: appText(context, 'Restore Backup', 'بیک اپ بحال کریں'),
-                      description: 'Restore from an existing full My Finance ZIP backup.',
-                      buttonText: 'Select ZIP File',
-                      color: Colors.teal,
-                      onPressed: _selectAndRestoreBackup,
-                    )),
-                  ]),
-                ),
-                const SizedBox(height: 9),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.09),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Icon(Icons.info_outline_rounded, color: Colors.orange, size: 18),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(
-                      appText(context,
-                        'Important: Restoring replaces current Finance, My Space, AI Music data and managed files with the selected backup.',
-                        'اہم: بحالی سے موجودہ ڈیٹا منتخب بیک اپ سے تبدیل ہو جائے گا۔'),
-                      style: const TextStyle(fontSize: 10.5, height: 1.25),
-                    )),
-                  ]),
-                ),
-              ],
-            ),
+                ],
+              ),
+              const SizedBox(height: 13),
+              _buildImportantNote(context),
+            ],
           ),
           if (_isProcessing)
             Positioned.fill(
               child: Container(
-                color: Colors.black.withOpacity(0.3),
-                child: Center(child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: const [
-                      CircularProgressIndicator(),
-                      SizedBox(height: 14),
-                      Text('Please wait...'),
-                    ]),
+                color: Colors.black.withValues(alpha: 0.30),
+                child: Center(
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CircularProgressIndicator(),
+                          const SizedBox(height: 14),
+                          Text(appText(context, 'Please wait...', 'براہ کرم انتظار کریں...')),
+                        ],
+                      ),
+                    ),
                   ),
-                )),
+                ),
               ),
             ),
         ],
       ),
     );
   }
+
+  Color colorsPrimary(BuildContext context) => Theme.of(context).colorScheme.primary;
 }
